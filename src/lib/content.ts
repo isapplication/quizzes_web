@@ -1,3 +1,4 @@
+import { api } from "./api";
 import { type EditorQuestion, QTYPE_LABEL, type QType } from "./questionTypes";
 
 export interface QuizSummary {
@@ -79,4 +80,51 @@ export interface Editing {
   published: boolean;
   unpublishedChanges: boolean;
   questions: EditorQuestion[];
+}
+
+// ---- Slide import: a quiz made from a PowerPoint deck (build plan item 9)
+
+/** What the Quiz API takes as a deck. The server checks all of this again. */
+export const DECK = {
+  accept: ".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  maxBytes: 10 * 1024 * 1024,
+  maxSlides: 50,
+} as const;
+
+/**
+ * A plain-words problem with a file chosen as a deck, before anything is uploaded; null when it can go up. Each
+ * message says what to do about it, because every other kind of presentation file saves as a .pptx.
+ */
+export function deckProblem(file: { name: string; size: number }): string | null {
+  const name = file.name.toLowerCase();
+  if (!name.endsWith(".pptx")) {
+    if (name.endsWith(".ppt")) return "That is an older .ppt file. Open it in PowerPoint and save it as a .pptx file.";
+    if (name.endsWith(".key")) return "That is a Keynote file. In Keynote, choose File, Export To, PowerPoint.";
+    if (name.endsWith(".odp")) return "In your presentation program, save a copy as a .pptx file, then choose that.";
+    if (name.endsWith(".pdf")) return "A PDF has no slides Quizplayo can read. Choose the PowerPoint deck it was made from.";
+    return "Choose a PowerPoint .pptx file. From Google Slides, use File, Download, Microsoft PowerPoint (.pptx).";
+  }
+  if (file.size === 0) return "That file is empty. Choose a deck that has slides in it.";
+  if (file.size > DECK.maxBytes) {
+    return `That deck is ${(file.size / 1024 / 1024).toFixed(1)} MB. Decks up to 10 MB can be imported. Remove the`
+      + " largest pictures or videos, or split it into two files.";
+  }
+  return null;
+}
+
+/** What the import made: the new quiz, how many slides it has, and how many of them kept a picture. */
+export interface ImportedDeck {
+  quizId: string;
+  slides: number;
+  pictures: number;
+}
+
+/** Sends the deck up and gets back a quiz of slides, saved as a draft for the teacher to add questions between. */
+export function importSlides(file: File, subject: string, grade: number): Promise<ImportedDeck> {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("subject", subject);
+  body.append("grade", String(grade));
+  return api<ImportedDeck>("/api/v1/content/quizzes/import-slides", { method: "POST", body });
 }

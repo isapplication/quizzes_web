@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -65,6 +66,7 @@ function NewQuiz() {
           <button className="btn btn-primary" type="submit" disabled={busy || !title.trim()}>
             {busy ? "Creating…" : "Create and add questions"}
           </button>
+          <Link className="btn btn-light" href="/teacher/quiz/import">Import a PowerPoint deck</Link>
         </div>
       </form>
     </div>

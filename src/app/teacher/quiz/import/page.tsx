@@ -1,0 +1,107 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { AppFrame } from "@/components/AppFrame";
+import { ApiError } from "@/lib/api";
+import { DECK, SUBJECTS, deckProblem, importSlides } from "@/lib/content";
+import { GRADES } from "@/lib/school";
+import { PageHeader } from "@/components/ui/States";
+
+export default function ImportSlidesPage() {
+  return (
+    <AppFrame>
+      <ImportSlides />
+    </AppFrame>
+  );
+}
+
+/**
+ * "Import slides": a teacher chooses the PowerPoint deck they already teach from, and gets a quiz whose slides are
+ * that deck — each slide as it looks, with its words — ready for them to add questions between. The file is checked
+ * here for the wrong kind or size, in plain words, and again by the server. Nothing is published: the import opens
+ * the editor on an unpublished draft.
+ */
+function ImportSlides() {
+  const router = useRouter();
+  const [file, setFile] = useState<File | null>(null);
+  const [subject, setSubject] = useState<string>("Other");
+  const [grade, setGrade] = useState(5);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function choose(chosen: File | undefined | null) {
+    // A new choice clears the last complaint: nothing is said until there is something to say about this file.
+    setError(null);
+    if (!chosen) {
+      setFile(null);
+      return;
+    }
+    const problem = deckProblem(chosen);
+    setFile(problem ? null : chosen);
+    setError(problem);
+  }
+
+  async function send() {
+    if (!file) {
+      setError("Choose a PowerPoint .pptx file to import.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const made = await importSlides(file, subject, grade);
+      router.push("/teacher/quiz/" + made.quizId + "/edit");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message
+        : "Quizplayo could not import that deck. Check your internet connection and try again.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="stack" style={{ maxWidth: 560 }}>
+      <PageHeader title="Import slides"
+                  description="Turn a PowerPoint deck you already teach from into a quiz. Every slide comes across as it
+                               looks, with its words, and you add questions between them." />
+      <form className="card stack" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+        <div className="field">
+          <label htmlFor="is-file">PowerPoint file</label>
+          <input id="is-file" type="file" accept={DECK.accept} required aria-describedby="is-file-hint"
+                 onChange={(e) => choose(e.target.files?.[0])} />
+          <p id="is-file-hint" className="hint">
+            A .pptx file up to 10 MB, with up to {DECK.maxSlides} slides. Google Slides and Keynote both save as .pptx
+            (in Google Slides: File, Download, Microsoft PowerPoint).
+          </p>
+        </div>
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="is-subject">Subject</label>
+            <select id="is-subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
+              {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="is-grade">Grade</label>
+            <select id="is-grade" value={grade} onChange={(e) => setGrade(Number(e.target.value))}>
+              {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
+            </select>
+          </div>
+        </div>
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        <p className="hint" role="status">
+          {busy
+            ? "Reading your slides and drawing each one. A long deck can take a minute; please keep this page open."
+            : "Your deck is read once. Quizplayo does not keep the file itself, only the slides it made."}
+        </p>
+        <div className="row">
+          <button className="btn btn-primary" type="submit" disabled={busy || !file}>
+            {busy ? "Importing…" : "Import and open the editor"}
+          </button>
+          <Link className="btn btn-light" href="/teacher/quiz/new">Start from an empty quiz instead</Link>
+        </div>
+      </form>
+    </div>
+  );
+}
