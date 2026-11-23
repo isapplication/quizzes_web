@@ -778,7 +778,37 @@ input[type=email], input[type=tel], input[type=password], input[type=search] {
 .mode-choice:has(> input:focus-visible) { outline: 3px solid var(--pc); outline-offset: 2px; }
 .mode-choice > input { margin-top: 3px; }
 .mode-choice > strong { grid-column: 2; }
-.mode-choice > span { grid-column: 2; font-size: 13px; color: var(--muted); }
+.mode-choice > span { grid-column: 2; font-size: 13px; color: var(--muted); line-height: 1.45; text-wrap: pretty; }
+/*
+ * Confidence is a power-up, not another tick box, so it is drawn as a card under the mode grid — teachers were not
+ * finding it in a plain row of checkboxes. It stays a checkbox outside the grid on purpose: the grid is an exclusive
+ * choice of mode, and Confidence modifies three of those modes rather than replacing them.
+ */
+.confidence-choice {
+  border: 2px dashed var(--pc); border-radius: var(--radius); padding: 10px 12px; background: var(--plc);
+}
+.confidence-choice > span { font-weight: 600; }
+.confidence-choice .muted { font-weight: 400; }
+
+/* ---- Maths ---- */
+/*
+ * Maths is drawn as MathML so it takes the size and colour of the words around it, on every screen. The glyphs come
+ * from the browser's maths font rather than the theme's: a root sign and a stretched bracket are drawn from a font
+ * that carries them, and the theme font does not — forcing the theme font leaves a square root with no root sign.
+ */
+.math { display: inline-block; }
+.math math { font-family: math; font-size: inherit; color: inherit; }
+/* The maths keys under a question or answer field in the editor. */
+.math-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.math-tools-label { font-size: 13px; color: var(--muted); }
+.math-key {
+  min-width: 36px; min-height: 36px; padding: 2px 8px; font-size: 15px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: inherit;
+}
+.math-key:hover { border-color: var(--pc); }
+.math-key:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+.math-preview { margin: 6px 0 0; }
+.math-problem { color: var(--danger); }
 /* Team colours come from the school's theme, so the text colour is worked out against them. */
 .team-badge {
   --team-bg: var(--a1);

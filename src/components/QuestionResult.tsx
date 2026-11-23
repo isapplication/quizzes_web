@@ -1,4 +1,5 @@
 import { AnswerShape } from "@/components/AnswerShape";
+import { MathText } from "@/components/MathText";
 import { type AnswerKey, formatNumber, keyText, percent, QTYPE_LABEL, type QType } from "@/lib/questionTypes";
 
 /**
@@ -56,7 +57,7 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
   return (
     <li className="card stack" style={{ gap: 8 }}>
       <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
-        <strong>{q.text}</strong>
+        <strong><MathText text={q.text} /></strong>
         <span className="row" style={{ gap: 6, flexWrap: "wrap" }}>
           <span className="chip">{label}</span>
           {!counted ? (type as string) !== "CARD" && <span className="chip">No right answer</span> : answered > 0 && (

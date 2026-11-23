@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+// Relative, not "@/lib/math": the unit tests run without the tsconfig path alias, and this is a value import.
+import { textSpeech } from "./math";
 
 /**
  * Read-aloud (wave2-plan.md, W25): the browser's own speech (speechSynthesis) on the device that asks. Nothing is sent to a
@@ -27,11 +29,14 @@ export function pickVoice(voices: { lang: string }[], locale: string): { lang: s
     ?? voices.find((v) => v.lang.toLowerCase().split(/[-_]/)[0] === language) ?? null;
 }
 
-/** What is said for a question: its text, then each answer by number (a picture answer by its description). */
+/**
+ * What is said for a question: its text, then each answer by number (a picture answer by its description). Maths a
+ * teacher wrote is said as words, so a half is "one over two" rather than the LaTeX that spells it.
+ */
 export function questionSpeech(text: string, choices: string[], pictures?: ({ alt: string } | null | undefined)[] | null): string {
-  const parts = [text.trim()];
+  const parts = [textSpeech(text)];
   choices.forEach((c, i) => {
-    const said = c.trim() || pictures?.[i]?.alt?.trim() || "";
+    const said = textSpeech(c) || pictures?.[i]?.alt?.trim() || "";
     if (said) parts.push("Answer " + (i + 1) + ": " + said);
   });
   return parts.filter(Boolean).join(". ");

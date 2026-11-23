@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { MathText } from "@/components/MathText";
 import { Picture } from "@/components/Picture";
 import { SlideMedia, ReactionWall } from "@/components/live/SlideExtras";
 import { GameTile } from "@/components/Stage";
@@ -119,7 +120,7 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
       <div className="gl-card gl-host-panel gl-in">
         <div className="gl-host-panel-big">Put these in the right order</div>
         <ul className="gl-order-chips">
-          {question.choices.map((c, i) => <li key={i} style={{ "--i": i } as CSSProperties}>{c}</li>)}
+          {question.choices.map((c, i) => <li key={i} style={{ "--i": i } as CSSProperties}><MathText text={c} /></li>)}
         </ul>
       </div>
     );
@@ -161,7 +162,7 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
           ))}
         </div>
         <ul className="gl-order-chips">
-          {question.categorise.items.map((item, i) => <li key={i} style={{ "--i": i } as CSSProperties}>{item}</li>)}
+          {question.categorise.items.map((item, i) => <li key={i} style={{ "--i": i } as CSSProperties}><MathText text={item} /></li>)}
         </ul>
       </div>
     );
@@ -237,7 +238,7 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
         <div className="gl-host-panel-big">{right} of {answered} got the whole order right ({share}%)</div>
         <div className="gl-share" aria-hidden="true"><span style={{ width: share + "%" }} /></div>
         <ol className="gl-order-key">
-          {(closed.key?.order ?? []).map((item, i) => <li key={i}>{item}</li>)}
+          {(closed.key?.order ?? []).map((item, i) => <li key={i}><MathText text={item} /></li>)}
         </ol>
       </div>
     );
@@ -298,7 +299,7 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
             return (
               <div key={ci} className="gl-cat-result">
                 <div className="gl-cat-zone-label">{cat}</div>
-                {here.map((it, j) => <span key={j} className="gl-cat-item">{it.text}</span>)}
+                {here.map((it, j) => <span key={j} className="gl-cat-item"><MathText text={it.text} /></span>)}
               </div>
             );
           })}
@@ -428,8 +429,8 @@ export function HostSlide({ question, last, onNext, reactions = NO_REACTIONS }: 
         <button type="button" className="gl-btn gl-btn-big" onClick={onNext}>{last ? "Show podium" : "Next"}</button>
       </div>
       <article className="gl-card gl-slide gl-in">
-        <h1 className="gl-slide-title">{question.title}</h1>
-        {question.text && <p className="gl-slide-text">{question.text}</p>}
+        <h1 className="gl-slide-title"><MathText text={question.title ?? ""} /></h1>
+        {question.text && <p className="gl-slide-text"><MathText text={question.text} /></p>}
         <SlideMedia picture={question.image} video={question.video} title={question.title ?? "Slide"} />
       </article>
       <ReactionWall reactions={reactions} />

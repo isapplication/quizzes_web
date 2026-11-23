@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { AnswerShape, shapeName, shapeNumber } from "@/components/AnswerShape";
+import { MathTools } from "@/components/MathText";
 import { PictureField } from "@/components/PictureField";
 import { StandardField } from "@/components/StandardField";
 import { POINTS, TIMES } from "@/lib/content";
@@ -73,6 +74,8 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
         <label htmlFor={id + "-text"}>{slide ? "Text (optional)" : "Question"}</label>
         <textarea id={id + "-text"} rows={slide ? 4 : 2} maxLength={max} value={q.text} onChange={(e) => onChange({ text: e.target.value })}
                   placeholder={slide ? "What the class reads on the big screen" : "Type your question"} />
+        <MathTools fieldId={id + "-text"} value={q.text} onChange={(text) => onChange({ text })}
+                   label={slide ? "the slide text" : "the question"} />
         <p className="hint">{q.text.length} / {max}</p>
       </div>
 
@@ -185,6 +188,9 @@ function ChoiceFields({ q, onChange, pictures: withPictures }: {
   const one = q.type === "QUIZ" || q.type === "TRUE_FALSE";
   const many = q.type === "MULTI_SELECT";
   const editable = q.type !== "TRUE_FALSE";
+  // One set of maths buttons for the whole fieldset, writing into the answer the teacher last had the cursor in.
+  const [active, setActive] = useState(0);
+  const chosen = Math.min(active, q.choices.length - 1);
   const legend = one ? "Answers: mark the correct one" : many ? "Answers: tick every correct one (not all of them)" : "Answers: a poll has no correct answer";
 
   const pictures = q.choices.map((_, k) => q.choiceImages?.[k] ?? null);
@@ -221,7 +227,8 @@ function ChoiceFields({ q, onChange, pictures: withPictures }: {
           <div key={i} className={"answer-edit" + (right ? " correct" : "")} style={{ background: `var(--a${n})`, color: `var(--a${n}-text)` }}>
             <AnswerShape index={i} size={22} color="currentColor" />
             {editable ? (
-              <input type="text" aria-label={name} maxLength={LIMITS.answer} value={c} onChange={(e) => setChoice(i, e.target.value)}
+              <input type="text" id={id + "-choice-" + i} aria-label={name} maxLength={LIMITS.answer} value={c}
+                     onChange={(e) => setChoice(i, e.target.value)} onFocus={() => setActive(i)}
                      placeholder={pictures[i] ? "Text (optional)" : "Answer " + (i + 1) + (i >= 2 ? " (optional)" : "")} />
             ) : (
               <span className="answer-edit-fixed">{c}</span>
@@ -244,6 +251,10 @@ function ChoiceFields({ q, onChange, pictures: withPictures }: {
           </div>
         );
       })}
+      {editable && (
+        <MathTools fieldId={id + "-choice-" + chosen} value={q.choices[chosen] ?? ""}
+                   onChange={(text) => setChoice(chosen, text)} label={"answer " + (chosen + 1)} />
+      )}
       {editable && q.choices.length < LIMITS.maxChoices && (
         <button type="button" className="btn btn-light" onClick={() => onChange({ choices: [...q.choices, ""], choiceImages: [...pictures, null] })}>
           + Add an answer <span className="muted">({q.choices.length} of {LIMITS.maxChoices})</span>

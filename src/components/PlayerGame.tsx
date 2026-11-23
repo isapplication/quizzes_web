@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GameTile, GameTimer, ordinal, TeamBadge, useCountdown } from "./Stage";
 import { AnswerShape, shapeNumber } from "./AnswerShape";
+import { MathText } from "./MathText";
 import { OrderList } from "./ActivityRound";
 import { CategoriseForm, type CategoriseShown, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, type ScaleShown, type SliderShown,
   SliderForm, TypeAnswerForm, VotesForm } from "./AnswerInputs";
@@ -42,7 +43,7 @@ interface Question {
   categorise?: CategoriseShown;
   /** SLIDE: its title (the text is the body). */
   title?: string;
-  /** Confidence (Wave 2c): the boosts this question takes (50, 75, 100); missing when it takes none. */
+  /** Confidence (Wave 2c): the boosts this question takes, as the server lists them; missing when it takes none. */
   boosts?: number[];
   /** Team talk (Wave 2d): answers open (and the timer starts) at this server time. */
   talkEndsAt?: number;
@@ -431,7 +432,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {!compact && (
               <div className="gl-q-with-speaker">
                 <h1 className="gl-card gl-q">
-                  {question.visual && <span className="gl-visual" aria-hidden="true">{question.visual}</span>}{question.text}
+                  {question.visual && <span className="gl-visual" aria-hidden="true">{question.visual}</span>}<MathText text={question.text} />
                 </h1>
                 <ReadAloudButton text={questionSpeech(question.text, question.choices, question.choiceImages)} />
               </div>

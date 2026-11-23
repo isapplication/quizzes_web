@@ -3,7 +3,9 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import type { Band } from "@/lib/gameLook";
 import { AnswerShape, shapeName, shapeNumber } from "./AnswerShape";
+import { MathText } from "./MathText";
 import { Picture } from "./Picture";
+import { textSpeech } from "@/lib/math";
 import { type ShownPicture, visibleText } from "@/lib/media";
 
 /** One answer option in the school's answer colours, always with its shape and text (never colour alone). */
@@ -37,7 +39,7 @@ export function AnswerTile({
     >
       <AnswerShape index={index} size={34} color="currentColor" />
       {picture && <Picture picture={picture} className="answer-picture" />}
-      {(!picture || visibleText(text, picture)) && <span className="answer-text">{text}</span>}
+      {(!picture || visibleText(text, picture)) && <span className="answer-text"><MathText text={text} /></span>}
       {state === "correct" && <span className="answer-mark">✓ Correct</span>}
       {count !== undefined && <span className="answer-count">{count}</span>}
     </button>
@@ -72,7 +74,7 @@ export function GameTile({ index, text, onClick, state, count, share, picture }:
   /** Results: this answer's bar, 0 to 100 against the most chosen (the count says the number). */
   share?: number;
 }) {
-  const said = text || picture?.alt || "";
+  const said = textSpeech(text) || picture?.alt || "";
   const label = shapeName(index) + ": " + said + (state === "correct" ? ", the right answer" : "")
     + (count !== undefined ? `, ${count} chose it` : "");
   return (
@@ -81,7 +83,7 @@ export function GameTile({ index, text, onClick, state, count, share, picture }:
             aria-label={label} aria-pressed={onClick ? state === "chosen" : undefined}>
       <span className="gl-shape"><AnswerShape index={index} color="currentColor" /></span>
       {picture && <Picture picture={picture} className="gl-tile-picture" />}
-      {text && (!picture || visibleText(text, picture)) && <span className="gl-tile-text">{text}</span>}
+      {text && (!picture || visibleText(text, picture)) && <span className="gl-tile-text"><MathText text={text} /></span>}
       {count !== undefined && <span className="gl-count">{count}</span>}
       {share !== undefined && <span className="gl-tile-bar" aria-hidden="true"><span style={{ width: share + "%" }} /></span>}
       {state === "correct" && <span className="gl-mark" aria-hidden="true">✓ Correct</span>}
@@ -105,10 +107,10 @@ export function GameCheckTile({ index, text, checked, onChange, disabled, pictur
     <label className={"gl-tile gl-check" + (checked ? " is-chosen" : "")} data-n={shapeNumber(index)}
            style={{ "--i": index } as CSSProperties}>
       <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)}
-             aria-label={shapeName(index) + ": " + (text || picture?.alt || "")} />
+             aria-label={shapeName(index) + ": " + (textSpeech(text) || picture?.alt || "")} />
       <span className="gl-shape"><AnswerShape index={index} color="currentColor" /></span>
       {picture && <Picture picture={picture} className="gl-tile-picture" />}
-      {text && (!picture || visibleText(text, picture)) && <span className="gl-tile-text">{text}</span>}
+      {text && (!picture || visibleText(text, picture)) && <span className="gl-tile-text"><MathText text={text} /></span>}
     </label>
   );
 }
@@ -178,13 +180,40 @@ export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
 export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED";
 
-/** The game modes a teacher can host, with the one-line description shown when choosing (wave2-contract.md). */
+/**
+ * The game modes a teacher can host (wave2-contract.md). Each card says what the mode trains and the lesson it suits,
+ * because a teacher choosing one is deciding how to teach the next ten minutes, not picking a name. The three modes
+ * that allow a Confidence bet say so, so the setting below the list is found rather than stumbled on.
+ */
 export const GAME_MODES: { value: GameModeValue; label: string; text: string }[] = [
-  { value: "CLASSIC", label: "Classic", text: "Everyone for themselves. Faster right answers earn more points." },
-  { value: "TEAM", label: "Team", text: "Players are put in even teams as they join. A team scores its members' average." },
-  { value: "ACCURACY", label: "Accuracy", text: "No timer and no rush: every right answer earns the same. You close each question." },
-  { value: "LECTURE", label: "Lecture", text: "Check understanding without a contest: no timer, no points, no leaderboard." },
-  { value: "UNPLUGGED", label: "Unplugged", text: "No devices for students. The class talks it over and you tap their answer here." },
+  {
+    value: "CLASSIC", label: "Classic",
+    text: "Trains quick recall under a little pressure: everyone plays alone, and faster right answers score more. "
+      + "Use it to revise ground the class has already covered, or to end a lesson on a high. "
+      + "Players can back an answer with a Confidence bet.",
+  },
+  {
+    value: "TEAM", label: "Team",
+    text: "Trains reasoning out loud: players join even teams and a team scores its members' average, so the quiet "
+      + "ones count. Use it when you want them arguing a method, or when devices are short — one per team is enough. "
+      + "Teams can back an answer with a Confidence bet.",
+  },
+  {
+    value: "ACCURACY", label: "Accuracy",
+    text: "Trains care over speed: no timer, every right answer scores the same, and you close each question when the "
+      + "class is ready. Use it for new or hard material, and for students the clock rattles. "
+      + "Players can back an answer with a Confidence bet.",
+  },
+  {
+    value: "LECTURE", label: "Lecture",
+    text: "Checks who has understood, with nothing at stake: no timer, no points, no leaderboard. "
+      + "Use it in the middle of explaining something, to decide whether to move on or teach it again.",
+  },
+  {
+    value: "UNPLUGGED", label: "Unplugged",
+    text: "Trains whole-class reasoning with no student devices at all: the class talks each question over and you "
+      + "tap their answer on this screen. Use it when devices are away, broken or simply not needed.",
+  },
 ];
 
 /** Players may add a boost to their answers in these modes (Confidence). */
