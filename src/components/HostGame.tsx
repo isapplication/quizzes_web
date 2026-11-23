@@ -6,6 +6,17 @@ import { api, ApiError } from "@/lib/api";
 import { isIndependent, useMe } from "@/lib/me";
 import { CONFIDENCE_MODES, GAME_MODES, type GameModeValue, TEAM_TALK_SECONDS } from "@/components/Stage";
 import { lookChoices } from "@/lib/gameLook";
+import { CHARACTERS } from "@/lib/characters";
+import { CharacterAvatar } from "@/components/live/CharacterAvatar";
+
+/** How long a wrong answer can hold a player back on the next question. */
+const WRONG_PENALTY_SECONDS = [0, 3, 5, 10];
+
+/** A setting left empty is off; anything that isn't a whole number above zero counts as empty. */
+function orOff(value: string): number | null {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
 
 /** One of the workspace's own quizzes, or a library quiz played in place (nothing is copied). */
 export type HostTarget = { quizId: string } | { libraryQuizId: string };
@@ -35,6 +46,14 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const [look, setLook] = useState(looks[0].value);
   const [shuffle, setShuffle] = useState(false);
   const [roomCheck, setRoomCheck] = useState(false);
+  // Where the game ends, and how it is paced. Empty minutes or points mean the game ends with its questions.
+  const [endMinutes, setEndMinutes] = useState("");
+  const [scoreGoal, setScoreGoal] = useState("");
+  const [lateJoin, setLateJoin] = useState(true);
+  const [showCorrect, setShowCorrect] = useState(true);
+  const [wrongPenalty, setWrongPenalty] = useState(0);
+  const [mastery, setMastery] = useState(false);
+  const [banned, setBanned] = useState<number[]>([]);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const skipped = total - playable;
@@ -65,6 +84,11 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           teamNames: mode === "TEAM" && teamNames.some((n) => n !== undefined) ? shownNames : null,
           mode, teamCount: mode === "TEAM" ? teams : null, lookGrade: look, shuffle,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: canBoost && confidence,
+          endAfterMinutes: orOff(endMinutes), scoreGoal: orOff(scoreGoal), mastery,
+          // Nobody joins an Unplugged game on a device, so its player settings are left as they are.
+          lateJoin: unplugged ? null : lateJoin, showCorrect: unplugged ? null : showCorrect,
+          wrongPenaltySeconds: unplugged ? null : wrongPenalty,
+          bannedCharacters: unplugged || banned.length === 0 ? null : banned,
         },
       });
       router.push("/teacher/host/" + game.pin);
@@ -134,9 +158,11 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           </div>
         )}
         {canBoost && (
-          <label className="check">
+          // Its own class, so the "give Confidence its own entry" styling never depends on where the
+          // other settings sit in this fieldset.
+          <label className="check confidence-choice">
             <input type="checkbox" checked={confidence} onChange={(e) => setConfidence(e.target.checked)} />
-            <span>Confidence <span className="muted">(after answering, players may bet 50, 75 or 100 points that they&apos;re right: won if right, lost if wrong)</span></span>
+            <span>Confidence <span className="muted">(after answering, players may bet 150, 300 or 500 points that they&apos;re right: won if right, lost if wrong)</span></span>
           </label>
         )}
       </fieldset>
@@ -151,6 +177,62 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
         <span>Shuffle questions and answers <span className="muted">(the same order for every player)</span></span>
       </label>
+      <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
+        <legend style={{ fontWeight: 600, marginBottom: 6 }}>When does the game end?</legend>
+        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <label htmlFor="end-minutes">After</label>
+          <input id="end-minutes" type="number" min={1} max={180} step={1} inputMode="numeric" style={{ width: 90 }}
+                 value={endMinutes} onChange={(e) => setEndMinutes(e.target.value)} aria-describedby="end-minutes-hint" />
+          <span id="end-minutes-hint" className="muted">minutes, to fit your lesson. Leave empty to play every question.</span>
+        </div>
+        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <label htmlFor="score-goal">Or when a player reaches</label>
+          <input id="score-goal" type="number" min={1} max={1000000} step={100} inputMode="numeric" style={{ width: 110 }}
+                 value={scoreGoal} onChange={(e) => setScoreGoal(e.target.value)} aria-describedby="score-goal-hint" />
+          <span id="score-goal-hint" className="muted">points. Leave empty for no goal.</span>
+        </div>
+        <label className="check">
+          <input type="checkbox" checked={mastery} onChange={(e) => setMastery(e.target.checked)} />
+          <span>Bring back questions the class got wrong <span className="muted">(after the last question, worst first, three times at most each)</span></span>
+        </label>
+      </fieldset>
+      {!unplugged && (
+        <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
+          <legend style={{ fontWeight: 600, marginBottom: 6 }}>Players</legend>
+          <label className="check">
+            <input type="checkbox" checked={lateJoin} onChange={(e) => setLateJoin(e.target.checked)} />
+            <span>Let players join after the game starts <span className="muted">(off: only those in the lobby play{shared ? "; teams sharing a device never join late" : ""})</span></span>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={showCorrect} onChange={(e) => setShowCorrect(e.target.checked)} />
+            <span>Tell players if they were right <span className="muted">(off: their phone says the answer is in, and only your screen shows the right one)</span></span>
+          </label>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <label htmlFor="wrong-penalty">Pause after a wrong answer</label>
+            <select id="wrong-penalty" value={wrongPenalty} onChange={(e) => setWrongPenalty(Number(e.target.value))}
+                    aria-describedby="wrong-penalty-hint">
+              {WRONG_PENALTY_SECONDS.map((s) => <option key={s} value={s}>{s === 0 ? "None" : s + " seconds"}</option>)}
+            </select>
+            <span id="wrong-penalty-hint" className="muted">A player who was wrong waits this long before they can answer the next question.</span>
+          </div>
+          <details>
+            <summary>Characters players can pick{banned.length > 0 && <> · {banned.length} taken out</>}</summary>
+            <fieldset className="stack" style={{ border: 0, padding: "8px 0 0", margin: 0, gap: 6 }}>
+              <legend className="muted" style={{ marginBottom: 4 }}>Tick a character to take it out of this game.</legend>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(150px, 100%), 1fr))", gap: 6 }}>
+                {CHARACTERS.map((character, i) => (
+                  <label key={character.name} className="check">
+                    <input type="checkbox" checked={banned.includes(i)}
+                           onChange={(e) => setBanned((old) => e.target.checked ? [...old, i] : old.filter((b) => b !== i))} />
+                    <CharacterAvatar character={i} size={28} />
+                    <span>{character.name}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </details>
+        </fieldset>
+      )}
       {!signedInOnly && !unplugged && (
         <label className="check">
           <input type="checkbox" checked={roomCheck} onChange={(e) => setRoomCheck(e.target.checked)} />

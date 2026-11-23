@@ -47,6 +47,8 @@ interface JoinInfo {
   /** Wave 2d: SHARED when each device plays as one team, picked from {@code teams}, with up to 5 first names. */
   teamDevices?: "EACH" | "SHARED" | null;
   teams?: string[] | null;
+  /** The characters (0 to 23) this game's teacher took out; the picker leaves them out. */
+  bannedCharacters?: number[] | null;
 }
 
 /** The most people who can share one device in a team game. */
@@ -132,6 +134,13 @@ function Play() {
     storeCharacter(n);
   }
 
+  // Characters this game's teacher took out. The one this device remembers is dropped when it is among them, so a
+  // student is never sent into the join with a character the game will refuse. It stays remembered for other games.
+  const banned = info?.bannedCharacters ?? [];
+  useEffect(() => {
+    if (character !== null && banned.includes(character)) setCharacter(null);
+  }, [info]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function join() {
     if (!info) return;
     // The join tap is the gesture that lets the game play sound on this phone.
@@ -206,7 +215,7 @@ function Play() {
               {info.joinAs === "SIGNED_IN" && (
                 <div className="gl-card gl-join-card gl-form">
                   <p style={{ margin: 0 }}>You&apos;re playing as <strong>{info.name}</strong>: your result is saved.</p>
-                  <CharacterPicker value={character} onChange={pickCharacter} />
+                  <CharacterPicker value={character} onChange={pickCharacter} banned={banned} />
                   <button className="gl-btn gl-btn-big" type="button" disabled={busy} onClick={join}>
                     {busy ? "Joining…" : "Join the game"}
                   </button>
@@ -264,7 +273,7 @@ function Play() {
                       Suggest a name
                     </button>
                   </div>
-                  <CharacterPicker value={character} onChange={pickCharacter} />
+                  <CharacterPicker value={character} onChange={pickCharacter} banned={banned} />
                   {info.roomCheck && <PatternPad value={pattern} onChange={(update) => { setPattern(update); setError(null); }} />}
                   <button className="gl-btn gl-btn-big" type="submit"
                           disabled={busy || nickname.trim().length < 2 || (!!info.roomCheck && pattern.length < 4)}>

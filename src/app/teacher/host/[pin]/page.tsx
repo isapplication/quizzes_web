@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { GAME_MODES, GameTimer, TeamBadge, useCountdown } from "@/components/Stage";
+import { MathText } from "@/components/MathText";
 import { GameLook } from "@/components/live/GameLook";
 import { Buddy, Confetti } from "@/components/live/LookArt";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
@@ -91,7 +92,22 @@ interface Question extends HostQuestion {
   timed?: boolean;
   /** Team talk: answers open (and the timer starts) at this server time. */
   talkEndsAt?: number;
+  /** Mastery ordering brought this question back: the class got it wrong earlier. */
+  repeat?: boolean;
 }
+
+/** How this game ends and how it is paced, as the teacher set it when hosting. */
+interface Pacing {
+  endAfterMinutes: number;
+  scoreGoal: number;
+  lateJoin: boolean;
+  showCorrect: boolean;
+  wrongPenaltySeconds: number;
+  mastery: boolean;
+}
+
+const NO_PACING: Pacing = { endAfterMinutes: 0, scoreGoal: 0, lateJoin: true, showCorrect: true,
+  wrongPenaltySeconds: 0, mastery: false };
 
 interface Closed extends HostClosed {
   answered: number;
@@ -141,6 +157,9 @@ function HostScreen() {
   const [playersJoin, setPlayersJoin] = useState(true);
   const [confidence, setConfidence] = useState(false);
   const [teamCount, setTeamCount] = useState(0);
+  // Where this game ends (0: with its questions) and the settings the lobby lists.
+  const [pacing, setPacing] = useState<Pacing>(NO_PACING);
+  const [endsAt, setEndsAt] = useState(0);
   // After a question closes: its answers first, then the leaderboard when the teacher asks for it.
   const [showBoard, setShowBoard] = useState(false);
   // How the class reacts to the slide on screen (part 2g), and whether questions are read aloud (part 2f; off until chosen).
@@ -164,6 +183,10 @@ function HostScreen() {
         setTeamNames((m.teamNames as string[]) ?? []);
         setTeamDevices(String(m.teamDevices ?? "EACH"));
         setTeamTalk(Number(m.teamTalkSeconds ?? 0));
+        setPacing({ endAfterMinutes: Number(m.endAfterMinutes ?? 0), scoreGoal: Number(m.scoreGoal ?? 0),
+          lateJoin: m.lateJoin !== false, showCorrect: m.showCorrect !== false,
+          wrongPenaltySeconds: Number(m.wrongPenaltySeconds ?? 0), mastery: m.mastery === true });
+        setEndsAt(Number(m.endsAt ?? 0));
         setPlayers((m.players as Player[]) ?? []);
         setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
         const phase = String(m.phase);
@@ -184,7 +207,9 @@ function HostScreen() {
             choiceImages: lq.choiceImages as HostQuestion["choiceImages"] });
           setClosed({ index: Number(lq.index), correctIndex: Number(lq.correctIndex), explanation: (lq.explanation as string) ?? null,
             counts: (lq.counts as number[]) ?? [], answered: 0, leaderboard: (m.leaderboard as Ranked[]) ?? [],
-            teams: (m.teams as TeamStanding[]) ?? undefined, last: Number(lq.index) + 1 >= Number(m.total),
+            teams: (m.teams as TeamStanding[]) ?? undefined,
+            // The server knows whether anything follows: mastery can owe a question, and a goal can end the game early.
+            last: typeof lq.last === "boolean" ? lq.last : Number(lq.index) + 1 >= Number(m.total),
             qtype: lq.qtype as string | undefined, correctIndexes: lq.correctIndexes as number[] | undefined,
             key: lq.key as HostClosed["key"], stats: lq.stats as HostClosed["stats"],
             shown: typeof lq.shown === "boolean" ? lq.shown : undefined });
@@ -211,6 +236,7 @@ function HostScreen() {
         setQuestion(m as unknown as Question);
         setReactions(NO_REACTIONS);
         setAnswered({ answered: 0, expected: Number(m.expected ?? 0) });
+        if (m.endsAt !== undefined) setEndsAt(Number(m.endsAt));
         setView("question");
         break;
       case "answers":
@@ -358,6 +384,12 @@ function HostScreen() {
               {mode === "ACCURACY" && <> · no timer: you close each question</>}
               {mode === "LECTURE" && <> · no timer, no points: you close each question</>}
               {confidence && <> · Confidence on: players may boost their answers</>}
+              {pacing.endAfterMinutes > 0 && <> · ends after {pacing.endAfterMinutes} {pacing.endAfterMinutes === 1 ? "minute" : "minutes"}</>}
+              {pacing.scoreGoal > 0 && <> · ends at {pacing.scoreGoal.toLocaleString()} points</>}
+              {!pacing.lateJoin && <> · nobody joins once it starts</>}
+              {!pacing.showCorrect && <> · players aren&apos;t told if they were right</>}
+              {pacing.wrongPenaltySeconds > 0 && <> · {pacing.wrongPenaltySeconds}-second pause after a wrong answer</>}
+              {pacing.mastery && <> · questions the class gets wrong come back</>}
             </p>
             {mode === "TEAM" && teamCount > 0 && (
               <div className="gl-row center">
@@ -411,6 +443,8 @@ function HostScreen() {
           <>
             <div className="gl-row">
               <span className="gl-pill">Question {question.index + 1} of {question.total}</span>
+              {question.repeat && <span className="gl-pill">Again · the class got this one wrong</span>}
+              <EndsIn endsAt={endsAt} serverNow={serverNow} />
               <span className="gl-spacer" />
               {question.timed !== false && band !== "h912" && (
                 <GameTimer band={band} openedAt={question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
@@ -428,7 +462,7 @@ function HostScreen() {
             {question.talkEndsAt && <TalkCountdown until={question.talkEndsAt} serverNow={serverNow} host />}
             <div className="gl-q-row gl-in">
               <h1 className="gl-card gl-q">
-                {question.visual && <span className="gl-visual" aria-hidden="true">{question.visual}</span>}{question.text}
+                {question.visual && <span className="gl-visual" aria-hidden="true">{question.visual}</span>}<MathText text={question.text} />
               </h1>
               <ReadAloudButton text={questionSpeech(question.text, question.choices, question.choiceImages)} locale={me.locale} />
               <Buddy grade={look} className="gl-buddy-side" />
@@ -451,6 +485,7 @@ function HostScreen() {
           <>
             <div className="gl-row">
               <span className="gl-pill">Question {closed.index + 1} of {question.total}</span>
+              <EndsIn endsAt={endsAt} serverNow={serverNow} />
               <span className="gl-spacer" />
               <button type="button" className="gl-btn gl-btn-big" onClick={() => (closed.leaderboard.length > 0 ? setShowBoard(true) : send("next"))}>
                 {closed.leaderboard.length > 0 ? (band === "m68" ? "High scores" : "Leaderboard") : lastQuestion ? "Show podium" : "Next question"}
@@ -458,8 +493,8 @@ function HostScreen() {
             </div>
             <div className="gl-q-row gl-in">
               <h1 className="gl-card gl-q">
-                {question.text}
-                {closed.explanation && <span className="gl-explain">{closed.explanation}</span>}
+                <MathText text={question.text} />
+                {closed.explanation && <span className="gl-explain"><MathText text={closed.explanation} /></span>}
               </h1>
               <Buddy grade={look} mood="happy" className="gl-buddy-side" />
             </div>
@@ -531,6 +566,16 @@ function HostScreen() {
       </main>
     </GameLook>
   );
+}
+
+/**
+ * How long the game has left when the teacher set a time limit: the open question closes and the podium comes up when
+ * it runs out. Nothing is drawn for a game that ends with its questions.
+ */
+function EndsIn({ endsAt, serverNow }: { endsAt: number; serverNow: () => number }) {
+  const left = useCountdown(endsAt || null, serverNow);
+  if (!endsAt) return null;
+  return <span className="gl-pill">Game ends in {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>;
 }
 
 function Board({ rows }: { rows: Ranked[] }) {
