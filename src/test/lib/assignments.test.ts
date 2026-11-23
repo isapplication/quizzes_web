@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueSoonText, rightText } from "../../lib/assignments";
+import { dueSoonText, goalText, rightText } from "../../lib/assignments";
 
 describe("rightText: how an attempt went, in words", () => {
   it("counts only scored questions as right", () => {
@@ -17,6 +17,24 @@ describe("rightText: how an attempt went, in words", () => {
 
   it("reads an older server's answer, which has no scored count", () => {
     expect(rightText({ correct: 3, questions: 4 })).toBe("3 of 4 right");
+  });
+});
+
+describe("goalText: an assignment's goals in words", () => {
+  it("says nothing for a plain assignment, one attempt and no goals", () => {
+    expect(goalText({})).toBeNull();
+    expect(goalText({ targetCorrect: null, targetAccuracy: null, maxAttempts: 1 })).toBeNull();
+  });
+
+  it("names each goal that is set", () => {
+    expect(goalText({ targetCorrect: 5 })).toBe("Done after 5 right");
+    expect(goalText({ targetAccuracy: 80 })).toBe("80% accuracy goal");
+    expect(goalText({ maxAttempts: 2 })).toBe("2 attempts each");
+  });
+
+  it("joins them in the order a teacher set them", () => {
+    expect(goalText({ targetCorrect: 5, targetAccuracy: 80, maxAttempts: 3 }))
+      .toBe("Done after 5 right · 80% accuracy goal · 3 attempts each");
   });
 });
 

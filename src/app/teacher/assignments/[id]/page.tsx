@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { QuestionResult } from "@/components/QuestionResult";
 import { api, ApiError } from "@/lib/api";
-import { AssignmentResults, AssignmentSummary, dueText, rightText } from "@/lib/assignments";
+import { AssignmentResults, AssignmentSummary, dueText, goalText, rightText } from "@/lib/assignments";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { ReportActions } from "@/components/ReportActions";
 import { hardQuestions } from "@/lib/reports";
@@ -61,7 +61,8 @@ function Results() {
       <PageHeader title={a.title}
                   description={<>{a.classCode ? "Class " + a.classCode : "Anyone with the link"}
                     {a.requireSignIn && " · signed-in students only"}{a.dueAt && <> · {dueText(a.dueAt)}</>}
-                    {" · "}{a.open ? "Open" : "Closed"}{a.practice && " · practice"}</>}
+                    {" · "}{a.open ? "Open" : "Closed"}{a.practice && " · practice"}
+                    {goalText(a) && <> · {goalText(a)}</>}</>}
                   action={a.open ? <button type="button" className="btn btn-light" onClick={close}>Close it</button> : undefined} />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {results.attempts.length > 0 && (

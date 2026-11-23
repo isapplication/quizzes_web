@@ -20,6 +20,10 @@ export function AssignBox({ target }: { target: HostTarget }) {
   const [practice, setPractice] = useState(false);
   const [due, setDue] = useState("");
   const [shuffle, setShuffle] = useState(false);
+  // The goals, all optional and kept as typed so an empty box means "no goal" (V60).
+  const [targetCorrect, setTargetCorrect] = useState("");
+  const [targetAccuracy, setTargetAccuracy] = useState("");
+  const [maxAttempts, setMaxAttempts] = useState("1");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [made, setMade] = useState<AssignmentSummary | null>(null);
@@ -36,6 +40,10 @@ export function AssignBox({ target }: { target: HostTarget }) {
           ...target, classCode: classCode || null, requireSignIn: school && signedInOnly, practice,
           // The picker gives local time; the API wants an instant.
           dueAt: due ? new Date(due).toISOString() : null, shuffle,
+          // An empty goal box is no goal at all, not zero; the server checks the numbers against the quiz.
+          targetCorrect: targetCorrect ? Number(targetCorrect) : null,
+          targetAccuracy: practice && targetAccuracy ? Number(targetAccuracy) : null,
+          maxAttempts: Number(maxAttempts) || 1,
         },
       }));
     } catch (err) {
@@ -63,6 +71,10 @@ export function AssignBox({ target }: { target: HostTarget }) {
           {made.dueAt && <> {dueText(made.dueAt)}.</>}
           {made.shuffle && <> Each student gets their own order of questions and answers.</>}
           {made.practice && <> Practice: wrong answers come back at the end, up to 2 more times.</>}
+          {made.targetCorrect && <> They finish as soon as they have {made.targetCorrect} right.</>}
+          {made.targetAccuracy && <> Wrong questions come back until they are {made.targetAccuracy}% right.</>}
+          {made.maxAttempts !== undefined && made.maxAttempts > 1
+            && <> Each signed-in student can take it {made.maxAttempts} times.</>}
         </p>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <input type="text" readOnly value={made.link} aria-label="Assignment link" style={{ flex: "1 1 260px", minWidth: 0 }}
@@ -116,6 +128,36 @@ export function AssignBox({ target }: { target: HostTarget }) {
       <p className="hint" id="assign-practice-hint" style={{ margin: 0 }}>
         A question answered wrong comes back at the end, up to 2 more times. The score counts first tries only.
       </p>
+      <div className="row" style={{ gap: 18, flexWrap: "wrap", alignItems: "flex-start" }}>
+        <div className="field" style={{ flex: "0 1 190px" }}>
+          <label htmlFor="assign-target-correct">Done after (optional)</label>
+          <input id="assign-target-correct" type="number" inputMode="numeric" min={1} step={1} value={targetCorrect}
+                 aria-describedby="assign-target-correct-hint" onChange={(e) => setTargetCorrect(e.target.value)} />
+          <p className="hint" id="assign-target-correct-hint" style={{ margin: "4px 0 0" }}>
+            Questions right. A student finishes there, however many are left.
+          </p>
+        </div>
+        {practice && (
+          <div className="field" style={{ flex: "0 1 190px" }}>
+            <label htmlFor="assign-target-accuracy">Accuracy goal (optional)</label>
+            <input id="assign-target-accuracy" type="number" inputMode="numeric" min={1} max={100} step={1}
+                   value={targetAccuracy} aria-describedby="assign-target-accuracy-hint"
+                   onChange={(e) => setTargetAccuracy(e.target.value)} />
+            <p className="hint" id="assign-target-accuracy-hint" style={{ margin: "4px 0 0" }}>
+              Per cent right. Wrong questions keep coming back until a student reaches it.
+            </p>
+          </div>
+        )}
+        <div className="field" style={{ flex: "0 1 190px" }}>
+          <label htmlFor="assign-max-attempts">Attempts each</label>
+          <input id="assign-max-attempts" type="number" inputMode="numeric" min={1} max={10} step={1} value={maxAttempts}
+                 aria-describedby="assign-max-attempts-hint" onChange={(e) => setMaxAttempts(e.target.value)} />
+          <p className="hint" id="assign-max-attempts-hint" style={{ margin: "4px 0 0" }}>
+            1 to 10, for signed-in students. Anyone doing it with a nickname is not recognised, so their tries are
+            not counted.
+          </p>
+        </div>
+      </div>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       <div className="row">
         <button type="submit" className="btn btn-secondary" disabled={busy}>{busy ? "Assigning…" : "Assign"}</button>

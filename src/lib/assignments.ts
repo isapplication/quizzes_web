@@ -23,6 +23,25 @@ export interface AssignmentSummary {
   shuffle?: boolean;
   /** Practice (Wave 3): a question answered not fully right comes back at the end, up to 2 more times. */
   practice?: boolean;
+  /** Done after this many questions right (null: when the questions run out). */
+  targetCorrect?: number | null;
+  /** The share of the questions to get right, 1 to 100; wrong ones come back until it is reached (practice only). */
+  targetAccuracy?: number | null;
+  /** How many attempts one signed-in student may make, 1 to 10 (1 from an older server). */
+  maxAttempts?: number;
+}
+
+/**
+ * An assignment's goals in words, for the teacher: "Done after 5 right · 80% accuracy goal · 2 attempts each", or
+ * null when it has none of them (the plain assignment every teacher knows).
+ */
+export function goalText(a: { targetCorrect?: number | null; targetAccuracy?: number | null; maxAttempts?: number }): string | null {
+  const parts = [
+    a.targetCorrect ? "Done after " + a.targetCorrect + " right" : null,
+    a.targetAccuracy ? a.targetAccuracy + "% accuracy goal" : null,
+    a.maxAttempts && a.maxAttempts > 1 ? a.maxAttempts + " attempts each" : null,
+  ];
+  return parts.filter(Boolean).join(" · ") || null;
 }
 
 export interface AssignmentResults {
@@ -133,6 +152,12 @@ export interface PlayState {
   /** The attempt's flashcards, and how many the student knew. */
   cards?: number;
   cardsKnown?: number;
+  /** The assignment finishes after this many right, so the screen counts towards it; null when it has no goal. */
+  targetCorrect?: number | null;
+  /** The questions right at any try: what the goal counts (the same as correct outside a practice assignment). */
+  rightInTheEnd?: number;
+  /** Once finished: how many more attempts this signed-in student may start. Null for a guest, who is not counted. */
+  attemptsLeft?: number | null;
 }
 
 export interface Answered {

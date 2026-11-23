@@ -11,6 +11,7 @@ import { CategoriseForm, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, Sl
 import { ACTIVITY_TYPES, ActivityAnswer, Answered, dueText, PlayInfo, PlayState, tryText, type TypedAnswer, typedAnswer } from "@/lib/assignments";
 import { keyText, outcomeOf, pickOf } from "@/lib/questionTypes";
 import { LoadingState } from "@/components/ui/States";
+import { MathText } from "@/components/MathText";
 import { PinForm } from "@/components/ImageQuestion";
 import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
@@ -201,7 +202,7 @@ export default function AssignmentPage() {
               </div>
             )}
             {q.visual && <span className="question-visual-big" aria-hidden="true">{q.visual}</span>}
-            <div className="question-text">{q.text}</div>
+            <div className="question-text"><MathText text={q.text} /></div>
             {q.type !== "CARD" || !feedback ? (
               <ActivityRound key={q.index} q={q} feedback={feedback} busy={busy} onAnswer={answer} />
             ) : null}
@@ -221,11 +222,11 @@ export default function AssignmentPage() {
           <>
             <div className="assignment-progress">
               <span>{q.index + 1} of {q.total}</span>
-              <span>{state.correct} right so far</span>
+              <span>{rightSoFar(state)}</span>
             </div>
             <article className="assignment-slide">
               <h1>{q.title}</h1>
-              {q.text && <p>{q.text}</p>}
+              {q.text && <p><MathText text={q.text} /></p>}
               <SlideMedia picture={q.image} video={q.video} title={q.title ?? "Slide"} />
             </article>
             <div className="row" style={{ justifyContent: "center" }}>
@@ -240,11 +241,11 @@ export default function AssignmentPage() {
           <>
             <div className="assignment-progress">
               <span>Question {q.index + 1} of {q.total}{tryText(q.tryNumber) && <span className="chip try-chip">{tryText(q.tryNumber)}</span>}</span>
-              <span>{state.correct} right so far</span>
+              <span>{rightSoFar(state)}</span>
             </div>
             {q.visual && <span className="question-visual-big" aria-hidden="true">{q.visual}</span>}
             <div className="question-text-row">
-              <div className="question-text">{q.text}</div>
+              <div className="question-text"><MathText text={q.text} /></div>
               <ReadAloudButton text={questionSpeech(q.text, q.choices, q.choiceImages)} />
             </div>
             {pick !== "point" && <Picture picture={q.image} className="stage-q-picture" main />}
@@ -305,7 +306,7 @@ export default function AssignmentPage() {
               )}
               {answerWords && <div style={{ fontSize: 18, fontWeight: 400 }}>The answer: {answerWords}</div>}
             </div>
-            <div className="question-text">{q.text}</div>
+            <div className="question-text"><MathText text={q.text} /></div>
             <Picture picture={q.image} className="stage-q-picture" />
             {(pick === "one" || pick === "many") && (
               <div className="answer-grid">
@@ -341,12 +342,34 @@ export default function AssignmentPage() {
                   ? <>You knew {state.correct} of {state.total} cards. Go back over the others another time.</>
                   : <>{state.correct} of {state.scored ?? state.total} right · {state.score} points</>}
             </div>
+            {state.targetCorrect !== undefined && state.targetCorrect !== null
+              && (state.rightInTheEnd ?? state.correct) >= state.targetCorrect && (
+              <div style={{ fontSize: 16, fontWeight: 400 }}>
+                You reached the goal of {state.targetCorrect} right, so that was the end of it.
+              </div>
+            )}
+            {state.attemptsLeft !== undefined && state.attemptsLeft !== null && (
+              <div style={{ fontSize: 16, fontWeight: 400 }}>
+                {state.attemptsLeft > 0
+                  ? <>You can take this assignment {state.attemptsLeft === 1 ? "one more time" : state.attemptsLeft + " more times"}: open the link again when you&apos;re ready.</>
+                  : <>That was your last attempt at this assignment. Your teacher can give you another if you need one.</>}
+              </div>
+            )}
             <div style={{ fontSize: 16, fontWeight: 400 }}>Your teacher can see your answers.</div>
           </div>
         )}
       </main>
     </div>
   );
+}
+
+/**
+ * How many right so far: counted against the goal when the assignment has one ("3 of 5 right so far"), so the student
+ * can see how close they are to finishing. The goal counts a question right at any try, as the server does.
+ */
+function rightSoFar(state: PlayState): string {
+  const right = state.targetCorrect ? state.rightInTheEnd ?? state.correct : state.correct;
+  return right + (state.targetCorrect ? " of " + state.targetCorrect : "") + " right so far";
 }
 
 /** A worked solution (Wave 3), folded away until the student opens it: the steps, one per line. */
