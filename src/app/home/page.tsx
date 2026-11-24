@@ -17,6 +17,11 @@ import { AssignmentSummary, dueSoonText, dueText, MyAssignment, rightText } from
 import { isIndependent, isSchoolAdmin, isStaff, useMe } from "@/lib/me";
 import { GRADES } from "@/lib/school";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { MoreMenu } from "@/components/ui/MoreMenu";
+import { SubjectCover } from "@/components/ui/SubjectCover";
+import { toast } from "@/components/ui/Toast";
+import { BookOpen, Copy, Library, ListChecks, Pencil, Play, Rocket, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -77,14 +82,14 @@ function TeacherHome() {
 
   return (
     <div className="stack">
-      <PageHeader title={"Welcome, " + me.name}
-                  description={<>{me.school.name}{me.classes.length > 0 && <> · Classes {me.classes.join(", ")}</>}</>}
-                  action={
-                    <div className="row" style={{ gap: 8 }}>
-                      <button type="button" className="btn btn-light" onClick={() => setShowTemplates(true)}>Quick Launch</button>
-                      <Link className="btn btn-primary" href="/teacher/quiz/new">Create a quiz</Link>
-                    </div>
-                  } />
+      <PageHeader title={greeting() + ", " + firstName(me.name)}
+                  description={<>{me.school.name}{me.classes.length > 0 && <> · Classes {me.classes.join(", ")}</>}</>} />
+      <section aria-label="Start something" className="quick-actions">
+        <QuickAction href="/teacher/quiz/new" icon={Pencil} title="Create a quiz" text="Write your own questions in the editor." />
+        <QuickAction href="/teacher/studio" icon={Sparkles} title="Draft with AI" text="From a topic, a PDF or your notes." />
+        <QuickAction onClick={() => setShowTemplates(true)} icon={Rocket} title="Quick launch" text="Start from a ready-made game template." />
+        <QuickAction href="/library" icon={Library} title="Browse the library" text="Host or copy a quiz for any grade." />
+      </section>
       {showTemplates && (
         <TemplateSelector grade={me.grade ?? (grades[0] ?? 5)} onClose={() => setShowTemplates(false)}
                           onLaunched={(quizId) => router.push("/teacher/quiz/" + quizId + "/edit")} />
@@ -245,6 +250,7 @@ function MyQuizzes() {
   const [standard, setStandard] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
 
   const load = useCallback(() => {
     api<QuizSummary[]>("/api/v1/content/quizzes/mine" + (standard ? "?standard=" + encodeURIComponent(standard) : "")).then(setQuizzes)
@@ -268,10 +274,15 @@ function MyQuizzes() {
   }
 
   async function remove(q: QuizSummary) {
-    if (!window.confirm(`Delete "${q.title}"? Games already played keep their results.`)) return;
+    const ok = await confirm({
+      title: `Delete "${q.title}"?`, message: "Games already played keep their results. You can't undo this.",
+      confirmLabel: "Delete quiz", danger: true,
+    });
+    if (!ok) return;
     setBusy(q.quizId);
     try {
       await api("/api/v1/content/quizzes/" + q.quizId, { method: "DELETE" });
+      toast(`"${q.title}" was deleted.`);
       load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quizplayo could not delete the quiz.");
@@ -282,7 +293,7 @@ function MyQuizzes() {
   if (!quizzes) return error ? <div className="alert alert-danger">{error}</div> : <LoadingState rows={4} label="Loading your quizzes" />;
   if (quizzes.length === 0 && !standard) {
     return (
-      <EmptyState title="No quizzes yet" action={
+      <EmptyState icon={BookOpen} title="No quizzes yet" action={
         <div className="row" style={{ gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
           <Link className="btn btn-primary" href="/teacher/quiz/new">Create a quiz</Link>
           <Link className="btn btn-light" href="/library">Browse the library</Link>
@@ -308,34 +319,44 @@ function MyQuizzes() {
         <StandardFilter id="my-standard" value={standard} onCommit={setStandard} />
       </div>
       {shown.length === 0 && <p className="muted">No quiz matches. Try another word or grade.</p>}
-      <div className="quiz-grid">
+      <div className="library-grid">
         {shown.map((q) => {
           const published = !!q.versionId;
           const editable = q.source !== "BANK" && (q.ownerUserId === me.userId || isSchoolAdmin(me));
+          const href = "/teacher/quiz/" + q.quizId + (published ? "" : "/edit");
           return (
-            <article key={q.quizId} className="card quiz-card">
-              <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-                <span className="chip">{q.subject}</span>
-                <span className="chip">{gradeLabel(q.grade)}</span>
-                {!published && <span className="chip chip-warn">Draft</span>}
-                {q.source === "AI" && <span className="chip chip-new">AI Studio</span>}
+            <article key={q.quizId} className="library-card">
+              <SubjectCover subject={q.subject} labels={[gradeLabel(q.grade), ...(published ? [] : ["Draft"])]} />
+              <div className="library-card-body">
+                <h3><Link className="card-link" href={href}>{q.title}</Link></h3>
+                <p className="muted">{q.subject} · updated {new Date(q.updatedAt).toLocaleDateString()}</p>
+                <p className="library-card-facts">
+                  <span><ListChecks aria-hidden="true" />{q.questionCount} questions</span>
+                  {q.source === "AI" && <span><Sparkles aria-hidden="true" />AI Studio</span>}
+                </p>
               </div>
-              <h3><Link href={"/teacher/quiz/" + q.quizId + (published ? "" : "/edit")}>{q.title}</Link></h3>
-              <p className="muted">{q.questionCount} questions · updated {new Date(q.updatedAt).toLocaleDateString()}</p>
-              <div className="quiz-card-actions">
+              <footer>
                 {published
-                  ? <Link className="btn btn-primary" href={"/teacher/quiz/" + q.quizId}>Host</Link>
-                  : <Link className="btn btn-primary" href={"/teacher/quiz/" + q.quizId + "/edit"}>Finish and publish</Link>}
-                {editable && published && <Link className="btn btn-light" href={"/teacher/quiz/" + q.quizId + "/edit"}>Edit</Link>}
-                <button type="button" className="btn btn-light" disabled={busy === q.quizId} onClick={() => duplicate(q)}>Duplicate</button>
-                {editable && (
-                  <button type="button" className="btn btn-light" disabled={busy === q.quizId} onClick={() => remove(q)}>Delete</button>
-                )}
-              </div>
+                  ? <Link className="btn btn-primary btn-sm" href={"/teacher/quiz/" + q.quizId}><Play aria-hidden="true" />Host<span className="sr-only"> {q.title}</span></Link>
+                  : <Link className="btn btn-primary btn-sm" href={"/teacher/quiz/" + q.quizId + "/edit"}>Finish and publish<span className="sr-only"> {q.title}</span></Link>}
+                <MoreMenu label={"More for " + q.title}>
+                  {editable && published && <Link href={"/teacher/quiz/" + q.quizId + "/edit"}><Pencil aria-hidden="true" />Edit</Link>}
+                  <button type="button" disabled={busy === q.quizId} onClick={() => duplicate(q)}><Copy aria-hidden="true" />Duplicate</button>
+                  {editable && (
+                    <>
+                      <hr />
+                      <button type="button" className="danger" disabled={busy === q.quizId} onClick={() => remove(q)}>
+                        <Trash2 aria-hidden="true" />Delete…
+                      </button>
+                    </>
+                  )}
+                </MoreMenu>
+              </footer>
             </article>
           );
         })}
       </div>
+      {confirmDialog}
     </div>
   );
 }
@@ -661,4 +682,30 @@ function MyProgress() {
 function ordinalPlace(n: number): string {
   const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th";
   return n + s;
+}
+
+/** One quick action on the teacher's home: a link, or a button for things that open in place. */
+function QuickAction({ href, onClick, icon: Icon, title, text }: {
+  href?: string; onClick?: () => void; icon: LucideIcon; title: string; text: string;
+}) {
+  const inner = (
+    <>
+      <span className="quick-action-icon" aria-hidden="true"><Icon /></span>
+      <span className="quick-action-title">{title}</span>
+      <span className="quick-action-text">{text}</span>
+    </>
+  );
+  return href
+    ? <Link className="quick-action" href={href}>{inner}</Link>
+    : <button type="button" className="quick-action" onClick={onClick}>{inner}</button>;
+}
+
+function greeting(): string {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+function firstName(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  return /^(Mr|Ms|Mrs|Dr)\.?$/i.test(parts[0] ?? "") ? name : parts[0] || name;
 }

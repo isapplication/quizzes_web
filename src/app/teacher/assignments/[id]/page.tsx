@@ -10,6 +10,8 @@ import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/u
 import { ReportActions } from "@/components/ReportActions";
 import { hardQuestions } from "@/lib/reports";
 import { ShareLinks } from "@/components/ShareLinks";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { toast } from "@/components/ui/Toast";
 
 export default function AssignmentResultsRoute() {
   return (
@@ -25,6 +27,7 @@ function Results() {
   const [results, setResults] = useState<AssignmentResults | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
 
   const load = useCallback(() => {
     api<AssignmentResults>("/api/v1/assignments/" + id + "/results").then(setResults)
@@ -33,9 +36,14 @@ function Results() {
   useEffect(load, [load]);
 
   async function close() {
-    if (!window.confirm("Close this assignment? Nobody can start or carry on after that; the results stay.")) return;
+    const ok = await confirm({
+      title: "Close this assignment?", message: "Nobody can start or carry on after that. The results stay.",
+      confirmLabel: "Close assignment",
+    });
+    if (!ok) return;
     try {
       await api<AssignmentSummary>("/api/v1/assignments/" + id + "/close", { method: "POST" });
+      toast("The assignment is closed.");
       load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quizplayo could not close the assignment.");
@@ -116,6 +124,7 @@ function Results() {
                             : undefined} />
         ))}
       </ol>
+      {confirmDialog}
     </div>
   );
 }

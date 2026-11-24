@@ -12,6 +12,8 @@ import { api, ApiError } from "@/lib/api";
 import { Started, startTab } from "@/lib/auth";
 import { BRAND } from "@/lib/brand";
 import { isConsoleSession, isIndependent, isSchoolAdmin, isStaff, Me, MeProvider, useMe } from "@/lib/me";
+import { closePopoverOf, placeNextTo } from "@/lib/popover";
+import { Toaster } from "@/components/ui/Toast";
 import { announceSignedOutEverywhere, clearTabKey, signInAsSomeoneElse } from "@/lib/tab";
 
 /**
@@ -47,6 +49,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
         <ConfirmEmailBanner />
         {main}
         <Footer />
+        <Toaster />
       </div>
     );
   }
@@ -63,6 +66,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
         {main}
         <Footer />
       </div>
+      <Toaster />
     </div>
   );
 }
@@ -178,7 +182,7 @@ function NavLink({ item, current, onNavigate, count = 0 }: { item: NavItem; curr
 
 function PanelLink({ href, icon: Icon, children, onNavigate }: { href: string; icon: LucideIcon; children: React.ReactNode; onNavigate?: () => void }) {
   return (
-    <Link href={href} onClick={(e) => { closePopover(e.currentTarget); onNavigate?.(); }}>
+    <Link href={href} onClick={(e) => { closePopoverOf(e.currentTarget); onNavigate?.(); }}>
       <Icon aria-hidden="true" />{children}
     </Link>
   );
@@ -338,7 +342,7 @@ function UserMenu({ placement, variant, console = false }: { placement: "above" 
       setOpen(isOpen);
       if (isOpen) {
         window.dispatchEvent(new Event(COMMUNICATION_CHANGED));
-        placeWithoutAnchors(el, trigger.current, placement);
+        placeNextTo(el, trigger.current, placement);
       }
     };
     el.addEventListener("toggle", onToggle);
@@ -390,25 +394,6 @@ function UserMenu({ placement, variant, console = false }: { placement: "above" 
       </div>
     </div>
   );
-}
-
-/** Closes the popover a link sits in (navigation inside a popover does not close it by itself). */
-function closePopover(from: Element) {
-  from.closest<HTMLElement>("[popover]")?.hidePopover();
-}
-
-/**
- * Where CSS anchor positioning is missing, a popover would open in the middle of the screen: put it next to its
- * button instead (modern-web-guidance: navbar, fallbacks).
- */
-function placeWithoutAnchors(panelEl: HTMLElement, triggerEl: HTMLElement | null, placement: "above" | "below") {
-  if (!triggerEl || CSS.supports("position-area", "block-end")) return;
-  const t = triggerEl.getBoundingClientRect();
-  const p = panelEl.getBoundingClientRect();
-  const left = Math.min(Math.max(8, t.left), window.innerWidth - p.width - 8);
-  const top = placement === "above" ? Math.max(8, t.top - p.height - 8) : Math.min(t.bottom + 8, window.innerHeight - p.height - 8);
-  panelEl.style.left = left + "px";
-  panelEl.style.top = top + "px";
 }
 
 /** Where another person signs in: the account sign-in for staff, the school's page for its students. */

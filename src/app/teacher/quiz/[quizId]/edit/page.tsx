@@ -6,7 +6,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { EditorQuestion, Editing, SUBJECTS } from "@/lib/content";
-import { blank, changeType, fromServer, missing, QTYPES, QTYPE_LABEL, toServer, type QType } from "@/lib/questionTypes";
+import { blank, changeType, fromServer, missing, QTYPE_HINT, QTYPE_LABEL, toServer, type QType } from "@/lib/questionTypes";
+import {
+  ChartNoAxesColumn, CheckCheck, Cloud, Gauge, LayoutGrid, Lightbulb, ListChecks, ListOrdered, MapPin, MapPinned,
+  MessageSquareText, Plus, Presentation, SlidersHorizontal, TextCursorInput, ToggleLeft, type LucideIcon,
+} from "lucide-react";
+import { closePopoverOf } from "@/lib/popover";
 import { QuestionForm } from "@/components/QuestionForm";
 import { GRADES } from "@/lib/school";
 import { LoadingState } from "@/components/ui/States";
@@ -202,14 +207,7 @@ function Editor() {
               </li>
             ))}
           </ol>
-          <div className="editor-add" role="group" aria-labelledby="ed-add-label">
-            <span id="ed-add-label" className="editor-add-label">Add a question</span>
-            {QTYPES.map((t) => (
-              <button key={t} type="button" className={t === "QUIZ" ? "btn btn-secondary" : "btn btn-light"} onClick={() => add(t)}>
-                <span aria-hidden="true">+ </span>{QTYPE_LABEL[t]}
-              </button>
-            ))}
-          </div>
+          <AddQuestion onAdd={add} />
         </aside>
 
         <section className="editor-main card stack" aria-label="Question">
@@ -225,6 +223,49 @@ function Editor() {
                           onCopy={() => copy(selected)} onRemove={() => remove(selected)} />
           )}
         </section>
+      </div>
+    </div>
+  );
+}
+
+const QTYPE_ICON: Record<QType, LucideIcon> = {
+  QUIZ: ListChecks, TRUE_FALSE: ToggleLeft, MULTI_SELECT: CheckCheck, POLL: ChartNoAxesColumn, TYPE_ANSWER: TextCursorInput,
+  SLIDER: SlidersHorizontal, PUZZLE: ListOrdered, CATEGORISE: LayoutGrid, SLIDE: Presentation, SCALE: Gauge, WORD_CLOUD: Cloud,
+  OPEN_ENDED: MessageSquareText, PIN_ANSWER: MapPin, DROP_PIN: MapPinned, BRAINSTORM: Lightbulb,
+};
+
+/** The question types, grouped by what they are for. */
+const QTYPE_GROUPS: { label: string; types: QType[] }[] = [
+  { label: "Check what they know", types: ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "TYPE_ANSWER", "SLIDER", "PUZZLE", "CATEGORISE", "PIN_ANSWER"] },
+  { label: "Hear from everyone", types: ["POLL", "SCALE", "WORD_CLOUD", "OPEN_ENDED", "DROP_PIN", "BRAINSTORM"] },
+  { label: "Teach", types: ["SLIDE"] },
+];
+
+/** "Add a question": multiple choice in one click, every other type in a grouped panel with a line on each. */
+function AddQuestion({ onAdd }: { onAdd: (t: QType) => void }) {
+  return (
+    <div className="editor-add">
+      <button type="button" className="btn btn-primary btn-block" onClick={() => onAdd("QUIZ")}>
+        <Plus aria-hidden="true" />Add multiple choice
+      </button>
+      <button type="button" className="btn btn-block" popoverTarget="add-question-types">
+        <LayoutGrid aria-hidden="true" />Other question types
+      </button>
+      <div id="add-question-types" popover="auto" className="popover-panel add-types" aria-label="Question types">
+        {QTYPE_GROUPS.map((g) => (
+          <div key={g.label} role="group" aria-label={g.label} className="add-types-group">
+            <span className="add-types-label" aria-hidden="true">{g.label}</span>
+            {g.types.map((t) => {
+              const Icon = QTYPE_ICON[t];
+              return (
+                <button key={t} type="button" onClick={(e) => { closePopoverOf(e.currentTarget); onAdd(t); }}>
+                  <Icon aria-hidden="true" />
+                  <span><strong>{QTYPE_LABEL[t]}</strong><span className="add-types-hint">{QTYPE_HINT[t]}</span></span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </div>
     </div>
   );
