@@ -233,7 +233,8 @@ function NavDrawer({ ref, unread, onOpenChange }: {
     const sheetEl = sheet.current;
     const scrollerEl = scroller.current;
     if (!dialog || !sheetEl || !scrollerEl) return;
-    const threshold = 1 / window.innerWidth;
+    // A hidden or background tab can report a width of 0; keep the threshold a real number.
+    const threshold = 1 / Math.max(window.innerWidth, 100);
     const watch = new IntersectionObserver((entries) => {
       const entry = entries.at(-1);
       if (!entry) return;

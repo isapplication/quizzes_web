@@ -1868,3 +1868,6 @@ input[type=text].pub-nick-input { inline-size: 100%; font-size: var(--text-2xl);
 .con-question { display: grid; gap: var(--space-2); }
 .con-question-text { font-weight: 600; color: var(--heading); }
 .con-question-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* Row headers (th scope=row) read as body text, not as column labels. */
+tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--text-sm); font-weight: 600; text-transform: none; letter-spacing: 0; white-space: normal; }
