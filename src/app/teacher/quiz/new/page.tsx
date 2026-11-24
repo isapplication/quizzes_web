@@ -40,7 +40,7 @@ function NewQuiz() {
 
   return (
     <div className="stack" style={{ maxWidth: 560 }}>
-      <PageHeader title="Create a quiz" description="Give it a name; you add the questions next." />
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title="Create a quiz" description="Give it a name; you add the questions next." />
       <form className="card stack" onSubmit={(e) => { e.preventDefault(); create(); }}>
         <div className="field">
           <label htmlFor="nq-title">Title</label>

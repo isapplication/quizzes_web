@@ -58,7 +58,7 @@ function Results() {
 
   return (
     <div className="stack">
-      <PageHeader title={a.title}
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={a.title}
                   description={<>{a.classCode ? "Class " + a.classCode : "Anyone with the link"}
                     {a.requireSignIn && " · signed-in students only"}{a.dueAt && <> · {dueText(a.dueAt)}</>}
                     {" · "}{a.open ? "Open" : "Closed"}{a.practice && " · practice"}

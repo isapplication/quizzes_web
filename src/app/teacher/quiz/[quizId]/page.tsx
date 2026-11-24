@@ -80,7 +80,7 @@ function Quiz() {
           {view.versionNo}
         </span>
       </div>
-      <PageHeader title={q.title} action={
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={q.title} action={
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           {canEdit && <a className="btn btn-light" href={"/teacher/quiz/" + quizId + "/edit"}>Edit</a>}
           <button className="btn btn-light" type="button" onClick={duplicate} disabled={copying}>

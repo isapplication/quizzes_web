@@ -42,14 +42,23 @@ export function StatusCard({ tone, title, children, actions, steps }: {
 }
 
 /** A signed-in page's heading row: title, short description, optional action on the right. */
-export function PageHeader({ title, description, action }: {
+export function PageHeader({ title, description, action, crumbs }: {
   title: string;
   description?: React.ReactNode;
   action?: React.ReactNode;
+  /** Where this page sits, for pages below a list: e.g. [{ href: "/library", label: "Library" }]. */
+  crumbs?: { href: string; label: string }[];
 }) {
   return (
     <div className="page-header">
       <div>
+        {crumbs && crumbs.length > 0 && (
+          <nav aria-label="Breadcrumb" className="breadcrumbs">
+            <ol>
+              {crumbs.map((c) => <li key={c.href}><Link href={c.href}>{c.label}</Link></li>)}
+            </ol>
+          </nav>
+        )}
         <h1>{title}</h1>
         {description && <p className="muted">{description}</p>}
       </div>

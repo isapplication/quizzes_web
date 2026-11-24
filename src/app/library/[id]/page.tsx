@@ -78,7 +78,7 @@ function LibraryQuiz() {
         <Link href={"/library?grade=" + q.grade}>Library</Link> · {gradeLabel(q.grade)} · {q.courseName}
         {q.unit && <> · {q.unit}</>}
       </p>
-      <PageHeader title={q.title} description={
+      <PageHeader crumbs={[{ href: "/library", label: "Library" }]} title={q.title} description={
         <>
           {q.format && <><span className="chip chip-activity">{FORMAT_LABEL[q.format]}</span> </>}
           <span className="chip chip-ai">{originLabel(q.origin)}</span>

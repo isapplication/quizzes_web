@@ -62,7 +62,7 @@ function ImportSlides() {
 
   return (
     <div className="stack" style={{ maxWidth: 560 }}>
-      <PageHeader title="Import slides"
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title="Import slides"
                   description="Turn a PowerPoint deck you already teach from into a quiz. Every slide comes across as it
                                looks, with its words, and you add questions between them." />
       <form className="card stack" onSubmit={(e) => { e.preventDefault(); void send(); }}>

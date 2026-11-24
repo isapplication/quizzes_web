@@ -54,7 +54,7 @@ function StudentTimeline() {
 
   return (
     <div className="stack">
-      <PageHeader title={report.name}
+      <PageHeader crumbs={[{ href: "/teacher/reports", label: "Reports" }]} title={report.name}
                   description={<>{report.grade !== null && <>{gradeLabel(report.grade)} · </>}Games and assignments your classes did</>}
                   action={<Link className="btn btn-light" href="/teacher/reports">All class reports</Link>} />
       <form className="report-filters" onSubmit={(e) => e.preventDefault()}>

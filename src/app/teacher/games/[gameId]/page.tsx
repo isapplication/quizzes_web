@@ -60,7 +60,7 @@ function GameReport() {
 
   return (
     <div className="stack">
-      <PageHeader title={report.quizTitle}
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={report.quizTitle}
                   description={<>{report.startedAt ? new Date(report.startedAt).toLocaleString() : "Not started"}
                     {" · "}{unplugged ? "Played together on the classroom screen"
                       : report.requireSignIn ? "Signed-in students" + (report.classCode ? " of " + report.classCode : "") : "Anyone with the PIN"}
