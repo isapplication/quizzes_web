@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Logo } from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
@@ -16,7 +17,7 @@ export function SiteHeader() {
         </Link>
         <button type="button" className="site-menu-button" aria-expanded={open} aria-controls="site-nav"
                 onClick={() => setOpen((o) => !o)}>
-          <span aria-hidden="true">☰</span><span className="sr-only">Menu</span>
+          <Menu size={20} aria-hidden="true" /><span className="sr-only">Menu</span>
         </button>
         <nav id="site-nav" aria-label="Main" className={open ? "site-nav open" : "site-nav"}>
           <Link href="/#features">Features</Link>

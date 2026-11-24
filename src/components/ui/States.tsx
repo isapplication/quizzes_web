@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Check, CircleAlert, Clock, Info, TriangleAlert, type LucideIcon } from "lucide-react";
 
 type Tone = "success" | "waiting" | "problem" | "info";
 
-const ICONS: Record<Tone, string> = { success: "✓", waiting: "…", problem: "!", info: "i" };
+const ICONS: Record<Tone, LucideIcon> = { success: Check, waiting: Clock, problem: TriangleAlert, info: Info };
 
 /** A focused page's card: status icon, title, message, next-step buttons, optional steps. */
 export function StatusCard({ tone, title, children, actions, steps }: {
@@ -12,9 +13,10 @@ export function StatusCard({ tone, title, children, actions, steps }: {
   actions?: { label: string; href: string; primary?: boolean }[];
   steps?: { label: string; done: boolean }[];
 }) {
+  const StatusIcon = ICONS[tone];
   return (
     <section className={"status-card status-" + tone} aria-live="polite">
-      <div className="status-icon" aria-hidden="true">{ICONS[tone]}</div>
+      <div className="status-icon" aria-hidden="true"><StatusIcon /></div>
       <h1>{title}</h1>
       {children && <div className="status-body">{children}</div>}
       {actions && actions.length > 0 && (
@@ -30,7 +32,7 @@ export function StatusCard({ tone, title, children, actions, steps }: {
         <ol className="status-steps" aria-label="What happens next">
           {steps.map((s, i) => (
             <li key={s.label} className={s.done ? "done" : undefined}>
-              <span>{s.done ? "✓" : i + 1}</span>{s.label}
+              <span>{s.done ? <Check size={14} aria-hidden="true" /> : i + 1}</span>{s.label}
             </li>
           ))}
         </ol>
@@ -65,9 +67,13 @@ export function LoadingState({ rows = 3, label = "Loading…" }: { rows?: number
   );
 }
 
-export function EmptyState({ title, children, action }: { title: string; children?: React.ReactNode; action?: React.ReactNode }) {
+/** Nothing to show yet: an optional icon, a title, one line on what to do, and the one action that does it. */
+export function EmptyState({ title, children, action, icon: Icon }: {
+  title: string; children?: React.ReactNode; action?: React.ReactNode; icon?: LucideIcon;
+}) {
   return (
     <div className="empty-state">
+      {Icon && <span className="empty-icon" aria-hidden="true"><Icon /></span>}
       <strong>{title}</strong>
       {children && <p className="muted">{children}</p>}
       {action}
@@ -78,6 +84,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="alert alert-danger error-state" role="alert">
+      <CircleAlert aria-hidden="true" />
       <span>{message}</span>
       {onRetry && <button type="button" className="btn btn-light" onClick={onRetry}>Try again</button>}
     </div>

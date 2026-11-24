@@ -17,7 +17,8 @@ const FILES: { kind: Kind; title: string; hint: string; accept: string }[] = [
 ];
 
 /** Defaults shown until the school picks its own: Quizplayo's blue, navy and amber. */
-const DEFAULTS = { primary: "#007fff", secondary: "#001b47", accent: "#f28c28" };
+// Same as the defaults in theme/tokens.css (#0b66e4 keeps white button text at WCAG AA).
+const DEFAULTS = { primary: "#0b66e4", secondary: "#001b47", accent: "#f28c28" };
 
 /** Brand settings: the school admin's own logo, browser icon, colours and terms. */
 export default function BrandPage() {

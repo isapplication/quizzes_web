@@ -1,10 +1,19 @@
 /*
- * Quizplayo design tokens. Defaults are the Quizplayo theme (plan-structure-sso-theme.md,
- * section 4). At sign-in the app replaces them with the school's own School Setup values, so a partner
- * school sees its colours without code changes. Components use only these variables, never raw colours.
+ * Quizplayo design tokens, in three layers.
+ *
+ * 1. School theme: the defaults are the Quizplayo theme (plan-structure-sso-theme.md, section 4). At sign-in the app
+ *    replaces them with the school's own School Setup / Brand values (lib/me.tsx applyTheme), so a school sees its
+ *    colours without code changes.
+ * 2. System tokens: type, spacing, radius, shadow, motion and sizes. The same for every school.
+ * 3. Colour roles: worked out from layer 1 with color-mix() and contrast-color(), so they follow the school's colours.
+ *
+ * Components use only these variables, never raw colours.
  */
+
+/* ---------- 1. School theme ---------- */
 :root {
-  --pc: #007fff;
+  /* #0b66e4, not #007fff: white text on it is 5.2:1 (WCAG AA); on #007fff it was 3.8:1. */
+  --pc: #0b66e4;
   --plc: #eaf2fa;
   --pgc: linear-gradient(90deg, #0B65FF, #2862C5);
   --sc: #001b47;
@@ -13,15 +22,14 @@
   --tlc: #fff1e3;
   --fc: #2862C5;
   --flc: #fef5da;
-  --success: green;
+  --success: #1f8a4c;
   --warning: #f7b924;
   --danger: #d92550;
 
   /* Neutrals for text, borders and page background. */
   --ink: #1f2a3d;
   --muted: #5b6577;
-  --border: #d6dde8;
-  --page: #f5f8fc;
+  --page: #f6f8fb;
   --card: #ffffff;
   --on-dark: #ffffff;
 
@@ -40,6 +48,109 @@
   --a6: var(--tc);
   --a6-text: var(--sc);
 
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --radius: 8px;
+  /* The Quizplayo logo's amber "playo" (the product mark, not a school colour). */
+  --brand-amber: #ffc233;
+}
+
+/* ---------- 2. System tokens ---------- */
+:root {
+  /* layout.tsx loads Plus Jakarta Sans with next/font and sets --font-sans. */
+  --font: var(--font-sans, "Plus Jakarta Sans"), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;   /* 12 */
+  --text-sm: 0.875rem;  /* 14 */
+  --text-base: 1rem;    /* 16 */
+  --text-lg: 1.125rem;  /* 18 */
+  --text-xl: 1.25rem;   /* 20 */
+  --text-2xl: 1.5rem;   /* 24 */
+  --text-3xl: 1.875rem; /* 30 */
+  --text-4xl: 2.25rem;  /* 36 */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+
+  --control-h: 40px;
+  --control-h-sm: 32px;
+  --control-h-lg: 48px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur: 200ms;
+
+  --page-narrow: 720px;
+  --page-wide: 1200px;
+}
+
+/* ---------- 3. Colour roles (derived from layer 1) ---------- */
+:root {
+  /* Text on the school's own colours: black or white, whichever reads better. contrast-color() where supported;
+     elsewhere the same WCAG luminance choice worked out with relative colours (modern-web-guidance: contrast-color). */
+  --wcag-y: 0.17913;
+  --on-pc: color(from var(--pc) xyz-d65 calc(max(0, sign(var(--wcag-y) - y)) * 0.9505) max(0, sign(var(--wcag-y) - y)) calc(max(0, sign(var(--wcag-y) - y)) * 1.089));
+  --on-sc: color(from var(--sc) xyz-d65 calc(max(0, sign(var(--wcag-y) - y)) * 0.9505) max(0, sign(var(--wcag-y) - y)) calc(max(0, sign(var(--wcag-y) - y)) * 1.089));
+  --on-danger: color(from var(--danger) xyz-d65 calc(max(0, sign(var(--wcag-y) - y)) * 0.9505) max(0, sign(var(--wcag-y) - y)) calc(max(0, sign(var(--wcag-y) - y)) * 1.089));
+  --on-success: color(from var(--success) xyz-d65 calc(max(0, sign(var(--wcag-y) - y)) * 0.9505) max(0, sign(var(--wcag-y) - y)) calc(max(0, sign(var(--wcag-y) - y)) * 1.089));
+
+  /* The school colour as text or an icon on white: lightness capped so a very light school colour stays readable. */
+  --pc-ink: color-mix(in oklab, var(--pc), black 30%);
+  --pc-ink: oklch(from var(--pc) min(l, 0.5) min(c, 0.16) h);
+  --pc-soft: color-mix(in oklab, var(--pc) 10%, var(--card));
+  --pc-soft-strong: color-mix(in oklab, var(--pc) 18%, var(--card));
+  --sc-soft: color-mix(in oklab, var(--sc) 6%, var(--card));
+
+  --surface: var(--card);
+  --surface-sunken: var(--page);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --heading: color-mix(in oklab, var(--sc) 70%, var(--ink));
+  --border: color-mix(in oklab, var(--ink) 14%, var(--card));
+  /* Form controls and outline buttons: at least 3:1 against white (WCAG 1.4.11). */
+  --border-strong: color-mix(in oklab, var(--ink) 50%, var(--card));
+  --ring: var(--pc-ink);
+
+  --success-soft: color-mix(in oklab, var(--success) 10%, var(--card));
+  --success-line: color-mix(in oklab, var(--success) 30%, var(--card));
+  --success-ink: color-mix(in oklab, var(--success), black 20%);
+  --warning-soft: color-mix(in oklab, var(--warning) 16%, var(--card));
+  --warning-line: color-mix(in oklab, var(--warning) 45%, var(--card));
+  --warning-ink: color-mix(in oklab, var(--warning), black 55%);
+  --danger-soft: color-mix(in oklab, var(--danger) 9%, var(--card));
+  --danger-line: color-mix(in oklab, var(--danger) 30%, var(--card));
+  --danger-ink: color-mix(in oklab, var(--danger), black 18%);
+
+  /* On dark surfaces (top bar, live stage): white at fixed strengths. */
+  --on-dark-muted: color-mix(in oklab, var(--on-dark) 78%, transparent);
+  --on-dark-line: color-mix(in oklab, var(--on-dark) 22%, transparent);
+  --on-dark-fill: color-mix(in oklab, var(--on-dark) 10%, transparent);
+  --scrim: color-mix(in oklab, var(--sc) 45%, transparent);
+  /* A darkening layer for small badges on coloured tiles and over pictures. */
+  --shade: color-mix(in oklab, black 25%, transparent);
+  --shade-strong: color-mix(in oklab, black 62%, transparent);
+
+  --shadow-tint: color-mix(in oklab, var(--sc) 14%, transparent);
+  --shadow-1: 0 1px 2px var(--shadow-tint), 0 1px 1px color-mix(in oklab, var(--sc) 6%, transparent);
+  --shadow-2: 0 4px 12px var(--shadow-tint), 0 1px 3px color-mix(in oklab, var(--sc) 8%, transparent);
+  --shadow-3: 0 16px 40px color-mix(in oklab, var(--sc) 22%, transparent), 0 2px 6px var(--shadow-tint);
+}
+@supports (color: contrast-color(red)) {
+  :root {
+    --on-pc: contrast-color(var(--pc));
+    --on-sc: contrast-color(var(--sc));
+    --on-danger: contrast-color(var(--danger));
+    --on-success: contrast-color(var(--success));
+  }
 }
