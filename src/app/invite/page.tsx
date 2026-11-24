@@ -90,10 +90,10 @@ export default function InvitePage() {
 
   return (
     <PublicShell narrow>
-      <div className="stack">
-        <div className="card stack">
-          <h1 style={{ margin: 0 }}>Join {invitation.schoolName} on Quizplayo</h1>
-          <p style={{ margin: 0 }}>
+      <div className="card stack auth-card pub-auth">
+        <div className="pub-auth-head">
+          <h1>Join {invitation.schoolName} on Quizplayo</h1>
+          <p>
             {invitation.schoolName} invited <strong>{invitation.email}</strong> to join as {ROLE_WORDS[invitation.role] ?? "staff"}.
           </p>
         </div>
@@ -123,35 +123,33 @@ function Accept({ token, invitation, signed }: { token: string; invitation: Invi
 
   if (signed?.account && signed.account.email === invitation.email) {
     return (
-      <div className="card stack">
-        <p style={{ margin: 0 }}>You&apos;re signed in as <strong>{signed.name}</strong>. {invitation.schoolName} is added to your
+      <div className="stack">
+        <p>You&apos;re signed in as <strong>{signed.name}</strong>. {invitation.schoolName} is added to your
           account, and you can switch between your workspaces from the menu under your name.</p>
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
-        <div className="row">
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={accept}>
-            {busy ? "Joining…" : "Join " + invitation.schoolName}
-          </button>
-        </div>
+        <button type="button" className="btn btn-primary btn-block pub-submit" disabled={busy} onClick={accept}>
+          {busy ? "Joining…" : "Join " + invitation.schoolName}
+        </button>
       </div>
     );
   }
   if (signed) {
     return (
-      <div className="card stack">
+      <div className="stack">
         <div className="alert">
           This tab is signed in as <strong>{signed.account?.email ?? signed.name}</strong>, but the invitation is
           for <strong>{invitation.email}</strong>.
         </div>
-        <div className="row"><a className="btn btn-primary" href={signInHere}>Sign in with {invitation.email}</a></div>
+        <a className="btn btn-primary btn-block pub-submit" href={signInHere}>Sign in with {invitation.email}</a>
       </div>
     );
   }
   if (invitation.accountReady) {
     return (
-      <div className="card stack">
-        <p style={{ margin: 0 }}>{invitation.email} already has a Quizplayo account. Sign in to it, and you come back here
+      <div className="stack">
+        <p>{invitation.email} already has a Quizplayo account. Sign in to it, and you come back here
           to join.</p>
-        <div className="row"><a className="btn btn-primary" href={signInHere}>Sign in to accept</a></div>
+        <a className="btn btn-primary btn-block pub-submit" href={signInHere}>Sign in to accept</a>
       </div>
     );
   }
@@ -182,8 +180,8 @@ function NewAccount({ token, invitation, signInHere }: { token: string; invitati
   }
 
   return (
-    <form className="card stack" onSubmit={(e) => { e.preventDefault(); join(); }}>
-      <h2 style={{ margin: 0 }}>Choose your password</h2>
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); join(); }}>
+      <h2>Choose your password</h2>
       <div className="field">
         <label htmlFor="inv-email">Email</label>
         <input id="inv-email" type="email" value={invitation.email} readOnly />
@@ -199,18 +197,17 @@ function NewAccount({ token, invitation, signInHere }: { token: string; invitati
                        describedBy="inv-password-hint" />
         <p className="hint" id="inv-password-hint">At least 8 characters. It works in every workspace you join.</p>
       </div>
-      <label className="switch-row">
+      <label className="check">
         <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} />
         <span>I accept the <Link href="/terms" target="_blank">terms of use</Link> and
           the <Link href="/privacy" target="_blank">privacy notice</Link>.</span>
       </label>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      <div className="row" style={{ flexWrap: "wrap" }}>
-        <button type="submit" className="btn btn-primary" disabled={busy || !name.trim() || password.length < 8 || !acceptTerms}>
-          {busy ? "Joining…" : "Join " + invitation.schoolName}
-        </button>
-        <a href={signInHere}>I already have a Quizplayo account</a>
-      </div>
+      <button type="submit" className="btn btn-primary btn-block pub-submit"
+              disabled={busy || !name.trim() || password.length < 8 || !acceptTerms}>
+        {busy ? "Joining…" : "Join " + invitation.schoolName}
+      </button>
+      <p className="pub-alt"><a href={signInHere}>I already have a Quizplayo account</a></p>
     </form>
   );
 }

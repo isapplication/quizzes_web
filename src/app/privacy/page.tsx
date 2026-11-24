@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TriangleAlert } from "lucide-react";
 import { PublicShell } from "@/components/ui/SiteChrome";
 import { BRAND } from "@/lib/brand";
 
@@ -8,10 +9,11 @@ export const metadata: Metadata = { title: "Privacy" };
 export default function PrivacyPage() {
   return (
     <PublicShell narrow>
-      <article className="legal card">
+      <article className="card pub-legal">
         <h1>Privacy</h1>
         <div className="alert alert-warning draft-note">
-          Draft: this page is a placeholder. The final privacy notice will replace this text before {BRAND.name} opens to schools.
+          <TriangleAlert aria-hidden="true" />
+          <span>Draft: this page is a placeholder. The final privacy notice will replace this text before {BRAND.name} opens to schools.</span>
         </div>
         <h2>What we keep</h2>
         <p>For each person: their name, school, role, classes and grade, as their school or their school&apos;s own system shares them. {BRAND.name} stores no passwords: everyone signs in with the account their school already gives them.</p>

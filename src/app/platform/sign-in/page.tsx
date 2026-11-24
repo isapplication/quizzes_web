@@ -42,10 +42,10 @@ export default function PlatformSignIn() {
 
   return (
     <PublicShell narrow>
-      <div className="card stack auth-card">
-        <div>
-          <h1 style={{ margin: 0 }}>Platform console</h1>
-          <p className="muted" style={{ margin: "6px 0 0" }}>
+      <div className="card stack auth-card pub-auth">
+        <div className="pub-auth-head">
+          <h1>Platform console</h1>
+          <p>
             For the Quizplayo platform team. Enter your email; we&apos;ll send you a 6-digit code.
           </p>
         </div>
@@ -53,10 +53,10 @@ export default function PlatformSignIn() {
           <form className="stack" onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
             <div className="field">
               <label htmlFor="ps-email">Email</label>
-              <input id="ps-email" type="email" autoComplete="email" required value={email} autoFocus
+              <input id="ps-email" type="email" autoComplete="email" spellCheck={false} required value={email} autoFocus
                      onChange={(e) => setEmail(e.target.value)} />
             </div>
-            <button className="btn btn-primary" type="submit" disabled={busy || !email.trim()}>
+            <button className="btn btn-primary btn-block pub-submit" type="submit" disabled={busy || !email.trim()}>
               {busy ? "Sending…" : "Send me a code"}
             </button>
           </form>
@@ -69,13 +69,16 @@ export default function PlatformSignIn() {
                      value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))} className="code-input"
                      placeholder="123456" autoFocus />
             </div>
-            <button className="btn btn-primary" type="submit" disabled={busy || code.replace(/\s/g, "").length !== 6}>
+            <button className="btn btn-primary btn-block pub-submit" type="submit"
+                    disabled={busy || code.replace(/\s/g, "").length !== 6}>
               {busy ? "Signing in…" : "Open the console"}
             </button>
-            <button type="button" className="btn btn-light" disabled={busy} onClick={sendCode}>Send a new code</button>
-            <button type="button" className="btn btn-light" onClick={() => { setStep("email"); setError(null); }}>
-              Use another email
-            </button>
+            <div className="pub-links">
+              <button type="button" className="link-button pub-link" onClick={() => { setStep("email"); setError(null); }}>
+                Use another email
+              </button>
+              <button type="button" className="link-button pub-link" disabled={busy} onClick={sendCode}>Send a new code</button>
+            </div>
           </form>
         )}
         {error && <div className="alert alert-danger" role="alert">{error}</div>}

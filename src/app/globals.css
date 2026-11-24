@@ -1613,6 +1613,106 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
 .adm-preview .adm-preview-link { color: var(--adm-primary); }
 .adm-preview-gap { margin-top: var(--space-4); }
 
+/* ===================== Public and student pages (UI plan phase 5) ===================== */
+/* ===== Public and student pages (UI plan phase 5): sign-in, sign-up, school page, status pages, help, legal,
+   landing features, student assignment and write-a-question. Only theme tokens; every class starts with pub-. ===== */
+
+/* A margin reset that wins over .stack's gap, for lines that sit tight under the one before. */
+.pub-flush, .stack > .pub-flush { margin: 0; }
+
+/* Sign-in, sign-up, invitation and password cards: one narrow card, centred. */
+.card.pub-auth { width: 100%; max-inline-size: 27.5rem; margin-inline: auto; padding: var(--space-8) var(--space-6); }
+.pub-auth-head { display: grid; gap: var(--space-1); }
+.pub-auth-head h1 { font-size: var(--text-2xl); text-wrap: balance; }
+.pub-auth-head p { color: var(--text-muted); font-size: var(--text-sm); text-wrap: pretty; }
+.pub-submit.btn { min-height: var(--control-h-lg); font-size: var(--text-base); }
+/* "Forgot password?" under the password box, at its end. */
+.pub-field-end { display: flex; justify-content: flex-end; margin-top: var(--space-2); }
+.pub-link.link-button { color: var(--pc-ink); font-size: var(--text-sm); font-weight: 600; text-decoration: none; padding-block: var(--space-1); }
+.pub-link.link-button:hover { text-decoration: underline; }
+.pub-link.link-button:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: none; }
+/* Quiet secondary actions under a form: links, not buttons. */
+.pub-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.pub-links-center { justify-content: center; }
+.pub-alt { text-align: center; color: var(--text-muted); font-size: var(--text-sm); text-wrap: pretty; }
+.pub-alt a { font-weight: 600; }
+.pub-alt-sep { margin-inline: var(--space-2); color: var(--border-strong); }
+.card > .pub-alt:last-child { padding-top: var(--space-4); border-top: 1px solid var(--border); }
+/* A line under the card ("Signing up for a whole school? …"). */
+.pub-aside { max-inline-size: 27.5rem; margin: var(--space-4) auto 0; text-align: center; color: var(--text-muted); font-size: var(--text-sm); }
+
+/* A school's own sign-in page. */
+.pub-school { max-inline-size: 30rem; margin-inline: auto; }
+.pub-school-sub { margin-top: var(--space-1); color: var(--on-dark-muted); }
+.card.pub-school-card { padding: var(--space-6); }
+.pub-note { text-align: center; color: var(--text-muted); font-size: var(--text-sm); text-wrap: pretty; }
+.stack > .pub-note-under { margin-top: var(--space-2); }
+.pub-find { text-align: start; }
+
+/* Help, terms and privacy: a readable measure. */
+.card.pub-legal { max-inline-size: calc(70ch + 2 * var(--space-8)); margin-inline: auto; padding: var(--space-8); }
+.pub-legal h1 { font-size: var(--text-3xl); text-wrap: balance; }
+.pub-legal h2 { font-size: var(--text-xl); margin-top: var(--space-10); scroll-margin-top: var(--space-6); text-wrap: balance; }
+.pub-legal h3 { font-size: var(--text-base); margin-top: var(--space-6); }
+.pub-legal h2 + h3 { margin-top: var(--space-4); }
+.pub-legal p, .pub-legal li { max-inline-size: 70ch; line-height: 1.7; text-wrap: pretty; overflow-wrap: anywhere; }
+.pub-legal p { margin-top: var(--space-3); }
+.pub-legal h3 + p { margin-top: var(--space-1); }
+.pub-legal .pub-lead { font-size: var(--text-lg); color: var(--text-muted); margin-top: var(--space-2); }
+.pub-legal .draft-note { margin-block: var(--space-6) 0; }
+.pub-toc { margin-top: var(--space-6); padding: var(--space-4) var(--space-5); border-radius: var(--radius); background: var(--surface-sunken); border: 1px solid var(--border); }
+.pub-legal .pub-toc h2 { margin: 0; font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.pub-legal .pub-toc ul { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
+.pub-legal .pub-toc li { margin: 0; line-height: 1.5; }
+.pub-toc a { display: inline-block; padding-block: var(--space-1); font-weight: 600; text-decoration: none; }
+.pub-toc a:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) { html:has(.pub-toc) { scroll-behavior: smooth; } }
+@media (max-width: 640px) {
+  .card.pub-legal { padding: var(--space-6) var(--space-4); }
+  .card.pub-auth { padding: var(--space-6) var(--space-4); }
+}
+
+/* Landing: feature cards with an icon in a soft tinted square. */
+.card.pub-feature { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-6); }
+.pub-feature h3 { font-size: var(--text-lg); }
+.pub-feature p { color: var(--text-muted); line-height: 1.6; text-wrap: pretty; }
+.pub-feature-icon { inline-size: 2.75rem; block-size: 2.75rem; border-radius: var(--radius); display: grid; place-items: center; background: var(--pc-soft); color: var(--pc-ink); }
+.pub-feature-icon svg.lucide { inline-size: 1.4rem; block-size: 1.4rem; }
+.pub-tint-2 { background: var(--warning-soft); color: var(--warning-ink); }
+.pub-tint-3 { background: var(--success-soft); color: var(--success-ink); }
+.pub-tint-4 { background: var(--sc-soft); color: var(--heading); }
+.pub-cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
+/* Student assignment (/a/<code>): chrome around the stage only; the stage look itself is unchanged. */
+.pub-leave.btn { min-height: 0; padding: var(--space-1) var(--space-3); }
+.pub-play-main { max-inline-size: calc(var(--page-narrow) + var(--space-10)); }
+.pub-start { inline-size: 100%; max-inline-size: 30rem; margin-inline: auto; }
+.pub-start-title { margin-top: var(--space-1); }
+.stage .pin-box .pub-start-title { font-size: var(--text-2xl); }
+.pub-start .hint, .stack > .pub-start-hint { margin-top: var(--space-1); }
+.pub-nick-label { font-size: var(--text-lg); }
+input[type=text].pub-nick-input { inline-size: 100%; font-size: var(--text-2xl); text-align: center; }
+.pub-play-btn.btn { font-size: var(--text-xl); }
+.pub-center-row { justify-content: center; }
+.pub-fb-points { font-size: var(--text-lg); }
+.pub-fb-note { font-size: var(--text-lg); font-weight: 400; }
+.pub-fb-small { font-size: var(--text-base); font-weight: 400; }
+
+/* Write a question (student). */
+.pub-write { inline-size: 100%; max-inline-size: 38.75rem; margin-inline: auto; }
+.pub-error-list { margin: var(--space-2) 0 0; padding-inline-start: var(--space-5); }
+.pub-fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.pub-right-pick { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
+.pub-grow { inline-size: 100%; }
+.pub-q-text { margin-top: var(--space-2); }
+
+/* Small shared bits. */
+.row.pub-tight { gap: var(--space-2); }
+.pub-center { text-align: center; }
+.pub-pick { max-inline-size: 51.25rem; }
+.pub-search-row { display: flex; gap: var(--space-2); }
+.pub-search-row input { flex: 1; min-inline-size: 0; }
+
 /* ===================== Platform console, Communication, reports (UI plan phase 4b) ===================== */
 /* ---- UI plan phase 4b: platform console, Communication, workspaces, teacher reports and the quiz page (con-) ---- */
 

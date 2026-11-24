@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Gamepad2, Library, School, Sparkles, type LucideIcon } from "lucide-react";
 import { AnswerShape } from "@/components/AnswerShape";
 import { FindSchool } from "@/components/FindSchool";
 import { JoinWithPin } from "@/components/JoinWithPin";
@@ -7,11 +8,11 @@ import { BRAND } from "@/lib/brand";
 
 const DEMO_ANSWERS = ["Evaporation", "Condensation", "Precipitation", "Collection"];
 
-const FEATURES = [
-  { title: "Live games with a PIN", text: "Show a PIN, the class joins on any device with a nickname, and the scores appear as answers arrive. Players need no account." },
-  { title: "AI Studio", text: "Type a topic and a grade: AI drafts the questions, checks every answer, and you approve them." },
-  { title: "Ready on day one", text: "A library of quizzes for every grade from Kindergarten to Grade 12: pick your grades and host one straight away, or edit your own copy." },
-  { title: "Made for schools too", text: "A school gets its own page and colours, accounts for teachers and students, and every result in one place." },
+const FEATURES: { title: string; text: string; icon: LucideIcon }[] = [
+  { icon: Gamepad2, title: "Live games with a PIN", text: "Show a PIN, the class joins on any device with a nickname, and the scores appear as answers arrive. Players need no account." },
+  { icon: Sparkles, title: "AI Studio", text: "Type a topic and a grade: AI drafts the questions, checks every answer, and you approve them." },
+  { icon: Library, title: "Ready on day one", text: "A library of quizzes for every grade from Kindergarten to Grade 12: pick your grades and host one straight away, or edit your own copy." },
+  { icon: School, title: "Made for schools too", text: "A school gets its own page and colours, accounts for teachers and students, and every result in one place." },
 ];
 
 const STEPS = [
@@ -102,8 +103,8 @@ export default function Landing() {
           </h2>
           <div className="landing-features">
             {FEATURES.map((f, i) => (
-              <div key={f.title} className="card landing-feature">
-                <AnswerShape index={i} size={30} />
+              <div key={f.title} className="card pub-feature">
+                <span className={"pub-feature-icon pub-tint-" + (i + 1)} aria-hidden="true"><f.icon /></span>
                 <h3>{f.title}</h3>
                 <p>{f.text}</p>
               </div>
@@ -122,9 +123,9 @@ export default function Landing() {
               </li>
             ))}
           </ol>
-          <p className="row" style={{ flexWrap: "wrap", gap: 12 }}>
+          <p className="pub-cta-row">
             <Link className="btn btn-primary btn-big" href="/sign-up/teacher">Sign up as a teacher</Link>
-            <Link className="btn btn-secondary btn-big" href="/sign-up/school">Sign up your school</Link>
+            <Link className="btn btn-light btn-big" href="/sign-up/school">Sign up your school</Link>
           </p>
         </section>
       </main>

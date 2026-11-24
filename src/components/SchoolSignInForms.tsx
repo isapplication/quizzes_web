@@ -39,17 +39,17 @@ export function SchoolSignInForms({ school, methods, schoolSystemUrl }: {
     <div className="stack">
       {schoolSystemUrl && (
         <>
-          <a className="btn btn-primary btn-big" href={schoolSystemUrl}>Sign in through your school</a>
-          <p className="muted" style={{ margin: 0, textAlign: "center" }}>With the account you use for your school&apos;s own system.</p>
+          <a className="btn btn-primary btn-block pub-submit" href={schoolSystemUrl}>Sign in through your school</a>
+          <p className="pub-note pub-note-under">With the account you use for your school&apos;s own system.</p>
           {studentOk && <div className="divider-text">or</div>}
         </>
       )}
       {studentOk && (
         <form className="stack" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
-          <h3 style={{ margin: 0 }}>Students</h3>
+          <h3>Students</h3>
           <div className="field">
             <label htmlFor="si-user">Username</label>
-            <input id="si-user" type="text" autoComplete="username" autoCapitalize="none" required value={username}
+            <input id="si-user" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={username}
                    onChange={(e) => setUsername(e.target.value)} placeholder="e.g. layla.a" />
           </div>
           <div className="field">
@@ -58,7 +58,7 @@ export function SchoolSignInForms({ school, methods, schoolSystemUrl }: {
                            describedBy="si-pass-hint" />
             <p className="hint" id="si-pass-hint">Your school gave you these. Forgot them? Ask your teacher to reset your password.</p>
           </div>
-          <button className="btn btn-primary" type="submit" disabled={busy || !username.trim() || !password}>
+          <button className="btn btn-primary btn-block pub-submit" type="submit" disabled={busy || !username.trim() || !password}>
             {busy ? "Signing in…" : "Sign in"}
           </button>
           {error && <div className="alert alert-danger" role="alert">{error}</div>}
@@ -66,10 +66,9 @@ export function SchoolSignInForms({ school, methods, schoolSystemUrl }: {
       )}
 
       {studentOk && <div className="divider-text">or</div>}
-      <Link className="btn btn-light" href="/sign-in">Teacher or admin? Sign in with your email</Link>
+      <Link className="btn btn-light btn-block" href="/sign-in">Teacher or admin? Sign in with your email</Link>
 
-
-      <p className="muted" style={{ textAlign: "center", margin: 0 }}>
+      <p className="pub-note">
         Joining a live game? <Link href="/play">Enter the game PIN</Link>, no account needed.
       </p>
     </div>

@@ -6,17 +6,17 @@ import { PublicShell } from "@/components/ui/SiteChrome";
 export default function SchoolSignUp() {
   return (
     <PublicShell narrow>
-      <div className="card stack auth-card">
-        <div>
-          <h1 style={{ margin: 0 }}>Sign up your school</h1>
-          <p className="muted" style={{ margin: "6px 0 0" }}>
+      <div className="card stack auth-card pub-auth">
+        <div className="pub-auth-head">
+          <h1>Sign up your school</h1>
+          <p>
             Free. Your school gets its own sign-in page, its own colours, and accounts for your teachers and students.
             You can start straight away; adding people is optional.
           </p>
         </div>
         <SignUpForm kind="school" />
       </div>
-      <p className="muted" style={{ textAlign: "center" }}>
+      <p className="pub-aside">
         Just you and your class? <Link href="/sign-up/teacher">Sign up as a teacher</Link>
       </p>
     </PublicShell>

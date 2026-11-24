@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Check, X } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityRound } from "@/components/ActivityRound";
@@ -141,47 +142,47 @@ export default function AssignmentPage() {
         <OwnerBrandMark brand={info?.brand} />
         <span className="spacer" />
         {state && <span className="status-pill">{(feedback?.state ?? state).score} pts</span>}
-        <Link className="btn btn-light" style={{ padding: "4px 12px" }} href="/">Leave</Link>
+        <Link className="btn btn-light pub-leave" href="/">Leave</Link>
       </div>
-      <main className="stage-main" style={{ maxWidth: 760 }}>
+      <main className="stage-main pub-play-main">
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
         {!info && !error && <LoadingState rows={3} label="Opening the assignment" />}
 
         {info && !state && (
-          <div className="pin-box stack" style={{ maxWidth: 480, margin: "0 auto", width: "100%" }}>
+          <div className="pin-box stack pub-start">
             <div>
-              <p className="muted" style={{ margin: 0 }}>{info.workspaceName} · {info.questions} questions{info.dueAt && <> · {dueText(info.dueAt)}</>}</p>
-              <h1 style={{ margin: "4px 0 0", fontSize: 24 }}>{info.title}</h1>
+              <p className="muted">{info.workspaceName} · {info.questions} questions{info.dueAt && <> · {dueText(info.dueAt)}</>}</p>
+              <h1 className="pub-start-title">{info.title}</h1>
             </div>
-            {info.state === "CLOSED" && <div className="alert alert-warning" style={{ margin: 0 }}>This assignment has closed. Ask your teacher if you need more time.</div>}
-            {info.state === "NOT_YET" && <div className="alert alert-warning" style={{ margin: 0 }}>This assignment hasn&apos;t opened yet.</div>}
+            {info.state === "CLOSED" && <div className="alert alert-warning">This assignment has closed. Ask your teacher if you need more time.</div>}
+            {info.state === "NOT_YET" && <div className="alert alert-warning">This assignment hasn&apos;t opened yet.</div>}
             {info.state === "OPEN" && info.joinAs === "SIGNED_IN" && (
               <>
-                <p style={{ margin: 0 }}>You&apos;re doing it as <strong>{info.name}</strong>: your answers are saved, and you can carry on from any device.</p>
-                <button className="btn btn-primary" type="button" disabled={busy} style={{ fontSize: 20, width: "100%" }} onClick={() => start()}>
+                <p>You&apos;re doing it as <strong>{info.name}</strong>: your answers are saved, and you can carry on from any device.</p>
+                <button className="btn btn-primary btn-block pub-play-btn" type="button" disabled={busy} onClick={() => start()}>
                   {busy ? "Opening…" : "Start"}
                 </button>
               </>
             )}
             {info.state === "OPEN" && info.joinAs === "GUEST" && (
               <form className="stack" onSubmit={start}>
-                <label htmlFor="nickname" style={{ fontSize: 18 }}>Your name</label>
+                <label htmlFor="nickname" className="pub-nick-label">Your name</label>
                 <input id="nickname" type="text" autoComplete="nickname" value={nickname} maxLength={20} autoFocus
                        onChange={(e) => { setNickname(e.target.value); setError(null); }}
-                       style={{ fontSize: 24, textAlign: "center", width: "100%" }} placeholder="e.g. Sam" />
-                <p className="hint" style={{ margin: 0 }}>2 to 20 characters. Your teacher sees it with your answers.</p>
-                <button className="btn btn-primary" type="submit" disabled={busy || nickname.trim().length < 2}
-                        style={{ fontSize: 20, width: "100%" }}>
+                       className="pub-nick-input" placeholder="e.g. Sam" />
+                <p className="hint pub-start-hint">2 to 20 characters. Your teacher sees it with your answers.</p>
+                <button className="btn btn-primary btn-block pub-play-btn" type="submit"
+                        disabled={busy || nickname.trim().length < 2}>
                   {busy ? "Starting…" : "Start"}
                 </button>
               </form>
             )}
             {info.state === "OPEN" && info.joinAs === "SIGN_IN_FIRST" && (
               <>
-                <div className="alert alert-warning" style={{ margin: 0 }}>
+                <div className="alert alert-warning">
                   This assignment is for signed-in students of {info.workspaceName}. Sign in, and you&apos;ll come straight back to it.
                 </div>
-                {info.signInUrl && <a className="btn btn-primary" href={info.signInUrl} style={{ fontSize: 20 }}>Sign in through your school</a>}
+                {info.signInUrl && <a className="btn btn-primary pub-play-btn" href={info.signInUrl}>Sign in through your school</a>}
               </>
             )}
           </div>
@@ -195,10 +196,12 @@ export default function AssignmentPage() {
             </div>
             {feedback && (
               <div className={"feedback assignment-feedback " + (feedback.correct ? "ok" : comesBack ? "neutral" : "no")} role="status">
-                {feedback.correct ? "✓ All right" : comesBack ? "Not quite yet" : "✕ " + feedback.right + " of " + feedback.parts + " right"}
-                {feedback.points > 0 && <div style={{ fontSize: 18 }}>+{feedback.points} points</div>}
-                {comesBack && <div style={{ fontSize: 18, fontWeight: 400 }}>This one comes back at the end for another try.</div>}
-                {retry && feedback.correct && <div style={{ fontSize: 18, fontWeight: 400 }}>Right this time. Only first tries count for points.</div>}
+                {feedback.correct ? <><Check className="inline-icon" aria-hidden="true" />All right</>
+                  : comesBack ? "Not quite yet"
+                  : <><X className="inline-icon" aria-hidden="true" />{feedback.right + " of " + feedback.parts + " right"}</>}
+                {feedback.points > 0 && <div className="pub-fb-points">+{feedback.points} points</div>}
+                {comesBack && <div className="pub-fb-note">This one comes back at the end for another try.</div>}
+                {retry && feedback.correct && <div className="pub-fb-note">Right this time. Only first tries count for points.</div>}
               </div>
             )}
             {q.visual && <span className="question-visual-big" aria-hidden="true">{q.visual}</span>}
@@ -209,8 +212,8 @@ export default function AssignmentPage() {
             {feedback?.explanation && <div className="card">{feedback.explanation}</div>}
             {feedback?.steps && <Steps steps={feedback.steps} />}
             {feedback && (
-              <div className="row" style={{ justifyContent: "center" }}>
-                <button type="button" className="btn btn-primary" style={{ fontSize: 20 }} onClick={next} autoFocus>
+              <div className="row pub-center-row">
+                <button type="button" className="btn btn-primary pub-play-btn" onClick={next} autoFocus>
                   {feedback.state.finished ? "See how you did" : step === "Question" ? "Next question" : "Next round"}
                 </button>
               </div>
@@ -229,8 +232,8 @@ export default function AssignmentPage() {
               {q.text && <p><MathText text={q.text} /></p>}
               <SlideMedia picture={q.image} video={q.video} title={q.title ?? "Slide"} />
             </article>
-            <div className="row" style={{ justifyContent: "center" }}>
-              <button type="button" className="btn btn-primary" style={{ fontSize: 20 }} disabled={busy} onClick={() => answer(typedAnswer.seen())} autoFocus>
+            <div className="row pub-center-row">
+              <button type="button" className="btn btn-primary pub-play-btn" disabled={busy} onClick={() => answer(typedAnswer.seen())} autoFocus>
                 {busy ? "Opening…" : "Continue"}
               </button>
             </div>
@@ -265,7 +268,7 @@ export default function AssignmentPage() {
               // Its picture was removed after the quiz was assigned (decision O3): nothing to pin on, so it is passed over.
               <div className="activity-panel stack pin-form">
                 {q.image && <Picture picture={q.image} className="stage-q-picture" main />}
-                <p className="hint" style={{ margin: 0 }}>
+                <p className="hint pub-flush">
                   This question&apos;s picture was removed, so it can&apos;t be answered. It won&apos;t count for or against you.
                 </p>
                 <button type="button" className="btn btn-primary activity-check" disabled={busy} onClick={() => answer(typedAnswer.seen())}>
@@ -298,13 +301,17 @@ export default function AssignmentPage() {
           <>
             <div className={"feedback assignment-feedback " + (comesBack ? "neutral" : outcome === "correct" || outcome === "partial" ? "ok" : outcome === "vote" ? "neutral" : "no")}
                  role="status">
-              {comesBack ? "Not quite yet" : outcome === "correct" ? "✓ Correct" : outcome === "partial" ? "✓ Partly right" : outcome === "vote" ? "Thanks for voting" : "✕ Not quite"}
-              {!comesBack && !retry && (outcome === "correct" || outcome === "partial") && <div style={{ fontSize: 18 }}>+{feedback.points} points</div>}
-              {comesBack && <div style={{ fontSize: 18, fontWeight: 400 }}>This one comes back at the end for another try.</div>}
+              {comesBack ? "Not quite yet"
+                : outcome === "correct" ? <><Check className="inline-icon" aria-hidden="true" />Correct</>
+                : outcome === "partial" ? <><Check className="inline-icon" aria-hidden="true" />Partly right</>
+                : outcome === "vote" ? "Thanks for voting"
+                : <><X className="inline-icon" aria-hidden="true" />Not quite</>}
+              {!comesBack && !retry && (outcome === "correct" || outcome === "partial") && <div className="pub-fb-points">+{feedback.points} points</div>}
+              {comesBack && <div className="pub-fb-note">This one comes back at the end for another try.</div>}
               {retry && !comesBack && (outcome === "correct" || outcome === "partial") && (
-                <div style={{ fontSize: 18, fontWeight: 400 }}>Right this time. Only first tries count for points.</div>
+                <div className="pub-fb-note">Right this time. Only first tries count for points.</div>
               )}
-              {answerWords && <div style={{ fontSize: 18, fontWeight: 400 }}>The answer: {answerWords}</div>}
+              {answerWords && <div className="pub-fb-note">The answer: {answerWords}</div>}
             </div>
             <div className="question-text"><MathText text={q.text} /></div>
             <Picture picture={q.image} className="stage-q-picture" />
@@ -319,8 +326,8 @@ export default function AssignmentPage() {
             )}
             {feedback.explanation && <div className="card">{feedback.explanation}</div>}
             {feedback.steps && <Steps steps={feedback.steps} />}
-            <div className="row" style={{ justifyContent: "center" }}>
-              <button type="button" className="btn btn-primary" style={{ fontSize: 20 }} onClick={next} autoFocus>
+            <div className="row pub-center-row">
+              <button type="button" className="btn btn-primary pub-play-btn" onClick={next} autoFocus>
                 {feedback.state.finished ? "See how you did" : "Next question"}
               </button>
             </div>
@@ -330,7 +337,7 @@ export default function AssignmentPage() {
         {state && !q && (
           <div className="feedback neutral">
             Done, {state.name}!
-            <div style={{ fontSize: 18, fontWeight: 400 }}>
+            <div className="pub-fb-note">
               {state.cards !== undefined
                 ? (state.scored === 0 && state.cards > 0
                   ? <>You knew {state.cardsKnown} of {state.cards} cards. Go back over the others another time.</>
@@ -344,18 +351,18 @@ export default function AssignmentPage() {
             </div>
             {state.targetCorrect !== undefined && state.targetCorrect !== null
               && (state.rightInTheEnd ?? state.correct) >= state.targetCorrect && (
-              <div style={{ fontSize: 16, fontWeight: 400 }}>
+              <div className="pub-fb-small">
                 You reached the goal of {state.targetCorrect} right, so that was the end of it.
               </div>
             )}
             {state.attemptsLeft !== undefined && state.attemptsLeft !== null && (
-              <div style={{ fontSize: 16, fontWeight: 400 }}>
+              <div className="pub-fb-small">
                 {state.attemptsLeft > 0
                   ? <>You can take this assignment {state.attemptsLeft === 1 ? "one more time" : state.attemptsLeft + " more times"}: open the link again when you&apos;re ready.</>
                   : <>That was your last attempt at this assignment. Your teacher can give you another if you need one.</>}
               </div>
             )}
-            <div style={{ fontSize: 16, fontWeight: 400 }}>Your teacher can see your answers.</div>
+            <div className="pub-fb-small">Your teacher can see your answers.</div>
           </div>
         )}
       </main>

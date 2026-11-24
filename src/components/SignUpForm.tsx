@@ -73,14 +73,14 @@ export function SignUpForm({ kind }: { kind: "teacher" | "school" }) {
         </>
       )}
       <div className="field">
-        <label htmlFor="su-name">{school ? "Your name" : "Your name"}</label>
+        <label htmlFor="su-name">Your name</label>
         <input id="su-name" type="text" autoComplete="name" required maxLength={120} value={name}
                onChange={(e) => setName(e.target.value)} placeholder="e.g. Huda Al-Harbi" />
         {school && <p className="hint">You&apos;ll be the school&apos;s first Quizplayo admin.</p>}
       </div>
       <div className="field">
         <label htmlFor="su-email">{school ? "Your work email" : "Email"}</label>
-        <input id="su-email" type="email" autoComplete="email" required maxLength={254} value={email}
+        <input id="su-email" type="email" autoComplete="email" spellCheck={false} required maxLength={254} value={email}
                onChange={(e) => setEmail(e.target.value)} placeholder={school ? "name@school.org" : "name@example.com"} />
       </div>
       <div className="field">
@@ -99,11 +99,11 @@ export function SignUpForm({ kind }: { kind: "teacher" | "school" }) {
         <span>I agree to the <Link href="/terms" target="_blank">terms of use</Link> and the{" "}
           <Link href="/privacy" target="_blank">privacy policy</Link>.</span>
       </label>
-      <button className="btn btn-primary btn-big" type="submit" disabled={busy || !ready}>
+      <button className="btn btn-primary btn-block pub-submit" type="submit" disabled={busy || !ready}>
         {busy ? "Creating your account…" : school ? "Create our school's account" : "Create my account"}
       </button>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      <p className="muted" style={{ margin: 0 }}>
+      <p className="pub-alt">
         Already have an account? <Link href="/sign-in">Sign in</Link>
       </p>
     </form>

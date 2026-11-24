@@ -98,7 +98,7 @@ function WriteAQuestion() {
   }
 
   return (
-    <div className="stack" style={{ maxWidth: 620, margin: "0 auto", width: "100%" }}>
+    <div className="stack pub-write">
       <PageHeader
         title="Write a question"
         description="Write a question for your class. Your teacher reads it, and can put it in a quiz everyone plays."
@@ -118,7 +118,7 @@ function WriteAQuestion() {
           {errors.length > 0 && (
             <div className="alert alert-danger" role="alert">
               <strong>Please fix this before sending:</strong>
-              <ul style={{ margin: "6px 0 0", paddingInlineStart: 20 }}>
+              <ul className="pub-error-list">
                 {errors.map((problem) => (
                   <li key={problem}>{problem}</li>
                 ))}
@@ -142,7 +142,7 @@ function WriteAQuestion() {
           />
         </div>
 
-        <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
+        <fieldset className="stack pub-fieldset">
           <legend><strong>Answers</strong></legend>
           <span id="answers-hint" className="muted">
             Write {MIN_ANSWERS} to {ANSWER_ROWS} answers, each up to {MAX_ANSWER} characters, then mark the one that
@@ -163,7 +163,7 @@ function WriteAQuestion() {
                 value={answer}
                 onChange={(e) => changeAnswer(row, e.target.value)}
               />
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 4 }}>
+              <span className="pub-right-pick">
                 <input
                   id={"right-" + row}
                   type="radio"
@@ -198,7 +198,7 @@ function WriteAQuestion() {
           {sending ? "Sending…" : "Send to my teacher"}
         </button>
         <div role="status" aria-live="polite">
-          {sent && <span className="alert alert-success" style={{ display: "block" }}>{sent}</span>}
+          {sent && <span className="alert alert-success">{sent}</span>}
         </div>
       </form>
 
@@ -213,11 +213,11 @@ function WriteAQuestion() {
           <ul className="result-list">
             {mine.map((question) => (
               <li key={question.id} className="card">
-                <div className="stack" style={{ width: "100%" }}>
+                <div className="stack pub-grow">
                   <div>
                     <span className={statusChip(question.status)}>{statusText(question)}</span>
-                    <p style={{ margin: "6px 0 0" }}><strong>{question.text}</strong></p>
-                    <p className="muted" style={{ margin: 0 }}>
+                    <p className="pub-q-text"><strong>{question.text}</strong></p>
+                    <p className="muted">
                       Right answer: {question.choices[question.correctIndex] ?? "—"}
                     </p>
                   </div>
