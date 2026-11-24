@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { Check, Copy, Link2 } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { ScoreDelivery } from "@/components/ScoreDelivery";
 import { api, ApiError } from "@/lib/api";
@@ -139,7 +140,7 @@ function Lti() {
   if (!allowed) {
     return <div className="alert alert-danger">Only a school&apos;s Quizplayo admins can connect its LMS.</div>;
   }
-  if (!settings) return error ? <div className="alert alert-danger" role="alert">{error}</div> : <LoadingState rows={5} label="Loading" />;
+  if (!settings) return error ? <div className="alert alert-danger" role="alert">{error}</div> : <LoadingState rows={5} label="Loading your LMS settings" />;
   const p = settings.platform;
   const t = settings.forTheLms;
   const review = p ? registrationStatus(p.status, p.reviewNote) : null;
@@ -148,11 +149,11 @@ function Lti() {
   const idInput = { type: "text", autoCapitalize: "off", autoCorrect: "off", spellCheck: false } as const;
 
   return (
-    <div className="stack" style={{ maxWidth: 820 }}>
+    <div className="stack adm-page">
       <PageHeader title="Your LMS"
                   description="Optional. Connect your school's LMS with LTI 1.3, and teachers add Quizplayo quizzes to their courses: students open them from the course, signed in, and their scores go to the LMS gradebook."
                   action={p && review && (
-                    <span className="row" style={{ gap: 6 }}>
+                    <span className="adm-header-actions">
                       <span className={"chip chip-" + review.tone}>{review.label}</span>
                       <span className={"chip " + (p.enabled ? "chip-ok" : "chip-warn")}>{p.enabled ? "Switched on" : "Switched off"}</span>
                     </span>
@@ -163,9 +164,9 @@ function Lti() {
         <section className={"alert " + (review.tone === "ok" ? "alert-success" : review.tone === "danger" ? "alert-danger" : "alert-warning")}
                  aria-labelledby="lti-review">
           <strong id="lti-review">{review.label}</strong>
-          <p style={{ margin: "4px 0 0" }}>{review.message}</p>
+          <p className="adm-alert-line">{review.message}</p>
           {p.status === "APPROVED" && p.reviewedAt && (
-            <p className="hint" style={{ margin: "4px 0 0" }}>
+            <p className="hint adm-alert-line">
               Approved <time dateTime={p.reviewedAt}>{new Date(p.reviewedAt).toLocaleDateString()}</time>
             </p>
           )}
@@ -173,8 +174,8 @@ function Lti() {
       )}
 
       <section className="card stack" aria-labelledby="lti-for-lms">
-        <h2 id="lti-for-lms" style={{ margin: 0 }}>1. Values for your LMS</h2>
-        <p className="muted" style={{ margin: 0 }}>
+        <h2 id="lti-for-lms" className="adm-num-heading"><StepNumber n={1} />Values for your LMS</h2>
+        <p className="muted">
           Add Quizplayo to your LMS as an LTI 1.3 tool (in some LMSs, a &ldquo;developer key&rdquo; or &ldquo;external tool&rdquo;) with these values.
         </p>
         <ul className="copy-list">
@@ -186,9 +187,9 @@ function Lti() {
         </ul>
       </section>
 
-      <form className="card stack" onSubmit={save}>
-        <h2 style={{ margin: 0 }}>2. Tell Quizplayo about your LMS</h2>
-        <p className="muted" style={{ margin: 0 }}>
+      <form className="card stack" onSubmit={save} aria-labelledby="lti-about">
+        <h2 id="lti-about" className="adm-num-heading"><StepNumber n={2} />Tell Quizplayo about your LMS</h2>
+        <p className="muted">
           Your LMS shows these after you add the tool. The Quizplayo platform team approves them before they are used.
         </p>
         <div className="form-grid">
@@ -207,7 +208,7 @@ function Lti() {
           </div>
           <div className="field">
             <label htmlFor="lti-deployments">Deployment IDs</label>
-            <p className="hint" id="lti-deployments-hint" style={{ marginTop: 0 }}>One per line, 1 to 20.</p>
+            <p className="hint adm-hint-above" id="lti-deployments-hint">One per line, 1 to 20.</p>
             <textarea id="lti-deployments" rows={3} required spellCheck={false} autoCapitalize="off" autoCorrect="off"
                       aria-describedby="lti-deployments-hint" value={form.deploymentIds} onChange={set("deploymentIds")} />
           </div>
@@ -223,7 +224,7 @@ function Lti() {
           </div>
           <div className="field wide">
             <label htmlFor="lti-audience">Token audience (optional)</label>
-            <p className="hint" id="lti-audience-hint" style={{ marginTop: 0 }}>Only if your LMS names one. Otherwise leave it empty.</p>
+            <p className="hint adm-hint-above" id="lti-audience-hint">Only if your LMS names one. Otherwise leave it empty.</p>
             <input id="lti-audience" {...idInput} aria-describedby="lti-audience-hint" value={form.tokenAudience} onChange={set("tokenAudience")} />
           </div>
           <div className="field wide">
@@ -240,8 +241,8 @@ function Lti() {
 
       {p && (
         <section className="card stack" aria-labelledby="lti-switch">
-          <h2 id="lti-switch" style={{ margin: 0 }}>3. Switch it on</h2>
-          <p style={{ margin: 0 }}>
+          <h2 id="lti-switch" className="adm-num-heading"><StepNumber n={3} />Switch it on</h2>
+          <p>
             {p.enabled && p.status !== "APPROVED"
               ? "Switched on, and it starts working once the Quizplayo platform team approves it."
               : p.enabled
@@ -267,11 +268,16 @@ function Lti() {
                        description="When a student finishes a Quizplayo assignment added to a course, Quizplayo sends the score to that course's gradebook. A score that fails is tried again a few times on its own." />
       )}
 
-      <p className="muted" style={{ margin: 0 }}>
+      <p className="muted">
         Your school has its own sign-in system instead? See <Link href="/admin/connected-system">Your school&apos;s own system</Link>.
       </p>
     </div>
   );
+}
+
+/** A setup step's number in front of its heading; screen readers hear "Step 1:". */
+function StepNumber({ n }: { n: number }) {
+  return <><span className="adm-num" aria-hidden="true">{n}</span><span className="sr-only">Step {n}: </span></>;
 }
 
 /** One value the admin copies into the LMS, with its own Copy button. */
@@ -291,7 +297,8 @@ function CopyValue({ label, value }: { label: string; value: string }) {
       <span className="copy-label">{label}</span>
       <span className="copy-value">
         <code>{value}</code>
-        <button type="button" className="btn btn-light" onClick={copy}>
+        <button type="button" className="btn btn-light btn-sm" onClick={copy}>
+          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied ? "Copied" : "Copy"}<span className="sr-only"> {label}</span>
         </button>
       </span>
@@ -345,8 +352,8 @@ function LinkedCourses() {
 
   return (
     <section className="card stack" aria-labelledby="lti-courses">
-      <h2 id="lti-courses" style={{ margin: 0 }}>Linked courses</h2>
-      <p className="muted" style={{ margin: 0 }}>
+      <h2 id="lti-courses">Linked courses</h2>
+      <p className="muted">
         A course is linked to a Quizplayo class the first time someone opens Quizplayo from it. Its class list is copied
         from the LMS then; sync it again after students join or leave.
       </p>
@@ -354,7 +361,7 @@ function LinkedCourses() {
       {notice && <div className="alert alert-success" role="status">{notice}</div>}
       {!courses && !error && <LoadingState rows={3} label="Loading the linked courses" />}
       {courses && courses.length === 0 && (
-        <EmptyState title="No linked courses yet">Once a teacher opens Quizplayo from a course, it shows here.</EmptyState>
+        <EmptyState icon={Link2} title="No linked courses yet">Once a teacher opens Quizplayo from a course, it shows here.</EmptyState>
       )}
       {courses && courses.length > 0 && (
         <ul className="lti-courses">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Sparkles, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -13,7 +14,7 @@ import { gradeLabel } from "@/lib/content";
 import { useMe } from "@/lib/me";
 import { aiEnabled, aiName, type AiStatus, sourceAllowed, visibleSources } from "@/lib/aiSettings";
 import { AiOffNotice } from "@/components/AiOffNotice";
-import { PageHeader } from "@/components/ui/States";
+import { EmptyState, PageHeader } from "@/components/ui/States";
 import { changeType, keyText, missing, QTYPE_HINT, QTYPE_LABEL, type QType, scored } from "@/lib/questionTypes";
 
 interface Draft {
@@ -246,12 +247,13 @@ function Studio() {
   return (
     <div className="stack">
       <PageHeader title="AI Studio" description={<>
-        Draft a quiz or a lesson from a topic or your own material. Each question is checked for the Quizplayo question
-        format, then answered again without the answer key; you only see drafts that passed, and you approve every one.
+        Draft a quiz or a lesson from a topic or your own material. Every question is checked twice before you see it,
+        and nothing is published until you approve it.
       </>} />
       {status && off && <AiOffNotice status={status} id={id + "-off"} />}
       {status?.notice && !off && <div className="alert alert-warning">{status.notice}</div>}
 
+      <div className="studio-layout">
       <form className="card stack" onSubmit={start} noValidate>
         <fieldset className="studio-choice">
           <legend>What to draft</legend>
@@ -373,6 +375,12 @@ function Studio() {
         )}
       </form>
 
+      <div className="studio-output stack" aria-live="polite">
+      {!error && !working && !(run && run.received > 0) && run?.status !== "FAILED" && (
+        <EmptyState icon={Sparkles} title="Your drafts appear here">
+          Choose what to draft, then start. Questions that fail a check are dropped, so you only review good ones.
+        </EmptyState>
+      )}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {working && (
         <div className="alert" role="status">
@@ -392,8 +400,8 @@ function Studio() {
           <div className="row" style={{ flexWrap: "wrap" }}>
             <h2>Drafts</h2>
             <span className="chip">{run.received} drafted</span>
-            <span className="chip chip-ok">✓ {run.passed} passed</span>
-            {run.dropped > 0 && <span className="chip chip-danger">✕ {run.dropped} dropped</span>}
+            <span className="chip chip-ok"><Check className="inline-icon" aria-hidden="true" />{run.passed} passed</span>
+            {run.dropped > 0 && <span className="chip chip-danger"><X className="inline-icon" aria-hidden="true" />{run.dropped} dropped</span>}
             <span className="spacer" />
             {run.status === "READY" && run.dropped > 0 && !fromSource && (
               <button className="btn btn-light" onClick={more} disabled={busy}>Draft {run.dropped} more</button>
@@ -483,6 +491,8 @@ function Studio() {
           )}
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 }
@@ -500,7 +510,7 @@ function ReviewCard({ item, onEdit, onRemove }: { item: ReviewItem; onEdit: () =
     <div className="stack" style={{ gap: 6 }}>
       <div className="row" style={{ flexWrap: "wrap" }}>
         <span className="chip">{QTYPE_LABEL[q.type] ?? q.type}</span>
-        <span className="chip chip-ok">✓ {scored(q.type) ? "Passed both checks" : "Passed the format check"}</span>
+        <span className="chip chip-ok"><Check className="inline-icon" aria-hidden="true" />{scored(q.type) ? "Passed both checks" : "Passed the format check"}</span>
         {q.solution && <span className="chip">Worked solution</span>}
         <span className="spacer" />
         <button className="btn btn-light" onClick={onEdit}>Edit</button>
@@ -518,7 +528,7 @@ function ReviewCard({ item, onEdit, onRemove }: { item: ReviewItem; onEdit: () =
         <ul className="review-choices">
           {q.choices.map((c, i) => (
             <li key={i} className={q.correctIndexes.includes(i) ? "correct" : ""}>
-              {c}{q.correctIndexes.includes(i) && <strong className="correct-label"> ✓ Correct</strong>}
+              {c}{q.correctIndexes.includes(i) && <strong className="correct-label"> <Check className="inline-icon" aria-hidden="true" />Correct</strong>}
             </li>
           ))}
         </ul>

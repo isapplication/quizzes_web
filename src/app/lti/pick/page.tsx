@@ -99,8 +99,10 @@ function Pick() {
   if (sending) {
     return (
       <div className="card stack" role="status" aria-live="polite">
-        <h1 style={{ margin: 0 }}>Adding to {info.courseTitle}…</h1>
-        <p className="muted" style={{ margin: 0 }}>Taking you back to your course.</p>
+        <div className="pub-auth-head">
+          <h1>Adding to {info.courseTitle}…</h1>
+          <p>Taking you back to your course.</p>
+        </div>
         <form ref={formRef} method="post" action={sending.returnUrl}>
           <input type="hidden" name="JWT" value={sending.jwt} />
           <noscript><button type="submit" className="btn btn-primary">Back to your course</button></noscript>
@@ -110,7 +112,7 @@ function Pick() {
   }
 
   return (
-    <form className="stack" style={{ maxWidth: 820 }} onSubmit={add}>
+    <form className="stack pub-pick" onSubmit={add}>
       <PageHeader title={`Add a quiz to ${info.courseTitle}`}
                   description={<>Students open it from the course, signed in, at their own pace; their scores go to the course&apos;s gradebook.
                     {info.className && <> It is assigned to class {info.className}{info.classCode ? ` (${info.classCode})` : ""}.</>}</>} />
@@ -127,7 +129,7 @@ function Pick() {
       {source === "mine" ? <MyQuizzes choice={choice} onChoose={setChoice} /> : <LibraryQuizzes choice={choice} onChoose={setChoice} />}
 
       <div className="card stack">
-        <p style={{ margin: 0 }}>
+        <p>
           {choice ? <>Chosen: <strong>{choice.title}</strong></> : <span className="muted">No quiz chosen yet.</span>}
         </p>
         <div className="field">
@@ -169,7 +171,7 @@ function MyQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose: (c: 
       </div>
       <fieldset className="pick-list">
         <legend className="sr-only">Your published quizzes</legend>
-        {shown.length === 0 && <p className="muted" style={{ margin: 0 }}>Nothing matches.</p>}
+        {shown.length === 0 && <p className="muted">Nothing matches.</p>}
         {shown.map((q) => (
           <label key={q.quizId}>
             <input type="radio" name="lti-quiz" checked={choice?.kind === "quiz" && choice.id === q.quizId}
@@ -221,8 +223,8 @@ function LibraryQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose:
     <div className="card stack">
       <div className="field">
         <label htmlFor="lti-lib-search">Search the library</label>
-        <div className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
-          <input id="lti-lib-search" type="search" value={search} style={{ flex: 1, minWidth: 0 }}
+        <div className="pub-search-row">
+          <input id="lti-lib-search" type="search" value={search}
                  onChange={(e) => setSearch(e.target.value)}
                  onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); setQ(search.trim()); } }} />
           <button type="button" className="btn btn-light" onClick={() => setQ(search.trim())}>Search</button>
@@ -230,7 +232,7 @@ function LibraryQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose:
       </div>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {!cards && !error && <LoadingState rows={3} label="Loading the library" />}
-      {cards && cards.length === 0 && <p className="muted" style={{ margin: 0 }}>Nothing matches. Try other words.</p>}
+      {cards && cards.length === 0 && <p className="muted">Nothing matches. Try other words.</p>}
       {cards && cards.length > 0 && (
         <fieldset className="pick-list">
           <legend className="sr-only">Library quizzes and activities</legend>

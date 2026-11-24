@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Ban, CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { AiCeilings } from "@/components/AiCeilings";
 import { AiConsole } from "@/components/AiConsole";
@@ -14,7 +14,8 @@ import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/lib/me";
 import { countryName, schoolStatus } from "@/lib/school";
-import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
+import { MoreMenu } from "@/components/ui/MoreMenu";
+import { EmptyState, LoadingState, PageHeader, StatusCard } from "@/components/ui/States";
 
 interface Workspace {
   id: string;
@@ -91,20 +92,22 @@ function PlatformConsole() {
 
   if (!me.platformTeam) {
     return (
-      <div className="stack">
-        <div className="alert alert-danger">This page is for the Quizplayo platform team.</div>
-        <p><Link className="btn btn-primary" href="/platform/sign-in">Sign in to the platform console</Link></p>
-      </div>
+      <StatusCard tone="problem" title="Platform team only"
+                  actions={[{ label: "Sign in to the platform console", href: "/platform/sign-in", primary: true }]}>
+        This page is for the Quizplayo platform team.
+      </StatusCard>
     );
   }
 
   return (
     <div className="stack">
-      <PageHeader title="Platform console" description="Everyone who signed up, the people in every school, sign-ups per day, schools' LMS registrations to approve, the shared library, and product settings." />
-      <div className="tabs" role="tablist">
+      <PageHeader title="Platform console"
+                  description="Every school and teacher, their people, sign-ups, LMS approvals, the shared library, emails, AI use and settings." />
+      <div className="tabs con-tabs" role="tablist" aria-label="Console sections">
         {TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? "active" : undefined}
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
                     setTab(t.id);
                     setNotice(null);
                     setError(null);
@@ -116,12 +119,15 @@ function PlatformConsole() {
       </div>
       {!mailOn && (
         <div className="alert alert-warning">
-          Emails are switched off on this server: every email is stored, not sent. Read them, and copy their codes or
-          links, in the Emails tab.
+          <TriangleAlert aria-hidden="true" />
+          <span>
+            Emails are switched off on this server: every email is stored, not sent. Read them, and copy their codes or
+            links, in the Emails tab.
+          </span>
         </div>
       )}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {notice && <div className="alert alert-success" role="status">{notice}</div>}
+      {error && <div className="alert alert-danger" role="alert"><CircleAlert aria-hidden="true" /><span>{error}</span></div>}
+      {notice && <div className="alert alert-success" role="status"><CircleCheck aria-hidden="true" /><span>{notice}</span></div>}
       {tab === "workspaces" && <Workspaces plans={plans} onError={setError} onNotice={setNotice} />}
       {tab === "people" && <PlatformPeople onError={setError} onNotice={setNotice} />}
       {tab === "sign-ups" && <SignUps onError={setError} />}
@@ -135,7 +141,7 @@ function PlatformConsole() {
       )}
       {tab === "emails" && (
         <>
-          <div className="segmented" role="tablist" aria-label="Emails" style={{ alignSelf: "start", gridTemplateColumns: "repeat(2, auto)" }}>
+          <div className="segmented con-segmented" role="tablist" aria-label="Emails">
             {([["sent", "Sent emails"], ["templates", "Templates"]] as const).map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={emailView === k} className={emailView === k ? "on" : ""}
                       onClick={() => { setEmailView(k); setNotice(null); setError(null); }}>{label}</button>
@@ -198,40 +204,45 @@ function Workspaces({ plans, onError, onNotice }: { plans: string[] } & Feedback
 
   return (
     <div className="stack">
-      <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
-        <div className="segmented" role="tablist" aria-label="Show">
+      <div className="con-filters">
+        <div className="segmented con-segmented" role="tablist" aria-label="Show">
           {([["", "All"], ["SCHOOL", "Schools"], ["INDEPENDENT", "Teachers on their own"]] as const).map(([k, label]) => (
             <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? "on" : ""}
                     onClick={() => setKind(k)}>{label}</button>
           ))}
         </div>
         <input type="search" aria-label="Search by name, code or email" placeholder="Search by name, code or email"
-               value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: "1 1 240px" }} />
+               value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
 
       {!list && <LoadingState rows={4} />}
       {list && list.length === 0 && <EmptyState title="Nobody matches">Try another search, or show everyone.</EmptyState>}
       {list && list.length > 0 && (
-        <div className="table-scroll">
+        <div className="table-scroll con-table" tabIndex={0} role="region" aria-label="Schools and teachers">
           <table>
             <thead>
-              <tr><th>Name</th><th>Kind</th><th>Signed up by</th><th>Place</th><th>Status</th><th>Plan</th><th>Joined</th><th /></tr>
+              <tr>
+                <th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Signed up by</th><th scope="col">Place</th>
+                <th scope="col">Status</th><th scope="col">Plan</th><th scope="col">Joined</th>
+                <th scope="col"><span className="sr-only">Actions</span></th>
+              </tr>
             </thead>
             <tbody>
               {list.map((w) => {
                 const st = schoolStatus(w.status);
                 const open = pending?.id === w.id ? pending : null;
+                const ask = (action: "suspend" | "close" | "restore") => { setPending({ id: w.id, action }); setReason(""); };
                 return (
                   <tr key={w.id}>
-                    <td>
-                      <strong>{w.name}</strong>
-                      {w.schoolCode && <div className="hint"><a href={"/s/" + w.schoolCode}>/s/{w.schoolCode}</a></div>}
-                    </td>
+                    <th scope="row">
+                      {w.name}
+                      {w.schoolCode && <span className="con-sub"><a href={"/s/" + w.schoolCode}>/s/{w.schoolCode}</a></span>}
+                    </th>
                     <td>{w.kind === "SCHOOL" ? "School" : "Teacher"}</td>
-                    <td>
+                    <td className="con-wrap">
                       {w.ownerName ?? "—"}
                       {w.ownerEmail && (
-                        <div className="hint">{w.ownerEmail}{w.ownerVerified ? " · confirmed" : " · not confirmed yet"}</div>
+                        <span className="con-sub">{w.ownerEmail}{w.ownerVerified ? " · confirmed" : " · not confirmed yet"}</span>
                       )}
                     </td>
                     <td>{[w.city, countryName(w.countryCode)].filter(Boolean).join(", ") || "—"}</td>
@@ -243,14 +254,15 @@ function Workspaces({ plans, onError, onNotice }: { plans: string[] } & Feedback
                         {plans.map((p) => <option key={p} value={p}>{p}</option>)}
                       </select>
                     </td>
-                    <td>{new Date(w.createdAt).toLocaleDateString()}</td>
-                    <td style={{ minWidth: 260 }}>
+                    <td className="con-nowrap">{new Date(w.createdAt).toLocaleDateString()}</td>
+                    <td>
                       {open ? (
-                        <div className="stack">
+                        <div className="con-reason">
                           <textarea rows={2} value={reason} placeholder="Why? Kept in the audit log (10 characters or more)."
                                     aria-label="Reason" onChange={(e) => setReason(e.target.value)} />
-                          <div className="row">
-                            <button className={open.action === "restore" ? "btn btn-primary" : "btn btn-danger"} type="button"
+                          <div className="row con-tight">
+                            <button className="btn btn-light btn-sm" type="button" onClick={() => setPending(null)}>Cancel</button>
+                            <button className={open.action === "restore" ? "btn btn-primary btn-sm" : "btn btn-danger btn-sm"} type="button"
                                     disabled={reason.trim().length < 10}
                                     onClick={() => act(`/api/v1/platform/workspaces/${w.id}/${open.action}`, "POST", { text: reason },
                                       open.action === "suspend" ? `${w.name} is suspended. Everyone there is signed out.`
@@ -259,31 +271,32 @@ function Workspaces({ plans, onError, onNotice }: { plans: string[] } & Feedback
                                           : `${w.name} is closed. You can restore it later.`)}>
                               {open.action === "suspend" ? "Suspend now" : open.action === "restore" ? "Restore as suspended" : "Close"}
                             </button>
-                            <button className="btn btn-light" type="button" onClick={() => setPending(null)}>Cancel</button>
                           </div>
                         </div>
                       ) : (
-                        <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+                        <div className="con-actions">
                           {w.status === "SUSPENDED" && (
-                            <button className="btn btn-light" type="button"
+                            <button className="btn btn-light btn-sm" type="button"
                                     onClick={() => act(`/api/v1/platform/workspaces/${w.id}/resume`, "POST", undefined, `${w.name} is live again.`)}>
-                              Resume
+                              Resume<span className="sr-only"> {w.name}</span>
                             </button>
                           )}
                           {w.status === "ACTIVE" && (
-                            <button className="btn btn-light" type="button" onClick={() => { setPending({ id: w.id, action: "suspend" }); setReason(""); }}>
-                              Suspend…
-                            </button>
-                          )}
-                          {w.status !== "CLOSED" && (
-                            <button className="btn btn-light" type="button" onClick={() => { setPending({ id: w.id, action: "close" }); setReason(""); }}>
-                              Close…
+                            <button className="btn btn-light btn-sm" type="button" onClick={() => ask("suspend")}>
+                              Suspend…<span className="sr-only"> {w.name}</span>
                             </button>
                           )}
                           {w.status === "CLOSED" && (
-                            <button className="btn btn-light" type="button" onClick={() => { setPending({ id: w.id, action: "restore" }); setReason(""); }}>
-                              Restore…
+                            <button className="btn btn-light btn-sm" type="button" onClick={() => ask("restore")}>
+                              Restore…<span className="sr-only"> {w.name}</span>
                             </button>
+                          )}
+                          {w.status !== "CLOSED" && (
+                            <MoreMenu label={"More for " + w.name}>
+                              <button type="button" className="danger" onClick={() => ask("close")}>
+                                <Ban aria-hidden="true" />Close…
+                              </button>
+                            </MoreMenu>
                           )}
                         </div>
                       )}
@@ -313,17 +326,20 @@ function SignUps({ onError }: { onError: (message: string | null) => void }) {
   const schools = days.reduce((n, d) => n + d.schools, 0);
   return (
     <div className="stack">
-      <p><strong>{teachers}</strong> teachers and <strong>{schools}</strong> schools signed up in the last 30 days.</p>
-      <div className="table-scroll">
+      <div className="con-stats con-stats-sm" role="group" aria-label="The last 30 days">
+        <div className="con-stat"><span className="con-stat-label">Teachers signed up</span><strong className="con-stat-value">{teachers}</strong><span className="con-stat-note">Last 30 days</span></div>
+        <div className="con-stat"><span className="con-stat-label">Schools signed up</span><strong className="con-stat-value">{schools}</strong><span className="con-stat-note">Last 30 days</span></div>
+      </div>
+      <div className="table-scroll con-table" tabIndex={0} role="region" aria-label="Sign-ups per day, newest first">
         <table>
-          <thead><tr><th>Day</th><th>Teachers</th><th>Schools</th><th aria-hidden="true" /></tr></thead>
+          <thead><tr><th scope="col">Day</th><th scope="col" className="num">Teachers</th><th scope="col" className="num">Schools</th><th aria-hidden="true" /></tr></thead>
           <tbody>
             {[...days].reverse().map((d) => (
               <tr key={d.day}>
                 <td>{new Date(d.day + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</td>
-                <td>{d.teachers}</td>
-                <td>{d.schools}</td>
-                <td style={{ width: "40%" }} aria-hidden="true">
+                <td className="num">{d.teachers}</td>
+                <td className="num">{d.schools}</td>
+                <td className="con-bar-cell" aria-hidden="true">
                   <div className="signup-bar">
                     <span style={{ width: (100 * d.teachers) / most + "%" }} className="signup-bar-teachers" />
                     <span style={{ width: (100 * d.schools) / most + "%" }} className="signup-bar-schools" />

@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { AnswerShape } from "@/components/AnswerShape";
 import { MathText } from "@/components/MathText";
 import { type AnswerKey, formatNumber, keyText, percent, QTYPE_LABEL, type QType } from "@/lib/questionTypes";
@@ -75,7 +76,7 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
             return (
               <li key={i} className={isRight ? "correct" : ""}>
                 <AnswerShape index={i} size={16} />
-                <span className="report-answer-text">{c}{isRight && <strong> ✓<span className="sr-only"> right answer</span></strong>}</span>
+                <span className="report-answer-text">{c}{isRight && <strong> <Check className="inline-icon" aria-hidden="true" /><span className="sr-only"> right answer</span></strong>}</span>
                 <span className="report-bar" aria-hidden="true">
                   <span style={{ width: (100 * (q.counts[i] ?? 0)) / most + "%", background: `var(--a${(i % 6) + 1})` }} />
                 </span>

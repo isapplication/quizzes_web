@@ -1,23 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import {
+  ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gauge, House, Image as ImageIcon, Inbox, KeyRound, Library, Menu,
+  MessageCircleQuestion, Palette, Pencil, Play, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Users, X,
+  type LucideIcon,
+} from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { Started, startTab } from "@/lib/auth";
 import { BRAND } from "@/lib/brand";
 import { isConsoleSession, isIndependent, isSchoolAdmin, isStaff, Me, MeProvider, useMe } from "@/lib/me";
+import { closePopoverOf, placeNextTo } from "@/lib/popover";
+import { Toaster } from "@/components/ui/Toast";
 import { announceSignedOutEverywhere, clearTabKey, signInAsSomeoneElse } from "@/lib/tab";
 
-/** The frame of every signed-in page: the school's logo and name, the menu and sign-out; the school's terms below. */
+/**
+ * The frame of every signed-in page. Teachers and admins get a sidebar (an icon rail on tablets, a drawer on phones);
+ * students and the platform console get a slim top bar. The school's terms and Quizplayo's links sit at the bottom.
+ */
 export function AppFrame({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
   return (
     <MeProvider>
-      <TopBar />
-      <ConfirmEmailBanner />
-      <main className="page" style={wide ? { maxWidth: 1400 } : undefined}>
-        {children}
-      </main>
-      <Footer />
+      <Shell wide={wide}>{children}</Shell>
     </MeProvider>
   );
 }
@@ -30,9 +36,277 @@ const ROLE_WORDS: Record<string, string> = {
 /** Fired when Communication's unread count may have changed (a message was read). */
 export const COMMUNICATION_CHANGED = "quizplayo:communication-changed";
 
-function TopBar() {
+function Shell({ children, wide }: { children: React.ReactNode; wide: boolean }) {
   const me = useMe();
-  return isConsoleSession(me) ? <ConsoleTopBar /> : <SchoolTopBar />;
+  const unread = useUnread(!isConsoleSession(me));
+  const main = <main id="main" className={wide ? "app-main wide" : "app-main"}>{children}</main>;
+
+  if (isConsoleSession(me) || !isStaff(me)) {
+    return (
+      <div className="app-plain">
+        <a className="skip-link" href="#main">Skip to content</a>
+        {isConsoleSession(me) ? <ConsoleTopBar /> : <PlainTopBar unread={unread} />}
+        <ConfirmEmailBanner />
+        {main}
+        <Footer />
+        <Toaster />
+      </div>
+    );
+  }
+
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <aside className="app-sidebar">
+        <SideNav unread={unread} where="sidebar" />
+      </aside>
+      <div className="app-body">
+        <PhoneBar unread={unread} />
+        <ConfirmEmailBanner />
+        {main}
+        <Footer />
+      </div>
+      <Toaster />
+    </div>
+  );
+}
+
+/** Communication's unread count: on load, and whenever something says it may have changed. */
+function useUnread(enabled: boolean): number {
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    const load = () => api<{ unread: number }>("/api/v1/communication/unread").then((r) => setUnread(r.unread)).catch(() => undefined);
+    load();
+    window.addEventListener(COMMUNICATION_CHANGED, load);
+    return () => window.removeEventListener(COMMUNICATION_CHANGED, load);
+  }, [enabled]);
+  return unread;
+}
+
+type NavItem = { href: string; label: string; icon: LucideIcon; match?: string[] };
+
+function navGroups(me: Me): { label: string; items: NavItem[] }[] {
+  const school = !isIndependent(me);
+  const admin = isSchoolAdmin(me);
+  const teach: NavItem[] = [
+    { href: "/home", label: "Home", icon: House, match: ["/home", "/teacher/quiz", "/teacher/games", "/teacher/assignments"] },
+    { href: "/library", label: "Library", icon: Library, match: ["/library"] },
+    { href: "/teacher/studio", label: "AI Studio", icon: Sparkles },
+    { href: "/teacher/reports", label: "Reports", icon: ChartColumn, match: ["/teacher/reports"] },
+    { href: "/teacher/student-questions", label: "Student questions", icon: MessageCircleQuestion },
+    { href: "/teacher/pictures", label: "Pictures", icon: ImageIcon },
+  ];
+  const schoolItems: NavItem[] = [];
+  if (admin && school) schoolItems.push({ href: "/admin/setup", label: "Get started", icon: Rocket });
+  if (admin && school) schoolItems.push({ href: "/admin/people", label: "People", icon: Users });
+  if (admin) {
+    schoolItems.push(
+      { href: "/admin/reports", label: "School reports", icon: ChartLine },
+      { href: "/admin/ai-use", label: "AI use", icon: Gauge },
+      { href: "/admin/ai", label: "AI settings", icon: KeyRound },
+      { href: "/admin/brand", label: "Brand settings", icon: Palette },
+    );
+  }
+  if (me.platformTeam) schoolItems.push({ href: "/platform", label: "Platform console", icon: ShieldCheck, match: ["/platform"] });
+  const groups = [{ label: "Teach", items: teach }];
+  if (schoolItems.length > 0) groups.push({ label: school ? "School" : "Workspace", items: schoolItems });
+  return groups;
+}
+
+function isCurrent(path: string, item: NavItem): boolean {
+  return (item.match ?? [item.href]).some((m) => path === m || path.startsWith(m + "/"));
+}
+
+/** The navigation itself: used in the sidebar (and its tablet rail) and in the phone drawer. */
+function SideNav({ unread, where, onNavigate }: { unread: number; where: "sidebar" | "drawer"; onNavigate?: () => void }) {
+  const me = useMe();
+  const path = usePathname() ?? "";
+  const createId = useId();
+  return (
+    <>
+      <Link href="/home" className="sidebar-school" onClick={onNavigate}>
+        <SchoolMark me={me} />
+        <span className="sidebar-school-text">
+          <span className="sidebar-school-name">{me.school.name}</span>
+          <span className="sidebar-school-sub">{BRAND.name}</span>
+        </span>
+      </Link>
+
+      <div className="sidebar-create">
+        <button type="button" className="btn btn-primary btn-block" popoverTarget={createId + where} aria-label="Create">
+          <Plus aria-hidden="true" /><span className="nav-text">Create</span>
+        </button>
+        <nav aria-label="Create" id={createId + where} popover="auto" className="popover-panel create-panel">
+          <PanelLink href="/teacher/quiz/new" icon={Pencil} onNavigate={onNavigate}>A quiz from scratch</PanelLink>
+          <PanelLink href="/teacher/studio" icon={Sparkles} onNavigate={onNavigate}>Draft with AI Studio</PanelLink>
+          <PanelLink href="/teacher/quiz/import" icon={Presentation} onNavigate={onNavigate}>Import a slide deck</PanelLink>
+          <hr />
+          <PanelLink href="/library" icon={Library} onNavigate={onNavigate}>Copy from the library</PanelLink>
+        </nav>
+      </div>
+
+      <nav aria-label="Main" className="sidebar-nav">
+        {navGroups(me).map((group) => (
+          <div key={group.label} className="nav-group" role="group" aria-label={group.label}>
+            <span className="nav-label" aria-hidden="true">{group.label}</span>
+            {group.items.map((item) => (
+              <NavLink key={item.href} item={item} current={isCurrent(path, item)} onNavigate={onNavigate} />
+            ))}
+          </div>
+        ))}
+      </nav>
+
+      <div className="sidebar-foot nav-group">
+        <NavLink item={{ href: "/communication", label: "Communication", icon: Inbox }} current={path === "/communication"}
+                 onNavigate={onNavigate} count={unread} />
+        <NavLink item={{ href: "/help", label: "Help", icon: CircleHelp }} current={path === "/help"} onNavigate={onNavigate} />
+        <UserMenu placement="above" variant="sidebar" />
+      </div>
+    </>
+  );
+}
+
+function NavLink({ item, current, onNavigate, count = 0 }: { item: NavItem; current: boolean; onNavigate?: () => void; count?: number }) {
+  const Icon = item.icon;
+  const name = count > 0 ? `${item.label}, ${count} unread` : item.label;
+  return (
+    <Link href={item.href} className="nav-item" aria-current={current ? "page" : undefined} aria-label={name} title={item.label}
+          onClick={onNavigate}>
+      <Icon aria-hidden="true" />
+      <span className="nav-text">{item.label}</span>
+      {count > 0 && <span className="nav-count" aria-hidden="true">{count}</span>}
+    </Link>
+  );
+}
+
+function PanelLink({ href, icon: Icon, children, onNavigate }: { href: string; icon: LucideIcon; children: React.ReactNode; onNavigate?: () => void }) {
+  return (
+    <Link href={href} onClick={(e) => { closePopoverOf(e.currentTarget); onNavigate?.(); }}>
+      <Icon aria-hidden="true" />{children}
+    </Link>
+  );
+}
+
+function SchoolMark({ me }: { me: Me }) {
+  const logo = me.school.brand?.logoUrl;
+  if (logo) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img className="school-mark school-mark-logo" src={logo} alt="" />;
+  }
+  return <span className="school-mark" aria-hidden="true">{initials(me.school.name)}</span>;
+}
+
+/** On phones the sidebar becomes a drawer opened from this bar. */
+function PhoneBar({ unread }: { unread: number }) {
+  const me = useMe();
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="phone-bar">
+      <button type="button" className="btn btn-ghost btn-icon" aria-label="Menu" aria-expanded={open} aria-controls="nav-drawer"
+              onClick={() => openDrawer(drawer.current)}>
+        <Menu aria-hidden="true" />
+      </button>
+      <Link href="/home" className="phone-bar-school"><SchoolMark me={me} /><span>{me.school.name}</span></Link>
+      <Link href="/communication" className="btn btn-ghost btn-icon icon-count"
+            aria-label={unread > 0 ? `Communication, ${unread} unread` : "Communication"}>
+        <Inbox aria-hidden="true" />{unread > 0 && <span className="nav-count" aria-hidden="true">{unread}</span>}
+      </Link>
+      <NavDrawer ref={drawer} unread={unread} onOpenChange={setOpen} />
+    </header>
+  );
+}
+
+/**
+ * The phone drawer: a modal <dialog> whose sheet slides on native scroll snap, so a swipe, a tap outside, Esc and
+ * the close button all close it (modern-web-guidance: navigation-drawer).
+ */
+function NavDrawer({ ref, unread, onOpenChange }: {
+  ref: React.RefObject<HTMLDialogElement | null>; unread: number; onOpenChange: (open: boolean) => void;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    const sheetEl = sheet.current;
+    const scrollerEl = scroller.current;
+    if (!dialog || !sheetEl || !scrollerEl) return;
+    // A hidden or background tab can report a width of 0; keep the threshold a real number.
+    const threshold = 1 / Math.max(window.innerWidth, 100);
+    const watch = new IntersectionObserver((entries) => {
+      const entry = entries.at(-1);
+      if (!entry) return;
+      if (entry.intersectionRatio < threshold && dialog.open) { dialog.close(); onOpenChange(false); }
+      if (entry.intersectionRatio === 1) onOpenChange(true);
+    }, { root: dialog, threshold: [threshold, 1] });
+    watch.observe(sheetEl);
+    const onCancel = (e: Event) => { if (e.cancelable) { e.preventDefault(); closeDrawer(dialog); } };
+    const onClick = (e: MouseEvent) => { if (!sheetEl.contains(e.target as Node)) closeDrawer(dialog); };
+    dialog.addEventListener("cancel", onCancel);
+    dialog.addEventListener("click", onClick);
+    // Without scroll-driven animations, the backdrop follows the swipe from script.
+    const fade = () => dialog.style.setProperty("--drawer-backdrop", String(1 - scrollerEl.scrollLeft / sheetEl.offsetWidth));
+    const scripted = !CSS.supports("animation-timeline: scroll()");
+    if (scripted) scrollerEl.addEventListener("scroll", fade);
+    return () => {
+      watch.disconnect();
+      dialog.removeEventListener("cancel", onCancel);
+      dialog.removeEventListener("click", onClick);
+      if (scripted) scrollerEl.removeEventListener("scroll", fade);
+    };
+  }, [ref, onOpenChange]);
+
+  return (
+    <dialog ref={ref} id="nav-drawer" className="nav-drawer" aria-label="Menu">
+      <div className="nav-drawer-scroller" ref={scroller}>
+        <div className="nav-drawer-sheet app-sidebar-like" ref={sheet}>
+          <button type="button" className="btn btn-ghost btn-icon nav-drawer-close" aria-label="Close menu" autoFocus
+                  onClick={() => closeDrawer(ref.current)}>
+            <X aria-hidden="true" />
+          </button>
+          <SideNav unread={unread} where="drawer" onNavigate={() => closeDrawer(ref.current)} />
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+async function openDrawer(dialog: HTMLDialogElement | null) {
+  if (!dialog) return;
+  const scroller = dialog.querySelector<HTMLElement>(".nav-drawer-scroller");
+  dialog.showModal();
+  if (!scroller) return;
+  if (!CSS.supports("scroll-initial-target", "nearest")) {
+    scroller.scrollTo({ left: scroller.offsetWidth, behavior: "instant" });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+  scroller.scrollTo({ left: 0, behavior: "auto" });
+}
+
+function closeDrawer(dialog: HTMLDialogElement | null) {
+  const scroller = dialog?.querySelector<HTMLElement>(".nav-drawer-scroller");
+  scroller?.scrollTo({ left: scroller.offsetWidth, behavior: "auto" });
+}
+
+/** Students and anyone else without the sidebar: the school, "Join a game", Communication and the account menu. */
+function PlainTopBar({ unread }: { unread: number }) {
+  const me = useMe();
+  return (
+    <header className="plain-bar">
+      <Link href="/home" className="phone-bar-school"><SchoolMark me={me} /><span>{me.school.name}</span></Link>
+      <div className="plain-bar-actions">
+        {!me.platformTeam && <Link className="btn btn-primary btn-sm" href="/play"><Play aria-hidden="true" />Join a game</Link>}
+        {me.platformTeam && <Link className="btn btn-sm" href="/platform"><ShieldCheck aria-hidden="true" />Platform console</Link>}
+        <Link href="/communication" className="btn btn-ghost btn-icon icon-count"
+              aria-label={unread > 0 ? `Communication, ${unread} unread` : "Communication"}>
+          <Inbox aria-hidden="true" />{unread > 0 && <span className="nav-count" aria-hidden="true">{unread}</span>}
+        </Link>
+        <UserMenu placement="below" variant="bar" />
+      </div>
+    </header>
+  );
 }
 
 /**
@@ -41,172 +315,85 @@ function TopBar() {
  */
 function ConsoleTopBar() {
   const me = useMe();
-  const [userMenu, setUserMenu] = useState(false);
   return (
-    <header className="topbar app-topbar">
-      <Link href="/platform" className="brand"><span>{me.school.name}</span></Link>
-      <nav aria-label="Main" className="app-nav">
-        <Link href="/platform">Platform console</Link>
-        <div className="user-menu">
-          <button type="button" className="user-menu-button" aria-haspopup="menu" aria-expanded={userMenu}
-                  onClick={() => setUserMenu((u) => !u)}>
-            <span className="user-avatar" aria-hidden="true">{initials(me.name)}</span>
-            <span className="user-name">{me.name}</span>
-            <span aria-hidden="true">▾</span>
-          </button>
-          {userMenu && (
-            <div className="user-menu-panel" role="menu">
-              <div className="user-menu-who">
-                <strong>{me.name}</strong>
-                <span className="muted">{ROLE_WORDS.PLATFORM}</span>
-              </div>
-              <Link role="menuitem" href="/help" onClick={() => setUserMenu(false)}>Help</Link>
-              <hr className="user-menu-sep" />
-              <button role="menuitem" type="button" onClick={() => signOut(false)}>Sign out</button>
-              <button role="menuitem" type="button" onClick={() => signOut(true)}>
-                Sign out everywhere
-                <span className="user-menu-hint">Every person signed in on this browser.</span>
-              </button>
-            </div>
-          )}
-        </div>
-      </nav>
+    <header className="plain-bar">
+      <Link href="/platform" className="phone-bar-school">
+        <span className="school-mark" aria-hidden="true"><ShieldCheck /></span><span>{me.school.name}</span>
+      </Link>
+      <div className="plain-bar-actions">
+        <UserMenu placement="below" variant="bar" console />
+      </div>
     </header>
   );
 }
 
-function SchoolTopBar() {
+/** The account menu: who you are, your workspaces, Communication, password, help, and signing out. A native popover. */
+function UserMenu({ placement, variant, console = false }: { placement: "above" | "below"; variant: "sidebar" | "bar"; console?: boolean }) {
   const me = useMe();
-  const staff = isStaff(me);
-  const school = !isIndependent(me);
-  const [menu, setMenu] = useState(false);
-  const [userMenu, setUserMenu] = useState(false);
-  const [unread, setUnread] = useState(0);
-  const box = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLElement>(null);
-  const [folded, setFolded] = useState(false);
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
 
-  // The menu folds into the ☰ button whenever its links don't fit on one line beside the school's name, at any width:
-  // a school admin who also teaches has many links, so a fixed breakpoint left them on two lines at medium widths.
-  // Measured unfolded; while folded, measured again only when the bar gets wider, so it doesn't flicker on shrink.
   useEffect(() => {
-    const el = bar.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    let lastWidth = 0;
-    let isFolded = false;
-    const measure = () => {
-      const width = el.clientWidth;
-      const grew = width > lastWidth;
-      lastWidth = width;
-      if (isFolded && !grew) return;
-      el.classList.remove("nav-folded");
-      const nav = el.querySelector<HTMLElement>(".app-nav");
-      const brand = el.querySelector<HTMLElement>(".brand");
-      // Hidden by the narrow-screen rule (display: none): that layout already folds it.
-      const fits = !nav || !brand || nav.offsetWidth === 0
-        || (nav.offsetTop <= brand.offsetTop + 4 && nav.scrollWidth <= nav.clientWidth + 1);
-      isFolded = !fits;
-      el.classList.toggle("nav-folded", isFolded);
-      setFolded(isFolded);
+    const el = panel.current;
+    if (!el) return;
+    const onToggle = (e: Event) => {
+      const isOpen = (e as ToggleEvent).newState === "open";
+      setOpen(isOpen);
+      if (isOpen) {
+        window.dispatchEvent(new Event(COMMUNICATION_CHANGED));
+        placeNextTo(el, trigger.current, placement);
+      }
     };
-    const watch = new ResizeObserver(measure);
-    watch.observe(el);
-    return () => watch.disconnect();
-  }, []);
+    el.addEventListener("toggle", onToggle);
+    return () => el.removeEventListener("toggle", onToggle);
+  }, [placement]);
 
-  // Communication's unread count: on load, when the menu opens, and when the Communication page reads one.
-  useEffect(() => {
-    const load = () => api<{ unread: number }>("/api/v1/communication/unread").then((r) => setUnread(r.unread)).catch(() => undefined);
-    load();
-    window.addEventListener(COMMUNICATION_CHANGED, load);
-    return () => window.removeEventListener(COMMUNICATION_CHANGED, load);
-  }, []);
-  useEffect(() => {
-    if (userMenu) window.dispatchEvent(new Event(COMMUNICATION_CHANGED));
-  }, [userMenu]);
-
-  useEffect(() => {
-    if (!userMenu) return;
-    const away = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setUserMenu(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setUserMenu(false); };
-    document.addEventListener("mousedown", away);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
-  }, [userMenu]);
+  const close = () => panel.current?.hidePopover();
+  const role = console ? ROLE_WORDS.PLATFORM : `${ROLE_WORDS[me.role] ?? me.role} · ${me.school.name}`;
 
   return (
-    <header ref={bar} className={"topbar app-topbar" + (folded ? " nav-folded" : "")}>
-      <Link href="/home" className="brand">
-        {me.school.brand?.logoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="school-logo" src={me.school.brand.logoUrl} alt="" />
-        ) : null}
-        <span>{me.school.name}</span>
-      </Link>
-      <button type="button" className="site-menu-button" aria-expanded={menu} aria-controls="app-nav" onClick={() => setMenu((m) => !m)}>
-        <span aria-hidden="true">☰</span><span className="sr-only">Menu</span>
+    <div className={"user-menu user-menu-" + variant}>
+      <button ref={trigger} type="button" className="user-menu-button" popoverTarget={id} aria-expanded={open}
+              aria-label={`Account: ${me.name}`}>
+        <span className="user-avatar" aria-hidden="true">{initials(me.name)}</span>
+        <span className="user-menu-text">
+          <span className="user-name">{me.name}</span>
+          {variant === "sidebar" && <span className="user-menu-hint">{ROLE_WORDS[me.role] ?? me.role}</span>}
+        </span>
+        <ChevronsUpDown className="user-menu-chevron" aria-hidden="true" />
       </button>
-      <nav id="app-nav" aria-label="Main" className={menu ? "app-nav open" : "app-nav"}>
-        {staff ? (
-          <>
-            <Link className="btn btn-primary nav-create" href="/teacher/quiz/new">Create a quiz</Link>
-            <Link href="/home">My quizzes</Link>
-            <Link href="/library">Library</Link>
-            <Link href="/teacher/studio">AI Studio</Link>
-            <Link href="/teacher/reports">Reports</Link>
-            <Link href="/teacher/pictures">Pictures</Link>
-          </>
-        ) : (
-          !me.platformTeam && <Link href="/play">Join a game</Link>
-        )}
-        {isSchoolAdmin(me) && school && <Link href="/admin/setup">Get started</Link>}
-        {isSchoolAdmin(me) && school && <Link href="/admin/people">People</Link>}
-        {isSchoolAdmin(me) && <Link href="/admin/reports">School reports</Link>}
-        {isSchoolAdmin(me) && <Link href="/admin/ai-use">AI use</Link>}
-        {isSchoolAdmin(me) && <Link href="/admin/ai">AI settings</Link>}
-        {isSchoolAdmin(me) && <Link href="/admin/brand">Brand settings</Link>}
-        {me.platformTeam && <Link href="/platform">Platform console</Link>}
-        <div className="user-menu" ref={box}>
-          <button type="button" className="user-menu-button" aria-haspopup="menu" aria-expanded={userMenu}
-                  onClick={() => setUserMenu((u) => !u)}>
-            <span className="user-avatar" aria-hidden="true">{initials(me.name)}</span>
-            <span className="user-name">{me.name}</span>
-            {unread > 0 && <span className="unread-dot"><span className="sr-only">, {unread} unread in Communication</span></span>}
-            <span aria-hidden="true">▾</span>
-          </button>
-          {userMenu && (
-            <div className="user-menu-panel" role="menu">
-              <div className="user-menu-who">
-                <strong>{me.name}</strong>
-                <span className="muted">{ROLE_WORDS[me.role] ?? me.role} · {me.school.name}</span>
-              </div>
-              {me.account && <Workspaces onDone={() => setUserMenu(false)} />}
-              <Link role="menuitem" href="/home" onClick={() => setUserMenu(false)}>Home</Link>
-              <Link role="menuitem" href="/communication" onClick={() => setUserMenu(false)} className="menu-with-count">
-                <span>Communication</span>
-                {unread > 0 && <span className="count-badge">{unread}<span className="sr-only"> unread</span></span>}
-              </Link>
-              {me.schoolSystemUrl && <a role="menuitem" href={me.schoolSystemUrl}>Back to your school&apos;s system</a>}
-              {(me.account || me.signedInWith === "PASSWORD") && (
-                <Link role="menuitem" href="/account/password" onClick={() => setUserMenu(false)}>Change password</Link>
-              )}
-              <Link role="menuitem" href="/help" onClick={() => setUserMenu(false)}>Help</Link>
-              <hr className="user-menu-sep" />
-              <button role="menuitem" type="button" onClick={() => { setUserMenu(false); signInAsSomeoneElse(someoneElsePage(me)); }}>
-                Sign in as someone else
-                <span className="user-menu-hint">Opens a new tab. This tab stays signed in as you.</span>
-              </button>
-              <hr className="user-menu-sep" />
-              <button role="menuitem" type="button" onClick={() => signOut(false)}>Sign out</button>
-              <button role="menuitem" type="button" onClick={() => signOut(true)}>
-                Sign out everywhere
-                <span className="user-menu-hint">Every person signed in on this browser.</span>
-              </button>
-            </div>
-          )}
+      <div ref={panel} id={id} popover="auto" className={"popover-panel user-menu-panel " + (placement === "above" ? "opens-above" : "opens-below")}>
+        <div className="user-menu-who">
+          <strong>{me.name}</strong>
+          <span className="muted">{role}</span>
         </div>
-      </nav>
-    </header>
+        {!console && me.account && <Workspaces onDone={close} />}
+        {!console && <Link href="/home" onClick={close}>Home</Link>}
+        {!console && <Link href="/communication" onClick={close}>Communication</Link>}
+        {!console && me.schoolSystemUrl && <a href={me.schoolSystemUrl}>Back to your school&apos;s system</a>}
+        {!console && (me.account || me.signedInWith === "PASSWORD") && (
+          <Link href="/account/password" onClick={close}>Change password</Link>
+        )}
+        <Link href="/help" onClick={close}>Help</Link>
+        <hr className="user-menu-sep" />
+        {!console && (
+          <>
+            <button type="button" onClick={() => { close(); signInAsSomeoneElse(someoneElsePage(me)); }}>
+              Sign in as someone else
+              <span className="user-menu-hint">Opens a new tab. This tab stays signed in as you.</span>
+            </button>
+            <hr className="user-menu-sep" />
+          </>
+        )}
+        <button type="button" onClick={() => signOut(false)}>Sign out</button>
+        <button type="button" onClick={() => signOut(true)}>
+          Sign out everywhere
+          <span className="user-menu-hint">Every person signed in on this browser.</span>
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -253,27 +440,33 @@ function Workspaces({ onDone }: { onDone: () => void }) {
       <span className="user-menu-label">Your workspaces</span>
       {!list && !error && <span className="muted user-menu-hint">Loading…</span>}
       {list?.map((w) => (
-        <button key={w.id} role="menuitemradio" aria-checked={w.current} type="button" disabled={w.current || w.status !== "ACTIVE"}
+        <button key={w.id} aria-pressed={w.current} type="button" disabled={w.current || w.status !== "ACTIVE"}
                 className={w.current ? "current" : ""} onClick={() => open(w)}>
-          <span>{w.current ? "✓ " : ""}{w.kind === "INDEPENDENT" ? "Personal: " + w.name : w.name}</span>
+          <span>{w.kind === "INDEPENDENT" ? "Personal: " + w.name : w.name}{w.current ? " (this tab)" : ""}</span>
           <span className="user-menu-hint">
             {w.kind === "INDEPENDENT" ? "Your own" : ROLE_WORDS[w.role] ?? w.role}{w.status === "ACTIVE" ? "" : w.status === "DISABLED" ? " · switched off" : w.status === "ARCHIVED" ? " · archived" : " · paused"}
           </span>
         </button>
       ))}
       {error && <span className="user-menu-hint" role="alert">{error}</span>}
-      <Link role="menuitem" href="/workspaces" onClick={onDone}>Join or create a school</Link>
+      <Link href="/workspaces" onClick={onDone}>Join or create a school</Link>
       <hr className="user-menu-sep" />
     </div>
   );
 }
 
-/** Until a teacher or admin confirms their email, a quiet reminder with "Send the email again". */
+const BANNER_KEY = "quizplayo:confirm-email-banner-hidden";
+
+/** Until a teacher or admin confirms their email, a one-line reminder with "Send again"; it can be hidden for this visit. */
 function ConfirmEmailBanner() {
   const me = useMe();
   const [sent, setSent] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  if (!me.account || me.account.verified) return null;
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    try { setHidden(sessionStorage.getItem(BANNER_KEY) === "1"); } catch { /* storage blocked: keep showing it */ }
+  }, []);
+  if (!me.account || me.account.verified || hidden) return null;
 
   async function resend() {
     setBusy(true);
@@ -286,12 +479,20 @@ function ConfirmEmailBanner() {
     setBusy(false);
   }
 
+  function hide() {
+    setHidden(true);
+    try { sessionStorage.setItem(BANNER_KEY, "1"); } catch { /* fine: hidden until the page reloads */ }
+  }
+
   return (
     <div className="confirm-banner" role="status">
       <span>{sent ?? (me.mailOn
-        ? <>Please confirm your email: we sent a link to <strong>{me.account.email}</strong>.</>
-        : <>Please confirm your email. Emails are switched off on this server, so your link is in <Link href="/communication">Communication</Link>.</>)}</span>
-      {!sent && me.mailOn && <button type="button" className="btn btn-light" disabled={busy} onClick={resend}>Send the email again</button>}
+        ? <>Confirm your email: we sent a link to <strong>{me.account.email}</strong>.</>
+        : <>Confirm your email. Emails are switched off on this server, so your link is in <Link href="/communication">Communication</Link>.</>)}</span>
+      {!sent && me.mailOn && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={resend}>Send again</button>}
+      <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Hide this reminder" onClick={hide}>
+        <X aria-hidden="true" />
+      </button>
     </div>
   );
 }
@@ -306,6 +507,7 @@ function Footer() {
   const ownBrand = !!me.school.brand?.logoUrl;
   return (
     <footer className="app-footer">
+      <span>© {BRAND.year} {BRAND.name}. All rights reserved.{ownBrand ? ` · Powered by ${BRAND.name}` : ""}</span>
       <nav aria-label="Footer" className="app-footer-links">
         <Link href="/help">Help</Link>
         <Link href="/privacy">Privacy</Link>
@@ -314,7 +516,6 @@ function Footer() {
           <a href={me.school.brand.termsUrl} target="_blank" rel="noopener">{me.school.name} terms</a>
         )}
       </nav>
-      <span>© {BRAND.year} {BRAND.name}. All rights reserved.{ownBrand ? ` · Powered by ${BRAND.name}` : ""}</span>
     </footer>
   );
 }

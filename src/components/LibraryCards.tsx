@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Copy, Eye, ListChecks, Play, Send } from "lucide-react";
 import { useRef, useState } from "react";
+import { MoreMenu } from "@/components/ui/MoreMenu";
+import { SubjectCover } from "@/components/ui/SubjectCover";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
 import { FORMAT_LABEL, LibraryCard, originLabel, partsLabel, REPORT_REASONS } from "@/lib/library";
@@ -41,40 +44,44 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
     }
   }
 
+  const labels = [quiz.format ? FORMAT_LABEL[quiz.format] : "Quiz", ...(showGrade ? [gradeLabel(quiz.grade)] : [])];
   return (
     <article className="library-card">
-      <header>
-        <span className="library-card-visual" aria-hidden="true">{quiz.visual || (quiz.format ? FORMAT_ICON[quiz.format] : "📘")}</span>
+      <SubjectCover subject={quiz.subject} format={quiz.format} labels={labels} />
+      <div className="library-card-body">
         <h3><Link className="card-link" href={"/library/" + quiz.libraryQuizId}>{quiz.title}</Link></h3>
-      </header>
-      <p className="muted">
-        {showGrade && <>{gradeLabel(quiz.grade)} · </>}
-        {quiz.courseName}
-        {quiz.unit && <> · {quiz.unit}</>}
-        <br />
-        {quiz.format && <><span className="chip chip-activity">{FORMAT_LABEL[quiz.format]}</span> · </>}
-        {partsLabel(quiz)} · <span className="chip chip-ai">{originLabel(quiz.origin)}</span>
-      </p>
+        <p className="muted">{quiz.courseName}{quiz.unit && <> · {quiz.unit}</>}</p>
+        <p className="library-card-facts">
+          <span><ListChecks aria-hidden="true" />{partsLabel(quiz)}</span>
+          {quiz.origin === "SAMPLE" && <span className="chip chip-warn">{originLabel(quiz.origin)}</span>}
+        </p>
+      </div>
       {quiz.kind === "ACTIVITY" ? (
         <footer>
-          <Link className="btn btn-primary" href={"/library/" + quiz.libraryQuizId + "#assign"}>
-            Assign<span className="sr-only"> {quiz.title}</span>
+          <Link className="btn btn-primary btn-sm" href={"/library/" + quiz.libraryQuizId + "#assign"}>
+            <Send aria-hidden="true" />Assign<span className="sr-only"> {quiz.title}</span>
+          </Link>
+          <Link className="btn btn-ghost btn-sm" href={"/library/" + quiz.libraryQuizId}>
+            Preview<span className="sr-only"> {quiz.title}</span>
           </Link>
         </footer>
       ) : <footer>
-        <button type="button" className="btn btn-primary" onClick={host} disabled={busy !== null}>
-          {busy === "host" ? "Starting…" : "Host"}<span className="sr-only"> {quiz.title}</span>
+        <button type="button" className="btn btn-primary btn-sm" onClick={host} disabled={busy !== null}>
+          <Play aria-hidden="true" />{busy === "host" ? "Starting…" : "Host"}<span className="sr-only"> {quiz.title}</span>
         </button>
-        <button type="button" className="btn btn-light" onClick={copy} disabled={busy !== null}>
-          {busy === "copy" ? "Copying…" : "Edit a copy"}<span className="sr-only"> of {quiz.title}</span>
-        </button>
+        <MoreMenu label={"More for " + quiz.title}>
+          <Link href={"/library/" + quiz.libraryQuizId}><Eye aria-hidden="true" />Preview</Link>
+          <button type="button" onClick={copy} disabled={busy !== null}>
+            <Copy aria-hidden="true" />{busy === "copy" ? "Copying…" : "Edit a copy"}
+          </button>
+          <Link href={"/library/" + quiz.libraryQuizId + "#assign"}><Send aria-hidden="true" />Assign as homework</Link>
+        </MoreMenu>
         {error && <p className="library-card-error" role="alert">{error}</p>}
       </footer>}
     </article>
   );
 }
 
-const FORMAT_ICON = { MATCH: "🧩", ORDER: "🔢", CARDS: "🗂️" } as const;
 
 /**
  * "Report a mistake" on one library question: a native modal dialog with the reason and an optional note. The

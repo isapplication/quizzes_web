@@ -5,7 +5,8 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { Trend } from "@/components/Trend";
-import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
+import { CalendarSearch } from "lucide-react";
+import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
 import { defaultRange, percentTone, rangeQuery, sourceLink, StudentReport, withQuery } from "@/lib/reports";
@@ -45,8 +46,8 @@ function StudentTimeline() {
   if (error && !report) {
     return (
       <div className="stack">
-        <div className="alert alert-danger" role="alert">{error}</div>
-        <Link className="btn btn-light" href="/teacher/reports">Back to class reports</Link>
+        <ErrorState message={error} />
+        <p><Link className="btn btn-light" href="/teacher/reports">Back to class reports</Link></p>
       </div>
     );
   }
@@ -54,7 +55,7 @@ function StudentTimeline() {
 
   return (
     <div className="stack">
-      <PageHeader title={report.name}
+      <PageHeader crumbs={[{ href: "/teacher/reports", label: "Reports" }]} title={report.name}
                   description={<>{report.grade !== null && <>{gradeLabel(report.grade)} · </>}Games and assignments your classes did</>}
                   action={<Link className="btn btn-light" href="/teacher/reports">All class reports</Link>} />
       <form className="report-filters" onSubmit={(e) => e.preventDefault()}>
@@ -67,31 +68,41 @@ function StudentTimeline() {
           <input id="st-to" type="date" value={to} min={from} onChange={(e) => e.target.value && set({ to: e.target.value })} />
         </div>
       </form>
-      <div className="report-cards">
-        <div className="card"><span className="muted">Games and assignments</span><strong>{report.sessions}</strong></div>
-        <div className="card"><span className="muted">Accuracy</span><strong>{report.sessions ? report.percent + "%" : "–"}</strong></div>
-        <div className="card"><span className="muted">Last 5</span><strong>{report.sessions ? report.recentPercent + "%" : "–"}</strong>
-          {report.needsHelp && <span className="chip chip-danger">Needs help</span>}</div>
-        <div className="card"><span className="muted">Trend</span><Trend values={report.trend} label={"Accuracy of " + report.name} width={160} height={44} /></div>
+      <div className="con-stats" role="group" aria-label={"How " + report.name + " did"}>
+        <div className="con-stat"><span className="con-stat-label">Games and assignments</span><strong className="con-stat-value">{report.sessions}</strong></div>
+        <div className="con-stat"><span className="con-stat-label">Accuracy</span><strong className="con-stat-value">{report.sessions ? report.percent + "%" : "–"}</strong></div>
+        <div className="con-stat">
+          <span className="con-stat-label">Last 5</span><strong className="con-stat-value">{report.sessions ? report.recentPercent + "%" : "–"}</strong>
+          {report.needsHelp && <span className="chip chip-danger">Needs help</span>}
+        </div>
+        <div className="con-stat">
+          <span className="con-stat-label">Trend</span>
+          <Trend values={report.trend} label={"Accuracy of " + report.name} width={160} height={44} />
+        </div>
       </div>
       {report.timeline.length === 0 ? (
-        <EmptyState title="No results in these days">Nothing from your games and assignments with {report.name} in this range. Try a longer one.</EmptyState>
+        <EmptyState title="No results in these days" icon={CalendarSearch}>Nothing from your games and assignments with {report.name} in this range. Try a longer one.</EmptyState>
       ) : (
-        <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="timeline-caption">
-          <table className="sticky-head">
+        <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="timeline-caption">
+          <table>
             <caption id="timeline-caption" className="sr-only">Games and assignments, newest first</caption>
-            <thead><tr><th>When</th><th>What</th><th>Kind</th><th>Class</th><th>Answers</th><th>Accuracy</th></tr></thead>
+            <thead>
+              <tr>
+                <th scope="col">When</th><th scope="col">What</th><th scope="col">Kind</th><th scope="col">Class</th>
+                <th scope="col" className="num">Answers</th><th scope="col" className="num">Accuracy</th>
+              </tr>
+            </thead>
             <tbody>
               {report.timeline.map((s, i) => {
                 const href = sourceLink(s);
                 return (
                   <tr key={i}>
-                    <td>{new Date(s.at).toLocaleDateString()}</td>
+                    <td className="con-nowrap">{new Date(s.at).toLocaleDateString()}</td>
                     <th scope="row">{href ? <Link href={href}>{s.title}</Link> : s.title}</th>
                     <td>{s.source === "GAME" ? "Game" : "Assignment"}</td>
                     <td>{s.classCode ?? "–"}</td>
-                    <td>{s.answers}</td>
-                    <td><span className={"chip chip-" + percentTone(s.percent)}>{s.percent}%</span></td>
+                    <td className="num">{s.answers}</td>
+                    <td className="num"><span className={"chip chip-" + percentTone(s.percent)}>{s.percent}%</span></td>
                   </tr>
                 );
               })}

@@ -11,6 +11,7 @@ import { LibraryCard, LibraryCourse, LibraryPage } from "@/lib/library";
 import { useMe } from "@/lib/me";
 import { GRADES } from "@/lib/school";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
+import { Search, SearchX, SlidersHorizontal } from "lucide-react";
 
 export default function LibraryRoute() {
   return (
@@ -42,6 +43,7 @@ function Library() {
   const [page, setPage] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
 
   function set(next: Record<string, string>) {
     const all = new URLSearchParams({ grade, subject, course, q, kind, standard, ...next });
@@ -78,6 +80,8 @@ function Library() {
     return u.toString();
   }
 
+  const activeFilters = [grade !== "", !!subject, !!course, !!kind, !!standard].filter(Boolean).length;
+
   async function loadMore() {
     setLoadingMore(true);
     try {
@@ -94,56 +98,64 @@ function Library() {
   return (
     <div className="stack">
       <PageHeader title="Library"
-                  description="Ready-made quizzes and activities for every grade, aligned to the Florida standards (FLVS). Host a quiz as it is or edit your own copy; assign an activity for students to do at their own pace." />
+                  description="Ready-made quizzes and activities for every grade, matched to state standards. Host a quiz as it is, or edit your own copy." />
       <form className="library-filters" role="search" onSubmit={(e) => { e.preventDefault(); set({ q: search.trim() }); }}>
-        <div className="field">
-          <label htmlFor="lib-grade">Grade</label>
-          <select id="lib-grade" value={grade} onChange={(e) => set({ grade: e.target.value, course: "" })}>
-            <option value="">All grades</option>
-            {GRADES.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
-          </select>
+        <div className="library-search-row">
+          <div className="library-search">
+            <Search aria-hidden="true" />
+            <label htmlFor="lib-q" className="sr-only">Search the library</label>
+            <input id="lib-q" type="search" maxLength={100} value={search} onChange={(e) => setSearch(e.target.value)}
+                   placeholder="Search topics or titles, e.g. fractions" />
+          </div>
+          <button type="submit" className="btn btn-primary">Search</button>
+          <button type="button" className="btn library-filters-toggle" aria-expanded={showFilters} aria-controls="lib-filter-row"
+                  onClick={() => setShowFilters((v) => !v)}>
+            <SlidersHorizontal aria-hidden="true" />Filters
+            {activeFilters > 0 && <span className="badge-count">{activeFilters}<span className="sr-only"> on</span></span>}
+          </button>
         </div>
-        <div className="field">
-          <label htmlFor="lib-kind">Show</label>
-          <select id="lib-kind" value={kind} onChange={(e) => set({ kind: e.target.value })}>
-            <option value="">Quizzes and activities</option>
-            <option value="QUIZ">Quizzes</option>
-            <option value="ACTIVITY">Activities</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="lib-subject">Subject</label>
-          <select id="lib-subject" value={subject} onChange={(e) => set({ subject: e.target.value, course: "" })}>
-            <option value="">All subjects</option>
-            {SUBJECTS.filter((s) => s !== "Other").map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </div>
-        {grade !== "" && courses.length > 0 && (
+        <div id="lib-filter-row" className={showFilters ? "library-filter-row open" : "library-filter-row"}>
           <div className="field">
-            <label htmlFor="lib-course">Course</label>
-            <select id="lib-course" value={course} onChange={(e) => set({ course: e.target.value })}>
-              <option value="">All courses</option>
-              {courses.filter((c) => !subject || c.subject === subject).map((c) => (
-                <option key={c.courseId} value={c.courseId}>{c.name} ({c.quizzes})</option>
-              ))}
+            <label htmlFor="lib-grade">Grade</label>
+            <select id="lib-grade" value={grade} onChange={(e) => set({ grade: e.target.value, course: "" })}>
+              <option value="">All grades</option>
+              {GRADES.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
             </select>
           </div>
-        )}
-        <StandardFilter id="lib-standard" value={standard} grade={grade === "" ? null : Number(grade)} onCommit={(code) => set({ standard: code })} />
-        <div className="field library-search">
-          <label htmlFor="lib-q">Search</label>
-          <div className="row" style={{ gap: 8 }}>
-            <input id="lib-q" type="search" maxLength={100} value={search} onChange={(e) => setSearch(e.target.value)}
-                   placeholder="e.g. fractions" />
-            <button type="submit" className="btn btn-light">Search</button>
+          <div className="field">
+            <label htmlFor="lib-kind">Show</label>
+            <select id="lib-kind" value={kind} onChange={(e) => set({ kind: e.target.value })}>
+              <option value="">Quizzes and activities</option>
+              <option value="QUIZ">Quizzes</option>
+              <option value="ACTIVITY">Activities</option>
+            </select>
           </div>
+          <div className="field">
+            <label htmlFor="lib-subject">Subject</label>
+            <select id="lib-subject" value={subject} onChange={(e) => set({ subject: e.target.value, course: "" })}>
+              <option value="">All subjects</option>
+              {SUBJECTS.filter((s) => s !== "Other").map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+          {grade !== "" && courses.length > 0 && (
+            <div className="field">
+              <label htmlFor="lib-course">Course</label>
+              <select id="lib-course" value={course} onChange={(e) => set({ course: e.target.value })}>
+                <option value="">All courses</option>
+                {courses.filter((c) => !subject || c.subject === subject).map((c) => (
+                  <option key={c.courseId} value={c.courseId}>{c.name} ({c.quizzes})</option>
+                ))}
+              </select>
+            </div>
+          )}
+          <StandardFilter id="lib-standard" value={standard} grade={grade === "" ? null : Number(grade)} onCommit={(code) => set({ standard: code })} />
         </div>
       </form>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {!quizzes && !error && <LoadingState rows={4} label="Loading the library" />}
       {quizzes && quizzes.length === 0 && (
-        <EmptyState title={kind === "ACTIVITY" ? "No activities match these filters" : "Nothing matches these filters"}>
+        <EmptyState icon={SearchX} title={kind === "ACTIVITY" ? "No activities match these filters" : "Nothing matches these filters"}>
           Try another grade or subject, or clear the search.
         </EmptyState>
       )}

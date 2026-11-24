@@ -6,16 +6,16 @@ import { PublicShell } from "@/components/ui/SiteChrome";
 export default function TeacherSignUp() {
   return (
     <PublicShell narrow>
-      <div className="card stack auth-card">
-        <div>
-          <h1 style={{ margin: 0 }}>Sign up as a teacher</h1>
-          <p className="muted" style={{ margin: "6px 0 0" }}>
+      <div className="card stack auth-card pub-auth">
+        <div className="pub-auth-head">
+          <h1>Sign up as a teacher</h1>
+          <p>
             Free. Create quizzes, host live games, and your students join with a PIN, no accounts needed.
           </p>
         </div>
         <SignUpForm kind="teacher" />
       </div>
-      <p className="muted" style={{ textAlign: "center" }}>
+      <p className="pub-aside">
         Signing up for a whole school? <Link href="/sign-up/school">Sign up your school</Link>
       </p>
     </PublicShell>

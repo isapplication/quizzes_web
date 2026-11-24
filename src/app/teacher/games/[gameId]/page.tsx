@@ -8,7 +8,8 @@ import { GAME_MODES, TeamBadge } from "@/components/Stage";
 import { api, ApiError } from "@/lib/api";
 import { ReportActions } from "@/components/ReportActions";
 import { hardQuestions } from "@/lib/reports";
-import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
+import { Hourglass } from "lucide-react";
+import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 interface Report {
   gameId: string;
@@ -51,7 +52,7 @@ function GameReport() {
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this report."));
   }, [gameId]);
 
-  if (error && !report) return <div className="alert alert-danger">{error}</div>;
+  if (error && !report) return <ErrorState message={error} />;
   if (!report) return <LoadingState rows={6} label="Loading the report" />;
   const s = report.summary;
   const finished = report.status === "FINISHED";
@@ -60,7 +61,7 @@ function GameReport() {
 
   return (
     <div className="stack">
-      <PageHeader title={report.quizTitle}
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={report.quizTitle}
                   description={<>{report.startedAt ? new Date(report.startedAt).toLocaleString() : "Not started"}
                     {" · "}{unplugged ? "Played together on the classroom screen"
                       : report.requireSignIn ? "Signed-in students" + (report.classCode ? " of " + report.classCode : "") : "Anyone with the PIN"}
@@ -70,75 +71,95 @@ function GameReport() {
                                      fileName={report.quizTitle} reteachPath={"/api/v1/live/games/" + gameId + "/reteach"}
                                      aiReteachPath={"/api/v1/live/games/" + gameId + "/reteach-ai"}
                                      hard={hardQuestions(report.questions).length} onError={setError} /> : undefined} />
-      {error && <div className="alert alert-danger">{error}</div>}
+      {error && <ErrorState message={error} />}
       {!finished && (
-        <EmptyState title="This game hasn't finished yet">The report appears when the game reaches the podium.</EmptyState>
+        <EmptyState title="This game hasn't finished yet" icon={Hourglass}>The report appears when the game reaches the podium.</EmptyState>
       )}
       {finished && (
         <>
-          {!unplugged && (<div className="report-cards">
-            <div className="card"><span className="muted">Players</span><strong>{s.players}</strong>
-              {s.guests > 0 && <span className="muted">{s.guests} with a nickname</span>}</div>
-            <div className="card"><span className="muted">Average correct</span><strong>{s.averageCorrectPercent}%</strong></div>
-            {ranked && <div className="card"><span className="muted">Average score</span><strong>{s.averageScore}</strong></div>}
-            <div className="card"><span className="muted">Hardest question</span>
-              <strong>{s.hardestQuestion ? "Question " + s.hardestQuestion : "–"}</strong></div>
-          </div>)}
+          {!unplugged && (
+            <div className="con-stats" role="group" aria-label="How the class did">
+              <div className="con-stat">
+                <span className="con-stat-label">Players</span><strong className="con-stat-value">{s.players}</strong>
+                {s.guests > 0 && <span className="con-stat-note">{s.guests} with a nickname</span>}
+              </div>
+              <div className="con-stat"><span className="con-stat-label">Average correct</span><strong className="con-stat-value">{s.averageCorrectPercent}%</strong></div>
+              {ranked && <div className="con-stat"><span className="con-stat-label">Average score</span><strong className="con-stat-value">{s.averageScore}</strong></div>}
+              <div className="con-stat">
+                <span className="con-stat-label">Hardest question</span>
+                <strong className="con-stat-value">{s.hardestQuestion ? "Question " + s.hardestQuestion : "–"}</strong>
+              </div>
+            </div>
+          )}
           {unplugged && report.players[0] && (
-            <div className="report-cards">
-              <div className="card"><span className="muted">The class scored</span><strong>{report.players[0].score}</strong></div>
-              <div className="card"><span className="muted">Right answers</span>
-                <strong>{report.players[0].correct} of {report.players[0].questions}</strong></div>
+            <div className="con-stats" role="group" aria-label="How the class did">
+              <div className="con-stat"><span className="con-stat-label">The class scored</span><strong className="con-stat-value">{report.players[0].score}</strong></div>
+              <div className="con-stat">
+                <span className="con-stat-label">Right answers</span>
+                <strong className="con-stat-value">{report.players[0].correct} of {report.players[0].questions}</strong>
+              </div>
             </div>
           )}
 
           {report.teams.length > 0 && (
-            <>
-              <h2>Teams</h2>
-              <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="report-teams-caption">
-                <table className="sticky-head">
+            <section className="stack con-stack-sm" aria-labelledby="report-teams">
+              <h2 id="report-teams">Teams</h2>
+              <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="report-teams-caption">
+                <table>
                   <caption id="report-teams-caption" className="sr-only">Teams by their average score</caption>
-                  <thead><tr><th>Rank</th><th>Team</th><th>Players</th><th>Average score</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th scope="col" className="num">Rank</th><th scope="col">Team</th><th scope="col" className="num">Players</th>
+                      <th scope="col" className="num">Average score</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     {report.teams.map((t) => (
                       <tr key={t.team}>
-                        <td>{t.rank}</td>
+                        <td className="num">{t.rank}</td>
                         <td><TeamBadge team={t.team} name={t.name} /></td>
-                        <td>{t.players}</td>
-                        <td>{t.score}</td>
+                        <td className="num">{t.players}</td>
+                        <td className="num">{t.score}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </>
+            </section>
           )}
 
           {!unplugged && (
-            <>
-              <h2>Players</h2>
-              <div className="table-scroll">
+            <section className="stack con-stack-sm" aria-labelledby="report-players">
+              <h2 id="report-players">Players</h2>
+              <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="report-players-caption">
                 <table>
-                  <thead><tr>{ranked && <th>Rank</th>}<th>Name</th>{report.teams.length > 0 && <th>Team</th>}{ranked && <th>Score</th>}<th>Correct</th><th>Answered</th></tr></thead>
+                  <caption id="report-players-caption" className="sr-only">{ranked ? "Players by rank" : "Players by name"}</caption>
+                  <thead>
+                    <tr>
+                      {ranked && <th scope="col" className="num">Rank</th>}<th scope="col">Name</th>
+                      {report.teams.length > 0 && <th scope="col">Team</th>}{ranked && <th scope="col" className="num">Score</th>}
+                      <th scope="col" className="num">Correct</th><th scope="col" className="num">Answered</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     {report.players.map((p, i) => (
                       <tr key={i + p.name}>
-                        {ranked && <td>{p.rank}</td>}
+                        {ranked && <td className="num">{p.rank}</td>}
                         <td>
                           {p.name} {p.guest && <span className="chip">Guest</span>}
-                          {p.members && p.members.length > 0 && <div className="muted">{p.members.join(", ")}</div>}
+                          {p.members && p.members.length > 0 && <span className="con-sub">{p.members.join(", ")}</span>}
                         </td>
                         {report.teams.length > 0 && <td>{p.team
                           ? <TeamBadge team={p.team} name={report.teams.find((t) => t.team === p.team)?.name} /> : "–"}</td>}
-                        {ranked && <td>{p.score}</td>}
-                        <td>{p.correct} of {p.questions}</td>
-                        <td>{p.answered}</td>
+                        {ranked && <td className="num">{p.score}</td>}
+                        <td className="num">{p.correct} of {p.questions}</td>
+                        <td className="num">{p.answered}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </>
+            </section>
           )}
 
           <h2>Questions</h2>

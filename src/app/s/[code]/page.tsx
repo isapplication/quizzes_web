@@ -49,28 +49,28 @@ export default function SchoolSignIn({ params }: { params: Promise<{ code: strin
         )}
         {!error && !school && <LoadingState rows={4} label="Loading the school" />}
         {school && (
-          <div className="stack">
+          <div className="stack pub-school">
             <div className="school-hero">
               {school.brand?.logoUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="school-hero-logo" src={school.brand.logoUrl} alt={school.name + " logo"} />
               )}
               <h1>{school.name}</h1>
-              <p style={{ marginTop: 6, opacity: 0.9 }}>{school.city ? school.city + " · " : ""}Quizplayo</p>
+              <p className="pub-school-sub">{school.city ? school.city + " · " : ""}Quizplayo</p>
             </div>
-            <div className="card stack">
+            <div className="card stack pub-school-card">
               {school.status === "SUSPENDED" ? (
                 <div className="alert alert-warning">Quizplayo is paused for {school.name}. Please contact your school.</div>
               ) : (
                 <>
-                  <h2 style={{ margin: 0 }}>Sign in</h2>
+                  <h2>Sign in</h2>
                   <SchoolSignInForms school={code} methods={methods}
                                      schoolSystemUrl={school.signInUrl} />
                 </>
               )}
             </div>
             {school.brand?.termsUrl && (
-              <p className="muted" style={{ textAlign: "center" }}>
+              <p className="pub-note">
                 <a href={school.brand.termsUrl} target="_blank" rel="noopener">{school.name} terms and conditions</a>
               </p>
             )}

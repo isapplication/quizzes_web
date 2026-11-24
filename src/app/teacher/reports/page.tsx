@@ -15,6 +15,7 @@ import {
   ClassReport, classReteachPaths, countOf, defaultRange, percentTone, QuestionAccuracy, rangeQuery, SchoolReport, sourceLink, StudentRow, withQuery,
 } from "@/lib/reports";
 import { QTYPE_LABEL, type QType } from "@/lib/questionTypes";
+import { ChartColumn, Play } from "lucide-react";
 
 export default function ReportsRoute() {
   return (
@@ -82,7 +83,8 @@ function Reports() {
     return (
       <div className="stack">
         <PageHeader title="Reports" />
-        <EmptyState title="No class to report on yet">
+        <EmptyState icon={ChartColumn} title="No class to report on yet"
+                    action={<Link className="btn btn-primary" href="/library"><Play aria-hidden="true" />Host a game</Link>}>
           Reports follow the signed-in students of the classes you teach. Your school&apos;s system adds your classes when you sign in.
         </EmptyState>
       </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TriangleAlert } from "lucide-react";
 import { PublicShell } from "@/components/ui/SiteChrome";
 import { BRAND } from "@/lib/brand";
 
@@ -8,10 +9,11 @@ export const metadata: Metadata = { title: "Terms" };
 export default function TermsPage() {
   return (
     <PublicShell narrow>
-      <article className="legal card">
+      <article className="card pub-legal">
         <h1>Terms of use</h1>
         <div className="alert alert-warning draft-note">
-          Draft: this page is a placeholder. The final terms will replace this text before {BRAND.name} opens to schools.
+          <TriangleAlert aria-hidden="true" />
+          <span>Draft: this page is a placeholder. The final terms will replace this text before {BRAND.name} opens to schools.</span>
         </div>
         <h2>Who these terms are for</h2>
         <p>These terms cover schools that register for {BRAND.name}, and the teachers, students and staff who use it through their school.</p>

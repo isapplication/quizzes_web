@@ -64,28 +64,30 @@ export default function SignIn() {
 
   return (
     <PublicShell narrow>
-      <div className="card stack auth-card">
-        <div>
-          <h1 style={{ margin: 0 }}>Sign in</h1>
-          <p className="muted" style={{ margin: "6px 0 0" }}>For teachers and school admins.</p>
+      <div className="card stack auth-card pub-auth">
+        <div className="pub-auth-head">
+          <h1>Sign in</h1>
+          <p>For teachers and school admins.</p>
         </div>
 
         {mode === "password" && (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
             <div className="field">
               <label htmlFor="in-email">Email</label>
-              <input id="in-email" type="email" autoComplete="email" required value={email}
-                     onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
+              <input id="in-email" name="email" type="email" autoComplete="username" spellCheck={false} required
+                     value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
             </div>
             <div className="field">
               <label htmlFor="in-pass">Password</label>
               <PasswordInput id="in-pass" value={password} onChange={setPassword} autoComplete="current-password" />
+              <div className="pub-field-end">
+                <button type="button" className="link-button pub-link" onClick={() => switchMode("code")}>
+                  Forgot password?
+                </button>
+              </div>
             </div>
-            <button className="btn btn-primary" type="submit" disabled={busy || !email.trim() || !password}>
+            <button className="btn btn-primary btn-block pub-submit" type="submit" disabled={busy}>
               {busy ? "Signing in…" : "Sign in"}
-            </button>
-            <button type="button" className="btn btn-light" onClick={() => switchMode("code")}>
-              Forgot your password, or never set one? Email me a code
             </button>
           </form>
         )}
@@ -94,16 +96,20 @@ export default function SignIn() {
           <form className="stack" onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
             <div className="field">
               <label htmlFor="in-code-email">Email</label>
-              <input id="in-code-email" type="email" autoComplete="email" required value={email}
-                     onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
-              <p className="hint">You get a 6-digit code that works for 10 minutes.</p>
+              <input id="in-code-email" name="email" type="email" autoComplete="username" spellCheck={false} required
+                     value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
+              <p className="hint">
+                Forgot your password, or never set one? We email you a 6-digit code that works for 10 minutes.
+              </p>
             </div>
-            <button className="btn btn-primary" type="submit" disabled={busy || !email.trim()}>
+            <button className="btn btn-primary btn-block pub-submit" type="submit" disabled={busy || !email.trim()}>
               {busy ? "Sending…" : "Email me a code"}
             </button>
-            <button type="button" className="btn btn-light" onClick={() => switchMode("password")}>
-              Use my password instead
-            </button>
+            <div className="pub-links pub-links-center">
+              <button type="button" className="link-button pub-link" onClick={() => switchMode("password")}>
+                Use my password instead
+              </button>
+            </div>
           </form>
         )}
 
@@ -116,26 +122,29 @@ export default function SignIn() {
                      value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))} placeholder="123456"
                      className="code-input" autoFocus />
             </div>
-            <button className="btn btn-primary" type="submit" disabled={busy || code.replace(/\s/g, "").length !== 6}>
+            <button className="btn btn-primary btn-block pub-submit" type="submit"
+                    disabled={busy || code.replace(/\s/g, "").length !== 6}>
               {busy ? "Signing in…" : "Sign in"}
             </button>
-            <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
-              <button type="button" className="btn btn-light" onClick={() => setCodeSent(false)}>Use another email</button>
-              <button type="button" className="btn btn-light" disabled={busy} onClick={sendCode}>Send a new code</button>
+            <div className="pub-links">
+              <button type="button" className="link-button pub-link" onClick={() => setCodeSent(false)}>Use another email</button>
+              <button type="button" className="link-button pub-link" disabled={busy} onClick={sendCode}>Send a new code</button>
             </div>
           </form>
         )}
 
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-        <div className="divider-text">New to Quizplayo?</div>
-        <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
-          <Link className="btn btn-secondary" href="/sign-up/teacher">Sign up as a teacher</Link>
-          <Link className="btn btn-secondary" href="/sign-up/school">Sign up your school</Link>
+        <div className="stack pub-alt">
+          <p>
+            New to Quizplayo? <Link href="/sign-up/teacher">Sign up as a teacher</Link>
+            <span className="pub-alt-sep" aria-hidden="true">·</span>
+            <Link href="/sign-up/school">Sign up your school</Link>
+          </p>
+          <p className="pub-note-under">
+            Student? <Link href="/#find-title">Find your school</Link> to sign in, or <Link href="/play">join a game with a PIN</Link>.
+          </p>
         </div>
-        <p className="muted" style={{ margin: 0 }}>
-          Student? <Link href="/#find-title">Find your school</Link> to sign in, or <Link href="/play">join a game with a PIN</Link>.
-        </p>
       </div>
     </PublicShell>
   );

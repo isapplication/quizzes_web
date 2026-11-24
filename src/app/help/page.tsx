@@ -5,28 +5,71 @@ import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Help & contact" };
 
-const FAQ: { q: string; a: React.ReactNode }[] = [
-  { q: "How do I start?", a: <>A teacher can <Link href="/sign-up/teacher">sign up on their own</Link> and host a game straight away. A school can <Link href="/sign-up/school">sign up as a school</Link> to give its teachers and students their own accounts. Both are free and need no approval.</> },
-  { q: "How do teachers and admins sign in?", a: <>On the <Link href="/sign-in">sign-in page</Link>, with their email and password, or with a 6-digit code we email them. One account works for every school they belong to.</> },
-  { q: "How do I join my school?", a: <>Your school admin invites you by email: open the link in it to join, with your existing account or a new password. If your school uses your email&apos;s domain on {BRAND.name}, you can also ask to join under <Link href="/workspaces">Your workspaces</Link>.</> },
-  { q: "How do students sign in?", a: <>On their school&apos;s own {BRAND.name} page, with the username and password their school gave them. Find the school from the home page.</> },
-  { q: "How do students join a game?", a: <>The teacher shows a game PIN on the board; students type it on the <Link href="/play">join page</Link>.</> },
-  { q: "Can we use our own logo and colours?", a: <>Yes. Your school admin sets the logo, browser icon, colours and terms in Brand settings.</> },
-  { q: "I can't sign in.", a: <>Choose &quot;Email me a code&quot; on the sign-in page. Students: ask your teacher to reset your password. If it keeps failing, write to us.</> },
+type Faq = { q: string; a: React.ReactNode };
+
+/** The questions, grouped into sections; each section gets an h2 and a link in "On this page". */
+const SECTIONS: { id: string; title: string; faqs: Faq[] }[] = [
+  {
+    id: "getting-started",
+    title: "Getting started",
+    faqs: [
+      { q: "How do I start?", a: <>A teacher can <Link href="/sign-up/teacher">sign up on their own</Link> and host a game straight away. A school can <Link href="/sign-up/school">sign up as a school</Link> to give its teachers and students their own accounts. Both are free and need no approval.</> },
+      { q: "How do I join my school?", a: <>Your school admin invites you by email: open the link in it to join, with your existing account or a new password. If your school uses your email&apos;s domain on {BRAND.name}, you can also ask to join under <Link href="/workspaces">Your workspaces</Link>.</> },
+    ],
+  },
+  {
+    id: "signing-in",
+    title: "Signing in",
+    faqs: [
+      { q: "How do teachers and admins sign in?", a: <>On the <Link href="/sign-in">sign-in page</Link>, with their email and password, or with a 6-digit code we email them. One account works for every school they belong to.</> },
+      { q: "How do students sign in?", a: <>On their school&apos;s own {BRAND.name} page, with the username and password their school gave them. Find the school from the home page.</> },
+      { q: "I can't sign in.", a: <>Choose &quot;Forgot password?&quot; on the sign-in page, and we email you a 6-digit code. Students: ask your teacher to reset your password. If it keeps failing, write to us.</> },
+    ],
+  },
+  {
+    id: "games",
+    title: "Live games",
+    faqs: [
+      { q: "How do students join a game?", a: <>The teacher shows a game PIN on the board; students type it on the <Link href="/play">join page</Link>.</> },
+    ],
+  },
+  {
+    id: "your-school",
+    title: "Your school",
+    faqs: [
+      { q: "Can we use our own logo and colours?", a: <>Yes. Your school admin sets the logo, browser icon, colours and terms in Brand settings.</> },
+    ],
+  },
 ];
 
 export default function HelpPage() {
   return (
     <PublicShell narrow>
-      <article className="legal card">
+      <article className="card pub-legal">
         <h1>Help &amp; contact</h1>
-        <p>Answers to common questions. Can&apos;t find yours? Write to <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a> and we&apos;ll reply within one working day.</p>
-        {FAQ.map((f) => (
-          <section key={f.q}>
-            <h2>{f.q}</h2>
-            <p>{f.a}</p>
+        <p className="pub-lead">Answers to common questions, and how to reach us.</p>
+        <nav className="pub-toc" aria-labelledby="help-toc-title">
+          <h2 id="help-toc-title">On this page</h2>
+          <ul>
+            {SECTIONS.map((s) => <li key={s.id}><a href={"#" + s.id}>{s.title}</a></li>)}
+            <li><a href="#contact">Contact us</a></li>
+          </ul>
+        </nav>
+        {SECTIONS.map((s) => (
+          <section key={s.id} aria-labelledby={s.id}>
+            <h2 id={s.id}>{s.title}</h2>
+            {s.faqs.map((f) => (
+              <div key={f.q}>
+                <h3>{f.q}</h3>
+                <p>{f.a}</p>
+              </div>
+            ))}
           </section>
         ))}
+        <section aria-labelledby="contact">
+          <h2 id="contact">Contact us</h2>
+          <p>Can&apos;t find your answer? Write to <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a> and we&apos;ll reply within one working day.</p>
+        </section>
       </article>
     </PublicShell>
   );

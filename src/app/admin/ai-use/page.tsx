@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Sparkles } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { AiRunDialog } from "@/components/AiRunDialog";
 import { AiRunTable } from "@/components/AiRunTable";
@@ -62,19 +63,19 @@ function AiUse() {
   return (
     <div className="stack">
       <PageHeader title="AI use"
-                  description="Every time someone in your workspace asks AI Studio for questions: who asked, for which class, what the AI wrote, and what they kept." />
+                  description="Every AI Studio request in your workspace: who asked, for which class, what the AI wrote and what they kept." />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
       {page && (
-        <div className="email-stats" aria-label="The last 30 days">
-          <div className="stat"><strong>{page.last30Days.runs}</strong>Requests, last 30 days</div>
-          <div className="stat"><strong>{page.last30Days.published}</strong>Published as quizzes</div>
-          <div className="stat"><strong>{page.last30Days.questionsPassed}</strong>Questions that passed the checks</div>
-          <div className="stat"><strong>{usd(page.last30Days.costUsd)}</strong>AI cost</div>
+        <div className="report-cards" role="group" aria-label="The last 30 days">
+          <div className="card"><span className="muted">Requests, last 30 days</span><strong className="num">{page.last30Days.runs}</strong></div>
+          <div className="card"><span className="muted">Published as quizzes</span><strong className="num">{page.last30Days.published}</strong></div>
+          <div className="card"><span className="muted">Questions that passed the checks</span><strong className="num">{page.last30Days.questionsPassed}</strong></div>
+          <div className="card"><span className="muted">AI cost, last 30 days</span><strong className="num">{usd(page.last30Days.costUsd)}</strong></div>
         </div>
       )}
 
-      <form className="library-filters" onSubmit={(e) => e.preventDefault()}>
+      <form className="report-filters" aria-label="Filter the requests" onSubmit={(e) => e.preventDefault()}>
         <div className="field">
           <label htmlFor="ai-person">Person</label>
           <select id="ai-person" value={person} onChange={(e) => setPerson(e.target.value)}>
@@ -93,8 +94,8 @@ function AiUse() {
 
       {!page && !error && <LoadingState rows={4} label="Loading AI use" />}
       {page && page.runs.length === 0 && (
-        <EmptyState title="Nobody has used AI Studio yet">
-          When a teacher asks AI Studio for questions, it shows here.
+        <EmptyState icon={Sparkles} title={person || status ? "No requests match" : "Nobody has used AI Studio yet"}>
+          {person || status ? "Try another person or status." : "When a teacher asks AI Studio for questions, it shows here."}
         </EmptyState>
       )}
       {page && page.runs.length > 0 && <AiRunTable runs={page.runs} onOpen={setOpen} caption="AI Studio requests in your workspace, newest first" />}

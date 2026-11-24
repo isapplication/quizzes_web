@@ -1,10 +1,12 @@
 "use client";
 
+import { Copy, Sparkles } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { ClassSummaryView, summaryText, withQuery } from "@/lib/reports";
 import { aiEnabled } from "@/lib/aiSettings";
 import { AiOffNotice, useAiStatus } from "@/components/AiOffNotice";
+import { LoadingState } from "@/components/ui/States";
 
 /**
  * "Write a summary" on a class report (wave3-plan.md, 3g, W52): AI writes about 150 words (what went well, what to
@@ -73,7 +75,7 @@ export function ClassSummary({ classCode, query }: { classCode: string; query: s
     <section className="card stack class-summary" aria-labelledby={id + "-title"} aria-busy={busy}>
       <div className="row class-summary-head">
         <h2 id={id + "-title"}>Summary</h2>
-        {summary && <span className="chip chip-warn">Draft</span>}
+        {summary && <span className="chip chip-warn">Draft: read before sharing</span>}
       </div>
       <p className="muted" id={id + "-note"}>
         AI writes it from the class&apos;s totals and question texts only, never a student&apos;s name or answer. Read it before you share it.
@@ -81,7 +83,7 @@ export function ClassSummary({ classCode, query }: { classCode: string; query: s
       </p>
       {off && status && <AiOffNotice status={status} />}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {busy && <p className="muted" role="status">Writing the summary…</p>}
+      {busy && <LoadingState rows={3} label="Writing the summary" />}
       {summary && !busy && (
         <div className="stack class-summary-body">
           <div>
@@ -105,11 +107,11 @@ export function ClassSummary({ classCode, query }: { classCode: string; query: s
       <div className="row class-summary-actions">
         <button type="button" className={summary ? "btn btn-light" : "btn btn-primary"} onClick={write}
                 disabled={busy || !loaded || off} aria-describedby={id + "-note"}>
-          {busy ? "Writing…" : summary ? "Write again" : "Write a summary"}
+          <Sparkles aria-hidden="true" />{busy ? "Writing…" : summary ? "Write again" : "Write a summary"}
         </button>
         {summary && !busy && (
           <span className="copy-with-status">
-            <button type="button" className="btn btn-light" onClick={copy}>Copy</button>
+            <button type="button" className="btn btn-light" onClick={copy}><Copy aria-hidden="true" />Copy</button>
             <span className="muted copy-status" role="status">{copied}</span>
           </span>
         )}

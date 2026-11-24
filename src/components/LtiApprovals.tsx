@@ -83,12 +83,12 @@ export function LtiApprovals({ onError, onNotice }: { onError: (m: string | null
 
   return (
     <section className="stack" aria-labelledby="lti-approvals">
-      <h2 id="lti-approvals" style={{ margin: 0 }}>LMS registrations</h2>
-      <p className="muted" style={{ margin: 0 }}>
+      <h2 id="lti-approvals">LMS registrations</h2>
+      <p className="muted">
         A school&apos;s LMS works with Quizplayo only after you approve it here. Check that the issuer and client ID really
         belong to that school&apos;s LMS: if another school registered them first, it could receive their launches.
       </p>
-      <div className="segmented" role="tablist" aria-label="Show" style={{ gridTemplateColumns: "repeat(3, auto)", alignSelf: "start" }}>
+      <div className="segmented con-segmented" role="tablist" aria-label="Show">
         {VIEWS.map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? "on" : ""}
                   onClick={() => { setView(k); setRejecting(null); }}>
@@ -132,17 +132,22 @@ function RegistrationCard({ r, busy, disabled, rejecting, reason, onReason, onSt
   const reasonOk = reason.trim().length > 0 && reason.trim().length <= MAX_REASON;
   return (
     <article className="card stack lti-review" aria-labelledby={id + "-school"}>
-      <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+      <div className="con-split">
         <div>
-          <h3 id={id + "-school"} style={{ margin: 0 }}>{r.school}</h3>
+          <h3 id={id + "-school"}>{r.school}</h3>
           <div className="hint">{r.name}</div>
         </div>
-        <span className={"chip chip-" + st.tone}>School: {st.label}</span>
+        <div className="con-person-chips">
+          <span className={"chip " + (r.status === "APPROVED" ? "chip-ok" : r.status === "REJECTED" ? "chip-danger" : "chip-warn")}>
+            {r.status === "APPROVED" ? "Approved" : r.status === "REJECTED" ? "Rejected" : "Waiting for approval"}
+          </span>
+          <span className={"chip chip-" + st.tone}>School: {st.label}</span>
+        </div>
       </div>
       <dl>
         <dt>Issuer</dt><dd><code>{r.issuer}</code></dd>
         <dt>Client ID</dt><dd><code>{r.clientId}</code></dd>
-        <dt>Deployment IDs</dt><dd>{r.deploymentIds.map((d) => <code key={d} style={{ display: "block" }}>{d}</code>)}</dd>
+        <dt>Deployment IDs</dt><dd className="con-codes">{r.deploymentIds.map((d) => <code key={d}>{d}</code>)}</dd>
         <dt>Login address</dt><dd>{r.authLoginUrl}</dd>
         <dt>Token address</dt><dd>{r.authTokenUrl}</dd>
         {r.tokenAudience && <><dt>Token audience</dt><dd>{r.tokenAudience}</dd></>}
@@ -165,7 +170,7 @@ function RegistrationCard({ r, busy, disabled, rejecting, reason, onReason, onSt
           <label htmlFor={id + "-reason"}>
             {r.status === "APPROVED" ? "Why are you withdrawing the approval?" : "Why are you rejecting it?"}
           </label>
-          <p className="hint" id={id + "-reason-hint"} style={{ margin: 0 }}>
+          <p className="hint" id={id + "-reason-hint"}>
             The school admin sees this, so say what to correct. Up to {MAX_REASON} characters.
           </p>
           <textarea id={id + "-reason"} rows={2} required maxLength={MAX_REASON} aria-describedby={id + "-reason-hint"}
@@ -178,7 +183,7 @@ function RegistrationCard({ r, busy, disabled, rejecting, reason, onReason, onSt
           </div>
         </div>
       ) : (
-        <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+        <div className="row con-tight">
           {r.status !== "APPROVED" && (
             <button className="btn btn-primary" type="button" disabled={disabled || held} onClick={onApprove}
                     aria-describedby={held ? id + "-held" : undefined}>

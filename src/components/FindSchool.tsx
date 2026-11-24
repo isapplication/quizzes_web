@@ -34,7 +34,7 @@ export function FindSchool() {
   }, [query]);
 
   return (
-    <div className="stack" style={{ textAlign: "left" }}>
+    <div className="stack pub-find">
       <div className="field">
         <label htmlFor="find-school">Find your school</label>
         <input
@@ -44,10 +44,9 @@ export function FindSchool() {
           autoComplete="off"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          style={{ width: "100%" }}
         />
       </div>
-      {error && <div className="alert alert-danger">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {found && found.length === 0 && (
         <p className="muted">
           No school on Quizplayo matches &quot;{query.trim()}&quot;. Check the spelling, or{" "}

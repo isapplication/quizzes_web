@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LoadingState, StatusCard } from "@/components/ui/States";
 import { codeFromHash, openPath } from "@/lib/lti";
@@ -37,7 +38,7 @@ export default function LtiOpening() {
         <LoadingState rows={2} label="Opening Quizplayo" />
       ) : state.code ? (
         <section className="status-card status-info" aria-live="polite">
-          <div className="status-icon" aria-hidden="true">i</div>
+          <div className="status-icon" aria-hidden="true"><Info /></div>
           <h1>Opening Quizplayo</h1>
           <div className="status-body">
             <p>Quizplayo opens in its own tab. If it didn&apos;t open, use this button.</p>

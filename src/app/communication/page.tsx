@@ -6,7 +6,8 @@ import { AppFrame, COMMUNICATION_CHANGED } from "@/components/AppFrame";
 import { api, ApiError, downloadFile } from "@/lib/api";
 import { AttachmentList } from "@/components/AttachmentList";
 import { EmailFile, Inbox, KIND_LABEL, Message, ownLink, statusChip, statusText, when } from "@/lib/communication";
-import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
+import { ChevronDown, CircleCheck, Inbox as InboxIcon, Mail, Paperclip, TriangleAlert } from "lucide-react";
+import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 export default function CommunicationRoute() {
   return (
@@ -90,49 +91,57 @@ function Communication() {
   return (
     <div className="stack">
       <PageHeader title="Communication"
-                  description="Every email Quizplayo writes to you, kept here too. Sign-in codes aren't, since you've already signed in." />
+                  description="Every email Quizplayo writes to you, kept here too. Sign-in codes aren't, since you've already signed in."
+                  action={inbox && inbox.messages.length > 0
+                    ? <span className={inbox.unread === 0 ? "chip" : "chip chip-new"} role="status">
+                        {inbox.unread === 0 ? "Nothing unread" : inbox.unread === 1 ? "1 unread" : `${inbox.unread} unread`}
+                      </span>
+                    : undefined} />
       {inbox && !inbox.mailOn && (
         <div className="alert alert-warning" role="status">
-          Quizplayo isn&apos;t sending emails on this server right now, so new messages arrive here only.
+          <TriangleAlert aria-hidden="true" />
+          <span>Quizplayo isn&apos;t sending emails on this server right now, so new messages arrive here only.</span>
         </div>
       )}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {notice && <div className="alert alert-success" role="status">{notice}</div>}
+      {error && <ErrorState message={error} />}
+      {notice && <div className="alert alert-success" role="status"><CircleCheck aria-hidden="true" /><span>{notice}</span></div>}
       {!inbox && !error && <LoadingState rows={4} label="Loading your messages" />}
       {inbox && inbox.messages.length === 0 && (
-        <EmptyState title="No messages yet">Emails Quizplayo sends you show up here.</EmptyState>
+        <EmptyState title="No messages yet" icon={InboxIcon}>Emails Quizplayo sends you show up here.</EmptyState>
       )}
       {inbox && inbox.messages.length > 0 && (
         <>
-          <p className="muted" style={{ margin: 0 }}>
-            {inbox.unread === 0 ? "Nothing unread." : inbox.unread === 1 ? "1 unread." : `${inbox.unread} unread.`}
-          </p>
-          <ul className="inbox">
+          <ul className="con-inbox" aria-label="Your messages, newest first">
             {inbox.messages.map((m) => {
               const link = ownLink(m.link);
               return (
                 <li key={m.id} className={m.read ? "" : "unread"}>
                   <details onToggle={(e) => opened(m, (e.currentTarget as HTMLDetailsElement).open)}>
                     <summary>
-                      <span className="subject">{m.read ? "" : <span className="sr-only">Unread: </span>}{m.subject}</span>
-                      <span className="when">{when(m.createdAt)}</span>
-                      <span className="meta">
+                      <span className="con-inbox-dot" aria-hidden="true" />
+                      <span className="con-inbox-subject">{m.read ? "" : <span className="sr-only">Unread: </span>}{m.subject}</span>
+                      <span className="con-inbox-when">{when(m.createdAt)}</span>
+                      <ChevronDown className="con-inbox-chevron" aria-hidden="true" />
+                      <span className="con-inbox-meta">
                         <span>{KIND_LABEL[m.kind] ?? m.kind}</span>
                         {m.schoolName && <span>· {m.schoolName}</span>}
+                        {m.attachments.length > 0 && (
+                          <span><Paperclip className="inline-icon" aria-hidden="true" />{m.attachments.length === 1 ? "1 attachment" : `${m.attachments.length} attachments`}</span>
+                        )}
                         <span className={statusChip(m.status)}>{statusText(m.status)}</span>
                       </span>
                     </summary>
-                    <div className="message">
+                    <div className="con-inbox-body">
                       <pre className="email-text">{m.body}</pre>
                       {m.attachments.length > 0 && (
                         <AttachmentList files={m.attachments} label={"Attachments of " + m.subject}
                                         onDownload={(f) => download(m, f)} />
                       )}
-                      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                      <div className="row con-tight">
                         {link && <Link className="btn btn-primary" href={link}>{LINK_WORDS[m.kind] ?? "Open the link"}</Link>}
                         {inbox.mailOn && m.status !== "PENDING" && (
                           <button type="button" className="btn btn-light" disabled={busy === m.id} onClick={() => emailAgain(m)}>
-                            {busy === m.id ? "Sending…" : "Email me this again"}
+                            <Mail aria-hidden="true" />{busy === m.id ? "Sending…" : "Email me this again"}
                           </button>
                         )}
                       </div>

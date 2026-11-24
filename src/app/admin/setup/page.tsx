@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
+import { Check } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { isIndependent, isSchoolAdmin, useMe } from "@/lib/me";
 import { type AiSettings, providerModelText } from "@/lib/aiSettings";
 import { GRADES, gradeLabel, gradesText, schoolStatus } from "@/lib/school";
-import { PageHeader } from "@/components/ui/States";
+import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 interface Setup {
   school: {
@@ -102,188 +103,191 @@ function SchoolSetup() {
     return <div className="alert alert-danger">Only a school&apos;s Quizplayo admins can open this checklist.</div>;
   }
   if (!setup) {
-    return error ? <div className="alert alert-danger">{error}</div> : <p className="muted">Loading your school&apos;s setup…</p>;
+    return error ? <ErrorState message={error} /> : <LoadingState rows={5} label="Loading your school's setup" />;
   }
 
   const s = setup.school;
   const status = schoolStatus(s.status);
   const swatches = ["--pc", "--sc", "--tc", "--fc", "--flc"].filter((v) => s.theme[v]);
+  const doneCount = [true, true, setup.people.done, setup.grades.done, !!ai?.configured].filter(Boolean).length;
 
   return (
     <div className="stack">
       <PageHeader title={"Get started with Quizplayo at " + s.name}
                   description="Your school is live. These steps are optional: do them now, later, or not at all."
-                  action={<span className={"chip chip-" + status.tone}>{status.label}</span>} />
-      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-        <a className="btn btn-primary" href="/home">Go to your home page</a>
-        <button className="btn btn-light" type="button" disabled={busy !== null}
-                onClick={async () => {
-                  if (await run("dismiss", "/api/v1/admin/setup/dismiss", "POST", { dismissed: !setup.dismissed })) {
-                    setSaved(setup.dismissed ? "The checklist is back on your home page." : "Skipped. You can come back here from the Get started link at any time.");
-                  }
-                }}>
-          {setup.dismissed ? "Show this checklist again" : "Skip the checklist for now"}
-        </button>
-      </div>
+                  action={
+                    <div className="adm-header-actions">
+                      <span className={"chip chip-" + status.tone}>{status.label}</span>
+                      <a className="btn btn-primary" href="/home">Go to your home page</a>
+                      <button className="btn btn-light" type="button" disabled={busy !== null}
+                              onClick={async () => {
+                                if (await run("dismiss", "/api/v1/admin/setup/dismiss", "POST", { dismissed: !setup.dismissed })) {
+                                  setSaved(setup.dismissed ? "The checklist is back on your home page." : "Skipped. You can come back here from the Get started link at any time.");
+                                }
+                              }}>
+                        {setup.dismissed ? "Show this checklist again" : "Skip the checklist for now"}
+                      </button>
+                    </div>
+                  } />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {saved && <div className="alert alert-success">{saved}</div>}
+      {saved && <div className="alert alert-success" role="status">{saved}</div>}
 
-      <ol className="steps">
-        <li className="step done">
-          <span className="step-number">1</span>
-          <div className="card stack">
-            <h2>Your school</h2>
-            <div className="row">
-              <span>
-                <strong>{s.name}</strong> ·{" "}
-                set your logo, icon and colours in <a href="/admin/brand">Brand settings</a>
-              </span>
-              <span className="row" aria-label="School colours">
-                {swatches.map((v) => (
-                  <span key={v} title={v} style={{ width: 22, height: 22, borderRadius: 4, background: s.theme[v], border: "1px solid var(--border)" }} />
+      <p className="muted adm-steps-count">{doneCount} of 5 steps done</p>
+      <ol className="steps adm-steps" aria-label="Setup steps">
+        <Step n={1} done title="Your school">
+          <div className="adm-school-line">
+            <span>
+              <strong>{s.name}</strong> ·{" "}
+              set your logo, icon and colours in <a href="/admin/brand">Brand settings</a>
+            </span>
+            <span className="adm-swatches" role="img" aria-label="School colours">
+              {swatches.map((v) => (
+                <span key={v} title={v} className="adm-swatch" style={{ background: s.theme[v] }} />
+              ))}
+            </span>
+          </div>
+          <div className="form-grid">
+            <div className="field">
+              <label htmlFor="schoolCode">School code</label>
+              <input id="schoolCode" type="text" value={details.schoolCode} maxLength={40}
+                     onChange={(e) => setDetails({ ...details, schoolCode: e.target.value })} />
+              <p className="hint">
+                Used in your school&apos;s sign-in link. Lower-case letters, digits and hyphens. Changing it stops the old link working.
+              </p>
+            </div>
+            <div className="field">
+              <label htmlFor="countryCode">Country</label>
+              <select id="countryCode" value={details.countryCode}
+                      onChange={(e) => setDetails({ ...details, countryCode: e.target.value })}>
+                <option value="">Not set</option>
+                {Object.entries(setup.countries).map(([code, name]) => (
+                  <option key={code} value={code}>{name}</option>
                 ))}
-              </span>
+              </select>
             </div>
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="schoolCode">School code</label>
-                <input id="schoolCode" type="text" value={details.schoolCode} maxLength={40}
-                       onChange={(e) => setDetails({ ...details, schoolCode: e.target.value })} />
-                <p className="hint">
-                  Used in your school&apos;s sign-in link. Lower-case letters, digits and hyphens. Changing it stops the old link working.
-                </p>
+            <div className="field">
+              <label htmlFor="city">City</label>
+              <input id="city" type="text" value={details.city} maxLength={100}
+                     onChange={(e) => setDetails({ ...details, city: e.target.value })} />
+            </div>
+          </div>
+          <div>
+            <button className="btn btn-secondary" type="button" disabled={busy !== null}
+                    onClick={async () => {
+                      if (await run("details", "/api/v1/admin/setup/school", "PUT", details)) setSaved("School details saved.");
+                    }}>
+              {busy === "details" ? "Saving…" : "Save details"}
+            </button>
+          </div>
+        </Step>
+
+        <Step n={2} done title="Sign-in">
+          <p>
+            {setup.people.fromPortal
+              ? "Your school's own system signs people in to Quizplayo. Nobody needs a second password."
+              : "Teachers and admins sign in with their own Quizplayo account (their email); students sign in on your school's page with the username and password you give them."}
+          </p>
+          <dl className="detail-grid">
+            <dt>Your school&apos;s sign-in page</dt>
+            <dd>{setup.signIn.schoolPage ? <a href={setup.signIn.schoolPage}>{setup.signIn.schoolPage}</a> : "Save a school code first."}</dd>
+            <dt>Your school&apos;s own system</dt>
+            <dd><a href="/admin/connected-system">{setup.people.fromPortal ? "Connected: see its settings" : "Connect it (optional)"}</a></dd>
+            <dt>Your LMS (LTI 1.3)</dt>
+            <dd><a href="/admin/lti">Connect it (optional)</a></dd>
+          </dl>
+          <EmailDomainsSetting />
+        </Step>
+
+        <Step n={3} done={setup.people.done} title="People and classes">
+          {setup.people.fromPortal ? (
+            <>
+              <p>
+                Copied from your school&apos;s system: <strong>{setup.people.classes}</strong> classes, <strong>{setup.people.teachers}</strong>{" "}
+                teachers, <strong>{setup.people.students}</strong> students.
+                {setup.people.lastSyncedAt && <span className="muted"> Last copied {new Date(setup.people.lastSyncedAt).toLocaleString()}.</span>}
+              </p>
+              <div>
+                <button className="btn btn-secondary" type="button" disabled={busy !== null}
+                        onClick={() => run("people", "/api/v1/admin/setup/roster-sync", "POST")}>
+                  {busy === "people" ? "Copying…" : setup.people.done ? "Copy again" : "Copy people now"}
+                </button>
               </div>
-              <div className="field">
-                <label htmlFor="countryCode">Country</label>
-                <select id="countryCode" value={details.countryCode}
-                        onChange={(e) => setDetails({ ...details, countryCode: e.target.value })}>
-                  <option value="">Not set</option>
-                  {Object.entries(setup.countries).map(([code, name]) => (
-                    <option key={code} value={code}>{name}</option>
-                  ))}
-                </select>
+            </>
+          ) : (
+            <>
+              <p>
+                <strong>{setup.people.teachers}</strong> teachers, <strong>{setup.people.students}</strong> students and{" "}
+                <strong>{setup.people.classes}</strong> classes so far. Add them one by one or from a CSV file. Students can
+                also join live games with the game PIN.
+              </p>
+              <div>
+                <a className="btn btn-secondary" href="/admin/people">{setup.people.done ? "Manage people" : "Add your people"}</a>
               </div>
-              <div className="field">
-                <label htmlFor="city">City</label>
-                <input id="city" type="text" value={details.city} maxLength={100}
-                       onChange={(e) => setDetails({ ...details, city: e.target.value })} />
-              </div>
-            </div>
-            <div>
-              <button className="btn btn-secondary" type="button" disabled={busy !== null}
-                      onClick={async () => {
-                        if (await run("details", "/api/v1/admin/setup/school", "PUT", details)) setSaved("School details saved.");
-                      }}>
-                {busy === "details" ? "Saving…" : "Save details"}
-              </button>
-            </div>
-          </div>
-        </li>
+            </>
+          )}
+        </Step>
 
-        <li className="step done">
-          <span className="step-number">2</span>
-          <div className="card stack">
-            <h2>Sign-in</h2>
-            <p>
-              {setup.people.fromPortal
-                ? "Your school's own system signs people in to Quizplayo. Nobody needs a second password."
-                : "Teachers and admins sign in with their own Quizplayo account (their email); students sign in on your school's page with the username and password you give them."}
-            </p>
-            <dl className="detail-grid">
-              <dt>Your school&apos;s sign-in page</dt>
-              <dd>{setup.signIn.schoolPage ? <a href={setup.signIn.schoolPage}>{setup.signIn.schoolPage}</a> : "Save a school code first."}</dd>
-              <dt>Your school&apos;s own system</dt>
-              <dd><a href="/admin/connected-system">{setup.people.fromPortal ? "Connected: see its settings" : "Connect it (optional)"}</a></dd>
-              <dt>Your LMS (LTI 1.3)</dt>
-              <dd><a href="/admin/lti">Connect it (optional)</a></dd>
-            </dl>
-            <EmailDomainsSetting />
+        <Step n={4} id="grades" done={setup.grades.done} title="Grades">
+          <p>
+            {setup.grades.done
+              ? <>Your school teaches {gradesText(setup.grades.grades)}. Every teacher&apos;s home page shows ready-made
+                quizzes for these grades from the Quizplayo library.</>
+              : <>Choose the grades your school teaches. Every teacher&apos;s home page then shows ready-made quizzes for
+                them from the Quizplayo library.</>}
+          </p>
+          <div className="checks">
+            {GRADES.map((g) => {
+              const on = grades.includes(g);
+              return (
+                <label key={g} className={on ? "on" : undefined}>
+                  <input type="checkbox" checked={on}
+                         onChange={() => setGrades(on ? grades.filter((x) => x !== g) : [...grades, g])} />
+                  {g === 0 ? "K" : "Grade " + gradeLabel(g)}
+                </label>
+              );
+            })}
           </div>
-        </li>
+          <div>
+            <button className="btn btn-secondary" type="button" disabled={busy !== null || grades.length === 0}
+                    onClick={saveGrades}>
+              {busy === "grades" ? "Saving…" : "Save grades"}
+            </button>
+          </div>
+        </Step>
 
-        <li className={"step" + (setup.people.done ? " done" : "")}>
-          <span className="step-number">3</span>
-          <div className="card stack">
-            <h2>People and classes</h2>
-            {setup.people.fromPortal ? (
-              <>
-                <p>
-                  Copied from your school&apos;s system: <strong>{setup.people.classes}</strong> classes, <strong>{setup.people.teachers}</strong>{" "}
-                  teachers, <strong>{setup.people.students}</strong> students.
-                  {setup.people.lastSyncedAt && <span className="muted"> Last copied {new Date(setup.people.lastSyncedAt).toLocaleString()}.</span>}
-                </p>
-                <div>
-                  <button className="btn btn-secondary" type="button" disabled={busy !== null}
-                          onClick={() => run("people", "/api/v1/admin/setup/roster-sync", "POST")}>
-                    {busy === "people" ? "Copying…" : setup.people.done ? "Copy again" : "Copy people now"}
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p>
-                  <strong>{setup.people.teachers}</strong> teachers, <strong>{setup.people.students}</strong> students and{" "}
-                  <strong>{setup.people.classes}</strong> classes so far. Add them one by one or from a CSV file. Students can
-                  also join live games with the game PIN.
-                </p>
-                <div>
-                  <a className="btn btn-secondary" href="/admin/people">{setup.people.done ? "Manage people" : "Add your people"}</a>
-                </div>
-              </>
-            )}
+        <Step n={5} id="ai" done={!!ai?.configured} title="Set up AI" optional>
+          <p>
+            {ai?.configured
+              ? <>AI Studio, re-teach and class summaries use your school&apos;s own AI provider:{" "}
+                <strong>{providerModelText(ai.provider, ai.model)}</strong>.</>
+              : <>AI Studio, re-teach and class summaries use your school&apos;s own AI provider key (OpenAI, Anthropic
+                Claude or another). Until you add one, AI is off for your teachers.</>}
+          </p>
+          <div>
+            <a className="btn btn-secondary" href="/admin/ai">{ai?.configured ? "AI settings" : "Set up AI"}</a>
           </div>
-        </li>
-
-        <li id="grades" className={"step" + (setup.grades.done ? " done" : "")}>
-          <span className="step-number">4</span>
-          <div className="card stack">
-            <h2>Grades</h2>
-            <p>
-              {setup.grades.done
-                ? <>Your school teaches {gradesText(setup.grades.grades)}. Every teacher&apos;s home page shows ready-made
-                  quizzes for these grades from the Quizplayo library.</>
-                : <>Choose the grades your school teaches. Every teacher&apos;s home page then shows ready-made quizzes for
-                  them from the Quizplayo library.</>}
-            </p>
-            <div className="checks">
-              {GRADES.map((g) => {
-                const on = grades.includes(g);
-                return (
-                  <label key={g} className={on ? "on" : undefined}>
-                    <input type="checkbox" checked={on}
-                           onChange={() => setGrades(on ? grades.filter((x) => x !== g) : [...grades, g])} />
-                    {g === 0 ? "K" : "Grade " + gradeLabel(g)}
-                  </label>
-                );
-              })}
-            </div>
-            <div>
-              <button className="btn btn-secondary" type="button" disabled={busy !== null || grades.length === 0}
-                      onClick={saveGrades}>
-                {busy === "grades" ? "Saving…" : "Save grades"}
-              </button>
-            </div>
-          </div>
-        </li>
-
-        <li id="ai" className={"step" + (ai?.configured ? " done" : "")}>
-          <span className="step-number">5</span>
-          <div className="card stack">
-            <h2>Set up AI <span className="chip">Optional</span></h2>
-            <p>
-              {ai?.configured
-                ? <>AI Studio, re-teach and class summaries use your school&apos;s own AI provider:{" "}
-                  <strong>{providerModelText(ai.provider, ai.model)}</strong>.</>
-                : <>AI Studio, re-teach and class summaries use your school&apos;s own AI provider key (OpenAI, Anthropic
-                  Claude or another). Until you add one, AI is off for your teachers.</>}
-            </p>
-            <div>
-              <a className="btn btn-secondary" href="/admin/ai">{ai?.configured ? "AI settings" : "Set up AI"}</a>
-            </div>
-          </div>
-        </li>
+        </Step>
       </ol>
     </div>
+  );
+}
+
+/** One step of the checklist: a numbered marker (a check once done), joined to the next step by a line, and its card. */
+function Step({ n, id, done = false, optional = false, title, children }: {
+  n: number; id?: string; done?: boolean; optional?: boolean; title: string; children: React.ReactNode;
+}) {
+  const headingId = useId();
+  return (
+    <li id={id} className={"step" + (done ? " done" : "")}>
+      <span className="step-number" aria-hidden="true">{done ? <Check /> : n}</span>
+      <section className="card stack" aria-labelledby={headingId}>
+        <div className="adm-step-head">
+          <h2 id={headingId}><span className="sr-only">Step {n}{done ? ", done" : ""}: </span>{title}</h2>
+          {optional && <span className="chip">Optional</span>}
+        </div>
+        {children}
+      </section>
+    </li>
   );
 }
 
@@ -314,9 +318,9 @@ function EmailDomainsSetting() {
   }
 
   return (
-    <div className="stack" style={{ gap: 8 }}>
-      <h3 style={{ margin: 0 }}>Your school&apos;s email domain</h3>
-      <p className="muted" style={{ margin: 0 }}>
+    <div className="adm-subsection">
+      <h3>Your school&apos;s email domain</h3>
+      <p className="muted">
         Teachers who sign up with an email on it see &quot;Is this your school? Ask to join&quot;, and you accept or decline
         them under People.
       </p>
@@ -328,13 +332,13 @@ function EmailDomainsSetting() {
               {d.domains.map((x) => (
                 <li key={x}>
                   <strong>@{x}</strong>
-                  <button type="button" className="btn btn-light" onClick={() => change("/api/v1/admin/email-domains/drop", { domain: x })}>
-                    Remove
+                  <button type="button" className="btn btn-light btn-sm" onClick={() => change("/api/v1/admin/email-domains/drop", { domain: x })}>
+                    Remove<span className="sr-only"> @{x}</span>
                   </button>
                 </li>
               ))}
             </ul>
-          ) : <p style={{ margin: 0 }}>None yet.</p>}
+          ) : <p>None yet.</p>}
           {d.canClaim && d.yourDomain && (
             <div>
               <button type="button" className="btn btn-secondary" onClick={() => change("/api/v1/admin/email-domains/claim")}>
@@ -342,7 +346,7 @@ function EmailDomainsSetting() {
               </button>
             </div>
           )}
-          {d.whyNot && <p className="hint" style={{ margin: 0 }}>{d.whyNot}</p>}
+          {d.whyNot && <p className="hint">{d.whyNot}</p>}
         </>
       )}
     </div>

@@ -70,9 +70,11 @@ export default function ChoosePasswordPage() {
         </StatusCard>
       )}
       {lookup && lookup.state === "OK" && (
-        <form className="card stack" onSubmit={choose} aria-labelledby="choose-title">
-          <h1 id="choose-title" style={{ margin: 0, fontSize: 24 }}>Hello, {lookup.name}</h1>
-          <p style={{ margin: 0 }}>Choose your password for Quizplayo at <strong>{lookup.schoolName}</strong>. Your username is <strong>{lookup.username}</strong>.</p>
+        <form className="card stack auth-card pub-auth" onSubmit={choose} aria-labelledby="choose-title">
+          <div className="pub-auth-head">
+            <h1 id="choose-title">Hello, {lookup.name}</h1>
+            <p>Choose your password for Quizplayo at <strong>{lookup.schoolName}</strong>. Your username is <strong>{lookup.username}</strong>.</p>
+          </div>
           {error && <div className="alert alert-danger" role="alert">{error}</div>}
           <div className="field">
             <label htmlFor="choose-password">Your new password</label>
@@ -83,7 +85,7 @@ export default function ChoosePasswordPage() {
             <label htmlFor="choose-again">Type it again</label>
             <PasswordInput id="choose-again" value={again} onChange={setAgain} autoComplete="new-password" />
           </div>
-          <button type="submit" className="btn btn-primary" disabled={busy || password.length === 0}>
+          <button type="submit" className="btn btn-primary btn-block pub-submit" disabled={busy || password.length === 0}>
             {busy ? "Saving…" : "Save and open Quizplayo"}
           </button>
         </form>

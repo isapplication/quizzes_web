@@ -5,7 +5,7 @@ import { api, ApiError } from "@/lib/api";
 import { AiRun, ConsoleAiPage, RUN_STATUS, RunStatus, tokens, usd } from "@/lib/aiActivity";
 import { AiRunDialog } from "@/components/AiRunDialog";
 import { AiRunTable } from "@/components/AiRunTable";
-import { LoadingState } from "@/components/ui/States";
+import { EmptyState, LoadingState } from "@/components/ui/States";
 
 /**
  * The platform console's AI use tab: every workspace's AI Studio requests, this month's totals per workspace, and the
@@ -47,30 +47,36 @@ export function AiConsole({ onError }: { onError: (m: string | null) => void }) 
 
   return (
     <section className="stack" aria-labelledby="ai-use-title">
-      <h2 id="ai-use-title" style={{ margin: 0 }}>AI use</h2>
-      <p className="muted" style={{ margin: 0 }}>
+      <h2 id="ai-use-title">AI use</h2>
+      <p className="muted">
         Every AI Studio request in every workspace: who asked, for whom, from where, each call to the AI and its cost.
         Opening a request is written to the audit log.
       </p>
 
       {page && (
-        <div className="stack" style={{ gap: 8 }}>
-          <h3 style={{ margin: 0, fontSize: 16 }}>This month</h3>
-          <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="ai-month-caption">
-            <table className="sticky-head">
+        <div className="stack con-stack-sm">
+          <h3>This month</h3>
+          <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="ai-month-caption">
+            <table>
               <caption id="ai-month-caption" className="sr-only">AI cost this month per workspace, and the starter library</caption>
-              <thead><tr><th>Workspace</th><th>Requests</th><th>Published</th><th>Tokens</th><th>Cost</th></tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">Workspace</th><th scope="col" className="num">Requests</th><th scope="col" className="num">Published</th>
+                  <th scope="col" className="num">Tokens</th><th scope="col" className="num">Cost</th>
+                </tr>
+              </thead>
               <tbody>
                 {page.thisMonth.map((m) => (
                   <tr key={m.tenantId}>
                     <td>{m.schoolName ?? "A workspace no longer here"}</td>
-                    <td>{m.runs}</td><td>{m.published}</td><td>{tokens(m.tokens)}</td><td>{usd(m.costUsd)}</td>
+                    <td className="num">{m.runs}</td><td className="num">{m.published}</td><td className="num">{tokens(m.tokens)}</td>
+                    <td className="num">{usd(m.costUsd)}</td>
                   </tr>
                 ))}
                 <tr>
                   <td>Starter library <span className="muted">(the Library tab)</span></td>
-                  <td>{page.library.runs}</td><td className="muted">Not counted here</td><td>{tokens(page.library.tokens)}</td>
-                  <td>{usd(page.library.costUsd)}</td>
+                  <td className="num">{page.library.runs}</td><td className="num muted">Not counted here</td>
+                  <td className="num">{tokens(page.library.tokens)}</td><td className="num">{usd(page.library.costUsd)}</td>
                 </tr>
               </tbody>
             </table>
@@ -78,7 +84,7 @@ export function AiConsole({ onError }: { onError: (m: string | null) => void }) 
         </div>
       )}
 
-      <form className="library-filters" role="search" onSubmit={(e) => { e.preventDefault(); setQ(search.trim()); }}>
+      <form className="con-filters" role="search" onSubmit={(e) => { e.preventDefault(); setQ(search.trim()); }}>
         <div className="field">
           <label htmlFor="aic-status">Status</label>
           <select id="aic-status" value={status} onChange={(e) => setStatus(e.target.value as "" | RunStatus)}>
@@ -86,18 +92,18 @@ export function AiConsole({ onError }: { onError: (m: string | null) => void }) 
             {(Object.keys(RUN_STATUS) as RunStatus[]).map((s) => <option key={s} value={s}>{RUN_STATUS[s]}</option>)}
           </select>
         </div>
-        <div className="field library-search">
+        <div className="field con-grow">
           <label htmlFor="aic-q">Person or topic</label>
-          <div className="row" style={{ gap: 8 }}>
+          <div className="con-search">
             <input id="aic-q" type="search" maxLength={120} value={search} onChange={(e) => setSearch(e.target.value)}
                    placeholder="Name, address or topic" />
-            <button type="submit" className="btn btn-light">Search</button>
+            <button type="submit" className="btn btn-light btn-sm">Search</button>
           </div>
         </div>
       </form>
 
       {!page && <LoadingState rows={4} label="Loading AI use" />}
-      {page && page.runs.length === 0 && <p className="muted" style={{ margin: 0 }}>No requests match.</p>}
+      {page && page.runs.length === 0 && <EmptyState title="No requests match">Try another status, or clear the search.</EmptyState>}
       {page && page.runs.length > 0 && (
         <AiRunTable runs={page.runs} onOpen={setOpen} school caption="AI Studio requests in every workspace, newest first" />
       )}

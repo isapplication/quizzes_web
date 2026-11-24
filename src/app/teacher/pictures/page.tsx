@@ -1,5 +1,6 @@
 "use client";
 
+import { Image as ImageIcon } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -69,7 +70,7 @@ function Pictures() {
       ) : pictures === null ? (
         <LoadingState label="Loading pictures…" />
       ) : pictures.length === 0 ? (
-        <EmptyState title={scope === "school" ? "No pictures in the school yet" : "No pictures yet"}>
+        <EmptyState icon={ImageIcon} title={scope === "school" ? "No pictures in the school yet" : "No pictures yet"}>
           Pictures you add to a question in the quiz editor show here.
         </EmptyState>
       ) : (

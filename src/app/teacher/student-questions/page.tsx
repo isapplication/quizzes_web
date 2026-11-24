@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/u
 import { api, ApiError } from "@/lib/api";
 import type { QuizSummary } from "@/lib/content";
 import type { StudentQuestion } from "@/lib/studentQuestions";
+import { MessageCircleQuestion } from "lucide-react";
 
 const MAX_REASON = 200;
 
@@ -75,7 +76,7 @@ function StudentQuestions() {
       {!waiting && <LoadingState rows={3} label="Loading questions from students" />}
 
       {waiting && waiting.length === 0 && !error && (
-        <EmptyState title="Nothing waiting">
+        <EmptyState icon={MessageCircleQuestion} title="Nothing waiting">
           Questions your students write appear here. Ask your class to open &ldquo;Write a question&rdquo;.
         </EmptyState>
       )}

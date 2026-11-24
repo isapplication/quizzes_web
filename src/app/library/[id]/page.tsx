@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -78,7 +79,7 @@ function LibraryQuiz() {
         <Link href={"/library?grade=" + q.grade}>Library</Link> · {gradeLabel(q.grade)} · {q.courseName}
         {q.unit && <> · {q.unit}</>}
       </p>
-      <PageHeader title={q.title} description={
+      <PageHeader crumbs={[{ href: "/library", label: "Library" }]} title={q.title} description={
         <>
           {q.format && <><span className="chip chip-activity">{FORMAT_LABEL[q.format]}</span> </>}
           <span className="chip chip-ai">{originLabel(q.origin)}</span>
@@ -119,7 +120,7 @@ function LibraryQuiz() {
                 <li key={i} className={i === question.correctIndex ? "correct" : ""}>
                   <AnswerShape index={i} size={16} />
                   <span>{c}</span>
-                  {i === question.correctIndex && <strong className="correct-label">✓ Correct</strong>}
+                  {i === question.correctIndex && <strong className="correct-label"><Check className="inline-icon" aria-hidden="true" />Correct</strong>}
                 </li>
               ))}
             </ul>}

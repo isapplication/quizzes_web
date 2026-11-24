@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Check, Copy } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { isIndependent, isSchoolAdmin, useMe } from "@/lib/me";
@@ -90,13 +91,13 @@ function ConnectedSystem() {
   if (!isSchoolAdmin(me) || isIndependent(me)) {
     return <div className="alert alert-danger">Only a school&apos;s Quizplayo admins can connect its system.</div>;
   }
-  if (!settings) return error ? <div className="alert alert-danger">{error}</div> : <LoadingState rows={5} label="Loading" />;
+  if (!settings) return error ? <div className="alert alert-danger" role="alert">{error}</div> : <LoadingState rows={5} label="Loading these settings" />;
   const s = settings.system;
   const t = settings.forTheirSystem;
   const last = settings.lastSignIn;
 
   return (
-    <div className="stack" style={{ maxWidth: 820 }}>
+    <div className="stack adm-page">
       <PageHeader title="Your school's own system"
                   description="Optional. Connect it, and people sign in to Quizplayo straight from your school's system, and Quizplayo copies your classes from it every night."
                   action={s && <span className={"chip " + (s.enabled ? "chip-ok" : "chip-warn")}>{s.enabled ? "Switched on" : "Switched off"}</span>} />
@@ -104,7 +105,7 @@ function ConnectedSystem() {
         <div className="alert alert-danger" role="alert">
           {error}
           {needsConfirm && (
-            <div className="row" style={{ marginTop: 8 }}>
+            <div className="row adm-alert-actions">
               <button className="btn btn-light" type="button" disabled={busy !== null}
                       onClick={() => run("roster", "/api/v1/admin/connected-system/roster-sync?confirm=true", "POST", undefined,
                         "People and classes copied.")}>
@@ -114,21 +115,22 @@ function ConnectedSystem() {
           )}
         </div>
       )}
-      {notice && <div className="alert alert-success">{notice}</div>}
+      {notice && <div className="alert alert-success" role="status">{notice}</div>}
 
-      <section className="card stack">
-        <h2 style={{ margin: 0 }}>1. Set up your school&apos;s system</h2>
-        <p className="muted" style={{ margin: 0 }}>Give these to whoever runs your school&apos;s system. The full guide is the Quizplayo connected-system contract.</p>
-        <dl className="detail-grid">
+      <section className="card stack" aria-labelledby="cs-setup">
+        <h2 id="cs-setup" className="adm-num-heading"><StepNumber n={1} />Set up your school&apos;s system</h2>
+        <p className="muted">Give these to whoever runs your school&apos;s system. The full guide is the Quizplayo connected-system contract.</p>
+        <dl className="detail-grid adm-details">
           <dt>Send people to (form POST of <code>token</code>)</dt><dd><code>{t.ssoUrl}</code></dd>
           <dt>Audience (<code>aud</code>)</dt><dd><code>{t.audience}</code></dd>
           <dt>Token lifetime</dt><dd>{t.maxTokenSeconds} seconds at most, signed with RS256</dd>
           <dt>Quizplayo&apos;s public key (to check roster requests and game events)</dt><dd><code>{t.jwksUrl}</code></dd>
           <dt id="cs-school-id-label">Your school&apos;s id in Quizplayo (the <code>school</code> claim in Quizplayo&apos;s requests)</dt>
-          <dd className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <dd className="adm-copy-inline">
             <code aria-labelledby="cs-school-id-label">{settings.schoolId}</code>
-            <button className="btn btn-light" type="button" onClick={() => copySchoolId(settings.schoolId)}
+            <button className="btn btn-light btn-sm" type="button" onClick={() => copySchoolId(settings.schoolId)}
                     aria-describedby="cs-school-id-label">
+              {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
               {copied ? "Copied" : "Copy"}
             </button>
             <span className="sr-only" aria-live="polite">{copied ? "School id copied" : ""}</span>
@@ -136,8 +138,9 @@ function ConnectedSystem() {
         </dl>
       </section>
 
-      <form className="card stack" onSubmit={(e) => { e.preventDefault(); run("save", "/api/v1/admin/connected-system", "PUT", form, "Saved."); }}>
-        <h2 style={{ margin: 0 }}>2. Tell Quizplayo about it</h2>
+      <form className="card stack" aria-labelledby="cs-about"
+            onSubmit={(e) => { e.preventDefault(); run("save", "/api/v1/admin/connected-system", "PUT", form, "Saved."); }}>
+        <h2 id="cs-about" className="adm-num-heading"><StepNumber n={2} />Tell Quizplayo about it</h2>
         <div className="field">
           <label htmlFor="cs-issuer">Issuer (<code>iss</code> in its tokens)</label>
           <input id="cs-issuer" type="text" maxLength={200} required value={form.issuer}
@@ -145,7 +148,7 @@ function ConnectedSystem() {
         </div>
         <div className="field">
           <label htmlFor="cs-key">Its public key (PEM)</label>
-          <textarea id="cs-key" rows={6} required value={form.publicKeyPem} spellCheck={false} style={{ fontFamily: "monospace", fontSize: 12 }}
+          <textarea id="cs-key" className="adm-mono" rows={6} required value={form.publicKeyPem} spellCheck={false}
                     onChange={(e) => setForm({ ...form, publicKeyPem: e.target.value })}
                     placeholder={"-----BEGIN PUBLIC KEY-----\n…\n-----END PUBLIC KEY-----"} />
           <p className="hint">An RSA key of at least 2048 bits. Never paste a private key here.</p>
@@ -162,9 +165,9 @@ function ConnectedSystem() {
                    autoCapitalize="off" autoCorrect="off" spellCheck={false}
                    placeholder="https://portal.your-school.org/api/quizplayo/roster" />
           </div>
-          <div className="field">
+          <div className="field wide">
             <label htmlFor="cs-events">Events address (optional)</label>
-            <p className="hint" id="cs-events-hint">
+            <p className="hint adm-hint-above" id="cs-events-hint">
               Quizplayo tells your school&apos;s system here when a class game opens and ends, so it can let that class know.
             </p>
             <input id="cs-events" type="url" value={form.eventsUrl} aria-describedby="cs-events-hint"
@@ -179,9 +182,9 @@ function ConnectedSystem() {
       </form>
 
       {s && (
-        <section className="card stack">
-          <h2 style={{ margin: 0 }}>3. Try it, then switch it on</h2>
-          <p style={{ margin: 0 }}>
+        <section className="card stack" aria-labelledby="cs-switch">
+          <h2 id="cs-switch" className="adm-num-heading"><StepNumber n={3} />Try it, then switch it on</h2>
+          <p>
             Open Quizplayo from your school&apos;s system once. The last sign-in Quizplayo received:
           </p>
           {last ? (
@@ -189,9 +192,9 @@ function ConnectedSystem() {
               {last.ok ? <>Signed in <strong>{String(last.name ?? "")}</strong> ({String(last.role ?? "")})</> : <>Refused: {String(last.message ?? last.reason ?? "")}</>}
               {last.at ? <span className="muted"> · {new Date(String(last.at)).toLocaleString()}</span> : null}
             </div>
-          ) : <p className="muted" style={{ margin: 0 }}>None yet.</p>}
-          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-            <button className="btn btn-primary" type="button" disabled={busy !== null}
+          ) : <p className="muted">None yet.</p>}
+          <div className="row">
+            <button className={s.enabled ? "btn btn-light" : "btn btn-primary"} type="button" disabled={busy !== null}
                     onClick={() => run("enable", "/api/v1/admin/connected-system/enable", "POST", { enabled: !s.enabled },
                       s.enabled ? "Switched off: people sign in on your school's Quizplayo page instead." : "Switched on: people can sign in from your school's system.")}>
               {s.enabled ? "Switch off" : "Switch on"}
@@ -204,7 +207,7 @@ function ConnectedSystem() {
             )}
           </div>
           {s.lastRosterResult && (
-            <p className="muted" style={{ margin: 0 }}>
+            <p className="muted">
               Last roster copy{s.lastRosterSyncAt ? " " + new Date(s.lastRosterSyncAt).toLocaleString() : ""}:{" "}
               {s.lastRosterResult.ok
                 ? `${s.lastRosterResult.people ?? 0} people, ${s.lastRosterResult.classes ?? 0} classes, ${s.lastRosterResult.disabled ?? 0} switched off`
@@ -221,9 +224,14 @@ function ConnectedSystem() {
                          : "Add an events address above, and Quizplayo sends each student's score there when a class game or assignment ends."} />
       )}
 
-      <p className="muted" style={{ margin: 0 }}>
+      <p className="muted">
         Using an LMS such as Canvas, Moodle, Schoology or Brightspace? <Link href="/admin/lti">Connect your LMS (LTI 1.3)</Link>.
       </p>
     </div>
   );
+}
+
+/** A setup step's number in front of its heading; screen readers hear "Step 1:". */
+function StepNumber({ n }: { n: number }) {
+  return <><span className="adm-num" aria-hidden="true">{n}</span><span className="sr-only">Step {n}: </span></>;
 }

@@ -49,13 +49,13 @@ export function JoinSchools({ inSchools = false }: { inSchools?: boolean }) {
   const [problem, setProblem] = useState<string | null>(null);
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
-  if (!data) return <p className="muted" style={{ margin: 0 }}>Looking for your school…</p>;
+  if (!data) return <p className="muted pub-flush" role="status">Looking for your school…</p>;
   if (!data.verified) {
     return <div className="alert">Confirm your email first (use the link we sent you; it&apos;s also in <a href="/communication">Communication</a>). Then schools that use your email&apos;s domain show here.</div>;
   }
   if (data.schools.length === 0) {
     return (
-      <p style={{ margin: 0 }}>
+      <p className="pub-flush">
         {inSchools ? "No other school" : "No school"} on Quizplayo uses <strong>@{data.domain}</strong>
         {inSchools ? " that you're not part of already" : " yet"}. Ask your school&apos;s Quizplayo admin to invite you.
       </p>
@@ -137,7 +137,7 @@ export function JoinSuggestion() {
     <div className="alert home-callout" role="region" aria-label="Your school on Quizplayo">
       <span>Is <strong>{s.name}</strong> your school? It uses <strong>@{data!.domain}</strong> on Quizplayo.
         {problem && <><br /><span role="alert">{problem}</span></>}</span>
-      <span className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+      <span className="row pub-tight">
         <button type="button" className="btn btn-primary" onClick={ask}>Ask to join</button>
         <button type="button" className="btn btn-light" onClick={dismiss}>Not my school</button>
       </span>
@@ -209,7 +209,7 @@ export function LinkAccountOffer() {
 
   return (
     <div className="card stack" role="region" aria-label="Link your Quizplayo account">
-      <p style={{ margin: 0 }}>
+      <p>
         You already have a Quizplayo account with <strong>{offer.email}</strong>. Link it to {me.school.name} to switch
         between them without signing in again.
       </p>
@@ -230,7 +230,7 @@ export function LinkAccountOffer() {
                      value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
             </div>
           )}
-          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <div className="row pub-tight">
             <button type="submit" className="btn btn-primary" disabled={busy || (mode === "password" ? !password : code.length !== 6)}>
               {busy ? "Linking…" : "Link"}
             </button>
@@ -241,7 +241,7 @@ export function LinkAccountOffer() {
         </form>
       )}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      <p className="hint" style={{ margin: 0 }}>Changed your mind later? Leave the school under <Link href="/workspaces">Your workspaces</Link>.</p>
+      <p className="hint pub-flush">Changed your mind later? Leave the school under <Link href="/workspaces">Your workspaces</Link>.</p>
     </div>
   );
 }
