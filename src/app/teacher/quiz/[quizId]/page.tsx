@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -112,7 +113,7 @@ function Quiz() {
                     <AnswerShape index={i} size={16} />
                     <Picture picture={shown(question.choiceImages?.[i])} className="quiz-choice-picture" />
                     <span>{c}</span>
-                    {right.includes(i) && <strong className="correct-label">✓ Correct</strong>}
+                    {right.includes(i) && <strong className="correct-label"><Check className="inline-icon" aria-hidden="true" />Correct</strong>}
                   </li>
                 ))}
               </ul>

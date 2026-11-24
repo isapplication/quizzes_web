@@ -617,9 +617,19 @@ input[type=email], input[type=tel], input[type=password], input[type=search] {
 /* People (school admin). */
 .people-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
 .link-button { border: 0; background: none; padding: 0; font: inherit; color: var(--pc); text-decoration: underline; cursor: pointer; }
-.file-drop { display: block; border: 1px dashed var(--border); border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; background: var(--page); color: var(--muted); }
-.file-drop:hover, .file-drop:focus-within { border-color: var(--pc); color: var(--ink); }
-.file-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-drop {
+  position: relative; display: grid; justify-items: center; gap: 2px; padding: var(--space-5); text-align: center; cursor: pointer;
+  border: 1.5px dashed var(--border-strong); border-radius: var(--radius); background: var(--surface-sunken); color: var(--text-muted);
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.file-drop:hover, .file-drop:focus-within { border-color: var(--pc-ink); background: var(--pc-soft); color: var(--text); }
+.file-drop:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
+.file-drop.chosen { border-style: solid; border-color: var(--success-line); background: var(--success-soft); color: var(--text); }
+.file-drop > svg.lucide { width: 28px; height: 28px; color: var(--pc-ink); margin-bottom: var(--space-1); }
+.file-drop-text { font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }
+.file-drop-sub { font-size: var(--text-sm); }
+.file-drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.narrow-page { max-width: var(--page-narrow); }
 .text-danger { color: var(--danger); }
 .muted-row td { color: var(--muted); }
 .login-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
@@ -1498,3 +1508,26 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
   .quick-action-text { display: none; }
 }
 .popover-panel button.danger, .popover-panel button.danger svg.lucide { color: var(--danger-ink); }
+
+/* An icon inside a line of text (✓ Correct, 📎 Download): sized and aligned with the words. */
+.inline-icon { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.15em; margin-inline-end: 0.2em; }
+
+/* Quiz editor polish (UI plan phase 3): the title-and-publish bar stays in view; quieter answer tiles. */
+.editor-head { position: sticky; top: 0; z-index: 10; box-shadow: var(--shadow-2); }
+@media (max-width: 760px) { .editor-head { top: 56px; } }
+.editor-list li button.on { border-color: color-mix(in oklab, var(--pc) 45%, var(--card)); background: var(--pc-soft); }
+.editor-num { background: var(--sc-soft); color: var(--heading); border: 1px solid var(--border); }
+.editor-list li button.on .editor-num { background: var(--pc); color: var(--on-pc); border-color: transparent; }
+.answer-edit { border-radius: var(--radius); padding: var(--space-3); box-shadow: inset 0 -2px 0 var(--shade); }
+.answer-edit.correct { outline: 3px solid var(--success); outline-offset: 2px; }
+.answer-edit-remove { inline-size: 32px; block-size: 32px; display: grid; place-items: center; }
+/* The picture slot on an answer is a small button, not a second box inside the tile. */
+.answer-edit .picture-field.compact .picture-drop { padding: 2px; border: 0; background: transparent; color: inherit; }
+.answer-edit .picture-field.compact .picture-drop .btn { min-height: var(--control-h-sm); padding: var(--space-1) var(--space-3); font-size: var(--text-xs); background: color-mix(in oklab, var(--card) 92%, transparent); }
+
+/* AI Studio: settings on the left, drafts on the right on wide screens (UI plan phase 3). */
+.studio-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+@media (min-width: 1280px) {
+  .studio-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .studio-output { position: sticky; top: var(--space-4); max-block-size: calc(100dvh - 2 * var(--space-4)); overflow-y: auto; }
+}

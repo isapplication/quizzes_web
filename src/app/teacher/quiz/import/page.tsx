@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api";
 import { DECK, SUBJECTS, deckProblem, importSlides } from "@/lib/content";
 import { GRADES } from "@/lib/school";
 import { PageHeader } from "@/components/ui/States";
+import { FileUp } from "lucide-react";
 
 export default function ImportSlidesPage() {
   return (
@@ -61,15 +62,20 @@ function ImportSlides() {
   }
 
   return (
-    <div className="stack" style={{ maxWidth: 560 }}>
+    <div className="stack narrow-page">
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title="Import slides"
                   description="Turn a PowerPoint deck you already teach from into a quiz. Every slide comes across as it
                                looks, with its words, and you add questions between them." />
       <form className="card stack" onSubmit={(e) => { e.preventDefault(); void send(); }}>
         <div className="field">
-          <label htmlFor="is-file">PowerPoint file</label>
-          <input id="is-file" type="file" accept={DECK.accept} required aria-describedby="is-file-hint"
-                 onChange={(e) => choose(e.target.files?.[0])} />
+          <span className="label" id="is-file-label">PowerPoint file</span>
+          <label className={file ? "file-drop chosen" : "file-drop"}>
+            <FileUp aria-hidden="true" />
+            <span className="file-drop-text">{file ? file.name : "Choose a .pptx file"}</span>
+            <span className="file-drop-sub">{file ? "Choose another file" : "or drop it here"}</span>
+            <input id="is-file" type="file" accept={DECK.accept} required aria-labelledby="is-file-label"
+                   aria-describedby="is-file-hint" onChange={(e) => choose(e.target.files?.[0])} />
+          </label>
           <p id="is-file-hint" className="hint">
             A .pptx file up to 10 MB, with up to {DECK.maxSlides} slides. Google Slides and Keynote both save as .pptx
             (in Google Slides: File, Download, Microsoft PowerPoint).

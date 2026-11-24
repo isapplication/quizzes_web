@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -119,7 +120,7 @@ function LibraryQuiz() {
                 <li key={i} className={i === question.correctIndex ? "correct" : ""}>
                   <AnswerShape index={i} size={16} />
                   <span>{c}</span>
-                  {i === question.correctIndex && <strong className="correct-label">✓ Correct</strong>}
+                  {i === question.correctIndex && <strong className="correct-label"><Check className="inline-icon" aria-hidden="true" />Correct</strong>}
                 </li>
               ))}
             </ul>}
