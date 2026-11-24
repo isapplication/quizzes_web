@@ -1531,3 +1531,240 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
   .studio-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
   .studio-output { position: sticky; top: var(--space-4); max-block-size: calc(100dvh - 2 * var(--space-4)); overflow-y: auto; }
 }
+
+/* ===================== School admin pages (UI plan phase 4a) ===================== */
+/* ---- School admin pages (UI plan phase 4a): people, setup, brand, AI, AI use, reports, LMS, connected system ---- */
+
+/* Shared bits */
+.adm-page { max-inline-size: var(--page-narrow); }
+.adm-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.adm-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.adm-break { overflow-wrap: anywhere; }
+.adm-nowrap { white-space: nowrap; }
+.adm-sub { font-size: var(--text-xs); }
+.adm-mono { font-family: ui-monospace, Menlo, monospace; font-size: var(--text-xs); }
+.adm-alert-line { margin-top: var(--space-1); }
+.adm-alert-actions { margin-top: var(--space-2); }
+.adm-quote { margin-top: var(--space-1); }
+/* A hint placed between a label and its control. */
+.adm-hint-above { margin-top: 0; margin-bottom: var(--space-1); }
+.adm-inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.adm-inline-form > input { flex: 1 1 12rem; min-inline-size: 0; }
+
+/* Tables: numbers line up on the right; one action and a "⋯" menu at the end of a row. */
+.adm-table th, .adm-table td { vertical-align: middle; }
+.adm-table th.num, .adm-table td.num { text-align: end; }
+.adm-table tbody th[scope="row"] { font-weight: 600; }
+.adm-row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+/* A table that scrolls inside a short box (a checked CSV file), and fits its column instead of forcing 720px. */
+.adm-scroll-short { max-block-size: 260px; overflow: auto; }
+.table-scroll .adm-table-fit { min-inline-size: 0; inline-size: 100%; }
+
+/* People: the tabs stay on one row and scroll sideways if they ever don't fit (modern-web-guidance: tabs). */
+.adm-tabs { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: inline proximity; }
+.adm-tabs button { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); scroll-snap-align: start; }
+.adm-tabs button svg.lucide { inline-size: 16px; block-size: 16px; }
+.adm-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.adm-filters input[type="search"] { flex: 1 1 14rem; min-inline-size: 0; }
+.adm-check { align-items: center; white-space: nowrap; }
+.adm-check input { margin-top: 0; }
+.adm-setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); }
+.adm-setting > div { flex: 1 1 260px; min-inline-size: 0; }
+.adm-setting h2 { font-size: var(--text-lg); }
+.adm-email-link { display: grid; gap: var(--space-1); }
+
+/* Setup: a numbered stepper; each marker turns into a check once done, and a line joins it to the next step. */
+.adm-steps-count { font-weight: 600; }
+.adm-steps { padding: 0; gap: var(--space-4); }
+.adm-steps > .step { position: relative; }
+.adm-steps > .step:not(:last-child)::before {
+  content: ""; position: absolute; inset-inline-start: 17px; inset-block-start: 40px;
+  inset-block-end: calc(4px - var(--space-4)); border-inline-start: 2px solid var(--border);
+}
+.adm-steps > .step.done:not(:last-child)::before { border-inline-start-color: var(--success-line); }
+.adm-steps .step-number { position: relative; background: var(--surface); color: var(--pc-ink); border-color: var(--border-strong); }
+.adm-steps .step.done .step-number { background: var(--success); border-color: var(--success); color: var(--on-dark); }
+.adm-steps .step-number svg.lucide { inline-size: 18px; block-size: 18px; stroke-width: 2.5; }
+.adm-step-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.adm-school-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.adm-swatches { display: flex; gap: var(--space-1); }
+.adm-swatch { inline-size: 22px; block-size: 22px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); }
+.adm-subsection { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+
+/* LMS and connected system: numbered section headings. */
+.adm-num-heading { display: flex; align-items: center; gap: var(--space-3); }
+.adm-num {
+  flex: none; display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: var(--radius-full);
+  background: var(--pc-soft); color: var(--pc-ink); font-size: var(--text-sm); font-weight: 700;
+}
+.adm-details dd { min-inline-size: 0; overflow-wrap: anywhere; }
+.adm-copy-inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+@media (max-width: 640px) {
+  .adm-details { grid-template-columns: minmax(0, 1fr); }
+  .adm-details dd + dt { margin-top: var(--space-2); }
+}
+
+/* Brand: the preview takes the colours being picked as custom properties set on the frame. */
+.adm-preview .preview-bar { background: var(--adm-secondary); }
+.adm-preview h3 { color: var(--adm-secondary); }
+.adm-preview .preview-chip { background: var(--adm-accent); }
+.adm-preview .adm-preview-button,
+.adm-preview .adm-preview-button:hover:not(:disabled) { --btn-bg: var(--adm-primary); --btn-fg: var(--on-dark); --btn-border: transparent; }
+.adm-preview .adm-preview-link { color: var(--adm-primary); }
+.adm-preview-gap { margin-top: var(--space-4); }
+
+/* ===================== Platform console, Communication, reports (UI plan phase 4b) ===================== */
+/* ---- UI plan phase 4b: platform console, Communication, workspaces, teacher reports and the quiz page (con-) ---- */
+
+/* Small layout helpers. */
+.row.con-tight { gap: var(--space-2); }
+.con-split { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.con-split > :first-child { min-inline-size: 0; }
+.con-wrap { overflow-wrap: anywhere; }
+.con-nowrap { white-space: nowrap; }
+.con-grow { flex: 1 1 260px; min-inline-size: 0; }
+.con-sub { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--text-muted); font-weight: 400; }
+.con-narrow { max-inline-size: var(--page-narrow); }
+.stack.con-stack-sm > * + * { margin-top: var(--space-2); }
+.con-back { justify-self: start; }
+
+/* Console sections: one row of tabs that scrolls sideways instead of wrapping (modern-web-guidance: tabs). */
+.tabs.con-tabs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: inline proximity; scrollbar-width: thin; }
+.tabs.con-tabs button { flex: none; white-space: nowrap; scroll-snap-align: start; }
+
+/* A segmented switch as wide as its labels (the base one is two equal halves). */
+.segmented.con-segmented { inline-size: fit-content; max-inline-size: 100%; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; overflow-x: auto; }
+
+/* Filters: one compact row with small labels above the controls. */
+.con-filters {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3);
+  padding: var(--space-3); background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.con-filters .field { margin: 0; flex: 0 1 180px; min-inline-size: 140px; }
+.con-filters .field > label { font-size: var(--text-xs); color: var(--text-muted); margin-bottom: 2px; }
+.con-filters :is(select, input) { inline-size: 100%; min-height: var(--control-h-sm); padding-block: var(--space-1); }
+.con-filters .con-grow { flex: 1 1 260px; }
+.con-filters > .segmented { flex: none; }
+.con-filters > input[type=search] { flex: 1 1 240px; inline-size: auto; min-height: var(--control-h); }
+.con-search { display: flex; gap: var(--space-2); }
+.con-search input { flex: 1; min-inline-size: 0; }
+.con-search .btn { min-height: var(--control-h-sm); }
+.con-find { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3); }
+.con-find .field { margin: 0; }
+.con-find .field input { inline-size: 100%; }
+.con-find-field { max-inline-size: 360px; }
+.con-find-field input { inline-size: 100%; }
+
+/* Console tables: their own scroll box, so the column headers stay in view (modern-web-guidance: responsive-table). */
+.con-table { max-block-size: min(72dvh, 760px); overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.con-table:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.con-table table { border-collapse: separate; border-spacing: 0; }
+.con-table thead th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface-sunken); }
+.con-table :is(th, td) { padding: var(--space-2) var(--space-3); }
+.con-table tbody th[scope=row] {
+  font-size: var(--text-sm); font-weight: 600; color: var(--heading); text-transform: none; letter-spacing: normal;
+  white-space: normal; background: transparent;
+}
+.con-table :is(td, th).num { text-align: end; font-variant-numeric: tabular-nums; }
+.con-table td .hint, .con-table th .hint { margin-top: 2px; }
+.con-table select { min-height: var(--control-h-sm); padding-block: var(--space-1); }
+.con-table-tall { max-block-size: none; }
+.con-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); flex-wrap: nowrap; }
+.con-reason { display: grid; gap: var(--space-2); min-inline-size: 260px; }
+.con-reason .row { justify-content: flex-end; }
+.con-bar-cell { inline-size: 40%; }
+.con-detail-row > td { background: var(--surface-sunken); }
+
+/* KPI cards: a label, a big number, and an optional note or chip. */
+.con-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: var(--space-3); }
+.con-stat {
+  display: grid; gap: var(--space-1); align-content: start; padding: var(--space-4);
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1);
+}
+.con-stat-label { font-size: var(--text-xs); font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.con-stat-value { font-size: var(--text-2xl); font-weight: 700; line-height: 1.15; color: var(--heading); font-variant-numeric: tabular-nums; }
+.con-stat-note { font-size: var(--text-xs); color: var(--text-muted); }
+.con-stat .chip { justify-self: start; }
+.con-stats-sm .con-stat { padding: var(--space-3) var(--space-4); box-shadow: none; }
+.con-stats-sm .con-stat-value { font-size: var(--text-xl); }
+
+/* Rows in a bordered list: text on the left, actions on the right. */
+.con-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.con-rows > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); }
+.con-rows > li + li { border-top: 1px solid var(--border); }
+.con-rows > li > :first-child { min-inline-size: 0; flex: 1 1 260px; display: grid; gap: var(--space-1); }
+
+/* Choosing a workspace from a short list of matches. */
+.con-pick-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.con-pick-list li + li { border-top: 1px solid var(--border); }
+.con-pick-list button {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); inline-size: 100%;
+  padding: var(--space-3) var(--space-4); border: 0; background: transparent; color: var(--text);
+  font: inherit; font-size: var(--text-sm); font-weight: 600; text-align: start; cursor: pointer;
+}
+.con-pick-list button:hover { background: var(--surface-sunken); }
+.con-pick-list button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.con-pick-list .hint { margin: 0; }
+
+/* A person's page: name and chips on top, then the actions. */
+.con-person { display: grid; gap: var(--space-3); }
+.con-person-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.con-history { list-style: none; margin: 0; padding: 0 0 0 var(--space-4); border-inline-start: 2px solid var(--border); display: grid; gap: var(--space-3); }
+.con-history > li { display: grid; gap: 2px; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.con-codes code { display: block; }
+.con-link-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.con-link-row input { flex: 1 1 220px; min-inline-size: 0; }
+
+/* Dialogs on the console (the reason dialog, an email). */
+.con-dialog-title { font-size: var(--text-xl); overflow-wrap: anywhere; }
+.con-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+.con-effects { margin: var(--space-1) 0 0; padding-inline-start: var(--space-5); display: grid; gap: var(--space-1); }
+.con-checks { border: 0; padding: 0; margin: 0; max-block-size: 260px; overflow: auto; display: grid; gap: var(--space-2); }
+.con-dl dd { overflow-wrap: anywhere; }
+.con-dl > div { display: contents; }
+
+/* Email templates: one list, each opens in place. */
+.con-accordion { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.con-accordion > details + details { border-top: 1px solid var(--border); }
+.con-accordion summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-4); cursor: pointer; }
+.con-accordion summary:hover { background: var(--surface-sunken); }
+.con-accordion summary:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.con-accordion-body { display: grid; gap: var(--space-3); padding: 0 var(--space-4) var(--space-4); }
+
+/* Settings: the lookup switch's line under its title. */
+.con-switch-hint { display: block; }
+
+/* Communication: one clean message list; a message opens in place. */
+.con-inbox { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1); overflow: hidden; }
+.con-inbox > li + li { border-top: 1px solid var(--border); }
+.con-inbox summary {
+  list-style: none; display: grid; grid-template-columns: var(--space-2) minmax(0, 1fr) auto auto; align-items: center;
+  gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-4); cursor: pointer; color: var(--text);
+}
+.con-inbox summary::-webkit-details-marker { display: none; }
+.con-inbox summary:hover { background: var(--surface-sunken); }
+.con-inbox summary:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.con-inbox details[open] > summary { background: var(--surface-sunken); }
+.con-inbox-dot { inline-size: var(--space-2); block-size: var(--space-2); border-radius: var(--radius-full); }
+.con-inbox li.unread .con-inbox-dot { background: var(--pc); }
+.con-inbox-subject { font-weight: 500; overflow-wrap: anywhere; }
+.con-inbox li.unread .con-inbox-subject { font-weight: 700; color: var(--heading); }
+.con-inbox-when { font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.con-inbox-chevron { inline-size: 18px; block-size: 18px; color: var(--text-muted); }
+.con-inbox details[open] .con-inbox-chevron { rotate: 180deg; }
+.con-inbox-meta { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--text-xs); color: var(--text-muted); }
+.con-inbox-body { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4) calc(var(--space-4) + var(--space-2) + var(--space-3)); }
+@media (prefers-reduced-motion: no-preference) {
+  .con-inbox-chevron { transition: rotate var(--dur-fast) var(--ease-out); }
+}
+@media (max-width: 640px) {
+  .con-inbox summary { padding-inline: var(--space-3); }
+  .con-inbox-body { padding-inline: var(--space-3); }
+}
+
+/* The quiz page: facts under the title, then hosting, assigning and the questions. */
+.con-quiz-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.con-quiz-section { scroll-margin-top: var(--space-6); }
+.con-question { display: grid; gap: var(--space-2); }
+.con-question-text { font-weight: 600; color: var(--heading); }
+.con-question-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

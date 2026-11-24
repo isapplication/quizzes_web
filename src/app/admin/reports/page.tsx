@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { BarChart3, Download, TriangleAlert } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError, downloadFile } from "@/lib/api";
@@ -65,11 +66,11 @@ function SchoolReports() {
     <div className="stack">
       <PageHeader title="School reports"
                   description="How Quizplayo is used across your school, and which classes are finding it hard."
-                  action={report && <div className="row" style={{ gap: 8 }}>
-                    <button type="button" className="btn btn-light" onClick={() => download("csv")}>Download CSV</button>
-                    <button type="button" className="btn btn-light" onClick={() => download("xlsx")}>Download Excel</button>
+                  action={report && <div className="adm-header-actions">
+                    <button type="button" className="btn btn-light" onClick={() => download("csv")}><Download aria-hidden="true" />Download CSV</button>
+                    <button type="button" className="btn btn-light" onClick={() => download("xlsx")}><Download aria-hidden="true" />Download Excel</button>
                   </div>} />
-      <form className="report-filters" onSubmit={(e) => e.preventDefault()}>
+      <form className="report-filters" aria-label="Dates" onSubmit={(e) => e.preventDefault()}>
         <div className="field">
           <label htmlFor="sc-from">From</label>
           <input id="sc-from" type="date" value={from} max={to} onChange={(e) => e.target.value && set({ from: e.target.value })} />
@@ -84,82 +85,115 @@ function SchoolReports() {
       {report && (
         <>
           <div className="report-cards">
-            <div className="card"><span className="muted">Games finished</span><strong>{report.totals.games}</strong></div>
-            <div className="card"><span className="muted">Assignments made</span><strong>{report.totals.assignments}</strong></div>
-            <div className="card"><span className="muted">Active students</span><strong>{report.totals.students}</strong></div>
-            <div className="card"><span className="muted">Accuracy</span><strong>{report.totals.answers ? report.totals.percent + "%" : "–"}</strong></div>
+            <div className="card"><span className="muted">Games finished</span><strong className="num">{report.totals.games}</strong></div>
+            <div className="card"><span className="muted">Assignments made</span><strong className="num">{report.totals.assignments}</strong></div>
+            <div className="card"><span className="muted">Active students</span><strong className="num">{report.totals.students}</strong></div>
+            <div className="card"><span className="muted">Accuracy</span><strong className="num">{report.totals.answers ? report.totals.percent + "%" : "–"}</strong></div>
           </div>
 
           {report.classesBelow.length > 0 && (
-            <div className="alert" role="status">
-              <strong>{report.classesBelow.length === 1 ? "1 class is" : report.classesBelow.length + " classes are"} under {NEEDS_HELP_BELOW}%:</strong>{" "}
-              {report.classesBelow.map((c, i) => (
-                <span key={c}>{i > 0 && ", "}<Link href={"/teacher/reports?class=" + encodeURIComponent(c) + "&" + query}>{c}</Link></span>
-              ))}
+            <div className="alert alert-warning" role="status">
+              <TriangleAlert aria-hidden="true" />
+              <span>
+                <strong>{report.classesBelow.length === 1 ? "1 class is" : report.classesBelow.length + " classes are"} under {NEEDS_HELP_BELOW}%:</strong>{" "}
+                {report.classesBelow.map((c, i) => (
+                  <span key={c}>{i > 0 && ", "}<Link href={"/teacher/reports?class=" + encodeURIComponent(c) + "&" + query}>{c}</Link></span>
+                ))}
+              </span>
             </div>
           )}
 
-          <h2>Classes</h2>
-          {report.classes.length === 0 ? (
-            <EmptyState title="No class results in these days">Results appear when signed-in students of a class do a game or an assignment.</EmptyState>
-          ) : (
-            <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="sc-classes">
-              <table className="sticky-head">
-                <caption id="sc-classes" className="sr-only">Classes by accuracy, lowest first</caption>
-                <thead><tr><th>Class</th><th>Grade</th><th>Games and assignments</th><th>Students</th><th>Answers</th><th>Accuracy</th></tr></thead>
-                <tbody>
-                  {report.classes.map((c) => (
-                    <tr key={c.classCode}>
-                      <th scope="row"><Link href={"/teacher/reports?class=" + encodeURIComponent(c.classCode) + "&" + query}>{c.name}</Link>{" "}
-                        <span className="muted">{c.classCode}</span></th>
-                      <td>{c.grade === null ? "–" : gradeLabel(c.grade)}</td>
-                      <td>{c.sessions}</td>
-                      <td>{c.students}</td>
-                      <td>{c.answers}</td>
-                      <td><span className={"chip chip-" + percentTone(c.percent)}>{c.percent}%</span>{c.below && <> <span className="chip chip-danger">Under {NEEDS_HELP_BELOW}%</span></>}</td>
+          <section className="card stack" aria-labelledby="sc-classes-title">
+            <div>
+              <h2 id="sc-classes-title">Classes</h2>
+              <p className="muted">Lowest accuracy first. Open a class to see its report.</p>
+            </div>
+            {report.classes.length === 0 ? (
+              <EmptyState icon={BarChart3} title="No class results in these days">Results appear when signed-in students of a class do a game or an assignment.</EmptyState>
+            ) : (
+              <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="sc-classes">
+                <table className="sticky-head adm-table">
+                  <caption id="sc-classes" className="sr-only">Classes by accuracy, lowest first</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Class</th><th scope="col">Grade</th><th scope="col" className="num">Games and assignments</th>
+                      <th scope="col" className="num">Students</th><th scope="col" className="num">Answers</th><th scope="col">Accuracy</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  </thead>
+                  <tbody>
+                    {report.classes.map((c) => (
+                      <tr key={c.classCode}>
+                        <th scope="row"><Link href={"/teacher/reports?class=" + encodeURIComponent(c.classCode) + "&" + query}>{c.name}</Link>{" "}
+                          <span className="muted">{c.classCode}</span></th>
+                        <td>{c.grade === null ? "–" : gradeLabel(c.grade)}</td>
+                        <td className="num">{c.sessions}</td>
+                        <td className="num">{c.students}</td>
+                        <td className="num">{c.answers}</td>
+                        <td><span className={"chip chip-" + percentTone(c.percent)}>{c.percent}%</span>{c.below && <> <span className="chip chip-danger">Under {NEEDS_HELP_BELOW}%</span></>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
 
-          <h2>Teachers</h2>
-          {report.teachers.length === 0 ? (
-            <EmptyState title="No games or assignments in these days">Nothing was finished or made in this range.</EmptyState>
-          ) : (
-            <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="sc-teachers">
-              <table className="sticky-head">
-                <caption id="sc-teachers" className="sr-only">Use by teacher</caption>
-                <thead><tr><th>Teacher</th><th>Games</th><th>Assignments</th><th>Students who answered</th></tr></thead>
-                <tbody>
-                  {report.teachers.map((t) => (
-                    <tr key={t.userId}><th scope="row">{t.name}</th><td>{t.games}</td><td>{t.assignments}</td><td>{t.students}</td></tr>
-                  ))}
-                </tbody>
-              </table>
+          <section className="card stack" aria-labelledby="sc-teachers-title">
+            <div>
+              <h2 id="sc-teachers-title">Teachers</h2>
+              <p className="muted">Games and assignments by teacher in these days.</p>
             </div>
-          )}
+            {report.teachers.length === 0 ? (
+              <EmptyState icon={BarChart3} title="No games or assignments in these days">Nothing was finished or made in this range.</EmptyState>
+            ) : (
+              <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="sc-teachers">
+                <table className="sticky-head adm-table">
+                  <caption id="sc-teachers" className="sr-only">Use by teacher</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Teacher</th><th scope="col" className="num">Games</th><th scope="col" className="num">Assignments</th>
+                      <th scope="col" className="num">Students who answered</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.teachers.map((t) => (
+                      <tr key={t.userId}>
+                        <th scope="row">{t.name}</th><td className="num">{t.games}</td><td className="num">{t.assignments}</td><td className="num">{t.students}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
 
           {report.grades.length > 0 && (
-            <>
-              <h2>Grades</h2>
+            <section className="card stack" aria-labelledby="sc-grades-title">
+              <div>
+                <h2 id="sc-grades-title">Grades</h2>
+                <p className="muted">Use and accuracy by grade.</p>
+              </div>
               <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="sc-grades">
-                <table>
+                <table className="adm-table">
                   <caption id="sc-grades" className="sr-only">Use and accuracy by grade</caption>
-                  <thead><tr><th>Grade</th><th>Classes</th><th>Games and assignments</th><th>Students</th><th>Accuracy</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th scope="col">Grade</th><th scope="col" className="num">Classes</th><th scope="col" className="num">Games and assignments</th>
+                      <th scope="col" className="num">Students</th><th scope="col">Accuracy</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     {report.grades.map((g) => (
                       <tr key={String(g.grade)}>
                         <th scope="row">{g.grade === null ? "No grade" : gradeLabel(g.grade)}</th>
-                        <td>{g.classes}</td><td>{g.sessions}</td><td>{g.students}</td>
+                        <td className="num">{g.classes}</td><td className="num">{g.sessions}</td><td className="num">{g.students}</td>
                         <td><span className={"chip chip-" + percentTone(g.percent)}>{g.percent}%</span></td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </>
+            </section>
           )}
         </>
       )}

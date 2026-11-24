@@ -6,7 +6,8 @@ import {
   ConsoleDetail, ConsoleEmail, ConsolePage, EmailFile, KIND_LABEL, PROVIDER_NOT_RECORDED, statusChip, statusText, when,
 } from "@/lib/communication";
 import { AttachmentList } from "@/components/AttachmentList";
-import { LoadingState } from "@/components/ui/States";
+import { Paperclip, TriangleAlert } from "lucide-react";
+import { EmptyState, LoadingState } from "@/components/ui/States";
 
 function message(e: unknown, fallback: string): string {
   return e instanceof ApiError ? e.message : fallback;
@@ -58,26 +59,32 @@ export function EmailConsole({ onError, onNotice }: { onError: (m: string | null
 
   return (
     <section className="stack" aria-labelledby="emails-title">
-      <h2 id="emails-title" style={{ margin: 0 }}>Emails</h2>
-      <p className="muted" style={{ margin: 0 }}>
+      <h2 id="emails-title">Emails</h2>
+      <p className="muted">
         Every email Quizplayo writes is stored here with what happened to it and what it was sent with. Opening an email,
         showing its code or link and downloading an attachment are written to the audit log.
       </p>
-      {page?.mailOn && <p className="muted" style={{ margin: 0 }}>Emails are sent through <strong>{page.provider}</strong>.</p>}
+      {page?.mailOn && <p className="muted">Emails are sent through <strong>{page.provider}</strong>.</p>}
       {page && !page.mailOn && (
         <div className="alert alert-warning" role="status">
-          Mail is switched off on this server (ISQUIZ_MAIL_SERVICE=false): emails are stored, not sent. Open a pending
-          one to copy its code or link and pass it on.
+          <TriangleAlert aria-hidden="true" />
+          <span>
+            Mail is switched off on this server (ISQUIZ_MAIL_SERVICE=false): emails are stored, not sent. Open a pending
+            one to copy its code or link and pass it on.
+          </span>
         </div>
       )}
       {page && (
-        <div className="email-stats" aria-label="Today">
-          <div className="stat"><strong>{page.today.PENDING}</strong>Pending today</div>
-          <div className="stat"><strong>{page.today.SENT}</strong>Sent today</div>
-          <div className="stat"><strong>{page.today.FAILED}</strong>Failed today</div>
+        <div className="con-stats con-stats-sm" role="group" aria-label="Today">
+          <div className="con-stat"><span className="con-stat-label">Pending today</span><strong className="con-stat-value">{page.today.PENDING}</strong></div>
+          <div className="con-stat"><span className="con-stat-label">Sent today</span><strong className="con-stat-value">{page.today.SENT}</strong></div>
+          <div className="con-stat">
+            <span className="con-stat-label">Failed today</span><strong className="con-stat-value">{page.today.FAILED}</strong>
+            {page.today.FAILED > 0 && <span className="chip chip-danger">Needs a look</span>}
+          </div>
         </div>
       )}
-      <form className="library-filters" role="search" onSubmit={(e) => { e.preventDefault(); setQ(search.trim()); }}>
+      <form className="con-filters" role="search" onSubmit={(e) => { e.preventDefault(); setQ(search.trim()); }}>
         <div className="field">
           <label htmlFor="em-status">Status</label>
           <select id="em-status" value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -104,49 +111,56 @@ export function EmailConsole({ onError, onNotice }: { onError: (m: string | null
             <option value={PROVIDER_NOT_RECORDED}>Not recorded</option>
           </select>
         </div>
-        <div className="field library-search">
+        <div className="field con-grow">
           <label htmlFor="em-q">Recipient</label>
-          <div className="row" style={{ gap: 8 }}>
+          <div className="con-search">
             <input id="em-q" type="search" maxLength={254} value={search} onChange={(e) => setSearch(e.target.value)}
                    placeholder="Part of the address" />
-            <button type="submit" className="btn btn-light">Search</button>
+            <button type="submit" className="btn btn-light btn-sm">Search</button>
           </div>
         </div>
       </form>
 
       {!page && <LoadingState rows={4} label="Loading the emails" />}
-      {page && page.emails.length === 0 && <p className="muted" style={{ margin: 0 }}>No emails match.</p>}
+      {page && page.emails.length === 0 && <EmptyState title="No emails match">Try another status, kind or provider, or clear the search.</EmptyState>}
       {page && page.emails.length > 0 && (
-        <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="emails-caption">
-          <table className="sticky-head">
+        <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="emails-caption">
+          <table>
             <caption id="emails-caption" className="sr-only">Stored emails, newest first</caption>
-            <thead><tr><th>When</th><th>To</th><th>Subject</th><th>Kind</th><th>School</th><th>Provider</th><th>Status</th><th /></tr></thead>
+            <thead>
+              <tr>
+                <th scope="col">When</th><th scope="col">To</th><th scope="col">Subject</th><th scope="col">Kind</th><th scope="col">School</th>
+                <th scope="col">Provider</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Open</span></th>
+              </tr>
+            </thead>
             <tbody>
               {page.emails.map((e) => (
                 <tr key={e.id}>
-                  <td style={{ whiteSpace: "nowrap" }}>{when(e.createdAt)}</td>
-                  <td style={{ overflowWrap: "anywhere" }}>
+                  <td className="con-nowrap">{when(e.createdAt)}</td>
+                  <td className="con-wrap">
                     {e.to}
-                    {e.recipients > 1 && <div className="muted" style={{ fontSize: 12 }}>and {e.recipients - 1} more</div>}
+                    {e.recipients > 1 && <span className="con-sub">and {e.recipients - 1} more</span>}
                   </td>
-                  <td style={{ overflowWrap: "anywhere" }}>
+                  <td className="con-wrap">
                     {e.subject}
                     {e.attachments > 0 && (
-                      <div className="muted" style={{ fontSize: 12 }}>
-                        <span aria-hidden="true">📎 </span>{e.attachments === 1 ? "1 attachment" : `${e.attachments} attachments`}
-                      </div>
+                      <span className="con-sub">
+                        <Paperclip className="inline-icon" aria-hidden="true" />{e.attachments === 1 ? "1 attachment" : `${e.attachments} attachments`}
+                      </span>
                     )}
-                    {e.resentFrom && <div className="muted" style={{ fontSize: 12 }}>Sent again by {e.resentBy}</div>}
-                    {e.sentAgainAt && <div className="muted" style={{ fontSize: 12 }}>Sent again on {when(e.sentAgainAt)} by {e.sentAgainBy}</div>}
+                    {e.resentFrom && <span className="con-sub">Sent again by {e.resentBy}</span>}
+                    {e.sentAgainAt && <span className="con-sub">Sent again on {when(e.sentAgainAt)} by {e.sentAgainBy}</span>}
                   </td>
                   <td>{KIND_LABEL[e.kind] ?? e.kind}</td>
                   <td>{e.schoolName ?? <span className="muted">None</span>}</td>
                   <td>{e.provider ?? <span className="muted">Not recorded</span>}</td>
                   <td><span className={statusChip(e.status)}>{e.status === "PENDING" ? "Pending" : e.status === "SENT" ? "Sent" : "Failed"}</span></td>
                   <td>
-                    <button type="button" className="btn btn-light" onClick={() => setOpen(e)}>
-                      Open<span className="sr-only"> the email to {e.to}</span>
-                    </button>
+                    <div className="con-actions">
+                      <button type="button" className="btn btn-light btn-sm" onClick={() => setOpen(e)}>
+                        Open<span className="sr-only"> the email to {e.to}</span>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -235,22 +249,22 @@ function EmailDialog({ email, mailOn, onClose, onSentAgain }: {
   return (
     <dialog ref={dialog} className="email-dialog" aria-labelledby={titleId} onClose={onClose}>
       <div className="stack">
-        <h2 id={titleId} style={{ margin: 0, fontSize: 20, overflowWrap: "anywhere" }}>{email.subject}</h2>
-        <dl>
+        <h2 id={titleId} className="con-dialog-title">{email.subject}</h2>
+        <dl className="con-dl">
           {(["TO", "CC", "BCC"] as const).map((role) => {
             const list = (detail?.recipients ?? (role === "TO" ? [{ role, address: email.to, readAt: null }] : []))
               .filter((r) => r.role === role);
             return list.length === 0 ? null : (
-              <div key={role} style={{ display: "contents" }}>
+              <div key={role}>
                 <dt>{role === "TO" ? "To" : role === "CC" ? "CC" : "BCC"}</dt>
-                <dd style={{ overflowWrap: "anywhere" }}>
+                <dd>
                   {list.map((r) => r.address + (r.readAt ? " (read " + when(r.readAt) + ")" : "")).join(", ")}
                 </dd>
               </div>
             );
           })}
-          <dt>From</dt><dd style={{ overflowWrap: "anywhere" }}>{detail?.from ?? <span className="muted">Not recorded</span>}</dd>
-          <dt>Reply-To</dt><dd style={{ overflowWrap: "anywhere" }}>{detail?.replyTo ?? <span className="muted">Not recorded</span>}</dd>
+          <dt>From</dt><dd>{detail?.from ?? <span className="muted">Not recorded</span>}</dd>
+          <dt>Reply-To</dt><dd>{detail?.replyTo ?? <span className="muted">Not recorded</span>}</dd>
           <dt>Provider</dt>
           <dd>
             {email.provider ?? <span className="muted">Not recorded</span>}
@@ -269,28 +283,28 @@ function EmailDialog({ email, mailOn, onClose, onSentAgain }: {
           <AttachmentList files={detail.attachments} label="Attachments" onDownload={download} />
         )}
         {email.hasSecret && !secret && (
-          <button type="button" className="btn btn-light" onClick={show} style={{ justifySelf: "start" }}>
+          <button type="button" className="btn btn-light con-back" onClick={show}>
             Show the {code ? "code" : "link"}
           </button>
         )}
         {secret && (
           <div className="field">
             <label htmlFor={"secret-" + email.id}>{code ? "Code" : "Link"} (works until it expires)</label>
-            <div className="row" style={{ gap: 8 }}>
+            <div className="con-link-row">
               <input id={"secret-" + email.id} type="text" readOnly value={secret.secret} onFocus={(e) => e.currentTarget.select()} />
               <button type="button" className="btn btn-primary" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
             </div>
-            <p className="hint" aria-live="polite" style={{ margin: 0 }}>
+            <p className="hint" aria-live="polite">
               {copied ? "Copied. Pass it only to " + email.to + "." : "Pass it only to the person it's for."}
             </p>
           </div>
         )}
         {!mailOn && (
-          <p className="hint" id={"again-" + email.id} style={{ margin: 0 }}>
+          <p className="hint" id={"again-" + email.id}>
             Mail is switched off on this server, so nothing can be emailed. Copy the code or link instead.
           </p>
         )}
-        <div className="row" style={{ gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
+        <div className="con-dialog-actions">
           <button type="button" className="btn btn-light" disabled={!mailOn || busy} onClick={sendAgain}
                   aria-describedby={!mailOn ? "again-" + email.id : undefined}>
             {busy ? "Sending…" : code || email.kind === "INVITATION" || email.kind === "WELCOME" || email.kind === "VERIFY_EMAIL"

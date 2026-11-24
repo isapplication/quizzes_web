@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Copy, Pencil, Play, Send } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,7 +14,8 @@ import { type AnswerKey, keyText } from "@/lib/questionTypes";
 import { Picture } from "@/components/Picture";
 import { shown } from "@/lib/media";
 import { isSchoolAdmin, useMe } from "@/lib/me";
-import { LoadingState, PageHeader } from "@/components/ui/States";
+import { MoreMenu } from "@/components/ui/MoreMenu";
+import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 export default function QuizPage() {
   return (
@@ -54,80 +55,95 @@ function Quiz() {
     }
   }
 
-  if (error && !view) return <div className="alert alert-danger">{error}</div>;
+  if (error && !view) return <ErrorState message={error} />;
   if (!view) return <LoadingState rows={5} label="Loading the quiz" />;
   const q = view.quiz;
   const canEdit = q.source !== "BANK" && (q.ownerUserId === me.userId || isSchoolAdmin(me));
 
   return (
     <div className="stack">
-      <div className="row">
-        <span className="chip">{q.subject}</span>
-        <span className="muted">
-          {gradeLabel(q.grade)}
-          {q.course && <> · {q.course}</>}
-          {q.standard && <> · {q.standard}</>}
-          {q.source === "BANK" && <> · Quizplayo bank {q.bankRef}</>}
-          {q.source === "LIBRARY" && q.originLibraryQuizId && (
-            <> · Copied from the <Link href={"/library/" + q.originLibraryQuizId}>Quizplayo library</Link> (version {q.originVersionNo})</>
-          )}
-          {q.source === "AI" && (
-            <>
-              {" "}
-              · AI Studio ({view.aiModel}, prompt {view.aiPromptVersion})
-            </>
-          )}
-          {" · version "}
-          {view.versionNo}
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={q.title} description={
+        <span className="con-quiz-facts">
+          <span className="chip">{q.subject}</span>
+          <span>
+            {gradeLabel(q.grade)}
+            {q.course && <> · {q.course}</>}
+            {q.standard && <> · {q.standard}</>}
+            {q.source === "BANK" && <> · Quizplayo bank {q.bankRef}</>}
+            {q.source === "LIBRARY" && q.originLibraryQuizId && (
+              <> · Copied from the <Link href={"/library/" + q.originLibraryQuizId}>Quizplayo library</Link> (version {q.originVersionNo})</>
+            )}
+            {q.source === "AI" && (
+              <>
+                {" "}
+                · AI Studio ({view.aiModel}, prompt {view.aiPromptVersion})
+              </>
+            )}
+            {" · version "}
+            {view.versionNo}
+          </span>
         </span>
-      </div>
-      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={q.title} action={
-        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          {canEdit && <a className="btn btn-light" href={"/teacher/quiz/" + quizId + "/edit"}>Edit</a>}
-          <button className="btn btn-light" type="button" onClick={duplicate} disabled={copying}>
-            {copying ? "Copying…" : "Duplicate"}
-          </button>
-        </div>
+      } action={
+        <>
+          <a className="btn btn-primary" href="#host"><Play aria-hidden="true" />Host a game</a>
+          {canEdit && <a className="btn btn-light" href={"/teacher/quiz/" + quizId + "/edit"}><Pencil aria-hidden="true" />Edit</a>}
+          <MoreMenu label={"More for " + q.title}>
+            <button type="button" onClick={duplicate} disabled={copying}>
+              <Copy aria-hidden="true" />{copying ? "Copying…" : "Duplicate"}
+            </button>
+            <a href="#assign"><Send aria-hidden="true" />Assign it</a>
+          </MoreMenu>
+        </>
       } />
+      {error && <ErrorState message={error} />}
 
-      <HostGame target={{ quizId }} playable={q.playableCount} total={q.questionCount} grade={q.grade} />
-      <AssignBox target={{ quizId }} />
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <section id="host" className="con-quiz-section" aria-label="Host a live game">
+        <HostGame target={{ quizId }} playable={q.playableCount} total={q.questionCount} grade={q.grade} />
+      </section>
+      <section id="assign" className="con-quiz-section" aria-label="Assign it">
+        <AssignBox target={{ quizId }} />
+      </section>
 
-      <ol className="question-list">
-        {view.questions.map((question) => {
-          const right = question.correctIndexes ?? (question.correctIndex >= 0 ? [question.correctIndex] : []);
-          return (
-          <li key={question.id} className="card">
-            <div className="row">
-              <span className="chip">{TYPE_LABEL[question.type]}</span>
-              <span className="muted">{question.timeLimitSeconds} s</span>
-              {!question.playableLive && <span className="chip chip-new">Not in live games yet</span>}
-            </div>
-            <p style={{ fontWeight: 600, margin: "8px 0" }}>{question.text}</p>
-            <Picture picture={shown(question.image)} className="quiz-q-picture" />
-            {question.choices.length > 0 && (
-              <ul className="choice-list">
-                {question.choices.map((c, i) => (
-                  <li key={i} className={right.includes(i) ? "correct" : ""}>
-                    <AnswerShape index={i} size={16} />
-                    <Picture picture={shown(question.choiceImages?.[i])} className="quiz-choice-picture" />
-                    <span>{c}</span>
-                    {right.includes(i) && <strong className="correct-label"><Check className="inline-icon" aria-hidden="true" />Correct</strong>}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {question.type === "POLL" && <p className="muted">A poll has no right answer.</p>}
-            {question.type !== "QUIZ" && question.type !== "TRUE_FALSE" && question.type !== "MULTI_SELECT"
-              && question.type !== "POLL" && question.type !== "SLIDE" && (
-              <p className="muted">Answer: {describeAnswer(question.type, question.answer)}</p>
-            )}
-            {question.explanation && <p className="muted">{question.explanation}</p>}
-          </li>
-          );
-        })}
-      </ol>
+      <section className="stack con-stack-sm" aria-labelledby="quiz-questions">
+        <div className="row con-tight">
+          <h2 id="quiz-questions">Questions</h2>
+          <span className="badge-count">{view.questions.length}</span>
+        </div>
+        <ol className="question-list">
+          {view.questions.map((question) => {
+            const right = question.correctIndexes ?? (question.correctIndex >= 0 ? [question.correctIndex] : []);
+            return (
+            <li key={question.id} className="card con-question">
+              <div className="con-question-head">
+                <span className="chip">{TYPE_LABEL[question.type]}</span>
+                <span className="muted">{question.timeLimitSeconds} s</span>
+                {!question.playableLive && <span className="chip chip-new">Not in live games yet</span>}
+              </div>
+              <p className="con-question-text">{question.text}</p>
+              <Picture picture={shown(question.image)} className="quiz-q-picture" />
+              {question.choices.length > 0 && (
+                <ul className="choice-list">
+                  {question.choices.map((c, i) => (
+                    <li key={i} className={right.includes(i) ? "correct" : ""}>
+                      <AnswerShape index={i} size={16} />
+                      <Picture picture={shown(question.choiceImages?.[i])} className="quiz-choice-picture" />
+                      <span>{c}</span>
+                      {right.includes(i) && <strong className="correct-label"><Check className="inline-icon" aria-hidden="true" />Correct</strong>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {question.type === "POLL" && <p className="muted">A poll has no right answer.</p>}
+              {question.type !== "QUIZ" && question.type !== "TRUE_FALSE" && question.type !== "MULTI_SELECT"
+                && question.type !== "POLL" && question.type !== "SLIDE" && (
+                <p className="muted">Answer: {describeAnswer(question.type, question.answer)}</p>
+              )}
+              {question.explanation && <p className="muted">{question.explanation}</p>}
+            </li>
+            );
+          })}
+        </ol>
+      </section>
     </div>
   );
 }

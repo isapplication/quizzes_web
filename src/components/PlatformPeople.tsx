@@ -9,6 +9,8 @@ import {
   type ClassOption, type Done, type FoundMember, type FoundPerson, type Member, type MemberDone, type Person,
   type PersonChange,
 } from "@/lib/platformPeople";
+import { ArrowLeft, Archive, KeyRound, LogOut, Power, School, Tag, UserMinus, Users } from "lucide-react";
+import { MoreMenu } from "@/components/ui/MoreMenu";
 import { EmptyState, LoadingState } from "@/components/ui/States";
 import { LinkQr } from "@/components/LinkQr";
 
@@ -84,12 +86,12 @@ function Search({ onOpenAccount, onOpenMember, onError, onNotice }: {
   const [mode, setMode] = useState<"accounts" | "workspace">("accounts");
   return (
     <section className="stack" aria-labelledby="people-title">
-      <h2 id="people-title" style={{ margin: 0 }}>People</h2>
-      <p className="muted" style={{ margin: 0 }}>
+      <h2 id="people-title">People</h2>
+      <p className="muted">
         Find a teacher or school admin by their sign-in email or name in any school, or anyone — students too — inside
         one workspace. Every change you make asks why and is kept in the audit log.
       </p>
-      <div className="segmented" role="tablist" aria-label="Find" style={{ gridTemplateColumns: "repeat(2, auto)", alignSelf: "start" }}>
+      <div className="segmented con-segmented" role="tablist" aria-label="Find">
         {([["accounts", "Accounts in any school"], ["workspace", "Everyone in one workspace"]] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={mode === k} className={mode === k ? "on" : ""}
                   onClick={() => { setMode(k); onError(null); onNotice(null); }}>{label}</button>
@@ -123,8 +125,8 @@ function AccountSearch({ onOpen, onError, onNotice }: { onOpen: (accountId: stri
 
   return (
     <>
-      <form role="search" className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "end" }} onSubmit={search}>
-        <div className="field" style={{ flex: "1 1 260px", margin: 0 }}>
+      <form role="search" className="con-find" onSubmit={search}>
+        <div className="field con-grow">
           <label htmlFor="people-query">Email or name</label>
           <input id="people-query" type="search" value={query} minLength={3} maxLength={254} required
                  autoComplete="off" spellCheck={false} onChange={(e) => setQuery(e.target.value)}
@@ -140,11 +142,11 @@ function AccountSearch({ onOpen, onError, onNotice }: { onOpen: (accountId: stri
         <EmptyState title="Nobody found">No account&apos;s email or name contains that. Check the spelling, or try part of the email.</EmptyState>
       )}
       {!searching && results && results.length > 0 && (
-        <div className="table-scroll" role="region" aria-labelledby={captionId} tabIndex={0}>
+        <div className="table-scroll con-table" role="region" aria-labelledby={captionId} tabIndex={0}>
           <table>
             <caption id={captionId} className="sr-only">Accounts found</caption>
             <thead>
-              <tr><th scope="col">Name</th><th scope="col">Sign-in email</th><th scope="col">Status</th><th scope="col">Workspaces</th><th scope="col"><span className="sr-only">Open</span></th></tr>
+              <tr><th scope="col">Name</th><th scope="col">Sign-in email</th><th scope="col">Status</th><th scope="col" className="num">Workspaces</th><th scope="col"><span className="sr-only">Open</span></th></tr>
             </thead>
             <tbody>
               {results.map((p) => {
@@ -152,10 +154,10 @@ function AccountSearch({ onOpen, onError, onNotice }: { onOpen: (accountId: stri
                 return (
                   <tr key={p.accountId}>
                     <th scope="row">{p.name}</th>
-                    <td style={{ overflowWrap: "anywhere" }}>{p.email}{!p.emailConfirmed && <span className="hint"> (not confirmed)</span>}</td>
+                    <td className="con-wrap">{p.email}{!p.emailConfirmed && <span className="con-sub">Not confirmed</span>}</td>
                     <td><Chip tone={st.tone}>{st.label}</Chip></td>
-                    <td>{p.workspaces}</td>
-                    <td><button type="button" className="btn btn-light" onClick={() => onOpen(p.accountId)}>Open<span className="sr-only"> {p.name}</span></button></td>
+                    <td className="num">{p.workspaces}</td>
+                    <td><div className="con-actions"><button type="button" className="btn btn-light btn-sm" onClick={() => onOpen(p.accountId)}>Open<span className="sr-only"> {p.name}</span></button></div></td>
                   </tr>
                 );
               })}
@@ -212,23 +214,27 @@ function WorkspaceSearch({ onOpen, onError, onNotice }: { onOpen: (tenantId: str
   if (!workspace) {
     return (
       <div className="stack">
-        <div className="field" style={{ margin: 0 }}>
+        <div className="field con-find-field">
           <label htmlFor="workspace-query">Workspace</label>
           <input id="workspace-query" type="search" value={workspaceQuery} autoComplete="off"
                  onChange={(e) => setWorkspaceQuery(e.target.value)} aria-describedby="workspace-query-hint" />
           <div id="workspace-query-hint" className="hint">Type part of the school&apos;s name, its code, or its owner&apos;s email.</div>
         </div>
-        {workspaces && workspaces.length === 0 && <p className="muted" style={{ margin: 0 }}>No workspace matches.</p>}
+        {workspaces && workspaces.length === 0 && <p className="muted">No workspace matches.</p>}
         {workspaces && workspaces.length > 0 && (
-          <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {workspaces.map((w) => (
-              <li key={w.id}>
-                <button type="button" className="btn btn-light" style={{ width: "100%", textAlign: "start" }}
-                        onClick={() => { setWorkspace(w); setResults(null); }}>
-                  {w.name} <span className="hint">· {w.kind === "SCHOOL" ? "School" : "Teacher's own"}{w.schoolCode ? " · " + w.schoolCode : ""} · {schoolStatus(w.status).label}</span>
-                </button>
-              </li>
-            ))}
+          <ul className="con-pick-list" aria-label="Matching workspaces">
+            {workspaces.map((w) => {
+              const ws = schoolStatus(w.status);
+              return (
+                <li key={w.id}>
+                  <button type="button" onClick={() => { setWorkspace(w); setResults(null); }}>
+                    {w.name}
+                    <span className="hint">{w.kind === "SCHOOL" ? "School" : "Teacher's own"}{w.schoolCode ? " · " + w.schoolCode : ""}</span>
+                    <Chip tone={ws.tone}>{ws.label}</Chip>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
@@ -237,12 +243,13 @@ function WorkspaceSearch({ onOpen, onError, onNotice }: { onOpen: (tenantId: str
 
   return (
     <div className="stack">
-      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+      <div className="row con-tight">
+        <School className="inline-icon" aria-hidden="true" />
         <strong>{workspace.name}</strong>
-        <button type="button" className="btn btn-light" onClick={() => { setWorkspace(null); setResults(null); setQuery(""); }}>Choose another workspace</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setWorkspace(null); setResults(null); setQuery(""); }}>Choose another workspace</button>
       </div>
-      <form role="search" className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "end" }} onSubmit={search}>
-        <div className="field" style={{ flex: "1 1 260px", margin: 0 }}>
+      <form role="search" className="con-find" onSubmit={search}>
+        <div className="field con-grow">
           <label htmlFor="member-query">Name, username or staff email</label>
           <input id="member-query" type="search" value={query} minLength={2} maxLength={254} required
                  autoComplete="off" spellCheck={false} onChange={(e) => setQuery(e.target.value)} />
@@ -254,7 +261,7 @@ function WorkspaceSearch({ onOpen, onError, onNotice }: { onOpen: (tenantId: str
       {searching && <LoadingState rows={3} label="Searching" />}
       {!searching && results && results.length === 0 && <EmptyState title="Nobody found">Nobody in this workspace matches that.</EmptyState>}
       {!searching && results && results.length > 0 && (
-        <div className="table-scroll" role="region" aria-labelledby={captionId} tabIndex={0}>
+        <div className="table-scroll con-table" role="region" aria-labelledby={captionId} tabIndex={0}>
           <table>
             <caption id={captionId} className="sr-only">People in {workspace.name}</caption>
             <thead>
@@ -265,11 +272,11 @@ function WorkspaceSearch({ onOpen, onError, onNotice }: { onOpen: (tenantId: str
                 const st = accountStatus(m.status);
                 return (
                   <tr key={m.userId}>
-                    <th scope="row">{m.name}{m.grade != null && <span className="hint"> · {gradeLabel(m.grade)}</span>}</th>
+                    <th scope="row">{m.name}{m.grade != null && <span className="con-sub">{gradeLabel(m.grade)}</span>}</th>
                     <td>{roleLabel(m.role)}</td>
-                    <td style={{ overflowWrap: "anywhere" }}>{m.email ?? m.username ?? <span className="muted">School&apos;s system</span>}</td>
+                    <td className="con-wrap">{m.email ?? m.username ?? <span className="muted">School&apos;s system</span>}</td>
                     <td><Chip tone={st.tone}>{st.label}</Chip></td>
-                    <td><button type="button" className="btn btn-light" onClick={() => onOpen(workspace.id, m.userId)}>Open<span className="sr-only"> {m.name}</span></button></td>
+                    <td><div className="con-actions"><button type="button" className="btn btn-light btn-sm" onClick={() => onOpen(workspace.id, m.userId)}>Open<span className="sr-only"> {m.name}</span></button></div></td>
                   </tr>
                 );
               })}
@@ -308,7 +315,7 @@ function AccountView({ accountId, onBack, onOpenMember, onError, onNotice }: {
     load();
   }, [load]);
 
-  const back = <p style={{ margin: 0 }}><button type="button" className="btn btn-light" onClick={onBack}>← Back to the search</button></p>;
+  const back = <p><button type="button" className="btn btn-ghost btn-sm con-back" onClick={onBack}><ArrowLeft aria-hidden="true" />Back to the search</button></p>;
   if (!person) return <div className="stack">{back}<LoadingState rows={4} label="Loading the person" /></div>;
 
   const st = accountStatus(person.status);
@@ -317,13 +324,13 @@ function AccountView({ accountId, onBack, onOpenMember, onError, onNotice }: {
   return (
     <section className="stack" aria-labelledby="person-name">
       {back}
-      <div className="card stack">
-        <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-          <div style={{ minWidth: 0 }}>
-            <h2 id="person-name" style={{ margin: 0 }}>{person.name}</h2>
-            <div style={{ overflowWrap: "anywhere" }}>{person.email}</div>
+      <div className="card con-person">
+        <div className="con-split">
+          <div>
+            <h2 id="person-name">{person.name}</h2>
+            <div className="con-wrap">{person.email}</div>
           </div>
-          <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+          <div className="con-person-chips">
             <Chip tone={st.tone}>{st.label}</Chip>
             <Chip tone={person.emailConfirmed ? "ok" : "warn"}>{person.emailConfirmed ? "Email confirmed" : "Email not confirmed"}</Chip>
             <Chip tone="plain">{person.hasPassword ? "Has a password" : "Email code only"}</Chip>
@@ -331,24 +338,30 @@ function AccountView({ accountId, onBack, onOpenMember, onError, onNotice }: {
         </div>
         {person.onPlatformList && <div className="alert alert-warning">This email is also on the platform team list.</div>}
         <div className="hint">Account since {when(person.createdAt)}{archived && person.archivedAt ? " · archived " + when(person.archivedAt) : ""}</div>
-        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          {!archived && <button type="button" className="btn btn-primary" onClick={() => setDialog("email")}>Change sign-in email</button>}
-          {!archived && <button type="button" className="btn btn-light" onClick={() => setDialog("name")}>Change name</button>}
-          {person.status === "ACTIVE" && <button type="button" className="btn btn-light" onClick={() => setDialog("switch-off")}>Switch off</button>}
-          {person.status === "DISABLED" && <button type="button" className="btn btn-light" onClick={() => setDialog("switch-on")}>Switch on</button>}
-          {!archived && person.hasPassword && <button type="button" className="btn btn-light" onClick={() => setDialog("password")}>Remove password</button>}
-          {!archived && <button type="button" className="btn btn-light" onClick={() => setDialog("sign-out")}>Sign out everywhere</button>}
-          {archived
-            ? <button type="button" className="btn btn-primary" onClick={() => setDialog("restore")}>Restore</button>
-            : <button type="button" className="btn btn-danger" onClick={() => setDialog("archive")}>Archive</button>}
-        </div>
+        {archived ? (
+          <div className="row con-tight">
+            <button type="button" className="btn btn-primary" onClick={() => setDialog("restore")}>Restore</button>
+          </div>
+        ) : (
+          <div className="row con-tight">
+            <button type="button" className="btn btn-primary" onClick={() => setDialog("email")}>Change sign-in email</button>
+            <button type="button" className="btn btn-light" onClick={() => setDialog("name")}>Change name</button>
+            <MoreMenu label={"More for " + person.name}>
+              {person.status === "ACTIVE" && <button type="button" onClick={() => setDialog("switch-off")}><Power aria-hidden="true" />Switch off</button>}
+              {person.status === "DISABLED" && <button type="button" onClick={() => setDialog("switch-on")}><Power aria-hidden="true" />Switch on</button>}
+              {person.hasPassword && <button type="button" onClick={() => setDialog("password")}><KeyRound aria-hidden="true" />Remove password</button>}
+              <button type="button" onClick={() => setDialog("sign-out")}><LogOut aria-hidden="true" />Sign out everywhere</button>
+              <button type="button" className="danger" onClick={() => setDialog("archive")}><Archive aria-hidden="true" />Archive</button>
+            </MoreMenu>
+          </div>
+        )}
       </div>
 
-      <h3 id={workspacesId} style={{ margin: 0 }}>Workspaces</h3>
+      <h3 id={workspacesId}>Workspaces</h3>
       {person.workspaces.length === 0
         ? <EmptyState title="No workspace">This account doesn&apos;t belong to any school or workspace.</EmptyState>
         : (
-          <div className="table-scroll" role="region" aria-labelledby={workspacesId} tabIndex={0}>
+          <div className="table-scroll con-table" role="region" aria-labelledby={workspacesId} tabIndex={0}>
             <table>
               <thead>
                 <tr><th scope="col">Workspace</th><th scope="col">Name there</th><th scope="col">Role</th><th scope="col">Status there</th><th scope="col">Last sign-in</th><th scope="col"><span className="sr-only">Open</span></th></tr>
@@ -361,14 +374,14 @@ function AccountView({ accountId, onBack, onOpenMember, onError, onNotice }: {
                       <th scope="row">
                         {w.workspaceName}
                         {w.workspaceStatus !== "ACTIVE" && <> <Chip tone={ws.tone}>{ws.label}</Chip></>}
-                        {w.kind === "INDEPENDENT" && <div className="hint">A teacher&apos;s own workspace</div>}
-                        {w.linked && <div className="hint">Linked to the school&apos;s own system: its next sync may change this person here.</div>}
+                        {w.kind === "INDEPENDENT" && <span className="con-sub">A teacher&apos;s own workspace</span>}
+                        {w.linked && <span className="con-sub">Linked to the school&apos;s own system: its next sync may change this person here.</span>}
                       </th>
                       <td>{w.name}</td>
                       <td>{roleLabel(w.role)}</td>
-                      <td>{accountStatus(w.status).label}</td>
-                      <td>{when(w.lastSignInAt)}</td>
-                      <td><button type="button" className="btn btn-light" onClick={() => onOpenMember(w.tenantId, w.userId)}>Open<span className="sr-only"> {w.workspaceName}</span></button></td>
+                      <td><Chip tone={accountStatus(w.status).tone}>{accountStatus(w.status).label}</Chip></td>
+                      <td className="con-nowrap">{when(w.lastSignInAt)}</td>
+                      <td><div className="con-actions"><button type="button" className="btn btn-light btn-sm" onClick={() => onOpenMember(w.tenantId, w.userId)}>Open<span className="sr-only"> {w.workspaceName}</span></button></div></td>
                     </tr>
                   );
                 })}
@@ -379,11 +392,11 @@ function AccountView({ accountId, onBack, onOpenMember, onError, onNotice }: {
 
       {person.pending.length > 0 && (
         <>
-          <h3 id={pendingId} style={{ margin: 0 }}>Waiting</h3>
-          <ul className="stack" aria-labelledby={pendingId} style={{ listStyle: "none", padding: 0, margin: 0 }}>
+          <h3 id={pendingId}>Waiting</h3>
+          <ul className="con-rows" aria-labelledby={pendingId}>
             {person.pending.map((p) => (
-              <li key={p.kind + p.id} className="card row" style={{ padding: 12, justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-                <div style={{ minWidth: 0 }}>
+              <li key={p.kind + p.id}>
+                <div>
                   <strong>{p.kind === "INVITATION" ? "Invited to " : "Asks to join "}{p.workspaceName}</strong>
                   <div className="hint">
                     {p.kind === "INVITATION"
@@ -392,8 +405,8 @@ function AccountView({ accountId, onBack, onOpenMember, onError, onNotice }: {
                   </div>
                 </div>
                 {p.kind === "INVITATION" && p.userId
-                  ? <button type="button" className="btn btn-light" onClick={() => onOpenMember(p.tenantId, p.userId!)}>Open the invitation</button>
-                  : <button type="button" className="btn btn-light" onClick={() => setDeclining({ id: p.id, workspace: p.workspaceName })}>Decline</button>}
+                  ? <button type="button" className="btn btn-light btn-sm" onClick={() => onOpenMember(p.tenantId, p.userId!)}>Open the invitation</button>
+                  : <button type="button" className="btn btn-light btn-sm" onClick={() => setDeclining({ id: p.id, workspace: p.workspaceName })}>Decline</button>}
               </li>
             ))}
           </ul>
@@ -535,7 +548,7 @@ function MemberView({ tenantId, userId, onBack, onOpenAccount, onError, onNotice
     load();
   }, [load]);
 
-  const back = <p style={{ margin: 0 }}><button type="button" className="btn btn-light" onClick={onBack}>← Back</button></p>;
+  const back = <p><button type="button" className="btn btn-ghost btn-sm con-back" onClick={onBack}><ArrowLeft aria-hidden="true" />Back</button></p>;
   if (!member) return <div className="stack">{back}<LoadingState rows={4} label="Loading the person" /></div>;
 
   const st = accountStatus(member.status);
@@ -559,16 +572,16 @@ function MemberView({ tenantId, userId, onBack, onOpenAccount, onError, onNotice
   return (
     <section className="stack" aria-labelledby="member-name">
       {back}
-      <div className="card stack">
-        <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-          <div style={{ minWidth: 0 }}>
-            <h2 id="member-name" style={{ margin: 0 }}>{member.name}</h2>
+      <div className="card con-person">
+        <div className="con-split">
+          <div>
+            <h2 id="member-name">{member.name}</h2>
             <div>{roleLabel(member.role)} at <strong>{member.workspaceName}</strong>{member.kind === "INDEPENDENT" ? " (a teacher's own workspace)" : ""}</div>
-            <div className="hint" style={{ overflowWrap: "anywhere" }}>
+            <div className="hint con-wrap">
               {student ? "Username: " + (member.username ?? "—") + " · " + gradeLabel(member.grade) : member.email ?? "No email"}
             </div>
           </div>
-          <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+          <div className="con-person-chips">
             <Chip tone={st.tone}>{st.label}</Chip>
             {closed && <Chip tone="plain">Workspace closed</Chip>}
             {member.linked && <Chip tone="warn">Linked to the school&apos;s system</Chip>}
@@ -578,34 +591,40 @@ function MemberView({ tenantId, userId, onBack, onOpenAccount, onError, onNotice
         {guard && <div className="hint">{guard}</div>}
         {closed && <div className="alert alert-warning">This workspace is closed, so its people can&apos;t be changed. Restore it from Schools and teachers first.</div>}
         <div className="hint">On Quizplayo since {when(member.firstSeenAt)} · last sign-in {when(member.lastSignInAt)}{archived && member.archivedAt ? " · archived " + when(member.archivedAt) : ""}</div>
-        {member.accountId && (
-          <p style={{ margin: 0 }}><button type="button" className="btn btn-light" onClick={() => onOpenAccount(member.accountId!)}>Open their account</button></p>
-        )}
-        {!closed && (
-          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-            {!archived && <button type="button" className="btn btn-light" onClick={() => setDialog("name")}>Change name</button>}
-            {!archived && staff && <button type="button" className="btn btn-light" onClick={() => setDialog("role")}>Change role</button>}
-            {!archived && student && member.username && <button type="button" className="btn btn-primary" onClick={() => setDialog("student-link")}>Invite link…</button>}
-            {!archived && student && <button type="button" className="btn btn-light" onClick={() => setDialog("username")}>Change username</button>}
-            {!archived && <button type="button" className="btn btn-light" onClick={() => setDialog("grade")}>Change grade</button>}
-            {!archived && member.role !== "PARENT" && <button type="button" className="btn btn-light" onClick={() => setDialog("classes")}>Classes</button>}
-            {member.status === "ACTIVE" && <button type="button" className="btn btn-light" onClick={() => setDialog("switch-off")}>Switch off here</button>}
-            {member.status === "DISABLED" && <button type="button" className="btn btn-light" onClick={() => setDialog("switch-on")}>Switch on here</button>}
-            {!archived && member.accountId && <button type="button" className="btn btn-light" onClick={() => setDialog("unlink")}>Remove from this workspace</button>}
-            {archived
-              ? <button type="button" className="btn btn-primary" onClick={() => setDialog("restore")}>Restore here</button>
-              : <button type="button" className="btn btn-danger" onClick={() => setDialog("archive")}>Archive here</button>}
+        {!closed && (archived ? (
+          <div className="row con-tight">
+            <button type="button" className="btn btn-primary" onClick={() => setDialog("restore")}>Restore here</button>
+            {member.accountId && <button type="button" className="btn btn-ghost" onClick={() => onOpenAccount(member.accountId!)}>Open their account</button>}
           </div>
+        ) : (
+          <div className="row con-tight">
+            {student && member.username && <button type="button" className="btn btn-primary" onClick={() => setDialog("student-link")}>Invite link…</button>}
+            <button type="button" className="btn btn-light" onClick={() => setDialog("name")}>Change name</button>
+            {staff && <button type="button" className="btn btn-light" onClick={() => setDialog("role")}>Change role</button>}
+            {member.accountId && <button type="button" className="btn btn-ghost" onClick={() => onOpenAccount(member.accountId!)}>Open their account</button>}
+            <MoreMenu label={"More for " + member.name}>
+              {student && <button type="button" onClick={() => setDialog("username")}><Tag aria-hidden="true" />Change username</button>}
+              <button type="button" onClick={() => setDialog("grade")}><Tag aria-hidden="true" />Change grade</button>
+              {member.role !== "PARENT" && <button type="button" onClick={() => setDialog("classes")}><Users aria-hidden="true" />Classes</button>}
+              {member.status === "ACTIVE" && <button type="button" onClick={() => setDialog("switch-off")}><Power aria-hidden="true" />Switch off here</button>}
+              {member.status === "DISABLED" && <button type="button" onClick={() => setDialog("switch-on")}><Power aria-hidden="true" />Switch on here</button>}
+              {member.accountId && <button type="button" className="danger" onClick={() => setDialog("unlink")}><UserMinus aria-hidden="true" />Remove from this workspace</button>}
+              <button type="button" className="danger" onClick={() => setDialog("archive")}><Archive aria-hidden="true" />Archive here</button>
+            </MoreMenu>
+          </div>
+        ))}
+        {closed && member.accountId && (
+          <p><button type="button" className="btn btn-light" onClick={() => onOpenAccount(member.accountId!)}>Open their account</button></p>
         )}
       </div>
 
       {staff && !member.accountId && !archived && !closed && (
         <div className="card stack">
-          <h3 style={{ margin: 0 }}>Invitation</h3>
+          <h3>Invitation</h3>
           {member.invitation
-            ? <p style={{ margin: 0 }}>Sent to <strong style={{ overflowWrap: "anywhere" }}>{member.invitation.email}</strong> {when(member.invitation.sentAt)} · {member.invitation.expired ? "expired" : "works until " + when(member.invitation.expiresAt)}</p>
-            : <p style={{ margin: 0 }}>No open invitation: they haven&apos;t joined yet.</p>}
-          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            ? <p>Sent to <strong className="con-wrap">{member.invitation.email}</strong> {when(member.invitation.sentAt)} · {member.invitation.expired ? <Chip tone="warn">Expired</Chip> : "works until " + when(member.invitation.expiresAt)}</p>
+            : <p>No open invitation: they haven&apos;t joined yet.</p>}
+          <div className="row con-tight">
             <button type="button" className="btn btn-primary" onClick={() => setDialog("invite")}>{member.invitation ? "Send again" : "Send an invitation"}</button>
             <button type="button" className="btn btn-light" onClick={() => setDialog("invite-email")}>Correct the email</button>
             {member.invitation && <button type="button" className="btn btn-light" onClick={() => setDialog("invite-withdraw")}>Withdraw</button>}
@@ -613,8 +632,8 @@ function MemberView({ tenantId, userId, onBack, onOpenAccount, onError, onNotice
           {link && (
             <div className="stack">
               <label htmlFor="invite-link" className="hint">The new invitation link (the old one no longer works)</label>
-              <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-                <input id="invite-link" type="text" readOnly value={link} style={{ flex: "1 1 260px" }} onFocus={(e) => e.target.select()} />
+              <div className="con-link-row">
+                <input id="invite-link" type="text" readOnly value={link} onFocus={(e) => e.target.select()} />
                 <button type="button" className="btn btn-light" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
               </div>
             </div>
@@ -624,23 +643,23 @@ function MemberView({ tenantId, userId, onBack, onOpenAccount, onError, onNotice
 
       {student && link && (
         <div className="card stack">
-          <h3 style={{ margin: 0 }}>Invite link</h3>
-          <p className="hint" style={{ margin: 0 }}>Shown only now. It works once, for 7 days, and lets {member.name} choose their own password. Any earlier link no longer works.</p>
-          <div className="row" style={{ gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+          <h3>Invite link</h3>
+          <p className="hint">Shown only now. It works once, for 7 days, and lets {member.name} choose their own password. Any earlier link no longer works.</p>
+          <div className="row">
             <LinkQr url={link} label={"QR code: " + member.name + "'s invite link"} />
-            <div className="row" style={{ gap: 8, flexWrap: "wrap", flex: "1 1 260px" }}>
+            <div className="con-link-row con-grow">
               <label htmlFor="student-link" className="sr-only">Invite link</label>
-              <input id="student-link" type="text" readOnly value={link} style={{ flex: "1 1 220px" }} onFocus={(e) => e.target.select()} />
+              <input id="student-link" type="text" readOnly value={link} onFocus={(e) => e.target.select()} />
               <button type="button" className="btn btn-light" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
             </div>
           </div>
         </div>
       )}
 
-      <h3 style={{ margin: 0 }}>Classes</h3>
+      <h3>Classes</h3>
       {member.classes.length === 0
-        ? <p className="muted" style={{ margin: 0 }}>Not in any class.</p>
-        : <p style={{ margin: 0 }}>{member.classes.map((c) => c.code + (c.synced ? " (synced)" : "")).join(", ")}</p>}
+        ? <p className="muted">Not in any class.</p>
+        : <p>{member.classes.map((c) => c.code + (c.synced ? " (synced)" : "")).join(", ")}</p>}
 
       <History changes={member.changes} />
 
@@ -771,10 +790,10 @@ function MemberDialog({ kind, member, onClose, onDone }: {
       fields = options === null ? <LoadingState rows={2} label="Loading classes" /> : options.length === 0
         ? <p className="muted">This workspace has no classes yet.</p>
         : (
-          <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, maxBlockSize: 260, overflow: "auto" }}>
+          <fieldset className="con-checks">
             <legend className="sr-only">Classes</legend>
             {options.map((o, i) => (
-              <label key={o.id} className="row" style={{ gap: 8 }}>
+              <label key={o.id} className="check">
                 <input type="checkbox" autoFocus={i === 0} checked={selected.has(o.id)}
                        onChange={(e) => setSelected((cur) => { const next = new Set(cur); if (e.target.checked) next.add(o.id); else next.delete(o.id); return next; })} />
                 {o.code} <span className="hint">{o.name}{o.synced ? " · synced from the school's system" : ""}</span>
@@ -867,15 +886,15 @@ function MemberDialog({ kind, member, onClose, onDone }: {
 function History({ changes }: { changes: PersonChange[] }) {
   return (
     <>
-      <h3 style={{ margin: 0 }}>Changes by the platform team</h3>
+      <h3>Changes by the platform team</h3>
       {changes.length === 0
-        ? <p className="muted" style={{ margin: 0 }}>None yet.</p>
+        ? <p className="muted">None yet.</p>
         : (
-          <ol className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+          <ol className="con-history">
             {changes.map((c, i) => (
-              <li key={c.at + i} className="card" style={{ padding: 12 }}>
-                <strong>{actionLabel(c.action)}</strong> <span className="hint">· {when(c.at)} · by {c.by}</span>
-                {changeLines(c.before, c.after).map((line) => <div key={line} style={{ overflowWrap: "anywhere" }}>{line}</div>)}
+              <li key={c.at + i}>
+                <span><strong>{actionLabel(c.action)}</strong> <span className="hint">· {when(c.at)} · by {c.by}</span></span>
+                {changeLines(c.before, c.after).map((line) => <div key={line}>{line}</div>)}
                 {c.reason && <div className="hint">{reasonCategoryLabel(c.reasonCategory)}: {c.reason}</div>}
               </li>
             ))}
@@ -982,8 +1001,8 @@ function ReasonDialog({ title, subtitle, fields, validate, lines = [], effects, 
   return (
     <dialog ref={dialog} className="email-dialog" aria-labelledby={titleId} onClose={onClose}>
       <div className="stack">
-        <h2 id={titleId} style={{ margin: 0, fontSize: 20 }}>{title}</h2>
-        <div className="hint" style={{ overflowWrap: "anywhere" }}>{subtitle}</div>
+        <h2 id={titleId} className="con-dialog-title">{title}</h2>
+        <div className="hint con-wrap">{subtitle}</div>
         {problem && <div className="alert alert-danger" role="alert">{problem}</div>}
         {step === "edit" && (
           <form className="stack" onSubmit={review} noValidate>
@@ -1002,7 +1021,7 @@ function ReasonDialog({ title, subtitle, fields, validate, lines = [], effects, 
                         onChange={(e) => setReason(e.target.value)} aria-describedby={titleId + "-reason-hint"} />
               <div id={titleId + "-reason-hint"} className="hint">Who asked and the support ticket, for example. Kept in the audit log.</div>
             </div>
-            <div className="row" style={{ gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
+            <div className="con-dialog-actions">
               <button type="button" className="btn btn-light" onClick={() => dialog.current?.close()}>Cancel</button>
               <button type="submit" className="btn btn-primary">Review the change</button>
             </div>
@@ -1013,17 +1032,17 @@ function ReasonDialog({ title, subtitle, fields, validate, lines = [], effects, 
             {lines.length > 0 && (
               <div>
                 <strong>What changes</strong>
-                {lines.map((l) => <div key={l} style={{ overflowWrap: "anywhere" }}>{l}</div>)}
+                {lines.map((l) => <div key={l} className="con-wrap">{l}</div>)}
               </div>
             )}
             <div>
               <strong>What follows</strong>
-              <ul style={{ margin: "4px 0 0", paddingInlineStart: 20 }}>
+              <ul className="con-effects">
                 {effects.map((e) => <li key={e}>{e}</li>)}
               </ul>
             </div>
             <div className="hint">{reasonCategoryLabel(category)}: {reason.trim()}</div>
-            <div className="row" style={{ gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
+            <div className="con-dialog-actions">
               <button type="button" className="btn btn-light" autoFocus disabled={busy} onClick={() => setStep("edit")}>Back</button>
               <button type="button" className={danger ? "btn btn-danger" : "btn btn-primary"} disabled={busy} onClick={confirm}>
                 {busy ? "Saving…" : confirmLabel ?? title}

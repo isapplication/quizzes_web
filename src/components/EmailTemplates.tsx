@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { Send } from "lucide-react";
 import { LoadingState } from "@/components/ui/States";
 
 /** One kind of email, written out with sample data (EmailTemplates.Template). */
@@ -45,33 +46,36 @@ export function EmailTemplates({ onError, onNotice }: { onError: (m: string | nu
   if (!data) return <LoadingState rows={4} label="Loading the email templates" />;
   return (
     <section className="stack" aria-labelledby="templates-title">
-      <h2 id="templates-title" style={{ margin: 0 }}>Email templates</h2>
-      <p className="muted" style={{ margin: 0 }}>
+      <h2 id="templates-title">Email templates</h2>
+      <p className="muted">
         Every email Quizplayo sends, shown with sample data. {data.mailOn
           ? "You can send yourself a test copy of any of them."
           : "Emails are switched off on this server, so test copies can't be sent; every real email is still stored under Sent emails."}
       </p>
+      <div className="con-accordion">
       {data.templates.map((t) => (
-        <details key={t.kind} className="card">
-          <summary style={{ cursor: "pointer" }}>
+        <details key={t.kind}>
+          <summary>
             <strong>{t.title}</strong> <span className="hint">{t.whenSent}</span>
+            {t.carriesSecret && <span className="chip">Code or link</span>}
           </summary>
-          <div className="stack" style={{ marginTop: 12 }}>
+          <div className="con-accordion-body">
             <dl className="template-meta">
-              <dt>Subject</dt><dd style={{ overflowWrap: "anywhere" }}>{t.subject}</dd>
-              <dt>To</dt><dd style={{ overflowWrap: "anywhere" }}>{t.to.join(", ")}</dd>
+              <dt>Subject</dt><dd className="con-wrap">{t.subject}</dd>
+              <dt>To</dt><dd className="con-wrap">{t.to.join(", ")}</dd>
               <dt>Kind</dt><dd><code>{t.kind}</code>{t.carriesSecret && <span className="hint"> · carries a code or link, hidden in the stored copy</span>}</dd>
             </dl>
             <pre className="template-body">{t.body}</pre>
             <div>
-              <button type="button" className="btn btn-light" disabled={!data.mailOn || busy !== null} onClick={() => test(t)}
+              <button type="button" className="btn btn-light btn-sm" disabled={!data.mailOn || busy !== null} onClick={() => test(t)}
                       aria-describedby={data.mailOn ? undefined : "templates-title"}>
-                {busy === t.kind ? "Sending…" : "Send a test to me"}
+                <Send aria-hidden="true" />{busy === t.kind ? "Sending…" : "Send a test to me"}
               </button>
             </div>
           </div>
         </details>
       ))}
+      </div>
     </section>
   );
 }

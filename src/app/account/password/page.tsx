@@ -4,7 +4,8 @@ import { useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/lib/me";
-import { PageHeader } from "@/components/ui/States";
+import { CircleAlert, Info } from "lucide-react";
+import { PageHeader, StatusCard } from "@/components/ui/States";
 
 /**
  * Choosing a password: a student right after the school set or reset theirs (or whenever they like); a teacher or
@@ -32,9 +33,9 @@ function ChangePassword() {
   const account = me.account !== null;
   if (!account && me.signedInWith !== "PASSWORD") {
     return (
-      <div className="stack" style={{ maxWidth: 560 }}>
+      <div className="stack narrow-page">
         <PageHeader title="Your password" />
-        <div className="alert">You sign in through your school&apos;s own system, so you have no Quizplayo password.</div>
+        <div className="alert"><Info aria-hidden="true" /><span>You sign in through your school&apos;s own system, so you have no Quizplayo password.</span></div>
       </div>
     );
   }
@@ -58,16 +59,15 @@ function ChangePassword() {
 
   if (done) {
     return (
-      <div className="stack" style={{ maxWidth: 560 }}>
-        <PageHeader title="Password changed" />
-        <div className="alert alert-success">Your new password is saved. Use it next time you sign in.</div>
-        <p><a className="btn btn-primary" href="/home">Go to your home page</a></p>
-      </div>
+      <StatusCard tone="success" title="Password changed"
+                  actions={[{ label: "Go to your home page", href: "/home", primary: true }]}>
+        Your new password is saved. Use it next time you sign in.
+      </StatusCard>
     );
   }
 
   return (
-    <div className="stack" style={{ maxWidth: 560 }}>
+    <div className="stack narrow-page">
       <PageHeader title={first ? "Choose your own password" : "Change your password"}
                   description={first && account
                     ? "Your code confirmed that " + me.account?.email + " is yours. For your safety, any password set "
@@ -96,7 +96,7 @@ function ChangePassword() {
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
           <span>Show passwords</span>
         </label>
-        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        {error && <div className="alert alert-danger" role="alert"><CircleAlert aria-hidden="true" /><span>{error}</span></div>}
         <div className="row">
           <button className="btn btn-primary" type="submit" disabled={busy || (!account && !current) || next.length < 8 || !again}>
             {busy ? "Saving…" : "Save new password"}

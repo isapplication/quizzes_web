@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { Info, TriangleAlert } from "lucide-react";
 import { LoadingState } from "@/components/ui/States";
 
 interface Settings {
@@ -154,20 +155,23 @@ export function LocationSettings({ onError, onNotice }: {
   if (!saved) return <LoadingState rows={3} />;
 
   return (
-    <div className="stack" style={{ maxWidth: 760 }}>
+    <div className="stack con-narrow">
       <section className="card stack" aria-labelledby="loc-title">
-        <div>
-          <h2 id="loc-title">Visitor location</h2>
-          <p className="muted" style={{ marginTop: 4 }}>
-            Used to pre-fill country, state and city on forms, and in the activity log and school registrations.
-          </p>
+        <div className="con-split">
+          <div>
+            <h2 id="loc-title">Visitor location</h2>
+            <p className="muted">
+              Used to pre-fill country, state and city on forms, and in the activity log and school registrations.
+            </p>
+          </div>
+          <span className={bypass ? "chip" : "chip chip-ok"}>{bypass ? "Lookup off" : "Lookup on"}</span>
         </div>
 
         <label className="switch-row">
           <input type="checkbox" checked={!bypass} onChange={(e) => setBypass(!e.target.checked)} />
           <span>
             <strong>Look up each visitor&apos;s location</strong>
-            <span className="hint" style={{ display: "block" }}>
+            <span className="hint con-switch-hint">
               {bypass
                 ? "Off: everyone gets the default location below, and no lookup is made."
                 : `On: each address is looked up once at ip-api and kept for ${saved.cacheDays} days; anything that cannot be looked up gets the default location.`}
@@ -176,8 +180,11 @@ export function LocationSettings({ onError, onNotice }: {
         </label>
         {!bypass && !saved.ipApiKeySet && (
           <div className="alert alert-warning">
-            The ip-api key (ISQUIZ_IP_API_KEY) is not set on this server, so every visitor will still get the
-            default location. Add it to the server&apos;s settings file and restart the Quiz API.
+            <TriangleAlert aria-hidden="true" />
+            <span>
+              The ip-api key (ISQUIZ_IP_API_KEY) is not set on this server, so every visitor will still get the
+              default location. Add it to the server&apos;s settings file and restart the Quiz API.
+            </span>
           </div>
         )}
 
@@ -236,12 +243,15 @@ export function LocationSettings({ onError, onNotice }: {
         </div>
 
         {test && (
-          <div className="alert">
-            <strong>{SOURCES[test.source] ?? test.source}:</strong>{" "}
-            {[test.city, test.state, test.country].filter(Boolean).join(", ") || "—"}
-            {test.timezone ? ` · ${test.timezone}` : ""}
-            {test.currency ? ` · ${test.currency}` : ""}
-            {test.phoneCode ? ` · +${test.phoneCode}` : ""}
+          <div className="alert" role="status">
+            <Info aria-hidden="true" />
+            <span>
+              <strong>{SOURCES[test.source] ?? test.source}:</strong>{" "}
+              {[test.city, test.state, test.country].filter(Boolean).join(", ") || "—"}
+              {test.timezone ? ` · ${test.timezone}` : ""}
+              {test.currency ? ` · ${test.currency}` : ""}
+              {test.phoneCode ? ` · +${test.phoneCode}` : ""}
+            </span>
           </div>
         )}
       </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { forgetAiStatus } from "@/components/AiOffNotice";
 import { api, ApiError } from "@/lib/api";
@@ -12,6 +12,7 @@ import {
 import { money } from "@/lib/aiStudio";
 import { isSchoolAdmin, useMe } from "@/lib/me";
 import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 /** AI settings: the school admin's own AI provider key, model and monthly limit (byok-ai-contract.md, section 2). */
 export default function AiSettingsPage() {
@@ -25,7 +26,7 @@ export default function AiSettingsPage() {
 function AiSettingsView() {
   const me = useMe();
   const id = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [confirm, confirmDialog] = useConfirm();
   const [settings, setSettings] = useState<AiSettings | null>(null);
   const [form, setForm] = useState<AiForm | null>(null);
   const [replacing, setReplacing] = useState(false);
@@ -120,6 +121,17 @@ function AiSettingsView() {
     setBusy(null);
   }
 
+  async function askRemove() {
+    if (await confirm({
+      title: "Remove your AI key?",
+      message: <>Quizplayo deletes the key and these settings. AI Studio, re-teach and class summaries switch off for
+        everyone in {me.school.name} until you add a key again. Quizzes already made stay.</>,
+      confirmLabel: "Remove",
+      cancelLabel: "Keep it",
+      danger: true,
+    })) void remove();
+  }
+
   async function remove() {
     setBusy("remove");
     setError(null);
@@ -143,8 +155,8 @@ function AiSettingsView() {
       {notice && <div className="alert alert-success" role="status">{notice}</div>}
 
       <section className="card stack" aria-labelledby={id + "-now"}>
-        <div className="row">
-          <h2 id={id + "-now"} className="brand-h2">Current settings</h2>
+        <div className="adm-section-head">
+          <h2 id={id + "-now"}>Current settings</h2>
           <span className={"chip " + (settings.configured ? "chip-ok" : "chip-warn")}>{settings.configured ? "AI is on" : "AI is off"}</span>
         </div>
         {settings.configured ? (
@@ -170,7 +182,7 @@ function AiSettingsView() {
             )}
           </dl>
         ) : (
-          <p style={{ margin: 0 }}>
+          <p>
             No AI provider key yet, so AI Studio, re-teach and class summaries are off for your teachers. Choose a
             provider below and paste your API key to switch them on.
           </p>
@@ -178,7 +190,7 @@ function AiSettingsView() {
       </section>
 
       <form className="card stack" onSubmit={save} noValidate aria-labelledby={id + "-form"}>
-        <h2 id={id + "-form"} className="brand-h2">{settings.configured ? "Change your AI provider" : "Add your AI provider"}</h2>
+        <h2 id={id + "-form"}>{settings.configured ? "Change your AI provider" : "Add your AI provider"}</h2>
 
         <fieldset className="ai-providers">
           <legend>AI provider</legend>
@@ -252,7 +264,7 @@ function AiSettingsView() {
               <span className="ai-key-mask">{maskedKey(settings.keyLast4)}</span>
               <button type="button" className="btn btn-light" onClick={() => setReplacing(true)}>Replace</button>
               <button type="button" className="btn btn-light" disabled={busy !== null}
-                      onClick={() => dialog.current?.showModal()}>Remove</button>
+                      onClick={askRemove}>Remove<span className="sr-only"> the saved key</span></button>
             </div>
           ) : (
             <>
@@ -329,32 +341,14 @@ function AiSettingsView() {
             {busy === "save" ? "Saving…" : "Save"}
           </button>
           {settings.configured && (
-            <button type="button" className="btn btn-light" disabled={busy !== null} onClick={() => dialog.current?.showModal()}>
+            <button type="button" className="btn btn-light" disabled={busy !== null} onClick={askRemove}>
               Remove AI settings
             </button>
           )}
         </div>
       </form>
 
-      <dialog ref={dialog} className="report-dialog ai-dialog" aria-labelledby={id + "-remove-title"}
-              onClose={(e) => {
-                const d = e.currentTarget;
-                const choice = d.returnValue;
-                d.returnValue = "";
-                if (choice === "remove") void remove();
-              }}>
-        <form method="dialog" className="stack">
-          <h2 id={id + "-remove-title"}>Remove your AI key?</h2>
-          <p>
-            Quizplayo deletes the key and these settings. AI Studio, re-teach and class summaries switch off for everyone
-            in {me.school.name} until you add a key again. Quizzes already made stay.
-          </p>
-          <div className="row">
-            <button type="submit" value="cancel" className="btn btn-light">Keep it</button>
-            <button type="submit" value="remove" className="btn btn-danger">Remove</button>
-          </div>
-        </form>
-      </dialog>
+      {confirmDialog}
     </div>
   );
 }

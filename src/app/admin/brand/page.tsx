@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { FileText, ImageOff } from "lucide-react";
 import { AnswerShape } from "@/components/AnswerShape";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
@@ -88,8 +89,8 @@ function Brand() {
   return (
     <div className="stack">
       <PageHeader title="Brand settings"
-                  description={<>Make Quizplayo look like {me.school.name}: your logo, browser icon, colours and terms. Teachers and
-                    students see them on every page and on your school&apos;s sign-in page.</>} />
+                  description={<>Make Quizplayo look like {me.school.name}. Teachers and students see your logo, icon, colours
+                    and terms on every page and on your school&apos;s sign-in page.</>} />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {saved && <div className="alert alert-success" role="status">{saved}</div>}
       {!brand && !error && <LoadingState rows={5} label="Loading brand settings" />}
@@ -143,7 +144,7 @@ function FileCard(props: {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={props.url} alt="" />
         ) : (
-          <span>{props.kind === "terms" ? "PDF" : "—"}</span>
+          props.kind === "terms" ? <FileText /> : <ImageOff />
         )}
       </div>
       <div className="brand-file-text">
@@ -193,8 +194,9 @@ function Preview({ name, logoUrl, colors, backgroundUrl }: { name: string; logoU
   return (
     <aside className="brand-preview" aria-label="Preview">
       <p className="muted">Preview</p>
-      <div className="preview-frame">
-        <div className="preview-bar" style={{ background: colors.secondary }}>
+      <div className="preview-frame adm-preview"
+           style={{ "--adm-primary": colors.primary, "--adm-secondary": colors.secondary, "--adm-accent": colors.accent } as React.CSSProperties}>
+        <div className="preview-bar">
           {logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logoUrl} alt="" />
@@ -202,8 +204,8 @@ function Preview({ name, logoUrl, colors, backgroundUrl }: { name: string; logoU
           <strong>{name}</strong>
         </div>
         <div className="preview-body">
-          <h3 style={{ color: colors.secondary }}>Grade 8 · Earth in Space</h3>
-          <span className="preview-chip" style={{ background: colors.accent }}>Live now</span>
+          <h3>Grade 8 · Earth in Space</h3>
+          <span className="preview-chip">Live now</span>
           <div className="preview-answers">
             {["Mercury", "Venus", "Earth", "Mars"].map((a, i) => (
               <div key={a} className={"demo-answer demo-a" + (i + 1)}>
@@ -212,15 +214,15 @@ function Preview({ name, logoUrl, colors, backgroundUrl }: { name: string; logoU
               </div>
             ))}
           </div>
-          <button type="button" className="btn" style={{ background: colors.primary, color: "#fff" }}>
+          <button type="button" className="btn adm-preview-button">
             Host live game
           </button>
-          <p><a href="#" style={{ color: colors.primary }} onClick={(e) => e.preventDefault()}>A link in your colour</a></p>
+          <p><a href="#" className="adm-preview-link" onClick={(e) => e.preventDefault()}>A link in your colour</a></p>
         </div>
       </div>
       {backgroundUrl && (
         <>
-          <p className="muted" style={{ marginTop: 16 }}>Behind a live game question</p>
+          <p className="muted adm-preview-gap">Behind a live game question</p>
           <div className="preview-game" style={{ "--gl-background": `url("${backgroundUrl}")` } as React.CSSProperties}>
             <div className="preview-game-card">Which planet is closest to the Sun?</div>
           </div>
