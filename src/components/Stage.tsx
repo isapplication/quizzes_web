@@ -178,41 +178,49 @@ export function TeamBadge({ team, name, big = false }: { team: number; name?: st
 /** The team-talk pauses a teacher can choose (seconds; 0 is none). */
 export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
-export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED";
+export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD";
 
 /**
- * The game modes a teacher can host (wave2-contract.md). Each card says what the mode trains and the lesson it suits,
- * because a teacher choosing one is deciding how to teach the next ten minutes, not picking a name. The three modes
- * that allow a Confidence bet say so, so the setting below the list is found rather than stumbled on.
+ * The game modes a teacher can host (wave2-contract.md, build-together-plan.md B16). Each card says what the mode
+ * trains, its ideal time and how many play, because a teacher choosing one is deciding how to teach the next ten
+ * minutes, not picking a name. The three modes that allow a Confidence bet say so, so the setting below the list is
+ * found rather than stumbled on.
  */
-export const GAME_MODES: { value: GameModeValue; label: string; text: string }[] = [
+export const GAME_MODES: { value: GameModeValue; label: string; trains: string; time: string; players: string; text: string }[] = [
   {
-    value: "CLASSIC", label: "Classic",
-    text: "Trains quick recall under a little pressure: everyone plays alone, and faster right answers score more. "
+    value: "CLASSIC", label: "Classic", trains: "Quick recall", time: "5–15 min", players: "1–200 players",
+    text: "Everyone plays alone, and faster right answers score more. "
       + "Use it to revise ground the class has already covered, or to end a lesson on a high. "
       + "Players can back an answer with a Confidence bet.",
   },
   {
-    value: "TEAM", label: "Team",
-    text: "Trains reasoning out loud: players join even teams and a team scores its members' average, so the quiet "
+    value: "TEAM", label: "Team", trains: "Reasoning out loud", time: "10–20 min", players: "2–6 teams, 4–200 players",
+    text: "Players join even teams and a team scores its members' average, so the quiet "
       + "ones count. Use it when you want them arguing a method, or when devices are short — one per team is enough. "
       + "Teams can back an answer with a Confidence bet.",
   },
   {
-    value: "ACCURACY", label: "Accuracy",
-    text: "Trains care over speed: no timer, every right answer scores the same, and you close each question when the "
+    value: "ACCURACY", label: "Accuracy", trains: "Care over speed", time: "10–25 min", players: "1–200 players",
+    text: "No timer, every right answer scores the same, and you close each question when the "
       + "class is ready. Use it for new or hard material, and for students the clock rattles. "
       + "Players can back an answer with a Confidence bet.",
   },
   {
-    value: "LECTURE", label: "Lecture",
-    text: "Checks who has understood, with nothing at stake: no timer, no points, no leaderboard. "
+    value: "LECTURE", label: "Lecture", trains: "Checking understanding", time: "2–10 min", players: "1–200 players",
+    text: "Nothing at stake: no timer, no points, no leaderboard. "
       + "Use it in the middle of explaining something, to decide whether to move on or teach it again.",
   },
   {
-    value: "UNPLUGGED", label: "Unplugged",
-    text: "Trains whole-class reasoning with no student devices at all: the class talks each question over and you "
-      + "tap their answer on this screen. Use it when devices are away, broken or simply not needed.",
+    value: "UNPLUGGED", label: "Unplugged", trains: "Whole-class reasoning", time: "5–15 min", players: "The whole class, no student devices",
+    text: "The class talks each question over and you tap their answer on this screen. "
+      + "Use it when devices are away, broken or simply not needed.",
+  },
+  {
+    value: "BUILD", label: "Build Together", trains: "Teamwork and talking it through", time: "10–20 min",
+    players: "2–6 teams, 4–200 players",
+    text: "Teams earn blocks for right answers and build a skyline towards one class goal. "
+      + "Wrong answers never take blocks away, there is no timer, and every team ends with a badge. "
+      + "Great for younger classes: one device per team is enough.",
   },
 ];
 

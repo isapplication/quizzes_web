@@ -26,6 +26,9 @@ import { type Pick, pickOf } from "@/lib/questionTypes";
 import { BrainstormResults, BrainstormWall, ClassAnswerPanel, type IdeasState, LectureSummary, type SummaryRow }
   from "@/components/live/ClassAnswer";
 import { QuestionImageView } from "@/components/ImageQuestion";
+import { BuildRail, Skyline } from "@/components/live/Skyline";
+import { announcement, badgeText, blockCueTimes, type BuildState, goalOutcome, lobbyLine, parseBuild, statusLine }
+  from "@/lib/build";
 
 interface Hosted {
   gameId: string;
@@ -157,6 +160,8 @@ function HostScreen() {
   const [playersJoin, setPlayersJoin] = useState(true);
   const [confidence, setConfidence] = useState(false);
   const [teamCount, setTeamCount] = useState(0);
+  // Build Together (build-together-plan.md): every team's blocks and the class goal, as the game server last sent them.
+  const [build, setBuild] = useState<BuildState | null>(null);
   // Where this game ends (0: with its questions) and the settings the lobby lists.
   const [pacing, setPacing] = useState<Pacing>(NO_PACING);
   const [endsAt, setEndsAt] = useState(0);
@@ -183,6 +188,7 @@ function HostScreen() {
         setTeamNames((m.teamNames as string[]) ?? []);
         setTeamDevices(String(m.teamDevices ?? "EACH"));
         setTeamTalk(Number(m.teamTalkSeconds ?? 0));
+        setBuild(parseBuild(m.build));
         setPacing({ endAfterMinutes: Number(m.endAfterMinutes ?? 0), scoreGoal: Number(m.scoreGoal ?? 0),
           lateJoin: m.lateJoin !== false, showCorrect: m.showCorrect !== false,
           wrongPenaltySeconds: Number(m.wrongPenaltySeconds ?? 0), mastery: m.mastery === true });
@@ -224,6 +230,7 @@ function HostScreen() {
         break;
       }
       case "lobby":
+        if (m.build) setBuild(parseBuild(m.build));
         setPlayers((m.players as Player[]) ?? []);
         setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
         break;
@@ -248,6 +255,7 @@ function HostScreen() {
       case "closed":
         // A slide has no results: the server moves straight on to the next question.
         if (m.qtype === "SLIDE") break;
+        if (m.build) setBuild(parseBuild(m.build));
         setClosed(m as unknown as Closed);
         setShowBoard(false);
         setView("results");
@@ -263,6 +271,7 @@ function HostScreen() {
         setClosed((c) => (c && c.index === Number(m.index) ? { ...c, shown: true } : c));
         break;
       case "podium":
+        if (m.build) setBuild(parseBuild(m.build));
         setPodium({ top: (m.top as Ranked[]) ?? [], leaderboard: (m.leaderboard as Ranked[]) ?? [], teams: (m.teams as TeamStanding[]) ?? undefined,
           ranked: m.ranked !== false, summary: m.summary as SummaryRow[] | undefined, bestPlayers: m.bestPlayers as BestPlayer[] | undefined });
         setView("podium");
@@ -315,6 +324,16 @@ function HostScreen() {
   const spoken = view === "question" && question && pickFor(question) !== "none"
     ? questionSpeech(question.text, question.choices, question.choiceImages) : null;
   const canSpeak = useAutoRead(readAloud && view === "question", spoken, me.locale);
+
+  // The build step: each team's "block" cue as its new blocks land, one after another (B11).
+  const building = mode === "BUILD";
+  const teamMode = mode === "TEAM" || building;
+  const onSkyline = view === "results" && showBoard && building && !!build;
+  useEffect(() => {
+    if (!onSkyline || !build) return;
+    const timers = blockCueTimes(build).map((at) => setTimeout(() => sound("block"), at));
+    return () => timers.forEach(clearTimeout);
+  }, [onSkyline, build, sound]);
 
   const joinUrl = typeof window === "undefined" ? "" : window.location.host + "/play";
   const lastQuestion = closed?.last ?? false;
@@ -377,10 +396,11 @@ function HostScreen() {
               <Buddy grade={look} className="gl-buddy-lobby" />
             </div>
             <p style={{ textAlign: "center", margin: 0 }}>
-              {GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"} game
-              {mode === "TEAM" && teamDevices !== "SHARED" && <> · {teamCount} teams, filled as players join</>}
-              {mode === "TEAM" && teamDevices === "SHARED" && <> · {teamCount} teams, one device each</>}
-              {mode === "TEAM" && teamTalk > 0 && <> · {teamTalk} seconds of team talk per question</>}
+              {building && build ? lobbyLine(build) : <>{GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"} game</>}
+              {teamMode && teamDevices !== "SHARED" && <> · {teamCount} teams, filled as players join</>}
+              {teamMode && teamDevices === "SHARED" && <> · {teamCount} teams, one device each</>}
+              {teamMode && teamTalk > 0 && <> · {teamTalk} seconds of team talk per question</>}
+              {building && <> · no timer: you close each question</>}
               {mode === "ACCURACY" && <> · no timer: you close each question</>}
               {mode === "LECTURE" && <> · no timer, no points: you close each question</>}
               {confidence && <> · Confidence on: players may boost their answers</>}
@@ -391,7 +411,8 @@ function HostScreen() {
               {pacing.wrongPenaltySeconds > 0 && <> · {pacing.wrongPenaltySeconds}-second pause after a wrong answer</>}
               {pacing.mastery && <> · questions the class gets wrong come back</>}
             </p>
-            {mode === "TEAM" && teamCount > 0 && (
+            {building && build && <Skyline build={build} band={band} variant="lobby" />}
+            {teamMode && !building && teamCount > 0 && (
               <div className="gl-row center">
                 {Array.from({ length: teamCount }, (_, i) => i + 1).map((t) => (
                   <span key={t} className="gl-row" style={{ gap: 6 }}>
@@ -409,12 +430,12 @@ function HostScreen() {
                 Start game
               </button>
             </div>
-            {mode === "TEAM" && teamCount > 0 && players.length > 0 && (
+            {teamMode && teamCount > 0 && players.length > 0 && (
               <TeamLobby players={players} teamCount={teamCount} names={teamNames} canMove={teamDevices !== "SHARED"}
                          onMove={(playerId, team) => send("moveTeam", { playerId, team })}
                          onKick={(p) => window.confirm(`Remove ${p.name} from the game?`) && send("kick", { playerId: p.id })} />
             )}
-            <ul className="gl-chips gl-in" aria-label="Players" hidden={mode === "TEAM" && teamCount > 0}>
+            <ul className="gl-chips gl-in" aria-label="Players" hidden={teamMode && teamCount > 0}>
               {players.map((p, i) => (
                 <li key={p.id} className={"gl-chip" + (p.connected ? "" : " away")} style={{ "--i": Math.min(i, 20) } as CSSProperties}>
                   {isCharacter(p.character) ? <CharacterAvatar character={p.character} size={30} /> : <PlayerBadge name={p.name} size={26} />}
@@ -441,6 +462,7 @@ function HostScreen() {
 
         {view === "question" && question && pickFor(question) !== "none" && (
           <>
+            {building && build && <BuildRail build={build} />}
             <div className="gl-row">
               <span className="gl-pill">Question {question.index + 1} of {question.total}</span>
               {question.repeat && <span className="gl-pill">Again · the class got this one wrong</span>}
@@ -487,8 +509,11 @@ function HostScreen() {
               <span className="gl-pill">Question {closed.index + 1} of {question.total}</span>
               <EndsIn endsAt={endsAt} serverNow={serverNow} />
               <span className="gl-spacer" />
-              <button type="button" className="gl-btn gl-btn-big" onClick={() => (closed.leaderboard.length > 0 ? setShowBoard(true) : send("next"))}>
-                {closed.leaderboard.length > 0 ? (band === "m68" ? "High scores" : "Leaderboard") : lastQuestion ? "Show podium" : "Next question"}
+              {/* Build Together: the answers first, then the skyline with the new blocks (polls add none: straight on). */}
+              <button type="button" className="gl-btn gl-btn-big"
+                      onClick={() => (closed.leaderboard.length > 0 || (building && build?.scored) ? setShowBoard(true) : send("next"))}>
+                {closed.leaderboard.length > 0 ? (band === "m68" ? "High scores" : "Leaderboard")
+                  : building && build?.scored ? "See the skyline" : lastQuestion ? "Show podium" : "Next question"}
               </button>
             </div>
             <div className="gl-q-row gl-in">
@@ -506,7 +531,22 @@ function HostScreen() {
           </>
         )}
 
-        {view === "results" && closed && question && showBoard && (
+        {onSkyline && closed && question && build && (
+          <>
+            <div className="gl-row">
+              <span className="gl-pill">After question {closed.index + 1} of {question.total}</span>
+              <span className="gl-spacer" />
+              <button type="button" className="gl-btn gl-btn-big" onClick={() => send("next")}>
+                {lastQuestion ? "Show the finished skyline" : "Next question"}
+              </button>
+            </div>
+            <p className="sky-status" aria-hidden="true">{statusLine(build)}</p>
+            <p className="sr-only" role="status">{announcement(build)}</p>
+            <Skyline build={build} band={band} lit />
+          </>
+        )}
+
+        {view === "results" && closed && question && showBoard && !building && (
           <>
             <div className="gl-row">
               <span className="gl-pill">After question {closed.index + 1} of {question.total}</span>
@@ -521,7 +561,21 @@ function HostScreen() {
           </>
         )}
 
-        {view === "podium" && podium && podium.ranked === false && (
+        {view === "podium" && podium && building && build && (
+          <>
+            {build.reached && <Confetti band={band} />}
+            <h1 className="gl-title">The finished skyline</h1>
+            <p className="sky-outcome" role="status">{goalOutcome(build)}</p>
+            <Skyline build={build} band={band} caption={(t) => t.badgeLabel && (
+              <span className="sky-badge"><span aria-hidden="true">🏅 </span><b>{t.badgeLabel}</b>: {badgeText(t.badge)}</span>
+            )} />
+            <div className="gl-row center">
+              {game && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
+            </div>
+          </>
+        )}
+
+        {view === "podium" && podium && podium.ranked === false && !building && (
           <>
             <h1 className="gl-title">That&apos;s the end of the lecture</h1>
             <LectureSummary rows={podium.summary ?? []} />

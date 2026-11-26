@@ -23,6 +23,8 @@ import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
 import type { ShownBrand } from "@/lib/me";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { isCharacter } from "@/lib/characters";
+import { Skyline } from "@/components/live/Skyline";
+import { badgeText, type BuildState, goalOutcome, parseBuild, progressText, teamAddedText } from "@/lib/build";
 
 interface Question {
   index: number;
@@ -94,6 +96,8 @@ interface Result {
   /** Wave 2c: the Confidence boost won (positive) or lost (negative); false for a Lecture, which has no ranks. */
   boost?: number;
   ranked?: boolean;
+  /** Build Together: the class's buildings after this question (absent when the teacher keeps correctness back). */
+  build?: unknown;
 }
 
 /** The key of the question that just closed (Wave 1b "closed" message). */
@@ -125,6 +129,8 @@ interface Final {
   teams?: number;
   /** False for a Lecture: no ranks and no points. */
   ranked?: boolean;
+  /** Build Together: the finished skyline, the class outcome and each team's badge. */
+  build?: unknown;
 }
 
 type View = "connecting" | "lobby" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out";
@@ -350,7 +356,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       else sound(o === "correct" || o === "partial" ? "correct" : "wrong");
       if (!compact && o !== "vote") buzz(o === "correct" || o === "partial" ? 60 : [40, 60, 40]);
     }
-    if (view === "final" && final) sound(final.rank <= 3 ? "fanfare" : "joined");
+    if (view === "final" && final) {
+      const b = parseBuild(final.build);
+      sound((b ? b.reached : final.rank <= 3) ? "fanfare" : "joined");
+    }
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Sends one answer in its contract form: {choice} for one pick, {answer: {...}} for the other kinds. */
@@ -373,6 +382,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     live.current?.send({ type: "boost", index: question.index, boost: value });
   }
 
+  // Build Together (build-together-plan.md): the team's building on the result and at the end.
+  const resultBuild: BuildState | null = result ? parseBuild(result.build) : null;
+  const finalBuild: BuildState | null = final ? parseBuild(final.build) : null;
+  const myBadge = finalBuild?.teams.find((t) => t.team === team);
   const pick = question ? pickFor(question) : "one";
   const outcome = result ? outcomeOf(result) : null;
   const key = result && closedKey && question && closedKey.index === result.index && question.index === result.index ? closedKey : null;
@@ -397,7 +410,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           </a>
         )}
       </header>
-      {view === "final" && final && final.ranked !== false && final.rank <= 3 && <Confetti band={band} />}
+      {view === "final" && final && (finalBuild ? finalBuild.reached : final.ranked !== false && final.rank <= 3) && <Confetti band={band} />}
       <main className="gl-main">
         {message && <div className="gl-alert" role="alert">{message}</div>}
         {view === "connecting" && <div className="gl-center"><p className="gl-sub">Joining game {pin}…</p></div>}
@@ -560,6 +573,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               {outcome === "partial" && result.fraction !== undefined && (
                 <div className="gl-sub">{Math.round(result.fraction * 100)}% of the way there</div>
               )}
+              {resultBuild && teamAddedText(resultBuild, team) && (
+                <div className="pts">{teamAddedText(resultBuild, team)}</div>
+              )}
               {(outcome === "correct" || outcome === "partial") && result.ranked !== false && (
                 <>
                   <div className="pts">+{result.points.toLocaleString()} points</div>
@@ -585,7 +601,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               {result.team && result.teamRank && (
                 <div className="gl-sub"><TeamBadge team={result.team} name={result.teamName} /> is {ordinal(result.teamRank)} of {result.teams} teams</div>
               )}
+              {resultBuild && <div className="gl-sub">Class: {progressText(resultBuild)} blocks</div>}
             </div>
+            {resultBuild && team > 0 && <Skyline build={resultBuild} band={band} variant="mine" team={team} lit />}
             {key?.solution && (
               <details className="gl-card steps">
                 <summary>Show the steps</summary>
@@ -601,7 +619,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {myCharacter !== null ? <CharacterAvatar character={myCharacter} size={96} className="gl-char-big" />
               : <Buddy grade={lookGrade} mood="happy" />}
             <div className="gl-sub">You finished</div>
-            {final.ranked === false ? (
+            {finalBuild ? (
+              <>
+                <p className="sky-outcome" role="status">{goalOutcome(finalBuild)}</p>
+                {myBadge?.badgeLabel && (
+                  <div className="gl-pill"><span aria-hidden="true">🏅</span> Your team: {myBadge.badgeLabel} · {badgeText(myBadge.badge)}</div>
+                )}
+                <div className="gl-sub">You got {final.correct} of {final.questions} right</div>
+                {team > 0 && <Skyline build={finalBuild} band={band} variant="mine" team={team} />}
+              </>
+            ) : final.ranked === false ? (
               <div className="gl-big">{final.correct} of {final.questions} right</div>
             ) : (
               <>
@@ -610,7 +637,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 {final.rank <= 3 && band !== "h912" && <span className="gl-pill">🏅 On the podium!</span>}
               </>
             )}
-            {final.team && final.teamRank && (
+            {!finalBuild && final.team && final.teamRank && (
               <div className="gl-sub">
                 <TeamBadge team={final.team} name={final.teamName} /> finished {ordinal(final.teamRank)} of {final.teams} teams{final.teamRank === 1 ? " 🏆" : ""}
               </div>

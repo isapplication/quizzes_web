@@ -622,3 +622,95 @@
 .reaction-button.is-chosen { outline: 4px solid var(--stage-ink); outline-offset: 2px; border-color: var(--pc); }
 .reaction-button:disabled { opacity: 0.55; cursor: default; }
 .gl-host .gl-slide { padding: 0.6em 1em; }
+
+/* ---------- Build Together: the Skyline theme (build-together-plan.md B9–B11, Skyline.tsx) ----------
+ * One building per team, in the team's colour (--team-bg from .team-1 to .team-6, built on the school's answer
+ * colours); the grade accents decorate the sky and ground only. The goal line sits at the height each team needs on
+ * average (--goal). Every building is captioned with its team name and blocks, so colour is never the only cue. */
+.sky { --sky-h: clamp(200px, 30cqi, 560px); position: relative; width: 100%; }
+/* Grows into the room left on the classroom screen, never shrinks below its buildings and captions (the screen scrolls). */
+.sky-host { flex: 1 0 auto; display: grid; }
+.sky-lobby { --sky-h: clamp(120px, 14cqi, 260px); }
+.sky-mine { --sky-h: min(40dvh, 240px); max-width: 280px; margin: 0 auto; }
+/* Row 1 is the sky (buildings, goal line), row 2 the captions; every plot shares both rows through subgrid, so the
+   goal line measures against the buildings only, however long a team's name is. */
+.sky-air { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(var(--sky-h), 1fr) auto; }
+.sky-row {
+  grid-area: 1 / 1 / 3 / 2; list-style: none; margin: 0; padding: 0 clamp(4px, 1cqi, 24px); display: grid;
+  grid-template-columns: repeat(var(--teams), minmax(0, 1fr)); grid-template-rows: subgrid; column-gap: clamp(6px, 1.4cqi, 32px);
+}
+.sky-plot, .sky-fig { grid-row: span 2; display: grid; grid-template-rows: subgrid; min-width: 0; }
+.sky-fig { margin: 0; }
+/* The building stands on the ground at the bottom of the sky row; its height is its share of the sky. */
+.sky-bldg {
+  position: relative; align-self: end; justify-self: center; width: min(100%, 5.5em); height: var(--h); min-height: 0.5em;
+  display: flex; flex-direction: column; color: var(--team-bg);
+  border-bottom: clamp(4px, 0.6cqi, 12px) solid var(--g1, var(--line));
+}
+.sky-bldg.is-empty { height: 0.8em; border: 2px dashed var(--line); border-bottom: clamp(4px, 0.6cqi, 12px) solid var(--g1, var(--line)); color: transparent; }
+.sky-blocks { flex: 1; display: flex; flex-direction: column-reverse; gap: var(--sky-gap, 2px); min-height: 0; }
+.sky-block { flex: 1 1 0; min-height: 1px; background: var(--team-bg); }
+.sky-block.is-new { background: color-mix(in oklab, var(--team-bg) 72%, var(--g-white)); outline: 2px solid var(--stage-ink); outline-offset: -2px; }
+.sky-cap { position: absolute; bottom: 100%; left: 0; width: 100%; height: auto; fill: currentColor; overflow: visible; }
+.sky-cap-text { padding-top: 0.4em; display: flex; flex-wrap: wrap; align-content: start; align-items: center; justify-content: center; gap: 0.2em 0.5em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sky-cap-text .team-badge { max-width: 100%; overflow-wrap: anywhere; }
+/* On the classroom screen the team names grow with the screen, as everything else on it does. */
+.gl-host .sky-cap-text .team-badge { font-size: 0.85em; padding: 0.2em 0.7em; border-radius: 999px; }
+.sky-added { font-family: var(--font-display); font-size: 1.15em; }
+.sky-total { opacity: 0.9; }
+.sky-badge { flex-basis: 100%; font-size: 0.85em; }
+/* The goal line: across the sky row at --goal of its height above the ground. */
+.sky-goal { grid-area: 1 / 1 / 2 / 2; position: relative; z-index: 1; pointer-events: none; }
+.sky-goal::before { content: ""; position: absolute; left: 0; right: 0; bottom: var(--goal); border-top: 3px dashed var(--stage-ink); }
+.sky-goal-label {
+  position: absolute; right: 0; bottom: calc(var(--goal) + 0.3em); padding: 0.1em 0.6em; border-radius: 999px; background: var(--soft);
+  color: var(--stage-ink); font-weight: 700; font-size: 0.8em; white-space: nowrap;
+}
+.sky-lobby .sky-goal { opacity: 0.55; }
+.sky-mine-goal { margin: 0.4em 0 0; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Family drawings: same blocks, different builder. */
+.sky[data-band="k2"] .sky-block { border-radius: 0.35em; box-shadow: inset 0 -0.18em 0 color-mix(in oklab, var(--team-bg) 70%, var(--g-ink)); }
+.sky[data-band="k2"] { --sky-gap: 3px; }
+.sky[data-band="e35"] .sky-block {
+  border: 2px solid color-mix(in oklab, var(--team-bg) 55%, var(--g6, var(--g-ink)));
+  background-image: linear-gradient(90deg, transparent 38%, color-mix(in oklab, var(--g-white) 70%, transparent) 38% 62%, transparent 62%);
+  background-size: 100% 46%; background-repeat: no-repeat; background-position: center;
+}
+/* A light edge on every module, so a dark team colour still shows on the dark stage. */
+.sky[data-band="m68"] .sky-block {
+  border-radius: 999px; outline: 1px solid rgb(255 255 255 / 0.6); outline-offset: -1px;
+  box-shadow: 0 0 12px color-mix(in oklab, var(--team-bg) 70%, rgb(255 255 255 / 0.4));
+}
+.sky[data-band="m68"] .sky-block.is-new { outline: 2px solid var(--stage-ink); outline-offset: -2px; }
+.sky[data-band="m68"] .sky-cap { stroke: rgb(255 255 255 / 0.7); stroke-width: 0.8px; paint-order: stroke; }
+.gl[data-band="m68"] .sky-cap-text .team-badge { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6); }
+.sky[data-band="m68"] { --sky-gap: 4px; }
+.sky[data-band="m68"] .sky-cap { filter: drop-shadow(0 0 6px currentColor); }
+.sky[data-band="h912"] { --sky-gap: 0px; }
+.sky[data-band="h912"] .sky-blocks {
+  background-image: repeating-linear-gradient(90deg, transparent 0 18%, color-mix(in oklab, var(--g-white) 45%, transparent) 18% 30%);
+}
+.sky[data-band="h912"] .sky-block { background-color: var(--team-bg); background-image: inherit; border-top: 1px solid color-mix(in oklab, var(--team-bg) 60%, var(--g-ink)); }
+.sky[data-band="h912"] .sky-block.is-new { background-color: color-mix(in oklab, var(--team-bg) 72%, var(--g-white)); }
+.sky[data-band="h912"] .sky-goal::before { border-top-style: solid; border-top-width: 2px; }
+/* The question screen's rail: the class total against the goal. */
+.sky-rail { display: flex; align-items: center; gap: 0.8em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sky-rail-bar { flex: 1; height: clamp(6px, 0.6cqi, 12px); background: var(--line); border-radius: 999px; overflow: hidden; }
+.sky-rail-bar > span { display: block; height: 100%; background: var(--pc); }
+.sky-status { text-align: center; margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(20px, 2.2cqi, 46px); }
+.gl-player .sky-status { font-size: 18px; }
+.sky-outcome { text-align: center; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(22px, 2.6cqi, 54px); margin: 0; }
+.gl[data-band="m68"] .sky-outcome { color: var(--g2); }
+/* New blocks drop in one team after another (about 2 s in all); with reduced motion they only fade. */
+@media (prefers-reduced-motion: no-preference) {
+  .sky-block.is-new { animation: sky-drop var(--dur) var(--ease) both; animation-delay: calc(var(--t, 0) * 300ms + var(--k, 0) * 30ms); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-block.is-new { animation: gl-fade 240ms ease both; }
+}
+@keyframes sky-drop { from { opacity: 0; translate: 0 -120%; } }
+@media (forced-colors: active) {
+  .sky-block { border: 1px solid CanvasText; }
+  .sky-block.is-new { outline: 2px solid Highlight; }
+  .sky-goal::before { border-top-color: CanvasText; }
+}

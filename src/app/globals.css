@@ -901,6 +901,11 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
 .mode-choice > input { margin-top: 3px; }
 .mode-choice > strong { grid-column: 2; }
 .mode-choice > span { grid-column: 2; font-size: 13px; color: var(--muted); line-height: 1.45; text-wrap: pretty; }
+/* What a mode trains, its ideal time and its players (build-together-plan.md B16): words with a clock and people icon. */
+.mode-choice > .mode-trains { color: var(--ink); font-weight: 600; }
+.mode-choice > .mode-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.mode-meta > span { display: inline-flex; align-items: center; gap: 4px; }
+.mode-meta svg { flex: none; }
 /*
  * Confidence is a power-up, not another tick box, so it is drawn as a card under the mode grid — teachers were not
  * finding it in a plain row of checkboxes. It stays a checkbox outside the grid on purpose: the grid is an exclusive

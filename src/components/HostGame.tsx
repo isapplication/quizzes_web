@@ -8,6 +8,8 @@ import { CONFIDENCE_MODES, GAME_MODES, type GameModeValue, TEAM_TALK_SECONDS } f
 import { lookChoices } from "@/lib/gameLook";
 import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
+import { BUILD_GOALS, type BuildGoalLevel } from "@/lib/build";
+import { Clock, Users } from "lucide-react";
 
 /** How long a wrong answer can hold a player back on the next question. */
 const WRONG_PENALTY_SECONDS = [0, 3, 5, 10];
@@ -22,7 +24,8 @@ function orOff(value: string): number | null {
 export type HostTarget = { quizId: string } | { libraryQuizId: string };
 
 /**
- * "Host a live game": the mode (Classic, Team with 2 to 6 teams, or untimed Accuracy), the game look (the quiz's grade,
+ * "Host a live game": the mode (Classic, Team with 2 to 6 teams, untimed Accuracy, Lecture, Unplugged, or Build Together
+ * with its teams and class goal), the game look (the quiz's grade,
  * or another), who can join (a school can limit it to its signed-in students and a class), then the host screen. The
  * same box on a teacher's own quiz and on a library quiz.
  */
@@ -37,6 +40,10 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const unplugged = mode === "UNPLUGGED";
   const canBoost = CONFIDENCE_MODES.includes(mode);
   const [teams, setTeams] = useState(2);
+  // Team and Build Together share the team settings; Build Together adds the class goal (build-together-plan.md B6).
+  const teamMode = mode === "TEAM" || mode === "BUILD";
+  const building = mode === "BUILD";
+  const [buildGoal, setBuildGoal] = useState<BuildGoalLevel>("NORMAL");
   // Team games (Wave 2d): one device per player or per team, a talk pause, and names the teacher may change.
   const [teamDevices, setTeamDevices] = useState<"EACH" | "SHARED">("EACH");
   const [talk, setTalk] = useState(5);
@@ -64,11 +71,11 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
 
   // The built-in names, loaded once when the teacher first picks Team.
   useEffect(() => {
-    if (mode !== "TEAM" || builtInNames.length > 0) return;
+    if (!teamMode || builtInNames.length > 0) return;
     api<string[]>("/api/v1/live/team-names").then(setBuiltInNames).catch(() => undefined);
-  }, [mode, builtInNames.length]);
+  }, [teamMode, builtInNames.length]);
   const shownNames = Array.from({ length: teams }, (_, i) => teamNames[i] ?? builtInNames[i] ?? "");
-  const shared = mode === "TEAM" && teamDevices === "SHARED";
+  const shared = teamMode && teamDevices === "SHARED";
 
   async function host() {
     setStarting(true);
@@ -79,12 +86,14 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         body: {
           ...target, requireSignIn: !unplugged && !shared && signedInOnly,
           classCode: !unplugged && !shared && signedInOnly ? classCode || null : null,
-          teamDevices: mode === "TEAM" ? teamDevices : null, teamTalkSeconds: mode === "TEAM" ? talk : null,
+          teamDevices: teamMode ? teamDevices : null, teamTalkSeconds: teamMode ? talk : null,
           // Only names the teacher changed are sent; untouched teams keep the built-in names on the server.
-          teamNames: mode === "TEAM" && teamNames.some((n) => n !== undefined) ? shownNames : null,
-          mode, teamCount: mode === "TEAM" ? teams : null, lookGrade: look, shuffle,
+          teamNames: teamMode && teamNames.some((n) => n !== undefined) ? shownNames : null,
+          mode, teamCount: teamMode ? teams : null, lookGrade: look, shuffle,
+          buildGoal: building ? buildGoal : null, buildTheme: building ? "SKYLINE" : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: canBoost && confidence,
-          endAfterMinutes: orOff(endMinutes), scoreGoal: orOff(scoreGoal), mastery,
+          // Build Together has the class goal in place of a score goal (B13).
+          endAfterMinutes: orOff(endMinutes), scoreGoal: building ? null : orOff(scoreGoal), mastery,
           // Nobody joins an Unplugged game on a device, so its player settings are left as they are.
           lateJoin: unplugged ? null : lateJoin, showCorrect: unplugged ? null : showCorrect,
           wrongPenaltySeconds: unplugged ? null : wrongPenalty,
@@ -112,11 +121,31 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             <label key={m.value} className="mode-choice">
               <input type="radio" name="mode" value={m.value} checked={mode === m.value} onChange={() => setMode(m.value)} />
               <strong>{m.label}</strong>
+              <span className="mode-trains">Trains: {m.trains}</span>
+              <span className="mode-meta">
+                <span><Clock size={14} aria-hidden="true" /> <span className="sr-only">Ideal time: </span>{m.time}</span>
+                <span><Users size={14} aria-hidden="true" /> <span className="sr-only">Players: </span>{m.players}</span>
+              </span>
               <span>{m.text}</span>
             </label>
           ))}
         </div>
-        {mode === "TEAM" && (
+        {building && (
+          <fieldset className="stack build-goal" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+            <legend style={{ fontWeight: 600, marginBottom: 4 }}>Class goal</legend>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              {BUILD_GOALS.map((g) => (
+                <label key={g.value} className="check build-goal-option">
+                  <input type="radio" name="build-goal" value={g.value} checked={buildGoal === g.value}
+                         onChange={() => setBuildGoal(g.value)} />
+                  <span>{g.label} <span className="muted">({g.percent}% of the blocks the class could earn)</span></span>
+                </label>
+              ))}
+            </div>
+            <span className="muted">One goal line for the whole class. Theme: Skyline, drawn to suit the game look below.</span>
+          </fieldset>
+        )}
+        {teamMode && (
           <div className="stack" style={{ gap: 10 }}>
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               <label htmlFor="team-count">Teams</label>
@@ -185,12 +214,14 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
                  value={endMinutes} onChange={(e) => setEndMinutes(e.target.value)} aria-describedby="end-minutes-hint" />
           <span id="end-minutes-hint" className="muted">minutes, to fit your lesson. Leave empty to play every question.</span>
         </div>
-        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <label htmlFor="score-goal">Or when a player reaches</label>
-          <input id="score-goal" type="number" min={1} max={1000000} step={100} inputMode="numeric" style={{ width: 110 }}
-                 value={scoreGoal} onChange={(e) => setScoreGoal(e.target.value)} aria-describedby="score-goal-hint" />
-          <span id="score-goal-hint" className="muted">points. Leave empty for no goal.</span>
-        </div>
+        {!building && (
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <label htmlFor="score-goal">Or when a player reaches</label>
+            <input id="score-goal" type="number" min={1} max={1000000} step={100} inputMode="numeric" style={{ width: 110 }}
+                   value={scoreGoal} onChange={(e) => setScoreGoal(e.target.value)} aria-describedby="score-goal-hint" />
+            <span id="score-goal-hint" className="muted">points. Leave empty for no goal.</span>
+          </div>
+        )}
         <label className="check">
           <input type="checkbox" checked={mastery} onChange={(e) => setMastery(e.target.checked)} />
           <span>Bring back questions the class got wrong <span className="muted">(after the last question, worst first, three times at most each)</span></span>

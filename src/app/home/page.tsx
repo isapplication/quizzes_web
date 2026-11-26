@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
+import { GAME_MODES } from "@/components/Stage";
 import { JoinSuggestion, LinkAccountOffer } from "@/components/MembershipBanners";
 import { StandardFilter } from "@/components/StandardFilter";
 import { Trend } from "@/components/Trend";
@@ -393,7 +394,7 @@ function Games() {
         <tbody>
           {games.map((g) => (
             <tr key={g.gameId}>
-              <td>{g.quizTitle}{g.mode && g.mode !== "CLASSIC" && <> <span className="chip">{g.mode === "TEAM" ? "Team" : "Accuracy"}</span></>}</td>
+              <td>{g.quizTitle}{g.mode && g.mode !== "CLASSIC" && <> <span className="chip">{GAME_MODES.find((m) => m.value === g.mode)?.label ?? g.mode}</span></>}</td>
               <td>{new Date(g.createdAt).toLocaleString()}</td>
               <td>{g.players}</td>
               <td>{g.requireSignIn ? "Signed-in students" + (g.classCode ? " of " + g.classCode : "") : "Anyone with the PIN"}</td>
