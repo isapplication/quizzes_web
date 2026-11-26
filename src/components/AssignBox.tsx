@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentSummary, dueText } from "@/lib/assignments";
+import { BREAK_CHOICES, gameCardText, type Game } from "@/lib/arcade";
 import { isIndependent, useMe } from "@/lib/me";
 import { ShareLinks } from "@/components/ShareLinks";
 import type { HostTarget } from "@/components/HostGame";
@@ -24,6 +25,9 @@ export function AssignBox({ target }: { target: HostTarget }) {
   const [targetCorrect, setTargetCorrect] = useState("");
   const [targetAccuracy, setTargetAccuracy] = useState("");
   const [maxAttempts, setMaxAttempts] = useState("1");
+  // Arcade (V64): a game students play as they answer; None is the plain assignment every teacher knows.
+  const [game, setGame] = useState<Game>("NONE");
+  const [breakEvery, setBreakEvery] = useState<number>(3);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [made, setMade] = useState<AssignmentSummary | null>(null);
@@ -44,6 +48,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
           targetCorrect: targetCorrect ? Number(targetCorrect) : null,
           targetAccuracy: practice && targetAccuracy ? Number(targetAccuracy) : null,
           maxAttempts: Number(maxAttempts) || 1,
+          game, breakEvery: game === "NONE" ? null : breakEvery,
         },
       }));
     } catch (err) {
@@ -75,6 +80,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
           {made.targetAccuracy && <> Wrong questions come back until they are {made.targetAccuracy}% right.</>}
           {made.maxAttempts !== undefined && made.maxAttempts > 1
             && <> Each signed-in student can take it {made.maxAttempts} times.</>}
+          {made.game === "OASIS" && <> Game: Oasis. {gameCardText(made.breakEvery ?? 3)}</>}
         </p>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <input type="text" readOnly value={made.link} aria-label="Assignment link" style={{ flex: "1 1 260px", minWidth: 0 }}
@@ -158,6 +164,30 @@ export function AssignBox({ target }: { target: HostTarget }) {
           </p>
         </div>
       </div>
+      <fieldset className="pub-fieldset stack">
+        <legend className="reg-legend">Game</legend>
+        <label className="check">
+          <input type="radio" name="assign-game" value="NONE" checked={game === "NONE"} onChange={() => setGame("NONE")} />
+          <span>None <span className="muted">(questions only)</span></span>
+        </label>
+        <label className="check">
+          <input type="radio" name="assign-game" value="OASIS" checked={game === "OASIS"} onChange={() => setGame("OASIS")}
+                 aria-describedby="assign-oasis-hint" />
+          <span>Oasis</span>
+        </label>
+        <p className="hint" id="assign-oasis-hint" style={{ margin: 0 }}>
+          {gameCardText(breakEvery)} Wrong answers never take anything away, and scores are the same as without the game.
+          Kindergarten to Grade 2 quizzes grow the oasis by themselves.
+        </p>
+        {game === "OASIS" && (
+          <div className="field" style={{ maxWidth: 240 }}>
+            <label htmlFor="assign-break-every">Build break after every</label>
+            <select id="assign-break-every" value={breakEvery} onChange={(e) => setBreakEvery(Number(e.target.value))}>
+              {BREAK_CHOICES.map((n) => <option key={n} value={n}>{n} questions</option>)}
+            </select>
+          </div>
+        )}
+      </fieldset>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       <div className="row">
         <button type="submit" className="btn btn-secondary" disabled={busy}>{busy ? "Assigning…" : "Assign"}</button>
