@@ -1,9 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Check, X } from "lucide-react";
+import { Check, Droplet, Sprout, Volume2, VolumeX, X } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { GameLook } from "@/components/live/GameLook";
+import { BuildCards, Oasis } from "@/components/live/Oasis";
+import { type ArcadeItem, type ArcadeWorld, breakTimeText, builtText, plantedItem, showBreak, waterLabel } from "@/lib/arcade";
+import { lookBand } from "@/lib/gameLook";
+import { useGameSound } from "@/lib/gameSound";
 import { ActivityRound } from "@/components/ActivityRound";
 import { AnswerTile } from "@/components/Stage";
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
@@ -58,7 +63,58 @@ export default function AssignmentPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [key, setKey] = useState<string | null>(null);
+  // Arcade (V64): the build break this device closed (by its answers count), the item just built, and its own error.
+  const [breakClosedAt, setBreakClosedAt] = useState<number | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [buildError, setBuildError] = useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(0);
   useOwnerBrand(info?.brand);
+  const world: ArcadeWorld | null = (feedback?.state ?? state)?.arcade ?? null;
+  const band = lookBand(world?.grade);
+  const { sound, muted, toggle } = useGameSound(band);
+  // A break shows between questions, never over a verdict, until its time is up or the student goes back to questions.
+  const inBreak = !!state && !feedback && showBreak(state.arcade) && breakClosedAt !== state.answered;
+  const breakKey = inBreak && state ? state.answered : null;
+
+  useEffect(() => {
+    if (breakKey === null || !state?.arcade) return;
+    const ends = Date.now() + state.arcade.breakSeconds * 1000;
+    setSecondsLeft(state.arcade.breakSeconds);
+    const timer = window.setInterval(() => {
+      const left = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
+      setSecondsLeft(left);
+      if (left === 0) {
+        window.clearInterval(timer);
+        setBreakClosedAt(breakKey);
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+    // The countdown starts once per break: a build changes the state but not the break.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [breakKey]);
+
+  async function build(item: ArcadeItem) {
+    if (!key || busy) return;
+    setBusy(true);
+    setBuildError(null);
+    try {
+      const s = await api<PlayState>("/api/v1/assignments/play/" + code + "/build", {
+        method: "POST", body: { attemptKey: key, item: item.code },
+      });
+      setState(s);
+      setFresh(item.code);
+      sound("build");
+    } catch (err) {
+      setBuildError(err instanceof ApiError ? err.message : "Quizplayo could not build that. Please try again.");
+    }
+    setBusy(false);
+  }
+
+  function backToQuestions() {
+    if (state) setBreakClosedAt(state.answered);
+    setFresh(null);
+    setBuildError(null);
+  }
 
   const keep = useCallback((s: PlayState) => {
     if (s.attemptKey) {
@@ -108,6 +164,8 @@ export default function AssignmentPage() {
         method: "POST", body: { attemptKey: key, index: state.question.index, ...given },
       });
       setLastType(type);
+      setFresh(r.arcade?.planted ? plantedItem(r.state.arcade, r.arcade.planted)?.code ?? null : null);
+      if (r.arcade?.planted) sound("build");
       // A slide, a flashcard, or a pin question whose picture was removed has nothing to show after it.
       if (type === "CARD" || slide || gone) setState(r.state);
       else setFeedback({ ...r, chosen: "choice" in given ? [given.choice] : "choices" in given ? given.choices : [] });
@@ -141,6 +199,22 @@ export default function AssignmentPage() {
       <div className="stage-bar">
         <OwnerBrandMark brand={info?.brand} />
         <span className="spacer" />
+        {world && !world.auto && (
+          <span className="status-pill oasis-water" aria-label={waterLabel(world.water)}>
+            <Droplet className="inline-icon" aria-hidden="true" />{world.water}
+          </span>
+        )}
+        {world && world.auto && (
+          <span className="status-pill oasis-water" aria-label={builtText(world)}>
+            <Sprout className="inline-icon" aria-hidden="true" />{world.built} of {world.total}
+          </span>
+        )}
+        {world && (
+          <button type="button" className="btn btn-light btn-sm" onClick={toggle} aria-pressed={muted}
+                  aria-label={muted ? "Sound off. Turn sound on" : "Sound on. Turn sound off"}>
+            {muted ? <VolumeX className="inline-icon" aria-hidden="true" /> : <Volume2 className="inline-icon" aria-hidden="true" />}
+          </button>
+        )}
         {state && <span className="status-pill">{(feedback?.state ?? state).score} pts</span>}
         <Link className="btn btn-light pub-leave" href="/">Leave</Link>
       </div>
@@ -156,6 +230,9 @@ export default function AssignmentPage() {
             </div>
             {info.state === "CLOSED" && <div className="alert alert-warning">This assignment has closed. Ask your teacher if you need more time.</div>}
             {info.state === "NOT_YET" && <div className="alert alert-warning">This assignment hasn&apos;t opened yet.</div>}
+            {info.game === "OASIS" && (
+              <p className="pub-flush">This assignment is a game too: right answers grow your own oasis. Wrong answers never take anything away.</p>
+            )}
             {info.state === "OPEN" && info.joinAs === "SIGNED_IN" && (
               <>
                 <p>You&apos;re doing it as <strong>{info.name}</strong>: your answers are saved, and you can carry on from any device.</p>
@@ -188,7 +265,27 @@ export default function AssignmentPage() {
           </div>
         )}
 
-        {state && q && activity && (
+        {state && inBreak && state.arcade && (
+          <GameLook grade={state.arcade.grade} kind="compact" className="oasis-look">
+            <section className="stack" aria-labelledby="oasis-break-title">
+              <div className="oasis-break-bar">
+                <h2 id="oasis-break-title">{state.finished ? "Last build break" : "Build break"}</h2>
+                <span className="oasis-water"><Droplet className="inline-icon" aria-hidden="true" />{waterLabel(state.arcade.water)}</span>
+                <span className="oasis-timer" role="timer" aria-live="off">{breakTimeText(secondsLeft)}</span>
+              </div>
+              <Oasis world={state.arcade} band={band} variant="break" fresh={fresh} />
+              {buildError && <div className="alert alert-danger" role="alert">{buildError}</div>}
+              <BuildCards world={state.arcade} busy={busy} onBuild={build} />
+              <div className="row pub-center-row">
+                <button type="button" className="btn btn-primary pub-play-btn" onClick={backToQuestions}>
+                  {state.finished ? "See how you did" : "Back to questions"}
+                </button>
+              </div>
+            </section>
+          </GameLook>
+        )}
+
+        {state && q && activity && !inBreak && (
           <>
             <div className="assignment-progress">
               <span>{step} {q.index + 1} of {q.total}{tryText(q.tryNumber) && <span className="chip try-chip">{tryText(q.tryNumber)}</span>}</span>
@@ -200,6 +297,7 @@ export default function AssignmentPage() {
                   : comesBack ? "Not quite yet"
                   : <><X className="inline-icon" aria-hidden="true" />{feedback.right + " of " + feedback.parts + " right"}</>}
                 {feedback.points > 0 && <div className="pub-fb-points">+{feedback.points} points</div>}
+                <ArcadeVerdict feedback={feedback} />
                 {comesBack && <div className="pub-fb-note">This one comes back at the end for another try.</div>}
                 {retry && feedback.correct && <div className="pub-fb-note">Right this time. Only first tries count for points.</div>}
               </div>
@@ -221,7 +319,7 @@ export default function AssignmentPage() {
           </>
         )}
 
-        {state && q && !activity && pick === "none" && (
+        {state && q && !activity && pick === "none" && !inBreak && (
           <>
             <div className="assignment-progress">
               <span>{q.index + 1} of {q.total}</span>
@@ -240,7 +338,7 @@ export default function AssignmentPage() {
           </>
         )}
 
-        {state && q && !activity && pick !== "none" && !feedback && (
+        {state && q && !activity && pick !== "none" && !feedback && !inBreak && (
           <>
             <div className="assignment-progress">
               <span>Question {q.index + 1} of {q.total}{tryText(q.tryNumber) && <span className="chip try-chip">{tryText(q.tryNumber)}</span>}</span>
@@ -312,7 +410,13 @@ export default function AssignmentPage() {
                 <div className="pub-fb-note">Right this time. Only first tries count for points.</div>
               )}
               {answerWords && <div className="pub-fb-note">The answer: {answerWords}</div>}
+              <ArcadeVerdict feedback={feedback} />
             </div>
+            {feedback.arcade?.planted && feedback.state.arcade && (
+              <GameLook grade={feedback.state.arcade.grade} kind="compact" className="oasis-look">
+                <Oasis world={feedback.state.arcade} band={band} variant="mini" fresh={fresh} />
+              </GameLook>
+            )}
             <div className="question-text"><MathText text={q.text} /></div>
             <Picture picture={q.image} className="stage-q-picture" />
             {(pick === "one" || pick === "many") && (
@@ -334,7 +438,7 @@ export default function AssignmentPage() {
           </>
         )}
 
-        {state && !q && (
+        {state && !q && !inBreak && (
           <div className="feedback neutral">
             Done, {state.name}!
             <div className="pub-fb-note">
@@ -363,6 +467,11 @@ export default function AssignmentPage() {
               </div>
             )}
             <div className="pub-fb-small">Your teacher can see your answers.</div>
+            {state.arcade && (
+              <GameLook grade={state.arcade.grade} kind="compact" className="oasis-look oasis-done">
+                <Oasis world={state.arcade} band={band} variant="finish" fresh={fresh} />
+              </GameLook>
+            )}
           </div>
         )}
       </main>
@@ -377,6 +486,18 @@ export default function AssignmentPage() {
 function rightSoFar(state: PlayState): string {
   const right = state.targetCorrect ? state.rightInTheEnd ?? state.correct : state.correct;
   return right + (state.targetCorrect ? " of " + state.targetCorrect : "") + " right so far";
+}
+
+/**
+ * What the game made of an answer (V64): "+12 water" when it earned some, or on K–2 what grew. Shown in words, never
+ * only as a picture.
+ */
+function ArcadeVerdict({ feedback }: { feedback: Answered }) {
+  const turn = feedback.arcade;
+  if (!turn) return null;
+  if (turn.planted) return <div className="pub-fb-note"><Sprout className="inline-icon" aria-hidden="true" /> A {turn.planted.toLowerCase()} grew in your oasis!</div>;
+  if (turn.earned > 0) return <div className="pub-fb-note"><Droplet className="inline-icon" aria-hidden="true" /> +{turn.earned} water</div>;
+  return null;
 }
 
 /** A worked solution (Wave 3), folded away until the student opens it: the steps, one per line. */

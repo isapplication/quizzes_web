@@ -1,5 +1,6 @@
 /** Assignments: a quiz done at each student's own pace, by link or for a class (starter-library plan, Step 3a). */
 import type { ReportQuestion } from "@/components/QuestionResult";
+import type { ArcadeTurn, ArcadeWorld, Game } from "@/lib/arcade";
 import type { ShownPicture } from "@/lib/media";
 import type { ShownBrand } from "@/lib/me";
 import type { AnswerKey, Pick } from "@/lib/questionTypes";
@@ -29,6 +30,9 @@ export interface AssignmentSummary {
   targetAccuracy?: number | null;
   /** How many attempts one signed-in student may make, 1 to 10 (1 from an older server). */
   maxAttempts?: number;
+  /** Arcade (V64): the game students play as they answer, and the answers between build breaks (missing: none). */
+  game?: Game;
+  breakEvery?: number;
 }
 
 /**
@@ -53,7 +57,9 @@ export interface AssignmentResults {
   attempts: { name: string; guest: boolean; score: number; correct: number; answered: number; questions: number;
     startedAt: string; finishedAt: string | null; scored?: number; cards?: number; cardsKnown?: number;
     /** Right at any try: a practice assignment's "right by the third try" (else the same as correct). */
-    rightInTheEnd?: number }[];
+    rightInTheEnd?: number;
+    /** A game assignment: how many things the student built in their world ("Oasis: 6 of 8 built"); else null. */
+    built?: number | null }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
   questions: (ReportQuestion & { rightInTheEnd?: number })[];
 }
@@ -101,6 +107,8 @@ export interface PlayInfo {
   joinAs: "SIGNED_IN" | "GUEST" | "SIGN_IN_FIRST";
   name: string | null;
   signInUrl: string | null;
+  /** Arcade (V64): the game played while answering, so the start screen can say so (missing: none). */
+  game?: Game;
 }
 
 export interface PlayQuestion {
@@ -158,6 +166,8 @@ export interface PlayState {
   rightInTheEnd?: number;
   /** Once finished: how many more attempts this signed-in student may start. Null for a guest, who is not counted. */
   attemptsLeft?: number | null;
+  /** Arcade (V64): the attempt's world, kept on the server; null when the assignment has no game. */
+  arcade?: ArcadeWorld | null;
 }
 
 export interface Answered {
@@ -182,6 +192,8 @@ export interface Answered {
   /** Practice: which try this was, and whether the question comes back at the end (the answer is kept back till then). */
   tryNumber?: number;
   comesBack?: boolean;
+  /** Arcade (V64): the water this answer earned and whether a build break opens now; null without a game. */
+  arcade?: ArcadeTurn | null;
 }
 
 /** "Second try", "Third try", or null for a first try. */

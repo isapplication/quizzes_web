@@ -6,6 +6,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { QuestionResult } from "@/components/QuestionResult";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentResults, AssignmentSummary, dueText, goalText, rightText } from "@/lib/assignments";
+import { reportText } from "@/lib/arcade";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { ReportActions } from "@/components/ReportActions";
 import { hardQuestions } from "@/lib/reports";
@@ -98,7 +99,7 @@ function Results() {
           <table className="sticky-head">
             <caption id="attempts-caption" className="sr-only">Students and their scores</caption>
             <thead><tr><th>Name</th><th>Score</th><th>Right{a.practice && " (first try)"}</th>
-              {a.practice && <th>Right by the third try</th>}<th>Answered</th><th>Finished</th></tr></thead>
+              {a.practice && <th>Right by the third try</th>}{a.game === "OASIS" && <th>Oasis</th>}<th>Answered</th><th>Finished</th></tr></thead>
             <tbody>
               {results.attempts.map((t, i) => (
                 <tr key={i}>
@@ -106,6 +107,7 @@ function Results() {
                   <td>{t.score}</td>
                   <td>{rightText(t) ?? <span className="muted">Nothing to mark</span>}</td>
                   {a.practice && <td>{t.rightInTheEnd ?? t.correct}{t.scored ? " of " + t.scored : ""}</td>}
+                  {a.game === "OASIS" && <td>{reportText(t.built).replace("Oasis: ", "")}</td>}
                   <td>{t.answered} of {t.questions}</td>
                   <td>{t.finishedAt ? new Date(t.finishedAt).toLocaleString() : <span className="muted">Not yet</span>}</td>
                 </tr>

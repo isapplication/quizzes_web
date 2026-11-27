@@ -1,0 +1,95 @@
+/**
+ * Arcade, the solo game played in assignments (arcade-plan.md, A1–A16), first theme Oasis: right answers earn water,
+ * and build breaks every few answers let a student spend it on their own oasis. The server decides everything (A8);
+ * this file only names what it sends and puts it into words. Water never changes a score or a grade (A9).
+ */
+
+export type Game = "NONE" | "OASIS";
+
+/** One thing to build, as its card shows it. {@code need}: how much more water it takes, 0 when affordable. */
+export interface ArcadeItem {
+  code: string;
+  name: string;
+  cost: number;
+  bonus: number;
+  built: boolean;
+  need: number;
+}
+
+/**
+ * An attempt's world. {@code grade}: the look it is drawn in (0 to 12); {@code auto}: Kindergarten to Grade 2, where the
+ * oasis grows by itself with each right answer; {@code bonus}: more water per right answer for what is built;
+ * {@code breakOpen} with {@code breakSeconds} left; {@code breakEvery}: answers between build breaks.
+ */
+export interface ArcadeWorld {
+  game: Game;
+  grade: number;
+  auto: boolean;
+  water: number;
+  bonus: number;
+  items: ArcadeItem[];
+  built: number;
+  total: number;
+  breakOpen: boolean;
+  breakSeconds: number;
+  breakEvery: number;
+}
+
+/** What one answer did: the water now, what it earned, whether a build break opens, and on K–2 what it planted. */
+export interface ArcadeTurn {
+  water: number;
+  earned: number;
+  breakNow: boolean;
+  planted: string | null;
+}
+
+/** How often a teacher can open a build break (A6). */
+export const BREAK_CHOICES = [3, 5, 10] as const;
+
+/** The one-line card under the Oasis choice in the assign box. */
+export function gameCardText(breakEvery: number): string {
+  return "Students grow an oasis with right answers; build breaks every " + breakEvery + " questions.";
+}
+
+/** A build card's line: "Palm tree · 20 water · +1 per right answer". */
+export function itemCardText(i: Pick<ArcadeItem, "name" | "cost" | "bonus">): string {
+  return i.name + " · " + i.cost + " water · +" + i.bonus + " per right answer";
+}
+
+/** What a card says it can do now: built, build it, or how much more water it needs (never shown by colour alone). */
+export function itemStatus(i: ArcadeItem): { can: boolean; text: string } {
+  if (i.built) return { can: false, text: "Built" };
+  if (i.need > 0) return { can: false, text: "Need " + i.need + " more water" };
+  return { can: true, text: "Build" };
+}
+
+/** "You built 6 of 8" (or "Your oasis grew 6 of 8" on K–2, where it grows by itself). */
+export function builtText(w: Pick<ArcadeWorld, "built" | "total" | "auto">): string {
+  return (w.auto ? "Your oasis grew " : "You built ") + w.built + " of " + w.total;
+}
+
+/** The teacher's report line: "Oasis: 6 of 8 built". */
+export function reportText(built: number | null | undefined, total = 8): string {
+  return "Oasis: " + (built ?? 0) + " of " + total + " built";
+}
+
+/** The water counter's words for screen readers. */
+export function waterLabel(water: number): string {
+  return water + " water";
+}
+
+/** The countdown's words: "18 seconds left to build" (one second, singular). */
+export function breakTimeText(seconds: number): string {
+  return seconds + (seconds === 1 ? " second" : " seconds") + " left to build";
+}
+
+/** The item a K–2 answer planted, by the name the server sent. */
+export function plantedItem(w: ArcadeWorld | null | undefined, planted: string | null | undefined): ArcadeItem | null {
+  if (!w || !planted) return null;
+  return w.items.find((i) => i.name === planted) ?? null;
+}
+
+/** A break is shown while the server says it is open and its time has not run out on this device. */
+export function showBreak(w: ArcadeWorld | null | undefined): boolean {
+  return !!w && !w.auto && w.breakOpen && w.breakSeconds > 0;
+}

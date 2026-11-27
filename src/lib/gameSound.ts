@@ -7,7 +7,8 @@ import type { Band } from "@/lib/gameLook";
  * Live game sounds, made in the browser (no audio files to license or load). Each family has its own voice: soft
  * marimba for K–2, bright tones for 3–5, 8-bit blips for 6–8 and quiet chimes for 9–12. The host screen plays the
  * lobby tune, the reveal, Build Together's block cues and the podium fanfare; every player's phone plays its own taps,
- * ticks and right/wrong sounds. The mute choice is kept on each device.
+ * ticks and right/wrong sounds. Arcade assignments (arcade-plan.md A14) play one "build" cue when something is built or
+ * planted in the student's oasis. The mute choice is kept on each device.
  *
  * Lobby music (wave2-plan.md, W36): the host picks one of the four family tunes, or none, and a volume, for any look; the
  * choice is kept on the host's device. All of it is made here, so there are no audio files and nothing to license. Sound
@@ -16,7 +17,7 @@ import type { Band } from "@/lib/gameLook";
 export type GameSoundName =
   | "lobby" | "tick" | "reveal" | "fanfare"
   | "joined" | "tap" | "correct" | "wrong"
-  | "block";
+  | "block" | "build";
 
 const MUTED = "quizplayo.sound.muted";
 
@@ -87,6 +88,11 @@ function play(ctx: AudioContext, band: Band, sound: GameSoundName, level = 1) {
       // Build Together: a block set in place, one cue per team as its new blocks land (a soft knock in the family's voice).
       if (calm) note(12, 0, 0.35, volume * 0.7);
       else run([12, 19], 0.06, 0.16, volume * 0.8);
+      break;
+    case "build":
+      // Arcade: something built or planted in the oasis — a short rising pair in the family's voice, soft and once.
+      if (calm) run([7, 14], 0.14, 0.5, volume * 0.8);
+      else run([4, 11, 16], 0.08, 0.22, volume * 0.85);
       break;
     case "lobby":
       if (calm) run([0, 7, 4, 9], 0.6, 1.1, volume * 0.6);

@@ -714,3 +714,112 @@
   .sky-block.is-new { outline: 2px solid Highlight; }
   .sky-goal::before { border-top-color: CanvasText; }
 }
+/* ---------- Arcade: the Oasis theme (arcade-plan.md A7, A12, A14; Oasis.tsx) ----------
+ * A student's own oasis in an assignment: eight plots in the sand, each built item standing on its plot and captioned
+ * with its name and bonus, so colour is never the only cue. Items take the school's Brand colours (--pc, --tc and the
+ * answer colours --a3, --a5); the grade accents (--g*) only decorate the sky. The family changes the drawing: thick
+ * picture-book outlines (k2), a bright camp (e35), glowing outlines on the dark stage (m68), flat clean shapes (h912). */
+.gl.oasis-look { min-height: 0; font-size: 16px; border-radius: var(--card-radius); padding: 14px; gap: 12px; }
+.gl.oasis-look > * { position: relative; }
+.oasis { --oasis-h: min(40dvh, 300px); --sand: color-mix(in oklab, var(--a3) 28%, var(--g-white)); margin: 0; display: grid; gap: 0.4em; }
+.oasis-finish { --oasis-h: min(52dvh, 400px); }
+.oasis-mini { --oasis-h: min(26dvh, 190px); }
+.oasis-land {
+  position: relative; isolation: isolate; height: var(--oasis-h); overflow: clip; border-radius: calc(var(--card-radius) * 0.6);
+  background: color-mix(in oklab, var(--g-tear) 26%, var(--stage-solid));
+}
+.oasis-sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.os-dune { fill: var(--sand); }
+.os-sun { fill: var(--a3); }
+.os-ray { fill: none; stroke: var(--a3); stroke-width: 3; stroke-linecap: round; }
+.os-line { fill: none; stroke: color-mix(in oklab, var(--stage-ink) 45%, transparent); stroke-width: 1.5; }
+.os-flag-a { fill: var(--g3, var(--tc)); }
+.os-flag-b { fill: var(--g4, var(--pc)); }
+.os-moon { fill: var(--g2, var(--a3)); }
+.os-star { fill: var(--g-white); }
+.os-grid { fill: none; stroke: color-mix(in oklab, var(--g1) 55%, transparent); stroke-width: 1; }
+/* The plots: four by two over the sand; each item stands on the ground of its plot, its name under it. */
+.oasis-plots {
+  position: absolute; inset: 34% 3% 3%; list-style: none; margin: 0; padding: 0; display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px 6px;
+}
+.oasis-plot { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: end; min-width: 0; min-height: 0; }
+.oasis-plot .oa-art { width: 100%; height: 100%; max-width: 84px; overflow: visible; }
+.oasis-empty {
+  width: 58%; aspect-ratio: 2 / 1; border-radius: 50%; align-self: end;
+  border: 2px dashed color-mix(in oklab, var(--stage-ink) 40%, transparent);
+}
+.oasis-name {
+  margin-top: 2px; max-width: 100%; padding: 0.05em 0.45em; border-radius: 999px; background: var(--soft); color: var(--stage-ink);
+  font-size: 0.68em; font-weight: 500; line-height: 1.2; text-align: center; overflow-wrap: anywhere;
+}
+.oasis-plot.is-built .oasis-name { font-weight: 700; }
+.oasis-plot.is-new .oasis-name { outline: 2px solid var(--pc-ink); outline-offset: 1px; }
+.oasis-caption { text-align: center; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.05em; }
+.oasis-mini .oasis-name { font-size: 0.6em; }
+/* The items: one shape vocabulary, coloured from the school's Brand. */
+.oa-art { --edge: color-mix(in oklab, var(--g-ink) 55%, transparent); --edge-w: 1px; --ink-line: var(--edge); }
+.oa-art :is(path, rect, circle, ellipse) { stroke: var(--edge); stroke-width: var(--edge-w); stroke-linejoin: round; stroke-linecap: round; }
+.oa-main { fill: var(--pc); }
+.oa-accent { fill: var(--tc); }
+.oa-leaf { fill: var(--a5); }
+.oa-water { fill: var(--g-tear); }
+.oa-wood { fill: color-mix(in oklab, var(--a3) 45%, var(--sc)); }
+.oa-stone { fill: color-mix(in oklab, var(--a3) 22%, var(--g-white)); }
+.oa-glow { fill: var(--a3); }
+.oa-art .oa-ink { fill: none; stroke: var(--ink-line); stroke-width: 1.5; }
+.oa-art .oa-shine { fill: none; stroke: var(--g-white); stroke-width: 1.5; opacity: 0.8; }
+/* Family drawings: same oasis, different hand. */
+.oasis[data-band="k2"] .oa-art, .gl[data-band="k2"] .oasis-card-art { --edge: var(--g-ink); --edge-w: 2.2px; }
+.oasis[data-band="k2"] .oasis-name { font-family: var(--font-display); }
+.oasis[data-band="e35"] .oa-art, .gl[data-band="e35"] .oasis-card-art { --edge: color-mix(in oklab, var(--g-ink) 70%, transparent); --edge-w: 1.4px; }
+.oasis[data-band="m68"] { --sand: color-mix(in oklab, var(--a3) 16%, var(--stage-solid)); }
+.oasis[data-band="m68"] .oasis-land { background: var(--stage-solid); }
+.oasis[data-band="m68"] .oa-art, .gl[data-band="m68"] .oasis-card-art { --edge: var(--g1); --edge-w: 1.4px; filter: drop-shadow(0 0 4px var(--g1)); }
+.oasis[data-band="m68"] .oa-art :is(path, rect, circle, ellipse):not(.oa-ink, .oa-shine),
+.gl[data-band="m68"] .oasis-card-art :is(path, rect, circle, ellipse):not(.oa-ink, .oa-shine) { fill-opacity: 0.45; }
+.oasis[data-band="h912"] .oasis-land { background: color-mix(in oklab, var(--g-tear) 12%, var(--stage-solid)); }
+.oasis[data-band="h912"] .oa-art, .gl[data-band="h912"] .oasis-card-art { --edge: transparent; --edge-w: 0px; --ink-line: color-mix(in oklab, var(--sc) 55%, transparent); }
+.oasis[data-band="h912"] .os-sun { fill: none; stroke: color-mix(in oklab, var(--stage-ink) 45%, transparent); stroke-width: 1.5; }
+/* The build break: its bar (title, water, time left, back to questions) and the cards. */
+.oasis-break-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-weight: 700; }
+.oasis-break-bar h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.2em; margin-inline-end: auto; }
+.oasis-timer, .oasis-water { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.oasis-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.oasis-card {
+  inline-size: 100%; min-block-size: 64px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; text-align: start;
+  border: 2px solid var(--line); border-radius: var(--tile-radius); background: var(--soft); color: var(--stage-ink); font: inherit; cursor: pointer;
+}
+.oasis-card.can-build { border-color: var(--pc-ink); }
+.oasis-card.can-build:hover { background: color-mix(in oklab, var(--pc) 12%, var(--soft)); }
+.oasis-card.needs-more { border-style: dashed; }
+.oasis-card[aria-disabled="true"] { cursor: default; }
+.oasis-card-art { inline-size: 44px; block-size: 44px; flex: none; overflow: visible; }
+.oasis-card-text { display: grid; gap: 2px; min-width: 0; font-size: 14px; }
+.oasis-card-text strong { font-size: 15px; }
+.oasis-card-status { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.oasis-card.can-build .oasis-card-status { color: var(--pc-ink); }
+.oasis-done { display: grid; gap: 10px; }
+/* Something just built grows up from its plot where motion is welcome; with reduced motion it only fades in. Nothing flashes. */
+@media (prefers-reduced-motion: no-preference) {
+  .oasis-plot.is-new .oa-art { transform-origin: 50% 100%; animation: oasis-grow var(--dur) var(--ease) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oasis-plot.is-new .oa-art { animation: gl-fade 240ms ease both; }
+}
+@keyframes oasis-grow { from { opacity: 0; scale: 0.4; } }
+@media (forced-colors: active) {
+  .oa-art :is(path, rect, circle, ellipse) { stroke: CanvasText; }
+  .oasis-card { border-color: ButtonText; }
+  .oasis-empty { border-color: CanvasText; }
+}
+/* Arcade adds a water counter and a sound switch to the assignment's bar; on a phone the school's name gives way first
+   (one line, cut with an ellipsis), so the counter, the score and Leave always fit without a sideways scroll. */
+.stage-bar:has(.oasis-water) { gap: 8px; }
+.stage-bar:has(.oasis-water) > .brand { flex: 1 1 auto; min-width: 0; }
+.stage-bar:has(.oasis-water) > .brand > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage-bar:has(.oasis-water) > .spacer { display: none; }
+.stage-bar:has(.oasis-water) > :is(.status-pill, .btn) { flex: none; white-space: nowrap; }
+@media (max-width: 420px) {
+  .stage-bar:has(.oasis-water) { padding-inline: 12px; }
+}
