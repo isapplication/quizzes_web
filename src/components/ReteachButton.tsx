@@ -28,7 +28,7 @@ export function ReteachButton({ path, hard, onError, className = "btn btn-primar
       const made = await api<{ quizId: string }>(path, { method: "POST" });
       router.push("/teacher/quiz/" + made.quizId + "/edit");
     } catch (e) {
-      onError(e instanceof ApiError ? e.message : "Quizplayo could not make the re-teach quiz. Please try again.");
+      onError(e instanceof ApiError ? e.message : "IS Quiz could not make the re-teach quiz. Please try again.");
       setBusy(false);
     }
   }

@@ -9,7 +9,7 @@ import { type AiUsageRow, limitText, providerModelText } from "@/lib/aiSettings"
 
 /**
  * Platform console → AI (byok-ai-contract.md, section 3): read-only. Each workspace pays for its own AI with its own
- * provider key, so Quizplayo sets no ceiling: this shows each workspace's provider and model (or that it hasn't set up
+ * provider key, so IS Quiz sets no ceiling: this shows each workspace's provider and model (or that it hasn't set up
  * AI), its own monthly limit, what it spent this month (UTC) on its key, and its runs. A key is never shown.
  */
 export function AiCeilings({ onError }: { onError: (m: string | null) => void }) {

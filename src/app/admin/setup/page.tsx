@@ -63,7 +63,7 @@ function SchoolSetup() {
     if (!isSchoolAdmin(me)) return;
     api<Setup>("/api/v1/admin/setup")
       .then(show)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your school's setup."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your school's setup."));
     // The optional AI step: done when the school has saved its AI provider's key. Not loading it only leaves the step open.
     api<AiSettings>("/api/v1/admin/ai").then(setAi).catch(() => setAi(null));
   }, [me, show]);
@@ -93,14 +93,14 @@ function SchoolSetup() {
       show(await api<Setup>("/api/v1/admin/setup"));
       setSaved("Grades saved.");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save the grades. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not save the grades. Please try again.");
     } finally {
       setBusy(null);
     }
   }
 
   if (!isSchoolAdmin(me) || isIndependent(me)) {
-    return <div className="alert alert-danger">Only a school&apos;s Quizplayo admins can open this checklist.</div>;
+    return <div className="alert alert-danger">Only a school&apos;s IS Quiz admins can open this checklist.</div>;
   }
   if (!setup) {
     return error ? <ErrorState message={error} /> : <LoadingState rows={5} label="Loading your school's setup" />;
@@ -113,7 +113,7 @@ function SchoolSetup() {
 
   return (
     <div className="stack">
-      <PageHeader title={"Get started with Quizplayo at " + s.name}
+      <PageHeader title={"Get started with IS Quiz at " + s.name}
                   description="Your school is live. These steps are optional: do them now, later, or not at all."
                   action={
                     <div className="adm-header-actions">
@@ -184,8 +184,8 @@ function SchoolSetup() {
         <Step n={2} done title="Sign-in">
           <p>
             {setup.people.fromPortal
-              ? "Your school's own system signs people in to Quizplayo. Nobody needs a second password."
-              : "Teachers and admins sign in with their own Quizplayo account (their email); students sign in on your school's page with the username and password you give them."}
+              ? "Your school's own system signs people in to IS Quiz. Nobody needs a second password."
+              : "Teachers and admins sign in with their own IS Quiz account (their email); students sign in on your school's page with the username and password you give them."}
           </p>
           <dl className="detail-grid">
             <dt>Your school&apos;s sign-in page</dt>
@@ -231,9 +231,9 @@ function SchoolSetup() {
           <p>
             {setup.grades.done
               ? <>Your school teaches {gradesText(setup.grades.grades)}. Every teacher&apos;s home page shows ready-made
-                quizzes for these grades from the Quizplayo library.</>
+                quizzes for these grades from the IS Quiz library.</>
               : <>Choose the grades your school teaches. Every teacher&apos;s home page then shows ready-made quizzes for
-                them from the Quizplayo library.</>}
+                them from the IS Quiz library.</>}
           </p>
           <div className="checks">
             {GRADES.map((g) => {
@@ -305,7 +305,7 @@ function EmailDomainsSetting() {
 
   useEffect(() => {
     api<Domains>("/api/v1/admin/email-domains").then(setD)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your email domains."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your email domains."));
   }, []);
 
   async function change(path: string, body?: unknown) {
@@ -313,7 +313,7 @@ function EmailDomainsSetting() {
     try {
       setD(await api<Domains>(path, { method: "POST", body }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save that. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not save that. Please try again.");
     }
   }
 

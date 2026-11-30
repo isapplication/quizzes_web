@@ -23,7 +23,7 @@ export default function LibraryRoute() {
   );
 }
 
-/** The whole Quizplayo library: filter by grade, subject and course, or search titles and units. */
+/** The whole IS Quiz library: filter by grade, subject and course, or search titles and units. */
 function Library() {
   const me = useMe();
   const router = useRouter();
@@ -64,7 +64,7 @@ function Library() {
     api<LibraryPage>("/api/v1/library/quizzes?" + query(0)).then((r) => {
       setQuizzes(r.quizzes);
       setMore(r.more);
-    }).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the library."));
+    }).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the library."));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [grade, subject, course, q, kind, standard]);
 
@@ -90,7 +90,7 @@ function Library() {
       setMore(r.more);
       setPage(page + 1);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not load more of the library.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not load more of the library.");
     }
     setLoadingMore(false);
   }

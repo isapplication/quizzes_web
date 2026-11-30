@@ -47,7 +47,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
         : form ? (init.body as FormData) : blob ? (init.body as Blob) : JSON.stringify(init.body),
     });
   } catch {
-    throw new ApiError(0, "offline", "Quizplayo cannot reach its server. Check your internet connection and try again.");
+    throw new ApiError(0, "offline", "IS Quiz cannot reach its server. Check your internet connection and try again.");
   }
   const text = await response.text();
   const data = text ? safeJson(text) : undefined;
@@ -74,7 +74,7 @@ export async function downloadFile(path: string, name: string): Promise<void> {
   try {
     response = await fetch(path, { headers: key ? { Authorization: "Bearer " + key } : undefined, credentials: "same-origin" });
   } catch {
-    throw new ApiError(0, "offline", "Quizplayo cannot reach its server. Check your internet connection and try again.");
+    throw new ApiError(0, "offline", "IS Quiz cannot reach its server. Check your internet connection and try again.");
   }
   if (!response.ok) {
     if (response.status === 401 && key) clearTabKey();
@@ -101,6 +101,6 @@ function defaultMessage(status: number): string {
   if (status === 401) return "Please sign in with your school account to continue.";
   if (status === 403) return "Your role does not allow this. Ask your school admin if you need access.";
   if (status === 404) return "That item no longer exists. It may have been removed.";
-  if (status >= 500) return "Something went wrong on the Quizplayo server. Please try again in a minute.";
-  return "Quizplayo could not complete that. Please try again.";
+  if (status >= 500) return "Something went wrong on the IS Quiz server. Please try again in a minute.";
+  return "IS Quiz could not complete that. Please try again.";
 }

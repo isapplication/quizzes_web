@@ -1,6 +1,6 @@
 import { clearTabKey, safeNext, setTabKey } from "./tab";
 
-/** What every Quizplayo sign-in and sign-up answers: this tab's new session key and where to go. */
+/** What every IS Quiz sign-in and sign-up answers: this tab's new session key and where to go. */
 export interface Started {
   key: string;
   next: string;

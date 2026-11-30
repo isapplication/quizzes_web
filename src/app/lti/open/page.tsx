@@ -19,7 +19,7 @@ export default function LtiOpen() {
     if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
     clearTabKey();
     if (!code) {
-      setProblem("This link from your LMS is incomplete or has already been used. Open Quizplayo from your course again.");
+      setProblem("This link from your LMS is incomplete or has already been used. Open IS Quiz from your course again.");
       return;
     }
     api<{ key: string; next: string }>("/api/v1/auth/login/lti", { method: "POST", body: { code } })
@@ -28,7 +28,7 @@ export default function LtiOpen() {
         window.location.replace(safeNext(r.next));
       })
       .catch((e: unknown) => {
-        setProblem(e instanceof ApiError ? e.message : e instanceof Error ? e.message : "Quizplayo could not finish signing you in.");
+        setProblem(e instanceof ApiError ? e.message : e instanceof Error ? e.message : "IS Quiz could not finish signing you in.");
       });
   }, []);
 

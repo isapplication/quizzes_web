@@ -30,7 +30,7 @@ export function AiConsole({ onError }: { onError: (m: string | null) => void }) 
   useEffect(() => {
     setPage(null);
     api<ConsoleAiPage>(query()).then(setPage)
-      .catch((e: unknown) => onError(e instanceof ApiError ? e.message : "Quizplayo could not load AI use."));
+      .catch((e: unknown) => onError(e instanceof ApiError ? e.message : "IS Quiz could not load AI use."));
   }, [query, onError]);
 
   async function more() {
@@ -40,7 +40,7 @@ export function AiConsole({ onError }: { onError: (m: string | null) => void }) 
       const r = await api<ConsoleAiPage>(query(page.runs[page.runs.length - 1].createdAt));
       setPage({ ...r, runs: [...page.runs, ...r.runs] });
     } catch (e) {
-      onError(e instanceof ApiError ? e.message : "Quizplayo could not load more requests.");
+      onError(e instanceof ApiError ? e.message : "IS Quiz could not load more requests.");
     }
     setLoadingMore(false);
   }

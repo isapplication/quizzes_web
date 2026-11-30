@@ -44,7 +44,7 @@ function PlatformHome() {
   const me = useMe();
   return (
     <div className="stack">
-      <PageHeader title={"Welcome, " + me.name} description="Quizplayo platform team" />
+      <PageHeader title={"Welcome, " + me.name} description="IS Quiz platform team" />
       <div className="tiles">
         <Link className="tile card" href="/platform">
           <h2>Platform console</h2>
@@ -148,7 +148,7 @@ function FirstVisit({ school, current, changing, onDone, onCancel }: {
       const r = await api<{ grades: number[] }>("/api/v1/workspace/grades", { method: "POST", body: { grades } });
       onDone(r.grades);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save your grades. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not save your grades. Please try again.");
       setBusy(false);
     }
   }
@@ -255,7 +255,7 @@ function MyQuizzes() {
 
   const load = useCallback(() => {
     api<QuizSummary[]>("/api/v1/content/quizzes/mine" + (standard ? "?standard=" + encodeURIComponent(standard) : "")).then(setQuizzes)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your quizzes."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your quizzes."));
   }, [standard]);
   useEffect(load, [load]);
 
@@ -269,7 +269,7 @@ function MyQuizzes() {
       const copy = await api<{ quizId: string }>("/api/v1/content/quizzes/" + q.quizId + "/duplicate", { method: "POST" });
       router.push("/teacher/quiz/" + copy.quizId + "/edit");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not copy the quiz.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not copy the quiz.");
       setBusy(null);
     }
   }
@@ -286,7 +286,7 @@ function MyQuizzes() {
       toast(`"${q.title}" was deleted.`);
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not delete the quiz.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not delete the quiz.");
     }
     setBusy(null);
   }
@@ -379,7 +379,7 @@ function Games() {
 
   useEffect(() => {
     api<GameSummary[]>("/api/v1/live/games/mine").then(setGames)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your games."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your games."));
   }, []);
 
   if (error) return <div className="alert alert-danger">{error}</div>;
@@ -447,7 +447,7 @@ function ActivityFeed() {
       setItems((cur) => (before && cur ? [...cur, ...next] : next));
       setMore(next.length === 20);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not load your activity.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not load your activity.");
     }
     setBusy(false);
   }, []);
@@ -496,7 +496,7 @@ function TeacherAssignments() {
 
   useEffect(() => {
     api<AssignmentSummary[]>("/api/v1/assignments/mine").then(setList)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your assignments."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your assignments."));
   }, []);
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;

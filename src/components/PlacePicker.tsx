@@ -28,7 +28,7 @@ interface City {
 }
 
 /**
- * Country → state → city, from Quizplayo's place lists. The city can be picked from the list (searched as the
+ * Country → state → city, from IS Quiz's place lists. The city can be picked from the list (searched as the
  * person types) or typed when it is not listed. Calls {@code onCountry} so the form can use the dial code.
  */
 export function PlacePicker({ value, onChange, onCountry, idPrefix = "place" }: {

@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 //   /                → this web app
 //   /api/v1/...      → Quiz API
 //   /live/{PIN}/...  → the game server that owns the PIN
-// In development the web app forwards the Quiz API paths, so the Quizplayo session cookie
+// In development the web app forwards the Quiz API paths, so the IS Quiz session cookie
 // is first-party on http://localhost:7100. Live games connect to the address the API returns.
 const api = process.env.ISQUIZ_API_URL ?? "http://localhost:8100";
 
@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/api/:path*", destination: `${api}/api/:path*` },
-      // Quizplayo's public key, for schools' own systems to check the requests Quizplayo signs.
+      // IS Quiz's public key, for schools' own systems to check the requests IS Quiz signs.
       { source: "/.well-known/jwks.json", destination: `${api}/.well-known/jwks.json` },
     ];
   },

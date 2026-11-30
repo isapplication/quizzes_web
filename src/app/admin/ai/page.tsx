@@ -45,7 +45,7 @@ function AiSettingsView() {
   const load = useCallback(() => {
     setLoadError(null);
     api<AiSettings>("/api/v1/admin/ai").then(show)
-      .catch((e: unknown) => setLoadError(e instanceof ApiError ? e.message : "Quizplayo could not load your AI settings."));
+      .catch((e: unknown) => setLoadError(e instanceof ApiError ? e.message : "IS Quiz could not load your AI settings."));
   }, [show]);
 
   useEffect(() => {
@@ -53,7 +53,7 @@ function AiSettingsView() {
   }, [me, load]);
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">AI settings are for your school&apos;s Quizplayo admins.</div>;
+    return <div className="alert alert-danger">AI settings are for your school&apos;s IS Quiz admins.</div>;
   }
 
   const header = (
@@ -103,7 +103,7 @@ function AiSettingsView() {
       forgetAiStatus();
       setNotice("AI settings saved. AI is on for " + me.school.name + ".");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not save your AI settings. Please try again.");
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not save your AI settings. Please try again.");
     }
     setBusy(null);
   }
@@ -116,7 +116,7 @@ function AiSettingsView() {
     try {
       setTest(await api<AiTestResult>("/api/v1/admin/ai/test", { method: "POST", body: testBody(form, provider) }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not test the key. Please try again.");
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not test the key. Please try again.");
     }
     setBusy(null);
   }
@@ -124,7 +124,7 @@ function AiSettingsView() {
   async function askRemove() {
     if (await confirm({
       title: "Remove your AI key?",
-      message: <>Quizplayo deletes the key and these settings. AI Studio, re-teach and class summaries switch off for
+      message: <>IS Quiz deletes the key and these settings. AI Studio, re-teach and class summaries switch off for
         everyone in {me.school.name} until you add a key again. Quizzes already made stay.</>,
       confirmLabel: "Remove",
       cancelLabel: "Keep it",
@@ -143,7 +143,7 @@ function AiSettingsView() {
       setTest(null);
       setNotice("Your AI key and settings are removed. AI is off for " + me.school.name + ".");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not remove your AI settings. Please try again.");
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not remove your AI settings. Please try again.");
     }
     setBusy(null);
   }
@@ -272,7 +272,7 @@ function AiSettingsView() {
                      autoCapitalize="off" maxLength={500} aria-labelledby={id + "-key-label"} aria-describedby={id + "-key-hint"}
                      onChange={(e) => update({ apiKey: e.target.value })} />
               <p className="hint" id={id + "-key-hint"}>
-                {provider?.keyHint} Quizplayo stores it encrypted and never shows it again, only its last 4 characters.
+                {provider?.keyHint} IS Quiz stores it encrypted and never shows it again, only its last 4 characters.
               </p>
               {keepKey && replacing && (
                 <div>

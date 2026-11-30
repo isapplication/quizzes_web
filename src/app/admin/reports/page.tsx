@@ -22,7 +22,7 @@ export default function SchoolReportsRoute() {
 }
 
 /**
- * The school admin's view (wave3-plan.md, W44): how much Quizplayo is used by teacher, class and grade, how many students
+ * The school admin's view (wave3-plan.md, W44): how much IS Quiz is used by teacher, class and grade, how many students
  * are active, and the classes under 50%. Counts and percentages only: a child's own answers stay in the teacher's game
  * report. Each class opens its class report.
  */
@@ -43,7 +43,7 @@ function SchoolReports() {
     setReport(null);
     setError(null);
     api<SchoolReport>(withQuery("/api/v1/reports/school", query)).then(setReport)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the school report."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the school report."));
   }, [admin, query]);
 
   function set(next: Record<string, string>) {
@@ -54,7 +54,7 @@ function SchoolReports() {
     try {
       await downloadFile(withQuery("/api/v1/reports/school/report." + kind, query), "School report." + kind);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not prepare the file. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not prepare the file. Please try again.");
     }
   }
 
@@ -65,7 +65,7 @@ function SchoolReports() {
   return (
     <div className="stack">
       <PageHeader title="School reports"
-                  description="How Quizplayo is used across your school, and which classes are finding it hard."
+                  description="How IS Quiz is used across your school, and which classes are finding it hard."
                   action={report && <div className="adm-header-actions">
                     <button type="button" className="btn btn-light" onClick={() => download("csv")}><Download aria-hidden="true" />Download CSV</button>
                     <button type="button" className="btn btn-light" onClick={() => download("xlsx")}><Download aria-hidden="true" />Download Excel</button>

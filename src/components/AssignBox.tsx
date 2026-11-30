@@ -52,7 +52,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
         },
       }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not make the assignment. Please try again.");
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not make the assignment. Please try again.");
     }
     setBusy(false);
   }

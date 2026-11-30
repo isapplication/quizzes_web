@@ -55,7 +55,7 @@ export default function InvitePage() {
     if (window.location.hash) history.replaceState(null, "", "/invite");
     api<Invitation>("/api/v1/auth/invitation", { method: "POST", body: { token: t } })
       .then(setInvitation)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not open this invitation. Please try again."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not open this invitation. Please try again."));
     // Only this tab's own session counts: another tab's person is someone else.
     if (tabKey()) {
       api<Signed>("/api/v1/me").then(setSigned).catch(() => setSigned(null));
@@ -92,7 +92,7 @@ export default function InvitePage() {
     <PublicShell narrow>
       <div className="card stack auth-card pub-auth">
         <div className="pub-auth-head">
-          <h1>Join {invitation.schoolName} on Quizplayo</h1>
+          <h1>Join {invitation.schoolName} on IS Quiz</h1>
           <p>
             {invitation.schoolName} invited <strong>{invitation.email}</strong> to join as {ROLE_WORDS[invitation.role] ?? "staff"}.
           </p>
@@ -116,7 +116,7 @@ function Accept({ token, invitation, signed }: { token: string; invitation: Invi
       forget();
       startTab(r);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not accept the invitation. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not accept the invitation. Please try again.");
       setBusy(false);
     }
   }
@@ -147,7 +147,7 @@ function Accept({ token, invitation, signed }: { token: string; invitation: Invi
   if (invitation.accountReady) {
     return (
       <div className="stack">
-        <p>{invitation.email} already has a Quizplayo account. Sign in to it, and you come back here
+        <p>{invitation.email} already has an IS Quiz account. Sign in to it, and you come back here
           to join.</p>
         <a className="btn btn-primary btn-block pub-submit" href={signInHere}>Sign in to accept</a>
       </div>
@@ -174,7 +174,7 @@ function NewAccount({ token, invitation, signInHere }: { token: string; invitati
       forget();
       startTab(r);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not create your account. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not create your account. Please try again.");
       setBusy(false);
     }
   }
@@ -207,7 +207,7 @@ function NewAccount({ token, invitation, signInHere }: { token: string; invitati
               disabled={busy || !name.trim() || password.length < 8 || !acceptTerms}>
         {busy ? "Joining…" : "Join " + invitation.schoolName}
       </button>
-      <p className="pub-alt"><a href={signInHere}>I already have a Quizplayo account</a></p>
+      <p className="pub-alt"><a href={signInHere}>I already have an IS Quiz account</a></p>
     </form>
   );
 }
@@ -229,7 +229,7 @@ function closedTitle(state: Invitation["state"]): string {
 
 function closedText(i: Invitation): string {
   if (i.state === "USED") return "Sign in, and choose " + i.schoolName + " from your workspaces (the menu under your name).";
-  if (i.state === "EXPIRED") return "Ask " + i.schoolName + "'s Quizplayo admin to send it again.";
-  if (i.state === "REVOKED") return i.schoolName + " withdrew this invitation. Ask its Quizplayo admin if you think that's a mistake.";
-  return i.schoolName + " isn't on Quizplayo at the moment, so its invitations can't be accepted.";
+  if (i.state === "EXPIRED") return "Ask " + i.schoolName + "'s IS Quiz admin to send it again.";
+  if (i.state === "REVOKED") return i.schoolName + " withdrew this invitation. Ask its IS Quiz admin if you think that's a mistake.";
+  return i.schoolName + " isn't on IS Quiz at the moment, so its invitations can't be accepted.";
 }

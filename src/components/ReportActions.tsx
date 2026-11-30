@@ -31,7 +31,7 @@ export function ReportActions({ filePath, fileName, reteachPath, aiReteachPath, 
     try {
       await downloadFile(filePath[kind], clean + " results." + kind);
     } catch (e) {
-      onError(e instanceof ApiError ? e.message : "Quizplayo could not prepare the file. Please try again.");
+      onError(e instanceof ApiError ? e.message : "IS Quiz could not prepare the file. Please try again.");
     }
     setBusy(null);
   }

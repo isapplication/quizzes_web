@@ -14,7 +14,7 @@ export interface ScoreSummary {
 }
 
 /**
- * Scores Quizplayo sends to another system (the school's own system, or the LMS gradebook): the counts, the last
+ * Scores IS Quiz sends to another system (the school's own system, or the LMS gradebook): the counts, the last
  * problem with its time, and "Try again", which puts the failed ones back in the queue. {@code path} is the summary's
  * address; {@code path + "/retry"} retries.
  */
@@ -27,7 +27,7 @@ export function ScoreDelivery({ path, title, description }: { path: string; titl
 
   const load = useCallback(() => {
     api<ScoreSummary>(path).then(setSummary)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load how the scores are going."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load how the scores are going."));
   }, [path]);
   useEffect(load, [load]);
 
@@ -40,7 +40,7 @@ export function ScoreDelivery({ path, title, description }: { path: string; titl
       setSummary(s);
       setNotice("The scores that failed are waiting to be sent again.");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not try again. Please try again in a minute.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not try again. Please try again in a minute.");
     }
     setBusy(false);
   }

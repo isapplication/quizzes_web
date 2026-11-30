@@ -10,7 +10,7 @@ import { LoadingState, PageHeader } from "@/components/ui/States";
 import { ScoreDelivery } from "@/components/ScoreDelivery";
 
 interface Settings {
-  /** This school's id in Quizplayo: the school's system checks it in Quizplayo's requests. */
+  /** This school's id in IS Quiz: the school's system checks it in IS Quiz's requests. */
   schoolId: string;
   system: {
     issuer: string;
@@ -35,8 +35,8 @@ export default function ConnectedSystemPage() {
 }
 
 /**
- * The school admin connects the school's own system: it signs people in to Quizplayo with a short-lived token and
- * Quizplayo pulls its roster. Shows what to set up on their side, and the last sign-in Quizplayo received.
+ * The school admin connects the school's own system: it signs people in to IS Quiz with a short-lived token and
+ * IS Quiz pulls its roster. Shows what to set up on their side, and the last sign-in IS Quiz received.
  */
 function ConnectedSystem() {
   const me = useMe();
@@ -60,7 +60,7 @@ function ConnectedSystem() {
   useEffect(() => {
     if (!isSchoolAdmin(me) || isIndependent(me)) return;
     api<Settings>("/api/v1/admin/connected-system").then(show)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load these settings."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load these settings."));
   }, [me]);
 
   async function run(step: string, path: string, method: string, body: unknown, done: string) {
@@ -89,7 +89,7 @@ function ConnectedSystem() {
   }
 
   if (!isSchoolAdmin(me) || isIndependent(me)) {
-    return <div className="alert alert-danger">Only a school&apos;s Quizplayo admins can connect its system.</div>;
+    return <div className="alert alert-danger">Only a school&apos;s IS Quiz admins can connect its system.</div>;
   }
   if (!settings) return error ? <div className="alert alert-danger" role="alert">{error}</div> : <LoadingState rows={5} label="Loading these settings" />;
   const s = settings.system;
@@ -99,7 +99,7 @@ function ConnectedSystem() {
   return (
     <div className="stack adm-page">
       <PageHeader title="Your school's own system"
-                  description="Optional. Connect it, and people sign in to Quizplayo straight from your school's system, and Quizplayo copies your classes from it every night."
+                  description="Optional. Connect it, and people sign in to IS Quiz straight from your school's system, and IS Quiz copies your classes from it every night."
                   action={s && <span className={"chip " + (s.enabled ? "chip-ok" : "chip-warn")}>{s.enabled ? "Switched on" : "Switched off"}</span>} />
       {error && (
         <div className="alert alert-danger" role="alert">
@@ -119,13 +119,13 @@ function ConnectedSystem() {
 
       <section className="card stack" aria-labelledby="cs-setup">
         <h2 id="cs-setup" className="adm-num-heading"><StepNumber n={1} />Set up your school&apos;s system</h2>
-        <p className="muted">Give these to whoever runs your school&apos;s system. The full guide is the Quizplayo connected-system contract.</p>
+        <p className="muted">Give these to whoever runs your school&apos;s system. The full guide is the IS Quiz connected-system contract.</p>
         <dl className="detail-grid adm-details">
           <dt>Send people to (form POST of <code>token</code>)</dt><dd><code>{t.ssoUrl}</code></dd>
           <dt>Audience (<code>aud</code>)</dt><dd><code>{t.audience}</code></dd>
           <dt>Token lifetime</dt><dd>{t.maxTokenSeconds} seconds at most, signed with RS256</dd>
-          <dt>Quizplayo&apos;s public key (to check roster requests and game events)</dt><dd><code>{t.jwksUrl}</code></dd>
-          <dt id="cs-school-id-label">Your school&apos;s id in Quizplayo (the <code>school</code> claim in Quizplayo&apos;s requests)</dt>
+          <dt>IS Quiz&apos;s public key (to check roster requests and game events)</dt><dd><code>{t.jwksUrl}</code></dd>
+          <dt id="cs-school-id-label">Your school&apos;s id in IS Quiz (the <code>school</code> claim in IS Quiz&apos;s requests)</dt>
           <dd className="adm-copy-inline">
             <code aria-labelledby="cs-school-id-label">{settings.schoolId}</code>
             <button className="btn btn-light btn-sm" type="button" onClick={() => copySchoolId(settings.schoolId)}
@@ -140,7 +140,7 @@ function ConnectedSystem() {
 
       <form className="card stack" aria-labelledby="cs-about"
             onSubmit={(e) => { e.preventDefault(); run("save", "/api/v1/admin/connected-system", "PUT", form, "Saved."); }}>
-        <h2 id="cs-about" className="adm-num-heading"><StepNumber n={2} />Tell Quizplayo about it</h2>
+        <h2 id="cs-about" className="adm-num-heading"><StepNumber n={2} />Tell IS Quiz about it</h2>
         <div className="field">
           <label htmlFor="cs-issuer">Issuer (<code>iss</code> in its tokens)</label>
           <input id="cs-issuer" type="text" maxLength={200} required value={form.issuer}
@@ -157,23 +157,23 @@ function ConnectedSystem() {
           <div className="field">
             <label htmlFor="cs-signin">Where people sign in there</label>
             <input id="cs-signin" type="url" required value={form.signInUrl} onChange={(e) => setForm({ ...form, signInUrl: e.target.value })}
-                   placeholder="https://portal.your-school.org/quizplayo" />
+                   placeholder="https://portal.your-school.org/is-quiz" />
           </div>
           <div className="field">
             <label htmlFor="cs-roster">Roster address (optional)</label>
             <input id="cs-roster" type="url" value={form.rosterUrl} onChange={(e) => setForm({ ...form, rosterUrl: e.target.value })}
                    autoCapitalize="off" autoCorrect="off" spellCheck={false}
-                   placeholder="https://portal.your-school.org/api/quizplayo/roster" />
+                   placeholder="https://portal.your-school.org/api/is-quiz/roster" />
           </div>
           <div className="field wide">
             <label htmlFor="cs-events">Events address (optional)</label>
             <p className="hint adm-hint-above" id="cs-events-hint">
-              Quizplayo tells your school&apos;s system here when a class game opens and ends, so it can let that class know.
+              IS Quiz tells your school&apos;s system here when a class game opens and ends, so it can let that class know.
             </p>
             <input id="cs-events" type="url" value={form.eventsUrl} aria-describedby="cs-events-hint"
                    onChange={(e) => setForm({ ...form, eventsUrl: e.target.value })}
                    autoCapitalize="off" autoCorrect="off" spellCheck={false}
-                   placeholder="https://portal.your-school.org/api/quizplayo/events" />
+                   placeholder="https://portal.your-school.org/api/is-quiz/events" />
           </div>
         </div>
         <div className="row">
@@ -185,7 +185,7 @@ function ConnectedSystem() {
         <section className="card stack" aria-labelledby="cs-switch">
           <h2 id="cs-switch" className="adm-num-heading"><StepNumber n={3} />Try it, then switch it on</h2>
           <p>
-            Open Quizplayo from your school&apos;s system once. The last sign-in Quizplayo received:
+            Open IS Quiz from your school&apos;s system once. The last sign-in IS Quiz received:
           </p>
           {last ? (
             <div className={"alert " + (last.ok ? "alert-success" : "alert-warning")}>
@@ -196,7 +196,7 @@ function ConnectedSystem() {
           <div className="row">
             <button className={s.enabled ? "btn btn-light" : "btn btn-primary"} type="button" disabled={busy !== null}
                     onClick={() => run("enable", "/api/v1/admin/connected-system/enable", "POST", { enabled: !s.enabled },
-                      s.enabled ? "Switched off: people sign in on your school's Quizplayo page instead." : "Switched on: people can sign in from your school's system.")}>
+                      s.enabled ? "Switched off: people sign in on your school's IS Quiz page instead." : "Switched on: people can sign in from your school's system.")}>
               {s.enabled ? "Switch off" : "Switch on"}
             </button>
             {s.rosterUrl && (
@@ -220,8 +220,8 @@ function ConnectedSystem() {
       {s && (
         <ScoreDelivery path="/api/v1/admin/connected-system/scores" title="Scores sent to your school's system"
                        description={s.eventsUrl
-                         ? "When a class game or assignment ends, Quizplayo sends each student's score to the events address. A score that fails is tried again a few times on its own."
-                         : "Add an events address above, and Quizplayo sends each student's score there when a class game or assignment ends."} />
+                         ? "When a class game or assignment ends, IS Quiz sends each student's score to the events address. A score that fails is tried again a few times on its own."
+                         : "Add an events address above, and IS Quiz sends each student's score there when a class game or assignment ends."} />
       )}
 
       <p className="muted">

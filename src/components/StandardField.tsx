@@ -13,7 +13,7 @@ interface Suggestion {
 
 /**
  * The standard a question covers (wave3-plan.md, W63): a short code such as 3.NF.A.1, typed or picked from suggestions for
- * the quiz's grade and subject (Quizplayo's own library benchmarks, and codes the school already uses). Optional. A code that
+ * the quiz's grade and subject (IS Quiz's own library benchmarks, and codes the school already uses). Optional. A code that
  * is not 2 to 30 letters, digits, dots or dashes is flagged once the person leaves the field, not while they type.
  */
 export function StandardField({ value, grade, subject, onChange, label = "Standard (optional)" }: {

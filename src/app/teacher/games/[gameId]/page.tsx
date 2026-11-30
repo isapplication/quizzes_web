@@ -49,7 +49,7 @@ function GameReport() {
   useEffect(() => {
     api<Report>("/api/v1/live/games/" + gameId + "/report")
       .then(setReport)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this report."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load this report."));
   }, [gameId]);
 
   if (error && !report) return <ErrorState message={error} />;

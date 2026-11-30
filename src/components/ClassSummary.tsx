@@ -48,7 +48,7 @@ export function ClassSummary({ classCode, query }: { classCode: string; query: s
     try {
       setSummary(await api<ClassSummaryView>(path, { method: "POST" }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not write the summary. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not write the summary. Please try again.");
     }
     setBusy(false);
   }

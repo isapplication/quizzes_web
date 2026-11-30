@@ -39,7 +39,7 @@ function Quiz() {
       .catch((e: unknown) => {
         // A quiz with only a draft opens in the editor.
         if (e instanceof ApiError && e.code === "not_published") router.replace("/teacher/quiz/" + quizId + "/edit");
-        else setError(e instanceof Error ? e.message : "Quizplayo could not load this quiz.");
+        else setError(e instanceof Error ? e.message : "IS Quiz could not load this quiz.");
       });
   }, [quizId, router]);
 
@@ -50,7 +50,7 @@ function Quiz() {
       const copy = await api<{ quizId: string }>("/api/v1/content/quizzes/" + quizId + "/duplicate", { method: "POST" });
       router.push("/teacher/quiz/" + copy.quizId + "/edit");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Quizplayo could not copy this quiz.");
+      setError(e instanceof Error ? e.message : "IS Quiz could not copy this quiz.");
       setCopying(false);
     }
   }
@@ -69,9 +69,9 @@ function Quiz() {
             {gradeLabel(q.grade)}
             {q.course && <> · {q.course}</>}
             {q.standard && <> · {q.standard}</>}
-            {q.source === "BANK" && <> · Quizplayo bank {q.bankRef}</>}
+            {q.source === "BANK" && <> · IS Quiz bank {q.bankRef}</>}
             {q.source === "LIBRARY" && q.originLibraryQuizId && (
-              <> · Copied from the <Link href={"/library/" + q.originLibraryQuizId}>Quizplayo library</Link> (version {q.originVersionNo})</>
+              <> · Copied from the <Link href={"/library/" + q.originLibraryQuizId}>IS Quiz library</Link> (version {q.originVersionNo})</>
             )}
             {q.source === "AI" && (
               <>

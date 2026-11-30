@@ -10,7 +10,7 @@ import { PublicShell } from "@/components/ui/SiteChrome";
 type Mode = "password" | "code";
 
 /**
- * Sign-in for teachers and admins with their Quizplayo account: email and password, or a 6-digit code sent to
+ * Sign-in for teachers and admins with their IS Quiz account: email and password, or a 6-digit code sent to
  * the email. It opens the workspace they used last. Students sign in on their school's page instead.
  */
 export default function SignIn() {
@@ -29,7 +29,7 @@ export default function SignIn() {
     try {
       await work();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not sign you in. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not sign you in. Please try again.");
       setBusy(false);
       return;
     }
@@ -137,7 +137,7 @@ export default function SignIn() {
 
         <div className="stack pub-alt">
           <p>
-            New to Quizplayo? <Link href="/sign-up/teacher">Sign up as a teacher</Link>
+            New to IS Quiz? <Link href="/sign-up/teacher">Sign up as a teacher</Link>
             <span className="pub-alt-sep" aria-hidden="true">·</span>
             <Link href="/sign-up/school">Sign up your school</Link>
           </p>

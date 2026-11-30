@@ -10,7 +10,7 @@ describe("AI use", () => {
 
   it("says whom a run was for", () => {
     expect(forWhom({ onBehalfKind: "CLASS", onBehalfName: "Grade 8 B (8B)" })).toBe("For class Grade 8 B (8B)");
-    expect(forWhom({ onBehalfKind: "WORKSPACE", onBehalfName: "Quizplayo Demo School" })).toBe("For the whole workspace");
+    expect(forWhom({ onBehalfKind: "WORKSPACE", onBehalfName: "IS Quiz Demo School" })).toBe("For the whole workspace");
     expect(forWhom({ onBehalfKind: null, onBehalfName: null })).toBe("For the whole workspace");
   });
 

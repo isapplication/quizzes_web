@@ -8,7 +8,7 @@ import { PublicShell } from "@/components/ui/SiteChrome";
 /**
  * The platform team's sign-in to the console: their email, then a 6-digit code sent to it. Only emails on the
  * console's allowlist get a code; every email gets the same answer, so the page never tells who is on the list.
- * No Quizplayo account or password is needed.
+ * No IS Quiz account or password is needed.
  */
 export default function PlatformSignIn() {
   const [email, setEmail] = useState("");
@@ -24,7 +24,7 @@ export default function PlatformSignIn() {
     try {
       await work();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not sign you in. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not sign you in. Please try again.");
     }
     setBusy(false);
   }
@@ -46,7 +46,7 @@ export default function PlatformSignIn() {
         <div className="pub-auth-head">
           <h1>Platform console</h1>
           <p>
-            For the Quizplayo platform team. Enter your email; we&apos;ll send you a 6-digit code.
+            For the IS Quiz platform team. Enter your email; we&apos;ll send you a 6-digit code.
           </p>
         </div>
         {step === "email" ? (

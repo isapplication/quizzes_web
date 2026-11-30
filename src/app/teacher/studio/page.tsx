@@ -301,7 +301,7 @@ function Studio() {
             <input id={id + "-files"} type="file" multiple={sourceKind === "PHOTOS"} aria-describedby={id + "-files-hint"}
                    accept={sourceKind === "PDF" ? "application/pdf,.pdf" : "image/jpeg,image/png"}
                    onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
-            <p className="hint" id={id + "-files-hint"}>Quizplayo reads the file for this draft only and doesn&apos;t keep it.</p>
+            <p className="hint" id={id + "-files-hint"}>IS Quiz reads the file for this draft only and doesn&apos;t keep it.</p>
           </div>
         )}
         <div className="field">
@@ -411,7 +411,7 @@ function Studio() {
             <p className="muted" style={{ margin: 0 }}>
               From {run.sourceTitle}
               {run.sourcePages ? ` (${run.sourcePages} ${run.sourceKind === "PHOTOS" ? "photo" : "page"}${run.sourcePages === 1 ? "" : "s"})` : ""}.
-              Quizplayo didn&apos;t keep it: to draft more from it, start a new draft.
+              IS Quiz didn&apos;t keep it: to draft more from it, start a new draft.
             </p>
           )}
 

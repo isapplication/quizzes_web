@@ -1,7 +1,12 @@
-/** The product's public name, line and contact details, in one place. */
+/**
+ * The product's public name, line and contact details, in one place.
+ *
+ * "IS Quiz" is an interim name: the brand is not yet decided, so the look and the name both follow
+ * International Schooling (internationalschooling.org) until the team settles on one.
+ */
 export const BRAND = {
-  name: "Quizplayo",
+  name: "IS Quiz",
   tagline: "Every lesson, a live game.",
-  supportEmail: "support@quizplayo.com",
+  supportEmail: "support@internationalschooling.org",
   year: 2026,
 };

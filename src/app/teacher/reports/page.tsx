@@ -67,7 +67,7 @@ function Reports() {
     setReport(null);
     setError(null);
     api<ClassReport>(withQuery("/api/v1/reports/classes/" + encodeURIComponent(chosen), query)).then(setReport)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this class report."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load this class report."));
   }, [chosen, query]);
 
   async function download(kind: "csv" | "xlsx") {
@@ -75,7 +75,7 @@ function Reports() {
       await downloadFile(withQuery("/api/v1/reports/classes/" + encodeURIComponent(chosen) + "/report." + kind, query),
         "Class " + chosen + " report." + kind);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not prepare the file. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not prepare the file. Please try again.");
     }
   }
 

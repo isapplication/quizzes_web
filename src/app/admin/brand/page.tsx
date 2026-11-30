@@ -17,7 +17,7 @@ const FILES: { kind: Kind; title: string; hint: string; accept: string }[] = [
   { kind: "background", title: "Game background", hint: "PNG or JPG, up to 2 MB. Shown behind live game screens, under a dark layer so the words stay easy to read. A wide picture works best.", accept: "image/png,image/jpeg" },
 ];
 
-/** Defaults shown until the school picks its own: Quizplayo's blue, navy and amber. */
+/** Defaults shown until the school picks its own: IS Quiz's blue, navy and amber. */
 // Same as the defaults in theme/tokens.css (#0b66e4 keeps white button text at WCAG AA).
 const DEFAULTS = { primary: "#0b66e4", secondary: "#001b47", accent: "#f28c28" };
 
@@ -44,11 +44,11 @@ function Brand() {
         setBrand(b);
         setColors({ ...DEFAULTS, ...b.colors });
       })
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your brand settings."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your brand settings."));
   }, []);
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">Brand settings are for your school&apos;s Quizplayo admins.</div>;
+    return <div className="alert alert-danger">Brand settings are for your school&apos;s IS Quiz admins.</div>;
   }
 
   async function run(label: string, work: () => Promise<SchoolBrand>, done: string) {
@@ -61,7 +61,7 @@ function Brand() {
       applyIcon(b.iconUrl);
       setSaved(done);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save that. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not save that. Please try again.");
     } finally {
       setBusy(null);
     }
@@ -89,7 +89,7 @@ function Brand() {
   return (
     <div className="stack">
       <PageHeader title="Brand settings"
-                  description={<>Make Quizplayo look like {me.school.name}. Teachers and students see your logo, icon, colours
+                  description={<>Make IS Quiz look like {me.school.name}. Teachers and students see your logo, icon, colours
                     and terms on every page and on your school&apos;s sign-in page.</>} />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {saved && <div className="alert alert-success" role="status">{saved}</div>}
@@ -119,7 +119,7 @@ function Brand() {
                   {busy === "colors" ? "Saving…" : "Save colours"}
                 </button>
                 <button className="btn btn-light" type="button" onClick={() => setColors(DEFAULTS)} disabled={busy !== null}>
-                  Back to Quizplayo colours
+                  Back to IS Quiz colours
                 </button>
               </div>
             </section>

@@ -85,7 +85,7 @@ export function LtiApprovals({ onError, onNotice }: { onError: (m: string | null
     <section className="stack" aria-labelledby="lti-approvals">
       <h2 id="lti-approvals">LMS registrations</h2>
       <p className="muted">
-        A school&apos;s LMS works with Quizplayo only after you approve it here. Check that the issuer and client ID really
+        A school&apos;s LMS works with IS Quiz only after you approve it here. Check that the issuer and client ID really
         belong to that school&apos;s LMS: if another school registered them first, it could receive their launches.
       </p>
       <div className="segmented con-segmented" role="tablist" aria-label="Show">

@@ -97,7 +97,7 @@ describe("saving and testing", () => {
 });
 
 describe("words the pages show", () => {
-  it("names the provider in the consent and never says Quizplayo pays", () => {
+  it("names the provider in the consent and never says IS Quiz pays", () => {
     expect(consentText("OpenAI")).toBe("Quiz topics and teaching material are sent to OpenAI under your account; student names are never sent.");
   });
 

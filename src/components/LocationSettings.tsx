@@ -89,7 +89,7 @@ export function LocationSettings({ onError, onNotice }: {
         setCountries(c);
         fill(s);
       })
-      .catch((e: unknown) => onError(e instanceof ApiError ? e.message : "Quizplayo could not load the settings."));
+      .catch((e: unknown) => onError(e instanceof ApiError ? e.message : "IS Quiz could not load the settings."));
   }, [onError]);
 
   useEffect(() => {
@@ -135,9 +135,9 @@ export function LocationSettings({ onError, onNotice }: {
       });
       fill(s);
       setTest(null);
-      onNotice("Saved. Every Quizplayo server uses the new settings within 10 seconds.");
+      onNotice("Saved. Every IS Quiz server uses the new settings within 10 seconds.");
     } catch (e) {
-      onError(e instanceof ApiError ? e.message : "Quizplayo could not save the settings. Please try again.");
+      onError(e instanceof ApiError ? e.message : "IS Quiz could not save the settings. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -148,7 +148,7 @@ export function LocationSettings({ onError, onNotice }: {
     try {
       setTest(await api<Visitor>("/api/v1/platform/settings/location/test"));
     } catch (e) {
-      onError(e instanceof ApiError ? e.message : "Quizplayo could not test the location lookup.");
+      onError(e instanceof ApiError ? e.message : "IS Quiz could not test the location lookup.");
     }
   }
 

@@ -32,7 +32,7 @@ export function StarterShelf({ grades, firstGrade, onChangeGrades }: {
     setShelf(null);
     setError(null);
     api<Shelf>("/api/v1/starter-shelf?grade=" + grade).then(setShelf)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your starter quizzes."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your starter quizzes."));
   }, [grade]);
 
   if (shelf && !shelf.enabled) return null;
@@ -43,7 +43,7 @@ export function StarterShelf({ grades, firstGrade, onChangeGrades }: {
     try {
       setShelf(await api<Shelf>("/api/v1/starter-shelf/shuffle", { method: "POST", body: { grade } }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not pick other quizzes. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not pick other quizzes. Please try again.");
     }
     setBusy(false);
   }
@@ -54,7 +54,7 @@ export function StarterShelf({ grades, firstGrade, onChangeGrades }: {
         <div>
           <h2 id="shelf-title" style={{ margin: 0 }}>Ready to play</h2>
           <p className="muted" style={{ margin: "4px 0 0" }}>
-            Starter quizzes from the Quizplayo library. Host one as it is, or edit your own copy.
+            Starter quizzes from the IS Quiz library. Host one as it is, or edit your own copy.
           </p>
         </div>
         {onChangeGrades && <button type="button" className="btn btn-light" onClick={onChangeGrades}>Change grades</button>}

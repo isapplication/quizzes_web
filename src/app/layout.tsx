@@ -13,14 +13,14 @@ const sans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Quizplayo: quizzes and live games for schools", template: "%s · Quizplayo" },
-  description: "Quizplayo: quizzes and live games for schools",
+  title: { default: "IS Quiz: quizzes and live games for schools", template: "%s · IS Quiz" },
+  description: "IS Quiz: quizzes and live games for schools",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#001b47",
+  themeColor: "#027fff",
 };
 
 // Every page is rendered per request, so Next.js can put this response's CSP nonce (middleware.ts) on its scripts.

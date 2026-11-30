@@ -56,7 +56,7 @@ function ImportSlides() {
       router.push("/teacher/quiz/" + made.quizId + "/edit");
     } catch (e) {
       setError(e instanceof ApiError ? e.message
-        : "Quizplayo could not import that deck. Check your internet connection and try again.");
+        : "IS Quiz could not import that deck. Check your internet connection and try again.");
       setBusy(false);
     }
   }
@@ -99,7 +99,7 @@ function ImportSlides() {
         <p className="hint" role="status">
           {busy
             ? "Reading your slides and drawing each one. A long deck can take a minute; please keep this page open."
-            : "Your deck is read once. Quizplayo does not keep the file itself, only the slides it made."}
+            : "Your deck is read once. IS Quiz does not keep the file itself, only the slides it made."}
         </p>
         <div className="row">
           <button className="btn btn-primary" type="submit" disabled={busy || !file}>

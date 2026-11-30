@@ -17,7 +17,7 @@ interface Template {
 }
 
 /**
- * Platform console → Emails → Templates: every kind of email Quizplayo sends, as people get it, with sample data
+ * Platform console → Emails → Templates: every kind of email IS Quiz sends, as people get it, with sample data
  * (never a real person's). Where this server sends emails, the team can send themselves a test copy of one.
  */
 export function EmailTemplates({ onError, onNotice }: { onError: (m: string | null) => void; onNotice: (m: string | null) => void }) {
@@ -48,7 +48,7 @@ export function EmailTemplates({ onError, onNotice }: { onError: (m: string | nu
     <section className="stack" aria-labelledby="templates-title">
       <h2 id="templates-title">Email templates</h2>
       <p className="muted">
-        Every email Quizplayo sends, shown with sample data. {data.mailOn
+        Every email IS Quiz sends, shown with sample data. {data.mailOn
           ? "You can send yourself a test copy of any of them."
           : "Emails are switched off on this server, so test copies can't be sent; every real email is still stored under Sent emails."}
       </p>

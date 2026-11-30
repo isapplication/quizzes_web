@@ -94,7 +94,7 @@ function PlatformConsole() {
     return (
       <StatusCard tone="problem" title="Platform team only"
                   actions={[{ label: "Sign in to the platform console", href: "/platform/sign-in", primary: true }]}>
-        This page is for the Quizplayo platform team.
+        This page is for the IS Quiz platform team.
       </StatusCard>
     );
   }

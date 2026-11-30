@@ -45,7 +45,7 @@ function WriteAQuestion() {
       setListError(null);
     } catch (e) {
       setMine([]);
-      setListError(e instanceof ApiError ? e.message : "Quizplayo could not load your questions. Please try again.");
+      setListError(e instanceof ApiError ? e.message : "IS Quiz could not load your questions. Please try again.");
     }
   }, []);
 
@@ -81,7 +81,7 @@ function WriteAQuestion() {
       setSent("Sent to your teacher. It is in your list below while they look at it.");
       await load();
     } catch (e) {
-      setErrors([e instanceof ApiError ? e.message : "Quizplayo could not send your question. Please try again."]);
+      setErrors([e instanceof ApiError ? e.message : "IS Quiz could not send your question. Please try again."]);
       summary.current?.focus();
     } finally {
       setSending(false);
@@ -93,7 +93,7 @@ function WriteAQuestion() {
       await api("/api/v1/student-questions/" + question.id, { method: "DELETE" });
       await load();
     } catch (e) {
-      setListError(e instanceof ApiError ? e.message : "Quizplayo could not take that question back. Please try again.");
+      setListError(e instanceof ApiError ? e.message : "IS Quiz could not take that question back. Please try again.");
     }
   }
 

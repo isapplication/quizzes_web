@@ -14,10 +14,10 @@ function message(e: unknown, fallback: string): string {
 }
 
 /**
- * The platform console's Emails tab: every email Quizplayo stored, to every recipient, newest first, with the provider,
+ * The platform console's Emails tab: every email IS Quiz stored, to every recipient, newest first, with the provider,
  * From, Reply-To, To, CC, BCC and attachments it was sent with. Opening one, showing its code or link, and downloading
  * an attachment are logged. With mail off this is how a code or link reaches the person: copy it and pass
- * it on. Only the Quizplayo team sees this page.
+ * it on. Only the IS Quiz team sees this page.
  */
 export function EmailConsole({ onError, onNotice }: { onError: (m: string | null) => void; onNotice: (m: string | null) => void }) {
   const [status, setStatus] = useState("");
@@ -41,7 +41,7 @@ export function EmailConsole({ onError, onNotice }: { onError: (m: string | null
 
   const load = useCallback(() => {
     setPage(null);
-    api<ConsolePage>(query()).then(setPage).catch((e: unknown) => onError(message(e, "Quizplayo could not load the emails.")));
+    api<ConsolePage>(query()).then(setPage).catch((e: unknown) => onError(message(e, "IS Quiz could not load the emails.")));
   }, [query, onError]);
   useEffect(load, [load]);
 
@@ -52,7 +52,7 @@ export function EmailConsole({ onError, onNotice }: { onError: (m: string | null
       const r = await api<ConsolePage>(query(page.emails[page.emails.length - 1].createdAt));
       setPage({ ...r, emails: [...page.emails, ...r.emails] });
     } catch (e) {
-      onError(message(e, "Quizplayo could not load more emails."));
+      onError(message(e, "IS Quiz could not load more emails."));
     }
     setLoadingMore(false);
   }
@@ -61,7 +61,7 @@ export function EmailConsole({ onError, onNotice }: { onError: (m: string | null
     <section className="stack" aria-labelledby="emails-title">
       <h2 id="emails-title">Emails</h2>
       <p className="muted">
-        Every email Quizplayo writes is stored here with what happened to it and what it was sent with. Opening an email,
+        Every email IS Quiz writes is stored here with what happened to it and what it was sent with. Opening an email,
         showing its code or link and downloading an attachment are written to the audit log.
       </p>
       {page?.mailOn && <p className="muted">Emails are sent through <strong>{page.provider}</strong>.</p>}
@@ -201,7 +201,7 @@ function EmailDialog({ email, mailOn, onClose, onSentAgain }: {
   useEffect(() => {
     dialog.current?.showModal();
     api<ConsoleDetail>("/api/v1/platform/emails/" + email.id).then(setDetail)
-      .catch((e: unknown) => setError(message(e, "Quizplayo could not open this email.")));
+      .catch((e: unknown) => setError(message(e, "IS Quiz could not open this email.")));
   }, [email.id]);
 
   async function show() {
@@ -209,7 +209,7 @@ function EmailDialog({ email, mailOn, onClose, onSentAgain }: {
     try {
       setSecret(await api<{ secret: string; body: string }>(`/api/v1/platform/emails/${email.id}/secret`, { method: "POST" }));
     } catch (e) {
-      setError(message(e, "Quizplayo could not show the code or link."));
+      setError(message(e, "IS Quiz could not show the code or link."));
     }
   }
 
@@ -229,7 +229,7 @@ function EmailDialog({ email, mailOn, onClose, onSentAgain }: {
     try {
       await downloadFile(`/api/v1/platform/emails/${email.id}/attachments/${f.id}`, f.name);
     } catch (e) {
-      setError(message(e, `Quizplayo could not download "${f.name}".`));
+      setError(message(e, `IS Quiz could not download "${f.name}".`));
     }
   }
 
@@ -240,7 +240,7 @@ function EmailDialog({ email, mailOn, onClose, onSentAgain }: {
       const r = await api<{ message: string }>(`/api/v1/platform/emails/${email.id}/send-again`, { method: "POST" });
       onSentAgain(r.message);
     } catch (e) {
-      setError(message(e, "Quizplayo could not send it again."));
+      setError(message(e, "IS Quiz could not send it again."));
       setBusy(false);
     }
   }

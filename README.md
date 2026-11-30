@@ -1,6 +1,6 @@
 # quizplayo-web
 
-The Quizplayo web app: landing page, school registration, teacher screens (library and starter shelf, AI Studio, live game
+The IS Quiz web app: landing page, school registration, teacher screens (library and starter shelf, AI Studio, live game
 host), student play screens, school setup, Brand settings and the platform console. Next.js 15, React 19,
 TypeScript. Deployed to **Vercel**.
 
@@ -10,7 +10,7 @@ straight to the game server address the API hands out.
 
 ## Run locally
 
-Clone `quizplayo-platform` next to this folder and start its services (VS Code "Quizplayo: all", or
+Clone `quizplayo-platform` next to this folder and start its services (VS Code "IS Quiz: all", or
 `../quizplayo-platform/scripts/start.sh`, which also starts this app). On its own:
 
 ```bash

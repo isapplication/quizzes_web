@@ -34,7 +34,7 @@ export default function VerifyEmail() {
       .then(() => setState("done"))
       .catch((e: unknown) => {
         setState("failed");
-        setMessage(e instanceof ApiError ? e.message : "Quizplayo could not confirm your email. Please try again.");
+        setMessage(e instanceof ApiError ? e.message : "IS Quiz could not confirm your email. Please try again.");
       });
   }, []);
 
@@ -43,7 +43,7 @@ export default function VerifyEmail() {
       {state === "working" && <LoadingState rows={2} label="Confirming your email" />}
       {state === "done" && (
         <StatusCard tone="success" title="Your email is confirmed"
-                    actions={[{ label: "Go to Quizplayo", href: "/home", primary: true }]}>
+                    actions={[{ label: "Go to IS Quiz", href: "/home", primary: true }]}>
           <p>Thank you. Schools can now invite you, and your account is safer.</p>
         </StatusCard>
       )}

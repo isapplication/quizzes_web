@@ -28,7 +28,7 @@ export function FindSchool() {
           setFound(list);
           setError(null);
         })
-        .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not search right now."));
+        .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not search right now."));
     }, 250);
     return () => clearTimeout(timer);
   }, [query]);
@@ -49,7 +49,7 @@ export function FindSchool() {
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {found && found.length === 0 && (
         <p className="muted">
-          No school on Quizplayo matches &quot;{query.trim()}&quot;. Check the spelling, or{" "}
+          No school on IS Quiz matches &quot;{query.trim()}&quot;. Check the spelling, or{" "}
           <Link href="/sign-up/school">sign up your school</Link>.
         </p>
       )}

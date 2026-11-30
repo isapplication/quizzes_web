@@ -102,7 +102,7 @@ export function deckProblem(file: { name: string; size: number }): string | null
     if (name.endsWith(".ppt")) return "That is an older .ppt file. Open it in PowerPoint and save it as a .pptx file.";
     if (name.endsWith(".key")) return "That is a Keynote file. In Keynote, choose File, Export To, PowerPoint.";
     if (name.endsWith(".odp")) return "In your presentation program, save a copy as a .pptx file, then choose that.";
-    if (name.endsWith(".pdf")) return "A PDF has no slides Quizplayo can read. Choose the PowerPoint deck it was made from.";
+    if (name.endsWith(".pdf")) return "A PDF has no slides IS Quiz can read. Choose the PowerPoint deck it was made from.";
     return "Choose a PowerPoint .pptx file. From Google Slides, use File, Download, Microsoft PowerPoint (.pptx).";
   }
   if (file.size === 0) return "That file is empty. Choose a deck that has slides in it.";

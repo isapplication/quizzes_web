@@ -36,7 +36,7 @@ function StudentTimeline() {
     setReport(null);
     setError(null);
     api<StudentReport>(withQuery("/api/v1/reports/students/" + userId, rangeQuery({ from, to }))).then(setReport)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this student's report."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load this student's report."));
   }, [userId, from, to]);
 
   function set(next: Record<string, string>) {

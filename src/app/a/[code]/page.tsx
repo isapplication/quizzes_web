@@ -105,7 +105,7 @@ export default function AssignmentPage() {
       setFresh(item.code);
       sound("build");
     } catch (err) {
-      setBuildError(err instanceof ApiError ? err.message : "Quizplayo could not build that. Please try again.");
+      setBuildError(err instanceof ApiError ? err.message : "IS Quiz could not build that. Please try again.");
     }
     setBusy(false);
   }
@@ -137,7 +137,7 @@ export default function AssignmentPage() {
           setKey(null);
         }
       }
-    }).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not open this assignment."));
+    }).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not open this assignment."));
   }, [code]);
 
   async function start(e?: React.FormEvent) {
@@ -147,7 +147,7 @@ export default function AssignmentPage() {
     try {
       keep(await api<PlayState>("/api/v1/assignments/play/" + code + "/start", { method: "POST", body: { nickname } }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not start the assignment. Please try again.");
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not start the assignment. Please try again.");
     }
     setBusy(false);
   }
@@ -170,7 +170,7 @@ export default function AssignmentPage() {
       if (type === "CARD" || slide || gone) setState(r.state);
       else setFeedback({ ...r, chosen: "choice" in given ? [given.choice] : "choices" in given ? given.choices : [] });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not save your answer. Please try again.");
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not save your answer. Please try again.");
     }
     setBusy(false);
   }

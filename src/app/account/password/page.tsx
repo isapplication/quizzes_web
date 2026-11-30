@@ -9,7 +9,7 @@ import { PageHeader, StatusCard } from "@/components/ui/States";
 
 /**
  * Choosing a password: a student right after the school set or reset theirs (or whenever they like); a teacher or
- * admin for their Quizplayo account, including one who has only signed in with email codes so far.
+ * admin for their IS Quiz account, including one who has only signed in with email codes so far.
  */
 export default function PasswordPage() {
   return (
@@ -35,7 +35,7 @@ function ChangePassword() {
     return (
       <div className="stack narrow-page">
         <PageHeader title="Your password" />
-        <div className="alert"><Info aria-hidden="true" /><span>You sign in through your school&apos;s own system, so you have no Quizplayo password.</span></div>
+        <div className="alert"><Info aria-hidden="true" /><span>You sign in through your school&apos;s own system, so you have no IS Quiz password.</span></div>
       </div>
     );
   }
@@ -51,7 +51,7 @@ function ChangePassword() {
       await api("/api/v1/auth/password", { method: "POST", body: { currentPassword: current, newPassword: next } });
       setDone(true);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not change your password. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not change your password. Please try again.");
     } finally {
       setBusy(false);
     }

@@ -50,7 +50,7 @@ export interface Me {
   platformTeam: boolean;
   /** How this person signed in this time: SSO, PASSWORD, EMAIL_CODE, SIGN_UP, PLATFORM or SWITCH. */
   signedInWith: string;
-  /** Their Quizplayo account (teachers and admins); null for students and school-portal sign-ins. */
+  /** Their IS Quiz account (teachers and admins); null for students and school-portal sign-ins. */
   account: { email: string; verified: boolean; workspaces: number } | null;
   /** The server sends emails. False: they are only stored (Communication), so screens never say "we emailed". */
   mailOn: boolean;
@@ -83,7 +83,7 @@ export function useMe(): Me {
 
 /**
  * Whose look a screen shows (the Quiz API's ShownBrand): your own pages follow your school; a game follows the
- * school hosting it. "quizplayo" means Quizplayo's own look.
+ * school hosting it. "quizplayo" means IS Quiz's own look.
  */
 export interface ShownBrand {
   owner: "school" | "quizplayo";
@@ -108,7 +108,7 @@ export function ownBrand(me: Me): ShownBrand {
   };
 }
 
-/** Back to Quizplayo's own colours (drops every school colour set by applyTheme). */
+/** Back to IS Quiz's own colours (drops every school colour set by applyTheme). */
 export function resetTheme() {
   const style = document.documentElement.style;
   for (const name of Array.from(style)) {
@@ -116,7 +116,7 @@ export function resetTheme() {
   }
 }
 
-/** Applies the school's School Setup colours over the Quizplayo defaults (only known theme variables). */
+/** Applies the school's School Setup colours over the IS Quiz defaults (only known theme variables). */
 export function applyTheme(theme: Record<string, string>) {
   const allowed = THEME_VARIABLES;
   for (const [name, value] of Object.entries(theme)) {
@@ -126,7 +126,7 @@ export function applyTheme(theme: Record<string, string>) {
   }
 }
 
-/** Uses the school's own browser icon, or Quizplayo's when it has none. */
+/** Uses the school's own browser icon, or IS Quiz's when it has none. */
 export function applyIcon(iconUrl: string | null | undefined) {
   let link = document.querySelector<HTMLLinkElement>("link[rel='icon'][data-school]");
   if (!iconUrl) {
@@ -180,7 +180,7 @@ export function MeProvider({ children }: { children: React.ReactNode }) {
           window.location.href = "/sign-in?next=" + encodeURIComponent(next);
           return;
         }
-        setError(e instanceof Error ? e.message : "Quizplayo could not load your account.");
+        setError(e instanceof Error ? e.message : "IS Quiz could not load your account.");
       });
   }, []);
 

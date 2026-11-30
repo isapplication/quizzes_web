@@ -36,7 +36,7 @@ function LibraryQuiz() {
 
   const load = useCallback(() => {
     api<LibraryDetail>("/api/v1/library/quizzes/" + id).then(setDetail)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this quiz."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load this quiz."));
   }, [id]);
   useEffect(load, [load]);
 
@@ -48,7 +48,7 @@ function LibraryQuiz() {
       router.push("/teacher/quiz/" + r.quizId + "/edit");
     } catch (e) {
       setNotice(null);
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not copy this quiz. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not copy this quiz. Please try again.");
       setCopying(false);
     }
   }

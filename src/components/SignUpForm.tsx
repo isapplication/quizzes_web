@@ -49,7 +49,7 @@ export function SignUpForm({ kind }: { kind: "teacher" | "school" }) {
           : { name, email, password, acceptTerms, website, next: nextFromUrl() };
       startTab(await api<Started>("/api/v1/auth/login/sign-up/" + kind, { method: "POST", body }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not create your account. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not create your account. Please try again.");
       setBusy(false);
     }
   }
@@ -76,7 +76,7 @@ export function SignUpForm({ kind }: { kind: "teacher" | "school" }) {
         <label htmlFor="su-name">Your name</label>
         <input id="su-name" type="text" autoComplete="name" required maxLength={120} value={name}
                onChange={(e) => setName(e.target.value)} placeholder="e.g. Huda Al-Harbi" />
-        {school && <p className="hint">You&apos;ll be the school&apos;s first Quizplayo admin.</p>}
+        {school && <p className="hint">You&apos;ll be the school&apos;s first IS Quiz admin.</p>}
       </div>
       <div className="field">
         <label htmlFor="su-email">{school ? "Your work email" : "Email"}</label>

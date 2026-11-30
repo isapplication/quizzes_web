@@ -590,7 +590,7 @@ function MemberView({ tenantId, userId, onBack, onOpenAccount, onError, onNotice
         {member.linked && <div className="hint">The school&apos;s own system also keeps this person: its next sync may change their name, role, grade or email here. Ask the school to change it there too.</div>}
         {guard && <div className="hint">{guard}</div>}
         {closed && <div className="alert alert-warning">This workspace is closed, so its people can&apos;t be changed. Restore it from Schools and teachers first.</div>}
-        <div className="hint">On Quizplayo since {when(member.firstSeenAt)} · last sign-in {when(member.lastSignInAt)}{archived && member.archivedAt ? " · archived " + when(member.archivedAt) : ""}</div>
+        <div className="hint">On IS Quiz since {when(member.firstSeenAt)} · last sign-in {when(member.lastSignInAt)}{archived && member.archivedAt ? " · archived " + when(member.archivedAt) : ""}</div>
         {!closed && (archived ? (
           <div className="row con-tight">
             <button type="button" className="btn btn-primary" onClick={() => setDialog("restore")}>Restore here</button>
@@ -770,7 +770,7 @@ function MemberDialog({ kind, member, onClose, onDone }: {
       validate = () => grade === "" ? "Choose a grade." : Number(grade) === member.grade ? "That is already their grade." : null;
       lines.push(`Grade: ${gradeLabel(member.grade)} → ${grade === "" ? "—" : gradeLabel(Number(grade))}`);
       if (member.linked) effects.push("The school's own system may change the grade back at its next sync.");
-      else effects.push("Games and quizzes for their grade follow from the next time they open Quizplayo.");
+      else effects.push("Games and quizzes for their grade follow from the next time they open IS Quiz.");
       body = { grade: grade === "" ? null : Number(grade) };
       break;
     case "username":

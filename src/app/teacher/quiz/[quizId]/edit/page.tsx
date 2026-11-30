@@ -55,7 +55,7 @@ function Editor() {
         setQuestions(e.questions);
         latest.current = { quiz: e, questions: e.questions };
       })
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not open this quiz."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not open this quiz."));
   }, [quizId]);
 
   const save = useCallback(async (): Promise<boolean> => {
@@ -140,7 +140,7 @@ function Editor() {
       setQuiz((cur) => (cur ? { ...cur, published: done.published, unpublishedChanges: done.unpublishedChanges } : done));
       setNotice("Published. New games use this version; games already played keep theirs.");
     } catch (e) {
-      const text = e instanceof ApiError ? e.message : "Quizplayo could not publish the quiz. Please try again.";
+      const text = e instanceof ApiError ? e.message : "IS Quiz could not publish the quiz. Please try again.";
       setError(text);
       const at = /^Question (\d+):/.exec(text);
       if (at) setSelected(Number(at[1]) - 1);

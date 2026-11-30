@@ -48,7 +48,7 @@ function Workspaces() {
 
   const load = useCallback(() => {
     api<Workspace[]>("/api/v1/workspaces").then(setList)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your workspaces."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your workspaces."));
   }, []);
 
   useEffect(() => {
@@ -59,7 +59,7 @@ function Workspaces() {
     return (
       <div className="stack narrow-page">
         <PageHeader title="Your workspaces" />
-        <div className="alert"><Info aria-hidden="true" /><span>You signed in without a Quizplayo account, so you have one workspace: {me.school.name}.</span></div>
+        <div className="alert"><Info aria-hidden="true" /><span>You signed in without an IS Quiz account, so you have one workspace: {me.school.name}.</span></div>
       </div>
     );
   }
@@ -69,7 +69,7 @@ function Workspaces() {
     try {
       startTab(await api<Started>("/api/v1/workspaces/" + w.id + "/open", { method: "POST" }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not open that workspace.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not open that workspace.");
     }
   }
 
@@ -88,7 +88,7 @@ function Workspaces() {
       toast(`You left ${w.name}.`);
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not do that. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not do that. Please try again.");
     }
   }
 
@@ -135,7 +135,7 @@ function Workspaces() {
       <section className="card stack" aria-labelledby="ws-join">
         <h2 id="ws-join">Join a school</h2>
         <p className="muted">
-          Schools invite their teachers by email. If your school uses your email&apos;s domain on Quizplayo, you can also ask
+          Schools invite their teachers by email. If your school uses your email&apos;s domain on IS Quiz, you can also ask
           to join it here.
         </p>
         <JoinSchools inSchools={!!list?.some((w) => w.kind === "SCHOOL")} />
@@ -164,7 +164,7 @@ function CreateSchool() {
     try {
       startTab(await api<Started>("/api/v1/workspaces/school", { method: "POST", body: { schoolName, countryCode } }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not create the school. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not create the school. Please try again.");
       setBusy(false);
     }
   }

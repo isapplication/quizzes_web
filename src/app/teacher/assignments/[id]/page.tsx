@@ -32,7 +32,7 @@ function Results() {
 
   const load = useCallback(() => {
     api<AssignmentResults>("/api/v1/assignments/" + id + "/results").then(setResults)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the results."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the results."));
   }, [id]);
   useEffect(load, [load]);
 
@@ -47,7 +47,7 @@ function Results() {
       toast("The assignment is closed.");
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not close the assignment.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not close the assignment.");
     }
   }
 

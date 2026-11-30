@@ -37,7 +37,7 @@ function Pictures() {
     setPictures(null);
     setError(null);
     listPictures(which).then(setPictures).catch((e) =>
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not load your pictures. Please try again."));
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not load your pictures. Please try again."));
   }, []);
 
   useEffect(() => load(scope), [load, scope]);
@@ -116,7 +116,7 @@ function PictureCard({ picture: p, showOwner, onRemoved }: {
       await removePicture(p.mediaId);
       onRemoved();
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not remove the picture. Please try again.");
+      setProblem(e instanceof ApiError ? e.message : "IS Quiz could not remove the picture. Please try again.");
       setBusy(false);
     }
   }

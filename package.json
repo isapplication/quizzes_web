@@ -2,7 +2,7 @@
   "name": "is-quiz-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Quizplayo web app: teacher (bank, AI Studio, host screen) and student (join, play)",
+  "description": "IS Quiz web app: teacher (bank, AI Studio, host screen) and student (join, play)",
   "scripts": {
     "dev": "next dev -p ${PORT:-7100}",
     "build": "next build",

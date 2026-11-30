@@ -32,7 +32,7 @@ export default function LtiPickPage() {
 
 /**
  * The LMS's "add content" (LTI deep linking): /lti/pick?dl=<id>. The teacher picks one of their own published quizzes
- * or a library quiz, with an optional due time; Quizplayo makes a class assignment and hands the LMS a signed answer,
+ * or a library quiz, with an optional due time; IS Quiz makes a class assignment and hands the LMS a signed answer,
  * which this page posts back to the LMS (that returns the teacher to their course).
  */
 function Pick() {
@@ -55,7 +55,7 @@ function Pick() {
   useEffect(() => {
     if (!dl || !isStaff(me)) return;
     api<DeepLinkInfo>("/api/v1/lti/deep-links/" + encodeURIComponent(dl)).then(setInfo)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this request from your LMS."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load this request from your LMS."));
   }, [dl, me]);
 
   // Once the LMS's answer is in the page, post it back: the LMS takes the teacher back to the course.
@@ -82,17 +82,17 @@ function Pick() {
       });
       setSending(r);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not add this quiz to the course.");
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not add this quiz to the course.");
       setBusy(false);
     }
   }
 
   if (!isStaff(me)) {
-    return <div className="alert alert-danger">Only teachers can add Quizplayo to a course.</div>;
+    return <div className="alert alert-danger">Only teachers can add IS Quiz to a course.</div>;
   }
   if (dl === undefined) return <LoadingState rows={3} label="Loading" />;
   if (dl === null) {
-    return <ErrorState message="This page needs a request from your LMS. Add Quizplayo from your course again." />;
+    return <ErrorState message="This page needs a request from your LMS. Add IS Quiz from your course again." />;
   }
   if (!info) return error ? <ErrorState message={error} /> : <LoadingState rows={3} label="Loading the course" />;
 
@@ -152,7 +152,7 @@ function MyQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose: (c: 
 
   useEffect(() => {
     api<QuizSummary[]>("/api/v1/content/quizzes/mine").then((list) => setQuizzes(list.filter((q) => q.versionId)))
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your quizzes."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your quizzes."));
   }, []);
 
   const shown = useMemo(() => (quizzes ?? []).filter((q) =>
@@ -203,7 +203,7 @@ function LibraryQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose:
     const u = new URLSearchParams({ page: "0" });
     if (q) u.set("q", q);
     api<LibraryPage>("/api/v1/library/quizzes?" + u.toString()).then((r) => { setCards(r.quizzes); setMore(r.more); })
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the library."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the library."));
   }, [q]);
 
   async function loadMore() {
@@ -215,7 +215,7 @@ function LibraryQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose:
       setMore(r.more);
       setPage(page + 1);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not load more of the library.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not load more of the library.");
     }
   }
 

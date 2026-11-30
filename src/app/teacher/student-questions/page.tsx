@@ -39,7 +39,7 @@ function StudentQuestions() {
     } catch (e) {
       setWaiting([]);
       setQuizzes([]);
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not load the questions your students sent.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not load the questions your students sent.");
     }
   }, []);
 
@@ -55,7 +55,7 @@ function StudentQuestions() {
       setDone(said);
       await load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save that. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not save that. Please try again.");
     } finally {
       setBusy(null);
     }

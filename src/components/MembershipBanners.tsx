@@ -28,7 +28,7 @@ function useSuggestions(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     api<Suggestions>("/api/v1/join-requests/suggestions").then(setData)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not look for your school."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not look for your school."));
   }, [enabled]);
   return { data, setData, error };
 }
@@ -38,7 +38,7 @@ async function askToJoin(s: Suggestion, message: string): Promise<string | null>
     await api("/api/v1/join-requests", { method: "POST", body: { tenantId: s.tenantId, message: message || null } });
     return null;
   } catch (e) {
-    return e instanceof ApiError ? e.message : "Quizplayo could not send your request. Please try again.";
+    return e instanceof ApiError ? e.message : "IS Quiz could not send your request. Please try again.";
   }
 }
 
@@ -56,8 +56,8 @@ export function JoinSchools({ inSchools = false }: { inSchools?: boolean }) {
   if (data.schools.length === 0) {
     return (
       <p className="pub-flush">
-        {inSchools ? "No other school" : "No school"} on Quizplayo uses <strong>@{data.domain}</strong>
-        {inSchools ? " that you're not part of already" : " yet"}. Ask your school&apos;s Quizplayo admin to invite you.
+        {inSchools ? "No other school" : "No school"} on IS Quiz uses <strong>@{data.domain}</strong>
+        {inSchools ? " that you're not part of already" : " yet"}. Ask your school&apos;s IS Quiz admin to invite you.
       </p>
     );
   }
@@ -134,8 +134,8 @@ export function JoinSuggestion() {
   }
 
   return (
-    <div className="alert home-callout" role="region" aria-label="Your school on Quizplayo">
-      <span>Is <strong>{s.name}</strong> your school? It uses <strong>@{data!.domain}</strong> on Quizplayo.
+    <div className="alert home-callout" role="region" aria-label="Your school on IS Quiz">
+      <span>Is <strong>{s.name}</strong> your school? It uses <strong>@{data!.domain}</strong> on IS Quiz.
         {problem && <><br /><span role="alert">{problem}</span></>}</span>
       <span className="row pub-tight">
         <button type="button" className="btn btn-primary" onClick={ask}>Ask to join</button>
@@ -147,7 +147,7 @@ export function JoinSuggestion() {
 
 /**
  * On the dashboard of a teacher who came from their school's own system, when their school email already has a
- * confirmed Quizplayo account: link the two by proving the account once (its password, or a code by email).
+ * confirmed IS Quiz account: link the two by proving the account once (its password, or a code by email).
  */
 export function LinkAccountOffer() {
   const me = useMe();
@@ -174,7 +174,7 @@ export function LinkAccountOffer() {
     try {
       setLinkToken((await api<{ linkToken: string }>("/api/v1/account-link/start", { method: "POST" })).linkToken);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not start linking. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not start linking. Please try again.");
     }
     setBusy(false);
   }
@@ -187,7 +187,7 @@ export function LinkAccountOffer() {
       setMode("code");
       setNotice(r.message);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not send the code. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not send the code. Please try again.");
     }
     setBusy(false);
   }
@@ -202,15 +202,15 @@ export function LinkAccountOffer() {
       startTab(r);
     } catch (e) {
       if (e instanceof ApiError && e.code === "link_expired") setLinkToken(null);
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not link your account. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not link your account. Please try again.");
       setBusy(false);
     }
   }
 
   return (
-    <div className="card stack" role="region" aria-label="Link your Quizplayo account">
+    <div className="card stack" role="region" aria-label="Link your IS Quiz account">
       <p>
-        You already have a Quizplayo account with <strong>{offer.email}</strong>. Link it to {me.school.name} to switch
+        You already have an IS Quiz account with <strong>{offer.email}</strong>. Link it to {me.school.name} to switch
         between them without signing in again.
       </p>
       {!linkToken ? (
@@ -220,7 +220,7 @@ export function LinkAccountOffer() {
           {notice && <div className="alert alert-success">{notice}</div>}
           {mode === "password" ? (
             <div className="field">
-              <label htmlFor="link-password">Your Quizplayo password</label>
+              <label htmlFor="link-password">Your IS Quiz password</label>
               <PasswordInput id="link-password" value={password} onChange={setPassword} autoComplete="current-password" />
             </div>
           ) : (

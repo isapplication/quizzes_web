@@ -1,9 +1,9 @@
 /*
- * Quizplayo design tokens, in three layers.
+ * IS Quiz design tokens, in three layers.
  *
- * 1. School theme: the defaults are the Quizplayo theme (plan-structure-sso-theme.md, section 4). At sign-in the app
- *    replaces them with the school's own School Setup / Brand values (lib/me.tsx applyTheme), so a school sees its
- *    colours without code changes.
+ * 1. School theme: the defaults are International Schooling's own colours (internationalschooling.org) —
+ *    an interim look while the brand is undecided. At sign-in the app replaces them with the school's own
+ *    School Setup / Brand values (lib/me.tsx applyTheme), so a school sees its colours without code changes.
  * 2. System tokens: type, spacing, radius, shadow, motion and sizes. The same for every school.
  * 3. Colour roles: worked out from layer 1 with color-mix() and contrast-color(), so they follow the school's colours.
  *
@@ -12,24 +12,24 @@
 
 /* ---------- 1. School theme ---------- */
 :root {
-  /* #0b66e4, not #007fff: white text on it is 5.2:1 (WCAG AA); on #007fff it was 3.8:1. */
-  --pc: #0b66e4;
-  --plc: #eaf2fa;
-  --pgc: linear-gradient(90deg, #0B65FF, #2862C5);
-  --sc: #001b47;
-  --slc: #f9f3fb;
-  --tc: #f28c28;
-  --tlc: #fff1e3;
-  --fc: #2862C5;
-  --flc: #fef5da;
+  /* International Schooling's own blue. --on-pc below works out readable text automatically. */
+  --pc: #027fff;
+  --plc: #eff6ff;
+  --pgc: linear-gradient(90deg, #027fff, #1447e6);
+  --sc: #0b2a52;
+  --slc: #eef3fa;
+  --tc: #3fa53b;
+  --tlc: #eaf7e9;
+  --fc: #1447e6;
+  --flc: #e7effe;
   --success: #1f8a4c;
   --warning: #f7b924;
   --danger: #d92550;
 
-  /* Neutrals for text, borders and page background. */
+  /* Neutrals for text, borders and page background. --page matches internationalschooling.org's own body tint. */
   --ink: #1f2a3d;
   --muted: #5b6577;
-  --page: #f6f8fb;
+  --page: #f7fbff;
   --card: #ffffff;
   --on-dark: #ffffff;
 
@@ -48,8 +48,8 @@
   --a6: var(--tc);
   --a6-text: var(--sc);
 
-  /* The Quizplayo logo's amber "playo" (the product mark, not a school colour). */
-  --brand-amber: #ffc233;
+  /* An accent used for "you are here" markers (registration progress). Named for history; it is IS green now. */
+  --brand-amber: var(--tc);
 }
 
 /* ---------- 2. System tokens ---------- */

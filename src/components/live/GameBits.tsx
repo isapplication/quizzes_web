@@ -4,6 +4,7 @@ import { type CSSProperties, useEffect } from "react";
 import { AnswerShape } from "@/components/AnswerShape";
 import { LogoMark } from "@/components/Logo";
 import { useCountdown } from "@/components/Stage";
+import { BRAND } from "@/lib/brand";
 import type { ShownBrand } from "@/lib/me";
 
 /** The sound switch on a game screen: a drawn speaker (emoji are missing on some devices) and the words. */
@@ -50,7 +51,7 @@ export function LastSecondsTicks({ until, serverNow, tick, from = 5 }: {
 }
 
 /**
- * The top of the join page: the hosting school's logo and name once the PIN is known, otherwise the Quizplayo mark,
+ * The top of the join page: the hosting school's logo and name once the PIN is known, otherwise the IS Quiz mark,
  * with the four answer shapes drifting behind it.
  */
 export function JoinHero({ brand, title, subtitle }: { brand?: ShownBrand | null; title: string; subtitle?: string }) {
@@ -70,7 +71,7 @@ export function JoinHero({ brand, title, subtitle }: { brand?: ShownBrand | null
       ) : (
         <span className="gl-hero-mark">
           <LogoMark size={88} />
-          <span className="logo-word gl-hero-word" aria-label="Quizplayo">Quiz<span className="logo-play">playo</span></span>
+          <span className="logo-word gl-hero-word" aria-label={BRAND.name}>{BRAND.name}</span>
         </span>
       )}
       <h1 className="gl-hero-title">{title}</h1>

@@ -1,4 +1,4 @@
-/** The shared Quizplayo library and a workspace's starter shelf (quizplayo-docs/docs/starter-library-plan.md). */
+/** The shared IS Quiz library and a workspace's starter shelf (quizplayo-docs/docs/starter-library-plan.md). */
 
 export interface LibraryCard {
   libraryQuizId: string;
@@ -9,7 +9,7 @@ export interface LibraryCard {
   subject: string;
   unit: string | null;
   /**
-   * AI: written by the Quizplayo library generator; BANK: from the original question bank (not re-checked yet);
+   * AI: written by the IS Quiz library generator; BANK: from the original question bank (not re-checked yet);
    * SAMPLE: written by the generator's stand-in, for testing only.
    */
   origin: "AI" | "BANK" | "SAMPLE";

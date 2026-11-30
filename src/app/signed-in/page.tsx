@@ -24,7 +24,7 @@ export default function SignedIn() {
       .catch((e: unknown) => {
         setProblem(e instanceof ApiError && e.status === 401
           ? "Your sign-in did not finish, or it has already ended. Please sign in again."
-          : e instanceof Error ? e.message : "Quizplayo could not finish signing you in.");
+          : e instanceof Error ? e.message : "IS Quiz could not finish signing you in.");
       });
   }, []);
 

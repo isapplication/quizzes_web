@@ -18,7 +18,7 @@ interface SchoolPage {
   brand: SchoolBrand;
 }
 
-/** A school's own Quizplayo sign-in page, /s/<school code>, in the school's colours. Public. */
+/** A school's own IS Quiz sign-in page, /s/<school code>, in the school's colours. Public. */
 export default function SchoolSignIn({ params }: { params: Promise<{ code: string }> }) {
   const { code } = use(params);
   const [school, setSchool] = useState<SchoolPage | null>(null);
@@ -36,7 +36,7 @@ export default function SchoolSignIn({ params }: { params: Promise<{ code: strin
         setMethods(m.methods);
         setSchool(s);
       })
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this school."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load this school."));
   }, [code]);
 
   return (
@@ -56,11 +56,11 @@ export default function SchoolSignIn({ params }: { params: Promise<{ code: strin
                 <img className="school-hero-logo" src={school.brand.logoUrl} alt={school.name + " logo"} />
               )}
               <h1>{school.name}</h1>
-              <p className="pub-school-sub">{school.city ? school.city + " · " : ""}Quizplayo</p>
+              <p className="pub-school-sub">{school.city ? school.city + " · " : ""}IS Quiz</p>
             </div>
             <div className="card stack pub-school-card">
               {school.status === "SUSPENDED" ? (
-                <div className="alert alert-warning">Quizplayo is paused for {school.name}. Please contact your school.</div>
+                <div className="alert alert-warning">IS Quiz is paused for {school.name}. Please contact your school.</div>
               ) : (
                 <>
                   <h2>Sign in</h2>

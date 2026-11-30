@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Logo } from "@/components/Logo";
 import { applyIcon, applyTheme, resetTheme, ShownBrand } from "@/lib/me";
 
-/** The owner's mark in a screen's bar: the school's logo and name, or the Quizplayo logo. */
+/** The owner's mark in a screen's bar: the school's logo and name, or the IS Quiz logo. */
 export function OwnerBrandMark({ brand, size = 28 }: { brand: ShownBrand | null | undefined; size?: number }) {
   if (!brand || brand.owner !== "school") {
     return <span className="brand"><Logo size={size} /></span>;
@@ -20,7 +20,7 @@ export function OwnerBrandMark({ brand, size = 28 }: { brand: ShownBrand | null 
   );
 }
 
-/** Uses the owner's colours and browser icon while this screen is open (Quizplayo's own for "quizplayo"). */
+/** Uses the owner's colours and browser icon while this screen is open (IS Quiz's own for "quizplayo"). */
 export function useOwnerBrand(brand: ShownBrand | null | undefined) {
   useEffect(() => {
     if (!brand) return;

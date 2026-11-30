@@ -33,7 +33,7 @@ function NewQuiz() {
       const r = await api<{ quizId: string }>("/api/v1/content/quizzes", { method: "POST", body: { title, subject, grade } });
       router.push("/teacher/quiz/" + r.quizId + "/edit");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not create the quiz. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not create the quiz. Please try again.");
       setBusy(false);
     }
   }

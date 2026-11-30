@@ -123,7 +123,7 @@ function Play() {
     try {
       setInfo(await api<JoinInfo>("/api/v1/live/join/" + clean));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not find that game. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not find that game. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -156,7 +156,7 @@ function Play() {
       save(j);
       setJoined(j);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not join you to the game. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not join you to the game. Please try again.");
       // A wrong pattern: start again from an empty pad (the screen may also show a new one by now).
       if (e instanceof ApiError && e.code === "wrong_room_pattern") setPattern([]);
     } finally {

@@ -23,7 +23,7 @@ export function AiRunDialog({ runId, path, onClose }: { runId: string; path: str
   useEffect(() => {
     dialog.current?.showModal();
     api<AiRunDetail>(path).then(setDetail)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not open this AI Studio run."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not open this AI Studio run."));
   }, [path]);
 
   const run = detail?.run;

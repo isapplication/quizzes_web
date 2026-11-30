@@ -8,7 +8,7 @@ import { PasswordInput } from "@/components/PasswordInput";
 
 /**
  * Sign-in on a school's own page: through the school's own system when it is connected; students with the username
- * and password the school gave them; teachers and admins with their own Quizplayo account on /sign-in. The answer is
+ * and password the school gave them; teachers and admins with their own IS Quiz account on /sign-in. The answer is
  * this tab's own session key (see lib/tab.ts).
  */
 export function SchoolSignInForms({ school, methods, schoolSystemUrl }: {
@@ -30,7 +30,7 @@ export function SchoolSignInForms({ school, methods, schoolSystemUrl }: {
         method: "POST", body: { school, username, password, next: nextFromUrl() },
       }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not sign you in. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not sign you in. Please try again.");
       setBusy(false);
     }
   }

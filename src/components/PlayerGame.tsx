@@ -145,7 +145,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   ticket: string;
   name: string;
   quizTitle?: string;
-  /** The hosting school's look (or Quizplayo's): a game follows whoever hosts it. */
+  /** The hosting school's look (or IS Quiz's): a game follows whoever hosts it. */
   brand?: ShownBrand | null;
   /** The grade (0 to 12) whose game look this game uses; null shows the default look. */
   lookGrade?: number | null;

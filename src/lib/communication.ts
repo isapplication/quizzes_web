@@ -1,4 +1,4 @@
-/** Emails Quizplayo stored (quizplayo-docs/docs/communication-plan.md): a person's own, and the platform team's view. */
+/** Emails IS Quiz stored (quizplayo-docs/docs/communication-plan.md): a person's own, and the platform team's view. */
 
 export type EmailStatus = "PENDING" | "SENT" | "FAILED";
 

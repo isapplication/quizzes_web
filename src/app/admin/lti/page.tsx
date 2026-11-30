@@ -22,7 +22,7 @@ interface Platform {
   keysetUrl: string;
   enabled: boolean;
   updatedAt: string;
-  /** O4: the Quizplayo platform team approves a registration before it is used. */
+  /** O4: the IS Quiz platform team approves a registration before it is used. */
   status: RegistrationStatus;
   /** The platform team's reason, when it was rejected. */
   reviewNote: string | null;
@@ -78,7 +78,7 @@ export default function LtiPage() {
 }
 
 /**
- * The school admin connects the school's LMS (Canvas, Moodle, Schoology, Brightspace…) with LTI 1.3: Quizplayo's
+ * The school admin connects the school's LMS (Canvas, Moodle, Schoology, Brightspace…) with LTI 1.3: IS Quiz's
  * addresses to register in the LMS, the values the LMS gives back, the on/off switch, the courses linked to classes
  * (with "Sync class list"), and the scores on their way to the LMS gradebook.
  */
@@ -105,7 +105,7 @@ function Lti() {
   useEffect(() => {
     if (!allowed) return;
     api<Settings>("/api/v1/admin/lti").then(show)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your LMS settings."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your LMS settings."));
   }, [allowed]);
 
   async function run(step: string, path: string, method: string, body: unknown, done: string | ((s: Settings) => string)) {
@@ -138,7 +138,7 @@ function Lti() {
   }
 
   if (!allowed) {
-    return <div className="alert alert-danger">Only a school&apos;s Quizplayo admins can connect its LMS.</div>;
+    return <div className="alert alert-danger">Only a school&apos;s IS Quiz admins can connect its LMS.</div>;
   }
   if (!settings) return error ? <div className="alert alert-danger" role="alert">{error}</div> : <LoadingState rows={5} label="Loading your LMS settings" />;
   const p = settings.platform;
@@ -151,7 +151,7 @@ function Lti() {
   return (
     <div className="stack adm-page">
       <PageHeader title="Your LMS"
-                  description="Optional. Connect your school's LMS with LTI 1.3, and teachers add Quizplayo quizzes to their courses: students open them from the course, signed in, and their scores go to the LMS gradebook."
+                  description="Optional. Connect your school's LMS with LTI 1.3, and teachers add IS Quiz quizzes to their courses: students open them from the course, signed in, and their scores go to the LMS gradebook."
                   action={p && review && (
                     <span className="adm-header-actions">
                       <span className={"chip chip-" + review.tone}>{review.label}</span>
@@ -176,7 +176,7 @@ function Lti() {
       <section className="card stack" aria-labelledby="lti-for-lms">
         <h2 id="lti-for-lms" className="adm-num-heading"><StepNumber n={1} />Values for your LMS</h2>
         <p className="muted">
-          Add Quizplayo to your LMS as an LTI 1.3 tool (in some LMSs, a &ldquo;developer key&rdquo; or &ldquo;external tool&rdquo;) with these values.
+          Add IS Quiz to your LMS as an LTI 1.3 tool (in some LMSs, a &ldquo;developer key&rdquo; or &ldquo;external tool&rdquo;) with these values.
         </p>
         <ul className="copy-list">
           <CopyValue label="Login (OIDC initiation) address" value={t.loginUrl} />
@@ -188,9 +188,9 @@ function Lti() {
       </section>
 
       <form className="card stack" onSubmit={save} aria-labelledby="lti-about">
-        <h2 id="lti-about" className="adm-num-heading"><StepNumber n={2} />Tell Quizplayo about your LMS</h2>
+        <h2 id="lti-about" className="adm-num-heading"><StepNumber n={2} />Tell IS Quiz about your LMS</h2>
         <p className="muted">
-          Your LMS shows these after you add the tool. The Quizplayo platform team approves them before they are used.
+          Your LMS shows these after you add the tool. The IS Quiz platform team approves them before they are used.
         </p>
         <div className="form-grid">
           <div className="field">
@@ -244,17 +244,17 @@ function Lti() {
           <h2 id="lti-switch" className="adm-num-heading"><StepNumber n={3} />Switch it on</h2>
           <p>
             {p.enabled && p.status !== "APPROVED"
-              ? "Switched on, and it starts working once the Quizplayo platform team approves it."
+              ? "Switched on, and it starts working once the IS Quiz platform team approves it."
               : p.enabled
-                ? "Switched on: teachers can add Quizplayo to their courses, and students open it from the course."
-                : "Switched off: opening Quizplayo from your LMS shows a message instead. Switch it on once the values above are saved in both places."}
+                ? "Switched on: teachers can add IS Quiz to their courses, and students open it from the course."
+                : "Switched off: opening IS Quiz from your LMS shows a message instead. Switch it on once the values above are saved in both places."}
           </p>
           <div className="row">
             <button className={p.enabled ? "btn btn-light" : "btn btn-primary"} type="button" disabled={busy !== null}
                     onClick={() => run("enable", "/api/v1/admin/lti/enable", "POST", { enabled: !p.enabled },
-                      p.enabled ? "Switched off: opening Quizplayo from your LMS no longer signs anyone in."
-                        : p.status === "APPROVED" ? "Switched on: teachers can add Quizplayo to their courses."
-                          : "Switched on. It starts working once the Quizplayo platform team approves it.")}>
+                      p.enabled ? "Switched off: opening IS Quiz from your LMS no longer signs anyone in."
+                        : p.status === "APPROVED" ? "Switched on: teachers can add IS Quiz to their courses."
+                          : "Switched on. It starts working once the IS Quiz platform team approves it.")}>
               {busy === "enable" ? "Saving…" : p.enabled ? "Switch off" : "Switch on"}
             </button>
           </div>
@@ -265,7 +265,7 @@ function Lti() {
 
       {p && (
         <ScoreDelivery path="/api/v1/admin/lti/scores" title="Scores sent to your LMS gradebook"
-                       description="When a student finishes a Quizplayo assignment added to a course, Quizplayo sends the score to that course's gradebook. A score that fails is tried again a few times on its own." />
+                       description="When a student finishes an IS Quiz assignment added to a course, IS Quiz sends the score to that course's gradebook. A score that fails is tried again a few times on its own." />
       )}
 
       <p className="muted">
@@ -322,7 +322,7 @@ function resultText(r: SyncResult): string {
   return `${r.members ?? 0} in the class list, ${r.added ?? 0} added, ${r.left ?? 0} left`;
 }
 
-/** Courses linked to Quizplayo classes, each with "Sync class list" (from the LMS's names and roles service). */
+/** Courses linked to IS Quiz classes, each with "Sync class list" (from the LMS's names and roles service). */
 function LinkedCourses() {
   const [courses, setCourses] = useState<Course[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -331,7 +331,7 @@ function LinkedCourses() {
 
   const load = useCallback(() => {
     api<Course[]>("/api/v1/admin/lti/courses").then(setCourses)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the linked courses."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the linked courses."));
   }, []);
   useEffect(load, [load]);
 
@@ -345,7 +345,7 @@ function LinkedCourses() {
       setNotice(`${c.className}: ${r.members} in the class list, ${r.added} added, ${r.left} left.`);
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not sync this class list.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not sync this class list.");
     }
     setBusy(null);
   }
@@ -354,14 +354,14 @@ function LinkedCourses() {
     <section className="card stack" aria-labelledby="lti-courses">
       <h2 id="lti-courses">Linked courses</h2>
       <p className="muted">
-        A course is linked to a Quizplayo class the first time someone opens Quizplayo from it. Its class list is copied
+        A course is linked to an IS Quiz class the first time someone opens IS Quiz from it. Its class list is copied
         from the LMS then; sync it again after students join or leave.
       </p>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {notice && <div className="alert alert-success" role="status">{notice}</div>}
       {!courses && !error && <LoadingState rows={3} label="Loading the linked courses" />}
       {courses && courses.length === 0 && (
-        <EmptyState icon={Link2} title="No linked courses yet">Once a teacher opens Quizplayo from a course, it shows here.</EmptyState>
+        <EmptyState icon={Link2} title="No linked courses yet">Once a teacher opens IS Quiz from a course, it shows here.</EmptyState>
       )}
       {courses && courses.length > 0 && (
         <ul className="lti-courses">
@@ -381,7 +381,7 @@ function LinkedCourses() {
                         : "Not synced yet"}
                     </div>
                   ) : (
-                    <div className="muted">This course&apos;s LMS doesn&apos;t share its class list with Quizplayo.</div>
+                    <div className="muted">This course&apos;s LMS doesn&apos;t share its class list with IS Quiz.</div>
                   )}
                 </div>
                 {c.hasClassList && (

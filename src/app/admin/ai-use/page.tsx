@@ -41,11 +41,11 @@ function AiUse() {
     setPage(null);
     setError(null);
     api<SchoolPage>(query()).then(setPage)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load AI use."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load AI use."));
   }, [me, query]);
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">AI use is for your school&apos;s Quizplayo admins.</div>;
+    return <div className="alert alert-danger">AI use is for your school&apos;s IS Quiz admins.</div>;
   }
 
   async function more() {
@@ -55,7 +55,7 @@ function AiUse() {
       const r = await api<SchoolPage>(query(page.runs[page.runs.length - 1].createdAt));
       setPage({ ...r, runs: [...page.runs, ...r.runs] });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not load more runs.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not load more runs.");
     }
     setLoadingMore(false);
   }

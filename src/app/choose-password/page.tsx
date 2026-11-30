@@ -47,7 +47,7 @@ export default function ChoosePasswordPage() {
     try {
       startTab(await api<Started>("/api/v1/auth/student-invite/accept", { method: "POST", body: { token, password } }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not save your password. Please try again.");
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not save your password. Please try again.");
       setBusy(false);
     }
   }
@@ -61,7 +61,7 @@ export default function ChoosePasswordPage() {
       )}
       {!missing && !lookup && <LoadingState rows={2} label="Opening your link" />}
       {lookup && lookup.state !== "OK" && (
-        <StatusCard tone="problem" title={lookup.state === "USED" ? "This link was already used" : lookup.state === "EXPIRED" ? "This link no longer works" : "Quizplayo isn't open for you right now"}>
+        <StatusCard tone="problem" title={lookup.state === "USED" ? "This link was already used" : lookup.state === "EXPIRED" ? "This link no longer works" : "IS Quiz isn't open for you right now"}>
           {lookup.state === "USED"
             ? "Sign in with your username and the password you chose. If you forgot it, ask your teacher for a new link."
             : lookup.state === "EXPIRED"
@@ -73,7 +73,7 @@ export default function ChoosePasswordPage() {
         <form className="card stack auth-card pub-auth" onSubmit={choose} aria-labelledby="choose-title">
           <div className="pub-auth-head">
             <h1 id="choose-title">Hello, {lookup.name}</h1>
-            <p>Choose your password for Quizplayo at <strong>{lookup.schoolName}</strong>. Your username is <strong>{lookup.username}</strong>.</p>
+            <p>Choose your password for IS Quiz at <strong>{lookup.schoolName}</strong>. Your username is <strong>{lookup.username}</strong>.</p>
           </div>
           {error && <div className="alert alert-danger" role="alert">{error}</div>}
           <div className="field">
@@ -86,7 +86,7 @@ export default function ChoosePasswordPage() {
             <PasswordInput id="choose-again" value={again} onChange={setAgain} autoComplete="new-password" />
           </div>
           <button type="submit" className="btn btn-primary btn-block pub-submit" disabled={busy || password.length === 0}>
-            {busy ? "Saving…" : "Save and open Quizplayo"}
+            {busy ? "Saving…" : "Save and open IS Quiz"}
           </button>
         </form>
       )}

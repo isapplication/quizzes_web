@@ -39,7 +39,7 @@ export function PictureField({ label, value, onChange, compact = false }: {
       const up = await uploadPicture(file);
       onChange({ mediaId: up.mediaId, alt: value?.alt ?? "", url: up.url, width: up.width, height: up.height });
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not add that picture. Please try again.");
+      setProblem(e instanceof ApiError ? e.message : "IS Quiz could not add that picture. Please try again.");
     } finally {
       setBusy(false);
     }

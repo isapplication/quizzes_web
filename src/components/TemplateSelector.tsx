@@ -53,7 +53,7 @@ export function TemplateSelector({ grade, onClose, onLaunched }: {
   useEffect(() => {
     api<Template[]>("/api/v1/templates?grade=" + encodeURIComponent(band))
       .then(setTemplates)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the templates. Close this and try again."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the templates. Close this and try again."));
   }, [band]);
 
   async function launch(t: Template) {
@@ -64,7 +64,7 @@ export function TemplateSelector({ grade, onClose, onLaunched }: {
         { method: "POST", body: { grade } });
       onLaunched(made.quizId);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not make a quiz from this template. Try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not make a quiz from this template. Try again.");
       setLaunching(null);
     }
   }
@@ -75,7 +75,7 @@ export function TemplateSelector({ grade, onClose, onLaunched }: {
       <div className="stack">
         <h2 id={titleId} style={{ margin: 0 }}>Quick Launch</h2>
         <p className="muted" style={{ margin: 0 }}>
-          Pick a template for grades {band}. Quizplayo makes it a new quiz of yours; fill in the answers, then publish.
+          Pick a template for grades {band}. IS Quiz makes it a new quiz of yours; fill in the answers, then publish.
         </p>
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
         {!templates && !error && <p className="muted">Loading the templates…</p>}

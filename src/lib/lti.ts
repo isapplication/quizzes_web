@@ -12,7 +12,7 @@ export function openPath(code: string): string {
   return "/lti/open#" + code;
 }
 
-/** Decision O4: a school's LMS registration waits for the Quizplayo platform team before it is used. */
+/** Decision O4: a school's LMS registration waits for the IS Quiz platform team before it is used. */
 export type RegistrationStatus = "PENDING" | "APPROVED" | "REJECTED";
 
 export interface StatusView {
@@ -29,23 +29,23 @@ export function registrationStatus(status: string | null | undefined, reviewNote
       return {
         label: "Approved",
         tone: "ok",
-        message: "The Quizplayo platform team approved this LMS. Renaming it, switching it on or off, or removing a "
+        message: "The IS Quiz platform team approved this LMS. Renaming it, switching it on or off, or removing a "
           + "deployment ID keeps the approval; changing anything else sends it for approval again.",
       };
     case "REJECTED":
       return {
         label: "Rejected",
         tone: "danger",
-        message: "The Quizplayo platform team didn't approve this LMS"
+        message: "The IS Quiz platform team didn't approve this LMS"
           + (reviewNote ? ": “" + reviewNote + "”" : ".")
-          + " Correct the values below and save them to send it for approval again. If they are right, ask Quizplayo support.",
+          + " Correct the values below and save them to send it for approval again. If they are right, ask IS Quiz support.",
       };
     default:
       return {
         label: "Pending approval",
         tone: "warn",
-        message: "The Quizplayo platform team checks every LMS before it is used, so no other school can use your LMS's "
-          + "client ID. Until it's approved, opening Quizplayo from your LMS shows a message instead. There's nothing "
+        message: "The IS Quiz platform team checks every LMS before it is used, so no other school can use your LMS's "
+          + "client ID. Until it's approved, opening IS Quiz from your LMS shows a message instead. There's nothing "
           + "more for you to do: its status shows here.",
       };
   }
@@ -55,12 +55,12 @@ export function registrationStatus(status: string | null | undefined, reviewNote
 export function savedNotice(before: string | null | undefined, after: string | null | undefined): string {
   if (after === "PENDING") {
     return before === "APPROVED"
-      ? "Saved. Because the LMS's details changed, it waits for approval by the Quizplayo platform team again."
-      : "Saved. It waits for approval by the Quizplayo platform team.";
+      ? "Saved. Because the LMS's details changed, it waits for approval by the IS Quiz platform team again."
+      : "Saved. It waits for approval by the IS Quiz platform team.";
   }
   if (after === "REJECTED") {
-    return "Saved, but nothing the Quizplayo platform team checks has changed, so it is still rejected. Correct the "
-      + "issuer, client ID, addresses or deployment IDs, or ask Quizplayo support.";
+    return "Saved, but nothing the IS Quiz platform team checks has changed, so it is still rejected. Correct the "
+      + "issuer, client ID, addresses or deployment IDs, or ask IS Quiz support.";
   }
   return "Saved.";
 }

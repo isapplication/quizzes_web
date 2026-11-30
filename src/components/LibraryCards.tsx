@@ -39,7 +39,7 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
       const r = await api<{ quizId: string }>("/api/v1/library/quizzes/" + quiz.libraryQuizId + "/copy", { method: "POST" });
       router.push("/teacher/quiz/" + r.quizId + "/edit");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not copy this quiz. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not copy this quiz. Please try again.");
       setBusy(null);
     }
   }
@@ -116,7 +116,7 @@ export function ReportMistake({ questionId, number, onReported }: {
       setNote("");
       onReported(r.message, r.outcome === "HIDDEN");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not send your report. Please try again.");
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not send your report. Please try again.");
     }
     setBusy(false);
   }
@@ -140,7 +140,7 @@ export function ReportMistake({ questionId, number, onReported }: {
             ))}
           </fieldset>
           <div className="field">
-            <label htmlFor={"note-" + questionId}>A note for the Quizplayo team (optional)</label>
+            <label htmlFor={"note-" + questionId}>A note for the IS Quiz team (optional)</label>
             <textarea id={"note-" + questionId} rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)}
                       placeholder="e.g. Option B is also correct." />
           </div>

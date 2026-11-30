@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 
 /**
  * A strict Content Security Policy on every page. Each tab keeps its session key in sessionStorage, which any
- * script on the page could read, so only Quizplayo's own scripts may run: each response gets a fresh nonce,
+ * script on the page could read, so only IS Quiz's own scripts may run: each response gets a fresh nonce,
  * which Next.js puts on its scripts. Live games may connect to the game servers in ISQUIZ_CSP_CONNECT (the
  * same site in production).
  *
  * The LMS (LTI 1.3) pages differ: /lti/opening is where a launch lands, often inside the LMS's frame, and
  * /signin-error is where a refused launch lands, so any https site may frame them (one only offers a link that opens
- * Quizplayo in its own tab, the other only explains the problem); /lti/pick posts the signed answer back to the LMS's
+ * IS Quiz in its own tab, the other only explains the problem); /lti/pick posts the signed answer back to the LMS's
  * return address, so its forms may go to any https site.
  */
 export function middleware(request: NextRequest) {

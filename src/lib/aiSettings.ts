@@ -238,7 +238,7 @@ export interface AiUsageRow {
   limitUsd: number | null;
   spentUsd: number;
   runs: number;
-  /** No longer applies (Quizplayo doesn't pay for school AI); kept in the row by the API. */
+  /** No longer applies (IS Quiz doesn't pay for school AI); kept in the row by the API. */
   ceilingUsd?: number;
 }
 

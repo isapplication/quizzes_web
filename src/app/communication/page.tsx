@@ -24,7 +24,7 @@ const LINK_WORDS: Record<string, string> = {
 };
 
 /**
- * The emails Quizplayo wrote to you, newest first, whether or not they were emailed: open one to read it (it is
+ * The emails IS Quiz wrote to you, newest first, whether or not they were emailed: open one to read it (it is
  * marked read), use its link while it still works, or have it emailed again. Only your own are here.
  */
 function Communication() {
@@ -39,13 +39,13 @@ function Communication() {
     try {
       await downloadFile(`/api/v1/communication/${m.id}/attachments/${f.id}`, f.name);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : `Quizplayo could not download "${f.name}". Please try again.`);
+      setError(e instanceof ApiError ? e.message : `IS Quiz could not download "${f.name}". Please try again.`);
     }
   }
 
   const load = useCallback(() => {
     api<Inbox>("/api/v1/communication").then(setInbox)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your messages."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your messages."));
   }, []);
   useEffect(load, [load]);
 
@@ -57,7 +57,7 @@ function Communication() {
       const r = await api<Inbox>("/api/v1/communication?before=" + encodeURIComponent(last));
       setInbox({ ...r, messages: [...inbox.messages, ...r.messages] });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not load more messages.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not load more messages.");
     }
     setLoadingMore(false);
   }
@@ -83,7 +83,7 @@ function Communication() {
       setNotice(r.message);
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not send it again. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not send it again. Please try again.");
     }
     setBusy(null);
   }
@@ -91,7 +91,7 @@ function Communication() {
   return (
     <div className="stack">
       <PageHeader title="Communication"
-                  description="Every email Quizplayo writes to you, kept here too. Sign-in codes aren't, since you've already signed in."
+                  description="Every email IS Quiz writes to you, kept here too. Sign-in codes aren't, since you've already signed in."
                   action={inbox && inbox.messages.length > 0
                     ? <span className={inbox.unread === 0 ? "chip" : "chip chip-new"} role="status">
                         {inbox.unread === 0 ? "Nothing unread" : inbox.unread === 1 ? "1 unread" : `${inbox.unread} unread`}
@@ -100,14 +100,14 @@ function Communication() {
       {inbox && !inbox.mailOn && (
         <div className="alert alert-warning" role="status">
           <TriangleAlert aria-hidden="true" />
-          <span>Quizplayo isn&apos;t sending emails on this server right now, so new messages arrive here only.</span>
+          <span>IS Quiz isn&apos;t sending emails on this server right now, so new messages arrive here only.</span>
         </div>
       )}
       {error && <ErrorState message={error} />}
       {notice && <div className="alert alert-success" role="status"><CircleCheck aria-hidden="true" /><span>{notice}</span></div>}
       {!inbox && !error && <LoadingState rows={4} label="Loading your messages" />}
       {inbox && inbox.messages.length === 0 && (
-        <EmptyState title="No messages yet" icon={InboxIcon}>Emails Quizplayo sends you show up here.</EmptyState>
+        <EmptyState title="No messages yet" icon={InboxIcon}>Emails IS Quiz sends you show up here.</EmptyState>
       )}
       {inbox && inbox.messages.length > 0 && (
         <>

@@ -24,7 +24,7 @@ interface Person {
   status: "ACTIVE" | "DISABLED" | "ARCHIVED";
   source: string;
   lastSignInAt: string | null;
-  /** Staff: LINKED (joined with their Quizplayo account), INVITED (not accepted yet) or null. */
+  /** Staff: LINKED (joined with their IS Quiz account), INVITED (not accepted yet) or null. */
   account: "LINKED" | "INVITED" | null;
 }
 
@@ -134,7 +134,7 @@ function People() {
     if (showArchived) params.set("archived", "true");
     api<Person[]>("/api/v1/admin/people?" + params.toString())
       .then(setPeople)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your people."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your people."));
   }, [filter, query, showArchived, changed]);
 
   useEffect(() => {
@@ -151,12 +151,12 @@ function People() {
     try {
       setAccess((await api<{ access: Access }>("/api/v1/admin/people/access-default", { method: "PUT", body: { access: next } })).access);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save that setting.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not save that setting.");
     }
   }
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">People is for your school&apos;s Quizplayo admins.</div>;
+    return <div className="alert alert-danger">People is for your school&apos;s IS Quiz admins.</div>;
   }
 
   const schoolLink = typeof window === "undefined" ? "" : `${window.location.origin}/s/${me.school.code ?? ""}`;
@@ -181,7 +181,7 @@ function People() {
       load();
       return true;
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save that change.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not save that change.");
       return false;
     }
   }
@@ -216,7 +216,7 @@ function People() {
         { method: "POST", body: { access: how } });
       setLogins([{ userId: p.userId, name: p.name, username: p.username ?? "", password: r.firstPassword ?? null, link: r.inviteLink ?? null }]);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not reset the password.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not reset the password.");
     }
   }
 
@@ -227,7 +227,7 @@ function People() {
   return (
     <div className="stack">
       <PageHeader title="People"
-                  description={<>Teachers and admins join with their own Quizplayo account from an email invitation. Students
+                  description={<>Teachers and admins join with their own IS Quiz account from an email invitation. Students
                     sign in at <strong className="adm-break">{schoolLink}</strong> with the username you give them.</>} />
 
       {error && <div className="alert alert-danger" role="alert"><CircleAlert aria-hidden="true" /><span>{error}</span></div>}
@@ -427,7 +427,7 @@ function AddPerson({ onAdded, defaultAccess }: { onAdded: (login: Login | null) 
         : `${r.person.name} was added. Emails are switched off on this server, so use "Copy a new link" under Invitations and share it with them yourself.`);
       setName(""); setEmail(""); setUsername(""); setClasses("");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not add this person.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not add this person.");
     } finally {
       setBusy(false);
     }
@@ -512,7 +512,7 @@ function ImportCsv({ onSaved, defaultAccess }: { onSaved: (logins: Login[]) => v
         setFileName(null);
       }
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not read this file.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not read this file.");
     } finally {
       setBusy(false);
     }
@@ -646,7 +646,7 @@ function OneRosterImport({ onApplied, defaultAccess }: { onApplied: (logins: Log
       return;
     }
     if (f.size > MAX_ZIP_BYTES) {
-      setError("This zip is larger than 20 MB. Export only this school, or ask Quizplayo support to raise the limit.");
+      setError("This zip is larger than 20 MB. Export only this school, or ask IS Quiz support to raise the limit.");
       return;
     }
     if (f.size === 0) {
@@ -665,7 +665,7 @@ function OneRosterImport({ onApplied, defaultAccess }: { onApplied: (logins: Log
     try {
       setPreview(await api<RosterPreview>("/api/v1/admin/people/oneroster", { method: "POST", body: file }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not read this zip.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not read this zip.");
     }
     setBusy(null);
   }
@@ -684,7 +684,7 @@ function OneRosterImport({ onApplied, defaultAccess }: { onApplied: (logins: Log
       setFile(null);
       onApplied(r.logins.map((l) => ({ userId: l.userId, name: l.name, username: l.username, password: l.firstPassword, link: l.inviteLink })));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not apply this import.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not apply this import.");
       setNeedsConfirm(e instanceof ApiError && e.code === "oneroster_needs_confirm");
       if (e instanceof ApiError && e.code === "preview_expired") setPreview(null);
     }
@@ -697,7 +697,7 @@ function OneRosterImport({ onApplied, defaultAccess }: { onApplied: (logins: Log
       <h2 id="oneroster">Import from OneRoster</h2>
       <p className="muted">
         Export people, classes and enrollments from your school&apos;s information system as a OneRoster 1.1 zip (CSV, up to 20 MB).
-        Quizplayo shows what would change first; nothing changes until you choose Apply.
+        IS Quiz shows what would change first; nothing changes until you choose Apply.
       </p>
       <label className={"file-drop" + (file ? " chosen" : "")}>
         <FileArchive aria-hidden="true" />
@@ -726,7 +726,7 @@ function OneRosterImport({ onApplied, defaultAccess }: { onApplied: (logins: Log
           {plural(applied.classesAdded, "class", "classes")} added, {applied.classesChanged} changed;{" "}
           {plural(applied.memberships, "class place", "class places")}.
           {applied.noUsername > 0 && (
-            <> {plural(applied.noUsername, "new student has", "new students have")} no username Quizplayo can use in the
+            <> {plural(applied.noUsername, "new student has", "new students have")} no username IS Quiz can use in the
               file, so no link or password was made. Add their usernames to the export and import it again, then choose New
               invite link for each.</>
           )}
@@ -838,7 +838,7 @@ function EmailLink({ userId, link, name }: { userId: string; link: string; name:
       });
       setDone(r.message);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not email the link. Please try again.");
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not email the link. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -870,7 +870,7 @@ function download(name: string, text: string) {
 
 /**
  * Staff who haven't accepted their invitation yet: send it again (a new link), copy a new link to share yourself, or
- * withdraw it. Addresses are masked: only the Quizplayo team sees another person's full address.
+ * withdraw it. Addresses are masked: only the IS Quiz team sees another person's full address.
  */
 function Invitations({ changed, onChanged }: { changed: number; onChanged: () => void }) {
   const [list, setList] = useState<Invitation[] | null>(null);
@@ -882,7 +882,7 @@ function Invitations({ changed, onChanged }: { changed: number; onChanged: () =>
 
   useEffect(() => {
     api<Invitation[]>("/api/v1/admin/invitations").then(setList)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the invitations."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the invitations."));
   }, [changed]);
 
   async function act(i: Invitation, action: "resend" | "revoke") {
@@ -900,7 +900,7 @@ function Invitations({ changed, onChanged }: { changed: number; onChanged: () =>
       setNotice(action === "resend" ? `${i.name}: ${r?.message ?? "sent again, with a new link."}` : `${i.name}'s invitation was withdrawn.`);
       onChanged();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not do that. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not do that. Please try again.");
     }
   }
 
@@ -919,7 +919,7 @@ function Invitations({ changed, onChanged }: { changed: number; onChanged: () =>
       setNotice(r.message);
       onChanged();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not do that. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not do that. Please try again.");
     }
   }
 
@@ -992,7 +992,7 @@ function JoinRequests({ changed, onDecided }: { changed: number; onDecided: () =
 
   useEffect(() => {
     api<JoinRequest[]>("/api/v1/admin/join-requests").then(setList)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the requests."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the requests."));
   }, [changed]);
 
   async function decide(r: JoinRequest, approve: boolean) {
@@ -1007,7 +1007,7 @@ function JoinRequests({ changed, onDecided }: { changed: number; onDecided: () =
         : `${r.name}'s request was declined.`);
       onDecided();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not do that. Please try again.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not do that. Please try again.");
     }
   }
 

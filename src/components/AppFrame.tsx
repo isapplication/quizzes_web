@@ -18,7 +18,7 @@ import { announceSignedOutEverywhere, clearTabKey, signInAsSomeoneElse } from "@
 
 /**
  * The frame of every signed-in page. Teachers and admins get a sidebar (an icon rail on tablets, a drawer on phones);
- * students and the platform console get a slim top bar. The school's terms and Quizplayo's links sit at the bottom.
+ * students and the platform console get a slim top bar. The school's terms and IS Quiz's links sit at the bottom.
  */
 export function AppFrame({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
   return (
@@ -423,7 +423,7 @@ function Workspaces({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     api<Workspace[]>("/api/v1/workspaces").then(setList).catch((e: unknown) =>
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not load your workspaces."));
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not load your workspaces."));
   }, []);
 
   async function open(w: Workspace) {
@@ -431,7 +431,7 @@ function Workspaces({ onDone }: { onDone: () => void }) {
     try {
       startTab(await api<Started>("/api/v1/workspaces/" + w.id + "/open", { method: "POST" }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not open that workspace.");
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not open that workspace.");
     }
   }
 
@@ -474,7 +474,7 @@ function ConfirmEmailBanner() {
       const r = await api<{ message: string }>("/api/v1/account/verify-email/resend", { method: "POST" });
       setSent(r.message);
     } catch (e) {
-      setSent(e instanceof ApiError ? e.message : "Quizplayo could not send the email. Please try again later.");
+      setSent(e instanceof ApiError ? e.message : "IS Quiz could not send the email. Please try again later.");
     }
     setBusy(false);
   }
@@ -521,7 +521,7 @@ function Footer() {
 }
 
 /**
- * Signs this tab's person out of Quizplayo (or, everywhere, every person signed in on this browser). Other tabs keep
+ * Signs this tab's person out of IS Quiz (or, everywhere, every person signed in on this browser). Other tabs keep
  * their own people unless it is everywhere. A school's own system keeps its own sign-in.
  */
 async function signOut(everywhere: boolean) {
