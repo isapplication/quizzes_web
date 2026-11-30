@@ -57,6 +57,10 @@
   /* layout.tsx loads Plus Jakarta Sans with next/font and sets --font-sans. */
   --font: var(--font-sans, "Plus Jakarta Sans"), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* The landing hero's headline only, for an institutional feel: the browser's own serif, no font to load,
+     matching internationalschooling.org's own H1 (it loads no custom serif either). Not --font-display: that
+     name is already the live game's own per-grade display font (theme/game-looks.css), unrelated to this. */
+  --font-headline: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 
   --text-xs: 0.75rem;   /* 12 */
   --text-sm: 0.875rem;  /* 14 */

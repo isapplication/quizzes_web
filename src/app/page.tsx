@@ -30,6 +30,15 @@ export default function Landing() {
 
       <section className="landing-hero">
         <div className="landing-hero-text">
+          <p className="landing-trust">
+            <span className="landing-trust-item"><strong>By International Schooling</strong></span>
+            <span className="landing-trust-item">
+              <span className="landing-trust-sep" aria-hidden="true">&middot;</span>Free for every teacher and student
+            </span>
+            <span className="landing-trust-item">
+              <span className="landing-trust-sep" aria-hidden="true">&middot;</span>Every grade, Kindergarten to Grade 12
+            </span>
+          </p>
           <p className="landing-kicker">Quizzes and live games for the classroom</p>
           <h1>{BRAND.tagline}</h1>
           <p className="landing-lead">
