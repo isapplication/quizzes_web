@@ -176,6 +176,10 @@
   .look.m68 { background: radial-gradient(circle at 75% 15%, #ff3df2 0, transparent 40%), radial-gradient(circle at 20% 90%, #00e5ff 0, transparent 40%), #0b0d18; }
   .look.h912 { background: linear-gradient(160deg, var(--navy), var(--blue-deep)); }
   @media (max-width: 760px) { .looks { grid-template-columns: 1fr 1fr; } }
+  /* In a hero the four cards share half a row: two by two, so each title has room and sits clear of its grade label. */
+  .room .looks { grid-template-columns: 1fr 1fr; }
+  .room .look { min-height: 150px; padding-top: 38px; }
+  .room .look b { font-size: 20px; }
 
   .badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .badge { display: flex; gap: 12px; align-items: flex-start; padding: 18px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); }
@@ -220,6 +224,9 @@
   .plan li::before { content: "✓  "; color: var(--green); font-weight: 800; }
   @media (max-width: 700px) { .plans { grid-template-columns: 1fr; } }
 
+  .checks { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+  .checks li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink); }
+  .checks li::before { content: "✓"; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--tint-2); color: var(--green); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
   .school-card { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
   .school-card i { width: 44px; height: 44px; border-radius: 12px; background: var(--green); flex: none; }
   .school-card b { font-family: var(--display); font-size: 20px; }

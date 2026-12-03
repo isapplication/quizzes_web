@@ -49,11 +49,11 @@ export default function Schools() {
             <div className="board-bar"><span>/s/your-school</span></div>
             <div className="school-card"><i /><div><b>Your school&apos;s name</b><span>Sign in through the school portal</span></div></div>
             <div className="tiles" style={{ marginTop: 14 }}><div className="tile tile-1">I&apos;m a teacher</div><div className="tile tile-3">I&apos;m a student</div></div>
-            <div className="podium" style={{ marginTop: 14 }}>
-              <div><b>·</b><span>Brand: logo, icon, colours, background, terms</span></div>
-              <div><b>·</b><span>Roster and classes synced from the portal</span></div>
-              <div><b>·</b><span>Scores queued back to the gradebook</span></div>
-            </div>
+            <ul className="checks">
+              <li>Brand: logo, icon, colours, background, terms</li>
+              <li>Roster and classes synced from the portal</li>
+              <li>Scores queued back to the gradebook</li>
+            </ul>
           </div>
         </div>
       </div>
