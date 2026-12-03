@@ -20,9 +20,10 @@ export function SiteHeader() {
           <Menu size={20} aria-hidden="true" /><span className="sr-only">Menu</span>
         </button>
         <nav id="site-nav" aria-label="Main" className={open ? "site-nav open" : "site-nav"}>
-          <Link href="/#features">Features</Link>
+          <Link href="/features">Features</Link>
+          <Link href="/schools">For schools</Link>
           <Link href="/help">Help</Link>
-          <Link href="/sign-up/school">For schools</Link>
+          <Link href="/play">Enter PIN</Link>
           <Link href="/sign-in">Sign in</Link>
           <Link className="btn btn-light" href="/sign-up/teacher">Sign up free</Link>
         </nav>
@@ -42,7 +43,8 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Product" className="site-footer-col">
           <strong>Product</strong>
-          <Link href="/#features">Features</Link>
+          <Link href="/features">Features</Link>
+          <Link href="/schools">For schools</Link>
           <Link href="/sign-up/teacher">Sign up as a teacher</Link>
           <Link href="/sign-up/school">Sign up your school</Link>
           <Link href="/sign-in">Sign in</Link>
