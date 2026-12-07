@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { BarChart3, Download, TriangleAlert } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
+import { UsagePanel } from "@/components/UsagePanel";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError, downloadFile } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
@@ -26,6 +27,31 @@ export default function SchoolReportsRoute() {
  * are active, and the classes under 50%. Counts and percentages only: a child's own answers stay in the teacher's game
  * report. Each class opens its class report.
  */
+type SchoolTab = "usage" | "results";
+
+/** Usage and adoption first (who uses IS Quiz), then the results by class, teacher and grade. Arrow keys move between the tabs. */
+function SchoolTabs({ tab, setTab }: { tab: SchoolTab; setTab: (t: SchoolTab) => void }) {
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const tabs: { id: SchoolTab; label: string }[] = [{ id: "usage", label: "Usage and adoption" }, { id: "results", label: "Results by class" }];
+  function keys(e: React.KeyboardEvent, i: number) {
+    const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length];
+    setTab(next.id);
+    refs.current[next.id]?.focus();
+  }
+  return (
+    <div className="tabs" role="tablist" aria-label="School report">
+      {tabs.map((t, i) => (
+        <button key={t.id} id={"sc-tab-" + t.id} ref={(el) => { refs.current[t.id] = el; }} type="button" role="tab" aria-selected={tab === t.id}
+                aria-controls="sc-panel" tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? "active" : ""}
+                onClick={() => setTab(t.id)} onKeyDown={(e) => keys(e, i)}>{t.label}</button>
+      ))}
+    </div>
+  );
+}
+
 function SchoolReports() {
   const me = useMe();
   const router = useRouter();
@@ -37,6 +63,7 @@ function SchoolReports() {
   const [error, setError] = useState<string | null>(null);
   const admin = isSchoolAdmin(me);
   const query = rangeQuery({ from, to });
+  const [tab, setTab] = useState<SchoolTab>("usage");
 
   useEffect(() => {
     if (!admin) return;
@@ -66,7 +93,7 @@ function SchoolReports() {
     <div className="stack">
       <PageHeader title="School reports"
                   description="How IS Quiz is used across your school, and which classes are finding it hard."
-                  action={report && <div className="adm-header-actions">
+                  action={tab === "results" && report && <div className="adm-header-actions">
                     <button type="button" className="btn btn-light" onClick={() => download("csv")}><Download aria-hidden="true" />Download CSV</button>
                     <button type="button" className="btn btn-light" onClick={() => download("xlsx")}><Download aria-hidden="true" />Download Excel</button>
                   </div>} />
@@ -80,10 +107,12 @@ function SchoolReports() {
           <input id="sc-to" type="date" value={to} min={from} onChange={(e) => e.target.value && set({ to: e.target.value })} />
         </div>
       </form>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!report && !error && <LoadingState rows={5} label="Loading the school report" />}
-      {report && (
-        <>
+      <SchoolTabs tab={tab} setTab={setTab} />
+      {tab === "usage" && <div id="sc-panel" role="tabpanel" aria-labelledby="sc-tab-usage"><UsagePanel from={from} to={to} /></div>}
+      {tab === "results" && error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {tab === "results" && !report && !error && <LoadingState rows={5} label="Loading the school report" />}
+      {tab === "results" && report && (
+        <div id="sc-panel" role="tabpanel" aria-labelledby="sc-tab-results" className="stack">
           <div className="report-cards">
             <div className="card"><span className="muted">Games finished</span><strong className="num">{report.totals.games}</strong></div>
             <div className="card"><span className="muted">Assignments made</span><strong className="num">{report.totals.assignments}</strong></div>
@@ -195,7 +224,7 @@ function SchoolReports() {
               </div>
             </section>
           )}
-        </>
+        </div>
       )}
     </div>
   );

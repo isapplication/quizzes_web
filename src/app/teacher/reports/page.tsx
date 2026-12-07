@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { Trend } from "@/components/Trend";
+import { ClassMasteryPanel } from "@/components/MasteryViews";
 import { AiReteachButton } from "@/components/AiReteachButton";
 import { ReteachButton } from "@/components/ReteachButton";
 import { ClassSummary } from "@/components/ClassSummary";
@@ -27,7 +28,7 @@ export default function ReportsRoute() {
   );
 }
 
-type TabId = "students" | "help" | "hard" | "standard";
+type TabId = "students" | "help" | "hard" | "standard" | "mastery";
 
 /**
  * A class over time: pick a class and the days, then see each student's accuracy and trend, who needs help, the questions
@@ -135,7 +136,7 @@ function Reports() {
           ) : (
             <>
               <ClassSummary classCode={chosen} query={query} />
-              <ReportTabs tab={tab} setTab={setTab} report={report}
+              <ReportTabs tab={tab} setTab={setTab} report={report} classCode={chosen} from={from} to={to}
                           reteach={classReteachPaths(chosen, query)}
                           onError={setError} />
             </>
@@ -146,8 +147,9 @@ function Reports() {
   );
 }
 
-function ReportTabs({ tab, setTab, report, reteach, onError }: {
-  tab: TabId; setTab: (t: TabId) => void; report: ClassReport; reteach: ReteachPaths; onError: (message: string) => void;
+function ReportTabs({ tab, setTab, report, classCode, from, to, reteach, onError }: {
+  tab: TabId; setTab: (t: TabId) => void; report: ClassReport; classCode: string; from: string; to: string; reteach: ReteachPaths;
+  onError: (message: string) => void;
 }) {
   const id = useId();
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -156,6 +158,7 @@ function ReportTabs({ tab, setTab, report, reteach, onError }: {
     { id: "help", label: "Needs help (" + report.needsHelp.length + ")" },
     { id: "hard", label: "Difficult questions (" + report.overview.difficult.length + ")" },
     { id: "standard", label: "By standard (" + report.overview.byStandard.length + ")" },
+    { id: "mastery", label: "Mastery by student" },
   ];
 
   /** Arrow keys move between tabs (the tabs pattern); the panel follows. */
@@ -184,6 +187,7 @@ function ReportTabs({ tab, setTab, report, reteach, onError }: {
           : <StudentsTable rows={report.needsHelp} caption="Students under 50% over their last five scored games or assignments" />)}
         {tab === "hard" && <HardQuestions rows={report.overview.difficult} reteach={reteach} onError={onError} />}
         {tab === "standard" && <ByStandard report={report} />}
+        {tab === "mastery" && <ClassMasteryPanel classCode={classCode} from={from} to={to} />}
       </div>
     </div>
   );

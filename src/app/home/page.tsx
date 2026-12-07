@@ -8,6 +8,7 @@ import { GAME_MODES } from "@/components/Stage";
 import { JoinSuggestion, LinkAccountOffer } from "@/components/MembershipBanners";
 import { StandardFilter } from "@/components/StandardFilter";
 import { Trend } from "@/components/Trend";
+import { StudentProgress } from "@/components/StudentProgress";
 import type { StudentReport } from "@/lib/reports";
 import { CoursePicker } from "@/components/CoursePicker";
 import { StarterShelf } from "@/components/StarterShelf";
@@ -689,6 +690,7 @@ function MyProgress() {
           <Trend values={report.trend} label="Your accuracy" width={140} height={40} />
         </div>
       </div>
+      <StudentProgress weekly={report.weekly} name="You" own />
       <ul className="result-list">
         {report.timeline.slice(0, 5).map((s, i) => (
           <li key={i} className="card">

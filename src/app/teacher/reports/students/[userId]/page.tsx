@@ -5,6 +5,8 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { Trend } from "@/components/Trend";
+import { StudentProgress } from "@/components/StudentProgress";
+import { StudentStandardsList } from "@/components/MasteryViews";
 import { CalendarSearch } from "lucide-react";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
@@ -80,6 +82,11 @@ function StudentTimeline() {
           <Trend values={report.trend} label={"Accuracy of " + report.name} width={160} height={44} />
         </div>
       </div>
+      <StudentProgress weekly={report.weekly} name={report.name} />
+      <section className="card stack" aria-labelledby="st-standards">
+        <h2 id="st-standards">Standards</h2>
+        <StudentStandardsList studentId={userId} from={from} to={to} />
+      </section>
       {report.timeline.length === 0 ? (
         <EmptyState title="No results in these days" icon={CalendarSearch}>Nothing from your games and assignments with {report.name} in this range. Try a longer one.</EmptyState>
       ) : (
