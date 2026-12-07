@@ -1897,3 +1897,13 @@ input[type=text].pub-nick-input { inline-size: 100%; font-size: var(--text-2xl);
 
 /* Row headers (th scope=row) read as body text, not as column labels. */
 tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--text-sm); font-weight: 600; text-transform: none; letter-spacing: 0; white-space: normal; }
+
+/* My courses: the course picker and the library's scope switch. */
+.course-picker .course-grade { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-3) var(--space-4); margin: 0; }
+.course-picker legend { font-weight: 700; padding: 0 var(--space-2); }
+.course-picker .course-area h3 { margin: var(--space-3) 0 var(--space-2); font-size: 14px; color: var(--muted); font-weight: 600; }
+.course-picker .checks label { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.course-picker .checks label.on { font-weight: 600; }
+.course-note { font-weight: 400; font-size: 13px; }
+.library-scope { gap: var(--space-4); flex-wrap: wrap; align-items: center; }
+.switch-row { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer; }
