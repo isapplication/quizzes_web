@@ -17,11 +17,14 @@ export function AnswerTile({
   state,
   count,
   picture,
+  keyNumber,
 }: {
   index: number;
   text: string;
   onClick?: () => void;
   disabled?: boolean;
+  /** The number key that picks this answer (Part item A1): shown only on devices with a keyboard and a mouse. */
+  keyNumber?: number;
   state?: "correct" | "wrong" | "chosen" | "dim";
   count?: number;
   /** An answer can be a picture, with or without text (wave2-plan.md part 2f). */
@@ -36,7 +39,9 @@ export function AnswerTile({
       onClick={onClick}
       disabled={disabled || !onClick}
       aria-pressed={state === "chosen"}
+      aria-keyshortcuts={onClick && !disabled && keyNumber !== undefined ? String(keyNumber) : undefined}
     >
+      {keyNumber !== undefined && <span className="gl-key" aria-hidden="true">{keyNumber}</span>}
       <AnswerShape index={index} size={34} color="currentColor" />
       {picture && <Picture picture={picture} className="answer-picture" />}
       {(!picture || visibleText(text, picture)) && <span className="answer-text"><MathText text={text} /></span>}
@@ -63,7 +68,7 @@ export function useCountdown(closesAt: number | null, serverNow: () => number): 
  * An answer in a live game, drawn in the game's look (game-looks.css): always its colour, its shape and its text, so
  * colour is never the only cue. After the question closes it shows how many chose it and marks the right one.
  */
-export function GameTile({ index, text, onClick, state, count, share, picture }: {
+export function GameTile({ index, text, onClick, state, count, share, picture, keyNumber }: {
   index: number;
   text: string;
   /** An answer can be a picture, with or without text (wave2-plan.md part 2f). It keeps its shape and colour. */
@@ -73,6 +78,8 @@ export function GameTile({ index, text, onClick, state, count, share, picture }:
   count?: number;
   /** Results: this answer's bar, 0 to 100 against the most chosen (the count says the number). */
   share?: number;
+  /** The number key that picks this answer (Part item A1): shown only on devices with a keyboard and a mouse. */
+  keyNumber?: number;
 }) {
   const said = textSpeech(text) || picture?.alt || "";
   const label = shapeName(index) + ": " + said + (state === "correct" ? ", the right answer" : "")
@@ -80,7 +87,9 @@ export function GameTile({ index, text, onClick, state, count, share, picture }:
   return (
     <button type="button" className={"gl-tile" + (state === "dim" ? " is-dim" : state === "chosen" ? " is-chosen" : "")}
             data-n={shapeNumber(index)} style={{ "--i": index } as CSSProperties} onClick={onClick} disabled={!onClick}
-            aria-label={label} aria-pressed={onClick ? state === "chosen" : undefined}>
+            aria-label={label} aria-pressed={onClick ? state === "chosen" : undefined}
+            aria-keyshortcuts={onClick && keyNumber !== undefined ? String(keyNumber) : undefined}>
+      {keyNumber !== undefined && <span className="gl-key" aria-hidden="true">{keyNumber}</span>}
       <span className="gl-shape"><AnswerShape index={index} color="currentColor" /></span>
       {picture && <Picture picture={picture} className="gl-tile-picture" />}
       {text && (!picture || visibleText(text, picture)) && <span className="gl-tile-text"><MathText text={text} /></span>}

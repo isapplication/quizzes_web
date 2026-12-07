@@ -23,6 +23,7 @@ import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
 import { SlideMedia } from "@/components/live/SlideExtras";
 import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
+import { useNumberKeys } from "@/lib/numberKeys";
 
 /** This device's key for the attempt at one assignment, kept so a reload carries on. */
 function keyName(code: string) {
@@ -182,6 +183,14 @@ export default function AssignmentPage() {
   }
 
   const q = state?.question ?? null;
+  // Keyboard-only play (Part item A1): 1 is the first answer of a one-pick question (lib/numberKeys).
+  useNumberKeys((n) => {
+    const open = state?.question ?? null;
+    if (!open || feedback || busy || inBreak || ACTIVITY_TYPES.includes(open.type)) return false;
+    if ((open.pick ?? pickOf(open.type)) !== "one" || n < 1 || n > open.choices.length) return false;
+    answer({ choice: n - 1 });
+    return true;
+  });
   const activity = q !== null && ACTIVITY_TYPES.includes(q.type);
   const pick = q ? q.pick ?? pickOf(q.type) : "one";
   const pinGone = pick === "point" && isRemoved(q?.image ?? { url: null });
@@ -352,7 +361,7 @@ export default function AssignmentPage() {
             {pick !== "point" && <Picture picture={q.image} className="stage-q-picture" main />}
             {pick === "one" && (
               <div className="answer-grid">
-                {q.choices.map((c, i) => <AnswerTile key={i} index={i} text={c} picture={q.choiceImages?.[i]} disabled={busy} onClick={() => answer({ choice: i })} />)}
+                {q.choices.map((c, i) => <AnswerTile key={i} index={i} text={c} picture={q.choiceImages?.[i]} disabled={busy} keyNumber={i + 1} onClick={() => answer({ choice: i })} />)}
               </div>
             )}
             {pick === "many" && (

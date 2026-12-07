@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { isIndependent, useMe } from "@/lib/me";
 import { CONFIDENCE_MODES, GAME_MODES, type GameModeValue, TEAM_TALK_SECONDS } from "@/components/Stage";
+import { CONFIDENCE_PRESET, type ModeChoice } from "@/lib/confidencePreset";
 import { lookChoices } from "@/lib/gameLook";
 import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
@@ -35,7 +36,10 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const school = !isIndependent(me);
   const [signedInOnly, setSignedInOnly] = useState(false);
   const [classCode, setClassCode] = useState("");
-  const [mode, setMode] = useState<GameModeValue>("CLASSIC");
+  // "Confidence" is a card in the list, but the server sees a Classic game with the bet switched on (Part item G4).
+  const [choice, setChoice] = useState<ModeChoice>("CLASSIC");
+  const confidenceGame = choice === "CONFIDENCE";
+  const mode: GameModeValue = confidenceGame ? "CLASSIC" : choice;
   const [confidence, setConfidence] = useState(false);
   const unplugged = mode === "UNPLUGGED";
   const canBoost = CONFIDENCE_MODES.includes(mode);
@@ -91,7 +95,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           teamNames: teamMode && teamNames.some((n) => n !== undefined) ? shownNames : null,
           mode, teamCount: teamMode ? teams : null, lookGrade: look, shuffle,
           buildGoal: building ? buildGoal : null, buildTheme: building ? "SKYLINE" : null,
-          roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: canBoost && confidence,
+          roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           // Build Together has the class goal in place of a score goal (B13).
           endAfterMinutes: orOff(endMinutes), scoreGoal: building ? null : orOff(scoreGoal), mastery,
           // Nobody joins an Unplugged game on a device, so its player settings are left as they are.
@@ -117,9 +121,9 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
       <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
         <legend style={{ fontWeight: 600, marginBottom: 6 }}>How do you want to play?</legend>
         <div className="mode-choices">
-          {GAME_MODES.map((m) => (
+          {[GAME_MODES[0], CONFIDENCE_PRESET, ...GAME_MODES.slice(1)].map((m) => (
             <label key={m.value} className="mode-choice">
-              <input type="radio" name="mode" value={m.value} checked={mode === m.value} onChange={() => setMode(m.value)} />
+              <input type="radio" name="mode" value={m.value} checked={choice === m.value} onChange={() => setChoice(m.value)} />
               <strong>{m.label}</strong>
               <span className="mode-trains">Trains: {m.trains}</span>
               <span className="mode-meta">
@@ -186,7 +190,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             </fieldset>
           </div>
         )}
-        {canBoost && (
+        {canBoost && !confidenceGame && (
           // Its own class, so the "give Confidence its own entry" styling never depends on where the
           // other settings sit in this fieldset.
           <label className="check confidence-choice">

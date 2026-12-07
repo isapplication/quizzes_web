@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { applyExplanations, explanationsNotice, type ExplanationsProposed } from "@/lib/aiStudio";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { EditorQuestion, Editing, SUBJECTS } from "@/lib/content";
@@ -44,6 +45,7 @@ function Editor() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
+  const [explaining, setExplaining] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef<{ quiz: Editing | null; questions: EditorQuestion[] }>({ quiz: null, questions: [] });
 
@@ -127,6 +129,27 @@ function Editor() {
     setQuestionsAndSave(next, i + 1);
   }
 
+  /** Part item L1: the AI proposes the explanations the quiz is missing; they land in the fields for the teacher to review. */
+  async function addExplanations() {
+    setExplaining(true);
+    setError(null);
+    setNotice(null);
+    if (!(await save())) {
+      setExplaining(false);
+      return;
+    }
+    try {
+      const out = await api<ExplanationsProposed>("/api/v1/ai/quizzes/" + quizId + "/explanations", { method: "POST" });
+      const { questions: next, filled } = applyExplanations(latest.current.questions, out.proposals);
+      setQuestions(next);
+      changed(latest.current.quiz, next);
+      setNotice(explanationsNotice(filled, out));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not reach the AI to write explanations. Please try again.");
+    }
+    setExplaining(false);
+  }
+
   async function publish() {
     setPublishing(true);
     setError(null);
@@ -180,6 +203,10 @@ function Editor() {
             {status} · {saveState === "saving" ? "Saving…" : saveState === "unsaved" ? "Unsaved changes" : saveState === "error" ? "Not saved" : "Saved"}
           </span>
           <div className="row" style={{ gap: 8 }}>
+            <button className="btn btn-light" type="button" onClick={addExplanations} disabled={explaining || publishing || questions.length === 0}
+                    title="The AI writes the short explanation a student reads after a wrong answer, for questions that have none. You review them before publishing.">
+              {explaining ? "Writing explanations…" : "Add explanations with AI"}
+            </button>
             {quiz.published && <Link className="btn btn-light" href={"/teacher/quiz/" + quizId}>Host</Link>}
             <button className="btn btn-primary" type="button" onClick={publish} disabled={publishing || questions.length === 0}>
               {publishing ? "Publishing…" : "Publish"}

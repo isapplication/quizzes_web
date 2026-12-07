@@ -182,3 +182,42 @@ export function draftToEditor(raw: Record<string, unknown>): EditorQuestion {
 export function toPublish(item: ReviewItem) {
   return { ...toServer(item.q), position: item.position };
 }
+
+/** What "Add explanations with AI" returns (Part item L1): proposals only, nothing is saved by the server. */
+export interface ExplanationProposal { position: number; explanation: string }
+export interface ExplanationsProposed {
+  runId: string;
+  mode: string;
+  model: string;
+  proposals: ExplanationProposal[];
+  asked: number;
+  missing: number;
+}
+
+/**
+ * Puts the proposals in the questions' explanation fields. A question that has an explanation by now (the teacher typed
+ * one while the AI was working) is never overwritten. Returns the new list and how many were filled.
+ */
+export function applyExplanations(
+  questions: EditorQuestion[],
+  proposals: ExplanationProposal[],
+): { questions: EditorQuestion[]; filled: number } {
+  let filled = 0;
+  const next = questions.map((q, i) => {
+    const p = proposals.find((x) => x.position === i);
+    if (!p || (q.explanation ?? "").trim() !== "") return q;
+    filled++;
+    return { ...q, explanation: p.explanation };
+  });
+  return { questions: next, filled };
+}
+
+/** The sentence under the button after a run, in words a teacher can act on. */
+export function explanationsNotice(filled: number, p: ExplanationsProposed): string {
+  const base = filled === 1 ? "The AI wrote 1 explanation." : "The AI wrote " + filled + " explanations.";
+  const more = p.missing > 0
+    ? " " + p.missing + (p.missing === 1 ? " question was" : " questions were") + " left for another run: press the button again."
+    : "";
+  const sample = p.mode === "SAMPLE" ? " These are sample explanations because no AI key is set for your school." : "";
+  return base + " Read each one before you publish: they are saved as a draft, and you can change any of them." + more + sample;
+}
