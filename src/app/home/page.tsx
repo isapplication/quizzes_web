@@ -9,6 +9,7 @@ import { JoinSuggestion, LinkAccountOffer } from "@/components/MembershipBanners
 import { StandardFilter } from "@/components/StandardFilter";
 import { Trend } from "@/components/Trend";
 import type { StudentReport } from "@/lib/reports";
+import { CoursePicker } from "@/components/CoursePicker";
 import { StarterShelf } from "@/components/StarterShelf";
 import { TemplateSelector } from "@/components/TemplateSelector";
 import { normalizePin } from "@/lib/pin";
@@ -99,6 +100,7 @@ function TeacherHome() {
         <FirstVisit school={!isIndependent(me)} current={grades} changing={changing}
                     onDone={(g) => { setGrades(g); setChanging(false); }} onCancel={() => setChanging(false)} />
       )}
+      {grades.length > 0 && !changing && <CourseStep />}
       {isSchoolAdmin(me) && !isIndependent(me) && <Checklist key={grades.join(",")} />}
       <LinkAccountOffer />
       <JoinSuggestion />
@@ -184,6 +186,28 @@ function FirstVisit({ school, current, changing, onDone, onCancel }: {
         {changing && <button className="btn btn-light" type="button" onClick={onCancel}>Cancel</button>}
       </div>
     </section>
+  );
+}
+
+/**
+ * The step after grades: confirm the courses you teach. It shows until you have confirmed once, and for someone who
+ * signed up before courses existed it says their grades' courses are already selected, so one click keeps them.
+ */
+function CourseStep() {
+  const [state, setState] = useState<"loading" | "ask" | "done">("loading");
+  const [existing, setExisting] = useState(false);
+  if (state === "done") return null;
+  return (
+    <div hidden={state === "loading"}>
+      <CoursePicker
+        title={existing ? "Check your courses" : "Which courses do you teach?"}
+        intro={existing
+          ? "We selected every course of your grades for you. Untick the ones you don't teach, then confirm. The library will show these first."
+          : "We ticked the usual courses for each grade. Change them if you like, then continue. The library will show these first."}
+        buttonLabel={existing ? "Looks right, keep these" : "Looks right, continue"}
+        onLoaded={(m) => { setExisting(m.chosen > 0); setState(m.reviewed ? "done" : "ask"); }}
+        onSaved={() => setState("done")} />
+    </div>
   );
 }
 

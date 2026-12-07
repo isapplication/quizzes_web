@@ -48,6 +48,10 @@ export interface LibraryCourse {
   name: string;
   position: number;
   quizzes: number;
+  /** The course picker's group, e.g. "Mathematics" or "World Languages". */
+  subjectArea: string;
+  /** The reader chose this course in My courses. */
+  chosen: boolean;
 }
 
 export interface LibraryQuestion {

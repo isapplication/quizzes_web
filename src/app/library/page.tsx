@@ -7,7 +7,9 @@ import { LibraryQuizCard } from "@/components/LibraryCards";
 import { StandardFilter } from "@/components/StandardFilter";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel, SUBJECTS } from "@/lib/content";
+import { SHOW_ALL_KEY } from "@/lib/courses";
 import { LibraryCard, LibraryCourse, LibraryPage } from "@/lib/library";
+import Link from "next/link";
 import { useMe } from "@/lib/me";
 import { GRADES } from "@/lib/school";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -44,6 +46,16 @@ function Library() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+  // "Show all courses" is remembered on this device; the default is the courses chosen in My courses.
+  const [showAll, setShowAll] = useState(false);
+  useEffect(() => { setShowAll(window.localStorage.getItem(SHOW_ALL_KEY) === "1"); }, []);
+  const mineChosen = courses.some((c) => c.chosen);
+  const scoped = !showAll && mineChosen;
+
+  function toggleAll(on: boolean) {
+    setShowAll(on);
+    window.localStorage.setItem(SHOW_ALL_KEY, on ? "1" : "0");
+  }
 
   function set(next: Record<string, string>) {
     const all = new URLSearchParams({ grade, subject, course, q, kind, standard, ...next });
@@ -66,7 +78,7 @@ function Library() {
       setMore(r.more);
     }).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the library."));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [grade, subject, course, q, kind, standard]);
+  }, [grade, subject, course, q, kind, standard, showAll]);
 
   function query(p: number): string {
     const u = new URLSearchParams();
@@ -76,6 +88,7 @@ function Library() {
     if (q) u.set("q", q);
     if (kind) u.set("kind", kind);
     if (standard) u.set("standard", standard);
+    if (showAll) u.set("scope", "all");
     u.set("page", String(p));
     return u.toString();
   }
@@ -142,7 +155,7 @@ function Library() {
               <label htmlFor="lib-course">Course</label>
               <select id="lib-course" value={course} onChange={(e) => set({ course: e.target.value })}>
                 <option value="">All courses</option>
-                {courses.filter((c) => !subject || c.subject === subject).map((c) => (
+                {courses.filter((c) => (!subject || c.subject === subject) && (!scoped || c.chosen)).map((c) => (
                   <option key={c.courseId} value={c.courseId}>{c.name} ({c.quizzes})</option>
                 ))}
               </select>
@@ -152,11 +165,24 @@ function Library() {
         </div>
       </form>
 
+      <div className="row library-scope">
+        <label className="switch-row">
+          <input type="checkbox" checked={showAll} onChange={(e) => toggleAll(e.target.checked)} />
+          Show all courses
+        </label>
+        <span className="muted">
+          {showAll || !mineChosen ? "Showing every course of the grade. " : "Showing the courses you chose. "}
+          <Link href="/account/courses">Edit my courses</Link>
+        </span>
+      </div>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {!quizzes && !error && <LoadingState rows={4} label="Loading the library" />}
       {quizzes && quizzes.length === 0 && (
         <EmptyState icon={SearchX} title={kind === "ACTIVITY" ? "No activities match these filters" : "Nothing matches these filters"}>
-          Try another grade or subject, or clear the search.
+          {course
+            ? "No ready quizzes for this course yet. Build one with AI Studio."
+            : scoped ? "Your chosen courses have no ready quizzes for these filters. Switch on Show all courses, or build one with AI Studio."
+              : "Try another grade or subject, or clear the search."}
         </EmptyState>
       )}
       {quizzes && quizzes.length > 0 && (
