@@ -4,6 +4,7 @@
  * to a game's or assignment's own report, tones). The API decides every number; these only shape what people see.
  */
 import type { ReportQuestion } from "@/components/QuestionResult";
+import type { WeekPoint } from "@/lib/trends";
 
 /** A student below this accuracy over their last five scored sessions needs help (W43). */
 export const NEEDS_HELP_BELOW = 50;
@@ -90,6 +91,8 @@ export interface StudentReport {
   trend: number[];
   needsHelp: boolean;
   timeline: StudentSession[];
+  /** Every week of the range, oldest first (quiet weeks have a null percent). */
+  weekly: WeekPoint[];
 }
 
 export interface SchoolReport {
