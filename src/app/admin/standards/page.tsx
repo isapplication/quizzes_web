@@ -100,7 +100,7 @@ function Standards() {
 
 function SetTable({ sets, caption, actions }: { sets: SetSummary[]; caption: string; actions?: (s: SetSummary) => React.ReactNode }) {
   return (
-    <div className="table-scroll" tabIndex={0} role="region" aria-label={caption}>
+    <div className="table-scroll table-stack" tabIndex={0} role="region" aria-label={caption}>
       <table className="adm-table">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -113,8 +113,8 @@ function SetTable({ sets, caption, actions }: { sets: SetSummary[]; caption: str
           {sets.map((s) => (
             <tr key={s.setId}>
               <th scope="row">{s.name}{s.licenceNote && <div className="muted">{s.licenceNote}</div>}</th>
-              <td className="num">{s.standards}</td>
-              <td>{new Date(s.importedAt).toLocaleDateString()}</td>
+              <td className="num" data-label="Standards">{s.standards}</td>
+              <td data-label="Added">{new Date(s.importedAt).toLocaleDateString()}</td>
               {actions && <td>{actions(s)}</td>}
             </tr>
           ))}

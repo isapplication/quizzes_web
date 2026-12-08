@@ -1585,6 +1585,23 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
 /* A table that scrolls inside a short box (a checked CSV file), and fits its column instead of forcing 720px. */
 .adm-scroll-short { max-block-size: 260px; overflow: auto; }
 .table-scroll .adm-table-fit { min-inline-size: 0; inline-size: 100%; }
+/*
+ * A short table that becomes one card per row when its own box is narrow (a phone, a side panel), instead of
+ * scrolling sideways (modern-web-guidance: responsive-table). Each cell names its column from data-label; the header
+ * row is hidden then, and the row's own header leads the card. Wide boxes keep the ordinary table.
+ */
+.table-stack { container-type: inline-size; }
+@container (width < 600px) {
+  .table-stack table { min-inline-size: 0; inline-size: 100%; }
+  .table-stack table, .table-stack tbody, .table-stack tr, .table-stack th, .table-stack td { display: block; }
+  .table-stack thead { display: none; }
+  .table-stack tr { padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
+  .table-stack tr:last-child { border-block-end: 0; }
+  .table-stack th, .table-stack td { border: 0; padding-block: var(--space-1); padding-inline: 0; }
+  .table-stack th.num, .table-stack td.num { text-align: start; }
+  .table-stack td[data-label]::before { content: attr(data-label) ": "; color: var(--text-muted); font-size: var(--text-xs); }
+  .table-stack .adm-row-actions { justify-content: flex-start; }
+}
 
 /* People: the tabs stay on one row and scroll sideways if they ever don't fit (modern-web-guidance: tabs). */
 .adm-tabs { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: inline proximity; }
