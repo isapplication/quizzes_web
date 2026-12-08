@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GameTile, GameTimer, ordinal, TeamBadge, useCountdown } from "./Stage";
 import { AnswerShape, shapeNumber } from "./AnswerShape";
+import { useNumberKeys } from "@/lib/numberKeys";
 import { MathText } from "./MathText";
 import { OrderList } from "./ActivityRound";
 import { CategoriseForm, type CategoriseShown, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, type ScaleShown, type SliderShown,
@@ -177,6 +178,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [closedKey, setClosedKey] = useState<ClosedKey | null>(null);
   // Confidence: the answer is in and the boost not chosen yet (null: no choice to make); the boost once chosen.
   const [boostPending, setBoostPending] = useState(false);
+  // The host switched Confidence on: said in the lobby, so the bet after an answer is no surprise (Part item G4).
+  const [confidenceOn, setConfidenceOn] = useState(false);
   const [boost, setBoost] = useState<number | null>(null);
   // A Lecture has no points or ranks.
   const [ranked, setRanked] = useState(true);
@@ -220,6 +223,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setTeam(Number(m.team ?? 0));
         setTeamName((m.teamName as string) ?? null);
         setRanked(m.ranked !== false);
+        setConfidenceOn(m.confidence === true);
         setReaction(typeof m.reaction === "number" ? m.reaction : null);
         if (m.votes && !(m.votes as VoteRound).voted) {
           // Rejoined during a brainstorm's votes round.
@@ -382,6 +386,23 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     live.current?.send({ type: "boost", index: question.index, boost: value });
   }
 
+  // Keyboard-only play (Part item A1): a number key answers a one-pick question (1 is the first answer) and, while a
+  // Confidence boost is offered, picks it (0 is "No boost"). Typing in a field is never taken over (lib/numberKeys).
+  useNumberKeys((n) => {
+    if (!question) return false;
+    if (view === "answered" && boostPending && question.boosts && question.boosts.length > 0) {
+      if (n === 0) chooseBoost(0);
+      else if (n <= question.boosts.length) chooseBoost(question.boosts[n - 1]);
+      else return false;
+      return true;
+    }
+    if (view === "question" && pickFor(question) === "one" && !talking && sent === null && n >= 1 && n <= question.choices.length) {
+      send({ choice: n - 1 }, { shape: n - 1, text: question.choices[n - 1] });
+      return true;
+    }
+    return false;
+  });
+
   // Build Together (build-together-plan.md): the team's building on the result and at the end.
   const resultBuild: BuildState | null = result ? parseBuild(result.build) : null;
   const finalBuild: BuildState | null = final ? parseBuild(final.build) : null;
@@ -427,6 +448,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <span className="gl-waiting-title">{title}</span>
               <span>Look for your name on the big screen. The game starts soon<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
             </div>
+            {confidenceOn && (
+              <p className="gl-card gl-boost-rule">
+                Confidence is on: after you answer, you may bet extra points. You win them if you&apos;re right and lose them if
+                you&apos;re wrong. You can always choose No boost.
+              </p>
+            )}
           </div>
         )}
         {view === "intro" && intro && <IntroCountdown intro={intro} serverNow={serverNow} tick={() => sound("tick")} />}
@@ -462,7 +489,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <div className="gl-tiles gl-in" data-count={question.choices.length}>
                 {question.choices.map((c, i) => (
                   <GameTile key={i} index={i} text={compact ? "" : c} picture={compact ? null : question.choiceImages?.[i]}
-                            onClick={talking ? undefined : () => send({ choice: i }, { shape: i, text: c })} />
+                            keyNumber={i + 1} onClick={talking ? undefined : () => send({ choice: i }, { shape: i, text: c })} />
                 ))}
               </div>
             )}
@@ -541,7 +568,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {boostPending && question?.boosts && question.boosts.length > 0 && (
               <fieldset className="gl-card gl-boost">
                 <legend className="gl-sub">How sure are you?</legend>
-                <p id="boost-rule" className="gl-boost-rule">Bet extra points: you win them if you&apos;re right, and lose them if you&apos;re wrong.</p>
+                <p id="boost-rule" className="gl-boost-rule">Bet extra points: you win them if you&apos;re right, and lose them if you&apos;re wrong.
+                  <span className="gl-key-hint"> With a keyboard, press 1 to {question.boosts.length} for a bet, or 0 for No boost.</span></p>
                 <div className="gl-row center" style={{ flexWrap: "wrap" }}>
                   {question.boosts.map((b) => (
                     <button key={b} type="button" className="gl-btn gl-btn-big" aria-describedby="boost-rule"

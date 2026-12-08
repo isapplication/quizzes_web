@@ -207,6 +207,16 @@ function Play() {
                 </div>
                 <button className="gl-btn gl-btn-big" type="submit" disabled={busy}>{busy ? "Looking…" : "Enter"}</button>
               </form>
+              <details className="gl-card gl-keyboard-help">
+                <summary>Playing with a keyboard</summary>
+                <ul>
+                  <li>Type the PIN and press <kbd>Enter</kbd> to join.</li>
+                  <li>Press <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> or <kbd>4</kbd> to choose the first, second, third or fourth answer.</li>
+                  <li>Or press <kbd>Tab</kbd> to move between answers and <kbd>Enter</kbd> or <kbd>Space</kbd> to choose one.</li>
+                  <li>If your teacher turns on Confidence, press <kbd>1</kbd> to <kbd>3</kbd> to bet points, or <kbd>0</kbd> for No boost.</li>
+                  <li>In a pin question, use the arrow keys to move your pin, then press <kbd>Enter</kbd>.</li>
+                </ul>
+              </details>
             </>
           ) : (
             <>
@@ -216,7 +226,7 @@ function Play() {
                 <div className="gl-card gl-join-card gl-form">
                   <p style={{ margin: 0 }}>You&apos;re playing as <strong>{info.name}</strong>: your result is saved.</p>
                   <CharacterPicker value={character} onChange={pickCharacter} banned={banned} />
-                  <button className="gl-btn gl-btn-big" type="button" disabled={busy} onClick={join}>
+                  <button className="gl-btn gl-btn-big" type="button" disabled={busy} onClick={join} autoFocus>
                     {busy ? "Joining…" : "Join the game"}
                   </button>
                 </div>

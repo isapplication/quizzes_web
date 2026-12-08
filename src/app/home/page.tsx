@@ -10,6 +10,7 @@ import { StandardFilter } from "@/components/StandardFilter";
 import { Trend } from "@/components/Trend";
 import { StudentProgress } from "@/components/StudentProgress";
 import type { StudentReport } from "@/lib/reports";
+import { LevelCard } from "@/components/LevelCard";
 import { CoursePicker } from "@/components/CoursePicker";
 import { StarterShelf } from "@/components/StarterShelf";
 import { TemplateSelector } from "@/components/TemplateSelector";
@@ -632,6 +633,7 @@ function StudentHome() {
 
       <MyAssignments />
 
+      <LevelCard url="/api/v1/reports/me/level" title="My level" hideWhenEmpty />
       <MyProgress />
 
       <section className="stack">

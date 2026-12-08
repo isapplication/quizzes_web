@@ -1946,3 +1946,33 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .top-quizzes li { display: flex; align-items: center; gap: 12px; }
 .top-quizzes li > span:first-child { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
 .progress-chart { display: grid; gap: 8px; }
+
+/* XP and levels (Part item L3): theme variables only; the bar is a native <progress>, so it needs no script to be read aloud. */
+.level-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.xp-level-badge { background: var(--card); border: 3px solid var(--pc); color: #000; font-weight: 800; border-radius: 999px; padding: 2px 14px; font-size: 18px; }
+.level-bar { inline-size: 100%; block-size: 14px; accent-color: var(--pc); }
+.level-stickers .chip { color: #000; font-weight: 700; }
+.level-stickers { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+
+/* Keyboard-only play (Part item A1): the number that picks an answer, shown only where a keyboard is likely. */
+.answer-tile .gl-key { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .answer-tile .gl-key { display: grid; place-items: center; position: absolute; inset-block-start: 8px; inset-inline-end: 10px;
+                         min-inline-size: 1.6em; block-size: 1.6em; border-radius: 6px; background: rgb(0 0 0 / .28); color: #fff;
+                         font-size: 14px; font-weight: 800; }
+}
+
+/* Keyboard-only play (Part item A1): the number that picks an answer, shown only where a keyboard is likely. */
+.gl-key, .gl-key-hint { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .gl-tile { position: relative; }
+  .gl-key { display: grid; place-items: center; position: absolute; inset-block-start: 8px; inset-inline-end: 10px; min-inline-size: 1.6em;
+            block-size: 1.6em; border-radius: 6px; background: rgb(0 0 0 / .28); color: #fff; font-size: .7em; font-weight: 800; }
+  .gl-key-hint { display: inline; }
+}
+
+.gl-keyboard-help { text-align: start; }
+.gl-keyboard-help summary { cursor: pointer; font-weight: 700; }
+.gl-keyboard-help summary:focus-visible { outline: 3px solid var(--pc); outline-offset: 3px; }
+.gl-keyboard-help ul { margin: 10px 0 0; padding-inline-start: 1.2em; display: grid; gap: 6px; }
+.gl-keyboard-help kbd { border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; font: inherit; font-weight: 700; }

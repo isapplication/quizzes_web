@@ -9,6 +9,7 @@ import { StudentProgress } from "@/components/StudentProgress";
 import { StudentStandardsList } from "@/components/MasteryViews";
 import { CalendarSearch } from "lucide-react";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
+import { LevelCard } from "@/components/LevelCard";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
 import { defaultRange, percentTone, rangeQuery, sourceLink, StudentReport, withQuery } from "@/lib/reports";
@@ -70,6 +71,7 @@ function StudentTimeline() {
           <input id="st-to" type="date" value={to} min={from} onChange={(e) => e.target.value && set({ to: e.target.value })} />
         </div>
       </form>
+      <LevelCard url={"/api/v1/reports/students/" + userId + "/level"} title={report.name + "'s level"} />
       <div className="con-stats" role="group" aria-label={"How " + report.name + " did"}>
         <div className="con-stat"><span className="con-stat-label">Games and assignments</span><strong className="con-stat-value">{report.sessions}</strong></div>
         <div className="con-stat"><span className="con-stat-label">Accuracy</span><strong className="con-stat-value">{report.sessions ? report.percent + "%" : "–"}</strong></div>
