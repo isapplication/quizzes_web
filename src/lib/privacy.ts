@@ -39,3 +39,78 @@ export function readPeriod(raw: string, max: number, unit: "days" | "months"): {
   if (!Number.isInteger(n) || n < 1 || n > max) return { error: `Choose 1 to ${max} ${unit}, or leave it empty for ${max}.` };
   return { value: n };
 }
+
+// ---------------------------------------------------------------- the privacy page and agreement (F8b)
+
+/** One heading of the school's privacy page and its plain sentences. */
+export interface PrivacySection { id: string; title: string; lines: string[] }
+
+export interface PrivacyPage { schoolName: string; writtenAt: string; publicPage: boolean; sections: PrivacySection[] }
+
+export interface PrivacySettings { publicPage: boolean; contactName: string | null; contactEmail: string | null; schoolCode: string }
+
+export interface DpaAccepted { version: string; by: string; at: string }
+
+/** The agreement: a draft can be read but not accepted. */
+export interface Agreement { version: string; draft: boolean; text: string; accepted: DpaAccepted | null; earlier: DpaAccepted[] }
+
+export interface AdminPrivacy { settings: PrivacySettings; page: PrivacyPage; agreement: Agreement }
+
+/** The public page's path for a school code. */
+export function publicPrivacyPath(code: string): string {
+  return "/s/" + encodeURIComponent(code) + "/privacy";
+}
+
+/** "8 Dec 2026", for "Written on …" and "Accepted on …"; empty when the date can't be read. */
+export function shortDate(iso: string | null | undefined, locale?: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+}
+
+/** A run of text, bold or not. */
+export interface Span { text: string; bold: boolean }
+
+/** A block of the agreement: a heading, a paragraph or an item of a numbered list. */
+export interface DpaBlock { kind: "heading" | "para" | "item"; spans: Span[] }
+
+/**
+ * The agreement's text (a small part of Markdown: "# " headings, "1. " numbered items with indented follow-on lines,
+ * paragraphs and **bold**) as blocks React renders as text, so no HTML from the file ever reaches the page.
+ */
+export function dpaBlocks(text: string): DpaBlock[] {
+  const out: { kind: DpaBlock["kind"]; text: string }[] = [];
+  let current: { kind: DpaBlock["kind"]; text: string } | null = null;
+  for (const raw of text.replace(/\r\n?/g, "\n").split("\n")) {
+    const line = raw.trim();
+    if (line === "") { current = null; continue; }
+    const heading = /^#{1,6}\s+(.*)$/.exec(line);
+    const item = /^\d+[.)]\s+(.*)$/.exec(line);
+    if (heading) {
+      out.push({ kind: "heading", text: heading[1] });
+      current = null;
+    } else if (item) {
+      current = { kind: "item", text: item[1] };
+      out.push(current);
+    } else if (current && (current.kind === "para" || /^\s/.test(raw))) {
+      current.text += " " + line;
+    } else {
+      current = { kind: "para", text: line };
+      out.push(current);
+    }
+  }
+  return out.map((b) => ({ kind: b.kind, spans: boldSpans(b.text) }));
+}
+
+function boldSpans(text: string): Span[] {
+  const spans: Span[] = [];
+  const parts = text.split("**");
+  // An odd count of "**" leaves the last one as plain text.
+  const closed = parts.length % 2 === 1;
+  parts.forEach((t, i) => {
+    const bold = i % 2 === 1 && (closed || i < parts.length - 1);
+    const value = !bold && i % 2 === 1 ? "**" + t : t;
+    if (value) spans.push({ text: value, bold });
+  });
+  return spans;
+}

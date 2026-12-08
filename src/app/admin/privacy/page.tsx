@@ -7,7 +7,8 @@ import { LoadingState, PageHeader } from "@/components/ui/States";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import { isSchoolAdmin, useMe } from "@/lib/me";
-import { Periods, readPeriod } from "@/lib/privacy";
+import { AdminPrivacy, Periods, publicPrivacyPath, readPeriod, shortDate } from "@/lib/privacy";
+import { DpaText, PrivacyStatement } from "@/components/PrivacyStatement";
 
 export default function PrivacyRoute() {
   return (
@@ -18,29 +19,40 @@ export default function PrivacyRoute() {
 }
 
 /**
- * Privacy (differentiators-wave1-plan.md, F8a; the privacy page itself comes in step 7): how long Quizplayo keeps each
- * kind of data at this school. A school may shorten a period, never lengthen it. A student's own data is downloaded or
- * erased from People.
+ * Privacy (differentiators-wave1-plan.md, F8a and F8b): how long Quizplayo keeps each kind of data at this school (a
+ * school may shorten a period, never lengthen it), the school's privacy page written from its real settings, the
+ * switch that makes it public, and the data processing agreement. A student's own data is downloaded or erased from
+ * People.
  */
 function Privacy() {
   const me = useMe();
   const [periods, setPeriods] = useState<Periods | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<AdminPrivacy | null>(null);
+  const [viewError, setViewError] = useState<string | null>(null);
 
   useEffect(() => {
     api<Periods>("/api/v1/admin/retention").then(setPeriods)
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load how long data is kept."));
+    api<AdminPrivacy>("/api/v1/admin/privacy").then(setView)
+      .catch((e: unknown) => setViewError(e instanceof ApiError ? e.message : "Quizplayo could not load your privacy page."));
   }, []);
+
+  // The page's "How long it is kept" follows the periods, so it is read again after they change.
+  function periodsSaved(p: Periods) {
+    setPeriods(p);
+    api<AdminPrivacy>("/api/v1/admin/privacy").then(setView).catch(() => undefined);
+  }
 
   if (!isSchoolAdmin(me)) {
     return <div className="alert alert-danger">Privacy settings are for your school&apos;s Quizplayo admins.</div>;
   }
   return (
     <div className="stack">
-      <PageHeader title="Privacy" description="How long Quizplayo keeps your students' data, and how to download or erase one student's data." />
+      <PageHeader title="Privacy" description="How long Quizplayo keeps your students' data, your school's privacy page, and the data processing agreement." />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {!periods && !error && <LoadingState rows={3} label="Loading how long data is kept" />}
-      {periods && <RetentionForm periods={periods} onSaved={setPeriods} />}
+      {periods && <RetentionForm periods={periods} onSaved={periodsSaved} />}
       <section className="card stack" aria-labelledby="one-student">
         <h2 id="one-student">One student&apos;s data</h2>
         <p>In <Link href="/admin/people">People</Link>, open a student&apos;s <strong>⋯</strong> menu:</p>
@@ -52,7 +64,137 @@ function Privacy() {
           </li>
         </ul>
       </section>
+      {viewError && <div className="alert alert-danger" role="alert">{viewError}</div>}
+      {!view && !viewError && <LoadingState rows={4} label="Loading your privacy page" />}
+      {view && (
+        <>
+          <PageSettings view={view} onSaved={setView} />
+          <section className="stack" aria-label="Your privacy page">
+            <PrivacyStatement page={view.page} inPage>
+              <div className="row no-print">
+                <button type="button" className="btn btn-light" onClick={() => window.print()}>Print</button>
+              </div>
+            </PrivacyStatement>
+          </section>
+          <AgreementCard view={view} onAccepted={setView} />
+        </>
+      )}
     </div>
+  );
+}
+
+/** Who parents ask, and whether the page is public at /s/<code>/privacy. */
+function PageSettings({ view, onSaved }: { view: AdminPrivacy; onSaved: (v: AdminPrivacy) => void }) {
+  const id = useId();
+  const s = view.settings;
+  const [publicPage, setPublicPage] = useState(s.publicPage);
+  const [name, setName] = useState(s.contactName ?? "");
+  const [email, setEmail] = useState(s.contactEmail ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const path = publicPrivacyPath(s.schoolCode);
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const saved = await api<AdminPrivacy>("/api/v1/admin/privacy/settings", {
+        method: "PUT", body: { publicPage, contactName: name, contactEmail: email },
+      });
+      onSaved(saved);
+      setPublicPage(saved.settings.publicPage);
+      setName(saved.settings.contactName ?? "");
+      setEmail(saved.settings.contactEmail ?? "");
+      toast(saved.settings.publicPage ? "Saved. Your privacy page is public." : "Saved. Your privacy page is not public.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Quizplayo could not save the privacy page settings. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="card stack" aria-labelledby={id} onSubmit={save} noValidate>
+      <h2 id={id}>Your privacy page</h2>
+      <p className="muted">
+        Quizplayo writes this page from your school&apos;s real settings, so it changes when they do. Parents can read it
+        once you make it public.
+      </p>
+      <div className="field">
+        <label htmlFor={id + "name"}>Data-protection contact</label>
+        <input id={id + "name"} value={name} maxLength={120} autoComplete="off" onChange={(e) => setName(e.target.value)}
+               placeholder="For example: Ms Rahman, data protection officer" />
+      </div>
+      <div className="field">
+        <label htmlFor={id + "email"}>Contact&apos;s email address</label>
+        <input id={id + "email"} type="email" value={email} maxLength={254} autoComplete="off"
+               onChange={(e) => setEmail(e.target.value)} placeholder="dpo@yourschool.org" />
+      </div>
+      <label className="switch-row">
+        <input type="checkbox" checked={publicPage} onChange={(e) => setPublicPage(e.target.checked)} />
+        <span>
+          <strong>Make the page public</strong>
+          <span className="muted"> Anyone with the link can read it. It names no student.</span>
+        </span>
+      </label>
+      {s.publicPage && (
+        <p>Public at <Link className="privacy-link" href={path} target="_blank">{path}</Link></p>
+      )}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <div className="row">
+        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+      </div>
+    </form>
+  );
+}
+
+/** The data processing agreement: read it, and accept the current version (not while it is a draft). */
+function AgreementCard({ view, onAccepted }: { view: AdminPrivacy; onAccepted: (v: AdminPrivacy) => void }) {
+  const id = useId();
+  const a = view.agreement;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function accept() {
+    setBusy(true);
+    setError(null);
+    try {
+      onAccepted(await api<AdminPrivacy>("/api/v1/admin/privacy/agreement/accept", { method: "POST", body: { version: a.version } }));
+      toast("Accepted. Thank you.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Quizplayo could not record your acceptance. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card stack" aria-labelledby={id}>
+      <h2 id={id}>Data processing agreement</h2>
+      {a.draft && (
+        <div className="alert alert-warning">
+          This is a draft outline, not the agreement. You can read it now; you can accept it once the final version is ready.
+        </div>
+      )}
+      <DpaText text={a.text} labelledBy={id} />
+      <p className="muted">Version {a.version}</p>
+      {a.accepted ? (
+        <p>Accepted by {a.accepted.by} on {shortDate(a.accepted.at)}.</p>
+      ) : !a.draft && (
+        <div className="row">
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={accept}>
+            {busy ? "Accepting…" : "Accept for my school"}
+          </button>
+        </div>
+      )}
+      {a.earlier.length > 0 && (
+        <p className="muted">
+          Earlier: {a.earlier.map((e) => `version ${e.version}, accepted by ${e.by} on ${shortDate(e.at)}`).join("; ")}.
+        </p>
+      )}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+    </section>
   );
 }
 

@@ -657,7 +657,7 @@ input[type=email], input[type=tel], input[type=password], input[type=search] {
 .login-card { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--card); }
 .login-card code { font-size: 15px; }
 @media print {
-  body * { visibility: hidden; }
+  body:has(.login-cards) * { visibility: hidden; }
   .login-cards, .login-cards * { visibility: visible; }
   .login-cards { position: absolute; inset: 0; border: 0; }
   .login-cards .btn, .login-cards .alert, .login-cards .email-link { display: none; }
@@ -1980,3 +1980,20 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .gl-keyboard-help summary:focus-visible { outline: 3px solid var(--pc); outline-offset: 3px; }
 .gl-keyboard-help ul { margin: 10px 0 0; padding-inline-start: 1.2em; display: grid; gap: 6px; }
 .gl-keyboard-help kbd { border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; font: inherit; font-weight: 700; }
+
+/* The school's privacy page and agreement (F8b) */
+.privacy-doc { gap: 20px; }
+.privacy-doc :is(h2, h3) { font-size: var(--text-lg); margin: 0; }
+.privacy-doc ul { margin: 0; padding-inline-start: 1.25em; display: grid; gap: 6px; }
+.privacy-doc .privacy-meta { color: var(--muted); font-size: var(--text-sm); margin: 0; }
+.dpa-text { max-block-size: 28rem; overflow: auto; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--page); }
+.dpa-text h3 { font-size: var(--text-base); margin: 0 0 8px; }
+.dpa-text ol { margin: 8px 0 0; padding-inline-start: 1.5em; display: grid; gap: 6px; }
+.dpa-text p { margin: 0 0 8px; }
+.privacy-link { overflow-wrap: anywhere; }
+@media print {
+  body:has(.privacy-doc) * { visibility: hidden; }
+  .privacy-doc, .privacy-doc * { visibility: visible; }
+  .privacy-doc { position: absolute; inset: 0; border: 0; box-shadow: none; background: none; }
+  .privacy-doc .no-print { display: none; }
+}
