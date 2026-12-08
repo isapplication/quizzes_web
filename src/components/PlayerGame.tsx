@@ -20,7 +20,7 @@ import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { Picture } from "@/components/Picture";
 import { ReactionButtons } from "@/components/live/SlideExtras";
 import { type ShownPicture } from "@/lib/media";
-import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
+import { questionSpeech, ReadAloudButton, useAutoRead } from "@/lib/readAloud";
 import type { ShownBrand } from "@/lib/me";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { isCharacter } from "@/lib/characters";
@@ -63,6 +63,22 @@ interface Question {
   brainstorm?: { maxIdeas: number; maxLength: number; maxVotes: number };
   /** Wave 1 F4a: Thinking time's reading time in ms (0 with classic speed or no timer): full points within it. */
   readingMs?: number;
+  /** Wave 1 F4b, this player only: the wrong answer their teacher's "fewer choices" takes away. */
+  hide?: number;
+}
+
+/** What reading the question aloud says: its text and the answers this player sees. */
+function speechOf(q: Question): string {
+  const keep = (_: unknown, i: number) => i !== q.hide;
+  return questionSpeech(q.text, q.choices.filter(keep), q.choiceImages?.filter(keep));
+}
+
+/** What a quiet adjustment (wave 1, F4b) changes on this player's question: their own close time and a hidden answer. */
+function adjustedPatch(m: Record<string, unknown>): Partial<Question> {
+  return {
+    ...(m.closesAt != null ? { closesAt: Number(m.closesAt) } : {}),
+    ...(typeof m.hide === "number" ? { hide: m.hide } : {}),
+  };
 }
 
 /** A brainstorm's votes round, as the server sends it to this player (their own ideas marked). */
@@ -192,6 +208,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [reaction, setReaction] = useState<number | null>(null);
   // The question on screen, for the message handler (a slide's closing sends no result to show).
   const shownQuestion = useRef<Question | null>(null);
+  // Quiet adjustments (wave 1, F4b), from this player's own ticket: only this device knows.
+  const [readAloudOn, setReadAloudOn] = useState(false);
+  const [hideTimer, setHideTimer] = useState(false);
+  // An "adjusted" message that came before its question.
+  const pendingAdjust = useRef<Record<string, unknown> | null>(null);
   // The text of the last free-text answer sent, for the message handler.
   const sentText = useRef("");
   const band = lookBand(lookGrade);
@@ -202,9 +223,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const live = useRef<LiveConnection | null>(null);
   const serverNow = useCallback(() => live.current?.serverNow() ?? Date.now(), []);
 
+  // Read aloud (F4b): each question is read as it opens on this device, without the answer "fewer choices" takes away.
+  const spoken = question ? speechOf(question) : null;
+  useAutoRead(readAloudOn && !compact && view === "question", spoken);
+
   const onMessage = useCallback((m: LiveMessage) => {
     // A question opens: a slide shows "Look at the screen"; everything else is answered.
-    const opened = (q: Question) => {
+    const opened = (shown: Question) => {
+      const early = pendingAdjust.current;
+      pendingAdjust.current = null;
+      const q = early && Number(early.index) === shown.index ? { ...shown, ...adjustedPatch(early) } : shown;
       setQuestion(q);
       shownQuestion.current = q;
       setSent(null);
@@ -226,6 +254,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setTeamName((m.teamName as string) ?? null);
         setRanked(m.ranked !== false);
         setConfidenceOn(m.confidence === true);
+        setReadAloudOn(m.readAloud === true);
+        setHideTimer(m.hideTimer === true);
         setReaction(typeof m.reaction === "number" ? m.reaction : null);
         if (m.votes && !(m.votes as VoteRound).voted) {
           // Rejoined during a brainstorm's votes round.
@@ -258,6 +288,17 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       case "question":
         opened(m as unknown as Question);
         break;
+      case "adjusted": {
+        const at = Number(m.index);
+        const patch = adjustedPatch(m as Record<string, unknown>);
+        if (shownQuestion.current?.index === at) {
+          shownQuestion.current = { ...shownQuestion.current, ...patch };
+          setQuestion((q) => (q && q.index === at ? { ...q, ...patch } : q));
+        } else {
+          pendingAdjust.current = m as Record<string, unknown>;
+        }
+        break;
+      }
       case "closed": {
         const ci = Number(m.correctIndex);
         setClosedKey({
@@ -463,7 +504,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           <>
             <div className="gl-row" style={{ justifyContent: "space-between" }}>
               <span className="gl-pill">{question.index + 1} of {question.total}</span>
-              {question.timed !== false && !talking && (
+              {question.timed !== false && !talking && !hideTimer && (
                 <GameTimer band={band} openedAt={question.talkEndsAt ?? question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
               )}
             </div>
@@ -474,13 +515,13 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <ReadingTime key={question.index} from={question.talkEndsAt ?? question.openedAt}
                            ms={question.readingMs ?? 0} serverNow={serverNow} />
             )}
-            {question.timed !== false && !compact && <LastSecondsTicks until={question.closesAt} serverNow={serverNow} tick={() => sound("tick")} />}
+            {question.timed !== false && !compact && !hideTimer && <LastSecondsTicks until={question.closesAt} serverNow={serverNow} tick={() => sound("tick")} />}
             {!compact && (
               <div className="gl-q-with-speaker">
                 <h1 className="gl-card gl-q">
                   {question.visual && <span className="gl-visual" aria-hidden="true">{question.visual}</span>}<MathText text={question.text} />
                 </h1>
-                <ReadAloudButton text={questionSpeech(question.text, question.choices, question.choiceImages)} />
+                <ReadAloudButton text={speechOf(question)} />
               </div>
             )}
             {question.image && pick !== "point" && !compact && (question.reveal
@@ -492,8 +533,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                        onSubmit={(point) => send({ answer: { point } }, { shape: null, text: `Pin at ${Math.round(point.x * 100)}% across, ${Math.round(point.y * 100)}% down` })} />
             )}
             {pick === "one" && (
-              <div className="gl-tiles gl-in" data-count={question.choices.length}>
-                {question.choices.map((c, i) => (
+              <div className="gl-tiles gl-in" data-count={question.choices.length - (question.hide !== undefined ? 1 : 0)}>
+                {question.choices.map((c, i) => i === question.hide ? null : (
                   <GameTile key={i} index={i} text={compact ? "" : c} picture={compact ? null : question.choiceImages?.[i]}
                             keyNumber={i + 1} onClick={talking ? undefined : () => send({ choice: i }, { shape: i, text: c })} />
                 ))}

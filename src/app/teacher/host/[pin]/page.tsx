@@ -147,6 +147,8 @@ function HostScreen() {
   const [intro, setIntro] = useState<{ index: number; total: number; startsAt: number } | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
   const [answered, setAnswered] = useState({ answered: 0, expected: 0 });
+  // Students with extra time (wave 1, F4b) still answering after the class's time: a count, never names.
+  const [waiting, setWaiting] = useState(0);
   const [closed, setClosed] = useState<Closed | null>(null);
   const [podium, setPodium] = useState<{ top: Ranked[]; leaderboard: Ranked[]; teams?: TeamStanding[];
     ranked?: boolean; summary?: SummaryRow[]; bestPlayers?: BestPlayer[] } | null>(null);
@@ -243,11 +245,15 @@ function HostScreen() {
         setQuestion(m as unknown as Question);
         setReactions(NO_REACTIONS);
         setAnswered({ answered: 0, expected: Number(m.expected ?? 0) });
+        setWaiting(0);
         if (m.endsAt !== undefined) setEndsAt(Number(m.endsAt));
         setView("question");
         break;
       case "answers":
         setAnswered({ answered: Number(m.answered), expected: Number(m.expected) });
+        break;
+      case "waiting":
+        setWaiting(Number(m.count ?? 0));
         break;
       case "reactions":
         setReactions(reactionCounts(m));
@@ -472,6 +478,9 @@ function HostScreen() {
                 <GameTimer band={band} openedAt={question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
               )}
               {playersJoin && <div className="gl-answered" aria-live="polite"><b>{answered.answered}</b>of {answered.expected} answered</div>}
+              {playersJoin && waiting > 0 && (
+                <div className="gl-answered" role="status">Waiting for {waiting} more</div>
+              )}
               {!playersJoin ? <button type="button" className="gl-quiet" onClick={() => send("skip")}>Skip</button>
                 : question.timed === false
                 ? <button type="button" className="gl-btn" onClick={() => send("skip")}>Close question</button>

@@ -123,6 +123,8 @@ function People() {
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [access, setAccess] = useState<Access>("INVITE_LINK");
+  // Quiet adjustments in live games (wave 1, F4b): the school's switch, on unless an admin turns it off.
+  const [adjustmentsOn, setAdjustmentsOn] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [logins, setLogins] = useState<Login[]>([]);
   const [changed, setChanged] = useState(0);
@@ -144,7 +146,17 @@ function People() {
 
   useEffect(() => {
     api<{ access: Access }>("/api/v1/admin/people/access-default").then((r) => setAccess(r.access)).catch(() => undefined);
+    api<{ on: boolean }>("/api/v1/admin/adjustments").then((r) => setAdjustmentsOn(r.on)).catch(() => undefined);
   }, []);
+
+  async function saveAdjustmentsOn(next: boolean) {
+    setError(null);
+    try {
+      setAdjustmentsOn((await api<{ on: boolean }>("/api/v1/admin/adjustments", { method: "PUT", body: { on: next } })).on);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "That setting could not be saved. Please try again.");
+    }
+  }
 
   async function saveDefault(next: Access) {
     setError(null);
@@ -320,6 +332,17 @@ function People() {
             <option value="INVITE_LINK">Invite links (recommended)</option>
             <option value="FIRST_PASSWORD">First passwords</option>
           </select>
+        </section>
+
+        <section className="card adm-setting" aria-labelledby="adjustments-title">
+          <div>
+            <h2 id="adjustments-title">Live game adjustments</h2>
+            <p className="hint">Teachers may give a student extra time, fewer choices, read-aloud or a hidden timer in live games, from the student&apos;s report. Only that student&apos;s device changes, and no reason is stored.</p>
+          </div>
+          <label className="check">
+            <input type="checkbox" checked={adjustmentsOn} onChange={(e) => saveAdjustmentsOn(e.target.checked)} />
+            <span>Allow adjustments</span>
+          </label>
         </section>
       </div>
 
