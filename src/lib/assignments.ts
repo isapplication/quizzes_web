@@ -216,6 +216,7 @@ export type TypedAnswer =
   | { answer: { categories: Record<number, number> } }
   | { answer: { point: { x: number; y: number } } }
   | { answer: { ideas: string[] } }
+  | { answer: { blanks: string[] } }
   | { answer: Record<string, never> };
 
 export const typedAnswer = {
@@ -224,6 +225,8 @@ export const typedAnswer = {
   value: (value: number): TypedAnswer => ({ value, answer: { value } }),
   /** A categorise question: each item's shown place to the category it was put in (only nested: it has no flat form). */
   categories: (categories: Record<number, number>): TypedAnswer => ({ answer: { categories } }),
+  /** Fill in the blanks: one text per gap, in order; an empty text leaves that gap blank (only nested). */
+  blanks: (blanks: string[]): TypedAnswer => ({ answer: { blanks } }),
   /** Wave 2h: a pin on the image, each coordinate a share of its width and height (only nested). */
   point: (point: { x: number; y: number }): TypedAnswer => ({ answer: { point } }),
   /** A slide: nothing to answer, Continue moves the attempt on. */

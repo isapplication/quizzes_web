@@ -21,6 +21,8 @@ export interface HostQuestion {
   pick?: Pick;
   slider?: { min: number; max: number; step: number; unit?: string };
   categorise?: { categories: string[]; items: string[] };
+  /** FILL_BLANKS: how many gaps, and the longest answer per gap. */
+  blanks?: { count: number; maxLength: number };
   title?: string;
   /** SCALE (Wave 2e). */
   scale?: { min: number; max: number; lowLabel?: string; highLabel?: string };
@@ -57,6 +59,8 @@ export interface HostStats {
   /** PIN_ANSWER: how many pinned inside; DROP_PIN: every pin. */
   inside?: number;
   points?: number[][];
+  /** FILL_BLANKS: per gap, how many got it right and the most common texts. */
+  gaps?: { right?: number; top: { text: string; count: number }[] }[];
 }
 
 export interface HostClosed {
@@ -147,6 +151,15 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
       <div className="gl-card gl-host-panel gl-in">
         <div className="gl-host-panel-big">{pick === "word" ? "Send one word or short phrase" : "Write your answer"} on your device</div>
         <div>Up to {question.maxLength ?? (pick === "word" ? 20 : 250)} characters. Your teacher chooses what the class sees.</div>
+      </div>
+    );
+  }
+  if (pick === "blanks") {
+    const n = question.blanks?.count ?? 0;
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">Fill in the {n === 1 ? "gap" : n + " gaps"} on your device</div>
+        <div>Up to {question.blanks?.maxLength ?? 30} characters each. Capital letters don&apos;t matter.</div>
       </div>
     );
   }
@@ -281,6 +294,43 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
 
   if (qtype === "WORD_CLOUD" || qtype === "OPEN_ENDED") {
     return <FreeTextResults qtype={qtype} closed={closed} moderation={moderation} />;
+  }
+
+  if (qtype === "FILL_BLANKS") {
+    const answered = stats.answered ?? 0;
+    const right = stats.fullyRight ?? 0;
+    const share = percent(right, answered);
+    const key = closed.key?.blanks ?? [];
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">{right} of {answered} filled every gap right ({share}%)</div>
+        <div className="gl-share" aria-hidden="true"><span style={{ width: share + "%" }} /></div>
+        {(stats.gaps ?? []).map((gap, g) => {
+          const accepted = new Set((key[g] ?? []).map(normaliseTyped));
+          const most = Math.max(1, ...gap.top.map((t) => t.count));
+          return (
+            <div key={g} className="stack" style={{ gap: 4 }}>
+              <div><strong>Gap {g + 1}</strong>: {(key[g] ?? []).join(" or ") || "—"}
+                {gap.right != null && <> · {gap.right} of {answered} right</>}</div>
+              {gap.top.length > 0 && (
+                <ol className="gl-bars" aria-label={"Most common answers in gap " + (g + 1)}>
+                  {gap.top.map((t, i) => {
+                    const ok = accepted.has(normaliseTyped(t.text));
+                    return (
+                      <li key={i} className={ok ? "ok" : ""}>
+                        <span className="gl-bars-text">{t.text}{ok && <span className="gl-bars-mark"> ✓<span className="sr-only"> accepted</span></span>}</span>
+                        <span className="gl-bars-bar" aria-hidden="true"><span style={{ width: percent(t.count, most) + "%" }} /></span>
+                        <span className="gl-bars-count">{t.count}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
   }
 
   if (qtype === "CATEGORISE") {

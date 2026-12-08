@@ -6,7 +6,7 @@ import { AnswerShape, shapeNumber } from "./AnswerShape";
 import { useNumberKeys } from "@/lib/numberKeys";
 import { MathText } from "./MathText";
 import { OrderList } from "./ActivityRound";
-import { CategoriseForm, type CategoriseShown, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, type ScaleShown, type SliderShown,
+import { BlanksForm, type BlanksShown, CategoriseForm, type CategoriseShown, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, type ScaleShown, type SliderShown,
   SliderForm, TypeAnswerForm, VotesForm } from "./AnswerInputs";
 import { type AnswerKey, formatNumber, keyText, outcomeOf, type Pick, pickOf } from "@/lib/questionTypes";
 import { GameLook } from "@/components/live/GameLook";
@@ -44,6 +44,8 @@ interface Question {
   slider?: SliderShown;
   /** CATEGORISE: categories and shuffled items, without the correct assignments. */
   categorise?: CategoriseShown;
+  /** FILL_BLANKS: how many gaps, and the longest answer per gap. */
+  blanks?: BlanksShown;
   /** SLIDE: its title (the text is the body). */
   title?: string;
   /** Confidence (Wave 2c): the boosts this question takes, as the server lists them; missing when it takes none. */
@@ -594,9 +596,13 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                             onSubmit={(text) => send({ answer: { text } }, { shape: null, text })} />
             )}
             {!talking && pick === "categorise" && question.categorise && (
-              <CategoriseForm key={question.index} variant="game" data={question.categorise}
+              <CategoriseForm key={"cat" + question.index} variant="game" data={question.categorise}
                               onSubmit={(categories) => send({ answer: { categories } },
                                 { shape: null, text: Object.keys(categories).length + " items sorted" })} />
+            )}
+            {!talking && pick === "blanks" && question.blanks && (
+              <BlanksForm key={"blanks" + question.index} variant="game" sentence={question.text} blanks={question.blanks}
+                          onSubmit={(blanks) => send({ answer: { blanks } }, { shape: null, text: blanks.map((b) => b || "—").join(" · ") })} />
             )}
           </>
         )}

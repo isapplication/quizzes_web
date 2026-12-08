@@ -27,7 +27,9 @@ export interface ReportQuestion {
   stats?: { answered?: number; exactlyRight?: number; fullyRight?: number; mean?: number | null; min?: number | null;
     max?: number | null; top?: { text: string; count: number }[]; knew?: number; catItemCorrect?: number[];
     /** Wave 2e: a scale's count per point and NPS; a word cloud's words. */
-    counts?: number[]; nps?: number | null; words?: { text: string; count: number }[] };
+    counts?: number[]; nps?: number | null; words?: { text: string; count: number }[];
+    /** Fill in the blanks: per gap, how many got it right and the most common texts. */
+    gaps?: { right?: number; top: { text: string; count: number }[] }[] };
   /** Wave 2e: an open-ended question's answers with each player's name (teacher only). */
   entries?: { name: string; text: string; votes?: number }[] | null;
   /** A scale's labels, when the report sends them. */
@@ -143,6 +145,36 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
           {stats.fullyRight != null && (
             <div>{stats.fullyRight} of {answered} sorted everything right ({percent(stats.fullyRight, answered)}%)</div>
           )}
+        </>
+      )}
+
+      {type === "FILL_BLANKS" && (
+        <>
+          {stats.fullyRight != null && (
+            <div>{stats.fullyRight} of {answered} filled every gap right ({percent(stats.fullyRight, answered)}%)</div>
+          )}
+          {(q.key?.blanks ?? []).map((accepted, g) => {
+            const gap = stats.gaps?.[g];
+            return (
+              <div key={g} className="stack" style={{ gap: 4 }}>
+                <div>Gap {g + 1}: <strong>{accepted.join(" or ")}</strong>
+                  {gap?.right != null && <> · {gap.right} of {answered} right ({percent(gap.right, answered)}%)</>}</div>
+                {gap && gap.top.length > 0 && (
+                  <ul className="report-answers" aria-label={"Most common answers in gap " + (g + 1)}>
+                    {gap.top.map((t) => (
+                      <li key={t.text} className="report-typed">
+                        <span className="report-answer-text">{t.text}</span>
+                        <span className="report-bar" aria-hidden="true">
+                          <span style={{ width: (100 * t.count) / Math.max(1, gap.top[0].count) + "%", background: "var(--a1)" }} />
+                        </span>
+                        <span className="report-count">{t.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
         </>
       )}
 

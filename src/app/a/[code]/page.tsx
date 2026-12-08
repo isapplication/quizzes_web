@@ -13,9 +13,9 @@ import { ActivityRound } from "@/components/ActivityRound";
 import { AnswerTile } from "@/components/Stage";
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { api, ApiError } from "@/lib/api";
-import { CategoriseForm, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, SliderForm, TypeAnswerForm } from "@/components/AnswerInputs";
+import { BlanksForm, CategoriseForm, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, SliderForm, TypeAnswerForm } from "@/components/AnswerInputs";
 import { ACTIVITY_TYPES, ActivityAnswer, Answered, dueText, PlayInfo, PlayState, tryText, type TypedAnswer, typedAnswer } from "@/lib/assignments";
-import { keyText, outcomeOf, pickOf } from "@/lib/questionTypes";
+import { gapCount, keyText, outcomeOf, pickOf } from "@/lib/questionTypes";
 import { LoadingState } from "@/components/ui/States";
 import { MathText } from "@/components/MathText";
 import { PinForm } from "@/components/ImageQuestion";
@@ -199,7 +199,7 @@ export default function AssignmentPage() {
   const comesBack = !!feedback?.comesBack;
   const retry = feedback && (feedback.tryNumber ?? 1) > 1;
   const answerWords = feedback && q && !comesBack && (outcome === "wrong" || outcome === "partial")
-    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise")
+    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks")
     ? keyText(q.type, feedback.key, q.choices, rightChoices, q.slider?.step ?? 1) : null;
   // A puzzle is a question like any other in a quiz (Wave 1b); matching and flashcards stay activity rounds.
   const step = q?.type === "CARD" ? "Card" : activity && q?.type !== "PUZZLE" ? "Round" : "Question";
@@ -400,6 +400,11 @@ export default function AssignmentPage() {
             {pick === "categorise" && q.categorise && (
               <CategoriseForm key={q.index} variant="stage" data={q.categorise} busy={busy}
                               onSubmit={(c) => answer(typedAnswer.categories(c))} />
+            )}
+            {pick === "blanks" && (
+              <BlanksForm key={q.index} variant="stage" sentence={q.text} busy={busy}
+                          blanks={{ count: gapCount(q.text), maxLength: q.maxLength ?? 30 }}
+                          onSubmit={(b) => answer(typedAnswer.blanks(b))} />
             )}
           </>
         )}

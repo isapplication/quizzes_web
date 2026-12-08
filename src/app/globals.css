@@ -2014,3 +2014,13 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
   .privacy-doc { position: absolute; inset: 0; border: 0; box-shadow: none; background: none; }
   .privacy-doc .no-print { display: none; }
 }
+
+/* Fill in the blanks: the sentence with a text box in each gap, wrapping like text. */
+.blanks-sentence { font-size: 1.25rem; line-height: 2.4; margin: 0; overflow-wrap: anywhere; }
+.blanks-sentence .blank-input {
+  font: inherit; font-size: max(1rem, 1em); inline-size: auto; max-inline-size: 100%; min-block-size: 44px;
+  margin-inline: 4px; padding: 2px 8px; border: 0; border-block-end: 3px solid currentColor; border-radius: 6px 6px 0 0;
+  background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; text-align: center;
+}
+.blanks-sentence .blank-input:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+.gl-blanks .blanks-sentence { color: inherit; }

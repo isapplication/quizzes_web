@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { GameTile } from "@/components/Stage";
-import { CategoriseForm, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, SliderForm, TypeAnswerForm } from "@/components/AnswerInputs";
+import { BlanksForm, CategoriseForm, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, SliderForm, TypeAnswerForm } from "@/components/AnswerInputs";
 import { OrderList } from "@/components/ActivityRound";
 import { PinForm } from "@/components/ImageQuestion";
 import { type Pick, pickOf } from "@/lib/questionTypes";
@@ -63,6 +63,10 @@ export function ClassAnswerPanel({ question, onAnswer }: {
       {pick === "categorise" && question.categorise && (
         <CategoriseForm key={question.index} variant="game" data={question.categorise}
                         onSubmit={(categories) => onAnswer({ categories })} />
+      )}
+      {pick === "blanks" && question.blanks && (
+        <BlanksForm key={question.index} variant="game" sentence={question.text} blanks={question.blanks}
+                    onSubmit={(blanks) => onAnswer({ blanks })} />
       )}
     </div>
   );

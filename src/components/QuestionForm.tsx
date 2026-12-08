@@ -9,7 +9,7 @@ import { POINTS, TIMES } from "@/lib/content";
 import { AreaEditor } from "@/components/ImageQuestion";
 import { clock, type MediaRef, parseTime, type SlideVideo } from "@/lib/media";
 import {
-  type EditorPayload, type EditorQuestion, LIMITS, offersSolution, QTYPES, QTYPE_HINT, QTYPE_LABEL, type QType, scored,
+  type EditorPayload, type EditorQuestion, fitBlanks, gapCount, LIMITS, offersSolution, QTYPES, QTYPE_HINT, QTYPE_LABEL, type QType, scored,
 } from "@/lib/questionTypes";
 
 /**
@@ -38,7 +38,7 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
 }) {
   const id = useId();
   const slide = q.type === "SLIDE";
-  const max = slide ? LIMITS.slideText : LIMITS.question;
+  const max = slide ? LIMITS.slideText : q.type === "FILL_BLANKS" ? LIMITS.blanksText : LIMITS.question;
   const setPayload = (patch: EditorPayload) => onChange({ payload: { ...q.payload, ...patch } });
 
   return (
@@ -73,7 +73,13 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
       <div className="field">
         <label htmlFor={id + "-text"}>{slide ? "Text (optional)" : "Question"}</label>
         <textarea id={id + "-text"} rows={slide ? 4 : 2} maxLength={max} value={q.text} onChange={(e) => onChange({ text: e.target.value })}
-                  placeholder={slide ? "What the class reads on the big screen" : "Type your question"} />
+                  aria-describedby={q.type === "FILL_BLANKS" ? id + "-blanks-hint" : undefined}
+                  placeholder={slide ? "What the class reads on the big screen" : q.type === "FILL_BLANKS" ? "Plants make food by ___ and give off ___." : "Type your question"} />
+        {q.type === "FILL_BLANKS" && (
+          <p className="hint" id={id + "-blanks-hint"} style={{ margin: 0 }}>
+            Type three underscores (___) where each gap goes, up to {LIMITS.maxBlanks} gaps.
+          </p>
+        )}
         <MathTools fieldId={id + "-text"} value={q.text} onChange={(text) => onChange({ text })}
                    label={slide ? "the slide text" : "the question"} />
         <p className="hint">{q.text.length} / {max}</p>
@@ -91,6 +97,10 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
         <ChoiceFields q={q} onChange={onChange} pictures={pictures} />
       )}
       {q.type === "TYPE_ANSWER" && <AcceptFields accept={q.payload.accept ?? [""]} onChange={(accept) => setPayload({ accept })} />}
+      {q.type === "FILL_BLANKS" && (
+        <BlanksFields blanks={fitBlanks(q.payload.blanks ?? [], Math.min(gapCount(q.text), LIMITS.maxBlanks))}
+                      onChange={(blanks) => setPayload({ blanks })} />
+      )}
       {q.type === "SLIDER" && <SliderFields payload={q.payload} onChange={setPayload} />}
       {q.type === "PUZZLE" && <PuzzleFields items={q.choices} onChange={(choices) => onChange({ choices })} />}
       {q.type === "CATEGORISE" && <CategoriseFields payload={q.payload} onChange={setPayload} />}
@@ -332,6 +342,44 @@ function AcceptFields({ accept, onChange }: { accept: string[]; onChange: (accep
       {accept.length < LIMITS.maxAccept && (
         <button type="button" className="btn btn-light" onClick={() => onChange([...accept, ""])}>+ Add another accepted answer</button>
       )}
+    </fieldset>
+  );
+}
+
+/** Fill in the blanks: for each gap in the sentence, 1 to 5 accepted answers, each up to 30 characters. */
+function BlanksFields({ blanks, onChange }: { blanks: string[][]; onChange: (blanks: string[][]) => void }) {
+  const id = useId();
+  const setGap = (i: number, gap: string[]) => onChange(blanks.map((g, k) => (k === i ? gap : g)));
+  return (
+    <fieldset className="type-edits" aria-describedby={id + "-hint"}>
+      <legend>Accepted answers for each gap</legend>
+      <p className="hint" id={id + "-hint"} style={{ marginTop: 0 }}>
+        {blanks.length === 0
+          ? "Add a gap to the sentence first: type ___ where the missing word goes."
+          : `Up to ${LIMITS.blankAccepted} per gap, each up to ${LIMITS.blank} characters. Capital letters, extra spaces and end punctuation don't matter.`}
+      </p>
+      {blanks.map((gap, i) => (
+        <div key={i} className="field">
+          <span className="field-label">Gap {i + 1}</span>
+          <ul className="edit-rows">
+            {gap.map((a, j) => (
+              <li key={j}>
+                <input type="text" maxLength={LIMITS.blank} value={a} aria-label={`Gap ${i + 1}, accepted answer ${j + 1}`}
+                       placeholder={j === 0 ? "The answer" : "Another way to write it"}
+                       onChange={(e) => setGap(i, gap.map((x, k) => (k === j ? e.target.value : x)))} />
+                <span className="hint edit-count" aria-hidden="true">{a.length}/{LIMITS.blank}</span>
+                {gap.length > 1 && (
+                  <button type="button" className="btn btn-light edit-icon" aria-label={`Remove gap ${i + 1} answer ${j + 1}`}
+                          onClick={() => setGap(i, gap.filter((_, k) => k !== j))}>×</button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {gap.length < LIMITS.blankAccepted && (
+            <button type="button" className="btn btn-light" onClick={() => setGap(i, [...gap, ""])}>+ Another answer for gap {i + 1}</button>
+          )}
+        </div>
+      ))}
     </fieldset>
   );
 }

@@ -6,12 +6,13 @@
 import { type MediaRef, type SlideVideo, videoProblem } from "./media";
 
 export type QType = "QUIZ" | "TRUE_FALSE" | "MULTI_SELECT" | "POLL" | "TYPE_ANSWER" | "SLIDER" | "PUZZLE" | "CATEGORISE" | "SLIDE"
-  | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM";
+  | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM" | "FILL_BLANKS";
 
 /** How a player answers, as the game server says in a question's {@code pick}. */
-export type Pick = "one" | "many" | "text" | "number" | "order" | "categorise" | "none" | "scale" | "word" | "long" | "point" | "ideas";
+export type Pick = "one" | "many" | "text" | "number" | "order" | "categorise" | "none" | "scale" | "word" | "long" | "point" | "ideas"
+  | "blanks";
 
-export const QTYPES: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "POLL", "TYPE_ANSWER", "SLIDER", "PUZZLE", "CATEGORISE",
+export const QTYPES: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "POLL", "TYPE_ANSWER", "FILL_BLANKS", "SLIDER", "PUZZLE", "CATEGORISE",
   "SCALE", "WORD_CLOUD", "OPEN_ENDED", "PIN_ANSWER", "DROP_PIN", "BRAINSTORM", "SLIDE"];
 
 /** Wave 2h: answered on an image, which they need. */
@@ -53,6 +54,7 @@ export const QTYPE_LABEL: Record<QType, string> = {
   MULTI_SELECT: "Multi-select",
   POLL: "Poll",
   TYPE_ANSWER: "Type answer",
+  FILL_BLANKS: "Fill in the blanks",
   SLIDER: "Slider",
   PUZZLE: "Puzzle",
   CATEGORISE: "Categorise",
@@ -72,6 +74,7 @@ export const QTYPE_HINT: Record<QType, string> = {
   MULTI_SELECT: "Players pick every right answer. Partial points.",
   POLL: "Ask for opinions. No right answer, no points.",
   TYPE_ANSWER: "Players type a short answer.",
+  FILL_BLANKS: "Players type a word into each gap of a sentence. Partial points.",
   SLIDER: "Players pick a number on a scale.",
   PUZZLE: "Players put 3 to 6 items in the right order.",
   CATEGORISE: "Players sort items into 2 to 8 categories. Partial points.",
@@ -118,6 +121,11 @@ export const LIMITS = {
   idea: 40,
   maxIdeas: 3,
   maxVotes: 3,
+  /** Fill in the blanks: the sentence, its gaps, the accepted answers per gap and each answer's length. */
+  blanksText: 200,
+  maxBlanks: 6,
+  blankAccepted: 5,
+  blank: 30,
 } as const;
 
 /** The slider's settings in the editor; a field is null while it isn't a number yet. */
@@ -154,6 +162,8 @@ export interface EditorPayload {
   voteSeconds?: number | null;
   /** SLIDE: a YouTube clip (part 2g). */
   video?: SlideVideo | null;
+  /** FILL_BLANKS: per gap (in the order of the ___ marks in the text), its accepted answers. */
+  blanks?: string[][];
 }
 
 /** One question in the editor. {@code correctIndexes} is empty until the teacher marks the right answer(s). */
@@ -199,6 +209,7 @@ export function pickOf(type: QType | string | undefined): Pick {
     case "SLIDER": return "number";
     case "PUZZLE": return "order";
     case "CATEGORISE": return "categorise";
+    case "FILL_BLANKS": return "blanks";
     case "SCALE": return "scale";
     case "WORD_CLOUD": return "word";
     case "OPEN_ENDED": return "long";
@@ -226,6 +237,8 @@ export function blank(type: QType): EditorQuestion {
       return { ...base, payload: { min: 0, max: 10, step: 1, answer: null, tol: 0, unit: "" } };
     case "PUZZLE":
       return { ...base, timeLimitSeconds: 30, choices: ["", "", ""] };
+    case "FILL_BLANKS":
+      return { ...base, timeLimitSeconds: 45, payload: { blanks: [] } };
     case "CATEGORISE":
       return { ...base, timeLimitSeconds: 45, payload: { categories: ["", ""], catItems: [{ text: "", category: 0 }, { text: "", category: 0 }] } };
     case "SLIDE":
@@ -307,6 +320,11 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
         }))
       : [{ text: "", category: 0 }, { text: "", category: 0 }];
   }
+  if (type === "FILL_BLANKS") {
+    payload.blanks = Array.isArray(p.blanks)
+      ? (p.blanks as unknown[]).map((g) => (Array.isArray(g) ? (g as unknown[]).map(String) : []))
+      : [];
+  }
   if (type === "SLIDE") {
     payload.title = typeof p.title === "string" ? p.title : "";
     payload.video = videoOf(p.video);
@@ -344,6 +362,7 @@ export function changeType(q: EditorQuestion, type: QType): EditorQuestion {
     next.correctIndexes = type === "POLL" ? [] : type === "QUIZ" ? q.correctIndexes.slice(0, 1) : [...q.correctIndexes];
   }
   if (type === "SLIDE") next.text = q.text.slice(0, LIMITS.slideText);
+  if (type === "FILL_BLANKS") next.payload = { blanks: fitBlanks([], gapCount(q.text)) };
   if (q.type === "SLIDE") next.text = q.text.slice(0, LIMITS.question);
   return next;
 }
@@ -409,6 +428,12 @@ export function toServer(q: EditorQuestion) {
       payload = { categoryLabels: labels, items: items.map((it) => it.text.trim()), correctCategory };
       break;
     }
+    case "FILL_BLANKS":
+      choices = [];
+      correctIndexes = [];
+      payload = { blanks: fitBlanks(q.payload.blanks ?? [], gapCount(q.text))
+        .map((gap) => gap.map((a) => a.trim()).filter((a) => a !== "")) };
+      break;
     case "SCALE":
       choices = [];
       correctIndexes = [];
@@ -535,7 +560,8 @@ export function missing(raw: EditorQuestion): string | null {
   }
   if (!q.text.trim()) return "Write the question.";
   if (pictureIssue) return pictureIssue;
-  if (q.text.length > LIMITS.question) return `Shorten the question to ${LIMITS.question} characters or fewer.`;
+  const maxText = q.type === "FILL_BLANKS" ? LIMITS.blanksText : LIMITS.question;
+  if (q.text.length > maxText) return `Shorten the question to ${maxText} characters or fewer.`;
 
   if (REVEAL_TYPES.includes(q.type) && raw.payload.reveal && !raw.image) return "Add a picture to uncover, or untick Uncover.";
 
@@ -567,6 +593,22 @@ export function missing(raw: EditorQuestion): string | null {
     if (accept.some((a) => a.length > LIMITS.accept)) return `Shorten each accepted answer to ${LIMITS.accept} characters or fewer.`;
     if (new Set(accept.map(normaliseTyped)).size !== accept.length) {
       return "Two accepted answers are the same once capitals and end punctuation are ignored. Remove one.";
+    }
+    return null;
+  }
+
+  if (q.type === "FILL_BLANKS") {
+    const gaps = gapCount(q.text);
+    if (gaps === 0) return "Mark each gap in the sentence with three underscores: ___";
+    if (gaps > LIMITS.maxBlanks) return `A sentence can have at most ${LIMITS.maxBlanks} gaps. Remove one.`;
+    const blanks = fitBlanks(raw.payload.blanks ?? [], gaps);
+    for (let i = 0; i < gaps; i++) {
+      const all = blanks[i].map((a) => a.trim());
+      const accept = all.filter((a) => a !== "");
+      if (accept.length < 1) return `Give gap ${i + 1} at least one accepted answer.`;
+      if (all.length > accept.length) return `Fill in or remove the empty answer in gap ${i + 1}.`;
+      if (accept.length > LIMITS.blankAccepted) return `Gap ${i + 1} can accept at most ${LIMITS.blankAccepted} answers. Remove one.`;
+      if (accept.some((a) => a.length > LIMITS.blank)) return `Shorten each answer in gap ${i + 1} to ${LIMITS.blank} characters or fewer.`;
     }
     return null;
   }
@@ -658,6 +700,8 @@ export interface AnswerKey {
   order?: string[];
   categories?: string[];
   catItems?: { text: string; category: number }[];
+  /** FILL_BLANKS: per gap, its accepted answers. */
+  blanks?: string[][];
 }
 
 /** The right answer in words, for the player's result and the host's results: "7.5 m (± 0.5)", "Seed → Sprout → Tree". */
@@ -677,6 +721,9 @@ export function keyText(qtype: QType | string, key: AnswerKey | null | undefined
     }
     case "PUZZLE":
       return key?.order?.length ? key.order.join(" → ") : null;
+    case "FILL_BLANKS":
+      if (!key?.blanks?.length) return null;
+      return key.blanks.map((gap, i) => (key.blanks!.length > 1 ? `${i + 1}: ` : "") + gap.join(" or ")).join(" · ");
     case "CATEGORISE":
       if (!key?.categories?.length || !key?.catItems?.length) return null;
       return key.categories.map((cat, ci) => {
@@ -688,6 +735,27 @@ export function keyText(qtype: QType | string, key: AnswerKey | null | undefined
       return picked.length ? picked.join(", ") : null;
     }
   }
+}
+
+/** A gap in a fill-in-the-blanks sentence: three or more underscores, as the server reads it. */
+const GAP = /_{3,}/gu;
+
+/** How many gaps the sentence has. */
+export function gapCount(text: string): number {
+  return (text.match(GAP) ?? []).length;
+}
+
+/**
+ * The sentence cut at its gaps: the texts around them, always one more than the gaps ("Plants make food by ___." →
+ * ["Plants make food by ", "."]).
+ */
+export function sentenceParts(text: string): string[] {
+  return text.split(GAP);
+}
+
+/** The accepted answers made to fit {@code count} gaps: extra gaps dropped, missing ones added with one empty answer. */
+export function fitBlanks(blanks: string[][], count: number): string[][] {
+  return Array.from({ length: count }, (_, i) => (blanks[i]?.length ? [...blanks[i]] : [""]));
 }
 
 /** A share in whole percent, 0 when there is nothing to share. */
