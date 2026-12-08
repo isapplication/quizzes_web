@@ -249,6 +249,13 @@ function People() {
     }
   }
 
+  /** Restores an archived person; for a student waiting to be erased, that also cancels the erasure. */
+  async function restore(p: Person) {
+    if (await change(p, { status: "ACTIVE" })) {
+      toast(p.eraseAfter ? `${p.name} is restored. Their erasure is cancelled.` : `${p.name} is restored.`);
+    }
+  }
+
   async function cancelErase(p: Person) {
     setError(null);
     try {
@@ -368,7 +375,8 @@ function People() {
                         )}
                       </td>
                       <td><PersonActions p={p} self={p.userId === me.userId} onChange={change} onArchive={archive} onReset={reset}
-                                         onExport={exportData} onErase={erase} onCancelErase={cancelErase} /></td>
+                                         onExport={exportData} onErase={erase} onCancelErase={cancelErase}
+                                         onRestore={restore} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -420,7 +428,7 @@ function People() {
  * One person's row actions: the likely one as a button (switch back on, or a student's new invite link), the rest in
  * the "⋯" menu. An archived person can only be restored; nobody can switch off or archive themselves.
  */
-function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onErase, onCancelErase }: {
+function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onErase, onCancelErase, onRestore }: {
   p: Person;
   self: boolean;
   onChange: (p: Person, body: Partial<Pick<Person, "status">>) => void;
@@ -429,11 +437,16 @@ function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onEras
   onExport: (p: Person) => void;
   onErase: (p: Person) => void;
   onCancelErase: (p: Person) => void;
+  onRestore: (p: Person) => void;
 }) {
   const student = p.role === "STUDENT";
   if (p.eraseAfter) {
     return (
       <div className="adm-row-actions">
+        {/* Restoring also cancels the erasure; cancelling alone keeps them archived. */}
+        <button type="button" className="btn btn-light btn-sm" onClick={() => onRestore(p)}>
+          Restore<span className="sr-only"> {p.name}</span>
+        </button>
         <button type="button" className="btn btn-light btn-sm" onClick={() => onCancelErase(p)}>
           Cancel erasure<span className="sr-only"> of {p.name}</span>
         </button>
@@ -443,7 +456,7 @@ function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onEras
   if (p.status === "ARCHIVED") {
     return (
       <div className="adm-row-actions">
-        <button type="button" className="btn btn-light btn-sm" onClick={() => onChange(p, { status: "ACTIVE" })}>
+        <button type="button" className="btn btn-light btn-sm" onClick={() => onRestore(p)}>
           Restore<span className="sr-only"> {p.name}</span>
         </button>
         {student && (
