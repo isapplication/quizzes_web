@@ -1940,6 +1940,7 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .mastery-count { margin-inline-start: 6px; font-size: var(--text-xs); }
 .standard-words { display: flex; flex-direction: column; gap: 2px; font-weight: normal; max-width: 60ch; }
 .standard-words .muted { font-size: var(--text-xs); }
+.input-short { inline-size: 9ch; }
 .practice-choices { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
 .linklike { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--link, var(--pc)); text-decoration: underline; cursor: pointer; }
 .linklike[aria-pressed="true"] { color: var(--heading); text-decoration-thickness: 3px; }
