@@ -7,6 +7,7 @@ import { GAME_MODES, GameTimer, TeamBadge, useCountdown } from "@/components/Sta
 import { MathText } from "@/components/MathText";
 import { GameLook } from "@/components/live/GameLook";
 import { Buddy, Confetti } from "@/components/live/LookArt";
+import { FairGameNotices, type HeldGuest, type Suspected } from "@/components/live/FairGameNotices";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
 import { lookBand, lookWords, type Band } from "@/lib/gameLook";
 import { useGameSound, useLobbyMusic } from "@/lib/gameSound";
@@ -149,6 +150,10 @@ function HostScreen() {
   const [answered, setAnswered] = useState({ answered: 0, expected: 0 });
   // Students with extra time (wave 1, F4b) still answering after the class's time: a count, never names.
   const [waiting, setWaiting] = useState(0);
+  // Fair game (wave 1, F11): guests held after a burst of look-alike names, a full guest limit, likely bots.
+  const [held, setHeld] = useState<HeldGuest[]>([]);
+  const [fullAt, setFullAt] = useState<number | null>(null);
+  const [suspected, setSuspected] = useState<Suspected[]>([]);
   const [closed, setClosed] = useState<Closed | null>(null);
   const [podium, setPodium] = useState<{ top: Ranked[]; leaderboard: Ranked[]; teams?: TeamStanding[];
     ranked?: boolean; summary?: SummaryRow[]; bestPlayers?: BestPlayer[] } | null>(null);
@@ -197,6 +202,8 @@ function HostScreen() {
         setEndsAt(Number(m.endsAt ?? 0));
         setPlayers((m.players as Player[]) ?? []);
         setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
+        setHeld((m.held as HeldGuest[] | undefined) ?? []);
+        setSuspected((m.suspected as Suspected[] | undefined) ?? []);
         const phase = String(m.phase);
         if (phase === "LOBBY") setView("lobby");
         if (phase === "QUESTION" && m.question) {
@@ -255,6 +262,20 @@ function HostScreen() {
       case "waiting":
         setWaiting(Number(m.count ?? 0));
         break;
+      case "held":
+        setHeld((m.players as HeldGuest[] | undefined) ?? []);
+        break;
+      case "guestsFull":
+        setFullAt(Number(m.cap));
+        break;
+      case "guestCap":
+        setFullAt(null);
+        break;
+      case "suspected": {
+        const s = { id: String(m.id), name: String(m.name), flags: Number(m.flags) };
+        setSuspected((list) => [...list.filter((x) => x.id !== s.id), s]);
+        break;
+      }
       case "reactions":
         setReactions(reactionCounts(m));
         break;
@@ -371,6 +392,11 @@ function HostScreen() {
       </header>
       <main className="gl-main">
         {error && <div className="gl-alert danger" role="alert">{error}</div>}
+        <FairGameNotices held={held} fullAt={fullAt} suspected={suspected}
+          onAdmit={() => send("admitHeld")} onRemoveHeld={() => send("removeHeld")}
+          onRaise={(cap) => send("guestCap", { cap })}
+          onKick={(p) => { send("kick", { playerId: p.id }); setSuspected((list) => list.filter((x) => x.id !== p.id)); }}
+          onDismiss={(p) => setSuspected((list) => list.filter((x) => x.id !== p.id))} />
 
         {view === "lobby" && game && !playersJoin && (
           <div className="gl-center gl-in">

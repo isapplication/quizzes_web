@@ -77,7 +77,10 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
 
   useEffect(() => {
     if (me.classes.length > 0) setClassCode(me.classes[0]);
-  }, [me.classes]);
+    // Fair game (wave 1, F11): a teacher with classes at a school hosts for signed-in students by default, so a shared
+    // PIN can't fill the game; "Anyone with the PIN" is one tap away.
+    if (school && me.classes.length > 0) setSignedInOnly(true);
+  }, [me.classes, school]);
 
   // The built-in names, loaded once when the teacher first picks Team.
   useEffect(() => {

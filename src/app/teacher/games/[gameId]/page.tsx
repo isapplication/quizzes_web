@@ -8,6 +8,7 @@ import { GAME_MODES, TeamBadge } from "@/components/Stage";
 import { api, ApiError } from "@/lib/api";
 import { ReportActions } from "@/components/ReportActions";
 import { hardQuestions } from "@/lib/reports";
+import { fairPlayLine, type FairPlay } from "@/lib/fairGame";
 import { Hourglass } from "lucide-react";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
@@ -30,6 +31,8 @@ interface Report {
   /** Team games: teams by their members' average score. */
   teams: { rank: number; team: number; score: number; players: number; name?: string }[];
   questions: ReportQuestion[];
+  /** Fair game (wave 1, F11): players with answers sooner than anyone could read. Missing from an older API. */
+  fairPlay?: FairPlay | null;
 }
 
 export default function GameReportPage() {
@@ -88,6 +91,17 @@ function GameReport() {
               <div className="con-stat">
                 <span className="con-stat-label">Hardest question</span>
                 <strong className="con-stat-value">{s.hardestQuestion ? "Question " + s.hardestQuestion : "–"}</strong>
+              </div>
+              <div className="con-stat">
+                <span className="con-stat-label">Fair play</span>
+                <strong className="con-stat-value">{fairPlayLine(report.fairPlay)}</strong>
+                {report.fairPlay && report.fairPlay.players.length > 0 && (
+                  <span className="con-stat-note">
+                    {report.fairPlay.players.slice(0, 5).map((p) =>
+                      `${p.name} (${p.flags} too fast${p.suspected ? ", suspected bot" : ""})`).join(" · ")}
+                    {report.fairPlay.players.length > 5 ? ` · and ${report.fairPlay.players.length - 5} more` : ""}
+                  </span>
+                )}
               </div>
             </div>
           )}

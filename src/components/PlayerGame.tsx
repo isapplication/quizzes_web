@@ -95,6 +95,8 @@ const pickFor = (q: Question): Pick => q.pick ?? pickOf(q.qtype);
 
 interface Result {
   index: number;
+  /** Fair game (wave 1, F11): answered sooner than anyone could read the question, so it scored nothing. */
+  tooFast?: boolean;
   answered: boolean;
   correct: boolean;
   points: number;
@@ -156,7 +158,7 @@ interface Final {
   build?: unknown;
 }
 
-type View = "connecting" | "lobby" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out";
+type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out";
 
 /**
  * A student's device in a live game. The question and options come from the server without the key;
@@ -362,6 +364,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setFinal(m as unknown as Final);
         setScore(Number(m.score ?? 0));
         setView("final");
+        break;
+      case "held":
+        // Fair game (F11): one of a burst of look-alike guest names, waiting for the teacher to let them in.
+        setView("held");
         break;
       case "kicked":
         setMessage(String(m.message));
@@ -658,7 +664,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               {resultBuild && teamAddedText(resultBuild, team) && (
                 <div className="pts">{teamAddedText(resultBuild, team)}</div>
               )}
-              {stars && outcome === "correct" && <div className="pts">⭐ You earned a star!</div>}
+              {result.tooFast && (
+                <div className="gl-sub">Too quick to count: read the question before you answer.</div>
+              )}
+              {stars && outcome === "correct" && !result.tooFast && <div className="pts">⭐ You earned a star!</div>}
               {(outcome === "correct" || outcome === "partial") && result.ranked !== false && (
                 <>
                   <div className="pts">+{result.points.toLocaleString()} points</div>
@@ -739,6 +748,14 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               </div>
             )}
             {backUrl && <a className="gl-btn gl-btn-big" href={backUrl}>Back to my dashboard</a>}
+          </div>
+        )}
+        {view === "held" && (
+          <div className="gl-center gl-in">
+            <div className="gl-card gl-waiting">
+              <span className="gl-waiting-title">Almost in</span>
+              <span>Your teacher will let you in in a moment<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
+            </div>
           </div>
         )}
         {view === "out" && !message && (
