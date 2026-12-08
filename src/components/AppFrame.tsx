@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gauge, House, Image as ImageIcon, Inbox, KeyRound, Library, Menu,
+  ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gauge, House, Image as ImageIcon, Inbox, KeyRound, Library, ListChecks, Menu,
   MessageCircleQuestion, Palette, Pencil, Play, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Users, X,
   type LucideIcon,
 } from "lucide-react";
@@ -103,6 +103,7 @@ function navGroups(me: Me): { label: string; items: NavItem[] }[] {
   if (admin) {
     schoolItems.push(
       { href: "/admin/reports", label: "School reports", icon: ChartLine },
+      { href: "/admin/standards", label: "Standards", icon: ListChecks },
       { href: "/admin/ai-use", label: "AI use", icon: Gauge },
       { href: "/admin/ai", label: "AI settings", icon: KeyRound },
       { href: "/admin/brand", label: "Brand settings", icon: Palette },

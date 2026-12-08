@@ -12,6 +12,7 @@ import { LineChart } from "@/components/LineChart";
 import { Trend } from "@/components/Trend";
 import { api, ApiError } from "@/lib/api";
 import { rangeQuery, withQuery } from "@/lib/reports";
+import { PRACTICE_MAX_STANDARDS, PracticeMade, practiceLine, sourceLine, StandardText } from "@/lib/standardSets";
 import {
   ClassMastery, Level, LEVEL_LABEL, levelRule, sparkValues, StandardSummary, StudentStandards,
 } from "@/lib/trends";
@@ -52,7 +53,7 @@ export function ClassMasteryPanel({ classCode, from, to }: { classCode: string; 
     setData(null);
     setError(null);
     api<ClassMastery>(withQuery("/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/mastery", rangeQuery({ from, to }))).then(setData)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the mastery for this class."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the mastery for this class."));
   }, [classCode, from, to]);
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
@@ -70,7 +71,9 @@ export function ClassMasteryPanel({ classCode, from, to }: { classCode: string; 
       <LevelLegend rule={levelRule(data)} />
       <p className="muted">The small grey number is the answers behind a level. On the &quot;Whole class&quot; row it is how many students mastered the standard, out of those who answered it. Select a standard to see it week by week.</p>
       <MasteryGrid data={data} open={open} onOpen={(s) => setOpen(open === s ? null : s)} />
-      {selected && <StandardWeeks standard={selected} />}
+      {selected && <StandardWeeks standard={selected} text={data.texts?.[selected.standard]} />}
+      <PractiseWeak data={data} from={from} to={to} />
+      <WeeklyPractice classCode={classCode} />
     </div>
   );
 }
@@ -86,7 +89,8 @@ function MasteryGrid({ data, open, onOpen }: { data: ClassMastery; open: string 
             <th scope="col">Student</th>
             {data.standards.map((s) => (
               <th key={s.standard} scope="col" className="num">
-                <button type="button" className="linklike" aria-pressed={open === s.standard} onClick={() => onOpen(s.standard)}>{s.standard}</button>
+                <button type="button" className="linklike" aria-pressed={open === s.standard} onClick={() => onOpen(s.standard)}
+                        title={data.texts?.[s.standard]?.text}>{s.standard}</button>
               </th>
             ))}
           </tr>
@@ -115,12 +119,13 @@ function MasteryGrid({ data, open, onOpen }: { data: ClassMastery; open: string 
 }
 
 /** One standard across the class, week by week. */
-function StandardWeeks({ standard }: { standard: StandardSummary }) {
+function StandardWeeks({ standard, text }: { standard: StandardSummary; text?: StandardText }) {
   const weeks = standard.weekly.map((w) => w.weekStart);
   const any = standard.weekly.some((w) => w.percent !== null);
   return (
     <section className="card stack" aria-label={"Standard " + standard.standard + " by week"}>
       <h3>{standard.standard}</h3>
+      {text && <StandardWords text={text} />}
       <p className="muted">{standard.answered} answers from {standard.students} students: {standard.mastered} mastered, {standard.developing} developing, {standard.needsHelp} need help.</p>
       {any ? (
         <LineChart title={"Class: fully right on " + standard.standard} weeks={weeks} percent guide={50} guideLabel="Needs help line"
@@ -139,7 +144,7 @@ export function StudentStandardsList({ studentId, from, to, own }: { studentId?:
     setError(null);
     const path = own ? "/api/v1/reports/me/mastery" : "/api/v1/reports/students/" + studentId + "/mastery";
     api<StudentStandards>(withQuery(path, rangeQuery({ from, to }))).then(setData)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the standards."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the standards."));
   }, [studentId, own, from, to]);
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
@@ -156,7 +161,7 @@ export function StudentStandardsList({ studentId, from, to, own }: { studentId?:
           <tbody>
             {data.standards.map((s) => (
               <tr key={s.standard}>
-                <th scope="row">{s.standard}</th>
+                <th scope="row">{s.standard}{data.texts?.[s.standard] && <StandardWords text={data.texts[s.standard]} />}</th>
                 <td><LevelBadge level={s.level} percent={s.percent} answered={s.answered} /></td>
                 <td className="num">{s.answered}</td>
                 <td><Trend values={sparkValues(s.weekly)} label={"Fully right on " + s.standard} width={120} height={30} /></td>
@@ -167,5 +172,117 @@ export function StudentStandardsList({ studentId, from, to, own }: { studentId?:
       </div>
       <p className="muted">{levelRule(data)}</p>
     </div>
+  );
+}
+
+/** A standard's text, with the set it comes from (and that set's licence note) in small print. */
+function StandardWords({ text }: { text: StandardText }) {
+  return (
+    <span className="standard-words">
+      <span>{text.text}</span>
+      <span className="muted">{sourceLine(text)}</span>
+    </span>
+  );
+}
+
+/**
+ * "Practise weak standards" (differentiators-wave1-plan.md, F6): the teacher picks up to five standards, and the students
+ * who need help on any of them get a short practice quiz as an assignment only they see.
+ */
+function PractiseWeak({ data, from, to }: { data: ClassMastery; from: string; to: string }) {
+  const weak = data.standards.filter((s) => s.needsHelp > 0);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [made, setMade] = useState<PracticeMade | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const id = useId();
+  if (weak.length === 0) return null;
+
+  function toggle(code: string) {
+    setMade(null);
+    setChosen((c) => c.includes(code) ? c.filter((x) => x !== code) : [...c, code]);
+  }
+
+  async function make() {
+    setBusy(true);
+    setError(null);
+    setMade(null);
+    try {
+      const m = await api<PracticeMade>("/api/v1/reports/classes/" + encodeURIComponent(data.classCode) + "/practice",
+        { method: "POST", body: { standards: chosen, from, to } });
+      setMade(m);
+      setChosen([]);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not make the practice. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const full = chosen.length >= PRACTICE_MAX_STANDARDS;
+  return (
+    <section className="card stack" aria-labelledby={id}>
+      <h3 id={id}>Practise weak standards</h3>
+      <p className="muted">Choose up to {PRACTICE_MAX_STANDARDS} standards. Students who need help on any of them get a short practice quiz from your school&apos;s quizzes and the library. Only they see it.</p>
+      <fieldset className="practice-choices">
+        <legend className="sr-only">Standards to practise</legend>
+        {weak.map((s) => (
+          <label key={s.standard} className="check">
+            <input type="checkbox" checked={chosen.includes(s.standard)} disabled={!chosen.includes(s.standard) && full}
+                   onChange={() => toggle(s.standard)} />
+            <span><strong>{s.standard}</strong>{" "}<span className="muted">{s.needsHelp} need help</span>
+              {data.texts?.[s.standard] && <span className="muted"> · {data.texts[s.standard].text}</span>}</span>
+          </label>
+        ))}
+      </fieldset>
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {made && <div className="alert alert-success" role="status">{practiceLine(made)}</div>}
+      <div className="row">
+        <button type="button" className="btn btn-primary" disabled={busy || chosen.length === 0} onClick={make}>
+          {busy ? "Making the practice…" : "Make practice"}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** Every Monday morning, a practice for each group of students who share the same two weakest standards. */
+function WeeklyPractice({ classCode }: { classCode: string }) {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const id = useId();
+  const path = "/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/weekly-practice";
+  useEffect(() => {
+    setOn(null);
+    setError(null);
+    api<{ on: boolean }>(path).then((w) => setOn(w.on))
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the weekly practice setting."));
+  }, [path]);
+
+  async function change(next: boolean) {
+    setBusy(true);
+    setError(null);
+    try {
+      const w = await api<{ on: boolean }>(path, { method: "PUT", body: { on: next } });
+      setOn(w.on);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not change the weekly practice. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card stack" aria-labelledby={id}>
+      <h3 id={id}>Weekly practice</h3>
+      <label className="check">
+        <input type="checkbox" checked={on === true} disabled={on === null || busy} onChange={(e) => change(e.target.checked)}
+               aria-describedby={id + "-hint"} />
+        <span>Make practice for weak standards every Monday</span>
+      </label>
+      <p className="muted" id={id + "-hint"}>Students who need help get a practice on their two weakest standards, assigned to them only. You see each one in your assignments.</p>
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+    </section>
   );
 }

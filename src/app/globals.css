@@ -1938,6 +1938,9 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .mastery-grid tbody th[scope=row], .mastery-grid thead th[scope=row] { position: sticky; inset-inline-start: 0; z-index: 1; }
 .mastery-summary td, .mastery-summary th { background: var(--surface-sunken); }
 .mastery-count { margin-inline-start: 6px; font-size: var(--text-xs); }
+.standard-words { display: flex; flex-direction: column; gap: 2px; font-weight: normal; max-width: 60ch; }
+.standard-words .muted { font-size: var(--text-xs); }
+.practice-choices { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
 .linklike { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--link, var(--pc)); text-decoration: underline; cursor: pointer; }
 .linklike[aria-pressed="true"] { color: var(--heading); text-decoration-thickness: 3px; }
 .linklike:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
