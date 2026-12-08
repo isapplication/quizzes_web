@@ -20,7 +20,7 @@ export default function SimulatedDevice() {
     // The simulator page can ask this device to tap a random answer.
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.data?.type !== "auto-answer") return;
-      const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>(".answer-tile:not(:disabled)"));
+      const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>("button.gl-tile:not(:disabled), button.answer-tile:not(:disabled)"));
       if (tiles.length > 0) tiles[Math.floor(Math.random() * tiles.length)].click();
     };
     window.addEventListener("message", onMessage);

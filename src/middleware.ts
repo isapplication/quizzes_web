@@ -10,6 +10,10 @@ import { NextRequest, NextResponse } from "next/server";
  * /signin-error is where a refused launch lands, so any https site may frame them (one only offers a link that opens
  * IS Quiz in its own tab, the other only explains the problem); /lti/pick posts the signed answer back to the LMS's
  * return address, so its forms may go to any https site.
+ *
+ * The class simulator (/dev/class-simulator, which only works where the API allows dev tools) shows each
+ * simulated student's /play/sim in a frame: that one page may frame this site's own pages, and /play/sim may be
+ * framed by them only. Every other page keeps frame-ancestors 'none'.
  */
 export function middleware(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
@@ -18,7 +22,9 @@ export function middleware(request: NextRequest) {
   if (dev) connect.push("http://localhost:*", "ws://localhost:*");
   const path = request.nextUrl.pathname.replace(/\/+$/, "");
   const lmsHosts = dev ? "https: http://localhost:*" : "https:";
-  const frameAncestors = path === "/lti/opening" || path === "/signin-error" ? lmsHosts : "'none'";
+  const frameAncestors =
+    path === "/lti/opening" || path === "/signin-error" ? lmsHosts : path === "/play/sim" ? "'self'" : "'none'";
+  const frameSrc = (path === "/dev/class-simulator" ? "'self' " : "") + "https://www.youtube-nocookie.com";
   const formAction = path === "/lti/pick" ? "'self' " + lmsHosts : "'self'";
   const policy = [
     "default-src 'self'",
@@ -27,7 +33,7 @@ export function middleware(request: NextRequest) {
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     // A slide's video (part 2g): YouTube's privacy-enhanced player only, never another site.
-    "frame-src https://www.youtube-nocookie.com",
+    `frame-src ${frameSrc}`,
     `connect-src 'self' ${connect.join(" ")}`.trim(),
     `form-action ${formAction}`,
     `frame-ancestors ${frameAncestors}`,
