@@ -546,7 +546,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                        onSubmit={(point) => send({ answer: { point } }, { shape: null, text: `Pin at ${Math.round(point.x * 100)}% across, ${Math.round(point.y * 100)}% down` })} />
             )}
             {pick === "one" && (
-              <div className="gl-tiles gl-in" data-count={question.choices.length - (question.hide !== undefined ? 1 : 0)}>
+              <div className="gl-tiles gl-in" data-count={question.choices.length - (question.hide !== undefined ? 1 : 0)}
+                   data-answer-ms={question.closesAt - (question.talkEndsAt ?? question.openedAt)}>
                 {question.choices.map((c, i) => i === question.hide ? null : (
                   <GameTile key={i} index={i} text={compact ? "" : c} picture={compact ? null : question.choiceImages?.[i]}
                             keyNumber={i + 1} onClick={talking ? undefined : () => send({ choice: i }, { shape: i, text: c })} />
