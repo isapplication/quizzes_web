@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { CircleAlert, FileArchive, FileSpreadsheet, UserPlus, Users } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, downloadFile } from "@/lib/api";
+import { ERASE_UNDO_DAYS, erasureLabel, studentDataFileName } from "@/lib/privacy";
 import { isSchoolAdmin, useMe } from "@/lib/me";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
@@ -26,6 +27,8 @@ interface Person {
   lastSignInAt: string | null;
   /** Staff: LINKED (joined with their IS Quiz account), INVITED (not accepted yet) or null. */
   account: "LINKED" | "INVITED" | null;
+  /** A student whose erasure was asked for: erased for good after this time, unless it is cancelled. */
+  eraseAfter?: string | null;
 }
 
 interface Invitation {
@@ -123,6 +126,8 @@ function People() {
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [access, setAccess] = useState<Access>("INVITE_LINK");
+  // Quiet adjustments in live games (wave 1, F4b): the school's switch, on unless an admin turns it off.
+  const [adjustmentsOn, setAdjustmentsOn] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [logins, setLogins] = useState<Login[]>([]);
   const [changed, setChanged] = useState(0);
@@ -144,7 +149,17 @@ function People() {
 
   useEffect(() => {
     api<{ access: Access }>("/api/v1/admin/people/access-default").then((r) => setAccess(r.access)).catch(() => undefined);
+    api<{ on: boolean }>("/api/v1/admin/adjustments").then((r) => setAdjustmentsOn(r.on)).catch(() => undefined);
   }, []);
+
+  async function saveAdjustmentsOn(next: boolean) {
+    setError(null);
+    try {
+      setAdjustmentsOn((await api<{ on: boolean }>("/api/v1/admin/adjustments", { method: "PUT", body: { on: next } })).on);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "That setting could not be saved. Please try again.");
+    }
+  }
 
   async function saveDefault(next: Access) {
     setError(null);
@@ -195,6 +210,54 @@ function People() {
       danger: true,
     }))) return;
     if (await change(p, { status: "ARCHIVED" })) toast(`${p.name} was archived.`);
+  }
+
+  async function exportData(p: Person) {
+    setError(null);
+    try {
+      await downloadFile(`/api/v1/admin/people/${p.userId}/export`, studentDataFileName(p.name));
+      toast(`${p.name}'s data was downloaded.`);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not prepare this student's data. Try again.");
+    }
+  }
+
+  // Two steps (wave 1, F8a): what erasing means, then the final yes. The student is archived at once and erased after
+  // the undo window.
+  async function erase(p: Person) {
+    if (!(await confirm({
+      title: `Erase ${p.name}?`,
+      message: "Their results, answers, adjustments and activity will be removed for good. Class totals stay, without "
+        + "them. You may want to download their data first.",
+      confirmLabel: "Continue",
+      danger: true,
+    }))) return;
+    if (!(await confirm({
+      title: `Erase ${p.name} for good?`,
+      message: `They are archived now and erased in ${ERASE_UNDO_DAYS} days. Until then you can cancel it; after that it `
+        + "can't be undone.",
+      confirmLabel: "Erase",
+      danger: true,
+    }))) return;
+    setError(null);
+    try {
+      const r = await api<{ eraseAfter: string | null }>(`/api/v1/admin/people/${p.userId}/erasure`, { method: "POST" });
+      toast(`${p.name} is archived and will be erased ${erasureLabel(r.eraseAfter)}.`);
+      load();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not erase this student. Try again.");
+    }
+  }
+
+  async function cancelErase(p: Person) {
+    setError(null);
+    try {
+      await api(`/api/v1/admin/people/${p.userId}/erasure`, { method: "DELETE" });
+      toast(`${p.name} will not be erased. They stay archived until you restore them.`);
+      load();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not cancel the erasure. Try again.");
+    }
   }
 
   async function reset(p: Person, how: Access) {
@@ -296,11 +359,16 @@ function People() {
                       <td>{p.classes.join(", ") || <span className="muted">—</span>}</td>
                       <td>{p.lastSignInAt ? new Date(p.lastSignInAt).toLocaleDateString() : <span className="muted">Never</span>}</td>
                       <td>
-                        <span className={"chip" + (p.status === "ACTIVE" ? " chip-ok" : "")}>
-                          {p.status === "ACTIVE" ? "Active" : p.status === "ARCHIVED" ? "Archived" : "Switched off"}
-                        </span>
+                        {p.eraseAfter ? (
+                          <span className="chip chip-danger">Erased {erasureLabel(p.eraseAfter)}</span>
+                        ) : (
+                          <span className={"chip" + (p.status === "ACTIVE" ? " chip-ok" : "")}>
+                            {p.status === "ACTIVE" ? "Active" : p.status === "ARCHIVED" ? "Archived" : "Switched off"}
+                          </span>
+                        )}
                       </td>
-                      <td><PersonActions p={p} self={p.userId === me.userId} onChange={change} onArchive={archive} onReset={reset} /></td>
+                      <td><PersonActions p={p} self={p.userId === me.userId} onChange={change} onArchive={archive} onReset={reset}
+                                         onExport={exportData} onErase={erase} onCancelErase={cancelErase} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -320,6 +388,17 @@ function People() {
             <option value="INVITE_LINK">Invite links (recommended)</option>
             <option value="FIRST_PASSWORD">First passwords</option>
           </select>
+        </section>
+
+        <section className="card adm-setting" aria-labelledby="adjustments-title">
+          <div>
+            <h2 id="adjustments-title">Live game adjustments</h2>
+            <p className="hint">Teachers may give a student extra time, fewer choices, read-aloud or a hidden timer in live games, from the student&apos;s report. Only that student&apos;s device changes, and no reason is stored.</p>
+          </div>
+          <label className="check">
+            <input type="checkbox" checked={adjustmentsOn} onChange={(e) => saveAdjustmentsOn(e.target.checked)} />
+            <span>Allow adjustments</span>
+          </label>
         </section>
       </div>
 
@@ -341,25 +420,44 @@ function People() {
  * One person's row actions: the likely one as a button (switch back on, or a student's new invite link), the rest in
  * the "⋯" menu. An archived person can only be restored; nobody can switch off or archive themselves.
  */
-function PersonActions({ p, self, onChange, onArchive, onReset }: {
+function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onErase, onCancelErase }: {
   p: Person;
   self: boolean;
   onChange: (p: Person, body: Partial<Pick<Person, "status">>) => void;
   onArchive: (p: Person) => void;
   onReset: (p: Person, how: Access) => void;
+  onExport: (p: Person) => void;
+  onErase: (p: Person) => void;
+  onCancelErase: (p: Person) => void;
 }) {
+  const student = p.role === "STUDENT";
+  if (p.eraseAfter) {
+    return (
+      <div className="adm-row-actions">
+        <button type="button" className="btn btn-light btn-sm" onClick={() => onCancelErase(p)}>
+          Cancel erasure<span className="sr-only"> of {p.name}</span>
+        </button>
+      </div>
+    );
+  }
   if (p.status === "ARCHIVED") {
     return (
       <div className="adm-row-actions">
         <button type="button" className="btn btn-light btn-sm" onClick={() => onChange(p, { status: "ACTIVE" })}>
           Restore<span className="sr-only"> {p.name}</span>
         </button>
+        {student && (
+          <MoreMenu label={"More for " + p.name}>
+            <button type="button" onClick={() => onExport(p)}>Download data</button>
+            <button type="button" className="danger" onClick={() => onErase(p)}>Erase…</button>
+          </MoreMenu>
+        )}
       </div>
     );
   }
   const canReset = p.role === "STUDENT" && !!p.username;
   const primary: "switch-on" | "invite" | null = !self && p.status === "DISABLED" ? "switch-on" : canReset ? "invite" : null;
-  const hasMore = canReset || !self;
+  const hasMore = canReset || !self || student;
   return (
     <div className="adm-row-actions">
       {primary === "switch-on" && (
@@ -381,7 +479,9 @@ function PersonActions({ p, self, onChange, onArchive, onReset }: {
               {p.status === "ACTIVE" ? "Switch off" : "Switch on"}
             </button>
           )}
+          {student && <button type="button" onClick={() => onExport(p)}>Download data</button>}
           {!self && <button type="button" className="danger" onClick={() => onArchive(p)}>Archive</button>}
+          {student && <button type="button" className="danger" onClick={() => onErase(p)}>Erase…</button>}
         </MoreMenu>
       )}
     </div>

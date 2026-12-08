@@ -1,0 +1,32 @@
+/**
+ * Standard sets and practice of weak standards (differentiators-wave1-plan.md, F6): the API's shapes, and the few
+ * words built from them that more than one page shows.
+ */
+
+export interface SetSummary {
+  setId: string; name: string; source: "BUILT_IN" | "SCHOOL_IMPORT"; licenceNote: string | null;
+  standards: number; importedAt: string; own: boolean;
+}
+export interface SetRow { code: string; parentCode: string | null; gradeBand: string | null; text: string }
+export interface SetProblem { line: number; message: string }
+export interface SetImportResult { saved: boolean; setId: string | null; standards: number; problems: SetProblem[]; preview: SetRow[] }
+export interface StandardText { code: string; text: string; setName: string; licenceNote: string | null }
+export interface PracticeMade { code: string; title: string; students: number; questions: number }
+
+export const SET_TEMPLATE = "code,parent_code,grade_band,text\n"
+  + "M.5.1,,5,Read and write decimals to thousandths\n"
+  + "M.5.1.a,M.5.1,5,Compare two decimals to thousandths\n";
+
+/** Where a standard's text comes from, shown under it: the set's name, and its licence note when it has one. */
+export function sourceLine(t: StandardText): string {
+  return t.licenceNote ? t.setName + ". " + t.licenceNote : t.setName;
+}
+
+/** What the teacher reads once a practice is made. */
+export function practiceLine(m: PracticeMade): string {
+  const who = m.students === 1 ? "1 student" : m.students + " students";
+  return "“" + m.title + "” is assigned to " + who + ": " + m.questions + " questions. Only those students see it.";
+}
+
+/** At most this many standards go into one practice (the API refuses more). */
+export const PRACTICE_MAX_STANDARDS = 5;

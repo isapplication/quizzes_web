@@ -4,16 +4,19 @@ import { useEffect, useId, useState } from "react";
 import { api } from "@/lib/api";
 import { standardCode, standardOk, STANDARD_MAX } from "@/lib/questionTypes";
 
-/** A suggested code from {@code GET /api/v1/standards/suggestions}: the library's own benchmark, or a code this school uses. */
+/**
+ * A suggested code from {@code GET /api/v1/standards/suggestions}: a standard from a set (built-in or the school's own, with
+ * its text), the library's own benchmark, or a code this school uses.
+ */
 interface Suggestion {
   code: string;
   description: string | null;
-  source: "library" | "school";
+  source: "set" | "library" | "school";
 }
 
 /**
  * The standard a question covers (wave3-plan.md, W63): a short code such as 3.NF.A.1, typed or picked from suggestions for
- * the quiz's grade and subject (IS Quiz's own library benchmarks, and codes the school already uses). Optional. A code that
+ * the quiz's grade and subject (standards from the school's sets, the library's benchmarks, and codes the school uses). Optional. A code that
  * is not 2 to 30 letters, digits, dots or dashes is flagged once the person leaves the field, not while they type.
  */
 export function StandardField({ value, grade, subject, onChange, label = "Standard (optional)" }: {
@@ -58,7 +61,7 @@ export function StandardField({ value, grade, subject, onChange, label = "Standa
       <p className={invalid ? "hint hint-danger" : "hint"} id={id + "-hint"} role={invalid ? "alert" : undefined}>
         {invalid
           ? "A standard is 2 to " + STANDARD_MAX + " characters: letters, digits, dots and dashes, for example 3.NF.A.1."
-          : "Reports can group by this code. Suggestions come from the library and your school's own questions."}
+          : "Reports can group by this code. Suggestions come from your school's standard sets, the library and your own questions."}
       </p>
     </div>
   );

@@ -1,0 +1,268 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useState, type FormEvent } from "react";
+import { AppFrame } from "@/components/AppFrame";
+import { LoadingState, PageHeader } from "@/components/ui/States";
+import { toast } from "@/components/ui/Toast";
+import { api, ApiError } from "@/lib/api";
+import { isSchoolAdmin, useMe } from "@/lib/me";
+import { AdminPrivacy, Periods, publicPrivacyPath, readPeriod, shortDate } from "@/lib/privacy";
+import { DpaText, PrivacyStatement } from "@/components/PrivacyStatement";
+
+export default function PrivacyRoute() {
+  return (
+    <AppFrame>
+      <Privacy />
+    </AppFrame>
+  );
+}
+
+/**
+ * Privacy (differentiators-wave1-plan.md, F8a and F8b): how long Quizplayo keeps each kind of data at this school (a
+ * school may shorten a period, never lengthen it), the school's privacy page written from its real settings, the
+ * switch that makes it public, and the data processing agreement. A student's own data is downloaded or erased from
+ * People.
+ */
+function Privacy() {
+  const me = useMe();
+  const [periods, setPeriods] = useState<Periods | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<AdminPrivacy | null>(null);
+  const [viewError, setViewError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api<Periods>("/api/v1/admin/retention").then(setPeriods)
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load how long data is kept."));
+    api<AdminPrivacy>("/api/v1/admin/privacy").then(setView)
+      .catch((e: unknown) => setViewError(e instanceof ApiError ? e.message : "Quizplayo could not load your privacy page."));
+  }, []);
+
+  // The page's "How long it is kept" follows the periods, so it is read again after they change.
+  function periodsSaved(p: Periods) {
+    setPeriods(p);
+    api<AdminPrivacy>("/api/v1/admin/privacy").then(setView).catch(() => undefined);
+  }
+
+  if (!isSchoolAdmin(me)) {
+    return <div className="alert alert-danger">Privacy settings are for your school&apos;s Quizplayo admins.</div>;
+  }
+  return (
+    <div className="stack">
+      <PageHeader title="Privacy" description="How long Quizplayo keeps your students' data, your school's privacy page, and the data processing agreement." />
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {!periods && !error && <LoadingState rows={3} label="Loading how long data is kept" />}
+      {periods && <RetentionForm periods={periods} onSaved={periodsSaved} />}
+      <section className="card stack" aria-labelledby="one-student">
+        <h2 id="one-student">One student&apos;s data</h2>
+        <p>In <Link href="/admin/people">People</Link>, open a student&apos;s <strong>⋯</strong> menu:</p>
+        <ul>
+          <li><strong>Download data</strong> gives you a zip file of everything kept about that student, and nothing about anyone else.</li>
+          <li>
+            <strong>Erase</strong> archives the student at once and erases them for good
+            after {periods?.eraseAfterDays ?? 7} days. Until then you can cancel it. Class totals stay, without them.
+          </li>
+        </ul>
+      </section>
+      {viewError && <div className="alert alert-danger" role="alert">{viewError}</div>}
+      {!view && !viewError && <LoadingState rows={4} label="Loading your privacy page" />}
+      {view && (
+        <>
+          <PageSettings view={view} onSaved={setView} />
+          <section className="stack" aria-label="Your privacy page">
+            <PrivacyStatement page={view.page} inPage>
+              <div className="row no-print">
+                <button type="button" className="btn btn-light" onClick={() => window.print()}>Print</button>
+              </div>
+            </PrivacyStatement>
+          </section>
+          <AgreementCard view={view} onAccepted={setView} />
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Who parents ask, and whether the page is public at /s/<code>/privacy. */
+function PageSettings({ view, onSaved }: { view: AdminPrivacy; onSaved: (v: AdminPrivacy) => void }) {
+  const id = useId();
+  const s = view.settings;
+  const [publicPage, setPublicPage] = useState(s.publicPage);
+  const [name, setName] = useState(s.contactName ?? "");
+  const [email, setEmail] = useState(s.contactEmail ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const path = publicPrivacyPath(s.schoolCode);
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const saved = await api<AdminPrivacy>("/api/v1/admin/privacy/settings", {
+        method: "PUT", body: { publicPage, contactName: name, contactEmail: email },
+      });
+      onSaved(saved);
+      setPublicPage(saved.settings.publicPage);
+      setName(saved.settings.contactName ?? "");
+      setEmail(saved.settings.contactEmail ?? "");
+      toast(saved.settings.publicPage ? "Saved. Your privacy page is public." : "Saved. Your privacy page is not public.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Quizplayo could not save the privacy page settings. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="card stack" aria-labelledby={id} onSubmit={save} noValidate>
+      <h2 id={id}>Your privacy page</h2>
+      <p className="muted">
+        Quizplayo writes this page from your school&apos;s real settings, so it changes when they do. Parents can read it
+        once you make it public.
+      </p>
+      <div className="field">
+        <label htmlFor={id + "name"}>Data-protection contact</label>
+        <input id={id + "name"} type="text" value={name} maxLength={120} autoComplete="off" onChange={(e) => setName(e.target.value)}
+               placeholder="For example: Ms Rahman, data protection officer" />
+      </div>
+      <div className="field">
+        <label htmlFor={id + "email"}>Contact&apos;s email address</label>
+        <input id={id + "email"} type="email" value={email} maxLength={254} autoComplete="off"
+               onChange={(e) => setEmail(e.target.value)} placeholder="dpo@yourschool.org" />
+      </div>
+      <label className="switch-row">
+        <input type="checkbox" checked={publicPage} onChange={(e) => setPublicPage(e.target.checked)} />
+        <span>
+          <strong>Make the page public</strong>
+          <span className="muted"> Anyone with the link can read it. It names no student.</span>
+        </span>
+      </label>
+      {s.publicPage && (
+        <p>Public at <Link className="privacy-link" href={path} target="_blank">{path}</Link></p>
+      )}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <div className="row">
+        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+      </div>
+    </form>
+  );
+}
+
+/** The data processing agreement: read it, and accept the current version (not while it is a draft). */
+function AgreementCard({ view, onAccepted }: { view: AdminPrivacy; onAccepted: (v: AdminPrivacy) => void }) {
+  const id = useId();
+  const a = view.agreement;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function accept() {
+    setBusy(true);
+    setError(null);
+    try {
+      onAccepted(await api<AdminPrivacy>("/api/v1/admin/privacy/agreement/accept", { method: "POST", body: { version: a.version } }));
+      toast("Accepted. Thank you.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Quizplayo could not record your acceptance. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card stack" aria-labelledby={id}>
+      <h2 id={id}>Data processing agreement</h2>
+      {a.draft && (
+        <div className="alert alert-warning">
+          This is a draft outline, not the agreement. You can read it now; you can accept it once the final version is ready.
+        </div>
+      )}
+      <DpaText text={a.text} labelledBy={id} />
+      <p className="muted">Version {a.version}</p>
+      {a.accepted ? (
+        <p>Accepted by {a.accepted.by} on {shortDate(a.accepted.at)}.</p>
+      ) : !a.draft && (
+        <div className="row">
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={accept}>
+            {busy ? "Accepting…" : "Accept for my school"}
+          </button>
+        </div>
+      )}
+      {a.earlier.length > 0 && (
+        <p className="muted">
+          Earlier: {a.earlier.map((e) => `version ${e.version}, accepted by ${e.by} on ${shortDate(e.at)}`).join("; ")}.
+        </p>
+      )}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+    </section>
+  );
+}
+
+function RetentionForm({ periods, onSaved }: { periods: Periods; onSaved: (p: Periods) => void }) {
+  const id = useId();
+  const [ip, setIp] = useState(periods.ipDays?.toString() ?? "");
+  const [activity, setActivity] = useState(periods.activityMonths?.toString() ?? "");
+  const [ai, setAi] = useState(periods.aiDraftMonths?.toString() ?? "");
+  const [problems, setProblems] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    const read = {
+      ipDays: readPeriod(ip, periods.productIpDays, "days"),
+      activityMonths: readPeriod(activity, periods.productActivityMonths, "months"),
+      aiDraftMonths: readPeriod(ai, periods.productAiDraftMonths, "months"),
+    };
+    const found: Record<string, string> = {};
+    for (const [k, v] of Object.entries(read)) if ("error" in v) found[k] = v.error;
+    setProblems(found);
+    if (Object.keys(found).length > 0) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const body = Object.fromEntries(Object.entries(read).map(([k, v]) => [k, "value" in v ? v.value : null]));
+      const saved = await api<Periods>("/api/v1/admin/retention", { method: "PUT", body });
+      onSaved(saved);
+      toast("Saved. The shorter periods apply from tonight.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Quizplayo could not save the periods. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const rows: { key: string; label: string; hint: string; value: string; set: (v: string) => void; max: number; unit: string; now: number }[] = [
+    { key: "ipDays", label: "Full internet addresses", unit: "days", value: ip, set: setIp, max: periods.productIpDays, now: periods.effectiveIpDays,
+      hint: "After this, only the city stays with sign-ins and answers." },
+    { key: "activityMonths", label: "Activity (sign-ins, joins, answers as they happen)", unit: "months", value: activity, set: setActivity,
+      max: periods.productActivityMonths, now: periods.effectiveActivityMonths,
+      hint: "Results and reports are not activity: they stay while the student is at your school." },
+    { key: "aiDraftMonths", label: "AI Studio drafts", unit: "months", value: ai, set: setAi, max: periods.productAiDraftMonths,
+      now: periods.effectiveAiDraftMonths, hint: "Questions you published stay. The cost of each draft stays for your AI use report." },
+  ];
+  return (
+    <form className="card stack" aria-labelledby={id} onSubmit={save} noValidate>
+      <h2 id={id}>How long data is kept</h2>
+      <p className="muted">You can make each period shorter than Quizplayo&apos;s, never longer. Leave a box empty to keep Quizplayo&apos;s period.</p>
+      {rows.map((r) => (
+        <div className="field" key={r.key}>
+          <label htmlFor={id + r.key}>{r.label}</label>
+          <div className="row">
+            <input id={id + r.key} type="number" inputMode="numeric" min={1} max={r.max} step={1} value={r.value}
+                   placeholder={String(r.max)} onChange={(e) => r.set(e.target.value)} className="input-short"
+                   aria-invalid={!!problems[r.key]} aria-describedby={id + r.key + "-hint"} />
+            <span>{r.unit} (at most {r.max})</span>
+          </div>
+          <p className={problems[r.key] ? "hint hint-danger" : "hint"} id={id + r.key + "-hint"} role={problems[r.key] ? "alert" : undefined}>
+            {problems[r.key] ?? `${r.hint} Now: ${r.now} ${r.unit}.`}
+          </p>
+        </div>
+      ))}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <div className="row">
+        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+      </div>
+    </form>
+  );
+}

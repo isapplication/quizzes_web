@@ -3,6 +3,7 @@
  * standard and the school's usage, and the small pure helpers the charts and grids share. The API decides every number
  * and every level; these only shape what people see.
  */
+import type { StandardText } from "./standardSets";
 
 /** One week (Monday) of a student's work. {@code percent} is null in a quiet week (a gap, not 0%). */
 export interface WeekPoint {
@@ -23,16 +24,18 @@ export interface StandardSummary {
   standard: string; answered: number; students: number; percent: number; level: Level;
   mastered: number; developing: number; needsHelp: number; weekly: StandardWeek[];
 }
-/** {@code cells} of every student follow the order of {@code standards}. */
-export interface ClassMastery {
+/** {@code cells} of every student follow the order of {@code standards}. */export interface ClassMastery {
   classCode: string; className: string; from: string; to: string;
   minAnswers: number; masteredAt: number; needsHelpBelow: number;
   standards: StandardSummary[]; students: StudentMastery[];
+  /** Each code's text from a standard set, when one has it. */
+  texts?: Record<string, StandardText>;
 }
 export interface StandardLine { standard: string; answered: number; percent: number; level: Level; weekly: StandardWeek[] }
 export interface StudentStandards {
   userId: string; name: string; from: string; to: string;
   minAnswers: number; masteredAt: number; needsHelpBelow: number; standards: StandardLine[];
+  texts?: Record<string, StandardText>;
 }
 
 export interface UsageKpis {

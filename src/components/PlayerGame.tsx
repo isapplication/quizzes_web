@@ -20,7 +20,7 @@ import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { Picture } from "@/components/Picture";
 import { ReactionButtons } from "@/components/live/SlideExtras";
 import { type ShownPicture } from "@/lib/media";
-import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
+import { questionSpeech, ReadAloudButton, useAutoRead } from "@/lib/readAloud";
 import type { ShownBrand } from "@/lib/me";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { isCharacter } from "@/lib/characters";
@@ -61,6 +61,24 @@ interface Question {
   reveal?: boolean;
   /** Wave 2i: a brainstorm's limits. */
   brainstorm?: { maxIdeas: number; maxLength: number; maxVotes: number };
+  /** Wave 1 F4a: Thinking time's reading time in ms (0 with classic speed or no timer): full points within it. */
+  readingMs?: number;
+  /** Wave 1 F4b, this player only: the wrong answer their teacher's "fewer choices" takes away. */
+  hide?: number;
+}
+
+/** What reading the question aloud says: its text and the answers this player sees. */
+function speechOf(q: Question): string {
+  const keep = (_: unknown, i: number) => i !== q.hide;
+  return questionSpeech(q.text, q.choices.filter(keep), q.choiceImages?.filter(keep));
+}
+
+/** What a quiet adjustment (wave 1, F4b) changes on this player's question: their own close time and a hidden answer. */
+function adjustedPatch(m: Record<string, unknown>): Partial<Question> {
+  return {
+    ...(m.closesAt != null ? { closesAt: Number(m.closesAt) } : {}),
+    ...(typeof m.hide === "number" ? { hide: m.hide } : {}),
+  };
 }
 
 /** A brainstorm's votes round, as the server sends it to this player (their own ideas marked). */
@@ -77,6 +95,8 @@ const pickFor = (q: Question): Pick => q.pick ?? pickOf(q.qtype);
 
 interface Result {
   index: number;
+  /** Fair game (wave 1, F11): answered sooner than anyone could read the question, so it scored nothing. */
+  tooFast?: boolean;
   answered: boolean;
   correct: boolean;
   points: number;
@@ -97,6 +117,8 @@ interface Result {
   /** Wave 2c: the Confidence boost won (positive) or lost (negative); false for a Lecture, which has no ranks. */
   boost?: number;
   ranked?: boolean;
+  /** Wave 1 F4c: false when this player's place isn't shown (3-5: only the top few see theirs). */
+  rankShown?: boolean;
   /** Build Together: the class's buildings after this question (absent when the teacher keeps correctness back). */
   build?: unknown;
 }
@@ -130,11 +152,13 @@ interface Final {
   teams?: number;
   /** False for a Lecture: no ranks and no points. */
   ranked?: boolean;
+  /** Wave 1 F4c: false when this player's place isn't shown. */
+  rankShown?: boolean;
   /** Build Together: the finished skyline, the class outcome and each team's badge. */
   build?: unknown;
 }
 
-type View = "connecting" | "lobby" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out";
+type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out";
 
 /**
  * A student's device in a live game. The question and options come from the server without the key;
@@ -183,6 +207,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [boost, setBoost] = useState<number | null>(null);
   // A Lecture has no points or ranks.
   const [ranked, setRanked] = useState(true);
+  // K-2 (wave 1, F4c): stars instead of points.
+  const [stars, setStars] = useState(false);
   // Free text the server refused (a rude word, too long): its reason and what was sent, to change and send again.
   const [refused, setRefused] = useState<{ message: string; text: string } | null>(null);
   const [votes, setVotes] = useState<VoteRound | null>(null);
@@ -190,6 +216,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [reaction, setReaction] = useState<number | null>(null);
   // The question on screen, for the message handler (a slide's closing sends no result to show).
   const shownQuestion = useRef<Question | null>(null);
+  // Quiet adjustments (wave 1, F4b), from this player's own ticket: only this device knows.
+  const [readAloudOn, setReadAloudOn] = useState(false);
+  const [hideTimer, setHideTimer] = useState(false);
+  // An "adjusted" message that came before its question.
+  const pendingAdjust = useRef<Record<string, unknown> | null>(null);
   // The text of the last free-text answer sent, for the message handler.
   const sentText = useRef("");
   const band = lookBand(lookGrade);
@@ -200,9 +231,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const live = useRef<LiveConnection | null>(null);
   const serverNow = useCallback(() => live.current?.serverNow() ?? Date.now(), []);
 
+  // Read aloud (F4b): each question is read as it opens on this device, without the answer "fewer choices" takes away.
+  const spoken = question ? speechOf(question) : null;
+  useAutoRead(readAloudOn && !compact && view === "question", spoken);
+
   const onMessage = useCallback((m: LiveMessage) => {
     // A question opens: a slide shows "Look at the screen"; everything else is answered.
-    const opened = (q: Question) => {
+    const opened = (shown: Question) => {
+      const early = pendingAdjust.current;
+      pendingAdjust.current = null;
+      const q = early && Number(early.index) === shown.index ? { ...shown, ...adjustedPatch(early) } : shown;
       setQuestion(q);
       shownQuestion.current = q;
       setSent(null);
@@ -223,7 +261,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setTeam(Number(m.team ?? 0));
         setTeamName((m.teamName as string) ?? null);
         setRanked(m.ranked !== false);
+        setStars(m.stars === true);
         setConfidenceOn(m.confidence === true);
+        setReadAloudOn(m.readAloud === true);
+        setHideTimer(m.hideTimer === true);
         setReaction(typeof m.reaction === "number" ? m.reaction : null);
         if (m.votes && !(m.votes as VoteRound).voted) {
           // Rejoined during a brainstorm's votes round.
@@ -256,6 +297,17 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       case "question":
         opened(m as unknown as Question);
         break;
+      case "adjusted": {
+        const at = Number(m.index);
+        const patch = adjustedPatch(m as Record<string, unknown>);
+        if (shownQuestion.current?.index === at) {
+          shownQuestion.current = { ...shownQuestion.current, ...patch };
+          setQuestion((q) => (q && q.index === at ? { ...q, ...patch } : q));
+        } else {
+          pendingAdjust.current = m as Record<string, unknown>;
+        }
+        break;
+      }
       case "closed": {
         const ci = Number(m.correctIndex);
         setClosedKey({
@@ -312,6 +364,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setFinal(m as unknown as Final);
         setScore(Number(m.score ?? 0));
         setView("final");
+        break;
+      case "held":
+        // Fair game (F11): one of a burst of look-alike guest names, waiting for the teacher to let them in.
+        setView("held");
         break;
       case "kicked":
         setMessage(String(m.message));
@@ -461,20 +517,24 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           <>
             <div className="gl-row" style={{ justifyContent: "space-between" }}>
               <span className="gl-pill">{question.index + 1} of {question.total}</span>
-              {question.timed !== false && !talking && (
+              {question.timed !== false && !talking && !hideTimer && (
                 <GameTimer band={band} openedAt={question.talkEndsAt ?? question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
               )}
             </div>
             {talking && question.talkEndsAt && (
               <TalkUntil until={question.talkEndsAt} serverNow={serverNow} onDone={() => setTalking(false)} />
             )}
-            {question.timed !== false && !compact && <LastSecondsTicks until={question.closesAt} serverNow={serverNow} tick={() => sound("tick")} />}
+            {!talking && (question.readingMs ?? 0) > 0 && (
+              <ReadingTime key={question.index} from={question.talkEndsAt ?? question.openedAt}
+                           ms={question.readingMs ?? 0} serverNow={serverNow} />
+            )}
+            {question.timed !== false && !compact && !hideTimer && <LastSecondsTicks until={question.closesAt} serverNow={serverNow} tick={() => sound("tick")} />}
             {!compact && (
               <div className="gl-q-with-speaker">
                 <h1 className="gl-card gl-q">
                   {question.visual && <span className="gl-visual" aria-hidden="true">{question.visual}</span>}<MathText text={question.text} />
                 </h1>
-                <ReadAloudButton text={questionSpeech(question.text, question.choices, question.choiceImages)} />
+                <ReadAloudButton text={speechOf(question)} />
               </div>
             )}
             {question.image && pick !== "point" && !compact && (question.reveal
@@ -486,8 +546,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                        onSubmit={(point) => send({ answer: { point } }, { shape: null, text: `Pin at ${Math.round(point.x * 100)}% across, ${Math.round(point.y * 100)}% down` })} />
             )}
             {pick === "one" && (
-              <div className="gl-tiles gl-in" data-count={question.choices.length}>
-                {question.choices.map((c, i) => (
+              <div className="gl-tiles gl-in" data-count={question.choices.length - (question.hide !== undefined ? 1 : 0)}>
+                {question.choices.map((c, i) => i === question.hide ? null : (
                   <GameTile key={i} index={i} text={compact ? "" : c} picture={compact ? null : question.choiceImages?.[i]}
                             keyNumber={i + 1} onClick={talking ? undefined : () => send({ choice: i }, { shape: i, text: c })} />
                 ))}
@@ -604,6 +664,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               {resultBuild && teamAddedText(resultBuild, team) && (
                 <div className="pts">{teamAddedText(resultBuild, team)}</div>
               )}
+              {result.tooFast && (
+                <div className="gl-sub">Too quick to count: read the question before you answer.</div>
+              )}
+              {stars && outcome === "correct" && !result.tooFast && <div className="pts">⭐ You earned a star!</div>}
               {(outcome === "correct" || outcome === "partial") && result.ranked !== false && (
                 <>
                   <div className="pts">+{result.points.toLocaleString()} points</div>
@@ -623,8 +687,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                   {result.boost > 0 ? `Boost won: +${result.boost}` : `Boost lost: ${result.boost}`}
                 </div>
               )}
-              {result.ranked !== false && (
+              {result.ranked !== false && result.rankShown !== false && (
                 <div className="gl-sub">You are {ordinal(result.rank)} of {result.players} · {result.score.toLocaleString()} points</div>
+              )}
+              {result.ranked !== false && result.rankShown === false && (
+                <div className="gl-sub">{result.score.toLocaleString()} points · keep going!</div>
               )}
               {result.team && result.teamRank && (
                 <div className="gl-sub"><TeamBadge team={result.team} name={result.teamName} /> is {ordinal(result.teamRank)} of {result.teams} teams</div>
@@ -656,8 +723,18 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 <div className="gl-sub">You got {final.correct} of {final.questions} right</div>
                 {team > 0 && <Skyline build={finalBuild} band={band} variant="mine" team={team} />}
               </>
+            ) : final.ranked === false && stars ? (
+              <>
+                <div className="gl-big">{"⭐".repeat(Math.min(final.correct, 10))}</div>
+                <div className="gl-sub">You earned {final.correct} {final.correct === 1 ? "star" : "stars"}</div>
+              </>
             ) : final.ranked === false ? (
               <div className="gl-big">{final.correct} of {final.questions} right</div>
+            ) : final.rankShown === false ? (
+              <>
+                <div className="gl-big">{final.correct} of {final.questions} right</div>
+                <div className="gl-sub">{final.score.toLocaleString()} points</div>
+              </>
             ) : (
               <>
                 <div className="gl-place">{ordinal(final.rank)}</div>
@@ -673,6 +750,14 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {backUrl && <a className="gl-btn gl-btn-big" href={backUrl}>Back to my dashboard</a>}
           </div>
         )}
+        {view === "held" && (
+          <div className="gl-center gl-in">
+            <div className="gl-card gl-waiting">
+              <span className="gl-waiting-title">Almost in</span>
+              <span>Your teacher will let you in in a moment<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
+            </div>
+          </div>
+        )}
         {view === "out" && !message && (
           <div className="gl-center">
             <div className="gl-big">This game has ended.</div>
@@ -685,6 +770,22 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
 }
 
 /** Team talk on the phone: a countdown, then the answers unlock. */
+/**
+ * Thinking time (wave 1, F4a): while the reading time lasts, any right answer earns full points, so the phone says
+ * there is no rush. A quiet bar that empties, then it goes away; no sound.
+ */
+function ReadingTime({ from, ms, serverNow }: { from: number; ms: number; serverNow: () => number }) {
+  const left = useCountdown(from + ms, serverNow);
+  const [remaining] = useState(() => Math.max(0, from + ms - serverNow()));
+  if (left <= 0) return null;
+  return (
+    <div className="gl-reading" role="status">
+      <span>Take your time: any right answer earns full points</span>
+      <span className="gl-reading-bar" aria-hidden="true" style={{ animationDuration: remaining + "ms" }} />
+    </div>
+  );
+}
+
 function TalkUntil({ until, serverNow, onDone }: { until: number; serverNow: () => number; onDone: () => void }) {
   useEffect(() => {
     const id = setTimeout(onDone, Math.max(0, until - serverNow()));
