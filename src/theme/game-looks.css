@@ -496,6 +496,14 @@
 .gl-boost { border: 0; margin: 0; padding: 16px; display: grid; gap: 10px; justify-items: center; width: 100%; max-width: 520px; }
 .gl-boost legend { padding: 0; font-weight: 700; }
 .gl-boost-rule { margin: 0; text-align: center; }
+/* Thinking time (wave 1, F4a): a quiet "no rush" bar under the question number. */
+.gl-reading { display: grid; gap: 6px; text-align: center; font-weight: 600; color: var(--stage-ink); }
+.gl-reading-bar { display: block; block-size: 6px; border-radius: 999px; background: var(--pc); transform-origin: left center; }
+.gl-reading-bar:dir(rtl) { transform-origin: right center; }
+@media (prefers-reduced-motion: no-preference) {
+  .gl-reading-bar { animation: gl-reading-empty linear forwards; }
+}
+@keyframes gl-reading-empty { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .gl-boost .gl-btn { min-inline-size: 88px; }
 .gl-boost-result { font-weight: 800; font-variant-numeric: tabular-nums; }
 .gl-boost-result.won::before { content: "▲ "; }

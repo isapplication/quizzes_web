@@ -61,6 +61,8 @@ interface Question {
   reveal?: boolean;
   /** Wave 2i: a brainstorm's limits. */
   brainstorm?: { maxIdeas: number; maxLength: number; maxVotes: number };
+  /** Wave 1 F4a: Thinking time's reading time in ms (0 with classic speed or no timer): full points within it. */
+  readingMs?: number;
 }
 
 /** A brainstorm's votes round, as the server sends it to this player (their own ideas marked). */
@@ -468,6 +470,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {talking && question.talkEndsAt && (
               <TalkUntil until={question.talkEndsAt} serverNow={serverNow} onDone={() => setTalking(false)} />
             )}
+            {!talking && (question.readingMs ?? 0) > 0 && (
+              <ReadingTime key={question.index} from={question.talkEndsAt ?? question.openedAt}
+                           ms={question.readingMs ?? 0} serverNow={serverNow} />
+            )}
             {question.timed !== false && !compact && <LastSecondsTicks until={question.closesAt} serverNow={serverNow} tick={() => sound("tick")} />}
             {!compact && (
               <div className="gl-q-with-speaker">
@@ -685,6 +691,22 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
 }
 
 /** Team talk on the phone: a countdown, then the answers unlock. */
+/**
+ * Thinking time (wave 1, F4a): while the reading time lasts, any right answer earns full points, so the phone says
+ * there is no rush. A quiet bar that empties, then it goes away; no sound.
+ */
+function ReadingTime({ from, ms, serverNow }: { from: number; ms: number; serverNow: () => number }) {
+  const left = useCountdown(from + ms, serverNow);
+  const [remaining] = useState(() => Math.max(0, from + ms - serverNow()));
+  if (left <= 0) return null;
+  return (
+    <div className="gl-reading" role="status">
+      <span>Take your time: any right answer earns full points</span>
+      <span className="gl-reading-bar" aria-hidden="true" style={{ animationDuration: remaining + "ms" }} />
+    </div>
+  );
+}
+
 function TalkUntil({ until, serverNow, onDone }: { until: number; serverNow: () => number; onDone: () => void }) {
   useEffect(() => {
     const id = setTimeout(onDone, Math.max(0, until - serverNow()));
