@@ -115,6 +115,8 @@ interface Result {
   /** Wave 2c: the Confidence boost won (positive) or lost (negative); false for a Lecture, which has no ranks. */
   boost?: number;
   ranked?: boolean;
+  /** Wave 1 F4c: false when this player's place isn't shown (3-5: only the top few see theirs). */
+  rankShown?: boolean;
   /** Build Together: the class's buildings after this question (absent when the teacher keeps correctness back). */
   build?: unknown;
 }
@@ -148,6 +150,8 @@ interface Final {
   teams?: number;
   /** False for a Lecture: no ranks and no points. */
   ranked?: boolean;
+  /** Wave 1 F4c: false when this player's place isn't shown. */
+  rankShown?: boolean;
   /** Build Together: the finished skyline, the class outcome and each team's badge. */
   build?: unknown;
 }
@@ -201,6 +205,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [boost, setBoost] = useState<number | null>(null);
   // A Lecture has no points or ranks.
   const [ranked, setRanked] = useState(true);
+  // K-2 (wave 1, F4c): stars instead of points.
+  const [stars, setStars] = useState(false);
   // Free text the server refused (a rude word, too long): its reason and what was sent, to change and send again.
   const [refused, setRefused] = useState<{ message: string; text: string } | null>(null);
   const [votes, setVotes] = useState<VoteRound | null>(null);
@@ -253,6 +259,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setTeam(Number(m.team ?? 0));
         setTeamName((m.teamName as string) ?? null);
         setRanked(m.ranked !== false);
+        setStars(m.stars === true);
         setConfidenceOn(m.confidence === true);
         setReadAloudOn(m.readAloud === true);
         setHideTimer(m.hideTimer === true);
@@ -651,6 +658,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               {resultBuild && teamAddedText(resultBuild, team) && (
                 <div className="pts">{teamAddedText(resultBuild, team)}</div>
               )}
+              {stars && outcome === "correct" && <div className="pts">⭐ You earned a star!</div>}
               {(outcome === "correct" || outcome === "partial") && result.ranked !== false && (
                 <>
                   <div className="pts">+{result.points.toLocaleString()} points</div>
@@ -670,8 +678,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                   {result.boost > 0 ? `Boost won: +${result.boost}` : `Boost lost: ${result.boost}`}
                 </div>
               )}
-              {result.ranked !== false && (
+              {result.ranked !== false && result.rankShown !== false && (
                 <div className="gl-sub">You are {ordinal(result.rank)} of {result.players} · {result.score.toLocaleString()} points</div>
+              )}
+              {result.ranked !== false && result.rankShown === false && (
+                <div className="gl-sub">{result.score.toLocaleString()} points · keep going!</div>
               )}
               {result.team && result.teamRank && (
                 <div className="gl-sub"><TeamBadge team={result.team} name={result.teamName} /> is {ordinal(result.teamRank)} of {result.teams} teams</div>
@@ -703,8 +714,18 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 <div className="gl-sub">You got {final.correct} of {final.questions} right</div>
                 {team > 0 && <Skyline build={finalBuild} band={band} variant="mine" team={team} />}
               </>
+            ) : final.ranked === false && stars ? (
+              <>
+                <div className="gl-big">{"⭐".repeat(Math.min(final.correct, 10))}</div>
+                <div className="gl-sub">You earned {final.correct} {final.correct === 1 ? "star" : "stars"}</div>
+              </>
             ) : final.ranked === false ? (
               <div className="gl-big">{final.correct} of {final.questions} right</div>
+            ) : final.rankShown === false ? (
+              <>
+                <div className="gl-big">{final.correct} of {final.questions} right</div>
+                <div className="gl-sub">{final.score.toLocaleString()} points</div>
+              </>
             ) : (
               <>
                 <div className="gl-place">{ordinal(final.rank)}</div>

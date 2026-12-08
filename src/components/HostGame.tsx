@@ -46,6 +46,9 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   // Classic and Team have a countdown, so the teacher picks how speed counts (wave 1, F4a). Thinking time is the default.
   const timedMode = mode === "CLASSIC" || mode === "TEAM";
   const [scoring, setScoring] = useState<"THINKING" | "SPEED">("THINKING");
+  // Grade-fit (wave 1, F4c): places on the leaderboard and podium follow the game look's grade unless the teacher picks.
+  const canRank = mode !== "LECTURE" && mode !== "BUILD";
+  const [places, setPlaces] = useState<"GRADE" | "SHOW" | "HIDE">("GRADE");
   const [teams, setTeams] = useState(2);
   // Team and Build Together share the team settings; Build Together adds the class goal (build-together-plan.md B6).
   const teamMode = mode === "TEAM" || mode === "BUILD";
@@ -106,6 +109,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           wrongPenaltySeconds: unplugged ? null : wrongPenalty,
           bannedCharacters: unplugged || banned.length === 0 ? null : banned,
           scoring: timedMode ? scoring : null,
+          ranked: !canRank || places === "GRADE" ? null : places === "SHOW",
         },
       });
       router.push("/teacher/host/" + game.pin);
@@ -223,6 +227,23 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         </select>
         <span id="game-look-hint" className="muted">The screens&apos; pictures, fonts and motion suit this grade, in your school&apos;s colours.</span>
       </div>
+      {canRank && (
+        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <label htmlFor="game-places" style={{ fontWeight: 600 }}>Leaderboard and places</label>
+          <select id="game-places" value={places} onChange={(e) => setPlaces(e.target.value as "GRADE" | "SHOW" | "HIDE")}
+                  aria-describedby="game-places-hint">
+            <option value="GRADE">Suit the grade (recommended)</option>
+            <option value="SHOW">Show</option>
+            <option value="HIDE">Hide</option>
+          </select>
+          <span id="game-places-hint" className="muted">
+            {places !== "GRADE" ? "For this game only."
+              : look <= 2 ? "K-2: no leaderboard or places; phones show stars and the class celebrates together."
+              : look <= 5 ? "Grades 3-5: a player sees their place only while in the top 5."
+              : "Grades 6-12: the leaderboard and places as usual."}
+          </span>
+        </div>
+      )}
       <label className="check">
         <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
         <span>Shuffle questions and answers <span className="muted">(the same order for every player)</span></span>

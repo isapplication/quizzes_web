@@ -586,7 +586,9 @@ function HostScreen() {
 
         {view === "podium" && podium && podium.ranked === false && !building && (
           <>
-            <h1 className="gl-title">That&apos;s the end of the lecture</h1>
+            {/* Grade-fit (wave 1, F4c): a game with no places ends with a class celebration. */}
+            {mode !== "LECTURE" && <Confetti band={band} />}
+            <h1 className="gl-title">{mode === "LECTURE" ? <>That&apos;s the end of the lecture</> : "Well done, everyone!"}</h1>
             <LectureSummary rows={podium.summary ?? []} />
             <div className="gl-row center">
               {game && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
