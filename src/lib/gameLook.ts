@@ -45,3 +45,12 @@ export function lookWords(band: Band) {
     podium: band === "m68" ? "GAME OVER" : band === "h912" ? "Final results" : "Well played, everyone!",
   };
 }
+
+/**
+ * The classroom screen's button that ends the game after the last question or slide: a podium only when the game
+ * shows places; a game with no places (K-2, stars) ends with a class celebration, and a lecture with its summary.
+ */
+export function finishLabel(ranked: boolean, mode: string): string {
+  if (mode === "LECTURE") return "End the lecture";
+  return ranked ? "Show podium" : "Finish the game";
+}

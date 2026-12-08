@@ -9,7 +9,7 @@ import { GameLook } from "@/components/live/GameLook";
 import { Buddy, Confetti } from "@/components/live/LookArt";
 import { FairGameNotices, type HeldGuest, type Suspected } from "@/components/live/FairGameNotices";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
-import { lookBand, lookWords, type Band } from "@/lib/gameLook";
+import { finishLabel, lookBand, lookWords, type Band } from "@/lib/gameLook";
 import { useGameSound, useLobbyMusic } from "@/lib/gameSound";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { LobbyMusic } from "@/components/live/LobbyMusic";
@@ -163,6 +163,8 @@ function HostScreen() {
   // A brainstorm question's wall (Wave 2i).
   const [ideas, setIdeas] = useState<IdeasState | null>(null);
   const [mode, setMode] = useState("CLASSIC");
+  // Whether the game shows places (F4c): a game without them ends with a celebration, not a podium.
+  const [ranked, setRanked] = useState(true);
   // Unplugged: nobody joins; the teacher answers for the class. Confidence: players may boost their answers.
   const [playersJoin, setPlayersJoin] = useState(true);
   const [confidence, setConfidence] = useState(false);
@@ -189,6 +191,7 @@ function HostScreen() {
     switch (m.type) {
       case "state": {
         setMode(String(m.mode ?? "CLASSIC"));
+        setRanked(m.ranked !== false);
         setTeamCount(Number(m.teamCount ?? 0));
         setPlayersJoin(m.playersJoin !== false);
         setConfidence(m.confidence === true);
@@ -489,7 +492,8 @@ function HostScreen() {
         {view === "intro" && intro && <Intro intro={intro} serverNow={serverNow} grade={look} />}
 
         {view === "question" && question && pickFor(question) === "none" && (
-          <HostSlide question={question} last={question.index + 1 >= question.total} onNext={() => send("next")} reactions={reactions} />
+          <HostSlide question={question} last={question.index + 1 >= question.total} lastLabel={finishLabel(ranked, mode)}
+                     onNext={() => send("next")} reactions={reactions} />
         )}
 
         {view === "question" && question && pickFor(question) !== "none" && (
@@ -548,7 +552,7 @@ function HostScreen() {
               <button type="button" className="gl-btn gl-btn-big"
                       onClick={() => (closed.leaderboard.length > 0 || (building && build?.scored) ? setShowBoard(true) : send("next"))}>
                 {closed.leaderboard.length > 0 ? (band === "m68" ? "High scores" : "Leaderboard")
-                  : building && build?.scored ? "See the skyline" : lastQuestion ? "Show podium" : "Next question"}
+                  : building && build?.scored ? "See the skyline" : lastQuestion ? finishLabel(ranked, mode) : "Next question"}
               </button>
             </div>
             <div className="gl-q-row gl-in">
@@ -587,7 +591,7 @@ function HostScreen() {
               <span className="gl-pill">After question {closed.index + 1} of {question.total}</span>
               <span className="gl-spacer" />
               <button type="button" className="gl-btn gl-btn-big" onClick={() => send("next")}>
-                {lastQuestion ? "Show podium" : "Next question"}
+                {lastQuestion ? finishLabel(ranked, mode) : "Next question"}
               </button>
             </div>
             {closed.teams && closed.teams.length > 0 && <TeamStandings teams={closed.teams} title="Teams" />}

@@ -414,9 +414,11 @@ function SliderSpread({ question, closed }: { question: HostQuestion; closed: Ho
 }
 
 /** A content slide on the classroom screen: title and text large, no timer; Next moves on. */
-export function HostSlide({ question, last, onNext, reactions = NO_REACTIONS }: {
+export function HostSlide({ question, last, lastLabel = "Show podium", onNext, reactions = NO_REACTIONS }: {
   question: HostQuestion;
   last: boolean;
+  /** The button's words on the last slide: "Show podium", or the game's own ending (finishLabel). */
+  lastLabel?: string;
   onNext: () => void;
   /** How the class is reacting (part 2g), updated about every 300 ms. */
   reactions?: ReactionCounts;
@@ -426,7 +428,7 @@ export function HostSlide({ question, last, onNext, reactions = NO_REACTIONS }: 
       <div className="gl-row">
         <span className="gl-pill">Slide</span>
         <span className="gl-spacer" />
-        <button type="button" className="gl-btn gl-btn-big" onClick={onNext}>{last ? "Show podium" : "Next"}</button>
+        <button type="button" className="gl-btn gl-btn-big" onClick={onNext}>{last ? lastLabel : "Next"}</button>
       </div>
       <article className="gl-card gl-slide gl-in">
         <h1 className="gl-slide-title"><MathText text={question.title ?? ""} /></h1>
