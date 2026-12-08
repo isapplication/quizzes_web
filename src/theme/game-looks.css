@@ -131,9 +131,22 @@
 .gl-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 12px clamp(16px, 2cqi, 40px); font-weight: 700; font-size: 15px; }
 .gl-host .gl-bar { font-size: clamp(14px, 1.2cqi, 24px); }
 .gl-bar .brand { font-weight: 800; }
-/* On a phone the bar stays one line: the player's name gives way first. */
+/*
+ * On a phone the bar stays one line (QA W33). Points, sound and Leave never wrap or shrink; the school's name gives way
+ * first, then the player's name, each ending in "…" (screen readers still get the whole name). Under 420px a school
+ * without a logo shows no name here at all (see below).
+ */
 .gl-player .gl-bar { flex-wrap: nowrap; gap: 8px; padding: 10px 14px; }
+.gl-player .gl-bar > * { flex: none; white-space: nowrap; }
+.gl-player .gl-bar > .gl-spacer { flex: 1 1 0; }
+.gl-player .gl-bar > .brand { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden; }
+.gl-player .gl-bar .brand > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .gl-player .gl-bar .brand span:not(:only-child) { display: none; }
+.gl-player .gl-bar > .gl-who { flex: 0 0.001 auto; }   /* shrinks only once the school name has given way */
+/* A narrow phone has no room for both names: a school without a logo leaves its name to the join screen. */
+@media (max-width: 420px) {
+  .gl-player .gl-bar > .brand:not(:has(img, svg)) { display: none; }
+}
 .gl-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gl-spacer { flex: 1; }
 .gl-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: clamp(12px, 1.6cqi, 32px); padding: 0 clamp(16px, 3cqi, 64px) clamp(16px, 2.4cqi, 48px); width: 100%; max-width: 1800px; margin: 0 auto; }
