@@ -123,7 +123,7 @@ function PageSettings({ view, onSaved }: { view: AdminPrivacy; onSaved: (v: Admi
       </p>
       <div className="field">
         <label htmlFor={id + "name"}>Data-protection contact</label>
-        <input id={id + "name"} value={name} maxLength={120} autoComplete="off" onChange={(e) => setName(e.target.value)}
+        <input id={id + "name"} type="text" value={name} maxLength={120} autoComplete="off" onChange={(e) => setName(e.target.value)}
                placeholder="For example: Ms Rahman, data protection officer" />
       </div>
       <div className="field">
