@@ -1,6 +1,8 @@
 "use client";
 
 import { QuestionSound } from "@/components/AudioField";
+import { PowerUpBar } from "@/components/live/PowerUpBar";
+import { resultText as powerUpResult } from "@/lib/powerUps";
 import type { QuestionAudio } from "@/lib/media";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GameTile, GameTimer, ordinal, TeamBadge, useCountdown } from "./Stage";
@@ -71,11 +73,15 @@ interface Question {
   readingMs?: number;
   /** Wave 1 F4b, this player only: the wrong answer their teacher's "fewer choices" takes away. */
   hide?: number;
+  /** Gap 6: the power-ups this question takes (a game with power-ups only). */
+  powerUps?: string[];
+  /** Gap 6, this player only: the wrong answer their Cross out crossed out. */
+  crossOut?: number;
 }
 
 /** What reading the question aloud says: its text and the answers this player sees. */
 function speechOf(q: Question): string {
-  const keep = (_: unknown, i: number) => i !== q.hide;
+  const keep = (_: unknown, i: number) => i !== q.hide && i !== q.crossOut;
   return questionSpeech(q.text, q.choices.filter(keep), q.choiceImages?.filter(keep));
 }
 
@@ -211,6 +217,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   // The host switched Confidence on: said in the lobby, so the bet after an answer is no surprise (Part item G4).
   const [confidenceOn, setConfidenceOn] = useState(false);
   const [boost, setBoost] = useState<number | null>(null);
+  // Power-ups (gap 6): on in this game, the ones used so far, and the one used on the question on screen.
+  const [powerUpsOn, setPowerUpsOn] = useState(false);
+  const [powerUpsUsed, setPowerUpsUsed] = useState<string[]>([]);
+  const [powerUpHere, setPowerUpHere] = useState<string | null>(null);
   // A Lecture has no points or ranks.
   const [ranked, setRanked] = useState(true);
   // K-2 (wave 1, F4c): stars instead of points.
@@ -241,6 +251,19 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const spoken = question ? speechOf(question) : null;
   useAutoRead(readAloudOn && !compact && view === "question", spoken);
 
+  // An accepted power-up (gap 6): marks it used and applies what it changes on this phone.
+  const powerUpTook = useCallback((m: Record<string, unknown>) => {
+    const name = String(m.powerUp ?? "");
+    setPowerUpHere(name);
+    setPowerUpsUsed((used) => (used.includes(name) ? used : [...used, name]));
+    const patch: Partial<Question> = {
+      ...(typeof m.crossOut === "number" && m.crossOut >= 0 ? { crossOut: m.crossOut } : {}),
+      ...(m.closesAt != null ? { closesAt: Number(m.closesAt) } : {}),
+    };
+    if (shownQuestion.current) shownQuestion.current = { ...shownQuestion.current, ...patch };
+    setQuestion((q) => (q ? { ...q, ...patch } : q));
+  }, []);
+
   const onMessage = useCallback((m: LiveMessage) => {
     // A question opens: a slide shows "Look at the screen"; everything else is answered.
     const opened = (shown: Question) => {
@@ -252,6 +275,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       setSent(null);
       setBoostPending(false);
       setBoost(null);
+      setPowerUpHere(null);
       setRefused(null);
       setVotes(null);
       setTalking(!!q.talkEndsAt && q.talkEndsAt > (live.current?.serverNow() ?? Date.now()));
@@ -269,6 +293,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setRanked(m.ranked !== false);
         setStars(m.stars === true);
         setConfidenceOn(m.confidence === true);
+        setPowerUpsOn(m.powerUps === true);
+        setPowerUpsUsed(Array.isArray(m.powerUpsUsed) ? (m.powerUpsUsed as string[]) : []);
         setReadAloudOn(m.readAloud === true);
         setHideTimer(m.hideTimer === true);
         setReaction(typeof m.reaction === "number" ? m.reaction : null);
@@ -281,6 +307,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           setView("question");
         } else if (m.question && !m.answered) {
           opened(m.question as unknown as Question);
+          // Rejoined after using a power-up on this question: it still holds (the crossed-out answer, the longer clock).
+          if (m.powerUp) powerUpTook(m.powerUp as Record<string, unknown>);
         } else if (m.question && m.answered) {
           setQuestion(m.question as unknown as Question);
           shownQuestion.current = m.question as unknown as Question;
@@ -347,6 +375,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setMessage(null);
         setView("question");
         break;
+      case "powerUpAck":
+        if (m.accepted === true) powerUpTook(m as Record<string, unknown>);
+        else if (m.message) setMessage(String(m.message));
+        break;
       case "boostAck":
         if (m.accepted === true) {
           setBoost(Number(m.boost));
@@ -388,7 +420,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         }
         break;
     }
-  }, []);
+  }, [powerUpTook]);
 
   useEffect(() => {
     let connection: LiveConnection | null = null;
@@ -439,6 +471,13 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     setView("answered");
   }
 
+  /** Power-ups (gap 6): asks the server to use one on the open question; its answer says what it did. */
+  function usePowerUp(name: string) {
+    if (!question || sent !== null || powerUpHere) return;
+    sound("tap");
+    live.current?.send({ type: "powerUp", index: question.index, powerUp: name });
+  }
+
   /** Confidence: sends this player's boost (0 is "No boost") for the question they just answered. */
   function chooseBoost(value: number) {
     if (!question || !boostPending) return;
@@ -458,7 +497,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       else return false;
       return true;
     }
-    if (view === "question" && pickFor(question) === "one" && !talking && sent === null && n >= 1 && n <= question.choices.length) {
+    if (view === "question" && pickFor(question) === "one" && !talking && sent === null && n >= 1 && n <= question.choices.length
+        && n - 1 !== question.crossOut) {
       send({ choice: n - 1 }, { shape: n - 1, text: question.choices[n - 1] });
       return true;
     }
@@ -510,6 +550,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <span className="gl-waiting-title">{title}</span>
               <span>Look for your name on the big screen. The game starts soon<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
             </div>
+            {powerUpsOn && (
+              <p className="gl-card gl-boost-rule">
+                Power-ups are on: you hold four (Cross out, Star answer, Safety net and More time). Use one per question,
+                before you answer. Each works once in this game.
+              </p>
+            )}
             {confidenceOn && (
               <p className="gl-card gl-boost-rule">
                 Confidence is on: after you answer, you may bet extra points. You win them if you&apos;re right and lose them if
@@ -548,6 +594,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                                    closesAt={question.closesAt} serverNow={serverNow} />
               : <Picture picture={question.image} className="gl-q-picture" main />)}
             {!compact && <QuestionSound audio={question.audio} />}
+            {powerUpsOn && !compact && !talking && (
+              <PowerUpBar onQuestion={question.powerUps} used={powerUpsUsed} usedHere={powerUpHere} onUse={usePowerUp} />
+            )}
             {pick === "point" && question.image && (
               <PinForm key={question.index} variant="game" image={question.image}
                        onSubmit={(point) => send({ answer: { point } }, { shape: null, text: `Pin at ${Math.round(point.x * 100)}% across, ${Math.round(point.y * 100)}% down` })} />
@@ -555,7 +604,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {pick === "one" && (
               <div className="gl-tiles gl-in" data-count={question.choices.length - (question.hide !== undefined ? 1 : 0)}
                    data-answer-ms={question.closesAt - (question.talkEndsAt ?? question.openedAt)}>
-                {question.choices.map((c, i) => i === question.hide ? null : (
+                {question.choices.map((c, i) => i === question.hide ? null : i === question.crossOut ? (
+                  // Gap 6: Cross out keeps the answer in its place, crossed out and not to be picked.
+                  <GameTile key={i} index={i} text={compact ? "" : c} picture={compact ? null : question.choiceImages?.[i]}
+                            state="crossed" />
+                ) : (
                   <GameTile key={i} index={i} text={compact ? "" : c} picture={compact ? null : question.choiceImages?.[i]}
                             keyNumber={i + 1} onClick={talking ? undefined : () => send({ choice: i }, { shape: i, text: c })} />
                 ))}
@@ -694,7 +747,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                   </span>
                 </div>
               )}
-              {result.boost !== undefined && result.boost !== 0 && (
+              {powerUpsOn && powerUpResult(powerUpHere, result.boost ?? 0, result.correct === true) && (
+                <div className={"gl-boost-result " + (result.correct ? "won" : "kept")}>
+                  {powerUpResult(powerUpHere, result.boost ?? 0, result.correct === true)}
+                </div>
+              )}
+              {!powerUpsOn && result.boost !== undefined && result.boost !== 0 && (
                 <div className={"gl-boost-result " + (result.boost > 0 ? "won" : "lost")}>
                   {result.boost > 0 ? `Boost won: +${result.boost}` : `Boost lost: ${result.boost}`}
                 </div>

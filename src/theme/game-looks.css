@@ -844,3 +844,30 @@
 @media (max-width: 420px) {
   .stage-bar:has(.oasis-water) { padding-inline: 12px; }
 }
+
+/* Gap 6: power-ups on the player's device. Plain action buttons with their name in words (the symbol is decoration),
+   the "on" line in a status region, and a crossed-out answer that keeps its place: a line through it and dimmed, so
+   the cue is never colour alone. */
+.gl-powerups { display: grid; gap: 8px; justify-items: center; width: 100%; }
+.gl-powerup-row { display: grid; gap: 8px; width: 100%; max-width: 720px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.gl-powerup { font: inherit; cursor: pointer; display: grid; justify-items: center; gap: 2px; text-align: center;
+  min-block-size: 44px; padding: 8px 10px; border-radius: var(--card-radius); border: 2px solid var(--card-edge);
+  background: var(--card-bg); color: var(--card-ink); }
+.gl-powerup:focus-visible { outline: 4px solid var(--stage-ink); outline-offset: 3px; }
+.gl-powerup-icon { font-weight: 800; font-size: 18px; line-height: 1; }
+.gl-powerup-label { font-weight: 800; }
+.gl-powerup-help { font-size: 13px; opacity: 0.85; }
+.gl-powerup-on { margin: 0; white-space: normal; text-align: center; }
+.gl-powerup-quiet { margin: 0; block-size: 0; overflow: hidden; }
+@media (hover: hover) { .gl-powerup:hover { border-color: var(--stage-ink); } }
+@media (pointer: coarse) { .gl-powerup { min-block-size: 52px; } }
+.gl-tile.is-crossed { opacity: 0.45; cursor: not-allowed; }
+.gl-tile.is-crossed .gl-tile-text { text-decoration: line-through; text-decoration-thickness: 3px; }
+.gl-tile.is-crossed::after { content: "✕"; position: absolute; inset-block-start: 6px; inset-inline-end: 10px;
+  font-weight: 800; font-size: 20px; }
+.gl-boost-result.kept::before { content: "● "; }
+@media (forced-colors: active) {
+  .gl-powerup { border: 2px solid ButtonText; }
+  .gl-tile.is-crossed { opacity: 1; border-style: dashed; }
+}

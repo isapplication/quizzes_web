@@ -41,6 +41,8 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const confidenceGame = choice === "CONFIDENCE";
   const mode: GameModeValue = confidenceGame ? "CLASSIC" : choice;
   const [confidence, setConfidence] = useState(false);
+  // Gap 6: power-ups, never together with Confidence (both change points; the API refuses both).
+  const [powerUps, setPowerUps] = useState(false);
   const unplugged = mode === "UNPLUGGED";
   const canBoost = CONFIDENCE_MODES.includes(mode);
   // Classic and Team have a countdown, so the teacher picks how speed counts (wave 1, F4a). Thinking time is the default.
@@ -105,6 +107,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           mode, teamCount: teamMode ? teams : null, lookGrade: look, shuffle,
           buildGoal: building ? buildGoal : null, buildTheme: building ? "SKYLINE" : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
+          powerUps: canBoost && !confidenceGame && !confidence && powerUps,
           // Build Together has the class goal in place of a score goal (B13).
           endAfterMinutes: orOff(endMinutes), scoreGoal: building ? null : orOff(scoreGoal), mastery,
           // Nobody joins an Unplugged game on a device, so its player settings are left as they are.
@@ -205,8 +208,16 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           // Its own class, so the "give Confidence its own entry" styling never depends on where the
           // other settings sit in this fieldset.
           <label className="check confidence-choice">
-            <input type="checkbox" checked={confidence} onChange={(e) => setConfidence(e.target.checked)} />
+            <input type="checkbox" checked={confidence}
+                   onChange={(e) => { setConfidence(e.target.checked); if (e.target.checked) setPowerUps(false); }} />
             <span>Confidence <span className="muted">(after answering, players may bet 150, 300 or 500 points that they&apos;re right: won if right, lost if wrong)</span></span>
+          </label>
+        )}
+        {canBoost && !confidenceGame && (
+          <label className="check">
+            <input type="checkbox" checked={powerUps}
+                   onChange={(e) => { setPowerUps(e.target.checked); if (e.target.checked) setConfidence(false); }} />
+            <span>Power-ups <span className="muted">(each player holds four to use once each, one per question: Cross out a wrong answer, Star answer for half the points again, Safety net to keep a streak, and More time. Not with Confidence.)</span></span>
           </label>
         )}
         {timedMode && (
