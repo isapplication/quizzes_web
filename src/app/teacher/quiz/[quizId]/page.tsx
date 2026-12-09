@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Pencil, Play, Send } from "lucide-react";
+import { Check, Copy, Pencil, Play, Printer, Send } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -92,6 +92,7 @@ function Quiz() {
               <Copy aria-hidden="true" />{copying ? "Copying…" : "Duplicate"}
             </button>
             <a href="#assign"><Send aria-hidden="true" />Assign it</a>
+            <Link href={"/teacher/quiz/" + quizId + "/worksheet"}><Printer aria-hidden="true" />Print a worksheet</Link>
           </MoreMenu>
         </>
       } />
