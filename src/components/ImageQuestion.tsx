@@ -18,7 +18,7 @@ const aspectOf = (img: QuestionImage) => (img.width && img.height ? img.width / 
 const pct = (v: number) => Math.round(v * 100);
 
 /** The image box keeps the picture's proportions, so a share of its width and height is a place on the picture. */
-function ImageBox({ image, children }: { image: QuestionImage; children?: ReactNode }) {
+export function ImageBox({ image, children }: { image: QuestionImage; children?: ReactNode }) {
   const ratio = image.width && image.height ? `${image.width} / ${image.height}` : undefined;
   return (
     <div className="qimg" style={ratio ? { aspectRatio: ratio } : undefined}>

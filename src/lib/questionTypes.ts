@@ -7,17 +7,17 @@ import type { QuestionAudio } from "./media";
 import { type MediaRef, type SlideVideo, videoProblem } from "./media";
 
 export type QType = "QUIZ" | "TRUE_FALSE" | "MULTI_SELECT" | "POLL" | "TYPE_ANSWER" | "SLIDER" | "PUZZLE" | "CATEGORISE" | "SLIDE"
-  | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM" | "FILL_BLANKS";
+  | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM" | "FILL_BLANKS" | "LABEL_DIAGRAM";
 
 /** How a player answers, as the game server says in a question's {@code pick}. */
 export type Pick = "one" | "many" | "text" | "number" | "order" | "categorise" | "none" | "scale" | "word" | "long" | "point" | "ideas"
-  | "blanks";
+  | "blanks" | "label";
 
 export const QTYPES: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "POLL", "TYPE_ANSWER", "FILL_BLANKS", "SLIDER", "PUZZLE", "CATEGORISE",
-  "SCALE", "WORD_CLOUD", "OPEN_ENDED", "PIN_ANSWER", "DROP_PIN", "BRAINSTORM", "SLIDE"];
+  "SCALE", "WORD_CLOUD", "OPEN_ENDED", "PIN_ANSWER", "LABEL_DIAGRAM", "DROP_PIN", "BRAINSTORM", "SLIDE"];
 
 /** Wave 2h: answered on an image, which they need. */
-export const IMAGE_TYPES: QType[] = ["PIN_ANSWER", "DROP_PIN"];
+export const IMAGE_TYPES: QType[] = ["PIN_ANSWER", "DROP_PIN", "LABEL_DIAGRAM"];
 /** Wave 2h (W30): may uncover their image in five steps over the time limit. */
 export const REVEAL_TYPES: QType[] = ["QUIZ", "TYPE_ANSWER"];
 
@@ -38,6 +38,13 @@ export interface QuestionImage {
 }
 
 /** A pin-answer circle: the centre as a share of the image's width and height, the radius as a share of its width. */
+/** Gap 7: a label-a-diagram label, with its spot's centre as a share of the picture's width and height. */
+export interface DiagramLabel {
+  text: string;
+  x: number;
+  y: number;
+}
+
 export interface PinArea {
   x: number;
   y: number;
@@ -64,6 +71,7 @@ export const QTYPE_LABEL: Record<QType, string> = {
   WORD_CLOUD: "Word cloud",
   OPEN_ENDED: "Open-ended",
   PIN_ANSWER: "Pin answer",
+  LABEL_DIAGRAM: "Label a diagram",
   DROP_PIN: "Drop pin",
   BRAINSTORM: "Brainstorm",
 };
@@ -84,6 +92,7 @@ export const QTYPE_HINT: Record<QType, string> = {
   WORD_CLOUD: "Players send one word or short phrase. Shown as a cloud when you're ready. No points.",
   OPEN_ENDED: "Players write up to 250 characters. You choose what the class sees. No points.",
   PIN_ANSWER: "Players tap the right place on an image. Right inside any of up to 3 circles.",
+  LABEL_DIAGRAM: "Players put each label on its numbered spot on a picture. Partial points.",
   DROP_PIN: "Players drop a pin anywhere on an image; every pin shows afterwards. No points.",
   BRAINSTORM: "Players send up to 3 ideas, then vote for others' ideas. The top 3 show. No points.",
 };
@@ -127,6 +136,11 @@ export const LIMITS = {
   maxBlanks: 6,
   blankAccepted: 5,
   blank: 30,
+  /** Label a diagram (gap 7): how many labels, each label's length, and how close two spots may be. */
+  minLabels: 2,
+  maxLabels: 8,
+  label: 30,
+  spotGap: 0.04,
 } as const;
 
 /** The slider's settings in the editor; a field is null while it isn't a number yet. */
@@ -167,6 +181,8 @@ export interface EditorPayload {
   blanks?: string[][];
   /** Gap 5: the question's sound clip (any type); the server adds a signed url when it sends it. */
   audio?: QuestionAudio | null;
+  /** LABEL_DIAGRAM (gap 7): each label and its spot on the picture; spot numbers follow this order. */
+  labels?: DiagramLabel[];
 }
 
 /** One question in the editor. {@code correctIndexes} is empty until the teacher marks the right answer(s). */
@@ -213,6 +229,7 @@ export function pickOf(type: QType | string | undefined): Pick {
     case "PUZZLE": return "order";
     case "CATEGORISE": return "categorise";
     case "FILL_BLANKS": return "blanks";
+    case "LABEL_DIAGRAM": return "label";
     case "SCALE": return "scale";
     case "WORD_CLOUD": return "word";
     case "OPEN_ENDED": return "long";
@@ -256,6 +273,8 @@ export function blank(type: QType): EditorQuestion {
       return { ...base, timeLimitSeconds: 30, payload: { areas: [] } };
     case "DROP_PIN":
       return { ...base, timeLimitSeconds: 30 };
+    case "LABEL_DIAGRAM":
+      return { ...base, timeLimitSeconds: 60, payload: { labels: [] } };
     case "BRAINSTORM":
       return { ...base, payload: { ideaSeconds: 120, voteSeconds: 30 } };
   }
@@ -306,6 +325,7 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
         .map((a) => ({ x: num(a.x) ?? 0.5, y: num(a.y) ?? 0.5, r: num(a.r) ?? 0.1 })) : [];
     }
     if (REVEAL_TYPES.includes(type) && p.reveal === true) payload.reveal = true;
+    if (type === "LABEL_DIAGRAM") payload.labels = labelsOf(p.labels);
   }
   if (type === "BRAINSTORM") Object.assign(payload, { ideaSeconds: num(p.ideaSeconds) ?? 120, voteSeconds: num(p.voteSeconds) ?? 30 });
   if (type === "SCALE") {
@@ -372,6 +392,28 @@ export function changeType(q: EditorQuestion, type: QType): EditorQuestion {
   if (q.payload.audio) next.payload = { ...next.payload, audio: q.payload.audio };
   if (q.type === "SLIDE") next.text = q.text.slice(0, LIMITS.question);
   return next;
+}
+
+/** A diagram's labels as the server sends them: a text and a spot each; anything else is left out. */
+export function labelsOf(raw: unknown): DiagramLabel[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((l) => {
+    if (!l || typeof l !== "object") return [];
+    const m = l as Record<string, unknown>;
+    const x = num(m.x);
+    const y = num(m.y);
+    return x === null || y === null ? [] : [{ text: typeof m.text === "string" ? m.text : "", x, y }];
+  });
+}
+
+/** The first pair of spots so close they would cover each other, as spot numbers from 1; null when none are. */
+export function crowdedSpots(labels: { x: number; y: number }[]): [number, number] | null {
+  for (let i = 0; i < labels.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (Math.abs(labels[i].x - labels[j].x) < LIMITS.spotGap && Math.abs(labels[i].y - labels[j].y) < LIMITS.spotGap) return [j + 1, i + 1];
+    }
+  }
+  return null;
 }
 
 /** A question's sound clip as the server sent it (gap 5), or null when there is none. */
@@ -472,6 +514,11 @@ export function toServer(q: EditorQuestion) {
       correctIndexes = [];
       payload = {};
       if (q.type === "PIN_ANSWER") payload.areas = (q.payload.areas ?? []).map(roundArea);
+      break;
+    case "LABEL_DIAGRAM":
+      choices = [];
+      correctIndexes = [];
+      payload = { labels: (q.payload.labels ?? []).map((l) => ({ text: l.text.trim(), x: round4(l.x), y: round4(l.y) })) };
       break;
     case "POLL":
     case "PUZZLE":
@@ -686,6 +733,17 @@ export function missing(raw: EditorQuestion): string | null {
       if (areas.length === 0) return "Mark the right area on the image.";
       if (areas.length > LIMITS.maxAreas) return "Mark up to 3 right areas.";
     }
+    if (q.type === "LABEL_DIAGRAM") {
+      const labels = raw.payload.labels ?? [];
+      if (labels.length < LIMITS.minLabels) return "Click the picture to add at least two spots, then label each one.";
+      if (labels.length > LIMITS.maxLabels) return `A diagram can have at most ${LIMITS.maxLabels} labels. Remove one.`;
+      const empty = labels.findIndex((l) => !l.text.trim());
+      if (empty >= 0) return `Write the label for spot ${empty + 1}.`;
+      if (labels.some((l) => l.text.trim().length > LIMITS.label)) return `Shorten each label to ${LIMITS.label} characters or fewer.`;
+      if (new Set(labels.map((l) => l.text.trim().toLowerCase())).size !== labels.length) return "Make every label different.";
+      const crowded = crowdedSpots(labels);
+      if (crowded) return `Spots ${crowded[0]} and ${crowded[1]} are on top of each other. Move one.`;
+    }
     return null;
   }
 
@@ -721,6 +779,8 @@ export interface AnswerKey {
   catItems?: { text: string; category: number }[];
   /** FILL_BLANKS: per gap, its accepted answers. */
   blanks?: string[][];
+  /** LABEL_DIAGRAM: each label with its spot, in spot order. */
+  labels?: DiagramLabel[];
 }
 
 /** The right answer in words, for the player's result and the host's results: "7.5 m (± 0.5)", "Seed → Sprout → Tree". */
@@ -743,6 +803,8 @@ export function keyText(qtype: QType | string, key: AnswerKey | null | undefined
     case "FILL_BLANKS":
       if (!key?.blanks?.length) return null;
       return key.blanks.map((gap, i) => (key.blanks!.length > 1 ? `${i + 1}: ` : "") + gap.join(" or ")).join(" · ");
+    case "LABEL_DIAGRAM":
+      return key?.labels?.length ? key.labels.map((l, i) => `${i + 1} ${l.text}`).join(" · ") : null;
     case "CATEGORISE":
       if (!key?.categories?.length || !key?.catItems?.length) return null;
       return key.categories.map((cat, ci) => {
@@ -804,9 +866,10 @@ export function outcomeOf(r: { answered: boolean; correct: boolean; fraction?: n
   return fraction > 0 ? "partial" : "wrong";
 }
 
+const round4 = (v: number) => Math.round(v * 10000) / 10000;
+
 function roundArea(a: PinArea): PinArea {
-  const r4 = (v: number) => Math.round(v * 10000) / 10000;
-  return { x: r4(a.x), y: r4(a.y), r: r4(a.r) };
+  return { x: round4(a.x), y: round4(a.y), r: round4(a.r) };
 }
 
 /** Is the point inside the circle, judged in the image's proportions (as the server judges it, W28)? */

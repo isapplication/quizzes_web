@@ -5,6 +5,7 @@ import { GameTile } from "@/components/Stage";
 import { BlanksForm, CategoriseForm, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, SliderForm, TypeAnswerForm } from "@/components/AnswerInputs";
 import { OrderList } from "@/components/ActivityRound";
 import { PinForm } from "@/components/ImageQuestion";
+import { DiagramForm } from "@/components/LabelDiagram";
 import { type Pick, pickOf } from "@/lib/questionTypes";
 import type { HostQuestion } from "./HostQuestion";
 
@@ -63,6 +64,10 @@ export function ClassAnswerPanel({ question, onAnswer }: {
       {pick === "categorise" && question.categorise && (
         <CategoriseForm key={question.index} variant="game" data={question.categorise}
                         onSubmit={(categories) => onAnswer({ categories })} />
+      )}
+      {pick === "label" && question.image && question.diagram && (
+        <DiagramForm key={question.index} variant="game" image={question.image} data={question.diagram}
+                     onSubmit={(categories) => onAnswer({ categories })} />
       )}
       {pick === "blanks" && question.blanks && (
         <BlanksForm key={question.index} variant="game" sentence={question.text} blanks={question.blanks}

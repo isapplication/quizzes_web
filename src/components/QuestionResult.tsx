@@ -148,6 +148,23 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
         </>
       )}
 
+      {type === "LABEL_DIAGRAM" && (q.key?.labels?.length ?? 0) > 0 && (
+        <>
+          {stats.fullyRight != null && (
+            <div>{stats.fullyRight} of {answered} labelled every spot right ({percent(stats.fullyRight, answered)}%)</div>
+          )}
+          <ol className="dg-key">
+            {q.key!.labels!.map((l, i) => {
+              const here = (stats as { placements?: number[][] }).placements?.[i]?.[i];
+              return (
+                <li key={i}><span className="dg-num" aria-hidden="true">{i + 1}</span> <strong>{l.text}</strong>
+                  {here != null && <span className="muted"> · {here} of {answered} put it on spot {i + 1}</span>}</li>
+              );
+            })}
+          </ol>
+        </>
+      )}
+
       {type === "FILL_BLANKS" && (
         <>
           {stats.fullyRight != null && (

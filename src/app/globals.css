@@ -1151,6 +1151,51 @@ button.hand-in-row:hover { background: color-mix(in oklab, var(--on-dark) 18%, t
 @media (forced-colors: active) { .qimg-cover span { background: Canvas; } .qimg-area { stroke: Highlight; } }
 .area-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
 .area-fields input { inline-size: 6em; }
+
+/* Gap 7: label a diagram. Numbered spots on the picture, a label tag beside a filled spot, and the spot list and label
+   bank under it (the buttons keyboards and screen readers use; the markers are a pointer shortcut). */
+.dg-form { display: grid; gap: 12px; }
+.dg-spot { position: absolute; translate: -50% -50%; display: inline-flex; align-items: center; gap: 4px; padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.dg-num { display: inline-grid; place-items: center; inline-size: 30px; block-size: 30px; flex: none; border-radius: 50%;
+  border: 3px solid var(--on-dark); background: var(--pc); color: var(--on-pc); font-weight: 800; font-size: 15px;
+  box-shadow: 0 2px 6px var(--shade-strong); }
+.dg-spot.filled .dg-num { background: var(--sc); color: var(--on-dark); }
+.dg-spot.target .dg-num { outline: 3px dashed var(--tc); outline-offset: 2px; }
+.dg-tag { max-inline-size: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 8px;
+  border-radius: 999px; background: var(--card); color: var(--text); border: 1.5px solid var(--sc); font-size: 13px;
+  font-weight: 700; box-shadow: 0 1px 4px var(--shade-strong); }
+/* Near the right edge the tag goes on the spot's left, so it stays on the picture. */
+.dg-spot.tag-start { flex-direction: row-reverse; }
+.dg-spot:has(.dg-tag) { translate: -15px -50%; }
+.dg-spot.tag-start:has(.dg-tag) { translate: calc(-100% + 15px) -50%; }
+.dg-spots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12em), 1fr)); gap: 6px; }
+.dg-spot-row { inline-size: 100%; min-block-size: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  border: 2px dashed var(--border); border-radius: var(--radius); background: var(--card); color: var(--text); font: inherit;
+  text-align: start; cursor: pointer; }
+.dg-spot-row .dg-num { inline-size: 26px; block-size: 26px; font-size: 13px; border-width: 2px; box-shadow: none; }
+.dg-spot-row.filled { border-style: solid; border-color: var(--sc); font-weight: 600; }
+.dg-spot-row.chosen { border-color: var(--pc); background: color-mix(in oklab, var(--pc) 12%, var(--card)); }
+.dg-spot-row:focus-visible, .dg-bank .cat-chip:focus-visible { outline: 3px solid var(--tc); outline-offset: 2px; }
+.dg-bank .cat-chip { min-block-size: 44px; }
+.dg-figure { gap: 10px; }
+/* On a narrow picture the tags would cover nearby spots: only the numbers show, and the spot list says what is where. */
+.dg-picture, .dg-figure { container-type: inline-size; }
+@container (max-width: 520px) {
+  .dg-tag { display: none; }
+  .dg-spot:has(.dg-tag), .dg-spot.tag-start:has(.dg-tag) { translate: -50% -50%; }
+}
+.dg-caption { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+/* Muted text on the white spot rows and key, also on dark stage pages (where .muted turns light). */
+.dg-spot-row .dg-quiet, .dg-key .dg-quiet { color: var(--muted); }
+.dg-key { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.dg-key .dg-num { inline-size: 24px; block-size: 24px; font-size: 12px; border-width: 2px; box-shadow: none; }
+.dg-fields .dg-label-field input { inline-size: 12em; }
+@media (pointer: coarse) { .dg-num { inline-size: 36px; block-size: 36px; } }
+@media (forced-colors: active) {
+  .dg-num { border-color: CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
+  .dg-spot-row.chosen, .dg-spot.target .dg-num { outline: 3px solid Highlight; }
+}
 .vote-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .vote-list label { min-block-size: 32px; overflow-wrap: anywhere; }
 /* ---------- Pictures and video on questions (Wave 2f and 2g): editor, quiz page, assignment page ---------- */

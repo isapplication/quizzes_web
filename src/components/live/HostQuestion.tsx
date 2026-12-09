@@ -10,6 +10,7 @@ import { GameTile } from "@/components/Stage";
 import { NO_REACTIONS, type ReactionCounts, type ShownPicture } from "@/lib/media";
 import { type AnswerKey, formatNumber, keyText, normaliseTyped, percent, type PinArea, type Pick, pickOf, position } from "@/lib/questionTypes";
 import { PinResults, QuestionImageView } from "@/components/ImageQuestion";
+import { DiagramResults, DiagramSpots, type DiagramShown } from "@/components/LabelDiagram";
 
 /**
  * The classroom screen's view of one question, per type (Wave 1b): what players are answering while it is open, the
@@ -25,6 +26,8 @@ export interface HostQuestion {
   categorise?: { categories: string[]; items: string[] };
   /** FILL_BLANKS: how many gaps, and the longest answer per gap. */
   blanks?: { count: number; maxLength: number };
+  /** LABEL_DIAGRAM (gap 7): the numbered spots and the labels in the game's shuffle. */
+  diagram?: DiagramShown;
   title?: string;
   /** SCALE (Wave 2e). */
   scale?: { min: number; max: number; lowLabel?: string; highLabel?: string };
@@ -65,6 +68,8 @@ export interface HostStats {
   points?: number[][];
   /** FILL_BLANKS: per gap, how many got it right and the most common texts. */
   gaps?: { right?: number; top: { text: string; count: number }[] }[];
+  /** CATEGORISE and LABEL_DIAGRAM: per item (label), how many put it in each category (on each spot). */
+  placements?: number[][];
 }
 
 export interface HostClosed {
@@ -130,6 +135,14 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
         <ul className="gl-order-chips">
           {question.choices.map((c, i) => <li key={i} style={{ "--i": i } as CSSProperties}><MathText text={c} /></li>)}
         </ul>
+      </div>
+    );
+  }
+  if (pick === "label" && question.image && question.diagram) {
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">Put each label on its numbered spot</div>
+        <DiagramSpots image={question.image} data={question.diagram} />
       </div>
     );
   }
@@ -292,6 +305,19 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
         <PinResults image={question.image} areas={(closed.key as { areas?: PinArea[] } | undefined)?.areas ?? []}
                     points={stats.points ?? []} answered={stats.answered ?? 0}
                     inside={qtype === "PIN_ANSWER" ? stats.inside ?? 0 : undefined} />
+      </div>
+    );
+  }
+
+  if (qtype === "LABEL_DIAGRAM" && question.image) {
+    const answered = stats.answered ?? 0;
+    const right = stats.fullyRight ?? 0;
+    const share = percent(right, answered);
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">{right} of {answered} labelled every spot right ({share}%)</div>
+        <div className="gl-share" aria-hidden="true"><span style={{ width: share + "%" }} /></div>
+        <DiagramResults image={question.image} labels={closed.key?.labels ?? []} placements={stats.placements} answered={answered} />
       </div>
     );
   }

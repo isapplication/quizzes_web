@@ -19,6 +19,7 @@ import { gapCount, keyText, outcomeOf, pickOf } from "@/lib/questionTypes";
 import { LoadingState } from "@/components/ui/States";
 import { MathText } from "@/components/MathText";
 import { PinForm } from "@/components/ImageQuestion";
+import { DiagramForm } from "@/components/LabelDiagram";
 import { QuestionSound } from "@/components/AudioField";
 import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
@@ -232,7 +233,8 @@ export default function AssignmentPage() {
     }
     const type = state.question.type;
     const slide = (state.question.pick ?? pickOf(type)) === "none";
-    const gone = (state.question.pick ?? pickOf(type)) === "point" && isRemoved(state.question.image ?? { url: null });
+    const onPicture = (state.question.pick ?? pickOf(type)) === "point" || (state.question.pick ?? pickOf(type)) === "label";
+    const gone = onPicture && isRemoved(state.question.image ?? { url: null });
     setBusy(true);
     setError(null);
     try {
@@ -271,13 +273,13 @@ export default function AssignmentPage() {
   });
   const activity = q !== null && ACTIVITY_TYPES.includes(q.type);
   const pick = q ? q.pick ?? pickOf(q.type) : "one";
-  const pinGone = pick === "point" && isRemoved(q?.image ?? { url: null });
+  const pinGone = (pick === "point" || pick === "label") && isRemoved(q?.image ?? { url: null });
   const outcome = feedback ? outcomeOf({ answered: true, correct: feedback.correct, fraction: feedback.fraction, counted: feedback.counted }) : null;
   const rightChoices = feedback ? feedback.correctIndexes ?? (feedback.correctIndex >= 0 ? [feedback.correctIndex] : []) : [];
   const comesBack = !!feedback?.comesBack;
   const retry = feedback && (feedback.tryNumber ?? 1) > 1;
   const answerWords = feedback && q && !comesBack && (outcome === "wrong" || outcome === "partial")
-    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks")
+    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks" || pick === "label")
     ? keyText(q.type, feedback.key, q.choices, rightChoices, q.slider?.step ?? 1) : null;
   // A puzzle is a question like any other in a quiz (Wave 1b); matching and flashcards stay activity rounds.
   const step = q?.type === "CARD" ? "Card" : activity && q?.type !== "PUZZLE" ? "Round" : "Question";
@@ -450,7 +452,7 @@ export default function AssignmentPage() {
               <div className="question-text"><MathText text={q.text} /></div>
               <ReadAloudButton text={questionSpeech(q.text, q.choices, q.choiceImages)} />
             </div>
-            {pick !== "point" && <Picture picture={q.image} className="stage-q-picture" main />}
+            {pick !== "point" && pick !== "label" && <Picture picture={q.image} className="stage-q-picture" main />}
             <QuestionSound audio={q.audio} dark />
             {pick === "one" && (
               <div className="answer-grid">
@@ -465,7 +467,7 @@ export default function AssignmentPage() {
             {pick === "point" && q.image && !pinGone && (
               <PinForm key={q.index} variant="stage" image={q.image} busy={busy} onSubmit={(point) => answer(typedAnswer.point(point))} />
             )}
-            {pick === "point" && pinGone && (
+            {(pick === "point" || pick === "label") && pinGone && (
               // Its picture was removed after the quiz was assigned (decision O3): nothing to pin on, so it is passed over.
               <div className="activity-panel stack pin-form">
                 {q.image && <Picture picture={q.image} className="stage-q-picture" main />}
@@ -490,6 +492,11 @@ export default function AssignmentPage() {
             )}
             {pick === "number" && q.slider && (
               <SliderForm key={q.index} variant="stage" slider={q.slider} busy={busy} onSubmit={(v) => answer(typedAnswer.value(v))} />
+            )}
+            {pick === "label" && q.categorise?.spots && q.image && !pinGone && (
+              <DiagramForm key={q.index} variant="stage" image={q.image} busy={busy}
+                           data={{ spots: q.categorise.spots, labels: q.categorise.items }}
+                           onSubmit={(c) => answer(typedAnswer.categories(c))} />
             )}
             {pick === "categorise" && q.categorise && (
               <CategoriseForm key={q.index} variant="stage" data={q.categorise} busy={busy}

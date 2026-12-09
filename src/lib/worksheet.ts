@@ -42,7 +42,7 @@ export function letter(i: number): string {
   return String.fromCharCode(65 + i);
 }
 
-const SCREEN_ONLY = new Set(["PIN_ANSWER", "DROP_PIN"]);
+const SCREEN_ONLY = new Set(["PIN_ANSWER", "DROP_PIN", "LABEL_DIAGRAM"]);
 
 /**
  * The worksheet of these questions, numbered in order (slides are shown but not numbered). {@code key} is null when

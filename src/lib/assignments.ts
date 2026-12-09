@@ -142,8 +142,9 @@ export interface PlayQuestion {
   pick?: Pick;
   slider?: { min: number; max: number; step: number; unit?: string } | null;
   title?: string | null;
-  /** CATEGORISE: the categories and the items shuffled; answered by the items' shown places. */
-  categorise?: { categories: string[]; items: string[] } | null;
+  /** CATEGORISE: the categories and the items shuffled; answered by the items' shown places. LABEL_DIAGRAM (gap 7):
+   *  the same, the labels as items and the spots' numbers as categories, with each spot's place on the picture. */
+  categorise?: { categories: string[]; items: string[]; spots?: { x: number; y: number }[] } | null;
   /** Wave 2e: a scale's ends and labels; a free-text question's longest answer. */
   scale?: { min: number; max: number; lowLabel?: string; highLabel?: string } | null;
   maxLength?: number | null;

@@ -8,6 +8,7 @@ import { AudioField } from "@/components/AudioField";
 import { StandardField } from "@/components/StandardField";
 import { POINTS, TIMES } from "@/lib/content";
 import { AreaEditor } from "@/components/ImageQuestion";
+import { LabelSpotEditor } from "@/components/LabelDiagram";
 import { clock, type MediaRef, parseTime, type SlideVideo } from "@/lib/media";
 import {
   type EditorPayload, type EditorQuestion, fitBlanks, gapCount, LIMITS, offersSolution, QTYPES, QTYPE_HINT, QTYPE_LABEL, type QType, scored,
@@ -133,7 +134,7 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
           </p>
         </fieldset>
       )}
-      {(q.type === "PIN_ANSWER" || q.type === "DROP_PIN" || q.type === "QUIZ" || q.type === "TYPE_ANSWER") && (
+      {(q.type === "PIN_ANSWER" || q.type === "DROP_PIN" || q.type === "LABEL_DIAGRAM" || q.type === "QUIZ" || q.type === "TYPE_ANSWER") && (
         <ImageFields type={q.type} payload={q.payload} picture={q.image ?? null} onChange={setPayload} />
       )}
       {(q.type === "WORD_CLOUD" || q.type === "OPEN_ENDED") && (
@@ -450,20 +451,23 @@ function ImageFields({ type, payload, picture, onChange }: {
   picture: MediaRef | null;
   onChange: (patch: EditorPayload) => void;
 }) {
-  const needs = type === "PIN_ANSWER" || type === "DROP_PIN";
+  const needs = type === "PIN_ANSWER" || type === "DROP_PIN" || type === "LABEL_DIAGRAM";
   // The picture's signed address and size come back from the upload (and from the editor API).
   const shown = picture && picture.url ? { url: picture.url, alt: picture.alt, width: picture.width, height: picture.height } : null;
   if (!needs && !shown) return null;
   return (
     <fieldset className="type-edits">
-      <legend>{needs ? "Where players answer" : "Picture reveal"}</legend>
+      <legend>{type === "LABEL_DIAGRAM" ? "Spots and labels" : needs ? "Where players answer" : "Picture reveal"}</legend>
       {needs && !shown && (
         <p className="hint" style={{ margin: 0 }}>
-          Add a picture above: players {type === "PIN_ANSWER" ? "tap the right place on it" : "drop a pin on it"}.
+          Add a picture above: players {type === "PIN_ANSWER" ? "tap the right place on it" : type === "LABEL_DIAGRAM" ? "put labels on its numbered spots" : "drop a pin on it"}.
         </p>
       )}
       {shown && type === "PIN_ANSWER" && (
         <AreaEditor image={shown} areas={payload.areas ?? []} onChange={(areas) => onChange({ areas })} />
+      )}
+      {shown && type === "LABEL_DIAGRAM" && (
+        <LabelSpotEditor image={shown} labels={payload.labels ?? []} onChange={(labels) => onChange({ labels })} />
       )}
       {shown && type === "DROP_PIN" && (
         <p className="hint" style={{ margin: 0 }}>Players drop a pin anywhere on the picture; you see every pin after the question closes.</p>

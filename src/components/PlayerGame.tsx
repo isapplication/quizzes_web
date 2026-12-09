@@ -15,6 +15,7 @@ import { BlanksForm, type BlanksShown, CategoriseForm, type CategoriseShown, Fre
 import { type AnswerKey, formatNumber, keyText, outcomeOf, type Pick, pickOf } from "@/lib/questionTypes";
 import { GameLook } from "@/components/live/GameLook";
 import { PinForm, QuestionImageView } from "@/components/ImageQuestion";
+import { DiagramForm, type DiagramShown } from "@/components/LabelDiagram";
 import { Buddy, Confetti } from "@/components/live/LookArt";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
 import { lookBand, lookWords } from "@/lib/gameLook";
@@ -50,6 +51,8 @@ interface Question {
   categorise?: CategoriseShown;
   /** FILL_BLANKS: how many gaps, and the longest answer per gap. */
   blanks?: BlanksShown;
+  /** LABEL_DIAGRAM (gap 7): the numbered spots and the labels in the game's shuffle, never which goes where. */
+  diagram?: DiagramShown;
   /** SLIDE: its title (the text is the body). */
   title?: string;
   /** Confidence (Wave 2c): the boosts this question takes, as the server lists them; missing when it takes none. */
@@ -589,7 +592,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 <ReadAloudButton text={speechOf(question)} />
               </div>
             )}
-            {question.image && pick !== "point" && !compact && (question.reveal
+            {question.image && pick !== "point" && pick !== "label" && !compact && (question.reveal
               ? <QuestionImageView image={question.image} reveal openedAt={question.talkEndsAt ?? question.openedAt}
                                    closesAt={question.closesAt} serverNow={serverNow} />
               : <Picture picture={question.image} className="gl-q-picture" main />)}
@@ -657,6 +660,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <CategoriseForm key={"cat" + question.index} variant="game" data={question.categorise}
                               onSubmit={(categories) => send({ answer: { categories } },
                                 { shape: null, text: Object.keys(categories).length + " items sorted" })} />
+            )}
+            {!talking && pick === "label" && question.diagram && question.image && (
+              <DiagramForm key={"label" + question.index} variant="game" image={question.image} data={question.diagram}
+                           onSubmit={(categories) => send({ answer: { categories } },
+                             { shape: null, text: Object.keys(categories).length + " labels placed" })} />
             )}
             {!talking && pick === "blanks" && question.blanks && (
               <BlanksForm key={"blanks" + question.index} variant="game" sentence={question.text} blanks={question.blanks}

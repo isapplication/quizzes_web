@@ -529,7 +529,7 @@ function HostScreen() {
               <ReadAloudButton text={questionSpeech(question.text, question.choices, question.choiceImages)} locale={me.locale} />
               <Buddy grade={look} className="gl-buddy-side" />
             </div>
-            {question.image && pickFor(question) !== "point" && (question.reveal
+            {question.image && pickFor(question) !== "point" && pickFor(question) !== "label" && (question.reveal
               ? <QuestionImageView image={question.image} reveal openedAt={question.talkEndsAt ?? question.openedAt}
                                    closesAt={question.closesAt} serverNow={serverNow} />
               : <HostQuestionPicture question={question} />)}
@@ -564,7 +564,7 @@ function HostScreen() {
               </h1>
               <Buddy grade={look} mood="happy" className="gl-buddy-side" />
             </div>
-            {pickFor(question) !== "point" && <HostQuestionPicture question={question} />}
+            {pickFor(question) !== "point" && pickFor(question) !== "label" && <HostQuestionPicture question={question} />}
             {(closed.qtype ?? question.qtype) === "BRAINSTORM" ? (
               <BrainstormResults ideas={((closed.stats as { ideas?: { id: string; text: string; votes: number }[] } | undefined)?.ideas) ?? []} />
             ) : <HostResults question={question} closed={closed}
