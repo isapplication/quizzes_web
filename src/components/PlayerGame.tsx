@@ -26,7 +26,7 @@ import { type GameSoundName, useGameSound } from "@/lib/gameSound";
 import { connectLive, LiveConnection, LiveMessage, LiveStatus } from "@/lib/live";
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { Picture } from "@/components/Picture";
-import { ReactionButtons } from "@/components/live/SlideExtras";
+import { PassageView, ReactionButtons } from "@/components/live/SlideExtras";
 import { type ShownPicture } from "@/lib/media";
 import { questionSpeech, ReadAloudButton, useAutoRead } from "@/lib/readAloud";
 import type { ShownBrand } from "@/lib/me";
@@ -72,6 +72,8 @@ interface Question {
   image?: ShownPicture;
   /** Gap 5: the question's sound clip; the student presses play (handy with headphones). */
   audio?: QuestionAudio | null;
+  /** Gap 11: a passage of text beside the question (any type). */
+  passage?: { title?: string; text: string } | null;
   choiceImages?: (ShownPicture | null)[];
   /** Wave 2h: whether the picture uncovers in steps (quiz, type answer). */
   reveal?: boolean;
@@ -616,6 +618,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                                    closesAt={question.closesAt} serverNow={serverNow} />
               : <Picture picture={question.image} className="gl-q-picture" main />)}
             {!compact && <QuestionSound audio={question.audio} />}
+            {!compact && <PassageView passage={question.passage} />}
             {powerUpsOn && !compact && !talking && (
               <PowerUpBar onQuestion={question.powerUps} used={powerUpsUsed} usedHere={powerUpHere} onUse={usePowerUp} />
             )}

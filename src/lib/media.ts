@@ -199,6 +199,25 @@ export function videoProblem(video: SlideVideo | null | undefined): string | nul
   return null;
 }
 
+// ---- A passage of text beside any question (gap 11)
+
+/** A passage as stored or in the editor: a title (optional) and the text; both trimmed. */
+export interface Passage {
+  title: string;
+  text: string;
+}
+
+export const PASSAGE = { maxTitle: 80, maxText: 3000 } as const;
+
+/** What still stops a passage from being published, in plain words; null when it is fine or there is none. */
+export function passageProblem(passage: Passage | null | undefined): string | null {
+  if (!passage || (!passage.title.trim() && !passage.text.trim())) return null;
+  if (passage.title.trim().length > PASSAGE.maxTitle) return `Shorten the passage's title to ${PASSAGE.maxTitle} characters or fewer.`;
+  if (!passage.text.trim()) return "Add the passage's text.";
+  if (passage.text.trim().length > PASSAGE.maxText) return `Shorten the passage to ${PASSAGE.maxText} characters or fewer.`;
+  return null;
+}
+
 // ---- Reactions on slides (part 2g)
 
 /** The five fixed reactions: each an icon with a word, so no reaction depends on colour or a picture alone. */

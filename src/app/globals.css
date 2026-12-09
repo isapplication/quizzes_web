@@ -1256,6 +1256,19 @@ button.hand-in-row:hover { background: color-mix(in oklab, var(--on-dark) 18%, t
 .slide-video { width: min(100%, calc(34dvh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--sc); }
 .slide-video iframe { width: 100%; height: 100%; border: 0; display: block; }
 
+/* Gap 11: a passage of text beside the question (wide screens) or a collapsible panel above it (phone). */
+.passage-panel {
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--ink);
+  padding: 10px 14px; margin: 0 0 12px; max-width: 100%; text-align: start;
+}
+.passage-panel summary { font-weight: 700; cursor: pointer; }
+.passage-text { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-sm); }
+@media (min-width: 768px) {
+  .passage-panel { float: inline-end; inline-size: min(320px, 38%); margin-inline-start: 16px; }
+  .passage-panel summary { pointer-events: none; list-style: none; }
+  .passage-panel summary::-webkit-details-marker { display: none; }
+}
+
 /* Reports over time (wave 3, 3b) */
 .report-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
 .report-filters .field { min-width: 140px; }
@@ -2138,6 +2151,9 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .worksheet-instruction { margin: 2px 0 6px; color: var(--text-muted); font-size: var(--text-sm); font-style: italic; }
 /* Video stops (gap 10): the line saying which clip to watch, and from when to when. */
 .worksheet-video { margin: 0 0 4px; font-size: var(--text-sm); font-style: italic; }
+/* A reading passage (gap 11): printed once, above the first question of a run that shares it. */
+.worksheet-passage { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; }
+.worksheet-passage p { margin: 4px 0 0; overflow-wrap: anywhere; }
 .worksheet-muted { color: var(--text-muted); font-weight: 400; }
 .worksheet-choices { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
 .worksheet-choices li { display: flex; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }

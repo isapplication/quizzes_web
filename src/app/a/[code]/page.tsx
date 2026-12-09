@@ -24,7 +24,7 @@ import { DragWordsForm } from "@/components/DragWords";
 import { QuestionSound } from "@/components/AudioField";
 import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
-import { SlideMedia } from "@/components/live/SlideExtras";
+import { PassageView, SlideMedia } from "@/components/live/SlideExtras";
 import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
 import { useNumberKeys } from "@/lib/numberKeys";
 
@@ -405,6 +405,7 @@ export default function AssignmentPage() {
             {q.visual && <span className="question-visual-big" aria-hidden="true">{q.visual}</span>}
             <div className="question-text"><MathText text={q.text} /></div>
             {!feedback && <QuestionSound audio={q.audio} dark />}
+            {!feedback && <PassageView passage={q.passage} />}
             {q.type !== "CARD" || !feedback ? (
               <ActivityRound key={q.index} q={q} feedback={feedback} busy={busy} onAnswer={answer} />
             ) : null}
@@ -432,6 +433,7 @@ export default function AssignmentPage() {
               {q.text && <p><MathText text={q.text} /></p>}
               <SlideMedia picture={q.image} video={q.video} title={q.title ?? "Slide"} />
               <QuestionSound audio={q.audio} />
+              <PassageView passage={q.passage} />
             </article>
             <div className="row pub-center-row">
               <button type="button" className="btn btn-primary pub-play-btn" disabled={busy} onClick={() => answer(typedAnswer.seen())} autoFocus>
@@ -450,6 +452,7 @@ export default function AssignmentPage() {
             {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} />}
             {/* Gap 10: a clip to watch first, shown above the question. */}
             {q.video && <SlideMedia video={q.video} title={"Question " + (q.index + 1)} />}
+            <PassageView passage={q.passage} />
             {q.visual && <span className="question-visual-big" aria-hidden="true">{q.visual}</span>}
             <div className="question-text-row">
               <div className="question-text"><MathText text={q.text} /></div>

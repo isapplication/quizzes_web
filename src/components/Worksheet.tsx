@@ -70,12 +70,24 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
             <ol className="worksheet-list">
               {sheet.items.map((it, i) => it.kind === "slide" ? (
                 <li key={i} className="worksheet-slide">
+                  {it.passage && (
+                    <div className="worksheet-passage">
+                      {it.passage.title && <strong>{it.passage.title}</strong>}
+                      <p>{it.passage.text}</p>
+                    </div>
+                  )}
                   {it.title && <strong>{it.title}</strong>}
                   <p>{it.text}</p>
                   {it.video && <p className="worksheet-video">{it.video}</p>}
                 </li>
               ) : (
                 <li key={i} className="worksheet-q">
+                  {it.passage && (
+                    <div className="worksheet-passage">
+                      {it.passage.title && <strong>{it.passage.title}</strong>}
+                      <p>{it.passage.text}</p>
+                    </div>
+                  )}
                   {it.video && <p className="worksheet-video">{it.video}</p>}
                   <p className="worksheet-q-text">
                     <span className="worksheet-num">{it.number}.</span>{" "}

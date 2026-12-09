@@ -44,6 +44,8 @@ export interface HostQuestion {
   video?: { id: string; start?: number | null; end?: number | null } | null;
   /** Gap 5: the question's sound clip, played from the classroom screen. */
   audio?: QuestionAudio | null;
+  /** Gap 11: a passage of text beside the question (any type). */
+  passage?: { title?: string; text: string } | null;
 }
 
 /** The question's picture above its text on the classroom screen (and nothing when there is none). */

@@ -114,3 +114,18 @@ describe("a slide's video in the editor", () => {
     expect(missing({ ...tf, payload: { video: { id: "dQw4w9WgXcQ", start: 0, end: null } } })).toContain("end time");
   });
 });
+
+describe("a passage of text beside any question (gap 11)", () => {
+  it("round-trips through toServer and fromServer, and validates", () => {
+    const tf = { ...blank("TRUE_FALSE"), text: "The leaf turned red first.", choices: ["True", "False"], correctIndexes: [0] };
+    const psg = { title: " The falling leaf ", text: " In autumn, leaves change colour and fall. " };
+    const wire = toServer({ ...tf, payload: { passage: psg } });
+    expect(wire.payload.passage).toEqual({ title: "The falling leaf", text: "In autumn, leaves change colour and fall." });
+    expect(fromServer({ type: "TRUE_FALSE", text: tf.text, correctIndexes: [0], payload: { passage: wire.payload.passage } }).payload.passage)
+      .toEqual({ title: "The falling leaf", text: "In autumn, leaves change colour and fall." });
+    expect(fromServer({ type: "TRUE_FALSE", payload: {} }).payload.passage).toBeUndefined();
+    expect(missing({ ...tf, payload: { passage: { title: "The falling leaf", text: "" } } })).toContain("passage's text");
+    expect(missing({ ...tf, payload: { passage: { title: "x".repeat(90), text: "Some text." } } })).toContain("title");
+    expect(missing({ ...tf, payload: { passage: psg } })).toBeNull();
+  });
+});

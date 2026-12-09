@@ -4,7 +4,7 @@
  * normalising). The server decides every score; these helpers only shape what people see and send.
  */
 import type { QuestionAudio } from "./media";
-import { type MediaRef, type SlideVideo, videoProblem } from "./media";
+import { type MediaRef, type Passage, type SlideVideo, passageProblem, videoProblem } from "./media";
 
 export type QType = "QUIZ" | "TRUE_FALSE" | "MULTI_SELECT" | "POLL" | "TYPE_ANSWER" | "SLIDER" | "PUZZLE" | "CATEGORISE" | "SLIDE"
   | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM" | "FILL_BLANKS" | "LABEL_DIAGRAM"
@@ -188,6 +188,8 @@ export interface EditorPayload {
   extras?: string[];
   /** Gap 5: the question's sound clip (any type); the server adds a signed url when it sends it. */
   audio?: QuestionAudio | null;
+  /** Gap 11: a passage of text to show beside the question (any type). */
+  passage?: Passage | null;
   /** LABEL_DIAGRAM (gap 7): each label and its spot on the picture; spot numbers follow this order. */
   labels?: DiagramLabel[];
 }
@@ -314,6 +316,15 @@ function videoOf(v: unknown): SlideVideo | null {
   return typeof m.id === "string" ? { id: m.id, start: num(m.start) ?? 0, end: num(m.end) } : null;
 }
 
+/** A passage of text beside a question, as the API stores it ({title, text}; gap 11). */
+function passageOf(v: unknown): Passage | null {
+  if (!v || typeof v !== "object") return null;
+  const m = v as Record<string, unknown>;
+  const text = typeof m.text === "string" ? m.text : "";
+  const title = typeof m.title === "string" ? m.title : "";
+  return title || text ? { title, text } : null;
+}
+
 /** A question as the editor API sends it, made whole: the old single {@code correctIndex} is read when the list is missing. */
 export function fromServer(raw: Record<string, unknown>): EditorQuestion {
   const type = asType(raw.type);
@@ -367,6 +378,9 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
   // Part 2g, and gap 10 for every type: a clip to watch first (as gap 5's sound clip: present only when there is one).
   const video = videoOf(p.video);
   if (video) payload.video = video;
+  // Gap 11, for every type: a passage of text beside the question.
+  const passage = passageOf(p.passage);
+  if (passage) payload.passage = passage;
   const image = mediaOf(raw.image);
   const pictures = Array.isArray(raw.choiceImages) ? (raw.choiceImages as unknown[]).map(mediaOf) : [];
   return {
@@ -559,6 +573,11 @@ export function toServer(q: EditorQuestion) {
   if (v && (v.url?.trim() || v.id)) {
     payload = { ...payload, video: v.url?.trim() ? { url: v.url.trim(), start: v.start, end: v.end } : { id: v.id, start: v.start, end: v.end } };
   }
+  // Gap 11, for every type: a passage of text beside the question.
+  const psg = q.payload.passage;
+  if (psg && (psg.title.trim() || psg.text.trim())) {
+    payload = { ...payload, passage: { title: psg.title.trim(), text: psg.text.trim() } };
+  }
   return {
     type: q.type,
     text: q.text,
@@ -644,16 +663,19 @@ export function missing(raw: EditorQuestion): string | null {
   const pictureIssue = pictureProblem(raw.image, q.type === "SLIDE" ? "the slide's picture" : "the question's picture");
   // Part 2g, and gap 10 for every type: a clip to watch first.
   const videoIssue = videoProblem(raw.payload.video);
+  // Gap 11, for every type: a passage of text beside the question.
+  const passageIssue = passageProblem(raw.payload.passage);
   if (q.type === "SLIDE") {
     const title = (raw.payload.title ?? "").trim();
     if (!title) return "Give the slide a title.";
     if (title.length > LIMITS.slideTitle) return `Shorten the title to ${LIMITS.slideTitle} characters or fewer.`;
     if (q.text.length > LIMITS.slideText) return `Shorten the slide's text to ${LIMITS.slideText} characters or fewer.`;
-    return pictureIssue ?? videoIssue;
+    return pictureIssue ?? videoIssue ?? passageIssue;
   }
   if (!q.text.trim()) return "Write the question.";
   if (pictureIssue) return pictureIssue;
   if (videoIssue) return videoIssue;
+  if (passageIssue) return passageIssue;
   const maxText = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS" ? LIMITS.blanksText : LIMITS.question;
   if (q.text.length > maxText) return `Shorten the question to ${maxText} characters or fewer.`;
 

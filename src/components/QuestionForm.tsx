@@ -10,7 +10,7 @@ import { StandardField } from "@/components/StandardField";
 import { POINTS, TIMES } from "@/lib/content";
 import { AreaEditor } from "@/components/ImageQuestion";
 import { LabelSpotEditor } from "@/components/LabelDiagram";
-import { clock, type MediaRef, parseTime, type SlideVideo } from "@/lib/media";
+import { clock, type MediaRef, PASSAGE, type Passage, parseTime, type SlideVideo } from "@/lib/media";
 import {
   type EditorPayload, type EditorQuestion, fitBlanks, gapCount, LIMITS, offersSolution, QTYPES, QTYPE_HINT, QTYPE_LABEL, type QType, scored,
 } from "@/lib/questionTypes";
@@ -20,7 +20,7 @@ import {
  * answers with one or several marked right, accepted texts, the slider's scale, the puzzle's items in the right order,
  * or a slide's title and text. The checks that stop publishing are in lib/questionTypes.ts {@code missing}.
  */
-export function QuestionForm({ index, q, total, problem, grade, subject, types, pictures = true, previousVideo, onChange, onType, onMove, onCopy, onRemove }: {
+export function QuestionForm({ index, q, total, problem, grade, subject, types, pictures = true, previousVideo, previousPassage, onChange, onType, onMove, onCopy, onRemove }: {
   index: number;
   q: EditorQuestion;
   total: number;
@@ -40,6 +40,8 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
   pictures?: boolean;
   /** The question before this one's video (gap 10), for "Carry on the video"; undefined where there is no question before. */
   previousVideo?: SlideVideo | null;
+  /** The question before this one's passage (gap 11), for "Carry on this passage"; undefined where there is none before. */
+  previousPassage?: Passage | null;
 }) {
   const id = useId();
   const slide = q.type === "SLIDE";
@@ -104,6 +106,7 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
         <span className="field-label">Sound (optional)</span>
         <AudioField value={q.payload.audio ?? null} onChange={(audio) => setPayload({ audio })} />
       </div>
+      <PassageFields passage={q.payload.passage ?? null} onChange={(passage) => setPayload({ passage })} previousPassage={previousPassage} />
 
       {(q.type === "QUIZ" || q.type === "TRUE_FALSE" || q.type === "MULTI_SELECT" || q.type === "POLL") && (
         <ChoiceFields q={q} onChange={onChange} pictures={pictures} />
@@ -344,6 +347,40 @@ function VideoFields({ video, onChange, previousVideo, label }: {
           <p className="hint" id={id + "-time-hint"} style={{ gridColumn: "1 / -1", margin: 0 }}>Minutes and seconds, like 1:05, or seconds, like 65.</p>
         </div>
       )}
+    </fieldset>
+  );
+}
+
+/**
+ * Gap 11: a passage of text shown beside the question (or above it, collapsible, on a phone), the whole time it is
+ * open. "Carry on this passage" copies the question before's title and text, for a run of questions sharing one.
+ */
+function PassageFields({ passage, onChange, previousPassage }: {
+  passage: Passage | null; onChange: (passage: Passage | null) => void; previousPassage?: Passage | null;
+}) {
+  const id = useId();
+  return (
+    <fieldset className="type-edits" aria-describedby={id + "-hint"}>
+      <legend>Reading passage (optional)</legend>
+      <p className="hint" id={id + "-hint"} style={{ marginTop: 0 }}>
+        A passage of text shown beside the question, so a class or student can read it while answering.
+      </p>
+      {!passage && previousPassage && (previousPassage.title || previousPassage.text) && (
+        <button type="button" className="btn btn-light" onClick={() => onChange(previousPassage)}>
+          Carry on this passage
+        </button>
+      )}
+      <div className="field">
+        <label htmlFor={id + "-title"}>Title (optional)</label>
+        <input id={id + "-title"} type="text" maxLength={PASSAGE.maxTitle} value={passage?.title ?? ""}
+               onChange={(e) => onChange({ title: e.target.value, text: passage?.text ?? "" })} />
+      </div>
+      <div className="field">
+        <label htmlFor={id + "-text"}>Text</label>
+        <textarea id={id + "-text"} rows={6} maxLength={PASSAGE.maxText} value={passage?.text ?? ""}
+                   onChange={(e) => { const text = e.target.value; onChange(text || passage?.title ? { title: passage?.title ?? "", text } : null); }} />
+        <p className="hint">{(passage?.text ?? "").length} / {PASSAGE.maxText}</p>
+      </div>
     </fieldset>
   );
 }

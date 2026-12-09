@@ -250,7 +250,8 @@ function Editor() {
                           onChange={(patch) => update(selected, patch)} onType={(t) => setQuestionsAndSave(questions.map((x, k) => (k === selected ? changeType(x, t) : x)))}
                           onMove={(by) => move(selected, by)}
                           onCopy={() => copy(selected)} onRemove={() => remove(selected)}
-                          previousVideo={selected > 0 ? questions[selected - 1].payload.video ?? null : undefined} />
+                          previousVideo={selected > 0 ? questions[selected - 1].payload.video ?? null : undefined}
+                          previousPassage={selected > 0 ? questions[selected - 1].payload.passage ?? null : undefined} />
           )}
         </section>
       </div>

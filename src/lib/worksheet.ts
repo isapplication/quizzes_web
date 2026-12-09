@@ -16,6 +16,8 @@ export interface SheetSource {
   explanation?: string | null;
   /** A clip to watch first (gap 10), on a slide or any other question; null/undefined for none. */
   video?: { id: string; start?: number | null; end?: number | null } | null;
+  /** Gap 11: a passage of text beside the question; null/undefined for none. */
+  passage?: { title?: string; text: string } | null;
 }
 
 export type SheetBody =
@@ -29,9 +31,10 @@ export type SheetBody =
   | { as: "scale"; min: number; max: number; lowLabel: string; highLabel: string };
 
 export type SheetItem =
-  | { kind: "slide"; source: number; title: string | null; text: string; video: string | null }
+  | { kind: "slide"; source: number; title: string | null; text: string; video: string | null; passage: { title: string; text: string } | null }
   | { kind: "question"; source: number; number: number; type: string; text: string; instruction: string;
-      body: SheetBody; key: string | null; explanation: string | null; video: string | null };
+      body: SheetBody; key: string | null; explanation: string | null; video: string | null;
+      passage: { title: string; text: string } | null };
 
 export interface Sheet {
   items: SheetItem[];
@@ -68,19 +71,25 @@ export function worksheet(questions: SheetSource[]): Sheet {
   const items: SheetItem[] = [];
   let leftOut = 0;
   let number = 0;
+  // Gap 11: a run of questions sharing one passage prints it once, above the first; a changed or absent passage
+  // breaks the run.
+  let prevPassage: { title: string; text: string } | null = null;
   questions.forEach((q, source) => {
     if (SCREEN_ONLY.has(q.type)) {
       leftOut++;
       return;
     }
+    const psg = q.passage?.text?.trim() ? { title: (q.passage.title ?? "").trim(), text: q.passage.text.trim() } : null;
+    const passage = psg && (!prevPassage || prevPassage.title !== psg.title || prevPassage.text !== psg.text) ? psg : null;
+    prevPassage = psg;
     const p = q.payload ?? {};
     if (q.type === "SLIDE") {
-      items.push({ kind: "slide", source, title: str(p.title), text: q.text, video: videoLine(q.video) });
+      items.push({ kind: "slide", source, title: str(p.title), text: q.text, video: videoLine(q.video), passage });
       return;
     }
     const [instruction, body, key] = paper(q, p);
     items.push({ kind: "question", source, number: ++number, type: q.type, text: body.as === "blanks" ? "" : q.text,
-      instruction, body, key, explanation: q.explanation?.trim() || null, video: videoLine(q.video) });
+      instruction, body, key, explanation: q.explanation?.trim() || null, video: videoLine(q.video), passage });
   });
   return { items, leftOut };
 }

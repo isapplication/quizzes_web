@@ -29,6 +29,20 @@ export function SlideMedia({ picture, video, title }: {
   );
 }
 
+/**
+ * Gap 11: a passage of text beside the question, the whole time it is open (any type, not only a slide). Beside the
+ * question on a wide screen; a collapsible panel above it on a phone (globals.css handles the two layouts).
+ */
+export function PassageView({ passage }: { passage?: { title?: string; text: string } | null }) {
+  if (!passage?.text) return null;
+  return (
+    <details className="passage-panel" open>
+      <summary>{passage.title?.trim() || "Reading passage"}</summary>
+      <div className="passage-text">{passage.text}</div>
+    </details>
+  );
+}
+
 interface Floater {
   key: number;
   reaction: number;
