@@ -2177,3 +2177,42 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .question-sound.dark figcaption, .question-sound-gone.dark { color: var(--on-dark); }
 .question-sound-gone { margin: 0; text-align: center; font-size: 15px; }
 .audio-field-player { width: min(100%, 420px); }
+
+/* Class questions (gap run row 9): the player's dialog and the host's panel. */
+.qa-open { position: relative; }
+.qa-count { font-weight: 700; }
+.qa-dialog {
+  inline-size: min(560px, calc(100vw - 24px)); max-block-size: calc(100dvh - 24px); padding: 16px 18px;
+  border: 0; border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
+  /* It sits in the game bar, which doesn't wrap and uses small type: none of that applies inside. */
+  white-space: normal; font-size: var(--text-base); font-weight: 400; line-height: 1.45; text-align: start;
+}
+/* Scroll stays in the dialog instead of chaining to the game behind it. */
+/* The player's game bar keeps each of its items on one line (game-looks.css); the dialog is one of them in the DOM. */
+.gl-player .gl-bar > .qa-dialog { white-space: normal; }
+.qa-dialog:modal { overscroll-behavior: contain; }
+.qa-dialog::backdrop { background: rgb(0 0 0 / 0.45); overflow: hidden; overscroll-behavior: contain; }
+.qa-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.qa-title { font-size: 1.2rem; margin: 0; }
+.qa-sub { font-size: 1rem; margin: 14px 0 6px; }
+.qa-ask { margin-top: 12px; gap: 6px; }
+.qa-ask textarea { inline-size: 100%; font: inherit; }
+.qa-said { min-block-size: 1.4em; margin: 6px 0 0; font-weight: 600; }
+.qa-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.qa-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 12px;
+  background: color-mix(in srgb, currentColor 6%, transparent); }
+.qa-item.answered { opacity: 0.7; }
+.qa-waiting { font-style: italic; }
+.qa-text { flex: 1 1 14em; overflow-wrap: anywhere; }
+.qa-covered { font-style: italic; opacity: 0.8; }
+.qa-votes { font-weight: 600; white-space: nowrap; }
+.qa-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.qa-vote { min-block-size: 44px; min-inline-size: 64px; padding: 4px 12px; border-radius: 22px; font: inherit; font-weight: 700;
+  border: 2px solid var(--pc); background: transparent; color: inherit; cursor: pointer; }
+.qa-vote.voted { background: var(--pc); color: var(--on-pc); }
+.qa-vote:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+.qa-panel { display: grid; gap: 6px; text-align: start; }
+.qa-switch { display: flex; align-items: center; gap: 8px; font-weight: 600; min-block-size: 44px; }
+.qa-switch input { inline-size: 22px; block-size: 22px; }
+.qa-note { margin: 0; }
+@media (forced-colors: active) { .qa-vote.voted { border-color: Highlight; } }

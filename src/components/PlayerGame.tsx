@@ -19,6 +19,8 @@ import { DiagramForm, type DiagramShown } from "@/components/LabelDiagram";
 import { DragWordsForm, type DragWordsShown } from "@/components/DragWords";
 import { Buddy, Confetti } from "@/components/live/LookArt";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
+import { PlayerQuestions, type QaAck } from "@/components/live/ClassQuestions";
+import { type PlayerQa, playerQaOf } from "@/lib/classQuestions";
 import { lookBand, lookWords } from "@/lib/gameLook";
 import { type GameSoundName, useGameSound } from "@/lib/gameSound";
 import { connectLive, LiveConnection, LiveMessage, LiveStatus } from "@/lib/live";
@@ -205,6 +207,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [view, setView] = useState<View>("connecting");
   const [status, setStatus] = useState<LiveStatus>("connecting");
   const [message, setMessage] = useState<string | null>(null);
+  // Class questions (gap run row 9): the lists this player sees, and the answer to their last question or vote.
+  const [qa, setQa] = useState<PlayerQa | null>(null);
+  const [qaAck, setQaAck] = useState<QaAck | null>(null);
   const [title, setTitle] = useState(quizTitle ?? "");
   const [score, setScore] = useState(0);
   const [team, setTeam] = useState(0);
@@ -373,6 +378,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       case "reactAck":
         if (m.accepted === false && m.message) setMessage(String(m.message));
         break;
+      case "qa":
+        setQa(playerQaOf(m as Record<string, unknown>));
+        break;
+      case "qaAck":
+        setQaAck({ accepted: m.accepted === true, message: m.message ? String(m.message) : null, at: Date.now() });
+        break;
       case "votes":
         // A brainstorm's votes round has started.
         setVotes(m as unknown as VoteRound);
@@ -531,6 +542,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {team > 0 && <TeamBadge team={team} name={teamName} />}
         {ranked && <span className="gl-pill">{score.toLocaleString()} pts</span>}
         {status === "reconnecting" && <span className="gl-pill" role="status">Reconnecting…</span>}
+        {!compact && view !== "final" && (
+          <PlayerQuestions qa={qa} ack={qaAck} onAsk={(text) => live.current?.send({ type: "ask", text })}
+                           onVote={(id) => live.current?.send({ type: "vote", id })} />
+        )}
         {!compact && <SoundToggle muted={muted} onToggle={toggle} compact />}
         {!compact && (
           <a className="gl-quiet" href="/home"

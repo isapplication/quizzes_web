@@ -28,6 +28,8 @@ import { type Pick, pickOf } from "@/lib/questionTypes";
 import { BrainstormResults, BrainstormWall, ClassAnswerPanel, type IdeasState, LectureSummary, type SummaryRow }
   from "@/components/live/ClassAnswer";
 import { QuestionImageView } from "@/components/ImageQuestion";
+import { HostQuestions, HostQuestionsButton } from "@/components/live/ClassQuestions";
+import { type HostQa, hostQaOf } from "@/lib/classQuestions";
 import { BuildRail, Skyline } from "@/components/live/Skyline";
 import { announcement, badgeText, blockCueTimes, type BuildState, goalOutcome, lobbyLine, parseBuild, statusLine }
   from "@/lib/build";
@@ -179,6 +181,9 @@ function HostScreen() {
   const [showBoard, setShowBoard] = useState(false);
   // How the class reacts to the slide on screen (part 2g), and whether questions are read aloud (part 2f; off until chosen).
   const [reactions, setReactions] = useState<ReactionCounts>(NO_REACTIONS);
+  // Class questions (gap run row 9): the server's lists, and whether the panel is open on this screen.
+  const [qa, setQa] = useState<HostQa | null>(null);
+  const [qaPanel, setQaPanel] = useState(false);
   const [readAloud, setReadAloud] = useReadAloudSetting();
   const look = game?.lookGrade ?? null;
   const band = lookBand(look);
@@ -283,6 +288,9 @@ function HostScreen() {
       case "reactions":
         setReactions(reactionCounts(m));
         break;
+      case "qa":
+        setQa(hostQaOf(m as Record<string, unknown>));
+        break;
       case "closed":
         // A slide has no results: the server moves straight on to the next question.
         if (m.qtype === "SLIDE") break;
@@ -382,6 +390,7 @@ function HostScreen() {
             <input type="checkbox" checked={readAloud} onChange={(e) => setReadAloud(e.target.checked)} /> Read questions aloud
           </label>
         )}
+        {view !== "podium" && playersJoin && <HostQuestionsButton qa={qa} open={qaPanel} onToggle={() => setQaPanel((o) => !o)} />}
         {view !== "podium" && view !== "lobby" && (
           <button type="button" className="gl-quiet" onClick={() => window.confirm("End the game now and show the podium?") && send("end")}>
             End game
@@ -401,6 +410,11 @@ function HostScreen() {
           onRaise={(cap) => send("guestCap", { cap })}
           onKick={(p) => { send("kick", { playerId: p.id }); setSuspected((list) => list.filter((x) => x.id !== p.id)); }}
           onDismiss={(p) => setSuspected((list) => list.filter((x) => x.id !== p.id))} />
+        {qaPanel && view !== "podium" && (
+          <HostQuestions qa={qa} onClose={() => setQaPanel(false)} onOpen={(open) => send("questionsOpen", { open })}
+            onApprove={(id) => send("approveQuestion", { id })} onAnswered={(id) => send("questionAnswered", { id })}
+            onRemove={(id) => send("removeQuestion", { id })} />
+        )}
 
         {view === "lobby" && game && !playersJoin && (
           <div className="gl-center gl-in">
