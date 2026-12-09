@@ -988,6 +988,28 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
 .btn-inline { background: none; border: 0; padding: 0; font: inherit; color: var(--pc); text-decoration: underline; cursor: pointer; }
 .assignment-progress { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; }
 .assignment-feedback { text-align: center; }
+/* Hand in at the end (gap 4): a numbered step per question, back and skip, and the review screen before handing in. */
+.hand-in-bar { display: grid; gap: 8px; }
+.hand-in-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.hand-in-step {
+  min-width: 36px; min-height: 36px; padding: 0 6px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer;
+  background: transparent; color: var(--on-dark); border: 2px dashed color-mix(in oklab, var(--on-dark) 55%, transparent);
+}
+.hand-in-step.saved { border-style: solid; background: color-mix(in oklab, var(--on-dark) 20%, transparent); }
+.hand-in-step[aria-current="step"] { background: var(--on-dark); color: var(--pc); border-style: solid; font-weight: 700; }
+.hand-in-step:focus-visible { outline: 3px solid var(--on-dark); outline-offset: 2px; }
+.hand-in-actions { gap: 8px; align-items: center; flex-wrap: wrap; }
+.hand-in-note { margin: 0; font-size: 14px; color: color-mix(in oklab, var(--on-dark) 85%, transparent); }
+.hand-in-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hand-in-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 10px 14px;
+  border-radius: 10px; font: inherit; text-align: start; color: inherit;
+  background: color-mix(in oklab, var(--on-dark) 10%, transparent); border: 1px solid color-mix(in oklab, var(--on-dark) 30%, transparent);
+}
+button.hand-in-row { cursor: pointer; }
+button.hand-in-row:hover { background: color-mix(in oklab, var(--on-dark) 18%, transparent); }
+.hand-in-row.skipped { border-style: dashed; }
+.hand-in-results { margin-top: 12px; text-align: start; font-size: 16px; }
 .assignment-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .assignment-list li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between;
   padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }

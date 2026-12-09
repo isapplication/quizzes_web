@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueSoonText, fromLocalInput, goalText, opensText, rightText, scheduleText, toLocalInput, whenText } from "../../lib/assignments";
+import { dueSoonText, fromLocalInput, goalText, handInText, nextPlace, opensText, reviewRows, rightText, scheduleText, toLocalInput, whenText } from "../../lib/assignments";
 
 describe("rightText: how an attempt went, in words", () => {
   it("counts only scored questions as right", () => {
@@ -86,5 +86,26 @@ describe("the schedule in words (gap 2)", () => {
     expect(value).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
     expect(fromLocalInput(value)).toBe("2026-12-09T15:30:00.000Z");
     expect(fromLocalInput("")).toBeNull();
+  });
+});
+
+describe("hand in at the end (gap 4)", () => {
+  it("lists every question, saved or skipped", () => {
+    expect(reviewRows(4, [2, 0])).toEqual([
+      { index: 0, saved: true }, { index: 1, saved: false }, { index: 2, saved: true }, { index: 3, saved: false },
+    ]);
+    expect(reviewRows(2, undefined)).toEqual([{ index: 0, saved: false }, { index: 1, saved: false }]);
+  });
+
+  it("says how many are skipped before handing in", () => {
+    expect(handInText(8, [0, 1, 2, 3, 4, 5, 6, 7])).toBe("All 8 answered. You can still change any of them before you hand in.");
+    expect(handInText(8, [0, 1, 2, 3, 4, 5, 6])).toBe("1 of 8 skipped: it counts as wrong if you hand in now.");
+    expect(handInText(8, [0, 3])).toBe("6 of 8 skipped: they count as wrong if you hand in now.");
+    expect(handInText(3, [])).toBe("3 of 3 skipped: they count as wrong if you hand in now.");
+  });
+
+  it("goes on to the next question, then to the review screen after the last", () => {
+    expect(nextPlace(0, 3)).toBe(1);
+    expect(nextPlace(2, 3)).toBeNull();
   });
 });

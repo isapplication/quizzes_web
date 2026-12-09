@@ -37,6 +37,8 @@ export interface AssignmentSummary {
   opensAt?: string;
   allowLate?: boolean;
   late?: boolean;
+  /** Hand in at the end (gap 4): students skip, go back and change answers, and it is marked when they hand in. */
+  handIn?: boolean;
 }
 
 /**
@@ -179,6 +181,47 @@ export interface PlayState {
   attemptsLeft?: number | null;
   /** Arcade (V64): the attempt's world, kept on the server; null when the assignment has no game. */
   arcade?: ArcadeWorld | null;
+  /**
+   * Hand in at the end (gap 4): the question shown is the one the student is on, at any place; saved lists the places
+   * with a saved answer; draft is the saved answer to the question shown, or null.
+   */
+  handIn?: boolean;
+  saved?: number[];
+  draft?: { answer?: Record<string, unknown>; matches?: number[] } | null;
+}
+
+/** Hand in at the end (gap 4): each question's verdict in order (their state is null), and the finished attempt. */
+export interface HandedIn {
+  state: PlayState;
+  answers: (Omit<Answered, "state"> & { state: null })[];
+}
+
+/** One line of the review screen before handing in (gap 4): a question's place, from 0, and whether it has an answer. */
+export interface ReviewRow {
+  index: number;
+  saved: boolean;
+}
+
+/** The review screen's rows: every question of the attempt, saved or skipped. */
+export function reviewRows(total: number, saved: number[] | undefined): ReviewRow[] {
+  const done = new Set(saved ?? []);
+  return Array.from({ length: total }, (_, index) => ({ index, saved: done.has(index) }));
+}
+
+/**
+ * What the review screen says above Hand in: every question answered, or how many are skipped and that they count as
+ * wrong. "All 8 answered. You can still change any of them." / "2 of 8 skipped: they count as wrong if you hand in now."
+ */
+export function handInText(total: number, saved: number[] | undefined): string {
+  const skipped = total - new Set(saved ?? []).size;
+  if (skipped <= 0) return "All " + total + " answered. You can still change any of them before you hand in.";
+  return skipped + " of " + total + " skipped: " + (skipped === 1 ? "it counts" : "they count")
+    + " as wrong if you hand in now.";
+}
+
+/** Where to go after saving question {@code index}: the next question, or the review screen (null) after the last. */
+export function nextPlace(index: number, total: number): number | null {
+  return index + 1 < total ? index + 1 : null;
 }
 
 export interface Answered {
