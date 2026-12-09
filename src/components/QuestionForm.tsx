@@ -1,5 +1,6 @@
 "use client";
 
+import { DragWordsFields } from "@/components/DragWords";
 import { useId, useState } from "react";
 import { AnswerShape, shapeName, shapeNumber } from "@/components/AnswerShape";
 import { MathTools } from "@/components/MathText";
@@ -40,7 +41,8 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
 }) {
   const id = useId();
   const slide = q.type === "SLIDE";
-  const max = slide ? LIMITS.slideText : q.type === "FILL_BLANKS" ? LIMITS.blanksText : LIMITS.question;
+  const gapped = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS";
+  const max = slide ? LIMITS.slideText : gapped ? LIMITS.blanksText : LIMITS.question;
   const setPayload = (patch: EditorPayload) => onChange({ payload: { ...q.payload, ...patch } });
 
   return (
@@ -75,9 +77,10 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
       <div className="field">
         <label htmlFor={id + "-text"}>{slide ? "Text (optional)" : "Question"}</label>
         <textarea id={id + "-text"} rows={slide ? 4 : 2} maxLength={max} value={q.text} onChange={(e) => onChange({ text: e.target.value })}
-                  aria-describedby={q.type === "FILL_BLANKS" ? id + "-blanks-hint" : undefined}
-                  placeholder={slide ? "What the class reads on the big screen" : q.type === "FILL_BLANKS" ? "Plants make food by ___ and give off ___." : "Type your question"} />
-        {q.type === "FILL_BLANKS" && (
+                  aria-describedby={gapped ? id + "-blanks-hint" : undefined}
+                  placeholder={slide ? "What the class reads on the big screen" : q.type === "FILL_BLANKS" ? "Plants make food by ___ and give off ___."
+                    : q.type === "DRAG_WORDS" ? "Plants drink through their ___ and make food in their ___." : "Type your question"} />
+        {gapped && (
           <p className="hint" id={id + "-blanks-hint"} style={{ margin: 0 }}>
             Type three underscores (___) where each gap goes, up to {LIMITS.maxBlanks} gaps.
           </p>
@@ -106,6 +109,10 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
       {q.type === "FILL_BLANKS" && (
         <BlanksFields blanks={fitBlanks(q.payload.blanks ?? [], Math.min(gapCount(q.text), LIMITS.maxBlanks))}
                       onChange={(blanks) => setPayload({ blanks })} />
+      )}
+      {q.type === "DRAG_WORDS" && (
+        <DragWordsFields blanks={fitBlanks(q.payload.blanks ?? [], Math.min(gapCount(q.text), LIMITS.maxBlanks))}
+                         extras={q.payload.extras ?? []} onChange={setPayload} />
       )}
       {q.type === "SLIDER" && <SliderFields payload={q.payload} onChange={setPayload} />}
       {q.type === "PUZZLE" && <PuzzleFields items={q.choices} onChange={(choices) => onChange({ choices })} />}

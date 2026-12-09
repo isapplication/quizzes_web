@@ -2092,6 +2092,27 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .blanks-sentence .blank-input:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
 .gl-blanks .blanks-sentence { color: inherit; }
 
+/* Drag words (gap 8): each gap is a button in the passage; the list of words below uses the categorise chips. */
+.dw-passage .dw-gap {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  min-inline-size: 5.5em; min-block-size: 44px; max-inline-size: 100%; margin-inline: 4px; padding: 2px 10px;
+  font: inherit; font-size: max(1rem, 0.95em); line-height: 1.2; color: inherit; cursor: pointer;
+  border: 2px dashed currentColor; border-radius: 8px; background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.dw-passage .dw-gap.filled { border-style: solid; border-color: var(--pc); font-weight: 600; }
+.dw-passage .dw-gap.target:not(.filled) { background: color-mix(in srgb, var(--pc) 14%, transparent); }
+.dw-passage .dw-gap.chosen { background: var(--pc); color: var(--on-pc); }
+.dw-passage .dw-gap:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+.dw-gap-num { font-size: 0.8em; opacity: 0.7; }
+.dw-bank .cat-chip { min-block-size: 44px; font-size: 1rem; }
+.dw-bank-host { list-style: none; margin: 8px 0 0; padding: 0; justify-content: center; }
+.dw-bank-host .cat-chip { cursor: default; font-size: 1.25rem; }
+.dw-edit-label { min-inline-size: 4em; font-weight: 600; }
+@media (forced-colors: active) {
+  .dw-passage .dw-gap { border-color: ButtonText; }
+  .dw-passage .dw-gap.filled, .dw-passage .dw-gap.chosen { border-color: Highlight; }
+}
+
 /* Printable worksheet (gap 3): a sheet of paper on screen; on paper, only the sheet and its key. */
 .worksheet-options { display: grid; gap: var(--space-2); }
 .worksheet {

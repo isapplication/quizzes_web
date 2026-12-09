@@ -16,6 +16,7 @@ import { type AnswerKey, formatNumber, keyText, outcomeOf, type Pick, pickOf } f
 import { GameLook } from "@/components/live/GameLook";
 import { PinForm, QuestionImageView } from "@/components/ImageQuestion";
 import { DiagramForm, type DiagramShown } from "@/components/LabelDiagram";
+import { DragWordsForm, type DragWordsShown } from "@/components/DragWords";
 import { Buddy, Confetti } from "@/components/live/LookArt";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
 import { lookBand, lookWords } from "@/lib/gameLook";
@@ -53,6 +54,8 @@ interface Question {
   blanks?: BlanksShown;
   /** LABEL_DIAGRAM (gap 7): the numbered spots and the labels in the game's shuffle, never which goes where. */
   diagram?: DiagramShown;
+  /** DRAG_WORDS (gap 8): how many gaps and the list of words, never which goes where. */
+  dragWords?: DragWordsShown;
   /** SLIDE: its title (the text is the body). */
   title?: string;
   /** Confidence (Wave 2c): the boosts this question takes, as the server lists them; missing when it takes none. */
@@ -665,6 +668,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <DiagramForm key={"label" + question.index} variant="game" image={question.image} data={question.diagram}
                            onSubmit={(categories) => send({ answer: { categories } },
                              { shape: null, text: Object.keys(categories).length + " labels placed" })} />
+            )}
+            {!talking && pick === "words" && question.dragWords && (
+              <DragWordsForm key={"words" + question.index} variant="game" passage={question.text} data={question.dragWords}
+                             onSubmit={(blanks) => send({ answer: { blanks } }, { shape: null, text: blanks.map((b) => b || "—").join(" · ") })} />
             )}
             {!talking && pick === "blanks" && question.blanks && (
               <BlanksForm key={"blanks" + question.index} variant="game" sentence={question.text} blanks={question.blanks}

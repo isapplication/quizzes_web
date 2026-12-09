@@ -150,7 +150,7 @@ function Quiz() {
 }
 
 function describeAnswer(type: string, answer: Record<string, unknown>): string {
-  if (type === "CATEGORISE" || type === "FILL_BLANKS" || type === "LABEL_DIAGRAM") return keyText(type, answer as AnswerKey, [], []) ?? "–";
+  if (type === "CATEGORISE" || type === "FILL_BLANKS" || type === "DRAG_WORDS" || type === "LABEL_DIAGRAM") return keyText(type, answer as AnswerKey, [], []) ?? "–";
   if (Array.isArray(answer.accept)) return (answer.accept as string[]).join(" or ");
   if (Array.isArray(answer.order)) return (answer.order as string[]).join(" → ");
   if (answer.answer !== undefined) return `${answer.answer} ${answer.unit ?? ""} (±${answer.tol})`;

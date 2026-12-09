@@ -7,13 +7,14 @@ import type { QuestionAudio } from "./media";
 import { type MediaRef, type SlideVideo, videoProblem } from "./media";
 
 export type QType = "QUIZ" | "TRUE_FALSE" | "MULTI_SELECT" | "POLL" | "TYPE_ANSWER" | "SLIDER" | "PUZZLE" | "CATEGORISE" | "SLIDE"
-  | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM" | "FILL_BLANKS" | "LABEL_DIAGRAM";
+  | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM" | "FILL_BLANKS" | "LABEL_DIAGRAM"
+  | "DRAG_WORDS";
 
 /** How a player answers, as the game server says in a question's {@code pick}. */
 export type Pick = "one" | "many" | "text" | "number" | "order" | "categorise" | "none" | "scale" | "word" | "long" | "point" | "ideas"
-  | "blanks" | "label";
+  | "blanks" | "label" | "words";
 
-export const QTYPES: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "POLL", "TYPE_ANSWER", "FILL_BLANKS", "SLIDER", "PUZZLE", "CATEGORISE",
+export const QTYPES: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "POLL", "TYPE_ANSWER", "FILL_BLANKS", "DRAG_WORDS", "SLIDER", "PUZZLE", "CATEGORISE",
   "SCALE", "WORD_CLOUD", "OPEN_ENDED", "PIN_ANSWER", "LABEL_DIAGRAM", "DROP_PIN", "BRAINSTORM", "SLIDE"];
 
 /** Wave 2h: answered on an image, which they need. */
@@ -63,6 +64,7 @@ export const QTYPE_LABEL: Record<QType, string> = {
   POLL: "Poll",
   TYPE_ANSWER: "Type answer",
   FILL_BLANKS: "Fill in the blanks",
+  DRAG_WORDS: "Drag words",
   SLIDER: "Slider",
   PUZZLE: "Puzzle",
   CATEGORISE: "Categorise",
@@ -84,6 +86,7 @@ export const QTYPE_HINT: Record<QType, string> = {
   POLL: "Ask for opinions. No right answer, no points.",
   TYPE_ANSWER: "Players type a short answer.",
   FILL_BLANKS: "Players type a word into each gap of a sentence. Partial points.",
+  DRAG_WORDS: "Players put words from a list into the gaps of a passage. Partial points.",
   SLIDER: "Players pick a number on a scale.",
   PUZZLE: "Players put 3 to 6 items in the right order.",
   CATEGORISE: "Players sort items into 2 to 8 categories. Partial points.",
@@ -136,6 +139,8 @@ export const LIMITS = {
   maxBlanks: 6,
   blankAccepted: 5,
   blank: 30,
+  /** Drag words (gap 8): words in the list that fit no gap. */
+  maxExtras: 4,
   /** Label a diagram (gap 7): how many labels, each label's length, and how close two spots may be. */
   minLabels: 2,
   maxLabels: 8,
@@ -179,6 +184,8 @@ export interface EditorPayload {
   video?: SlideVideo | null;
   /** FILL_BLANKS: per gap (in the order of the ___ marks in the text), its accepted answers. */
   blanks?: string[][];
+  /** DRAG_WORDS (gap 8): words in the list that fit no gap (each gap's one word is in blanks). */
+  extras?: string[];
   /** Gap 5: the question's sound clip (any type); the server adds a signed url when it sends it. */
   audio?: QuestionAudio | null;
   /** LABEL_DIAGRAM (gap 7): each label and its spot on the picture; spot numbers follow this order. */
@@ -229,6 +236,7 @@ export function pickOf(type: QType | string | undefined): Pick {
     case "PUZZLE": return "order";
     case "CATEGORISE": return "categorise";
     case "FILL_BLANKS": return "blanks";
+    case "DRAG_WORDS": return "words";
     case "LABEL_DIAGRAM": return "label";
     case "SCALE": return "scale";
     case "WORD_CLOUD": return "word";
@@ -259,6 +267,8 @@ export function blank(type: QType): EditorQuestion {
       return { ...base, timeLimitSeconds: 30, choices: ["", "", ""] };
     case "FILL_BLANKS":
       return { ...base, timeLimitSeconds: 45, payload: { blanks: [] } };
+    case "DRAG_WORDS":
+      return { ...base, timeLimitSeconds: 60, payload: { blanks: [], extras: [] } };
     case "CATEGORISE":
       return { ...base, timeLimitSeconds: 45, payload: { categories: ["", ""], catItems: [{ text: "", category: 0 }, { text: "", category: 0 }] } };
     case "SLIDE":
@@ -343,7 +353,8 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
         }))
       : [{ text: "", category: 0 }, { text: "", category: 0 }];
   }
-  if (type === "FILL_BLANKS") {
+  if (type === "DRAG_WORDS") payload.extras = Array.isArray(p.extras) ? (p.extras as unknown[]).map(String) : [];
+  if (type === "FILL_BLANKS" || type === "DRAG_WORDS") {
     payload.blanks = Array.isArray(p.blanks)
       ? (p.blanks as unknown[]).map((g) => (Array.isArray(g) ? (g as unknown[]).map(String) : []))
       : [];
@@ -387,7 +398,12 @@ export function changeType(q: EditorQuestion, type: QType): EditorQuestion {
     next.correctIndexes = type === "POLL" ? [] : type === "QUIZ" ? q.correctIndexes.slice(0, 1) : [...q.correctIndexes];
   }
   if (type === "SLIDE") next.text = q.text.slice(0, LIMITS.slideText);
-  if (type === "FILL_BLANKS") next.payload = { blanks: fitBlanks([], gapCount(q.text)) };
+  // Between fill in the blanks and drag words the gaps keep their words (drag words keeps the first of each).
+  const words = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS" ? q.payload.blanks ?? [] : [];
+  if (type === "FILL_BLANKS") next.payload = { blanks: fitBlanks(words, gapCount(q.text)) };
+  if (type === "DRAG_WORDS") {
+    next.payload = { blanks: fitBlanks(words, gapCount(q.text)).map((g) => g.slice(0, 1)), extras: [] };
+  }
   // A sound clip fits every type, so it stays (gap 5).
   if (q.payload.audio) next.payload = { ...next.payload, audio: q.payload.audio };
   if (q.type === "SLIDE") next.text = q.text.slice(0, LIMITS.question);
@@ -491,6 +507,12 @@ export function toServer(q: EditorQuestion) {
       correctIndexes = [];
       payload = { blanks: fitBlanks(q.payload.blanks ?? [], gapCount(q.text))
         .map((gap) => gap.map((a) => a.trim()).filter((a) => a !== "")) };
+      break;
+    case "DRAG_WORDS":
+      choices = [];
+      correctIndexes = [];
+      payload = { blanks: fitBlanks(q.payload.blanks ?? [], gapCount(q.text)).map((gap) => [gap[0].trim()]),
+        extras: (q.payload.extras ?? []).map((w) => w.trim()).filter((w) => w !== "") };
       break;
     case "SCALE":
       choices = [];
@@ -626,7 +648,7 @@ export function missing(raw: EditorQuestion): string | null {
   }
   if (!q.text.trim()) return "Write the question.";
   if (pictureIssue) return pictureIssue;
-  const maxText = q.type === "FILL_BLANKS" ? LIMITS.blanksText : LIMITS.question;
+  const maxText = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS" ? LIMITS.blanksText : LIMITS.question;
   if (q.text.length > maxText) return `Shorten the question to ${maxText} characters or fewer.`;
 
   if (REVEAL_TYPES.includes(q.type) && raw.payload.reveal && !raw.image) return "Add a picture to uncover, or untick Uncover.";
@@ -678,6 +700,8 @@ export function missing(raw: EditorQuestion): string | null {
     }
     return null;
   }
+
+  if (q.type === "DRAG_WORDS") return dragWordsProblem(q.text, raw.payload.blanks ?? [], raw.payload.extras ?? []);
 
   if (q.type === "SLIDER") {
     const { min, max, step, answer, tol, unit = "" } = raw.payload;
@@ -777,8 +801,10 @@ export interface AnswerKey {
   order?: string[];
   categories?: string[];
   catItems?: { text: string; category: number }[];
-  /** FILL_BLANKS: per gap, its accepted answers. */
+  /** FILL_BLANKS: per gap, its accepted answers; DRAG_WORDS: per gap, its one word. */
   blanks?: string[][];
+  /** DRAG_WORDS: the words that fit no gap. */
+  extras?: string[];
   /** LABEL_DIAGRAM: each label with its spot, in spot order. */
   labels?: DiagramLabel[];
 }
@@ -801,6 +827,7 @@ export function keyText(qtype: QType | string, key: AnswerKey | null | undefined
     case "PUZZLE":
       return key?.order?.length ? key.order.join(" → ") : null;
     case "FILL_BLANKS":
+    case "DRAG_WORDS":
       if (!key?.blanks?.length) return null;
       return key.blanks.map((gap, i) => (key.blanks!.length > 1 ? `${i + 1}: ` : "") + gap.join(" or ")).join(" · ");
     case "LABEL_DIAGRAM":
@@ -899,4 +926,23 @@ export function standardCode(raw: string | null | undefined): string | null {
 export function standardOk(raw: string | null | undefined): boolean {
   const code = standardCode(raw);
   return code === null || /^[A-Z0-9][A-Z0-9.-]{1,29}$/.test(code);
+}
+
+/**
+ * What a drag-words question still needs (gap 8), or null: gaps in the passage, one word for each, up to 4 extra
+ * words, none empty or too long, and every word different (so each has one place).
+ */
+export function dragWordsProblem(text: string, blanks: string[][], extras: string[]): string | null {
+  const gaps = gapCount(text);
+  if (gaps === 0) return "Mark each gap in the passage with three underscores: ___";
+  if (gaps > LIMITS.maxBlanks) return `A passage can have at most ${LIMITS.maxBlanks} gaps. Remove one.`;
+  const words = fitBlanks(blanks, gaps).map((g) => g[0].trim());
+  const missing = words.findIndex((w) => w === "");
+  if (missing >= 0) return `Write the word for gap ${missing + 1}.`;
+  if (extras.length > LIMITS.maxExtras) return `Add at most ${LIMITS.maxExtras} extra words. Remove one.`;
+  if (extras.some((w) => !w.trim())) return "Fill in or remove the empty extra word.";
+  const all = [...words, ...extras.map((w) => w.trim())];
+  if (all.some((w) => w.length > LIMITS.blank)) return `Shorten each word to ${LIMITS.blank} characters or fewer.`;
+  if (new Set(all.map(normaliseTyped)).size !== all.length) return "Make every word different, so each has one place.";
+  return null;
 }

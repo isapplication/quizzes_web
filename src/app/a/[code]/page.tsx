@@ -20,6 +20,7 @@ import { LoadingState } from "@/components/ui/States";
 import { MathText } from "@/components/MathText";
 import { PinForm } from "@/components/ImageQuestion";
 import { DiagramForm } from "@/components/LabelDiagram";
+import { DragWordsForm } from "@/components/DragWords";
 import { QuestionSound } from "@/components/AudioField";
 import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
@@ -279,7 +280,7 @@ export default function AssignmentPage() {
   const comesBack = !!feedback?.comesBack;
   const retry = feedback && (feedback.tryNumber ?? 1) > 1;
   const answerWords = feedback && q && !comesBack && (outcome === "wrong" || outcome === "partial")
-    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks" || pick === "label")
+    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks" || pick === "label" || pick === "words")
     ? keyText(q.type, feedback.key, q.choices, rightChoices, q.slider?.step ?? 1) : null;
   // A puzzle is a question like any other in a quiz (Wave 1b); matching and flashcards stay activity rounds.
   const step = q?.type === "CARD" ? "Card" : activity && q?.type !== "PUZZLE" ? "Round" : "Question";
@@ -501,6 +502,11 @@ export default function AssignmentPage() {
             {pick === "categorise" && q.categorise && (
               <CategoriseForm key={q.index} variant="stage" data={q.categorise} busy={busy}
                               onSubmit={(c) => answer(typedAnswer.categories(c))} />
+            )}
+            {pick === "words" && (
+              <DragWordsForm key={q.index} variant="stage" passage={q.text} busy={busy}
+                             data={{ count: gapCount(q.text), words: q.items ?? [] }}
+                             onSubmit={(b) => answer(typedAnswer.blanks(b))} />
             )}
             {pick === "blanks" && (
               <BlanksForm key={q.index} variant="stage" sentence={q.text} busy={busy}

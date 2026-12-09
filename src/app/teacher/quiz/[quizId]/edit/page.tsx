@@ -12,6 +12,7 @@ import {
   ChartNoAxesColumn, CheckCheck, Cloud, Gauge, LayoutGrid, Lightbulb, ListChecks, ListOrdered, MapPin, MapPinned,
   MessageSquareText, Plus, Presentation, SlidersHorizontal, Tags, TextCursorInput, ToggleLeft, type LucideIcon,
   Underline,
+  WholeWord,
 } from "lucide-react";
 import { closePopoverOf } from "@/lib/popover";
 import { QuestionForm } from "@/components/QuestionForm";
@@ -259,12 +260,12 @@ function Editor() {
 const QTYPE_ICON: Record<QType, LucideIcon> = {
   QUIZ: ListChecks, TRUE_FALSE: ToggleLeft, MULTI_SELECT: CheckCheck, POLL: ChartNoAxesColumn, TYPE_ANSWER: TextCursorInput,
   SLIDER: SlidersHorizontal, PUZZLE: ListOrdered, CATEGORISE: LayoutGrid, SLIDE: Presentation, SCALE: Gauge, WORD_CLOUD: Cloud,
-  OPEN_ENDED: MessageSquareText, PIN_ANSWER: MapPin, DROP_PIN: MapPinned, BRAINSTORM: Lightbulb, FILL_BLANKS: Underline, LABEL_DIAGRAM: Tags,
+  OPEN_ENDED: MessageSquareText, PIN_ANSWER: MapPin, DROP_PIN: MapPinned, BRAINSTORM: Lightbulb, FILL_BLANKS: Underline, LABEL_DIAGRAM: Tags, DRAG_WORDS: WholeWord,
 };
 
 /** The question types, grouped by what they are for. */
 const QTYPE_GROUPS: { label: string; types: QType[] }[] = [
-  { label: "Check what they know", types: ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "TYPE_ANSWER", "FILL_BLANKS", "SLIDER", "PUZZLE", "CATEGORISE", "PIN_ANSWER", "LABEL_DIAGRAM"] },
+  { label: "Check what they know", types: ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "TYPE_ANSWER", "FILL_BLANKS", "DRAG_WORDS", "SLIDER", "PUZZLE", "CATEGORISE", "PIN_ANSWER", "LABEL_DIAGRAM"] },
   { label: "Hear from everyone", types: ["POLL", "SCALE", "WORD_CLOUD", "OPEN_ENDED", "DROP_PIN", "BRAINSTORM"] },
   { label: "Teach", types: ["SLIDE"] },
 ];

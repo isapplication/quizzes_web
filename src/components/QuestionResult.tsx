@@ -165,7 +165,7 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
         </>
       )}
 
-      {type === "FILL_BLANKS" && (
+      {(type === "FILL_BLANKS" || type === "DRAG_WORDS") && (
         <>
           {stats.fullyRight != null && (
             <div>{stats.fullyRight} of {answered} filled every gap right ({percent(stats.fullyRight, answered)}%)</div>
@@ -192,6 +192,9 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
               </div>
             );
           })}
+          {type === "DRAG_WORDS" && (q.key?.extras?.length ?? 0) > 0 && (
+            <div className="muted">Extra words in the list: {q.key!.extras!.join(", ")}</div>
+          )}
         </>
       )}
 

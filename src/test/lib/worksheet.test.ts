@@ -39,6 +39,17 @@ describe("worksheet: a quiz on paper (gap 3)", () => {
     expect(card).toMatchObject({ key: "H2O" });
   });
 
+  it("writes out a drag-words list alphabetically, each word to use once, keyed per gap", () => {
+    const [words] = worksheet([
+      q("DRAG_WORDS", { text: "Plants drink through their ___ and make food in their ___.",
+        payload: { blanks: [["roots"], ["leaves"]], extras: ["Petals"] } }),
+    ]).items;
+    expect(words).toMatchObject({ text: "", key: "1: roots · 2: leaves",
+      body: { as: "blanks", parts: ["Plants drink through their ", 1, " and make food in their ", 2, "."] } });
+    expect(words.kind === "question" && words.instruction).toBe(
+      "Fill each gap with a word from this list, using each word once: leaves, Petals, roots.");
+  });
+
   it("mixes puzzles, groups and matches the same way every time, keyed to what is printed", () => {
     const order = ["Seed", "Sprout", "Plant", "Flower"];
     const [puzzle, sort, match] = worksheet([

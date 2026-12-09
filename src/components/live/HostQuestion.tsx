@@ -11,6 +11,7 @@ import { NO_REACTIONS, type ReactionCounts, type ShownPicture } from "@/lib/medi
 import { type AnswerKey, formatNumber, keyText, normaliseTyped, percent, type PinArea, type Pick, pickOf, position } from "@/lib/questionTypes";
 import { PinResults, QuestionImageView } from "@/components/ImageQuestion";
 import { DiagramResults, DiagramSpots, type DiagramShown } from "@/components/LabelDiagram";
+import { DragWordsBank, type DragWordsShown } from "@/components/DragWords";
 
 /**
  * The classroom screen's view of one question, per type (Wave 1b): what players are answering while it is open, the
@@ -28,6 +29,8 @@ export interface HostQuestion {
   blanks?: { count: number; maxLength: number };
   /** LABEL_DIAGRAM (gap 7): the numbered spots and the labels in the game's shuffle. */
   diagram?: DiagramShown;
+  /** DRAG_WORDS (gap 8): how many gaps and the list of words. */
+  dragWords?: DragWordsShown;
   title?: string;
   /** SCALE (Wave 2e). */
   scale?: { min: number; max: number; lowLabel?: string; highLabel?: string };
@@ -168,6 +171,15 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
       <div className="gl-card gl-host-panel gl-in">
         <div className="gl-host-panel-big">{pick === "word" ? "Send one word or short phrase" : "Write your answer"} on your device</div>
         <div>Up to {question.maxLength ?? (pick === "word" ? 20 : 250)} characters. Your teacher chooses what the class sees.</div>
+      </div>
+    );
+  }
+  if (pick === "words") {
+    const n = question.dragWords?.count ?? 0;
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">Put a word in {n === 1 ? "the gap" : "each of the " + n + " gaps"} on your device</div>
+        <DragWordsBank words={question.dragWords?.words ?? []} />
       </div>
     );
   }
@@ -326,7 +338,7 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
     return <FreeTextResults qtype={qtype} closed={closed} moderation={moderation} />;
   }
 
-  if (qtype === "FILL_BLANKS") {
+  if (qtype === "FILL_BLANKS" || qtype === "DRAG_WORDS") {
     const answered = stats.answered ?? 0;
     const right = stats.fullyRight ?? 0;
     const share = percent(right, answered);

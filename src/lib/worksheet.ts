@@ -94,6 +94,13 @@ function paper(q: SheetSource, p: Record<string, unknown>): [string, SheetBody, 
     }
     case "FILL_BLANKS":
       return ["Fill in each gap.", { as: "blanks", parts: parts(q.text) }, keyText(q.type, k, [], [])];
+    case "DRAG_WORDS": {
+      // On paper the list is written out (alphabetical, as on screen) and each word is used once.
+      const bank = [...strings(Array.isArray(p.blanks) ? (p.blanks as unknown[]).map((g) => (Array.isArray(g) ? g[0] : g)) : []),
+        ...strings(p.extras)].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+      return [bank.length ? "Fill each gap with a word from this list, using each word once: " + bank.join(", ") + "."
+        : "Fill in each gap.", { as: "blanks", parts: parts(q.text) }, keyText(q.type, k, [], [])];
+    }
     case "CATEGORISE": {
       const cats = strings(p.categories).length ? strings(p.categories) : strings(p.categoryLabels);
       const items = Array.isArray(p.catItems) ? (p.catItems as { text: string }[]).map((it) => String(it.text))
