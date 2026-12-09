@@ -11,11 +11,14 @@ import { raisedCap } from "@/lib/fairGame";
 export interface HeldGuest { id: string; name: string }
 export interface Suspected { id: string; name: string; flags: number }
 
-export function FairGameNotices({ held, fullAt, suspected, onAdmit, onRemoveHeld, onRaise, onKick, onDismiss }: {
+export function FairGameNotices({ held, fullAt, suspected, nameOf, hideNames, onAdmit, onRemoveHeld, onRaise, onKick, onDismiss }: {
   held: HeldGuest[];
   /** The guest limit a refused guest hit; null while nobody has been refused. */
   fullAt: number | null;
   suspected: Suspected[];
+  /** Gap 13: what the class screen calls a player, and whether names are hidden on it. */
+  nameOf: (id: string, name: string) => string;
+  hideNames: boolean;
   onAdmit: () => void;
   onRemoveHeld: () => void;
   onRaise: (cap: number) => void;
@@ -28,8 +31,8 @@ export function FairGameNotices({ held, fullAt, suspected, onAdmit, onRemoveHeld
       {held.length > 0 && (
         <div className="gl-alert">
           <strong>{held.length} guests joined at once with almost the same name.</strong>{" "}
-          They are waiting outside the game: {held.slice(0, 8).map((h) => h.name).join(", ")}
-          {held.length > 8 ? ` and ${held.length - 8} more` : ""}.
+          They are waiting outside the game{hideNames ? "" : ": " + held.slice(0, 8).map((h) => h.name).join(", ")}
+          {!hideNames && held.length > 8 ? ` and ${held.length - 8} more` : ""}.
           <div className="gl-row" style={{ marginTop: 8 }}>
             <button type="button" className="gl-quiet" onClick={onAdmit}>Let them in</button>
             <button type="button" className="gl-quiet"
@@ -53,12 +56,12 @@ export function FairGameNotices({ held, fullAt, suspected, onAdmit, onRemoveHeld
       )}
       {suspected.map((p) => (
         <div key={p.id} className="gl-alert">
-          <strong>{p.name} may be a bot.</strong>{" "}
+          <strong>{nameOf(p.id, p.name)} may be a bot.</strong>{" "}
           {p.flags} answers came sooner than anyone could read the question. Those answers score no points.
           <div className="gl-row" style={{ marginTop: 8 }}>
             <button type="button" className="gl-quiet"
-                    onClick={() => window.confirm(`Remove ${p.name} from the game?`) && onKick(p)}>
-              Remove {p.name}
+                    onClick={() => window.confirm(`Remove ${nameOf(p.id, p.name)} from the game?`) && onKick(p)}>
+              Remove {nameOf(p.id, p.name)}
             </button>
             <button type="button" className="gl-quiet" onClick={() => onDismiss(p)}>Keep playing</button>
           </div>

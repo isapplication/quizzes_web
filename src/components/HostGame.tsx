@@ -7,6 +7,7 @@ import { isIndependent, useMe } from "@/lib/me";
 import { CONFIDENCE_MODES, GAME_MODES, type GameModeValue, TEAM_TALK_SECONDS } from "@/components/Stage";
 import { CONFIDENCE_PRESET, type ModeChoice } from "@/lib/confidencePreset";
 import { lookChoices } from "@/lib/gameLook";
+import { writeHideNames } from "@/lib/hideNames";
 import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { BUILD_GOALS, type BuildGoalLevel } from "@/lib/build";
@@ -64,6 +65,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const looks = lookChoices(grade);
   const [look, setLook] = useState(looks[0].value);
   const [shuffle, setShuffle] = useState(false);
+  const [hideNames, setHideNames] = useState(false);
   const [roomCheck, setRoomCheck] = useState(false);
   // Where the game ends, and how it is paced. Empty minutes or points mean the game ends with its questions.
   const [endMinutes, setEndMinutes] = useState("");
@@ -118,6 +120,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           ranked: !canRank || places === "GRADE" ? null : places === "SHOW",
         },
       });
+      writeHideNames(game.pin, !unplugged && hideNames);
       router.push("/teacher/host/" + game.pin);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
@@ -262,6 +265,12 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
         <span>Shuffle questions and answers <span className="muted">(the same order for every player)</span></span>
       </label>
+      {!unplugged && (
+        <label className="check">
+          <input type="checkbox" checked={hideNames} onChange={(e) => setHideNames(e.target.checked)} />
+          <span>Hide student names on the class screen <span className="muted">(players show as Player 1, Player 2… on the lobby, leaderboard and podium; phones and reports keep real names; you can switch it during the game)</span></span>
+        </label>
+      )}
       <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
         <legend style={{ fontWeight: 600, marginBottom: 6 }}>When does the game end?</legend>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>

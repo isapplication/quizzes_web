@@ -10,6 +10,7 @@ import { Buddy, Confetti } from "@/components/live/LookArt";
 import { FairGameNotices, type HeldGuest, type Suspected } from "@/components/live/FairGameNotices";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
 import { finishLabel, lookBand, lookWords, type Band } from "@/lib/gameLook";
+import { readHideNames, shownName, writeHideNames } from "@/lib/hideNames";
 import { useGameSound, useLobbyMusic } from "@/lib/gameSound";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { LobbyMusic } from "@/components/live/LobbyMusic";
@@ -186,6 +187,12 @@ function HostScreen() {
   const [qa, setQa] = useState<HostQa | null>(null);
   const [qaPanel, setQaPanel] = useState(false);
   const [readAloud, setReadAloud] = useReadAloudSetting();
+  // Gap 13: the class screen may hide student names (display only); each player is then "Player N" by join order.
+  const [hideNames, setHideNames] = useState(false);
+  useEffect(() => setHideNames(readHideNames(pin)), [pin]);
+  const playerIds = players.map((p) => p.id);
+  const nameOf = (id: string, name: string) => shownName(hideNames, id, name, playerIds);
+  const toggleHideNames = () => { writeHideNames(pin, !hideNames); setHideNames(!hideNames); };
   const look = game?.lookGrade ?? null;
   const band = lookBand(look);
   const words = lookWords(band);
@@ -392,6 +399,11 @@ function HostScreen() {
         <span className="gl-spacer" />
         {game && <span className="gl-pill">{game.quizTitle}{game.classCode && <> · Class {game.classCode}</>}</span>}
         <span className="gl-pill" role="status">{status === "connected" ? "● Live" : status === "reconnecting" ? "Reconnecting…" : status}</span>
+        {playersJoin && (
+          <button type="button" className="gl-quiet" aria-pressed={hideNames} onClick={toggleHideNames}>
+            {hideNames ? "Show names" : "Hide names"}
+          </button>
+        )}
         <SoundToggle muted={muted} onToggle={toggle} />
         {canSpeak && (
           <label className="gl-quiet gl-read-aloud-option">
@@ -413,7 +425,7 @@ function HostScreen() {
       </header>
       <main className="gl-main">
         {error && <div className="gl-alert danger" role="alert">{error}</div>}
-        <FairGameNotices held={held} fullAt={fullAt} suspected={suspected}
+        <FairGameNotices held={held} fullAt={fullAt} suspected={suspected} nameOf={nameOf} hideNames={hideNames}
           onAdmit={() => send("admitHeld")} onRemoveHeld={() => send("removeHeld")}
           onRaise={(cap) => send("guestCap", { cap })}
           onKick={(p) => { send("kick", { playerId: p.id }); setSuspected((list) => list.filter((x) => x.id !== p.id)); }}
@@ -490,18 +502,19 @@ function HostScreen() {
             </div>
             {teamMode && teamCount > 0 && players.length > 0 && (
               <TeamLobby players={players} teamCount={teamCount} names={teamNames} canMove={teamDevices !== "SHARED"}
+                         nameOf={nameOf} hideNames={hideNames}
                          onMove={(playerId, team) => send("moveTeam", { playerId, team })}
-                         onKick={(p) => window.confirm(`Remove ${p.name} from the game?`) && send("kick", { playerId: p.id })} />
+                         onKick={(p) => window.confirm(`Remove ${nameOf(p.id, p.name)} from the game?`) && send("kick", { playerId: p.id })} />
             )}
             <ul className="gl-chips gl-in" aria-label="Players" hidden={teamMode && teamCount > 0}>
               {players.map((p, i) => (
                 <li key={p.id} className={"gl-chip" + (p.connected ? "" : " away")} style={{ "--i": Math.min(i, 20) } as CSSProperties}>
-                  {isCharacter(p.character) ? <CharacterAvatar character={p.character} size={30} /> : <PlayerBadge name={p.name} size={26} />}
+                  {isCharacter(p.character) ? <CharacterAvatar character={p.character} size={30} /> : <PlayerBadge name={hideNames ? "?" : p.name} size={26} />}
                   {p.team > 0 && <TeamBadge team={p.team} />}
-                  {p.name}
+                  {nameOf(p.id, p.name)}
                   {p.guest && <span className="gl-guest">Guest</span>}
-                  <button type="button" title={"Remove " + p.name} aria-label={"Remove " + p.name}
-                    onClick={() => window.confirm(`Remove ${p.name} from the game?`) && send("kick", { playerId: p.id })}>
+                  <button type="button" title={"Remove " + nameOf(p.id, p.name)} aria-label={"Remove " + nameOf(p.id, p.name)}
+                    onClick={() => window.confirm(`Remove ${nameOf(p.id, p.name)} from the game?`) && send("kick", { playerId: p.id })}>
                     ×
                   </button>
                 </li>
@@ -621,7 +634,7 @@ function HostScreen() {
             </div>
             {closed.teams && closed.teams.length > 0 && <TeamStandings teams={closed.teams} title="Teams" />}
             <h2 className="gl-title">{closed.teams && closed.teams.length > 0 ? "Top players" : words.leaderboard}</h2>
-            <Board rows={closed.leaderboard} />
+            <Board rows={closed.leaderboard} nameOf={nameOf} />
           </>
         )}
 
@@ -666,7 +679,7 @@ function HostScreen() {
                       {podium.bestPlayers.map((b) => (
                         <li key={b.team}>
                           <TeamBadge team={b.team} name={b.teamName} />
-                          <span>{b.name}</span>
+                          <span>{hideNames ? "Best player" : b.name}</span>
                           <span className="spacer" />
                           <span>{b.score.toLocaleString()}</span>
                         </li>
@@ -676,11 +689,11 @@ function HostScreen() {
                 )}
               </div>
             )}
-            <Podium top={podium.top} grade={look} band={band} />
+            <Podium top={podium.top} grade={look} band={band} nameOf={nameOf} />
             <div className="gl-row center">
               {game && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
             </div>
-            {podium.leaderboard.length > 3 && <Board rows={podium.leaderboard} />}
+            {podium.leaderboard.length > 3 && <Board rows={podium.leaderboard} nameOf={nameOf} />}
           </>
         )}
       </main>
@@ -698,13 +711,13 @@ function EndsIn({ endsAt, serverNow }: { endsAt: number; serverNow: () => number
   return <span className="gl-pill">Game ends in {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>;
 }
 
-function Board({ rows }: { rows: Ranked[] }) {
+function Board({ rows, nameOf }: { rows: Ranked[]; nameOf: (id: string, name: string) => string }) {
   return (
     <ol className="gl-board gl-in">
       {rows.map((r, i) => (
         <li key={r.id} style={{ "--i": Math.min(i, 10) } as CSSProperties}>
           <span className="rk gl-on">{r.rank}</span>
-          <span className="nm">{isCharacter(r.character) && <CharacterAvatar character={r.character} size={36} className="gl-char-row" />}{r.name}</span>
+          <span className="nm">{isCharacter(r.character) && <CharacterAvatar character={r.character} size={36} className="gl-char-row" />}{nameOf(r.id, r.name)}</span>
           <span className="sc">{r.score.toLocaleString()}</span>
         </li>
       ))}
@@ -713,7 +726,7 @@ function Board({ rows }: { rows: Ranked[] }) {
 }
 
 /** First place in the middle, second on the left, third on the right; each block says its place in words too. */
-function Podium({ top, grade, band }: { top: Ranked[]; grade: number | null; band: Band }) {
+function Podium({ top, grade, band, nameOf }: { top: Ranked[]; grade: number | null; band: Band; nameOf: (id: string, name: string) => string }) {
   const places = ["First", "Second", "Third"];
   return (
     <div className="gl-podium gl-in">
@@ -721,7 +734,7 @@ function Podium({ top, grade, band }: { top: Ranked[]; grade: number | null; ban
         <div key={top[i].id} className={"col p" + (i + 1)} style={{ "--i": [1, 0, 2][i] } as CSSProperties}>
           {isCharacter(top[i].character) ? <CharacterAvatar character={top[i].character} size={96} className="gl-char-podium" />
             : i === 0 && band === "k2" && <Buddy grade={grade} mood="happy" />}
-          <div className="who">{top[i].name}</div>
+          <div className="who">{nameOf(top[i].id, top[i].name)}</div>
           <div className="pts">{top[i].score.toLocaleString()} points</div>
           <div className="block gl-on-large" aria-label={places[i] + " place"}>{top[i].rank}</div>
         </div>
@@ -754,10 +767,12 @@ function TeamStandings({ teams, title }: { teams: TeamStanding[]; title: string 
  * One device per player: the lobby grouped by team, with a "Move to" menu (a native select, so it works from the
  * keyboard and a screen reader) on each player. One device per team: each device with its first names.
  */
-function TeamLobby({ players, teamCount, names, canMove, onMove, onKick }: {
+function TeamLobby({ players, teamCount, names, nameOf, hideNames, canMove, onMove, onKick }: {
   players: Player[];
   teamCount: number;
   names: string[];
+  nameOf: (id: string, name: string) => string;
+  hideNames: boolean;
   canMove: boolean;
   onMove: (playerId: string, team: number) => void;
   onKick: (p: Player) => void;
@@ -774,17 +789,17 @@ function TeamLobby({ players, teamCount, names, canMove, onMove, onKick }: {
               {here.map((p) => (
                 <li key={p.id} className={p.connected ? "" : "away"}>
                   {isCharacter(p.character) && <CharacterAvatar character={p.character} size={30} />}
-                  <span className="nm">{p.name}</span>
-                  {p.members && p.members.length > 0 && <span className="gl-sub">{p.members.join(", ")}</span>}
+                  <span className="nm">{nameOf(p.id, p.name)}</span>
+                  {!hideNames && p.members && p.members.length > 0 && <span className="gl-sub">{p.members.join(", ")}</span>}
                   {canMove && (
-                    <select aria-label={"Move " + p.name + " to another team"} value={t}
+                    <select aria-label={"Move " + nameOf(p.id, p.name) + " to another team"} value={t}
                             onChange={(e) => onMove(p.id, Number(e.target.value))}>
                       {Array.from({ length: teamCount }, (_, k) => k + 1).map((o) => (
                         <option key={o} value={o}>{o === t ? "Move to…" : names[o - 1] ?? "Team " + o}</option>
                       ))}
                     </select>
                   )}
-                  <button type="button" className="gl-quiet" aria-label={"Remove " + p.name} onClick={() => onKick(p)}>×</button>
+                  <button type="button" className="gl-quiet" aria-label={"Remove " + nameOf(p.id, p.name)} onClick={() => onKick(p)}>×</button>
                 </li>
               ))}
               {here.length === 0 && <li className="gl-sub">Nobody yet</li>}
