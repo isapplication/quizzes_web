@@ -12,6 +12,7 @@ import { type AnswerKey, formatNumber, keyText, normaliseTyped, percent, type Pi
 import { PinResults, QuestionImageView } from "@/components/ImageQuestion";
 import { DiagramResults, DiagramSpots, type DiagramShown } from "@/components/LabelDiagram";
 import { DragWordsBank, type DragWordsShown } from "@/components/DragWords";
+import { HotTextPassage } from "@/components/HotText";
 
 /**
  * The classroom screen's view of one question, per type (Wave 1b): what players are answering while it is open, the
@@ -44,6 +45,8 @@ export interface HostQuestion {
   video?: { id: string; start?: number | null; end?: number | null } | null;
   /** Gap 5: the question's sound clip, played from the classroom screen. */
   audio?: QuestionAudio | null;
+  /** Gap 11: a passage of text beside the question (any type). */
+  passage?: { title?: string; text: string } | null;
 }
 
 /** The question's picture above its text on the classroom screen (and nothing when there is none). */
@@ -192,6 +195,14 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
       </div>
     );
   }
+  if (pick === "hot") {
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">Tap every word you think is right, on your device</div>
+        <HotTextPassage text={question.text} words={question.choices} />
+      </div>
+    );
+  }
   if (pick === "categorise" && question.categorise) {
     return (
       <div className="gl-card gl-host-panel gl-in">
@@ -219,10 +230,22 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
   const stats = closed.stats ?? {};
   const pick = pickOf(qtype);
 
-  if (pick === "one" || pick === "many") {
+  if (pick === "one" || pick === "many" || pick === "hot") {
     const counts = closed.counts ?? [];
     const most = Math.max(1, ...counts);
     const answered = stats.answered ?? counts.reduce((a, b) => a + b, 0);
+    if (pick === "hot") {
+      return (
+        <>
+          {stats.exactlyRight !== undefined && (
+            <p className="gl-host-note">
+              <span className="gl-pill">{stats.exactlyRight} of {answered} picked exactly the right words ({percent(stats.exactlyRight, answered)}%)</span>
+            </p>
+          )}
+          <HotTextPassage text={question.text} words={question.choices} picked={question.choices.map((_, i) => i).filter((i) => correct.includes(i))} />
+        </>
+      );
+    }
     return (
       <>
         {qtype === "POLL" && <p className="gl-host-note"><span className="gl-pill">Poll · no right answer · {answered} voted</span></p>}

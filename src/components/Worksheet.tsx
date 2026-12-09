@@ -70,16 +70,29 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
             <ol className="worksheet-list">
               {sheet.items.map((it, i) => it.kind === "slide" ? (
                 <li key={i} className="worksheet-slide">
+                  {it.passage && (
+                    <div className="worksheet-passage">
+                      {it.passage.title && <strong>{it.passage.title}</strong>}
+                      <p>{it.passage.text}</p>
+                    </div>
+                  )}
                   {it.title && <strong>{it.title}</strong>}
                   <p>{it.text}</p>
                   {it.video && <p className="worksheet-video">{it.video}</p>}
                 </li>
               ) : (
                 <li key={i} className="worksheet-q">
+                  {it.passage && (
+                    <div className="worksheet-passage">
+                      {it.passage.title && <strong>{it.passage.title}</strong>}
+                      <p>{it.passage.text}</p>
+                    </div>
+                  )}
                   {it.video && <p className="worksheet-video">{it.video}</p>}
                   <p className="worksheet-q-text">
                     <span className="worksheet-num">{it.number}.</span>{" "}
-                    {it.body.as === "blanks" ? <Blanks parts={it.body.parts} /> : it.text}
+                    {it.body.as === "blanks" ? <Blanks parts={it.body.parts} />
+                      : it.body.as === "hot" ? <Hot parts={it.body.parts} words={it.body.words} /> : it.text}
                   </p>
                   <Picture picture={pictures?.[it.source] ?? null} className="worksheet-picture" />
                   <p className="worksheet-instruction">{it.instruction}</p>
@@ -118,6 +131,20 @@ function Blanks({ parts }: { parts: (string | number)[] }) {
   );
 }
 
+/** Gap 12: the passage with each hot word boxed (its box left blank; the key circles the right ones). */
+function Hot({ parts, words }: { parts: string[]; words: string[] }) {
+  return (
+    <>
+      {words.map((w, i) => (
+        <span key={i}>
+          {parts[i]}<span className="worksheet-box" aria-hidden="true" />{w}
+        </span>
+      ))}
+      {parts[words.length]}
+    </>
+  );
+}
+
 function Body({ body }: { body: SheetBody }) {
   switch (body.as) {
     case "choices":
@@ -145,6 +172,7 @@ function Body({ body }: { body: SheetBody }) {
         </ul>
       );
     case "blanks":
+    case "hot":
       return null;
     case "sort":
       return (

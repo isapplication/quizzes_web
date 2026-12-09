@@ -4,18 +4,18 @@
  * normalising). The server decides every score; these helpers only shape what people see and send.
  */
 import type { QuestionAudio } from "./media";
-import { type MediaRef, type SlideVideo, videoProblem } from "./media";
+import { type MediaRef, type Passage, type SlideVideo, passageProblem, videoProblem } from "./media";
 
 export type QType = "QUIZ" | "TRUE_FALSE" | "MULTI_SELECT" | "POLL" | "TYPE_ANSWER" | "SLIDER" | "PUZZLE" | "CATEGORISE" | "SLIDE"
   | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM" | "FILL_BLANKS" | "LABEL_DIAGRAM"
-  | "DRAG_WORDS";
+  | "DRAG_WORDS" | "HOT_TEXT";
 
 /** How a player answers, as the game server says in a question's {@code pick}. */
 export type Pick = "one" | "many" | "text" | "number" | "order" | "categorise" | "none" | "scale" | "word" | "long" | "point" | "ideas"
-  | "blanks" | "label" | "words";
+  | "blanks" | "label" | "words" | "hot";
 
-export const QTYPES: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "POLL", "TYPE_ANSWER", "FILL_BLANKS", "DRAG_WORDS", "SLIDER", "PUZZLE", "CATEGORISE",
-  "SCALE", "WORD_CLOUD", "OPEN_ENDED", "PIN_ANSWER", "LABEL_DIAGRAM", "DROP_PIN", "BRAINSTORM", "SLIDE"];
+export const QTYPES: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "POLL", "TYPE_ANSWER", "FILL_BLANKS", "DRAG_WORDS", "HOT_TEXT", "SLIDER", "PUZZLE",
+  "CATEGORISE", "SCALE", "WORD_CLOUD", "OPEN_ENDED", "PIN_ANSWER", "LABEL_DIAGRAM", "DROP_PIN", "BRAINSTORM", "SLIDE"];
 
 /** Wave 2h: answered on an image, which they need. */
 export const IMAGE_TYPES: QType[] = ["PIN_ANSWER", "DROP_PIN", "LABEL_DIAGRAM"];
@@ -65,6 +65,7 @@ export const QTYPE_LABEL: Record<QType, string> = {
   TYPE_ANSWER: "Type answer",
   FILL_BLANKS: "Fill in the blanks",
   DRAG_WORDS: "Drag words",
+  HOT_TEXT: "Hot text",
   SLIDER: "Slider",
   PUZZLE: "Puzzle",
   CATEGORISE: "Categorise",
@@ -87,6 +88,7 @@ export const QTYPE_HINT: Record<QType, string> = {
   TYPE_ANSWER: "Players type a short answer.",
   FILL_BLANKS: "Players type a word into each gap of a sentence. Partial points.",
   DRAG_WORDS: "Players put words from a list into the gaps of a passage. Partial points.",
+  HOT_TEXT: "Players tap every word marked hot in a passage that they think is right. Partial points.",
   SLIDER: "Players pick a number on a scale.",
   PUZZLE: "Players put 3 to 6 items in the right order.",
   CATEGORISE: "Players sort items into 2 to 8 categories. Partial points.",
@@ -188,6 +190,8 @@ export interface EditorPayload {
   extras?: string[];
   /** Gap 5: the question's sound clip (any type); the server adds a signed url when it sends it. */
   audio?: QuestionAudio | null;
+  /** Gap 11: a passage of text to show beside the question (any type). */
+  passage?: Passage | null;
   /** LABEL_DIAGRAM (gap 7): each label and its spot on the picture; spot numbers follow this order. */
   labels?: DiagramLabel[];
 }
@@ -237,6 +241,7 @@ export function pickOf(type: QType | string | undefined): Pick {
     case "CATEGORISE": return "categorise";
     case "FILL_BLANKS": return "blanks";
     case "DRAG_WORDS": return "words";
+    case "HOT_TEXT": return "hot";
     case "LABEL_DIAGRAM": return "label";
     case "SCALE": return "scale";
     case "WORD_CLOUD": return "word";
@@ -269,6 +274,8 @@ export function blank(type: QType): EditorQuestion {
       return { ...base, timeLimitSeconds: 45, payload: { blanks: [] } };
     case "DRAG_WORDS":
       return { ...base, timeLimitSeconds: 60, payload: { blanks: [], extras: [] } };
+    case "HOT_TEXT":
+      return { ...base, timeLimitSeconds: 45, payload: {} };
     case "CATEGORISE":
       return { ...base, timeLimitSeconds: 45, payload: { categories: ["", ""], catItems: [{ text: "", category: 0 }, { text: "", category: 0 }] } };
     case "SLIDE":
@@ -312,6 +319,15 @@ function videoOf(v: unknown): SlideVideo | null {
   if (!v || typeof v !== "object") return null;
   const m = v as Record<string, unknown>;
   return typeof m.id === "string" ? { id: m.id, start: num(m.start) ?? 0, end: num(m.end) } : null;
+}
+
+/** A passage of text beside a question, as the API stores it ({title, text}; gap 11). */
+function passageOf(v: unknown): Passage | null {
+  if (!v || typeof v !== "object") return null;
+  const m = v as Record<string, unknown>;
+  const text = typeof m.text === "string" ? m.text : "";
+  const title = typeof m.title === "string" ? m.title : "";
+  return title || text ? { title, text } : null;
 }
 
 /** A question as the editor API sends it, made whole: the old single {@code correctIndex} is read when the list is missing. */
@@ -367,6 +383,9 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
   // Part 2g, and gap 10 for every type: a clip to watch first (as gap 5's sound clip: present only when there is one).
   const video = videoOf(p.video);
   if (video) payload.video = video;
+  // Gap 11, for every type: a passage of text beside the question.
+  const passage = passageOf(p.passage);
+  if (passage) payload.passage = passage;
   const image = mediaOf(raw.image);
   const pictures = Array.isArray(raw.choiceImages) ? (raw.choiceImages as unknown[]).map(mediaOf) : [];
   return {
@@ -511,6 +530,15 @@ export function toServer(q: EditorQuestion) {
       payload = { blanks: fitBlanks(q.payload.blanks ?? [], gapCount(q.text)).map((gap) => [gap[0].trim()]),
         extras: (q.payload.extras ?? []).map((w) => w.trim()).filter((w) => w !== "") };
       break;
+    case "HOT_TEXT": {
+      // Gap 12: the hot words are not typed as separate options; they are the words marked in the passage itself
+      // (*word*), in the order they appear there (QuizEditor.choices() does the same on the server).
+      const words = hotWords(q.text);
+      choices = words;
+      correctIndexes = q.correctIndexes.filter((i) => i >= 0 && i < words.length).sort((a, b) => a - b);
+      payload = {};
+      break;
+    }
     case "SCALE":
       choices = [];
       correctIndexes = [];
@@ -558,6 +586,11 @@ export function toServer(q: EditorQuestion) {
   const v = q.payload.video;
   if (v && (v.url?.trim() || v.id)) {
     payload = { ...payload, video: v.url?.trim() ? { url: v.url.trim(), start: v.start, end: v.end } : { id: v.id, start: v.start, end: v.end } };
+  }
+  // Gap 11, for every type: a passage of text beside the question.
+  const psg = q.payload.passage;
+  if (psg && (psg.title.trim() || psg.text.trim())) {
+    payload = { ...payload, passage: { title: psg.title.trim(), text: psg.text.trim() } };
   }
   return {
     type: q.type,
@@ -644,17 +677,20 @@ export function missing(raw: EditorQuestion): string | null {
   const pictureIssue = pictureProblem(raw.image, q.type === "SLIDE" ? "the slide's picture" : "the question's picture");
   // Part 2g, and gap 10 for every type: a clip to watch first.
   const videoIssue = videoProblem(raw.payload.video);
+  // Gap 11, for every type: a passage of text beside the question.
+  const passageIssue = passageProblem(raw.payload.passage);
   if (q.type === "SLIDE") {
     const title = (raw.payload.title ?? "").trim();
     if (!title) return "Give the slide a title.";
     if (title.length > LIMITS.slideTitle) return `Shorten the title to ${LIMITS.slideTitle} characters or fewer.`;
     if (q.text.length > LIMITS.slideText) return `Shorten the slide's text to ${LIMITS.slideText} characters or fewer.`;
-    return pictureIssue ?? videoIssue;
+    return pictureIssue ?? videoIssue ?? passageIssue;
   }
   if (!q.text.trim()) return "Write the question.";
   if (pictureIssue) return pictureIssue;
   if (videoIssue) return videoIssue;
-  const maxText = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS" ? LIMITS.blanksText : LIMITS.question;
+  if (passageIssue) return passageIssue;
+  const maxText = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS" || q.type === "HOT_TEXT" ? LIMITS.blanksText : LIMITS.question;
   if (q.text.length > maxText) return `Shorten the question to ${maxText} characters or fewer.`;
 
   if (REVEAL_TYPES.includes(q.type) && raw.payload.reveal && !raw.image) return "Add a picture to uncover, or untick Uncover.";
@@ -708,6 +744,8 @@ export function missing(raw: EditorQuestion): string | null {
   }
 
   if (q.type === "DRAG_WORDS") return dragWordsProblem(q.text, raw.payload.blanks ?? [], raw.payload.extras ?? []);
+
+  if (q.type === "HOT_TEXT") return hotTextProblem(raw.text, raw.correctIndexes);
 
   if (q.type === "SLIDER") {
     const { min, max, step, answer, tol, unit = "" } = raw.payload;
@@ -867,6 +905,27 @@ export function sentenceParts(text: string): string[] {
   return text.split(GAP);
 }
 
+/** Gap 12: a hot word in a passage, wrapped in one asterisk, mirroring {@link GAP}'s underscore convention. */
+const HOT = /\*([^*]+)\*/gu;
+
+/** How many words {@code text} marks hot (each wrapped in one asterisk). */
+export function hotWordsIn(text: string): number {
+  return (text.match(HOT) ?? []).length;
+}
+
+/** The hot words themselves, trimmed, in the order they appear in the passage. */
+export function hotWords(text: string): string[] {
+  return Array.from(text.matchAll(HOT), (m) => m[1].trim());
+}
+
+/**
+ * The passage cut at its hot words: the texts around them, always one more than the hot words, mirroring
+ * {@link sentenceParts}.
+ */
+export function hotTextParts(text: string): string[] {
+  return text.split(HOT).filter((_, i) => i % 2 === 0);
+}
+
 /** The accepted answers made to fit {@code count} gaps: extra gaps dropped, missing ones added with one empty answer. */
 export function fitBlanks(blanks: string[][], count: number): string[][] {
   return Array.from({ length: count }, (_, i) => (blanks[i]?.length ? [...blanks[i]] : [""]));
@@ -950,5 +1009,23 @@ export function dragWordsProblem(text: string, blanks: string[][], extras: strin
   const all = [...words, ...extras.map((w) => w.trim())];
   if (all.some((w) => w.length > LIMITS.blank)) return `Shorten each word to ${LIMITS.blank} characters or fewer.`;
   if (new Set(all.map(normaliseTyped)).size !== all.length) return "Make every word different, so each has one place.";
+  return null;
+}
+
+/**
+ * What a hot-text question still needs (gap 12), or null: 2 to 6 words marked hot in the passage, at least one of
+ * them right, at least one wrong (the same rule as multi-select). {@code correctIndexes} here are the raw ones from
+ * the editor, before they are filtered to the current hot-word count.
+ */
+export function hotTextProblem(text: string, correctIndexes: number[]): string | null {
+  const hot = hotWordsIn(text);
+  if (hot < LIMITS.minChoices || hot > LIMITS.maxChoices) {
+    return `Mark ${LIMITS.minChoices} to ${LIMITS.maxChoices} words hot in the passage, by wrapping each in one asterisk (*word*).`;
+  }
+  const words = hotWords(text);
+  if (words.some((w) => w.length > LIMITS.answer)) return `Shorten each hot word to ${LIMITS.answer} characters or fewer.`;
+  const right = correctIndexes.filter((i) => i >= 0 && i < hot);
+  if (right.length < 1) return "Mark at least one hot word right.";
+  if (right.length >= hot) return "Leave at least one hot word wrong: when every word is right, there is nothing to choose.";
   return null;
 }

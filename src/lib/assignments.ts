@@ -156,6 +156,8 @@ export interface PlayQuestion {
   video?: { id: string; start?: number | null; end?: number | null } | null;
   /** Gap 5: the question's sound clip, with its signed link (or removed). */
   audio?: QuestionAudio | null;
+  /** Gap 11: a passage of text beside the question (any type). */
+  passage?: { title?: string; text: string } | null;
   /** 1, or 2 or 3 when a practice assignment brings the question back. */
   tryNumber?: number;
 }

@@ -41,7 +41,9 @@ function LibraryWorksheet() {
                    payload: x.payload as Record<string, unknown> | null,
                    correctIndexes: all ?? (x.correctIndex >= 0 ? [x.correctIndex] : []),
                    video: (x.payload as Record<string, unknown> | null)?.video as
-                     { id: string; start?: number | null; end?: number | null } | null | undefined };
+                     { id: string; start?: number | null; end?: number | null } | null | undefined,
+                   passage: (x.payload as Record<string, unknown> | null)?.passage as
+                     { title?: string; text: string } | null | undefined };
                })} />
   );
 }

@@ -17,6 +17,7 @@ import { GameLook } from "@/components/live/GameLook";
 import { PinForm, QuestionImageView } from "@/components/ImageQuestion";
 import { DiagramForm, type DiagramShown } from "@/components/LabelDiagram";
 import { DragWordsForm, type DragWordsShown } from "@/components/DragWords";
+import { HotTextForm } from "@/components/HotText";
 import { Buddy, Confetti } from "@/components/live/LookArt";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
 import { PlayerQuestions, type QaAck } from "@/components/live/ClassQuestions";
@@ -26,7 +27,7 @@ import { type GameSoundName, useGameSound } from "@/lib/gameSound";
 import { connectLive, LiveConnection, LiveMessage, LiveStatus } from "@/lib/live";
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { Picture } from "@/components/Picture";
-import { ReactionButtons } from "@/components/live/SlideExtras";
+import { PassageView, ReactionButtons } from "@/components/live/SlideExtras";
 import { type ShownPicture } from "@/lib/media";
 import { questionSpeech, ReadAloudButton, useAutoRead } from "@/lib/readAloud";
 import type { ShownBrand } from "@/lib/me";
@@ -72,6 +73,8 @@ interface Question {
   image?: ShownPicture;
   /** Gap 5: the question's sound clip; the student presses play (handy with headphones). */
   audio?: QuestionAudio | null;
+  /** Gap 11: a passage of text beside the question (any type). */
+  passage?: { title?: string; text: string } | null;
   choiceImages?: (ShownPicture | null)[];
   /** Wave 2h: whether the picture uncovers in steps (quiz, type answer). */
   reveal?: boolean;
@@ -616,6 +619,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                                    closesAt={question.closesAt} serverNow={serverNow} />
               : <Picture picture={question.image} className="gl-q-picture" main />)}
             {!compact && <QuestionSound audio={question.audio} />}
+            {!compact && <PassageView passage={question.passage} />}
             {powerUpsOn && !compact && !talking && (
               <PowerUpBar onQuestion={question.powerUps} used={powerUpsUsed} usedHere={powerUpHere} onUse={usePowerUp} />
             )}
@@ -688,6 +692,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {!talking && pick === "words" && question.dragWords && (
               <DragWordsForm key={"words" + question.index} variant="game" passage={question.text} data={question.dragWords}
                              onSubmit={(blanks) => send({ answer: { blanks } }, { shape: null, text: blanks.map((b) => b || "—").join(" · ") })} />
+            )}
+            {!talking && pick === "hot" && (
+              <HotTextForm key={"hot" + question.index} variant="game" passage={question.text} choices={question.choices}
+                           onSubmit={(choices) => send({ answer: { choices } },
+                             { shape: null, text: choices.map((i) => question.choices[i]).join(", ") })} />
             )}
             {!talking && pick === "blanks" && question.blanks && (
               <BlanksForm key={"blanks" + question.index} variant="game" sentence={question.text} blanks={question.blanks}

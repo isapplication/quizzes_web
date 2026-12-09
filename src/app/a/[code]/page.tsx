@@ -21,10 +21,11 @@ import { MathText } from "@/components/MathText";
 import { PinForm } from "@/components/ImageQuestion";
 import { DiagramForm } from "@/components/LabelDiagram";
 import { DragWordsForm } from "@/components/DragWords";
+import { HotTextForm, HotTextPassage } from "@/components/HotText";
 import { QuestionSound } from "@/components/AudioField";
 import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
-import { SlideMedia } from "@/components/live/SlideExtras";
+import { PassageView, SlideMedia } from "@/components/live/SlideExtras";
 import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
 import { useNumberKeys } from "@/lib/numberKeys";
 
@@ -280,7 +281,7 @@ export default function AssignmentPage() {
   const comesBack = !!feedback?.comesBack;
   const retry = feedback && (feedback.tryNumber ?? 1) > 1;
   const answerWords = feedback && q && !comesBack && (outcome === "wrong" || outcome === "partial")
-    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks" || pick === "label" || pick === "words")
+    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks" || pick === "label" || pick === "words" || pick === "hot")
     ? keyText(q.type, feedback.key, q.choices, rightChoices, q.slider?.step ?? 1) : null;
   // A puzzle is a question like any other in a quiz (Wave 1b); matching and flashcards stay activity rounds.
   const step = q?.type === "CARD" ? "Card" : activity && q?.type !== "PUZZLE" ? "Round" : "Question";
@@ -405,6 +406,7 @@ export default function AssignmentPage() {
             {q.visual && <span className="question-visual-big" aria-hidden="true">{q.visual}</span>}
             <div className="question-text"><MathText text={q.text} /></div>
             {!feedback && <QuestionSound audio={q.audio} dark />}
+            {!feedback && <PassageView passage={q.passage} />}
             {q.type !== "CARD" || !feedback ? (
               <ActivityRound key={q.index} q={q} feedback={feedback} busy={busy} onAnswer={answer} />
             ) : null}
@@ -432,6 +434,7 @@ export default function AssignmentPage() {
               {q.text && <p><MathText text={q.text} /></p>}
               <SlideMedia picture={q.image} video={q.video} title={q.title ?? "Slide"} />
               <QuestionSound audio={q.audio} />
+              <PassageView passage={q.passage} />
             </article>
             <div className="row pub-center-row">
               <button type="button" className="btn btn-primary pub-play-btn" disabled={busy} onClick={() => answer(typedAnswer.seen())} autoFocus>
@@ -450,6 +453,7 @@ export default function AssignmentPage() {
             {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} />}
             {/* Gap 10: a clip to watch first, shown above the question. */}
             {q.video && <SlideMedia video={q.video} title={"Question " + (q.index + 1)} />}
+            <PassageView passage={q.passage} />
             {q.visual && <span className="question-visual-big" aria-hidden="true">{q.visual}</span>}
             <div className="question-text-row">
               <div className="question-text"><MathText text={q.text} /></div>
@@ -515,6 +519,10 @@ export default function AssignmentPage() {
                           blanks={{ count: gapCount(q.text), maxLength: q.maxLength ?? 30 }}
                           onSubmit={(b) => answer(typedAnswer.blanks(b))} />
             )}
+            {pick === "hot" && (
+              <HotTextForm key={q.index} variant="stage" passage={q.text} choices={q.choices} busy={busy}
+                           onSubmit={(c) => answer(typedAnswer.choices(c))} />
+            )}
           </>
         )}
 
@@ -550,6 +558,10 @@ export default function AssignmentPage() {
                               state={rightChoices.includes(i) && outcome !== "vote" ? "correct" : feedback.chosen.includes(i) ? "chosen" : "dim"} />
                 ))}
               </div>
+            )}
+            {pick === "hot" && (
+              <HotTextPassage text={q.text} words={q.choices}
+                              picked={q.choices.map((_, i) => i).filter((i) => rightChoices.includes(i) || feedback.chosen.includes(i))} />
             )}
             {feedback.explanation && <div className="card">{feedback.explanation}</div>}
             {feedback.steps && <Steps steps={feedback.steps} />}

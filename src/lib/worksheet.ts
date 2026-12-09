@@ -2,7 +2,7 @@
  * Printable worksheets (gap 3): a quiz's questions as they go on paper, and the answer key. Pure, so the page only
  * draws what this returns. A question that needs a screen (dropping a pin on a picture) is left out and counted.
  */
-import { gapCount, keyText, type AnswerKey } from "./questionTypes";
+import { gapCount, hotTextParts, hotWords, keyText, type AnswerKey } from "./questionTypes";
 
 /** A question from a teacher's own quiz or a library quiz, as the worksheet needs it. */
 export interface SheetSource {
@@ -16,6 +16,8 @@ export interface SheetSource {
   explanation?: string | null;
   /** A clip to watch first (gap 10), on a slide or any other question; null/undefined for none. */
   video?: { id: string; start?: number | null; end?: number | null } | null;
+  /** Gap 11: a passage of text beside the question; null/undefined for none. */
+  passage?: { title?: string; text: string } | null;
 }
 
 export type SheetBody =
@@ -24,14 +26,16 @@ export type SheetBody =
   | { as: "lines"; count: number }
   | { as: "order"; items: string[] }
   | { as: "blanks"; parts: (string | number)[] }
+  | { as: "hot"; parts: string[]; words: string[] }
   | { as: "sort"; categories: string[]; items: string[] }
   | { as: "match"; left: string[]; right: string[] }
   | { as: "scale"; min: number; max: number; lowLabel: string; highLabel: string };
 
 export type SheetItem =
-  | { kind: "slide"; source: number; title: string | null; text: string; video: string | null }
+  | { kind: "slide"; source: number; title: string | null; text: string; video: string | null; passage: { title: string; text: string } | null }
   | { kind: "question"; source: number; number: number; type: string; text: string; instruction: string;
-      body: SheetBody; key: string | null; explanation: string | null; video: string | null };
+      body: SheetBody; key: string | null; explanation: string | null; video: string | null;
+      passage: { title: string; text: string } | null };
 
 export interface Sheet {
   items: SheetItem[];
@@ -68,19 +72,25 @@ export function worksheet(questions: SheetSource[]): Sheet {
   const items: SheetItem[] = [];
   let leftOut = 0;
   let number = 0;
+  // Gap 11: a run of questions sharing one passage prints it once, above the first; a changed or absent passage
+  // breaks the run.
+  let prevPassage: { title: string; text: string } | null = null;
   questions.forEach((q, source) => {
     if (SCREEN_ONLY.has(q.type)) {
       leftOut++;
       return;
     }
+    const psg = q.passage?.text?.trim() ? { title: (q.passage.title ?? "").trim(), text: q.passage.text.trim() } : null;
+    const passage = psg && (!prevPassage || prevPassage.title !== psg.title || prevPassage.text !== psg.text) ? psg : null;
+    prevPassage = psg;
     const p = q.payload ?? {};
     if (q.type === "SLIDE") {
-      items.push({ kind: "slide", source, title: str(p.title), text: q.text, video: videoLine(q.video) });
+      items.push({ kind: "slide", source, title: str(p.title), text: q.text, video: videoLine(q.video), passage });
       return;
     }
     const [instruction, body, key] = paper(q, p);
-    items.push({ kind: "question", source, number: ++number, type: q.type, text: body.as === "blanks" ? "" : q.text,
-      instruction, body, key, explanation: q.explanation?.trim() || null, video: videoLine(q.video) });
+    items.push({ kind: "question", source, number: ++number, type: q.type, text: body.as === "blanks" || body.as === "hot" ? "" : q.text,
+      instruction, body, key, explanation: q.explanation?.trim() || null, video: videoLine(q.video), passage });
   });
   return { items, leftOut };
 }
@@ -116,6 +126,13 @@ function paper(q: SheetSource, p: Record<string, unknown>): [string, SheetBody, 
         ...strings(p.extras)].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
       return [bank.length ? "Fill each gap with a word from this list, using each word once: " + bank.join(", ") + "."
         : "Fill in each gap.", { as: "blanks", parts: parts(q.text) }, keyText(q.type, k, [], [])];
+    }
+    case "HOT_TEXT": {
+      // Gap 12: the passage prints with each hot word boxed (blank on paper); the key circles the right ones.
+      const words = hotWords(q.text);
+      const right = words.filter((_, i) => q.correctIndexes.includes(i));
+      return ["Box every word you think is right.", { as: "hot", parts: hotTextParts(q.text), words },
+        right.length ? right.join(", ") : null];
     }
     case "CATEGORISE": {
       const cats = strings(p.categories).length ? strings(p.categories) : strings(p.categoryLabels);
