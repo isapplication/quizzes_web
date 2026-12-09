@@ -754,6 +754,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           <>
             {!quiet && <Confetti band={band} />}
             <h1 className="gl-title">{!playersJoin ? "The class finished!" : words.podium}</h1>
+            {podium.summary && podium.summary.length > 0 && <ClassSnapshot rows={podium.summary} />}
             {podium.teams && podium.teams.length > 0 && (
               <div style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}>
                 <TeamStandings teams={podium.teams.slice(0, 3)}
@@ -797,6 +798,24 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
  * How long the game has left when the teacher set a time limit: the open question closes and the podium comes up when
  * it runs out. Nothing is drawn for a game that ends with its questions.
  */
+/**
+ * New gaps run N15: a one-line "what the class got right" snapshot shown right as the game ends, before the
+ * podium — the overall share right and the hardest question, from the same per-question summary the server
+ * already sends for a Lecture's end screen.
+ */
+function ClassSnapshot({ rows }: { rows: SummaryRow[] }) {
+  const scored = rows.filter((r) => r.percentCorrect !== null);
+  if (scored.length === 0) return null;
+  const overall = Math.round(scored.reduce((sum, r) => sum + (r.percentCorrect ?? 0), 0) / scored.length);
+  const hardest = scored.reduce((worst, r) => (r.percentCorrect! < worst.percentCorrect! ? r : worst));
+  return (
+    <div className="gl-card gl-host-panel gl-in" style={{ maxWidth: 560, margin: "0 auto 16px" }}>
+      <div className="gl-host-panel-big">{overall}% right overall</div>
+      {hardest.percentCorrect! < 50 && <p className="muted">Hardest: {hardest.text} ({hardest.percentCorrect}% right)</p>}
+    </div>
+  );
+}
+
 function EndsIn({ endsAt, serverNow }: { endsAt: number; serverNow: () => number }) {
   const left = useCountdown(endsAt || null, serverNow);
   if (!endsAt) return null;
