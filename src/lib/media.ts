@@ -156,8 +156,15 @@ export interface SlideVideo {
 
 export const VIDEO = { maxSeconds: 10 * 60 } as const;
 
+/** A clip as the server sends it (gap 10, part 2g): the id is always present, unlike the editor's draft {@link SlideVideo}. */
+export interface StoredVideo {
+  id: string;
+  start?: number | null;
+  end?: number | null;
+}
+
 /** Where a slide's clip plays: youtube-nocookie.com, from the start time to the end time; never autoplay. */
-export function embedUrl(video: { id: string; start?: number | null; end?: number | null }): string {
+export function embedUrl(video: StoredVideo): string {
   const p = new URLSearchParams({ rel: "0", playsinline: "1", modestbranding: "1" });
   if (video.start && video.start > 0) p.set("start", String(Math.floor(video.start)));
   if (video.end && video.end > 0) p.set("end", String(Math.floor(video.end)));

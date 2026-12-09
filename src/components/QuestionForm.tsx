@@ -20,7 +20,7 @@ import {
  * answers with one or several marked right, accepted texts, the slider's scale, the puzzle's items in the right order,
  * or a slide's title and text. The checks that stop publishing are in lib/questionTypes.ts {@code missing}.
  */
-export function QuestionForm({ index, q, total, problem, grade, subject, types, pictures = true, onChange, onType, onMove, onCopy, onRemove }: {
+export function QuestionForm({ index, q, total, problem, grade, subject, types, pictures = true, previousVideo, onChange, onType, onMove, onCopy, onRemove }: {
   index: number;
   q: EditorQuestion;
   total: number;
@@ -38,6 +38,8 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
   types?: QType[];
   /** Picture fields (2f); off where the pictures are not saved (AI Studio's review, whose publish carries none). */
   pictures?: boolean;
+  /** The question before this one's video (gap 10), for "Carry on the video"; undefined where there is no question before. */
+  previousVideo?: SlideVideo | null;
 }) {
   const id = useId();
   const slide = q.type === "SLIDE";
@@ -96,7 +98,8 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
           <PictureField label={slide ? "the slide" : "the question"} value={q.image} onChange={(image) => onChange({ image })} />
         </div>
       )}
-      {slide && <VideoFields video={q.payload.video ?? null} onChange={(video) => setPayload({ video })} />}
+      <VideoFields video={q.payload.video ?? null} onChange={(video) => setPayload({ video })} previousVideo={previousVideo}
+                   label={slide ? "the slide" : "this question"} />
       <div className="field">
         <span className="field-label">Sound (optional)</span>
         <AudioField value={q.payload.audio ?? null} onChange={(audio) => setPayload({ audio })} />
@@ -292,7 +295,10 @@ function ChoiceFields({ q, onChange, pictures: withPictures }: {
  * id and the two times are kept; it plays on the classroom screen (and on a student's device in an assignment), through
  * youtube-nocookie.com, never by itself.
  */
-function VideoFields({ video, onChange }: { video: SlideVideo | null; onChange: (video: SlideVideo | null) => void }) {
+function VideoFields({ video, onChange, previousVideo, label }: {
+  video: SlideVideo | null; onChange: (video: SlideVideo | null) => void;
+  previousVideo?: SlideVideo | null; label: string;
+}) {
   const id = useId();
   const link = video?.url ?? (video?.id ? "https://youtu.be/" + video.id : "");
   const [start, setStart] = useState(video?.start ? clock(video.start) : "");
@@ -301,11 +307,23 @@ function VideoFields({ video, onChange }: { video: SlideVideo | null; onChange: 
   const times = (s: string, e: string) => ({ start: parseTime(s), end: parseTime(e) });
   return (
     <fieldset className="type-edits" aria-describedby={id + "-hint"}>
-      <legend>Video (optional)</legend>
+      <legend>Video to watch first (optional)</legend>
       <p className="hint" id={id + "-hint"} style={{ marginTop: 0 }}>
-        A YouTube link, played on the big screen from the start time to the end time (up to 10 minutes). It never plays by itself:
-        you press play. Only YouTube links work.
+        A YouTube clip, played on the big screen before {label} (up to 10 minutes). It never plays by itself: you press
+        play. Only YouTube links work.
       </p>
+      {!video && previousVideo && (previousVideo.id || previousVideo.url) && (
+        <button type="button" className="btn btn-light" onClick={() => {
+          // The question before may not have been saved yet, so its video can still carry only a pasted "url", not
+          // the resolved "id"; either works here, it just becomes "id" once the server saves it.
+          const next: SlideVideo = previousVideo.id ? { id: previousVideo.id, start: previousVideo.end ?? 0, end: null }
+            : { url: previousVideo.url, start: previousVideo.end ?? 0, end: null };
+          setStart(clock(next.start)); setEnd("");
+          onChange(next);
+        }}>
+          Carry on the video (from {clock(previousVideo.end ?? 0)})
+        </button>
+      )}
       <div className="field">
         <label htmlFor={id + "-link"}>YouTube link</label>
         <input id={id + "-link"} type="url" inputMode="url" value={link} placeholder="https://www.youtube.com/watch?v=…"

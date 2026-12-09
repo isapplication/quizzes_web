@@ -72,9 +72,11 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
                 <li key={i} className="worksheet-slide">
                   {it.title && <strong>{it.title}</strong>}
                   <p>{it.text}</p>
+                  {it.video && <p className="worksheet-video">{it.video}</p>}
                 </li>
               ) : (
                 <li key={i} className="worksheet-q">
+                  {it.video && <p className="worksheet-video">{it.video}</p>}
                   <p className="worksheet-q-text">
                     <span className="worksheet-num">{it.number}.</span>{" "}
                     {it.body.as === "blanks" ? <Blanks parts={it.body.parts} /> : it.text}

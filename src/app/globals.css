@@ -2136,6 +2136,8 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .worksheet-q-text:has(.worksheet-gap) { line-height: 2.2; }
 .worksheet-num { font-variant-numeric: tabular-nums; }
 .worksheet-instruction { margin: 2px 0 6px; color: var(--text-muted); font-size: var(--text-sm); font-style: italic; }
+/* Video stops (gap 10): the line saying which clip to watch, and from when to when. */
+.worksheet-video { margin: 0 0 4px; font-size: var(--text-sm); font-style: italic; }
 .worksheet-muted { color: var(--text-muted); font-weight: 400; }
 .worksheet-choices { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
 .worksheet-choices li { display: flex; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
@@ -2216,3 +2218,6 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .qa-switch input { inline-size: 22px; block-size: 22px; }
 .qa-note { margin: 0; }
 @media (forced-colors: active) { .qa-vote.voted { border-color: Highlight; } }
+
+/* Video stops (gap 10): the host's "get ready" pause when the next question has a clip to watch first. */
+.gl-intro-clip .slide-video { width: min(90%, calc(60dvh * 16 / 9)); }

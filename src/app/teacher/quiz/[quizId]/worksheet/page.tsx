@@ -38,6 +38,7 @@ function QuizWorksheet() {
                questions={view.questions.map((x) => ({
                  type: x.type, text: x.text, choices: x.choices, explanation: x.explanation, payload: x.answer,
                  correctIndexes: x.correctIndexes ?? (x.correctIndex >= 0 ? [x.correctIndex] : []),
+                 video: x.answer?.video as { id: string; start?: number | null; end?: number | null } | null | undefined,
                }))} />
   );
 }

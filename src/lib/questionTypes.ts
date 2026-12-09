@@ -361,10 +361,12 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
   }
   if (type === "SLIDE") {
     payload.title = typeof p.title === "string" ? p.title : "";
-    payload.video = videoOf(p.video);
   }
   const clip = audioOf(p.audio);
   if (clip) payload.audio = clip;
+  // Part 2g, and gap 10 for every type: a clip to watch first (as gap 5's sound clip: present only when there is one).
+  const video = videoOf(p.video);
+  if (video) payload.video = video;
   const image = mediaOf(raw.image);
   const pictures = Array.isArray(raw.choiceImages) ? (raw.choiceImages as unknown[]).map(mediaOf) : [];
   return {
@@ -483,11 +485,6 @@ export function toServer(q: EditorQuestion) {
       choices = [];
       correctIndexes = [];
       payload = { title: (q.payload.title ?? "").trim() };
-      {
-        // A pasted link goes up as it is: the server keeps only the YouTube id and the times.
-        const v = q.payload.video;
-        if (v && (v.url?.trim() || v.id)) payload.video = v.url?.trim() ? { url: v.url.trim(), start: v.start, end: v.end } : { id: v.id, start: v.start, end: v.end };
-      }
       break;
     case "CATEGORISE": {
       const cp = q.payload;
@@ -556,6 +553,12 @@ export function toServer(q: EditorQuestion) {
   // Gap 5: a sound clip on any type goes up as its id and label; the signed address is the server's to add.
   const clip = q.payload.audio;
   if (clip?.mediaId) payload = { ...payload, audio: { mediaId: clip.mediaId, label: (clip.label ?? "").trim() } };
+  // Part 2g, and gap 10 for every type: a clip to watch first. A pasted link goes up as it is: the server keeps only
+  // the YouTube id and the times.
+  const v = q.payload.video;
+  if (v && (v.url?.trim() || v.id)) {
+    payload = { ...payload, video: v.url?.trim() ? { url: v.url.trim(), start: v.start, end: v.end } : { id: v.id, start: v.start, end: v.end } };
+  }
   return {
     type: q.type,
     text: q.text,
@@ -639,15 +642,18 @@ export function missing(raw: EditorQuestion): string | null {
   const q = { ...raw, choices: wire.choices, correctIndexes: wire.correctIndexes };
   const pictures = wire.choiceImages;
   const pictureIssue = pictureProblem(raw.image, q.type === "SLIDE" ? "the slide's picture" : "the question's picture");
+  // Part 2g, and gap 10 for every type: a clip to watch first.
+  const videoIssue = videoProblem(raw.payload.video);
   if (q.type === "SLIDE") {
     const title = (raw.payload.title ?? "").trim();
     if (!title) return "Give the slide a title.";
     if (title.length > LIMITS.slideTitle) return `Shorten the title to ${LIMITS.slideTitle} characters or fewer.`;
     if (q.text.length > LIMITS.slideText) return `Shorten the slide's text to ${LIMITS.slideText} characters or fewer.`;
-    return pictureIssue ?? videoProblem(raw.payload.video);
+    return pictureIssue ?? videoIssue;
   }
   if (!q.text.trim()) return "Write the question.";
   if (pictureIssue) return pictureIssue;
+  if (videoIssue) return videoIssue;
   const maxText = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS" ? LIMITS.blanksText : LIMITS.question;
   if (q.text.length > maxText) return `Shorten the question to ${maxText} characters or fewer.`;
 

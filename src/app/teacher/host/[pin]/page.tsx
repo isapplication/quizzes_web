@@ -22,7 +22,7 @@ import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { JoinQr, RoomPatternCard } from "@/components/live/JoinExtras";
 import { QuestionSound } from "@/components/AudioField";
 import { HostOpenAnswers, HostQuestionPicture, HostResults, HostSlide, type HostClosed, type HostQuestion } from "@/components/live/HostQuestion";
-import { NO_REACTIONS, reactionCounts, type ReactionCounts } from "@/lib/media";
+import { embedUrl, NO_REACTIONS, reactionCounts, type ReactionCounts, type SlideVideo, type StoredVideo } from "@/lib/media";
 import { questionSpeech, ReadAloudButton, useAutoRead, useReadAloudSetting } from "@/lib/readAloud";
 import { type Pick, pickOf } from "@/lib/questionTypes";
 import { BrainstormResults, BrainstormWall, ClassAnswerPanel, type IdeasState, LectureSummary, type SummaryRow }
@@ -148,7 +148,7 @@ function HostScreen() {
   const [players, setPlayers] = useState<Player[]>([]);
   // The server lists at most 200 names; the count is always the full number.
   const [playerCount, setPlayerCount] = useState(0);
-  const [intro, setIntro] = useState<{ index: number; total: number; startsAt: number } | null>(null);
+  const [intro, setIntro] = useState<{ index: number; total: number; startsAt: number | null; clip?: StoredVideo | null } | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
   const [answered, setAnswered] = useState({ answered: 0, expected: 0 });
   // Students with extra time (wave 1, F4b) still answering after the class's time: a count, never names.
@@ -215,6 +215,12 @@ function HostScreen() {
         setSuspected((m.suspected as Suspected[] | undefined) ?? []);
         const phase = String(m.phase);
         if (phase === "LOBBY") setView("lobby");
+        // Gap 10: a clip holds the pause until the teacher asks the question, so a reconnecting host sees it again.
+        if (phase === "INTRO" && m.intro) {
+          const in_ = m.intro as Record<string, unknown>;
+          setIntro({ index: Number(in_.index), total: Number(in_.total), startsAt: null, clip: (in_.clip as StoredVideo | undefined) ?? null });
+          setView("intro");
+        }
         if (phase === "QUESTION" && m.question) {
           setIdeas((m.ideas as IdeasState | undefined) ?? null);
           setQuestion(m.question as unknown as Question);
@@ -253,7 +259,8 @@ function HostScreen() {
         setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
         break;
       case "intro":
-        setIntro({ index: Number(m.index), total: Number(m.total), startsAt: Number(m.startsAt) });
+        setIntro({ index: Number(m.index), total: Number(m.total),
+          startsAt: m.startsAt != null ? Number(m.startsAt) : null, clip: (m.clip as StoredVideo | undefined) ?? null });
         setView("intro");
         break;
       case "question":
@@ -504,7 +511,7 @@ function HostScreen() {
           </>
         )}
 
-        {view === "intro" && intro && <Intro intro={intro} serverNow={serverNow} grade={look} />}
+        {view === "intro" && intro && <Intro intro={intro} serverNow={serverNow} grade={look} onAsk={() => send("next")} />}
 
         {view === "question" && question && pickFor(question) === "none" && (
           <HostSlide question={question} last={question.index + 1 >= question.total} lastLabel={finishLabel(ranked, mode)}
@@ -787,8 +794,25 @@ function TeamLobby({ players, teamCount, names, canMove, onMove, onKick }: {
   );
 }
 
-function Intro({ intro, serverNow, grade }: { intro: { index: number; total: number; startsAt: number }; serverNow: () => number; grade: number | null }) {
-  const left = useCountdown(intro.startsAt, serverNow);
+function Intro({ intro, serverNow, grade, onAsk }: {
+  intro: { index: number; total: number; startsAt: number | null; clip?: StoredVideo | null };
+  serverNow: () => number; grade: number | null; onAsk: () => void;
+}) {
+  const left = useCountdown(intro.startsAt ?? 0, serverNow);
+  if (intro.clip) {
+    // Gap 10: the clip to watch before this question holds the pause; the teacher presses play, then Ask the question.
+    return (
+      <div className="gl-intro gl-in gl-intro-clip">
+        <h2>Question {intro.index + 1} of {intro.total}</h2>
+        <div className="slide-video">
+          <iframe src={embedUrl(intro.clip)} title={"Video for question " + (intro.index + 1)} loading="lazy" allowFullScreen
+                  allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin"
+                  sandbox="allow-scripts allow-same-origin allow-presentation" />
+        </div>
+        <button type="button" className="btn btn-primary" onClick={onAsk}>Ask the question</button>
+      </div>
+    );
+  }
   return (
     <div className="gl-intro gl-in">
       <h2>Question {intro.index + 1} of {intro.total}</h2>

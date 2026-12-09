@@ -14,6 +14,8 @@ export interface SheetSource {
   /** The type's own content and key: accept, answer/unit/tol, order, blanks, categories/catItems, pairs, back, min/max… */
   payload: Record<string, unknown> | null;
   explanation?: string | null;
+  /** A clip to watch first (gap 10), on a slide or any other question; null/undefined for none. */
+  video?: { id: string; start?: number | null; end?: number | null } | null;
 }
 
 export type SheetBody =
@@ -27,9 +29,9 @@ export type SheetBody =
   | { as: "scale"; min: number; max: number; lowLabel: string; highLabel: string };
 
 export type SheetItem =
-  | { kind: "slide"; source: number; title: string | null; text: string }
+  | { kind: "slide"; source: number; title: string | null; text: string; video: string | null }
   | { kind: "question"; source: number; number: number; type: string; text: string; instruction: string;
-      body: SheetBody; key: string | null; explanation: string | null };
+      body: SheetBody; key: string | null; explanation: string | null; video: string | null };
 
 export interface Sheet {
   items: SheetItem[];
@@ -40,6 +42,20 @@ export interface Sheet {
 /** A, B, C… for choices on paper. */
 export function letter(i: number): string {
   return String.fromCharCode(65 + i);
+}
+
+/** "Watch https://youtu.be/dQw4w9WgXcQ from 0:40 to 1:15" (gap 10); null when there is no clip. */
+export function videoLine(video: { id: string; start?: number | null; end?: number | null } | null | undefined): string | null {
+  if (!video) return null;
+  const start = video.start && video.start > 0 ? video.start : 0;
+  const link = "https://youtu.be/" + video.id;
+  const from = clockText(start);
+  return video.end ? `Watch ${link} from ${from} to ${clockText(video.end)}` : `Watch ${link} from ${from}`;
+}
+
+function clockText(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
 
 const SCREEN_ONLY = new Set(["PIN_ANSWER", "DROP_PIN", "LABEL_DIAGRAM"]);
@@ -59,12 +75,12 @@ export function worksheet(questions: SheetSource[]): Sheet {
     }
     const p = q.payload ?? {};
     if (q.type === "SLIDE") {
-      items.push({ kind: "slide", source, title: str(p.title), text: q.text });
+      items.push({ kind: "slide", source, title: str(p.title), text: q.text, video: videoLine(q.video) });
       return;
     }
     const [instruction, body, key] = paper(q, p);
     items.push({ kind: "question", source, number: ++number, type: q.type, text: body.as === "blanks" ? "" : q.text,
-      instruction, body, key, explanation: q.explanation?.trim() || null });
+      instruction, body, key, explanation: q.explanation?.trim() || null, video: videoLine(q.video) });
   });
   return { items, leftOut };
 }

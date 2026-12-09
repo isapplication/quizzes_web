@@ -448,6 +448,8 @@ export default function AssignmentPage() {
               <span>{handInMode ? savedText(state) : rightSoFar(state)}</span>
             </div>
             {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} />}
+            {/* Gap 10: a clip to watch first, shown above the question. */}
+            {q.video && <SlideMedia video={q.video} title={"Question " + (q.index + 1)} />}
             {q.visual && <span className="question-visual-big" aria-hidden="true">{q.visual}</span>}
             <div className="question-text-row">
               <div className="question-text"><MathText text={q.text} /></div>

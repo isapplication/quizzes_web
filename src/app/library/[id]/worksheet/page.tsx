@@ -39,7 +39,9 @@ function LibraryWorksheet() {
                  const all = (x as { correctIndexes?: number[] }).correctIndexes;
                  return { type: x.type, text: x.text, choices: x.choices, explanation: x.explanation,
                    payload: x.payload as Record<string, unknown> | null,
-                   correctIndexes: all ?? (x.correctIndex >= 0 ? [x.correctIndex] : []) };
+                   correctIndexes: all ?? (x.correctIndex >= 0 ? [x.correctIndex] : []),
+                   video: (x.payload as Record<string, unknown> | null)?.video as
+                     { id: string; start?: number | null; end?: number | null } | null | undefined };
                })} />
   );
 }

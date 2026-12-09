@@ -249,7 +249,8 @@ function Editor() {
             <QuestionForm key={selected} index={selected} q={q} total={questions.length} problem={notReady[selected]} grade={quiz.grade} subject={quiz.subject}
                           onChange={(patch) => update(selected, patch)} onType={(t) => setQuestionsAndSave(questions.map((x, k) => (k === selected ? changeType(x, t) : x)))}
                           onMove={(by) => move(selected, by)}
-                          onCopy={() => copy(selected)} onRemove={() => remove(selected)} />
+                          onCopy={() => copy(selected)} onRemove={() => remove(selected)}
+                          previousVideo={selected > 0 ? questions[selected - 1].payload.video ?? null : undefined} />
           )}
         </section>
       </div>

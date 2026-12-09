@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { letter, mixed, parts, type SheetSource, worksheet } from "../../lib/worksheet";
+import { letter, mixed, parts, type SheetSource, videoLine, worksheet } from "../../lib/worksheet";
 
 const q = (type: string, extra: Partial<SheetSource> = {}): SheetSource =>
   ({ type, text: type + " question", choices: [], correctIndexes: [], payload: null, ...extra });
@@ -89,5 +89,12 @@ describe("worksheet helpers", () => {
     expect(mixed(["a", "b"], "x")).toEqual(["b", "a"]);
     expect(mixed(["only"], "x")).toEqual(["only"]);
     for (const seed of ["a", "b", "c", "d", "e"]) expect(mixed([1, 2, 3], seed)).not.toEqual([1, 2, 3]);
+  });
+
+  it("writes a line for a question's clip (gap 10), or none without one", () => {
+    expect(videoLine(null)).toBeNull();
+    expect(videoLine({ id: "dQw4w9WgXcQ", start: 40, end: 75 })).toBe("Watch https://youtu.be/dQw4w9WgXcQ from 0:40 to 1:15");
+    expect(videoLine({ id: "dQw4w9WgXcQ", end: 30 })).toBe("Watch https://youtu.be/dQw4w9WgXcQ from 0:00 to 0:30");
+    expect(videoLine({ id: "dQw4w9WgXcQ" })).toBe("Watch https://youtu.be/dQw4w9WgXcQ from 0:00");
   });
 });

@@ -216,7 +216,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [teamName, setTeamName] = useState<string | null>(null);
   // Team talk: true until answers open on this question (the server refuses answers before then anyway).
   const [talking, setTalking] = useState(false);
-  const [intro, setIntro] = useState<{ index: number; total: number; startsAt: number } | null>(null);
+  const [intro, setIntro] = useState<{ index: number; total: number; startsAt: number | null; clip: boolean } | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -335,7 +335,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setTeamName((m.teamName as string) ?? null);
         break;
       case "intro":
-        setIntro({ index: Number(m.index), total: Number(m.total), startsAt: Number(m.startsAt) });
+        setIntro({ index: Number(m.index), total: Number(m.total),
+          startsAt: m.startsAt != null ? Number(m.startsAt) : null, clip: m.clip === true });
         setResult(null);
         setView("intro");
         break;
@@ -895,14 +896,23 @@ function TalkUntil({ until, serverNow, onDone }: { until: number; serverNow: () 
 }
 
 function IntroCountdown({ intro, serverNow, tick }: {
-  intro: { index: number; total: number; startsAt: number };
+  intro: { index: number; total: number; startsAt: number | null; clip: boolean };
   serverNow: () => number;
   tick: () => void;
 }) {
-  const left = useCountdown(intro.startsAt, serverNow);
+  const left = useCountdown(intro.startsAt ?? 0, serverNow);
   useEffect(() => {
     if (left > 0) tick();
   }, [left]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Gap 10: a clip holds the pause on the classroom screen; this phone just says to watch it, with no countdown.
+  if (intro.clip) {
+    return (
+      <div className="gl-intro gl-in">
+        <h2>Question {intro.index + 1} of {intro.total}</h2>
+        <p style={{ margin: 0 }}>Watch the class screen</p>
+      </div>
+    );
+  }
   return (
     <div className="gl-intro gl-in">
       <h2>Question {intro.index + 1} of {intro.total}</h2>
