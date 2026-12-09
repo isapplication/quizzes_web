@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { lastYearText, onlyLastYear, previousRange } from "../../lib/lastYear";
 
 const line = (standard: string, level: "MASTERED" | "DEVELOPING" | "NEEDS_HELP" | "NOT_ENOUGH_DATA", percent = 70) =>
-  ({ standard, level, percent, answered: 12, weekly: [] });
+  ({ standard, level, percent, answered: 12, weekly: [], due: false });
 
 describe("last year's level (Part run P12)", () => {
   it("asks for the period of the same length just before", () => {

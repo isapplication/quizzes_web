@@ -3,7 +3,7 @@ import { climbText, learnPath, nextStep, rightInARowToGoal, stepText, practiseNo
 import type { Level, StandardLine } from "../../lib/trends";
 
 const line = (standard: string, level: Level, percent: number, answered = 10): StandardLine =>
-  ({ standard, level, percent, answered, weekly: [] });
+  ({ standard, level, percent, answered, weekly: [], due: false });
 
 describe("learn path", () => {
   it("puts the weakest first, then building, then new, then mastered", () => {

@@ -190,7 +190,8 @@ export function StudentStandardsList({ studentId, from, to, own, hideWhenEmpty, 
           <tbody>
             {data.standards.map((s) => (
               <tr key={s.standard}>
-                <th scope="row">{s.standard}{data.texts?.[s.standard] && <StandardWords text={data.texts[s.standard]} />}</th>
+                <th scope="row">{s.standard}{data.texts?.[s.standard] && <StandardWords text={data.texts[s.standard]} />}
+                  {s.due && <span className="chip chip-warn" title="One of this skill's questions is due for review">Review soon</span>}</th>
                 <td><LevelBadge level={s.level} percent={s.percent} answered={s.answered} /></td>
                 {earlier && <td className="muted">{lastYearText(earlier.get(s.standard))}</td>}
                 <td className="num">{s.answered}</td>

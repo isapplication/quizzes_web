@@ -31,7 +31,8 @@ export interface StandardSummary {
   /** Each code's text from a standard set, when one has it. */
   texts?: Record<string, StandardText>;
 }
-export interface StandardLine { standard: string; answered: number; percent: number; level: Level; weekly: StandardWeek[] }
+/** `due`: New gaps run N16 — one of this standard's questions is due now for the student's spaced review. */
+export interface StandardLine { standard: string; answered: number; percent: number; level: Level; weekly: StandardWeek[]; due: boolean }
 export interface StudentStandards {
   userId: string; name: string; from: string; to: string;
   minAnswers: number; masteredAt: number; needsHelpBelow: number; standards: StandardLine[];
