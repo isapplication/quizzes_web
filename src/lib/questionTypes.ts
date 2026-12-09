@@ -3,6 +3,7 @@
  * small pure helpers the player, host and assignment screens share (slider steps, how an answer key reads, typed-answer
  * normalising). The server decides every score; these helpers only shape what people see and send.
  */
+import type { QuestionAudio } from "./media";
 import { type MediaRef, type SlideVideo, videoProblem } from "./media";
 
 export type QType = "QUIZ" | "TRUE_FALSE" | "MULTI_SELECT" | "POLL" | "TYPE_ANSWER" | "SLIDER" | "PUZZLE" | "CATEGORISE" | "SLIDE"
@@ -164,6 +165,8 @@ export interface EditorPayload {
   video?: SlideVideo | null;
   /** FILL_BLANKS: per gap (in the order of the ___ marks in the text), its accepted answers. */
   blanks?: string[][];
+  /** Gap 5: the question's sound clip (any type); the server adds a signed url when it sends it. */
+  audio?: QuestionAudio | null;
 }
 
 /** One question in the editor. {@code correctIndexes} is empty until the teacher marks the right answer(s). */
@@ -329,6 +332,8 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
     payload.title = typeof p.title === "string" ? p.title : "";
     payload.video = videoOf(p.video);
   }
+  const clip = audioOf(p.audio);
+  if (clip) payload.audio = clip;
   const image = mediaOf(raw.image);
   const pictures = Array.isArray(raw.choiceImages) ? (raw.choiceImages as unknown[]).map(mediaOf) : [];
   return {
@@ -363,8 +368,19 @@ export function changeType(q: EditorQuestion, type: QType): EditorQuestion {
   }
   if (type === "SLIDE") next.text = q.text.slice(0, LIMITS.slideText);
   if (type === "FILL_BLANKS") next.payload = { blanks: fitBlanks([], gapCount(q.text)) };
+  // A sound clip fits every type, so it stays (gap 5).
+  if (q.payload.audio) next.payload = { ...next.payload, audio: q.payload.audio };
   if (q.type === "SLIDE") next.text = q.text.slice(0, LIMITS.question);
   return next;
+}
+
+/** A question's sound clip as the server sent it (gap 5), or null when there is none. */
+export function audioOf(raw: unknown): QuestionAudio | null {
+  if (!raw || typeof raw !== "object") return null;
+  const a = raw as Record<string, unknown>;
+  if (typeof a.mediaId !== "string" || !a.mediaId) return null;
+  return { mediaId: a.mediaId, label: typeof a.label === "string" ? a.label : "",
+    url: typeof a.url === "string" ? a.url : null, removed: a.removed === true ? true : null };
 }
 
 /** A picture with its description: only such a picture is sent (the API refuses one without). */
@@ -468,6 +484,9 @@ export function toServer(q: EditorQuestion) {
   if (REVEAL_TYPES.includes(q.type) && q.payload.reveal === true && q.image) {
     payload = { ...payload, reveal: true };
   }
+  // Gap 5: a sound clip on any type goes up as its id and label; the signed address is the server's to add.
+  const clip = q.payload.audio;
+  if (clip?.mediaId) payload = { ...payload, audio: { mediaId: clip.mediaId, label: (clip.label ?? "").trim() } };
   return {
     type: q.type,
     text: q.text,

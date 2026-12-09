@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { AnswerShape, shapeName, shapeNumber } from "@/components/AnswerShape";
 import { MathTools } from "@/components/MathText";
 import { PictureField } from "@/components/PictureField";
+import { AudioField } from "@/components/AudioField";
 import { StandardField } from "@/components/StandardField";
 import { POINTS, TIMES } from "@/lib/content";
 import { AreaEditor } from "@/components/ImageQuestion";
@@ -92,6 +93,10 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
         </div>
       )}
       {slide && <VideoFields video={q.payload.video ?? null} onChange={(video) => setPayload({ video })} />}
+      <div className="field">
+        <span className="field-label">Sound (optional)</span>
+        <AudioField value={q.payload.audio ?? null} onChange={(audio) => setPayload({ audio })} />
+      </div>
 
       {(q.type === "QUIZ" || q.type === "TRUE_FALSE" || q.type === "MULTI_SELECT" || q.type === "POLL") && (
         <ChoiceFields q={q} onChange={onChange} pictures={pictures} />

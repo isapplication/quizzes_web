@@ -2103,3 +2103,11 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
   .worksheet-q, .worksheet-slide { border-block-end-color: #bbb; }
   .worksheet-key.new-page { break-before: page; margin-block-start: 0; }
 }
+
+/* Gap 5: a question's sound clip. The browser's own player, with what the clip is in words above it. */
+.question-sound { margin: 0; display: grid; gap: 6px; justify-items: center; }
+.question-sound figcaption { font-size: 15px; }
+.question-sound audio { width: min(100%, 420px); }
+.question-sound.dark figcaption, .question-sound-gone.dark { color: var(--on-dark); }
+.question-sound-gone { margin: 0; text-align: center; font-size: 15px; }
+.audio-field-player { width: min(100%, 420px); }

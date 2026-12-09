@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  blank, changeType, decimalsOf, type EditorQuestion, formatNumber, fromServer, keyText, missing, normaliseTyped, onStep,
+  audioOf, blank, changeType, decimalsOf, type EditorQuestion, formatNumber, fromServer, keyText, missing, normaliseTyped, onStep,
   outcomeOf, pickOf, position, QTYPES, sliderStart, snap, stepCount, toggle, toServer,
 } from "../../lib/questionTypes";
 import { SHAPE_NAMES, shapeName, shapeNumber } from "../../components/AnswerShape";
@@ -255,5 +255,28 @@ describe("small pieces", () => {
     expect(typedAnswer.choices([0, 2])).toEqual({ choices: [0, 2], answer: { choices: [0, 2] } });
     expect(typedAnswer.value(7.5)).toEqual({ value: 7.5, answer: { value: 7.5 } });
     expect(typedAnswer.seen()).toEqual({ answer: {} });
+  });
+});
+
+describe("a question's sound clip (gap 5)", () => {
+  const clip = { mediaId: "8f1c7d4e-0000-4000-8000-000000000001", label: "  The word, said twice ", url: "/api/v1/media/x?e=1&s=2" };
+
+  it("comes from the server on any type and goes back as its id and trimmed label, never its address", () => {
+    const q = fromServer({ type: "TYPE_ANSWER", text: "Spell the word you hear", payload: { accept: ["necessary"], audio: clip } });
+    expect(q.payload.audio).toEqual({ mediaId: clip.mediaId, label: clip.label, url: clip.url, removed: null });
+    const sent = toServer(q);
+    expect(sent.payload).toEqual({ accept: ["necessary"], audio: { mediaId: clip.mediaId, label: "The word, said twice" } });
+  });
+
+  it("stays when the question changes type, and a question without one sends none", () => {
+    const q = fromServer({ type: "QUIZ", text: "Which instrument?", choices: ["Drum", "Flute"], correctIndexes: [0], payload: { audio: clip } });
+    expect(changeType(q, "POLL").payload.audio?.mediaId).toBe(clip.mediaId);
+    expect(toServer(blank("QUIZ")).payload).not.toHaveProperty("audio");
+  });
+
+  it("reads only a clip with an id, and keeps a removed one marked", () => {
+    expect(audioOf(null)).toBeNull();
+    expect(audioOf({ label: "no id" })).toBeNull();
+    expect(audioOf({ mediaId: "m1", removed: true })).toEqual({ mediaId: "m1", label: "", url: null, removed: true });
   });
 });

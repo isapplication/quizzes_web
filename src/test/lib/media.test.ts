@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  clock, embedUrl, newFloaters, NO_REACTIONS, parseTime, pictureProblem, REACTIONS, reactionCounts, shown, videoProblem, visibleText,
+  audioProblem, clock, embedUrl, newFloaters, NO_REACTIONS, parseTime, pictureProblem, REACTIONS, reactionCounts, shown, videoProblem, visibleText,
 } from "../../lib/media";
 
 describe("pictureProblem", () => {
@@ -92,5 +92,19 @@ describe("reactions", () => {
     expect(newFloaters([1, 1, 1, 1, 1], [1, 1, 1, 1, 1])).toEqual([]);
     expect(newFloaters([5, 5, 5, 5, 5], [2, 2, 2, 2, 2])).toEqual([]);
     expect(newFloaters([0, 0, 0, 0, 0], [100, 100, 0, 0, 0], 12)).toHaveLength(12);
+  });
+});
+
+describe("audioProblem: a sound file chosen for a question (gap 5)", () => {
+  it("takes the common sound files and leaves a file with no type to the server", () => {
+    expect(audioProblem({ type: "audio/mpeg", size: 1000 })).toBeNull();
+    expect(audioProblem({ type: "audio/x-m4a", size: 1000 })).toBeNull();
+    expect(audioProblem({ type: "", size: 1000 })).toBeNull();
+  });
+
+  it("refuses other kinds, empty files and files over 10 MB in plain words", () => {
+    expect(audioProblem({ type: "video/mp4", size: 1000 })).toBe("Choose a sound file: MP3, M4A, OGG, WAV or WebM.");
+    expect(audioProblem({ type: "audio/mpeg", size: 0 })).toBe("That file is empty. Choose another sound file.");
+    expect(audioProblem({ type: "audio/mpeg", size: 12 * 1024 * 1024 })).toBe("That sound file is 12.0 MB. Choose one up to 10 MB.");
   });
 });

@@ -20,6 +20,7 @@ import { formatPin } from "@/lib/pin";
 import { isCharacter } from "@/lib/characters";
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { JoinQr, RoomPatternCard } from "@/components/live/JoinExtras";
+import { QuestionSound } from "@/components/AudioField";
 import { HostOpenAnswers, HostQuestionPicture, HostResults, HostSlide, type HostClosed, type HostQuestion } from "@/components/live/HostQuestion";
 import { NO_REACTIONS, reactionCounts, type ReactionCounts } from "@/lib/media";
 import { questionSpeech, ReadAloudButton, useAutoRead, useReadAloudSetting } from "@/lib/readAloud";
@@ -532,6 +533,7 @@ function HostScreen() {
               ? <QuestionImageView image={question.image} reveal openedAt={question.talkEndsAt ?? question.openedAt}
                                    closesAt={question.closesAt} serverNow={serverNow} />
               : <HostQuestionPicture question={question} />)}
+            <QuestionSound audio={question.audio} />
             {pickFor(question) === "ideas" && playersJoin && ideas && ideas.index === question.index ? (
               <BrainstormWall state={ideas} onHide={(id) => send("hide", { index: question.index, id })}
                               onMerge={(ids) => send("merge", { index: question.index, ids })}

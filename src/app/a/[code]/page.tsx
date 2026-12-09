@@ -19,6 +19,7 @@ import { gapCount, keyText, outcomeOf, pickOf } from "@/lib/questionTypes";
 import { LoadingState } from "@/components/ui/States";
 import { MathText } from "@/components/MathText";
 import { PinForm } from "@/components/ImageQuestion";
+import { QuestionSound } from "@/components/AudioField";
 import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
 import { SlideMedia } from "@/components/live/SlideExtras";
@@ -400,6 +401,7 @@ export default function AssignmentPage() {
             )}
             {q.visual && <span className="question-visual-big" aria-hidden="true">{q.visual}</span>}
             <div className="question-text"><MathText text={q.text} /></div>
+            {!feedback && <QuestionSound audio={q.audio} dark />}
             {q.type !== "CARD" || !feedback ? (
               <ActivityRound key={q.index} q={q} feedback={feedback} busy={busy} onAnswer={answer} />
             ) : null}
@@ -426,6 +428,7 @@ export default function AssignmentPage() {
               <h1>{q.title}</h1>
               {q.text && <p><MathText text={q.text} /></p>}
               <SlideMedia picture={q.image} video={q.video} title={q.title ?? "Slide"} />
+              <QuestionSound audio={q.audio} />
             </article>
             <div className="row pub-center-row">
               <button type="button" className="btn btn-primary pub-play-btn" disabled={busy} onClick={() => answer(typedAnswer.seen())} autoFocus>
@@ -448,6 +451,7 @@ export default function AssignmentPage() {
               <ReadAloudButton text={questionSpeech(q.text, q.choices, q.choiceImages)} />
             </div>
             {pick !== "point" && <Picture picture={q.image} className="stage-q-picture" main />}
+            <QuestionSound audio={q.audio} dark />
             {pick === "one" && (
               <div className="answer-grid">
                 {q.choices.map((c, i) => <AnswerTile key={i} index={i} text={c} picture={q.choiceImages?.[i]} disabled={busy} keyNumber={i + 1}

@@ -1,5 +1,7 @@
 "use client";
 
+import { QuestionSound } from "@/components/AudioField";
+import type { QuestionAudio } from "@/lib/media";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GameTile, GameTimer, ordinal, TeamBadge, useCountdown } from "./Stage";
 import { AnswerShape, shapeNumber } from "./AnswerShape";
@@ -58,6 +60,8 @@ interface Question {
   maxLength?: number;
   /** Wave 2f: the question's picture (pin questions draw on it) and each answer's picture (null where an answer has none). */
   image?: ShownPicture;
+  /** Gap 5: the question's sound clip; the student presses play (handy with headphones). */
+  audio?: QuestionAudio | null;
   choiceImages?: (ShownPicture | null)[];
   /** Wave 2h: whether the picture uncovers in steps (quiz, type answer). */
   reveal?: boolean;
@@ -543,6 +547,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               ? <QuestionImageView image={question.image} reveal openedAt={question.talkEndsAt ?? question.openedAt}
                                    closesAt={question.closesAt} serverNow={serverNow} />
               : <Picture picture={question.image} className="gl-q-picture" main />)}
+            {!compact && <QuestionSound audio={question.audio} />}
             {pick === "point" && question.image && (
               <PinForm key={question.index} variant="game" image={question.image}
                        onSubmit={(point) => send({ answer: { point } }, { shape: null, text: `Pin at ${Math.round(point.x * 100)}% across, ${Math.round(point.y * 100)}% down` })} />

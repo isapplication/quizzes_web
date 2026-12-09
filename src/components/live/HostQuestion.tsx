@@ -1,5 +1,7 @@
 "use client";
 
+import { QuestionSound } from "@/components/AudioField";
+import type { QuestionAudio } from "@/lib/media";
 import type { CSSProperties } from "react";
 import { MathText } from "@/components/MathText";
 import { Picture } from "@/components/Picture";
@@ -34,6 +36,8 @@ export interface HostQuestion {
   reveal?: boolean;
   /** Wave 2g: a slide's YouTube clip. */
   video?: { id: string; start?: number | null; end?: number | null } | null;
+  /** Gap 5: the question's sound clip, played from the classroom screen. */
+  audio?: QuestionAudio | null;
 }
 
 /** The question's picture above its text on the classroom screen (and nothing when there is none). */
@@ -484,6 +488,7 @@ export function HostSlide({ question, last, lastLabel = "Show podium", onNext, r
         <h1 className="gl-slide-title"><MathText text={question.title ?? ""} /></h1>
         {question.text && <p className="gl-slide-text"><MathText text={question.text} /></p>}
         <SlideMedia picture={question.image} video={question.video} title={question.title ?? "Slide"} />
+        <QuestionSound audio={question.audio} />
       </article>
       <ReactionWall reactions={reactions} />
     </>

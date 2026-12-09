@@ -1,7 +1,7 @@
 /** Assignments: a quiz done at each student's own pace, by link or for a class (starter-library plan, Step 3a). */
 import type { ReportQuestion } from "@/components/QuestionResult";
 import type { ArcadeTurn, ArcadeWorld, Game } from "@/lib/arcade";
-import type { ShownPicture } from "@/lib/media";
+import type { QuestionAudio, ShownPicture } from "@/lib/media";
 import type { ShownBrand } from "@/lib/me";
 import type { AnswerKey, Pick } from "@/lib/questionTypes";
 
@@ -153,6 +153,8 @@ export interface PlayQuestion {
   choiceImages?: (ShownPicture | null)[] | null;
   /** Wave 2g: a slide's YouTube clip, played on the student's device. */
   video?: { id: string; start?: number | null; end?: number | null } | null;
+  /** Gap 5: the question's sound clip, with its signed link (or removed). */
+  audio?: QuestionAudio | null;
   /** 1, or 2 or 3 when a practice assignment brings the question back. */
   tryNumber?: number;
 }
