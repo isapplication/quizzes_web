@@ -33,6 +33,10 @@ export interface AssignmentSummary {
   /** Arcade (V64): the game students play as they answer, and the answers between build breaks (missing: none). */
   game?: Game;
   breakEvery?: number;
+  /** The schedule (gap 2): when students can start; late work taken after the due time; open only because of that. */
+  opensAt?: string;
+  allowLate?: boolean;
+  late?: boolean;
 }
 
 /**
@@ -59,7 +63,9 @@ export interface AssignmentResults {
     /** Right at any try: a practice assignment's "right by the third try" (else the same as correct). */
     rightInTheEnd?: number;
     /** A game assignment: how many things the student built in their world ("Oasis: 6 of 8 built"); else null. */
-    built?: number | null }[];
+    built?: number | null;
+    /** Finished after the due time (an assignment that takes late work; missing from an older server). */
+    late?: boolean }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
   questions: (ReportQuestion & { rightInTheEnd?: number })[];
 }
@@ -94,6 +100,8 @@ export interface MyAssignment {
   cardsKnown?: number | null;
   /** Open, not finished, and due within 24 hours (missing from an older server). */
   dueSoon?: boolean;
+  /** Past its due time and still taking late work (missing from an older server). */
+  late?: boolean;
 }
 
 export interface PlayInfo {
@@ -103,7 +111,10 @@ export interface PlayInfo {
   brand: ShownBrand;
   questions: number;
   dueAt: string | null;
-  state: "OPEN" | "CLOSED" | "NOT_YET";
+  /** LATE: past the due time, still taking late work. */
+  state: "OPEN" | "CLOSED" | "NOT_YET" | "LATE";
+  /** When it opens (the page says so before then; missing from an older server). */
+  opensAt?: string;
   joinAs: "SIGNED_IN" | "GUEST" | "SIGN_IN_FIRST";
   name: string | null;
   signInUrl: string | null;
@@ -245,8 +256,44 @@ export function dueSoonText(a: { dueAt: string | null; dueSoon?: boolean; status
   return due.toDateString() === now.toDateString() ? "Due today" : "Due tomorrow";
 }
 
+/** "Tue 4 Nov, 15:00" in the viewer's own time zone. */
+export function whenText(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
 /** "Due Tue 4 Nov, 15:00" in the viewer's own time zone, or null. */
 export function dueText(dueAt: string | null): string | null {
   if (!dueAt) return null;
-  return "Due " + new Date(dueAt).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return "Due " + whenText(dueAt);
+}
+
+/** "Opens Tue 4 Nov, 15:00" while it has not opened yet, else null. */
+export function opensText(opensAt: string | undefined | null, now: Date = new Date()): string | null {
+  if (!opensAt || new Date(opensAt) <= now) return null;
+  return "Opens " + whenText(opensAt);
+}
+
+/**
+ * The teacher's line for an assignment's schedule: "Opens Tue 4 Nov, 09:00 · Due Fri 7 Nov, 15:00 · late work
+ * accepted", "No due date", "Closed" (by the teacher) or "Past due, taking late work".
+ */
+export function scheduleText(a: { dueAt: string | null; closedAt: string | null; opensAt?: string; allowLate?: boolean;
+                               late?: boolean }, now: Date = new Date()): string {
+  if (a.closedAt) return "Closed";
+  const parts = [opensText(a.opensAt, now), a.late ? "Past due, taking late work" : dueText(a.dueAt) ?? "No due date"];
+  if (a.dueAt && a.allowLate && !a.late) parts.push("late work accepted");
+  return parts.filter(Boolean).join(" · ");
+}
+
+/** An instant as a datetime-local input's value, in the viewer's own time zone ("2026-12-09T15:30"); "" for none. */
+export function toLocalInput(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+/** A datetime-local input's value (the viewer's own time) as an instant for the API; null when empty. */
+export function fromLocalInput(value: string): string | null {
+  return value ? new Date(value).toISOString() : null;
 }

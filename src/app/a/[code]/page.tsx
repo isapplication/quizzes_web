@@ -14,7 +14,7 @@ import { AnswerTile } from "@/components/Stage";
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { api, ApiError } from "@/lib/api";
 import { BlanksForm, CategoriseForm, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, SliderForm, TypeAnswerForm } from "@/components/AnswerInputs";
-import { ACTIVITY_TYPES, ActivityAnswer, Answered, dueText, PlayInfo, PlayState, tryText, type TypedAnswer, typedAnswer } from "@/lib/assignments";
+import { ACTIVITY_TYPES, ActivityAnswer, Answered, dueText, PlayInfo, whenText, PlayState, tryText, type TypedAnswer, typedAnswer } from "@/lib/assignments";
 import { gapCount, keyText, outcomeOf, pickOf } from "@/lib/questionTypes";
 import { LoadingState } from "@/components/ui/States";
 import { MathText } from "@/components/MathText";
@@ -26,6 +26,11 @@ import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
 import { useNumberKeys } from "@/lib/numberKeys";
 
 /** This device's key for the attempt at one assignment, kept so a reload carries on. */
+/** Students can start or carry on: open, or past the due time with late work taken (gap 2). */
+function startable(info: PlayInfo): boolean {
+  return info.state === "OPEN" || info.state === "LATE";
+}
+
 function keyName(code: string) {
   return "quizplayo.assignment." + code.toUpperCase();
 }
@@ -238,11 +243,20 @@ export default function AssignmentPage() {
               <h1 className="pub-start-title">{info.title}</h1>
             </div>
             {info.state === "CLOSED" && <div className="alert alert-warning">This assignment has closed. Ask your teacher if you need more time.</div>}
-            {info.state === "NOT_YET" && <div className="alert alert-warning">This assignment hasn&apos;t opened yet.</div>}
+            {info.state === "NOT_YET" && (
+              <div className="alert alert-warning">
+                This assignment hasn&apos;t opened yet.{info.opensAt && <> It opens {whenText(info.opensAt)}: come back to this link then.</>}
+              </div>
+            )}
+            {info.state === "LATE" && (
+              <div className="alert alert-warning">
+                This was due{info.dueAt && <> {whenText(info.dueAt)}</>}. Your teacher still takes late work: you can do it now, and it shows as late.
+              </div>
+            )}
             {info.game === "OASIS" && (
               <p className="pub-flush">This assignment is a game too: right answers grow your own oasis. Wrong answers never take anything away.</p>
             )}
-            {info.state === "OPEN" && info.joinAs === "SIGNED_IN" && (
+            {startable(info) && info.joinAs === "SIGNED_IN" && (
               <>
                 <p>You&apos;re doing it as <strong>{info.name}</strong>: your answers are saved, and you can carry on from any device.</p>
                 <button className="btn btn-primary btn-block pub-play-btn" type="button" disabled={busy} onClick={() => start()}>
@@ -250,7 +264,7 @@ export default function AssignmentPage() {
                 </button>
               </>
             )}
-            {info.state === "OPEN" && info.joinAs === "GUEST" && (
+            {startable(info) && info.joinAs === "GUEST" && (
               <form className="stack" onSubmit={start}>
                 <label htmlFor="nickname" className="pub-nick-label">Your name</label>
                 <input id="nickname" type="text" autoComplete="nickname" value={nickname} maxLength={20} autoFocus
@@ -263,7 +277,7 @@ export default function AssignmentPage() {
                 </button>
               </form>
             )}
-            {info.state === "OPEN" && info.joinAs === "SIGN_IN_FIRST" && (
+            {startable(info) && info.joinAs === "SIGN_IN_FIRST" && (
               <>
                 <div className="alert alert-warning">
                   This assignment is for signed-in students of {info.workspaceName}. Sign in, and you&apos;ll come straight back to it.

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { AssignmentSummary, dueText } from "@/lib/assignments";
+import { AssignmentSummary, dueText, fromLocalInput, opensText } from "@/lib/assignments";
 import { BREAK_CHOICES, gameCardText, type Game } from "@/lib/arcade";
 import { isIndependent, useMe } from "@/lib/me";
 import { ShareLinks } from "@/components/ShareLinks";
@@ -11,7 +11,7 @@ import type { HostTarget } from "@/components/HostGame";
 
 /**
  * "Assign it": the same quiz done at each student's own pace instead of live. For a class (its students see it on
- * their home page) or anyone with the link, with an optional due time; then the link to share.
+ * their home page) or anyone with the link, with an optional open time, due time and late work; then the link to share.
  */
 export function AssignBox({ target }: { target: HostTarget }) {
   const me = useMe();
@@ -20,6 +20,9 @@ export function AssignBox({ target }: { target: HostTarget }) {
   const [signedInOnly, setSignedInOnly] = useState(false);
   const [practice, setPractice] = useState(false);
   const [due, setDue] = useState("");
+  // The schedule (gap 2): empty opens it now; late work only means something with a due time.
+  const [opens, setOpens] = useState("");
+  const [allowLate, setAllowLate] = useState(false);
   const [shuffle, setShuffle] = useState(false);
   // The goals, all optional and kept as typed so an empty box means "no goal" (V60).
   const [targetCorrect, setTargetCorrect] = useState("");
@@ -43,7 +46,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
         body: {
           ...target, classCode: classCode || null, requireSignIn: school && signedInOnly, practice,
           // The picker gives local time; the API wants an instant.
-          dueAt: due ? new Date(due).toISOString() : null, shuffle,
+          dueAt: fromLocalInput(due), opensAt: fromLocalInput(opens), allowLate: !!due && allowLate, shuffle,
           // An empty goal box is no goal at all, not zero; the server checks the numbers against the quiz.
           targetCorrect: targetCorrect ? Number(targetCorrect) : null,
           targetAccuracy: practice && targetAccuracy ? Number(targetAccuracy) : null,
@@ -73,7 +76,8 @@ export function AssignBox({ target }: { target: HostTarget }) {
         <h2>Assigned</h2>
         <p style={{ margin: 0 }}>
           Students open this link and do it at their own pace{made.classCode && <> (class {made.classCode} also sees it on their home page)</>}.
-          {made.dueAt && <> {dueText(made.dueAt)}.</>}
+          {opensText(made.opensAt) && <> {opensText(made.opensAt)}: students can open the link before then, but start only then.</>}
+          {made.dueAt && <> {dueText(made.dueAt)}{made.allowLate && ", late work accepted"}.</>}
           {made.shuffle && <> Each student gets their own order of questions and answers.</>}
           {made.practice && <> Practice: wrong answers come back at the end, up to 2 more times.</>}
           {made.targetCorrect && <> They finish as soon as they have {made.targetCorrect} right.</>}
@@ -113,10 +117,24 @@ export function AssignBox({ target }: { target: HostTarget }) {
           </div>
         )}
         <div className="field">
+          <label htmlFor="assign-opens">Opens (optional)</label>
+          <input id="assign-opens" type="datetime-local" value={opens} aria-describedby="assign-opens-hint"
+                 onChange={(e) => setOpens(e.target.value)} />
+        </div>
+        <div className="field">
           <label htmlFor="assign-due">Due (optional)</label>
           <input id="assign-due" type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
         </div>
       </div>
+      <p className="hint" id="assign-opens-hint" style={{ margin: 0 }}>
+        Empty opens it now. With no due date it stays open until you close it.
+      </p>
+      {due && (
+        <label className="check">
+          <input type="checkbox" checked={allowLate} onChange={(e) => setAllowLate(e.target.checked)} />
+          <span>Accept late work <span className="muted">(after the due time students can still finish; their work shows as late)</span></span>
+        </label>
+      )}
       {school && (
         <label className="check">
           <input type="checkbox" checked={signedInOnly} onChange={(e) => setSignedInOnly(e.target.checked)} />

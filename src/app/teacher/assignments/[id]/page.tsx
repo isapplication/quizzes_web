@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { QuestionResult } from "@/components/QuestionResult";
 import { api, ApiError } from "@/lib/api";
-import { AssignmentResults, AssignmentSummary, dueText, goalText, rightText } from "@/lib/assignments";
+import { AssignmentResults, AssignmentSummary, goalText, rightText, scheduleText } from "@/lib/assignments";
+import { ScheduleBox } from "@/components/ScheduleBox";
 import { reportText } from "@/lib/arcade";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { ReportActions } from "@/components/ReportActions";
@@ -13,6 +14,11 @@ import { hardQuestions } from "@/lib/reports";
 import { ShareLinks } from "@/components/ShareLinks";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { toast } from "@/components/ui/Toast";
+
+/** Not open yet because its open time is still ahead (gap 2). */
+function opening(a: AssignmentSummary): boolean {
+  return !!a.opensAt && new Date(a.opensAt) > new Date();
+}
 
 export default function AssignmentResultsRoute() {
   return (
@@ -69,8 +75,9 @@ function Results() {
     <div className="stack">
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={a.title}
                   description={<>{a.classCode ? "Class " + a.classCode : "Anyone with the link"}
-                    {a.requireSignIn && " · signed-in students only"}{a.dueAt && <> · {dueText(a.dueAt)}</>}
-                    {" · "}{a.open ? "Open" : "Closed"}{a.practice && " · practice"}
+                    {a.requireSignIn && " · signed-in students only"}
+                    {" · "}{a.open ? "Open" : opening(a) ? "Not open yet" : "Closed"}
+                    {" · "}{scheduleText(a)}{a.practice && " · practice"}
                     {goalText(a) && <> · {goalText(a)}</>}</>}
                   action={a.open ? <button type="button" className="btn btn-light" onClick={close}>Close it</button> : undefined} />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
@@ -86,6 +93,8 @@ function Results() {
         <button type="button" className="btn btn-light" onClick={() => copy(a.link)}>{copied ? "Copied" : "Copy link"}</button>
       </div>
       {a.open && <ShareLinks link={a.link} />}
+      <ScheduleBox key={a.opensAt + "|" + a.dueAt + "|" + a.allowLate + "|" + a.closedAt} a={a}
+                   onSaved={() => { toast("The schedule is saved."); load(); }} />
       <div className="report-cards">
         <div className="card"><span className="muted">Started</span><strong>{results.attempts.length}</strong></div>
         <div className="card"><span className="muted">Finished</span><strong>{done}</strong></div>
@@ -109,7 +118,8 @@ function Results() {
                   {a.practice && <td>{t.rightInTheEnd ?? t.correct}{t.scored ? " of " + t.scored : ""}</td>}
                   {a.game === "OASIS" && <td>{reportText(t.built).replace("Oasis: ", "")}</td>}
                   <td>{t.answered} of {t.questions}</td>
-                  <td>{t.finishedAt ? new Date(t.finishedAt).toLocaleString() : <span className="muted">Not yet</span>}</td>
+                  <td>{t.finishedAt ? new Date(t.finishedAt).toLocaleString() : <span className="muted">Not yet</span>}
+                    {t.late && <> <span className="chip chip-warn">Late</span></>}</td>
                 </tr>
               ))}
             </tbody>

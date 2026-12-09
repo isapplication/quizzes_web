@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueSoonText, goalText, rightText } from "../../lib/assignments";
+import { dueSoonText, fromLocalInput, goalText, opensText, rightText, scheduleText, toLocalInput, whenText } from "../../lib/assignments";
 
 describe("rightText: how an attempt went, in words", () => {
   it("counts only scored questions as right", () => {
@@ -55,5 +55,36 @@ describe("dueSoonText: the notice on a student's home page", () => {
 
   it("says nothing once the assignment is done", () => {
     expect(dueSoonText({ dueAt: at(2), dueSoon: true, status: "DONE" }, now)).toBeNull();
+  });
+});
+
+describe("the schedule in words (gap 2)", () => {
+  const now = new Date("2026-12-09T10:00:00Z");
+  const later = "2026-12-10T10:00:00Z";
+  const earlier = "2026-12-08T10:00:00Z";
+
+  it("says when it opens only while that is ahead", () => {
+    expect(opensText(later, now)).toBe("Opens " + whenText(later));
+    expect(opensText(earlier, now)).toBeNull();
+    expect(opensText(undefined, now)).toBeNull();
+  });
+
+  it("gives the teacher the open time, the due time and late work", () => {
+    expect(scheduleText({ dueAt: null, closedAt: null, opensAt: earlier }, now)).toBe("No due date");
+    expect(scheduleText({ dueAt: later, closedAt: null, opensAt: earlier, allowLate: true }, now))
+      .toBe("Due " + whenText(later) + " · late work accepted");
+    expect(scheduleText({ dueAt: "2026-12-12T10:00:00Z", closedAt: null, opensAt: later }, now))
+      .toBe("Opens " + whenText(later) + " · Due " + whenText("2026-12-12T10:00:00Z"));
+    expect(scheduleText({ dueAt: earlier, closedAt: null, opensAt: earlier, allowLate: true, late: true }, now))
+      .toBe("Past due, taking late work");
+    expect(scheduleText({ dueAt: later, closedAt: earlier, opensAt: earlier }, now)).toBe("Closed");
+  });
+
+  it("turns an instant into a picker value and back in the viewer's own time", () => {
+    expect(toLocalInput(null)).toBe("");
+    const value = toLocalInput("2026-12-09T15:30:00Z");
+    expect(value).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+    expect(fromLocalInput(value)).toBe("2026-12-09T15:30:00.000Z");
+    expect(fromLocalInput("")).toBeNull();
   });
 });
