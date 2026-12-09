@@ -21,6 +21,7 @@ import { MathText } from "@/components/MathText";
 import { PinForm } from "@/components/ImageQuestion";
 import { DiagramForm } from "@/components/LabelDiagram";
 import { DragWordsForm } from "@/components/DragWords";
+import { HotTextForm, HotTextPassage } from "@/components/HotText";
 import { QuestionSound } from "@/components/AudioField";
 import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
@@ -280,7 +281,7 @@ export default function AssignmentPage() {
   const comesBack = !!feedback?.comesBack;
   const retry = feedback && (feedback.tryNumber ?? 1) > 1;
   const answerWords = feedback && q && !comesBack && (outcome === "wrong" || outcome === "partial")
-    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks" || pick === "label" || pick === "words")
+    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks" || pick === "label" || pick === "words" || pick === "hot")
     ? keyText(q.type, feedback.key, q.choices, rightChoices, q.slider?.step ?? 1) : null;
   // A puzzle is a question like any other in a quiz (Wave 1b); matching and flashcards stay activity rounds.
   const step = q?.type === "CARD" ? "Card" : activity && q?.type !== "PUZZLE" ? "Round" : "Question";
@@ -518,6 +519,10 @@ export default function AssignmentPage() {
                           blanks={{ count: gapCount(q.text), maxLength: q.maxLength ?? 30 }}
                           onSubmit={(b) => answer(typedAnswer.blanks(b))} />
             )}
+            {pick === "hot" && (
+              <HotTextForm key={q.index} variant="stage" passage={q.text} choices={q.choices} busy={busy}
+                           onSubmit={(c) => answer(typedAnswer.choices(c))} />
+            )}
           </>
         )}
 
@@ -553,6 +558,10 @@ export default function AssignmentPage() {
                               state={rightChoices.includes(i) && outcome !== "vote" ? "correct" : feedback.chosen.includes(i) ? "chosen" : "dim"} />
                 ))}
               </div>
+            )}
+            {pick === "hot" && (
+              <HotTextPassage text={q.text} words={q.choices}
+                              picked={q.choices.map((_, i) => i).filter((i) => rightChoices.includes(i) || feedback.chosen.includes(i))} />
             )}
             {feedback.explanation && <div className="card">{feedback.explanation}</div>}
             {feedback.steps && <Steps steps={feedback.steps} />}

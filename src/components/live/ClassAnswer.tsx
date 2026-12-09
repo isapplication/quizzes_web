@@ -7,6 +7,7 @@ import { OrderList } from "@/components/ActivityRound";
 import { PinForm } from "@/components/ImageQuestion";
 import { DiagramForm } from "@/components/LabelDiagram";
 import { DragWordsForm } from "@/components/DragWords";
+import { HotTextForm } from "@/components/HotText";
 import { type Pick, pickOf } from "@/lib/questionTypes";
 import type { HostQuestion } from "./HostQuestion";
 
@@ -73,6 +74,10 @@ export function ClassAnswerPanel({ question, onAnswer }: {
       {pick === "words" && question.dragWords && (
         <DragWordsForm key={question.index} variant="game" passage={question.text} data={question.dragWords}
                        onSubmit={(blanks) => onAnswer({ blanks })} />
+      )}
+      {pick === "hot" && (
+        <HotTextForm key={question.index} variant="game" passage={question.text} choices={question.choices}
+                     onSubmit={(choices) => onAnswer({ choices })} />
       )}
       {pick === "blanks" && question.blanks && (
         <BlanksForm key={question.index} variant="game" sentence={question.text} blanks={question.blanks}

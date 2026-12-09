@@ -2126,6 +2126,21 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
   .dw-passage .dw-gap.filled, .dw-passage .dw-gap.chosen { border-color: Highlight; }
 }
 
+/* Hot text (gap 12): each hot word is a toggle button in the passage; picked ones fill in. */
+.ht-passage .ht-word {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  min-block-size: 44px; max-inline-size: 100%; margin-inline: 2px; padding: 2px 10px;
+  font: inherit; font-size: max(1rem, 0.95em); line-height: 1.2; color: inherit; cursor: pointer;
+  border: 2px solid currentColor; border-radius: 8px; background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.ht-passage .ht-word.picked { background: var(--pc); color: var(--on-pc); border-color: var(--pc); }
+.ht-passage button.ht-word:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+.ht-passage span.ht-word { cursor: default; border-style: dashed; }
+@media (forced-colors: active) {
+  .ht-passage .ht-word { border-color: ButtonText; }
+  .ht-passage .ht-word.picked { border-color: Highlight; }
+}
+
 /* Printable worksheet (gap 3): a sheet of paper on screen; on paper, only the sheet and its key. */
 .worksheet-options { display: grid; gap: var(--space-2); }
 .worksheet {

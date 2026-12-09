@@ -17,6 +17,7 @@ import { GameLook } from "@/components/live/GameLook";
 import { PinForm, QuestionImageView } from "@/components/ImageQuestion";
 import { DiagramForm, type DiagramShown } from "@/components/LabelDiagram";
 import { DragWordsForm, type DragWordsShown } from "@/components/DragWords";
+import { HotTextForm } from "@/components/HotText";
 import { Buddy, Confetti } from "@/components/live/LookArt";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
 import { PlayerQuestions, type QaAck } from "@/components/live/ClassQuestions";
@@ -691,6 +692,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {!talking && pick === "words" && question.dragWords && (
               <DragWordsForm key={"words" + question.index} variant="game" passage={question.text} data={question.dragWords}
                              onSubmit={(blanks) => send({ answer: { blanks } }, { shape: null, text: blanks.map((b) => b || "—").join(" · ") })} />
+            )}
+            {!talking && pick === "hot" && (
+              <HotTextForm key={"hot" + question.index} variant="game" passage={question.text} choices={question.choices}
+                           onSubmit={(choices) => send({ answer: { choices } },
+                             { shape: null, text: choices.map((i) => question.choices[i]).join(", ") })} />
             )}
             {!talking && pick === "blanks" && question.blanks && (
               <BlanksForm key={"blanks" + question.index} variant="game" sentence={question.text} blanks={question.blanks}
