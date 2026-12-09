@@ -988,6 +988,28 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
 .btn-inline { background: none; border: 0; padding: 0; font: inherit; color: var(--pc); text-decoration: underline; cursor: pointer; }
 .assignment-progress { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; }
 .assignment-feedback { text-align: center; }
+/* Hand in at the end (gap 4): a numbered step per question, back and skip, and the review screen before handing in. */
+.hand-in-bar { display: grid; gap: 8px; }
+.hand-in-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.hand-in-step {
+  min-width: 36px; min-height: 36px; padding: 0 6px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer;
+  background: transparent; color: var(--on-dark); border: 2px dashed color-mix(in oklab, var(--on-dark) 55%, transparent);
+}
+.hand-in-step.saved { border-style: solid; background: color-mix(in oklab, var(--on-dark) 20%, transparent); }
+.hand-in-step[aria-current="step"] { background: var(--on-dark); color: var(--pc); border-style: solid; font-weight: 700; }
+.hand-in-step:focus-visible { outline: 3px solid var(--on-dark); outline-offset: 2px; }
+.hand-in-actions { gap: 8px; align-items: center; flex-wrap: wrap; }
+.hand-in-note { margin: 0; font-size: 14px; color: color-mix(in oklab, var(--on-dark) 85%, transparent); }
+.hand-in-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hand-in-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 10px 14px;
+  border-radius: 10px; font: inherit; text-align: start; color: inherit;
+  background: color-mix(in oklab, var(--on-dark) 10%, transparent); border: 1px solid color-mix(in oklab, var(--on-dark) 30%, transparent);
+}
+button.hand-in-row { cursor: pointer; }
+button.hand-in-row:hover { background: color-mix(in oklab, var(--on-dark) 18%, transparent); }
+.hand-in-row.skipped { border-style: dashed; }
+.hand-in-results { margin-top: 12px; text-align: start; font-size: 16px; }
 .assignment-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .assignment-list li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between;
   padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
@@ -1129,6 +1151,51 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
 @media (forced-colors: active) { .qimg-cover span { background: Canvas; } .qimg-area { stroke: Highlight; } }
 .area-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
 .area-fields input { inline-size: 6em; }
+
+/* Gap 7: label a diagram. Numbered spots on the picture, a label tag beside a filled spot, and the spot list and label
+   bank under it (the buttons keyboards and screen readers use; the markers are a pointer shortcut). */
+.dg-form { display: grid; gap: 12px; }
+.dg-spot { position: absolute; translate: -50% -50%; display: inline-flex; align-items: center; gap: 4px; padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.dg-num { display: inline-grid; place-items: center; inline-size: 30px; block-size: 30px; flex: none; border-radius: 50%;
+  border: 3px solid var(--on-dark); background: var(--pc); color: var(--on-pc); font-weight: 800; font-size: 15px;
+  box-shadow: 0 2px 6px var(--shade-strong); }
+.dg-spot.filled .dg-num { background: var(--sc); color: var(--on-dark); }
+.dg-spot.target .dg-num { outline: 3px dashed var(--tc); outline-offset: 2px; }
+.dg-tag { max-inline-size: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 8px;
+  border-radius: 999px; background: var(--card); color: var(--text); border: 1.5px solid var(--sc); font-size: 13px;
+  font-weight: 700; box-shadow: 0 1px 4px var(--shade-strong); }
+/* Near the right edge the tag goes on the spot's left, so it stays on the picture. */
+.dg-spot.tag-start { flex-direction: row-reverse; }
+.dg-spot:has(.dg-tag) { translate: -15px -50%; }
+.dg-spot.tag-start:has(.dg-tag) { translate: calc(-100% + 15px) -50%; }
+.dg-spots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12em), 1fr)); gap: 6px; }
+.dg-spot-row { inline-size: 100%; min-block-size: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  border: 2px dashed var(--border); border-radius: var(--radius); background: var(--card); color: var(--text); font: inherit;
+  text-align: start; cursor: pointer; }
+.dg-spot-row .dg-num { inline-size: 26px; block-size: 26px; font-size: 13px; border-width: 2px; box-shadow: none; }
+.dg-spot-row.filled { border-style: solid; border-color: var(--sc); font-weight: 600; }
+.dg-spot-row.chosen { border-color: var(--pc); background: color-mix(in oklab, var(--pc) 12%, var(--card)); }
+.dg-spot-row:focus-visible, .dg-bank .cat-chip:focus-visible { outline: 3px solid var(--tc); outline-offset: 2px; }
+.dg-bank .cat-chip { min-block-size: 44px; }
+.dg-figure { gap: 10px; }
+/* On a narrow picture the tags would cover nearby spots: only the numbers show, and the spot list says what is where. */
+.dg-picture, .dg-figure { container-type: inline-size; }
+@container (max-width: 520px) {
+  .dg-tag { display: none; }
+  .dg-spot:has(.dg-tag), .dg-spot.tag-start:has(.dg-tag) { translate: -50% -50%; }
+}
+.dg-caption { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+/* Muted text on the white spot rows and key, also on dark stage pages (where .muted turns light). */
+.dg-spot-row .dg-quiet, .dg-key .dg-quiet { color: var(--muted); }
+.dg-key { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.dg-key .dg-num { inline-size: 24px; block-size: 24px; font-size: 12px; border-width: 2px; box-shadow: none; }
+.dg-fields .dg-label-field input { inline-size: 12em; }
+@media (pointer: coarse) { .dg-num { inline-size: 36px; block-size: 36px; } }
+@media (forced-colors: active) {
+  .dg-num { border-color: CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
+  .dg-spot-row.chosen, .dg-spot.target .dg-num { outline: 3px solid Highlight; }
+}
 .vote-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .vote-list label { min-block-size: 32px; overflow-wrap: anywhere; }
 /* ---------- Pictures and video on questions (Wave 2f and 2g): editor, quiz page, assignment page ---------- */
@@ -1585,6 +1652,23 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
 /* A table that scrolls inside a short box (a checked CSV file), and fits its column instead of forcing 720px. */
 .adm-scroll-short { max-block-size: 260px; overflow: auto; }
 .table-scroll .adm-table-fit { min-inline-size: 0; inline-size: 100%; }
+/*
+ * A short table that becomes one card per row when its own box is narrow (a phone, a side panel), instead of
+ * scrolling sideways (modern-web-guidance: responsive-table). Each cell names its column from data-label; the header
+ * row is hidden then, and the row's own header leads the card. Wide boxes keep the ordinary table.
+ */
+.table-stack { container-type: inline-size; }
+@container (width < 600px) {
+  .table-stack table { min-inline-size: 0; inline-size: 100%; }
+  .table-stack table, .table-stack tbody, .table-stack tr, .table-stack th, .table-stack td { display: block; }
+  .table-stack thead { display: none; }
+  .table-stack tr { padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
+  .table-stack tr:last-child { border-block-end: 0; }
+  .table-stack th, .table-stack td { border: 0; padding-block: var(--space-1); padding-inline: 0; }
+  .table-stack th.num, .table-stack td.num { text-align: start; }
+  .table-stack td[data-label]::before { content: attr(data-label) ": "; color: var(--text-muted); font-size: var(--text-xs); }
+  .table-stack .adm-row-actions { justify-content: flex-start; }
+}
 
 /* People: the tabs stay on one row and scroll sideways if they ever don't fit (modern-web-guidance: tabs). */
 .adm-tabs { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: inline proximity; }
@@ -1997,3 +2081,143 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
   .privacy-doc { position: absolute; inset: 0; border: 0; box-shadow: none; background: none; }
   .privacy-doc .no-print { display: none; }
 }
+
+/* Fill in the blanks: the sentence with a text box in each gap, wrapping like text. */
+.blanks-sentence { font-size: 1.25rem; line-height: 2.4; margin: 0; overflow-wrap: anywhere; }
+.blanks-sentence .blank-input {
+  font: inherit; font-size: max(1rem, 1em); inline-size: auto; max-inline-size: 100%; min-block-size: 44px;
+  margin-inline: 4px; padding: 2px 8px; border: 0; border-block-end: 3px solid currentColor; border-radius: 6px 6px 0 0;
+  background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; text-align: center;
+}
+.blanks-sentence .blank-input:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+.gl-blanks .blanks-sentence { color: inherit; }
+
+/* Drag words (gap 8): each gap is a button in the passage; the list of words below uses the categorise chips. */
+.dw-passage .dw-gap {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  min-inline-size: 5.5em; min-block-size: 44px; max-inline-size: 100%; margin-inline: 4px; padding: 2px 10px;
+  font: inherit; font-size: max(1rem, 0.95em); line-height: 1.2; color: inherit; cursor: pointer;
+  border: 2px dashed currentColor; border-radius: 8px; background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.dw-passage .dw-gap.filled { border-style: solid; border-color: var(--pc); font-weight: 600; }
+.dw-passage .dw-gap.target:not(.filled) { background: color-mix(in srgb, var(--pc) 14%, transparent); }
+.dw-passage .dw-gap.chosen { background: var(--pc); color: var(--on-pc); }
+.dw-passage .dw-gap:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+.dw-gap-num { font-size: 0.8em; opacity: 0.7; }
+.dw-bank .cat-chip { min-block-size: 44px; font-size: 1rem; }
+.dw-bank-host { list-style: none; margin: 8px 0 0; padding: 0; justify-content: center; }
+.dw-bank-host .cat-chip { cursor: default; font-size: 1.25rem; }
+.dw-edit-label { min-inline-size: 4em; font-weight: 600; }
+@media (forced-colors: active) {
+  .dw-passage .dw-gap { border-color: ButtonText; }
+  .dw-passage .dw-gap.filled, .dw-passage .dw-gap.chosen { border-color: Highlight; }
+}
+
+/* Printable worksheet (gap 3): a sheet of paper on screen; on paper, only the sheet and its key. */
+.worksheet-options { display: grid; gap: var(--space-2); }
+.worksheet {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: var(--space-6); max-inline-size: 60rem; font-size: 1rem; line-height: 1.5;
+}
+.worksheet-head { border-block-end: 2px solid currentColor; padding-block-end: var(--space-3); margin-block-end: var(--space-4); }
+.worksheet-school, .worksheet-facts { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+.worksheet-title { margin: 4px 0; font-size: 1.5rem; text-wrap: balance; }
+.worksheet-who { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-block-start: var(--space-3); }
+.worksheet-who > span { display: inline-flex; align-items: baseline; gap: 6px; flex: 1 1 12rem; }
+.worksheet-fill { display: inline-block; flex: 1; min-inline-size: 8rem; border-block-end: 1px solid currentColor; block-size: 1.2em; }
+.worksheet-fill.short { min-inline-size: 5rem; }
+.worksheet-fill.wide { min-inline-size: min(22rem, 100%); }
+.worksheet-fill.block { display: block; block-size: 2em; }
+.worksheet-list, .worksheet-key-list { margin: 0; padding: 0; list-style: none; }
+.worksheet-key-list { list-style: decimal; padding-inline-start: 1.6em; }
+.worksheet-key-list li { margin-block: 6px; }
+.worksheet-q, .worksheet-slide { break-inside: avoid; padding-block: var(--space-3); border-block-end: 1px dashed var(--border); }
+.worksheet-q-text { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.worksheet-q-text:has(.worksheet-gap) { line-height: 2.2; }
+.worksheet-num { font-variant-numeric: tabular-nums; }
+.worksheet-instruction { margin: 2px 0 6px; color: var(--text-muted); font-size: var(--text-sm); font-style: italic; }
+/* Video stops (gap 10): the line saying which clip to watch, and from when to when. */
+.worksheet-video { margin: 0 0 4px; font-size: var(--text-sm); font-style: italic; }
+.worksheet-muted { color: var(--text-muted); font-weight: 400; }
+.worksheet-choices { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.worksheet-choices li { display: flex; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
+.worksheet-bubble, .worksheet-box { flex: none; display: inline-block; inline-size: 1em; block-size: 1em; border: 1.5px solid currentColor; translate: 0 2px; }
+.worksheet-bubble { border-radius: 50%; }
+.worksheet-box { border-radius: 3px; }
+.worksheet-box.wide { inline-size: 2em; }
+.worksheet-bubble.num { inline-size: 2em; block-size: 2em; display: inline-grid; place-items: center; translate: none; font-size: var(--text-sm); }
+.worksheet-scale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.worksheet-gap { display: inline-block; min-inline-size: 7em; border-block-end: 1.5px solid currentColor; margin-inline: 4px; text-align: end; line-height: 1.2; }
+.worksheet-gap sup { font-size: 0.7em; color: var(--text-muted); }
+.worksheet-answer { margin: 0; }
+.worksheet-lines { display: grid; gap: 4px; }
+.worksheet-items { margin: 0 0 8px; overflow-wrap: anywhere; }
+.worksheet-groups { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.worksheet-group { border: 1.5px solid currentColor; border-radius: 6px; min-block-size: 7rem; padding: 6px 8px; }
+.worksheet-match { display: grid; gap: var(--space-2) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.worksheet-match ol, .worksheet-match ul { margin: 0; padding-inline-start: 1.6em; display: grid; gap: 6px; }
+.worksheet-match ul { list-style: none; padding-inline-start: 0; }
+.worksheet-picture { max-inline-size: min(20rem, 100%); max-block-size: 14rem; inline-size: auto; block-size: auto; margin-block: 6px; }
+.worksheet-key { margin-block-start: var(--space-6); }
+.worksheet-slide p { margin: 4px 0 0; }
+
+@media print {
+  @page { margin: 15mm; }
+  body:has(.worksheet) { background: white; }
+  body:has(.worksheet) :is(.app-shell > :not(.app-body), .app-body > :not(main), .app-plain > :not(main), .no-print) { display: none !important; }
+  body:has(.worksheet) :is(.app-shell, .app-body, .app-main) { display: block; margin: 0; padding: 0; max-inline-size: none; background: none; }
+  .worksheet { border: 0; padding: 0; max-inline-size: none; background: white; color: black; font-size: 11pt; }
+  .worksheet :is(.worksheet-school, .worksheet-facts, .worksheet-instruction, .worksheet-muted, .worksheet-gap sup) { color: #444; }
+  .worksheet-q, .worksheet-slide { border-block-end-color: #bbb; }
+  .worksheet-key.new-page { break-before: page; margin-block-start: 0; }
+}
+
+/* Gap 5: a question's sound clip. The browser's own player, with what the clip is in words above it. */
+.question-sound { margin: 0; display: grid; gap: 6px; justify-items: center; }
+.question-sound figcaption { font-size: 15px; }
+.question-sound audio { width: min(100%, 420px); }
+.question-sound.dark figcaption, .question-sound-gone.dark { color: var(--on-dark); }
+.question-sound-gone { margin: 0; text-align: center; font-size: 15px; }
+.audio-field-player { width: min(100%, 420px); }
+
+/* Class questions (gap run row 9): the player's dialog and the host's panel. */
+.qa-open { position: relative; }
+.qa-count { font-weight: 700; }
+.qa-dialog {
+  inline-size: min(560px, calc(100vw - 24px)); max-block-size: calc(100dvh - 24px); padding: 16px 18px;
+  border: 0; border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
+  /* It sits in the game bar, which doesn't wrap and uses small type: none of that applies inside. */
+  white-space: normal; font-size: var(--text-base); font-weight: 400; line-height: 1.45; text-align: start;
+}
+/* Scroll stays in the dialog instead of chaining to the game behind it. */
+/* The player's game bar keeps each of its items on one line (game-looks.css); the dialog is one of them in the DOM. */
+.gl-player .gl-bar > .qa-dialog { white-space: normal; }
+.qa-dialog:modal { overscroll-behavior: contain; }
+.qa-dialog::backdrop { background: rgb(0 0 0 / 0.45); overflow: hidden; overscroll-behavior: contain; }
+.qa-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.qa-title { font-size: 1.2rem; margin: 0; }
+.qa-sub { font-size: 1rem; margin: 14px 0 6px; }
+.qa-ask { margin-top: 12px; gap: 6px; }
+.qa-ask textarea { inline-size: 100%; font: inherit; }
+.qa-said { min-block-size: 1.4em; margin: 6px 0 0; font-weight: 600; }
+.qa-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.qa-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 12px;
+  background: color-mix(in srgb, currentColor 6%, transparent); }
+.qa-item.answered { opacity: 0.7; }
+.qa-waiting { font-style: italic; }
+.qa-text { flex: 1 1 14em; overflow-wrap: anywhere; }
+.qa-covered { font-style: italic; opacity: 0.8; }
+.qa-votes { font-weight: 600; white-space: nowrap; }
+.qa-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.qa-vote { min-block-size: 44px; min-inline-size: 64px; padding: 4px 12px; border-radius: 22px; font: inherit; font-weight: 700;
+  border: 2px solid var(--pc); background: transparent; color: inherit; cursor: pointer; }
+.qa-vote.voted { background: var(--pc); color: var(--on-pc); }
+.qa-vote:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+.qa-panel { display: grid; gap: 6px; text-align: start; }
+.qa-switch { display: flex; align-items: center; gap: 8px; font-weight: 600; min-block-size: 44px; }
+.qa-switch input { inline-size: 22px; block-size: 22px; }
+.qa-note { margin: 0; }
+@media (forced-colors: active) { .qa-vote.voted { border-color: Highlight; } }
+
+/* Video stops (gap 10): the host's "get ready" pause when the next question has a clip to watch first. */
+.gl-intro-clip .slide-video { width: min(90%, calc(60dvh * 16 / 9)); }

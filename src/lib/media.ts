@@ -156,8 +156,15 @@ export interface SlideVideo {
 
 export const VIDEO = { maxSeconds: 10 * 60 } as const;
 
+/** A clip as the server sends it (gap 10, part 2g): the id is always present, unlike the editor's draft {@link SlideVideo}. */
+export interface StoredVideo {
+  id: string;
+  start?: number | null;
+  end?: number | null;
+}
+
 /** Where a slide's clip plays: youtube-nocookie.com, from the start time to the end time; never autoplay. */
-export function embedUrl(video: { id: string; start?: number | null; end?: number | null }): string {
+export function embedUrl(video: StoredVideo): string {
   const p = new URLSearchParams({ rel: "0", playsinline: "1", modestbranding: "1" });
   if (video.start && video.start > 0) p.set("start", String(Math.floor(video.start)));
   if (video.end && video.end > 0) p.set("end", String(Math.floor(video.end)));
@@ -232,4 +239,52 @@ export function newFloaters(previous: number[], next: number[], cap = 12): numbe
     for (let i = 0; i < fresh && out.length < cap; i++) out.push(r);
   }
   return out;
+}
+
+/**
+ * A question's sound clip (gap 5): stored as its id and a short label; screens get a signed url, or removed: true when
+ * the clip was removed from the school's files.
+ */
+export interface QuestionAudio {
+  mediaId: string;
+  label: string;
+  url?: string | null;
+  removed?: boolean | null;
+}
+
+export const AUDIO = {
+  types: ["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/ogg", "audio/wav", "audio/x-wav", "audio/wave", "audio/webm"],
+  accept: "audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,audio/webm,.mp3,.m4a,.ogg,.wav,.webm",
+  maxBytes: 10 * 1024 * 1024,
+  maxLabel: 120,
+} as const;
+
+/**
+ * A plain-words problem with a file chosen as a sound clip (before anything is uploaded); null when it can go up. The
+ * server decides by the file's first bytes; this only saves a pointless upload. A file with no type (some systems give
+ * none) is left to the server.
+ */
+export function audioProblem(file: { type: string; size: number }): string | null {
+  if (file.type && !AUDIO.types.includes(file.type as (typeof AUDIO.types)[number])) {
+    return "Choose a sound file: MP3, M4A, OGG, WAV or WebM.";
+  }
+  if (file.size > AUDIO.maxBytes) {
+    return "That sound file is " + (file.size / 1024 / 1024).toFixed(1) + " MB. Choose one up to 10 MB.";
+  }
+  if (file.size === 0) return "That file is empty. Choose another sound file.";
+  return null;
+}
+
+export interface UploadedAudio {
+  mediaId: string;
+  contentType: string;
+  bytes: number;
+  url: string;
+}
+
+/** Uploads a sound clip for the signed-in school; the API checks its first bytes and keeps it as it is. */
+export function uploadAudio(file: File): Promise<UploadedAudio> {
+  const body = new FormData();
+  body.append("file", file);
+  return api<UploadedAudio>("/api/v1/media/audio", { method: "POST", body });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Pencil, Play, Send } from "lucide-react";
+import { Check, Copy, Pencil, Play, Printer, Send } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -92,6 +92,7 @@ function Quiz() {
               <Copy aria-hidden="true" />{copying ? "Copying…" : "Duplicate"}
             </button>
             <a href="#assign"><Send aria-hidden="true" />Assign it</a>
+            <Link href={"/teacher/quiz/" + quizId + "/worksheet"}><Printer aria-hidden="true" />Print a worksheet</Link>
           </MoreMenu>
         </>
       } />
@@ -149,7 +150,7 @@ function Quiz() {
 }
 
 function describeAnswer(type: string, answer: Record<string, unknown>): string {
-  if (type === "CATEGORISE") return keyText(type, answer as AnswerKey, [], []) ?? "–";
+  if (type === "CATEGORISE" || type === "FILL_BLANKS" || type === "DRAG_WORDS" || type === "LABEL_DIAGRAM") return keyText(type, answer as AnswerKey, [], []) ?? "–";
   if (Array.isArray(answer.accept)) return (answer.accept as string[]).join(" or ");
   if (Array.isArray(answer.order)) return (answer.order as string[]).join(" → ");
   if (answer.answer !== undefined) return `${answer.answer} ${answer.unit ?? ""} (±${answer.tol})`;

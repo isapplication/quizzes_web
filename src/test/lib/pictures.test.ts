@@ -82,7 +82,7 @@ describe("a slide's video in the editor", () => {
   it("reads the stored id and times", () => {
     const e = fromServer({ type: "SLIDE", text: "", payload: { title: "Water", video: { id: "dQw4w9WgXcQ", start: 5, end: 65 } } });
     expect(e.payload.video).toEqual({ id: "dQw4w9WgXcQ", start: 5, end: 65 });
-    expect(fromServer({ type: "SLIDE", payload: { title: "Water" } }).payload.video).toBeNull();
+    expect(fromServer({ type: "SLIDE", payload: { title: "Water" } }).payload.video).toBeUndefined();
   });
 
   it("sends a pasted link as it is (the server keeps only the id), or the id when the link was not touched", () => {
@@ -100,5 +100,17 @@ describe("a slide's video in the editor", () => {
     expect(missing(slide({ id: "dQw4w9WgXcQ", start: 0, end: null }))).toContain("end time");
     expect(missing(slide({ id: "dQw4w9WgXcQ", start: 0, end: 700 }))).toContain("10 minutes");
     expect(missing(slide({ id: "dQw4w9WgXcQ", start: 0, end: 60 }))).toBeNull();
+  });
+
+  // Gap 10: a question of any type can carry the same clip (toServer once dropped it outside SLIDE, and
+  // fromServer once failed to read it back; both are fixed, this guards against either regressing).
+  it("round-trips and validates on a non-slide type too", () => {
+    const tf = { ...blank("TRUE_FALSE"), text: "The leaf turned red first.", choices: ["True", "False"], correctIndexes: [0] };
+    const wire = toServer({ ...tf, payload: { video: { url: " https://youtu.be/dQw4w9WgXcQ ", start: 5, end: 40 } } });
+    expect(wire.payload.video).toEqual({ url: "https://youtu.be/dQw4w9WgXcQ", start: 5, end: 40 });
+    expect(fromServer({ type: "TRUE_FALSE", text: tf.text, correctIndexes: [0], payload: { video: { id: "dQw4w9WgXcQ", start: 5, end: 40 } } }).payload.video)
+      .toEqual({ id: "dQw4w9WgXcQ", start: 5, end: 40 });
+    expect(fromServer({ type: "TRUE_FALSE", payload: {} }).payload.video).toBeUndefined();
+    expect(missing({ ...tf, payload: { video: { id: "dQw4w9WgXcQ", start: 0, end: null } } })).toContain("end time");
   });
 });

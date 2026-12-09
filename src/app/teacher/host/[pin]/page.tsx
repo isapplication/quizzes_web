@@ -9,7 +9,7 @@ import { GameLook } from "@/components/live/GameLook";
 import { Buddy, Confetti } from "@/components/live/LookArt";
 import { FairGameNotices, type HeldGuest, type Suspected } from "@/components/live/FairGameNotices";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
-import { lookBand, lookWords, type Band } from "@/lib/gameLook";
+import { finishLabel, lookBand, lookWords, type Band } from "@/lib/gameLook";
 import { useGameSound, useLobbyMusic } from "@/lib/gameSound";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { LobbyMusic } from "@/components/live/LobbyMusic";
@@ -20,13 +20,16 @@ import { formatPin } from "@/lib/pin";
 import { isCharacter } from "@/lib/characters";
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { JoinQr, RoomPatternCard } from "@/components/live/JoinExtras";
+import { QuestionSound } from "@/components/AudioField";
 import { HostOpenAnswers, HostQuestionPicture, HostResults, HostSlide, type HostClosed, type HostQuestion } from "@/components/live/HostQuestion";
-import { NO_REACTIONS, reactionCounts, type ReactionCounts } from "@/lib/media";
+import { embedUrl, NO_REACTIONS, reactionCounts, type ReactionCounts, type SlideVideo, type StoredVideo } from "@/lib/media";
 import { questionSpeech, ReadAloudButton, useAutoRead, useReadAloudSetting } from "@/lib/readAloud";
 import { type Pick, pickOf } from "@/lib/questionTypes";
 import { BrainstormResults, BrainstormWall, ClassAnswerPanel, type IdeasState, LectureSummary, type SummaryRow }
   from "@/components/live/ClassAnswer";
 import { QuestionImageView } from "@/components/ImageQuestion";
+import { HostQuestions, HostQuestionsButton } from "@/components/live/ClassQuestions";
+import { type HostQa, hostQaOf } from "@/lib/classQuestions";
 import { BuildRail, Skyline } from "@/components/live/Skyline";
 import { announcement, badgeText, blockCueTimes, type BuildState, goalOutcome, lobbyLine, parseBuild, statusLine }
   from "@/lib/build";
@@ -145,7 +148,7 @@ function HostScreen() {
   const [players, setPlayers] = useState<Player[]>([]);
   // The server lists at most 200 names; the count is always the full number.
   const [playerCount, setPlayerCount] = useState(0);
-  const [intro, setIntro] = useState<{ index: number; total: number; startsAt: number } | null>(null);
+  const [intro, setIntro] = useState<{ index: number; total: number; startsAt: number | null; clip?: StoredVideo | null } | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
   const [answered, setAnswered] = useState({ answered: 0, expected: 0 });
   // Students with extra time (wave 1, F4b) still answering after the class's time: a count, never names.
@@ -163,6 +166,8 @@ function HostScreen() {
   // A brainstorm question's wall (Wave 2i).
   const [ideas, setIdeas] = useState<IdeasState | null>(null);
   const [mode, setMode] = useState("CLASSIC");
+  // Whether the game shows places (F4c): a game without them ends with a celebration, not a podium.
+  const [ranked, setRanked] = useState(true);
   // Unplugged: nobody joins; the teacher answers for the class. Confidence: players may boost their answers.
   const [playersJoin, setPlayersJoin] = useState(true);
   const [confidence, setConfidence] = useState(false);
@@ -176,6 +181,9 @@ function HostScreen() {
   const [showBoard, setShowBoard] = useState(false);
   // How the class reacts to the slide on screen (part 2g), and whether questions are read aloud (part 2f; off until chosen).
   const [reactions, setReactions] = useState<ReactionCounts>(NO_REACTIONS);
+  // Class questions (gap run row 9): the server's lists, and whether the panel is open on this screen.
+  const [qa, setQa] = useState<HostQa | null>(null);
+  const [qaPanel, setQaPanel] = useState(false);
   const [readAloud, setReadAloud] = useReadAloudSetting();
   const look = game?.lookGrade ?? null;
   const band = lookBand(look);
@@ -189,6 +197,7 @@ function HostScreen() {
     switch (m.type) {
       case "state": {
         setMode(String(m.mode ?? "CLASSIC"));
+        setRanked(m.ranked !== false);
         setTeamCount(Number(m.teamCount ?? 0));
         setPlayersJoin(m.playersJoin !== false);
         setConfidence(m.confidence === true);
@@ -206,6 +215,12 @@ function HostScreen() {
         setSuspected((m.suspected as Suspected[] | undefined) ?? []);
         const phase = String(m.phase);
         if (phase === "LOBBY") setView("lobby");
+        // Gap 10: a clip holds the pause until the teacher asks the question, so a reconnecting host sees it again.
+        if (phase === "INTRO" && m.intro) {
+          const in_ = m.intro as Record<string, unknown>;
+          setIntro({ index: Number(in_.index), total: Number(in_.total), startsAt: null, clip: (in_.clip as StoredVideo | undefined) ?? null });
+          setView("intro");
+        }
         if (phase === "QUESTION" && m.question) {
           setIdeas((m.ideas as IdeasState | undefined) ?? null);
           setQuestion(m.question as unknown as Question);
@@ -244,7 +259,8 @@ function HostScreen() {
         setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
         break;
       case "intro":
-        setIntro({ index: Number(m.index), total: Number(m.total), startsAt: Number(m.startsAt) });
+        setIntro({ index: Number(m.index), total: Number(m.total),
+          startsAt: m.startsAt != null ? Number(m.startsAt) : null, clip: (m.clip as StoredVideo | undefined) ?? null });
         setView("intro");
         break;
       case "question":
@@ -278,6 +294,9 @@ function HostScreen() {
       }
       case "reactions":
         setReactions(reactionCounts(m));
+        break;
+      case "qa":
+        setQa(hostQaOf(m as Record<string, unknown>));
         break;
       case "closed":
         // A slide has no results: the server moves straight on to the next question.
@@ -378,6 +397,7 @@ function HostScreen() {
             <input type="checkbox" checked={readAloud} onChange={(e) => setReadAloud(e.target.checked)} /> Read questions aloud
           </label>
         )}
+        {view !== "podium" && playersJoin && <HostQuestionsButton qa={qa} open={qaPanel} onToggle={() => setQaPanel((o) => !o)} />}
         {view !== "podium" && view !== "lobby" && (
           <button type="button" className="gl-quiet" onClick={() => window.confirm("End the game now and show the podium?") && send("end")}>
             End game
@@ -397,6 +417,11 @@ function HostScreen() {
           onRaise={(cap) => send("guestCap", { cap })}
           onKick={(p) => { send("kick", { playerId: p.id }); setSuspected((list) => list.filter((x) => x.id !== p.id)); }}
           onDismiss={(p) => setSuspected((list) => list.filter((x) => x.id !== p.id))} />
+        {qaPanel && view !== "podium" && (
+          <HostQuestions qa={qa} onClose={() => setQaPanel(false)} onOpen={(open) => send("questionsOpen", { open })}
+            onApprove={(id) => send("approveQuestion", { id })} onAnswered={(id) => send("questionAnswered", { id })}
+            onRemove={(id) => send("removeQuestion", { id })} />
+        )}
 
         {view === "lobby" && game && !playersJoin && (
           <div className="gl-center gl-in">
@@ -486,10 +511,11 @@ function HostScreen() {
           </>
         )}
 
-        {view === "intro" && intro && <Intro intro={intro} serverNow={serverNow} grade={look} />}
+        {view === "intro" && intro && <Intro intro={intro} serverNow={serverNow} grade={look} onAsk={() => send("next")} />}
 
         {view === "question" && question && pickFor(question) === "none" && (
-          <HostSlide question={question} last={question.index + 1 >= question.total} onNext={() => send("next")} reactions={reactions} />
+          <HostSlide question={question} last={question.index + 1 >= question.total} lastLabel={finishLabel(ranked, mode)}
+                     onNext={() => send("next")} reactions={reactions} />
         )}
 
         {view === "question" && question && pickFor(question) !== "none" && (
@@ -524,10 +550,11 @@ function HostScreen() {
               <ReadAloudButton text={questionSpeech(question.text, question.choices, question.choiceImages)} locale={me.locale} />
               <Buddy grade={look} className="gl-buddy-side" />
             </div>
-            {question.image && pickFor(question) !== "point" && (question.reveal
+            {question.image && pickFor(question) !== "point" && pickFor(question) !== "label" && (question.reveal
               ? <QuestionImageView image={question.image} reveal openedAt={question.talkEndsAt ?? question.openedAt}
                                    closesAt={question.closesAt} serverNow={serverNow} />
               : <HostQuestionPicture question={question} />)}
+            <QuestionSound audio={question.audio} />
             {pickFor(question) === "ideas" && playersJoin && ideas && ideas.index === question.index ? (
               <BrainstormWall state={ideas} onHide={(id) => send("hide", { index: question.index, id })}
                               onMerge={(ids) => send("merge", { index: question.index, ids })}
@@ -548,7 +575,7 @@ function HostScreen() {
               <button type="button" className="gl-btn gl-btn-big"
                       onClick={() => (closed.leaderboard.length > 0 || (building && build?.scored) ? setShowBoard(true) : send("next"))}>
                 {closed.leaderboard.length > 0 ? (band === "m68" ? "High scores" : "Leaderboard")
-                  : building && build?.scored ? "See the skyline" : lastQuestion ? "Show podium" : "Next question"}
+                  : building && build?.scored ? "See the skyline" : lastQuestion ? finishLabel(ranked, mode) : "Next question"}
               </button>
             </div>
             <div className="gl-q-row gl-in">
@@ -558,7 +585,7 @@ function HostScreen() {
               </h1>
               <Buddy grade={look} mood="happy" className="gl-buddy-side" />
             </div>
-            {pickFor(question) !== "point" && <HostQuestionPicture question={question} />}
+            {pickFor(question) !== "point" && pickFor(question) !== "label" && <HostQuestionPicture question={question} />}
             {(closed.qtype ?? question.qtype) === "BRAINSTORM" ? (
               <BrainstormResults ideas={((closed.stats as { ideas?: { id: string; text: string; votes: number }[] } | undefined)?.ideas) ?? []} />
             ) : <HostResults question={question} closed={closed}
@@ -587,7 +614,7 @@ function HostScreen() {
               <span className="gl-pill">After question {closed.index + 1} of {question.total}</span>
               <span className="gl-spacer" />
               <button type="button" className="gl-btn gl-btn-big" onClick={() => send("next")}>
-                {lastQuestion ? "Show podium" : "Next question"}
+                {lastQuestion ? finishLabel(ranked, mode) : "Next question"}
               </button>
             </div>
             {closed.teams && closed.teams.length > 0 && <TeamStandings teams={closed.teams} title="Teams" />}
@@ -767,8 +794,25 @@ function TeamLobby({ players, teamCount, names, canMove, onMove, onKick }: {
   );
 }
 
-function Intro({ intro, serverNow, grade }: { intro: { index: number; total: number; startsAt: number }; serverNow: () => number; grade: number | null }) {
-  const left = useCountdown(intro.startsAt, serverNow);
+function Intro({ intro, serverNow, grade, onAsk }: {
+  intro: { index: number; total: number; startsAt: number | null; clip?: StoredVideo | null };
+  serverNow: () => number; grade: number | null; onAsk: () => void;
+}) {
+  const left = useCountdown(intro.startsAt ?? 0, serverNow);
+  if (intro.clip) {
+    // Gap 10: the clip to watch before this question holds the pause; the teacher presses play, then Ask the question.
+    return (
+      <div className="gl-intro gl-in gl-intro-clip">
+        <h2>Question {intro.index + 1} of {intro.total}</h2>
+        <div className="slide-video">
+          <iframe src={embedUrl(intro.clip)} title={"Video for question " + (intro.index + 1)} loading="lazy" allowFullScreen
+                  allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin"
+                  sandbox="allow-scripts allow-same-origin allow-presentation" />
+        </div>
+        <button type="button" className="btn btn-primary" onClick={onAsk}>Ask the question</button>
+      </div>
+    );
+  }
   return (
     <div className="gl-intro gl-in">
       <h2>Question {intro.index + 1} of {intro.total}</h2>

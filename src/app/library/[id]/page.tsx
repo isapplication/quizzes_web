@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Printer } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -84,11 +84,16 @@ function LibraryQuiz() {
           {q.format && <><span className="chip chip-activity">{FORMAT_LABEL[q.format]}</span> </>}
           <span className="chip chip-ai">{originLabel(q.origin)}</span>
         </>
-      } action={activity ? undefined : (
-        <button className="btn btn-light" type="button" onClick={copy} disabled={copying}>
-          {copying ? "Copying…" : "Edit a copy"}
-        </button>
-      )} />
+      } action={
+        <>
+          <Link className="btn btn-light" href={"/library/" + id + "/worksheet"}><Printer aria-hidden="true" />Print a worksheet</Link>
+          {!activity && (
+            <button className="btn btn-light" type="button" onClick={copy} disabled={copying}>
+              {copying ? "Copying…" : "Edit a copy"}
+            </button>
+          )}
+        </>
+      } />
       {notice && <div className="alert alert-success" role="status">{notice}</div>}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 

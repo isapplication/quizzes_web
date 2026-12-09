@@ -74,7 +74,8 @@ export function GameTile({ index, text, onClick, state, count, share, picture, k
   /** An answer can be a picture, with or without text (wave2-plan.md part 2f). It keeps its shape and colour. */
   picture?: ShownPicture | null;
   onClick?: () => void;
-  state?: "correct" | "dim" | "chosen";
+  /** {@code crossed}: crossed out by the player's Cross out power-up (gap 6): shown in place, not to be picked. */
+  state?: "correct" | "dim" | "chosen" | "crossed";
   count?: number;
   /** Results: this answer's bar, 0 to 100 against the most chosen (the count says the number). */
   share?: number;
@@ -83,9 +84,10 @@ export function GameTile({ index, text, onClick, state, count, share, picture, k
 }) {
   const said = textSpeech(text) || picture?.alt || "";
   const label = shapeName(index) + ": " + said + (state === "correct" ? ", the right answer" : "")
+    + (state === "crossed" ? ", crossed out" : "")
     + (count !== undefined ? `, ${count} chose it` : "");
   return (
-    <button type="button" className={"gl-tile" + (state === "dim" ? " is-dim" : state === "chosen" ? " is-chosen" : "")}
+    <button type="button" className={"gl-tile" + (state === "dim" ? " is-dim" : state === "chosen" ? " is-chosen" : state === "crossed" ? " is-crossed" : "")}
             data-n={shapeNumber(index)} style={{ "--i": index } as CSSProperties} onClick={onClick} disabled={!onClick}
             aria-label={label} aria-pressed={onClick ? state === "chosen" : undefined}
             aria-keyshortcuts={onClick && keyNumber !== undefined ? String(keyNumber) : undefined}>

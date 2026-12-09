@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useCallback, useId, useRef, useState } from "react";
 import { AnswerShape, shapeName, shapeNumber } from "./AnswerShape";
 import { GameCheckTile } from "./Stage";
 import { Picture } from "./Picture";
 import { type ShownPicture, visibleText } from "@/lib/media";
-import { formatNumber, LIMITS, sliderStart, snap, toggle } from "@/lib/questionTypes";
+import { MathText } from "./MathText";
+import { formatNumber, LIMITS, sentenceParts, sliderStart, snap, toggle } from "@/lib/questionTypes";
 
 /**
  * The answer inputs of the Wave 1b question types, shared by the live player (variant "game", in the game look) and
@@ -85,6 +86,64 @@ export function TypeAnswerForm({ onSubmit, busy = false, variant }: {
         <span id={id + "-hint"} className="hint">Up to {LIMITS.typed} characters ({text.length} used). Capital letters don&apos;t matter.</span>
       </div>
       <button type="submit" className={submitClass(variant)} disabled={busy || !ready}>{busy ? "Sending…" : "Submit"}</button>
+    </form>
+  );
+}
+
+export interface BlanksShown {
+  /** How many gaps the sentence has. */
+  count: number;
+  /** The longest answer per gap, in characters. */
+  maxLength: number;
+}
+
+/**
+ * Fill in the blanks: the sentence with a text box in each gap, then Submit. Empty gaps may be left, but not all of them.
+ * The form submits on Enter natively, so an IME's confirming Enter doesn't send it.
+ */
+export function BlanksForm({ sentence, blanks, onSubmit, busy = false, variant }: {
+  sentence: string;
+  blanks: BlanksShown;
+  onSubmit: (texts: string[]) => void;
+  busy?: boolean;
+  variant: Variant;
+}) {
+  const id = useId();
+  const parts = sentenceParts(sentence);
+  const count = Math.max(0, Math.min(blanks.count, parts.length - 1));
+  const [texts, setTexts] = useState<string[]>(() => Array.from({ length: count }, () => ""));
+  const filled = texts.filter((t) => t.trim()).length;
+  // Enter in a gap before the last moves to the next gap instead of sending; an IME's confirming Enter does neither.
+  function nextGap(e: KeyboardEvent<HTMLInputElement>, i: number) {
+    if (e.key !== "Enter" || i >= count - 1) return;
+    e.preventDefault();
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+    e.currentTarget.form?.querySelectorAll<HTMLInputElement>(".blank-input")[i + 1]?.focus();
+  }
+  return (
+    <form className={variant === "game" ? "gl-form gl-card gl-answer-form gl-blanks" : "activity-panel stack answer-blanks"}
+          aria-describedby={id + "-hint"}
+          onSubmit={(e) => { e.preventDefault(); if (filled > 0) onSubmit(texts.map((t) => t.trim())); }}>
+      <p className="blanks-sentence">
+        {parts.map((part, i) => (
+          <span key={i}>
+            <MathText text={part} />
+            {i < count && (
+              <input type="text" className="blank-input" value={texts[i]} maxLength={blanks.maxLength} disabled={busy}
+                     aria-label={"Gap " + (i + 1) + " of " + count} autoComplete="off" autoCapitalize="off" spellCheck={false}
+                     enterKeyHint={i === count - 1 ? "send" : "next"} size={Math.max(6, Math.min(blanks.maxLength, texts[i].length + 2))}
+                     onKeyDown={(e) => nextGap(e, i)}
+                     onChange={(e) => setTexts(texts.map((t, k) => (k === i ? e.target.value : t)))} />
+            )}
+          </span>
+        ))}
+      </p>
+      <span id={id + "-hint"} className="hint">
+        Type a word in each gap, up to {blanks.maxLength} characters. Capital letters don&apos;t matter.
+      </span>
+      <button type="submit" className={submitClass(variant)} disabled={busy || filled === 0}>
+        {busy ? "Sending…" : filled === 0 ? "Fill in a gap" : filled < count ? `Submit (${count - filled} empty)` : "Submit"}
+      </button>
     </form>
   );
 }

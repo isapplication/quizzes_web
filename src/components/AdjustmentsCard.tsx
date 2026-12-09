@@ -69,18 +69,12 @@ export function AdjustmentsCard({ studentId, name }: { studentId: string; name: 
             </select>
             <span id="adj-extra-hint" className="muted">The class waits for them; the extra time never costs points.</span>
           </div>
-          <label className="check">
-            <input type="checkbox" checked={draft.fewerChoices} onChange={(e) => setDraft({ ...draft, fewerChoices: e.target.checked })} />
-            <span>Fewer choices <span className="muted">(one wrong answer is taken away on questions with 4 or more answers)</span></span>
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={draft.readAloud} onChange={(e) => setDraft({ ...draft, readAloud: e.target.checked })} />
-            <span>Read each question aloud <span className="muted">(on their device, as each question opens)</span></span>
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={draft.hideTimer} onChange={(e) => setDraft({ ...draft, hideTimer: e.target.checked })} />
-            <span>Hide the timer <span className="muted">(no countdown or ticking on their device)</span></span>
-          </label>
+          <Check id="adj-fewer" label="Fewer choices" hint="One wrong answer is taken away on questions with 4 or more answers."
+                 checked={draft.fewerChoices} onChange={(v) => setDraft({ ...draft, fewerChoices: v })} />
+          <Check id="adj-read" label="Read each question aloud" hint="On their device, as each question opens."
+                 checked={draft.readAloud} onChange={(v) => setDraft({ ...draft, readAloud: v })} />
+          <Check id="adj-timer" label="Hide the timer" hint="No countdown or ticking on their device."
+                 checked={draft.hideTimer} onChange={(v) => setDraft({ ...draft, hideTimer: v })} />
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             <button type="button" className="btn" onClick={save} disabled={busy || !changed}>{busy ? "Saving…" : "Save adjustments"}</button>
             {status && <span role="status" className="muted">{status}</span>}
@@ -89,5 +83,24 @@ export function AdjustmentsCard({ studentId, name }: { studentId: string; name: 
         </div>
       </details>
     </section>
+  );
+}
+
+/**
+ * One adjustment's checkbox: a short name from its label and the explanation as its description, so a screen reader
+ * says "Fewer choices, checkbox" and then the detail.
+ */
+function Check({ id, label, hint, checked, onChange }: {
+  id: string; label: string; hint: string; checked: boolean; onChange: (checked: boolean) => void;
+}) {
+  return (
+    <div className="check">
+      <input id={id} type="checkbox" checked={checked} aria-describedby={id + "-hint"}
+             onChange={(e) => onChange(e.target.checked)} />
+      <span>
+        <label htmlFor={id}>{label}</label>{" "}
+        <span id={id + "-hint"} className="muted">{hint}</span>
+      </span>
+    </div>
   );
 }

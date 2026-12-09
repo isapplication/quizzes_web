@@ -1,15 +1,18 @@
 "use client";
 
+import { DragWordsFields } from "@/components/DragWords";
 import { useId, useState } from "react";
 import { AnswerShape, shapeName, shapeNumber } from "@/components/AnswerShape";
 import { MathTools } from "@/components/MathText";
 import { PictureField } from "@/components/PictureField";
+import { AudioField } from "@/components/AudioField";
 import { StandardField } from "@/components/StandardField";
 import { POINTS, TIMES } from "@/lib/content";
 import { AreaEditor } from "@/components/ImageQuestion";
+import { LabelSpotEditor } from "@/components/LabelDiagram";
 import { clock, type MediaRef, parseTime, type SlideVideo } from "@/lib/media";
 import {
-  type EditorPayload, type EditorQuestion, LIMITS, offersSolution, QTYPES, QTYPE_HINT, QTYPE_LABEL, type QType, scored,
+  type EditorPayload, type EditorQuestion, fitBlanks, gapCount, LIMITS, offersSolution, QTYPES, QTYPE_HINT, QTYPE_LABEL, type QType, scored,
 } from "@/lib/questionTypes";
 
 /**
@@ -17,7 +20,7 @@ import {
  * answers with one or several marked right, accepted texts, the slider's scale, the puzzle's items in the right order,
  * or a slide's title and text. The checks that stop publishing are in lib/questionTypes.ts {@code missing}.
  */
-export function QuestionForm({ index, q, total, problem, grade, subject, types, pictures = true, onChange, onType, onMove, onCopy, onRemove }: {
+export function QuestionForm({ index, q, total, problem, grade, subject, types, pictures = true, previousVideo, onChange, onType, onMove, onCopy, onRemove }: {
   index: number;
   q: EditorQuestion;
   total: number;
@@ -35,10 +38,13 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
   types?: QType[];
   /** Picture fields (2f); off where the pictures are not saved (AI Studio's review, whose publish carries none). */
   pictures?: boolean;
+  /** The question before this one's video (gap 10), for "Carry on the video"; undefined where there is no question before. */
+  previousVideo?: SlideVideo | null;
 }) {
   const id = useId();
   const slide = q.type === "SLIDE";
-  const max = slide ? LIMITS.slideText : LIMITS.question;
+  const gapped = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS";
+  const max = slide ? LIMITS.slideText : gapped ? LIMITS.blanksText : LIMITS.question;
   const setPayload = (patch: EditorPayload) => onChange({ payload: { ...q.payload, ...patch } });
 
   return (
@@ -73,7 +79,14 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
       <div className="field">
         <label htmlFor={id + "-text"}>{slide ? "Text (optional)" : "Question"}</label>
         <textarea id={id + "-text"} rows={slide ? 4 : 2} maxLength={max} value={q.text} onChange={(e) => onChange({ text: e.target.value })}
-                  placeholder={slide ? "What the class reads on the big screen" : "Type your question"} />
+                  aria-describedby={gapped ? id + "-blanks-hint" : undefined}
+                  placeholder={slide ? "What the class reads on the big screen" : q.type === "FILL_BLANKS" ? "Plants make food by ___ and give off ___."
+                    : q.type === "DRAG_WORDS" ? "Plants drink through their ___ and make food in their ___." : "Type your question"} />
+        {gapped && (
+          <p className="hint" id={id + "-blanks-hint"} style={{ margin: 0 }}>
+            Type three underscores (___) where each gap goes, up to {LIMITS.maxBlanks} gaps.
+          </p>
+        )}
         <MathTools fieldId={id + "-text"} value={q.text} onChange={(text) => onChange({ text })}
                    label={slide ? "the slide text" : "the question"} />
         <p className="hint">{q.text.length} / {max}</p>
@@ -85,12 +98,25 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
           <PictureField label={slide ? "the slide" : "the question"} value={q.image} onChange={(image) => onChange({ image })} />
         </div>
       )}
-      {slide && <VideoFields video={q.payload.video ?? null} onChange={(video) => setPayload({ video })} />}
+      <VideoFields video={q.payload.video ?? null} onChange={(video) => setPayload({ video })} previousVideo={previousVideo}
+                   label={slide ? "the slide" : "this question"} />
+      <div className="field">
+        <span className="field-label">Sound (optional)</span>
+        <AudioField value={q.payload.audio ?? null} onChange={(audio) => setPayload({ audio })} />
+      </div>
 
       {(q.type === "QUIZ" || q.type === "TRUE_FALSE" || q.type === "MULTI_SELECT" || q.type === "POLL") && (
         <ChoiceFields q={q} onChange={onChange} pictures={pictures} />
       )}
       {q.type === "TYPE_ANSWER" && <AcceptFields accept={q.payload.accept ?? [""]} onChange={(accept) => setPayload({ accept })} />}
+      {q.type === "FILL_BLANKS" && (
+        <BlanksFields blanks={fitBlanks(q.payload.blanks ?? [], Math.min(gapCount(q.text), LIMITS.maxBlanks))}
+                      onChange={(blanks) => setPayload({ blanks })} />
+      )}
+      {q.type === "DRAG_WORDS" && (
+        <DragWordsFields blanks={fitBlanks(q.payload.blanks ?? [], Math.min(gapCount(q.text), LIMITS.maxBlanks))}
+                         extras={q.payload.extras ?? []} onChange={setPayload} />
+      )}
       {q.type === "SLIDER" && <SliderFields payload={q.payload} onChange={setPayload} />}
       {q.type === "PUZZLE" && <PuzzleFields items={q.choices} onChange={(choices) => onChange({ choices })} />}
       {q.type === "CATEGORISE" && <CategoriseFields payload={q.payload} onChange={setPayload} />}
@@ -118,7 +144,7 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
           </p>
         </fieldset>
       )}
-      {(q.type === "PIN_ANSWER" || q.type === "DROP_PIN" || q.type === "QUIZ" || q.type === "TYPE_ANSWER") && (
+      {(q.type === "PIN_ANSWER" || q.type === "DROP_PIN" || q.type === "LABEL_DIAGRAM" || q.type === "QUIZ" || q.type === "TYPE_ANSWER") && (
         <ImageFields type={q.type} payload={q.payload} picture={q.image ?? null} onChange={setPayload} />
       )}
       {(q.type === "WORD_CLOUD" || q.type === "OPEN_ENDED") && (
@@ -269,7 +295,10 @@ function ChoiceFields({ q, onChange, pictures: withPictures }: {
  * id and the two times are kept; it plays on the classroom screen (and on a student's device in an assignment), through
  * youtube-nocookie.com, never by itself.
  */
-function VideoFields({ video, onChange }: { video: SlideVideo | null; onChange: (video: SlideVideo | null) => void }) {
+function VideoFields({ video, onChange, previousVideo, label }: {
+  video: SlideVideo | null; onChange: (video: SlideVideo | null) => void;
+  previousVideo?: SlideVideo | null; label: string;
+}) {
   const id = useId();
   const link = video?.url ?? (video?.id ? "https://youtu.be/" + video.id : "");
   const [start, setStart] = useState(video?.start ? clock(video.start) : "");
@@ -278,11 +307,23 @@ function VideoFields({ video, onChange }: { video: SlideVideo | null; onChange: 
   const times = (s: string, e: string) => ({ start: parseTime(s), end: parseTime(e) });
   return (
     <fieldset className="type-edits" aria-describedby={id + "-hint"}>
-      <legend>Video (optional)</legend>
+      <legend>Video to watch first (optional)</legend>
       <p className="hint" id={id + "-hint"} style={{ marginTop: 0 }}>
-        A YouTube link, played on the big screen from the start time to the end time (up to 10 minutes). It never plays by itself:
-        you press play. Only YouTube links work.
+        A YouTube clip, played on the big screen before {label} (up to 10 minutes). It never plays by itself: you press
+        play. Only YouTube links work.
       </p>
+      {!video && previousVideo && (previousVideo.id || previousVideo.url) && (
+        <button type="button" className="btn btn-light" onClick={() => {
+          // The question before may not have been saved yet, so its video can still carry only a pasted "url", not
+          // the resolved "id"; either works here, it just becomes "id" once the server saves it.
+          const next: SlideVideo = previousVideo.id ? { id: previousVideo.id, start: previousVideo.end ?? 0, end: null }
+            : { url: previousVideo.url, start: previousVideo.end ?? 0, end: null };
+          setStart(clock(next.start)); setEnd("");
+          onChange(next);
+        }}>
+          Carry on the video (from {clock(previousVideo.end ?? 0)})
+        </button>
+      )}
       <div className="field">
         <label htmlFor={id + "-link"}>YouTube link</label>
         <input id={id + "-link"} type="url" inputMode="url" value={link} placeholder="https://www.youtube.com/watch?v=…"
@@ -332,6 +373,44 @@ function AcceptFields({ accept, onChange }: { accept: string[]; onChange: (accep
       {accept.length < LIMITS.maxAccept && (
         <button type="button" className="btn btn-light" onClick={() => onChange([...accept, ""])}>+ Add another accepted answer</button>
       )}
+    </fieldset>
+  );
+}
+
+/** Fill in the blanks: for each gap in the sentence, 1 to 5 accepted answers, each up to 30 characters. */
+function BlanksFields({ blanks, onChange }: { blanks: string[][]; onChange: (blanks: string[][]) => void }) {
+  const id = useId();
+  const setGap = (i: number, gap: string[]) => onChange(blanks.map((g, k) => (k === i ? gap : g)));
+  return (
+    <fieldset className="type-edits" aria-describedby={id + "-hint"}>
+      <legend>Accepted answers for each gap</legend>
+      <p className="hint" id={id + "-hint"} style={{ marginTop: 0 }}>
+        {blanks.length === 0
+          ? "Add a gap to the sentence first: type ___ where the missing word goes."
+          : `Up to ${LIMITS.blankAccepted} per gap, each up to ${LIMITS.blank} characters. Capital letters, extra spaces and end punctuation don't matter.`}
+      </p>
+      {blanks.map((gap, i) => (
+        <div key={i} className="field">
+          <span className="field-label">Gap {i + 1}</span>
+          <ul className="edit-rows">
+            {gap.map((a, j) => (
+              <li key={j}>
+                <input type="text" maxLength={LIMITS.blank} value={a} aria-label={`Gap ${i + 1}, accepted answer ${j + 1}`}
+                       placeholder={j === 0 ? "The answer" : "Another way to write it"}
+                       onChange={(e) => setGap(i, gap.map((x, k) => (k === j ? e.target.value : x)))} />
+                <span className="hint edit-count" aria-hidden="true">{a.length}/{LIMITS.blank}</span>
+                {gap.length > 1 && (
+                  <button type="button" className="btn btn-light edit-icon" aria-label={`Remove gap ${i + 1} answer ${j + 1}`}
+                          onClick={() => setGap(i, gap.filter((_, k) => k !== j))}>×</button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {gap.length < LIMITS.blankAccepted && (
+            <button type="button" className="btn btn-light" onClick={() => setGap(i, [...gap, ""])}>+ Another answer for gap {i + 1}</button>
+          )}
+        </div>
+      ))}
     </fieldset>
   );
 }
@@ -397,20 +476,23 @@ function ImageFields({ type, payload, picture, onChange }: {
   picture: MediaRef | null;
   onChange: (patch: EditorPayload) => void;
 }) {
-  const needs = type === "PIN_ANSWER" || type === "DROP_PIN";
+  const needs = type === "PIN_ANSWER" || type === "DROP_PIN" || type === "LABEL_DIAGRAM";
   // The picture's signed address and size come back from the upload (and from the editor API).
   const shown = picture && picture.url ? { url: picture.url, alt: picture.alt, width: picture.width, height: picture.height } : null;
   if (!needs && !shown) return null;
   return (
     <fieldset className="type-edits">
-      <legend>{needs ? "Where players answer" : "Picture reveal"}</legend>
+      <legend>{type === "LABEL_DIAGRAM" ? "Spots and labels" : needs ? "Where players answer" : "Picture reveal"}</legend>
       {needs && !shown && (
         <p className="hint" style={{ margin: 0 }}>
-          Add a picture above: players {type === "PIN_ANSWER" ? "tap the right place on it" : "drop a pin on it"}.
+          Add a picture above: players {type === "PIN_ANSWER" ? "tap the right place on it" : type === "LABEL_DIAGRAM" ? "put labels on its numbered spots" : "drop a pin on it"}.
         </p>
       )}
       {shown && type === "PIN_ANSWER" && (
         <AreaEditor image={shown} areas={payload.areas ?? []} onChange={(areas) => onChange({ areas })} />
+      )}
+      {shown && type === "LABEL_DIAGRAM" && (
+        <LabelSpotEditor image={shown} labels={payload.labels ?? []} onChange={(labels) => onChange({ labels })} />
       )}
       {shown && type === "DROP_PIN" && (
         <p className="hint" style={{ margin: 0 }}>Players drop a pin anywhere on the picture; you see every pin after the question closes.</p>

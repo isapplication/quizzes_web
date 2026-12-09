@@ -8,7 +8,7 @@ import { GAME_MODES, TeamBadge } from "@/components/Stage";
 import { api, ApiError } from "@/lib/api";
 import { ReportActions } from "@/components/ReportActions";
 import { hardQuestions } from "@/lib/reports";
-import { fairPlayLine, type FairPlay } from "@/lib/fairGame";
+import { fairPlayLine, heldGuestsLine, type FairPlay } from "@/lib/fairGame";
 import { Hourglass } from "lucide-react";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
@@ -102,6 +102,7 @@ function GameReport() {
                     {report.fairPlay.players.length > 5 ? ` · and ${report.fairPlay.players.length - 5} more` : ""}
                   </span>
                 )}
+                {heldGuestsLine(report.fairPlay) && <span className="con-stat-note">{heldGuestsLine(report.fairPlay)}</span>}
               </div>
             </div>
           )}

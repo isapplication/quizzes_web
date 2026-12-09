@@ -3,19 +3,22 @@
  * small pure helpers the player, host and assignment screens share (slider steps, how an answer key reads, typed-answer
  * normalising). The server decides every score; these helpers only shape what people see and send.
  */
+import type { QuestionAudio } from "./media";
 import { type MediaRef, type SlideVideo, videoProblem } from "./media";
 
 export type QType = "QUIZ" | "TRUE_FALSE" | "MULTI_SELECT" | "POLL" | "TYPE_ANSWER" | "SLIDER" | "PUZZLE" | "CATEGORISE" | "SLIDE"
-  | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM";
+  | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM" | "FILL_BLANKS" | "LABEL_DIAGRAM"
+  | "DRAG_WORDS";
 
 /** How a player answers, as the game server says in a question's {@code pick}. */
-export type Pick = "one" | "many" | "text" | "number" | "order" | "categorise" | "none" | "scale" | "word" | "long" | "point" | "ideas";
+export type Pick = "one" | "many" | "text" | "number" | "order" | "categorise" | "none" | "scale" | "word" | "long" | "point" | "ideas"
+  | "blanks" | "label" | "words";
 
-export const QTYPES: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "POLL", "TYPE_ANSWER", "SLIDER", "PUZZLE", "CATEGORISE",
-  "SCALE", "WORD_CLOUD", "OPEN_ENDED", "PIN_ANSWER", "DROP_PIN", "BRAINSTORM", "SLIDE"];
+export const QTYPES: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "POLL", "TYPE_ANSWER", "FILL_BLANKS", "DRAG_WORDS", "SLIDER", "PUZZLE", "CATEGORISE",
+  "SCALE", "WORD_CLOUD", "OPEN_ENDED", "PIN_ANSWER", "LABEL_DIAGRAM", "DROP_PIN", "BRAINSTORM", "SLIDE"];
 
 /** Wave 2h: answered on an image, which they need. */
-export const IMAGE_TYPES: QType[] = ["PIN_ANSWER", "DROP_PIN"];
+export const IMAGE_TYPES: QType[] = ["PIN_ANSWER", "DROP_PIN", "LABEL_DIAGRAM"];
 /** Wave 2h (W30): may uncover their image in five steps over the time limit. */
 export const REVEAL_TYPES: QType[] = ["QUIZ", "TYPE_ANSWER"];
 
@@ -36,6 +39,13 @@ export interface QuestionImage {
 }
 
 /** A pin-answer circle: the centre as a share of the image's width and height, the radius as a share of its width. */
+/** Gap 7: a label-a-diagram label, with its spot's centre as a share of the picture's width and height. */
+export interface DiagramLabel {
+  text: string;
+  x: number;
+  y: number;
+}
+
 export interface PinArea {
   x: number;
   y: number;
@@ -53,6 +63,8 @@ export const QTYPE_LABEL: Record<QType, string> = {
   MULTI_SELECT: "Multi-select",
   POLL: "Poll",
   TYPE_ANSWER: "Type answer",
+  FILL_BLANKS: "Fill in the blanks",
+  DRAG_WORDS: "Drag words",
   SLIDER: "Slider",
   PUZZLE: "Puzzle",
   CATEGORISE: "Categorise",
@@ -61,6 +73,7 @@ export const QTYPE_LABEL: Record<QType, string> = {
   WORD_CLOUD: "Word cloud",
   OPEN_ENDED: "Open-ended",
   PIN_ANSWER: "Pin answer",
+  LABEL_DIAGRAM: "Label a diagram",
   DROP_PIN: "Drop pin",
   BRAINSTORM: "Brainstorm",
 };
@@ -72,6 +85,8 @@ export const QTYPE_HINT: Record<QType, string> = {
   MULTI_SELECT: "Players pick every right answer. Partial points.",
   POLL: "Ask for opinions. No right answer, no points.",
   TYPE_ANSWER: "Players type a short answer.",
+  FILL_BLANKS: "Players type a word into each gap of a sentence. Partial points.",
+  DRAG_WORDS: "Players put words from a list into the gaps of a passage. Partial points.",
   SLIDER: "Players pick a number on a scale.",
   PUZZLE: "Players put 3 to 6 items in the right order.",
   CATEGORISE: "Players sort items into 2 to 8 categories. Partial points.",
@@ -80,6 +95,7 @@ export const QTYPE_HINT: Record<QType, string> = {
   WORD_CLOUD: "Players send one word or short phrase. Shown as a cloud when you're ready. No points.",
   OPEN_ENDED: "Players write up to 250 characters. You choose what the class sees. No points.",
   PIN_ANSWER: "Players tap the right place on an image. Right inside any of up to 3 circles.",
+  LABEL_DIAGRAM: "Players put each label on its numbered spot on a picture. Partial points.",
   DROP_PIN: "Players drop a pin anywhere on an image; every pin shows afterwards. No points.",
   BRAINSTORM: "Players send up to 3 ideas, then vote for others' ideas. The top 3 show. No points.",
 };
@@ -118,6 +134,18 @@ export const LIMITS = {
   idea: 40,
   maxIdeas: 3,
   maxVotes: 3,
+  /** Fill in the blanks: the sentence, its gaps, the accepted answers per gap and each answer's length. */
+  blanksText: 200,
+  maxBlanks: 6,
+  blankAccepted: 5,
+  blank: 30,
+  /** Drag words (gap 8): words in the list that fit no gap. */
+  maxExtras: 4,
+  /** Label a diagram (gap 7): how many labels, each label's length, and how close two spots may be. */
+  minLabels: 2,
+  maxLabels: 8,
+  label: 30,
+  spotGap: 0.04,
 } as const;
 
 /** The slider's settings in the editor; a field is null while it isn't a number yet. */
@@ -154,6 +182,14 @@ export interface EditorPayload {
   voteSeconds?: number | null;
   /** SLIDE: a YouTube clip (part 2g). */
   video?: SlideVideo | null;
+  /** FILL_BLANKS: per gap (in the order of the ___ marks in the text), its accepted answers. */
+  blanks?: string[][];
+  /** DRAG_WORDS (gap 8): words in the list that fit no gap (each gap's one word is in blanks). */
+  extras?: string[];
+  /** Gap 5: the question's sound clip (any type); the server adds a signed url when it sends it. */
+  audio?: QuestionAudio | null;
+  /** LABEL_DIAGRAM (gap 7): each label and its spot on the picture; spot numbers follow this order. */
+  labels?: DiagramLabel[];
 }
 
 /** One question in the editor. {@code correctIndexes} is empty until the teacher marks the right answer(s). */
@@ -199,6 +235,9 @@ export function pickOf(type: QType | string | undefined): Pick {
     case "SLIDER": return "number";
     case "PUZZLE": return "order";
     case "CATEGORISE": return "categorise";
+    case "FILL_BLANKS": return "blanks";
+    case "DRAG_WORDS": return "words";
+    case "LABEL_DIAGRAM": return "label";
     case "SCALE": return "scale";
     case "WORD_CLOUD": return "word";
     case "OPEN_ENDED": return "long";
@@ -226,6 +265,10 @@ export function blank(type: QType): EditorQuestion {
       return { ...base, payload: { min: 0, max: 10, step: 1, answer: null, tol: 0, unit: "" } };
     case "PUZZLE":
       return { ...base, timeLimitSeconds: 30, choices: ["", "", ""] };
+    case "FILL_BLANKS":
+      return { ...base, timeLimitSeconds: 45, payload: { blanks: [] } };
+    case "DRAG_WORDS":
+      return { ...base, timeLimitSeconds: 60, payload: { blanks: [], extras: [] } };
     case "CATEGORISE":
       return { ...base, timeLimitSeconds: 45, payload: { categories: ["", ""], catItems: [{ text: "", category: 0 }, { text: "", category: 0 }] } };
     case "SLIDE":
@@ -240,6 +283,8 @@ export function blank(type: QType): EditorQuestion {
       return { ...base, timeLimitSeconds: 30, payload: { areas: [] } };
     case "DROP_PIN":
       return { ...base, timeLimitSeconds: 30 };
+    case "LABEL_DIAGRAM":
+      return { ...base, timeLimitSeconds: 60, payload: { labels: [] } };
     case "BRAINSTORM":
       return { ...base, payload: { ideaSeconds: 120, voteSeconds: 30 } };
   }
@@ -290,6 +335,7 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
         .map((a) => ({ x: num(a.x) ?? 0.5, y: num(a.y) ?? 0.5, r: num(a.r) ?? 0.1 })) : [];
     }
     if (REVEAL_TYPES.includes(type) && p.reveal === true) payload.reveal = true;
+    if (type === "LABEL_DIAGRAM") payload.labels = labelsOf(p.labels);
   }
   if (type === "BRAINSTORM") Object.assign(payload, { ideaSeconds: num(p.ideaSeconds) ?? 120, voteSeconds: num(p.voteSeconds) ?? 30 });
   if (type === "SCALE") {
@@ -307,10 +353,20 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
         }))
       : [{ text: "", category: 0 }, { text: "", category: 0 }];
   }
+  if (type === "DRAG_WORDS") payload.extras = Array.isArray(p.extras) ? (p.extras as unknown[]).map(String) : [];
+  if (type === "FILL_BLANKS" || type === "DRAG_WORDS") {
+    payload.blanks = Array.isArray(p.blanks)
+      ? (p.blanks as unknown[]).map((g) => (Array.isArray(g) ? (g as unknown[]).map(String) : []))
+      : [];
+  }
   if (type === "SLIDE") {
     payload.title = typeof p.title === "string" ? p.title : "";
-    payload.video = videoOf(p.video);
   }
+  const clip = audioOf(p.audio);
+  if (clip) payload.audio = clip;
+  // Part 2g, and gap 10 for every type: a clip to watch first (as gap 5's sound clip: present only when there is one).
+  const video = videoOf(p.video);
+  if (video) payload.video = video;
   const image = mediaOf(raw.image);
   const pictures = Array.isArray(raw.choiceImages) ? (raw.choiceImages as unknown[]).map(mediaOf) : [];
   return {
@@ -344,8 +400,47 @@ export function changeType(q: EditorQuestion, type: QType): EditorQuestion {
     next.correctIndexes = type === "POLL" ? [] : type === "QUIZ" ? q.correctIndexes.slice(0, 1) : [...q.correctIndexes];
   }
   if (type === "SLIDE") next.text = q.text.slice(0, LIMITS.slideText);
+  // Between fill in the blanks and drag words the gaps keep their words (drag words keeps the first of each).
+  const words = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS" ? q.payload.blanks ?? [] : [];
+  if (type === "FILL_BLANKS") next.payload = { blanks: fitBlanks(words, gapCount(q.text)) };
+  if (type === "DRAG_WORDS") {
+    next.payload = { blanks: fitBlanks(words, gapCount(q.text)).map((g) => g.slice(0, 1)), extras: [] };
+  }
+  // A sound clip fits every type, so it stays (gap 5).
+  if (q.payload.audio) next.payload = { ...next.payload, audio: q.payload.audio };
   if (q.type === "SLIDE") next.text = q.text.slice(0, LIMITS.question);
   return next;
+}
+
+/** A diagram's labels as the server sends them: a text and a spot each; anything else is left out. */
+export function labelsOf(raw: unknown): DiagramLabel[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((l) => {
+    if (!l || typeof l !== "object") return [];
+    const m = l as Record<string, unknown>;
+    const x = num(m.x);
+    const y = num(m.y);
+    return x === null || y === null ? [] : [{ text: typeof m.text === "string" ? m.text : "", x, y }];
+  });
+}
+
+/** The first pair of spots so close they would cover each other, as spot numbers from 1; null when none are. */
+export function crowdedSpots(labels: { x: number; y: number }[]): [number, number] | null {
+  for (let i = 0; i < labels.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (Math.abs(labels[i].x - labels[j].x) < LIMITS.spotGap && Math.abs(labels[i].y - labels[j].y) < LIMITS.spotGap) return [j + 1, i + 1];
+    }
+  }
+  return null;
+}
+
+/** A question's sound clip as the server sent it (gap 5), or null when there is none. */
+export function audioOf(raw: unknown): QuestionAudio | null {
+  if (!raw || typeof raw !== "object") return null;
+  const a = raw as Record<string, unknown>;
+  if (typeof a.mediaId !== "string" || !a.mediaId) return null;
+  return { mediaId: a.mediaId, label: typeof a.label === "string" ? a.label : "",
+    url: typeof a.url === "string" ? a.url : null, removed: a.removed === true ? true : null };
 }
 
 /** A picture with its description: only such a picture is sent (the API refuses one without). */
@@ -390,11 +485,6 @@ export function toServer(q: EditorQuestion) {
       choices = [];
       correctIndexes = [];
       payload = { title: (q.payload.title ?? "").trim() };
-      {
-        // A pasted link goes up as it is: the server keeps only the YouTube id and the times.
-        const v = q.payload.video;
-        if (v && (v.url?.trim() || v.id)) payload.video = v.url?.trim() ? { url: v.url.trim(), start: v.start, end: v.end } : { id: v.id, start: v.start, end: v.end };
-      }
       break;
     case "CATEGORISE": {
       const cp = q.payload;
@@ -409,6 +499,18 @@ export function toServer(q: EditorQuestion) {
       payload = { categoryLabels: labels, items: items.map((it) => it.text.trim()), correctCategory };
       break;
     }
+    case "FILL_BLANKS":
+      choices = [];
+      correctIndexes = [];
+      payload = { blanks: fitBlanks(q.payload.blanks ?? [], gapCount(q.text))
+        .map((gap) => gap.map((a) => a.trim()).filter((a) => a !== "")) };
+      break;
+    case "DRAG_WORDS":
+      choices = [];
+      correctIndexes = [];
+      payload = { blanks: fitBlanks(q.payload.blanks ?? [], gapCount(q.text)).map((gap) => [gap[0].trim()]),
+        extras: (q.payload.extras ?? []).map((w) => w.trim()).filter((w) => w !== "") };
+      break;
     case "SCALE":
       choices = [];
       correctIndexes = [];
@@ -432,6 +534,11 @@ export function toServer(q: EditorQuestion) {
       payload = {};
       if (q.type === "PIN_ANSWER") payload.areas = (q.payload.areas ?? []).map(roundArea);
       break;
+    case "LABEL_DIAGRAM":
+      choices = [];
+      correctIndexes = [];
+      payload = { labels: (q.payload.labels ?? []).map((l) => ({ text: l.text.trim(), x: round4(l.x), y: round4(l.y) })) };
+      break;
     case "POLL":
     case "PUZZLE":
       correctIndexes = [];
@@ -442,6 +549,15 @@ export function toServer(q: EditorQuestion) {
   }
   if (REVEAL_TYPES.includes(q.type) && q.payload.reveal === true && q.image) {
     payload = { ...payload, reveal: true };
+  }
+  // Gap 5: a sound clip on any type goes up as its id and label; the signed address is the server's to add.
+  const clip = q.payload.audio;
+  if (clip?.mediaId) payload = { ...payload, audio: { mediaId: clip.mediaId, label: (clip.label ?? "").trim() } };
+  // Part 2g, and gap 10 for every type: a clip to watch first. A pasted link goes up as it is: the server keeps only
+  // the YouTube id and the times.
+  const v = q.payload.video;
+  if (v && (v.url?.trim() || v.id)) {
+    payload = { ...payload, video: v.url?.trim() ? { url: v.url.trim(), start: v.start, end: v.end } : { id: v.id, start: v.start, end: v.end } };
   }
   return {
     type: q.type,
@@ -526,16 +642,20 @@ export function missing(raw: EditorQuestion): string | null {
   const q = { ...raw, choices: wire.choices, correctIndexes: wire.correctIndexes };
   const pictures = wire.choiceImages;
   const pictureIssue = pictureProblem(raw.image, q.type === "SLIDE" ? "the slide's picture" : "the question's picture");
+  // Part 2g, and gap 10 for every type: a clip to watch first.
+  const videoIssue = videoProblem(raw.payload.video);
   if (q.type === "SLIDE") {
     const title = (raw.payload.title ?? "").trim();
     if (!title) return "Give the slide a title.";
     if (title.length > LIMITS.slideTitle) return `Shorten the title to ${LIMITS.slideTitle} characters or fewer.`;
     if (q.text.length > LIMITS.slideText) return `Shorten the slide's text to ${LIMITS.slideText} characters or fewer.`;
-    return pictureIssue ?? videoProblem(raw.payload.video);
+    return pictureIssue ?? videoIssue;
   }
   if (!q.text.trim()) return "Write the question.";
   if (pictureIssue) return pictureIssue;
-  if (q.text.length > LIMITS.question) return `Shorten the question to ${LIMITS.question} characters or fewer.`;
+  if (videoIssue) return videoIssue;
+  const maxText = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS" ? LIMITS.blanksText : LIMITS.question;
+  if (q.text.length > maxText) return `Shorten the question to ${maxText} characters or fewer.`;
 
   if (REVEAL_TYPES.includes(q.type) && raw.payload.reveal && !raw.image) return "Add a picture to uncover, or untick Uncover.";
 
@@ -570,6 +690,24 @@ export function missing(raw: EditorQuestion): string | null {
     }
     return null;
   }
+
+  if (q.type === "FILL_BLANKS") {
+    const gaps = gapCount(q.text);
+    if (gaps === 0) return "Mark each gap in the sentence with three underscores: ___";
+    if (gaps > LIMITS.maxBlanks) return `A sentence can have at most ${LIMITS.maxBlanks} gaps. Remove one.`;
+    const blanks = fitBlanks(raw.payload.blanks ?? [], gaps);
+    for (let i = 0; i < gaps; i++) {
+      const all = blanks[i].map((a) => a.trim());
+      const accept = all.filter((a) => a !== "");
+      if (accept.length < 1) return `Give gap ${i + 1} at least one accepted answer.`;
+      if (all.length > accept.length) return `Fill in or remove the empty answer in gap ${i + 1}.`;
+      if (accept.length > LIMITS.blankAccepted) return `Gap ${i + 1} can accept at most ${LIMITS.blankAccepted} answers. Remove one.`;
+      if (accept.some((a) => a.length > LIMITS.blank)) return `Shorten each answer in gap ${i + 1} to ${LIMITS.blank} characters or fewer.`;
+    }
+    return null;
+  }
+
+  if (q.type === "DRAG_WORDS") return dragWordsProblem(q.text, raw.payload.blanks ?? [], raw.payload.extras ?? []);
 
   if (q.type === "SLIDER") {
     const { min, max, step, answer, tol, unit = "" } = raw.payload;
@@ -625,6 +763,17 @@ export function missing(raw: EditorQuestion): string | null {
       if (areas.length === 0) return "Mark the right area on the image.";
       if (areas.length > LIMITS.maxAreas) return "Mark up to 3 right areas.";
     }
+    if (q.type === "LABEL_DIAGRAM") {
+      const labels = raw.payload.labels ?? [];
+      if (labels.length < LIMITS.minLabels) return "Click the picture to add at least two spots, then label each one.";
+      if (labels.length > LIMITS.maxLabels) return `A diagram can have at most ${LIMITS.maxLabels} labels. Remove one.`;
+      const empty = labels.findIndex((l) => !l.text.trim());
+      if (empty >= 0) return `Write the label for spot ${empty + 1}.`;
+      if (labels.some((l) => l.text.trim().length > LIMITS.label)) return `Shorten each label to ${LIMITS.label} characters or fewer.`;
+      if (new Set(labels.map((l) => l.text.trim().toLowerCase())).size !== labels.length) return "Make every label different.";
+      const crowded = crowdedSpots(labels);
+      if (crowded) return `Spots ${crowded[0]} and ${crowded[1]} are on top of each other. Move one.`;
+    }
     return null;
   }
 
@@ -658,6 +807,12 @@ export interface AnswerKey {
   order?: string[];
   categories?: string[];
   catItems?: { text: string; category: number }[];
+  /** FILL_BLANKS: per gap, its accepted answers; DRAG_WORDS: per gap, its one word. */
+  blanks?: string[][];
+  /** DRAG_WORDS: the words that fit no gap. */
+  extras?: string[];
+  /** LABEL_DIAGRAM: each label with its spot, in spot order. */
+  labels?: DiagramLabel[];
 }
 
 /** The right answer in words, for the player's result and the host's results: "7.5 m (± 0.5)", "Seed → Sprout → Tree". */
@@ -677,6 +832,12 @@ export function keyText(qtype: QType | string, key: AnswerKey | null | undefined
     }
     case "PUZZLE":
       return key?.order?.length ? key.order.join(" → ") : null;
+    case "FILL_BLANKS":
+    case "DRAG_WORDS":
+      if (!key?.blanks?.length) return null;
+      return key.blanks.map((gap, i) => (key.blanks!.length > 1 ? `${i + 1}: ` : "") + gap.join(" or ")).join(" · ");
+    case "LABEL_DIAGRAM":
+      return key?.labels?.length ? key.labels.map((l, i) => `${i + 1} ${l.text}`).join(" · ") : null;
     case "CATEGORISE":
       if (!key?.categories?.length || !key?.catItems?.length) return null;
       return key.categories.map((cat, ci) => {
@@ -688,6 +849,27 @@ export function keyText(qtype: QType | string, key: AnswerKey | null | undefined
       return picked.length ? picked.join(", ") : null;
     }
   }
+}
+
+/** A gap in a fill-in-the-blanks sentence: three or more underscores, as the server reads it. */
+const GAP = /_{3,}/gu;
+
+/** How many gaps the sentence has. */
+export function gapCount(text: string): number {
+  return (text.match(GAP) ?? []).length;
+}
+
+/**
+ * The sentence cut at its gaps: the texts around them, always one more than the gaps ("Plants make food by ___." →
+ * ["Plants make food by ", "."]).
+ */
+export function sentenceParts(text: string): string[] {
+  return text.split(GAP);
+}
+
+/** The accepted answers made to fit {@code count} gaps: extra gaps dropped, missing ones added with one empty answer. */
+export function fitBlanks(blanks: string[][], count: number): string[][] {
+  return Array.from({ length: count }, (_, i) => (blanks[i]?.length ? [...blanks[i]] : [""]));
 }
 
 /** A share in whole percent, 0 when there is nothing to share. */
@@ -717,9 +899,10 @@ export function outcomeOf(r: { answered: boolean; correct: boolean; fraction?: n
   return fraction > 0 ? "partial" : "wrong";
 }
 
+const round4 = (v: number) => Math.round(v * 10000) / 10000;
+
 function roundArea(a: PinArea): PinArea {
-  const r4 = (v: number) => Math.round(v * 10000) / 10000;
-  return { x: r4(a.x), y: r4(a.y), r: r4(a.r) };
+  return { x: round4(a.x), y: round4(a.y), r: round4(a.r) };
 }
 
 /** Is the point inside the circle, judged in the image's proportions (as the server judges it, W28)? */
@@ -749,4 +932,23 @@ export function standardCode(raw: string | null | undefined): string | null {
 export function standardOk(raw: string | null | undefined): boolean {
   const code = standardCode(raw);
   return code === null || /^[A-Z0-9][A-Z0-9.-]{1,29}$/.test(code);
+}
+
+/**
+ * What a drag-words question still needs (gap 8), or null: gaps in the passage, one word for each, up to 4 extra
+ * words, none empty or too long, and every word different (so each has one place).
+ */
+export function dragWordsProblem(text: string, blanks: string[][], extras: string[]): string | null {
+  const gaps = gapCount(text);
+  if (gaps === 0) return "Mark each gap in the passage with three underscores: ___";
+  if (gaps > LIMITS.maxBlanks) return `A passage can have at most ${LIMITS.maxBlanks} gaps. Remove one.`;
+  const words = fitBlanks(blanks, gaps).map((g) => g[0].trim());
+  const missing = words.findIndex((w) => w === "");
+  if (missing >= 0) return `Write the word for gap ${missing + 1}.`;
+  if (extras.length > LIMITS.maxExtras) return `Add at most ${LIMITS.maxExtras} extra words. Remove one.`;
+  if (extras.some((w) => !w.trim())) return "Fill in or remove the empty extra word.";
+  const all = [...words, ...extras.map((w) => w.trim())];
+  if (all.some((w) => w.length > LIMITS.blank)) return `Shorten each word to ${LIMITS.blank} characters or fewer.`;
+  if (new Set(all.map(normaliseTyped)).size !== all.length) return "Make every word different, so each has one place.";
+  return null;
 }

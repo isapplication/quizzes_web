@@ -1,7 +1,7 @@
 /** Assignments: a quiz done at each student's own pace, by link or for a class (starter-library plan, Step 3a). */
 import type { ReportQuestion } from "@/components/QuestionResult";
 import type { ArcadeTurn, ArcadeWorld, Game } from "@/lib/arcade";
-import type { ShownPicture } from "@/lib/media";
+import type { QuestionAudio, ShownPicture } from "@/lib/media";
 import type { ShownBrand } from "@/lib/me";
 import type { AnswerKey, Pick } from "@/lib/questionTypes";
 
@@ -33,6 +33,12 @@ export interface AssignmentSummary {
   /** Arcade (V64): the game students play as they answer, and the answers between build breaks (missing: none). */
   game?: Game;
   breakEvery?: number;
+  /** The schedule (gap 2): when students can start; late work taken after the due time; open only because of that. */
+  opensAt?: string;
+  allowLate?: boolean;
+  late?: boolean;
+  /** Hand in at the end (gap 4): students skip, go back and change answers, and it is marked when they hand in. */
+  handIn?: boolean;
 }
 
 /**
@@ -59,7 +65,9 @@ export interface AssignmentResults {
     /** Right at any try: a practice assignment's "right by the third try" (else the same as correct). */
     rightInTheEnd?: number;
     /** A game assignment: how many things the student built in their world ("Oasis: 6 of 8 built"); else null. */
-    built?: number | null }[];
+    built?: number | null;
+    /** Finished after the due time (an assignment that takes late work; missing from an older server). */
+    late?: boolean }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
   questions: (ReportQuestion & { rightInTheEnd?: number })[];
 }
@@ -94,6 +102,8 @@ export interface MyAssignment {
   cardsKnown?: number | null;
   /** Open, not finished, and due within 24 hours (missing from an older server). */
   dueSoon?: boolean;
+  /** Past its due time and still taking late work (missing from an older server). */
+  late?: boolean;
 }
 
 export interface PlayInfo {
@@ -103,7 +113,10 @@ export interface PlayInfo {
   brand: ShownBrand;
   questions: number;
   dueAt: string | null;
-  state: "OPEN" | "CLOSED" | "NOT_YET";
+  /** LATE: past the due time, still taking late work. */
+  state: "OPEN" | "CLOSED" | "NOT_YET" | "LATE";
+  /** When it opens (the page says so before then; missing from an older server). */
+  opensAt?: string;
   joinAs: "SIGNED_IN" | "GUEST" | "SIGN_IN_FIRST";
   name: string | null;
   signInUrl: string | null;
@@ -129,8 +142,9 @@ export interface PlayQuestion {
   pick?: Pick;
   slider?: { min: number; max: number; step: number; unit?: string } | null;
   title?: string | null;
-  /** CATEGORISE: the categories and the items shuffled; answered by the items' shown places. */
-  categorise?: { categories: string[]; items: string[] } | null;
+  /** CATEGORISE: the categories and the items shuffled; answered by the items' shown places. LABEL_DIAGRAM (gap 7):
+   *  the same, the labels as items and the spots' numbers as categories, with each spot's place on the picture. */
+  categorise?: { categories: string[]; items: string[]; spots?: { x: number; y: number }[] } | null;
   /** Wave 2e: a scale's ends and labels; a free-text question's longest answer. */
   scale?: { min: number; max: number; lowLabel?: string; highLabel?: string } | null;
   maxLength?: number | null;
@@ -140,6 +154,8 @@ export interface PlayQuestion {
   choiceImages?: (ShownPicture | null)[] | null;
   /** Wave 2g: a slide's YouTube clip, played on the student's device. */
   video?: { id: string; start?: number | null; end?: number | null } | null;
+  /** Gap 5: the question's sound clip, with its signed link (or removed). */
+  audio?: QuestionAudio | null;
   /** 1, or 2 or 3 when a practice assignment brings the question back. */
   tryNumber?: number;
 }
@@ -168,6 +184,47 @@ export interface PlayState {
   attemptsLeft?: number | null;
   /** Arcade (V64): the attempt's world, kept on the server; null when the assignment has no game. */
   arcade?: ArcadeWorld | null;
+  /**
+   * Hand in at the end (gap 4): the question shown is the one the student is on, at any place; saved lists the places
+   * with a saved answer; draft is the saved answer to the question shown, or null.
+   */
+  handIn?: boolean;
+  saved?: number[];
+  draft?: { answer?: Record<string, unknown>; matches?: number[] } | null;
+}
+
+/** Hand in at the end (gap 4): each question's verdict in order (their state is null), and the finished attempt. */
+export interface HandedIn {
+  state: PlayState;
+  answers: (Omit<Answered, "state"> & { state: null })[];
+}
+
+/** One line of the review screen before handing in (gap 4): a question's place, from 0, and whether it has an answer. */
+export interface ReviewRow {
+  index: number;
+  saved: boolean;
+}
+
+/** The review screen's rows: every question of the attempt, saved or skipped. */
+export function reviewRows(total: number, saved: number[] | undefined): ReviewRow[] {
+  const done = new Set(saved ?? []);
+  return Array.from({ length: total }, (_, index) => ({ index, saved: done.has(index) }));
+}
+
+/**
+ * What the review screen says above Hand in: every question answered, or how many are skipped and that they count as
+ * wrong. "All 8 answered. You can still change any of them." / "2 of 8 skipped: they count as wrong if you hand in now."
+ */
+export function handInText(total: number, saved: number[] | undefined): string {
+  const skipped = total - new Set(saved ?? []).size;
+  if (skipped <= 0) return "All " + total + " answered. You can still change any of them before you hand in.";
+  return skipped + " of " + total + " skipped: " + (skipped === 1 ? "it counts" : "they count")
+    + " as wrong if you hand in now.";
+}
+
+/** Where to go after saving question {@code index}: the next question, or the review screen (null) after the last. */
+export function nextPlace(index: number, total: number): number | null {
+  return index + 1 < total ? index + 1 : null;
 }
 
 export interface Answered {
@@ -216,6 +273,7 @@ export type TypedAnswer =
   | { answer: { categories: Record<number, number> } }
   | { answer: { point: { x: number; y: number } } }
   | { answer: { ideas: string[] } }
+  | { answer: { blanks: string[] } }
   | { answer: Record<string, never> };
 
 export const typedAnswer = {
@@ -224,6 +282,8 @@ export const typedAnswer = {
   value: (value: number): TypedAnswer => ({ value, answer: { value } }),
   /** A categorise question: each item's shown place to the category it was put in (only nested: it has no flat form). */
   categories: (categories: Record<number, number>): TypedAnswer => ({ answer: { categories } }),
+  /** Fill in the blanks: one text per gap, in order; an empty text leaves that gap blank (only nested). */
+  blanks: (blanks: string[]): TypedAnswer => ({ answer: { blanks } }),
   /** Wave 2h: a pin on the image, each coordinate a share of its width and height (only nested). */
   point: (point: { x: number; y: number }): TypedAnswer => ({ answer: { point } }),
   /** A slide: nothing to answer, Continue moves the attempt on. */
@@ -242,8 +302,44 @@ export function dueSoonText(a: { dueAt: string | null; dueSoon?: boolean; status
   return due.toDateString() === now.toDateString() ? "Due today" : "Due tomorrow";
 }
 
+/** "Tue 4 Nov, 15:00" in the viewer's own time zone. */
+export function whenText(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
 /** "Due Tue 4 Nov, 15:00" in the viewer's own time zone, or null. */
 export function dueText(dueAt: string | null): string | null {
   if (!dueAt) return null;
-  return "Due " + new Date(dueAt).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return "Due " + whenText(dueAt);
+}
+
+/** "Opens Tue 4 Nov, 15:00" while it has not opened yet, else null. */
+export function opensText(opensAt: string | undefined | null, now: Date = new Date()): string | null {
+  if (!opensAt || new Date(opensAt) <= now) return null;
+  return "Opens " + whenText(opensAt);
+}
+
+/**
+ * The teacher's line for an assignment's schedule: "Opens Tue 4 Nov, 09:00 · Due Fri 7 Nov, 15:00 · late work
+ * accepted", "No due date", "Closed" (by the teacher) or "Past due, taking late work".
+ */
+export function scheduleText(a: { dueAt: string | null; closedAt: string | null; opensAt?: string; allowLate?: boolean;
+                               late?: boolean }, now: Date = new Date()): string {
+  if (a.closedAt) return "Closed";
+  const parts = [opensText(a.opensAt, now), a.late ? "Past due, taking late work" : dueText(a.dueAt) ?? "No due date"];
+  if (a.dueAt && a.allowLate && !a.late) parts.push("late work accepted");
+  return parts.filter(Boolean).join(" · ");
+}
+
+/** An instant as a datetime-local input's value, in the viewer's own time zone ("2026-12-09T15:30"); "" for none. */
+export function toLocalInput(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+/** A datetime-local input's value (the viewer's own time) as an instant for the API; null when empty. */
+export function fromLocalInput(value: string): string | null {
+  return value ? new Date(value).toISOString() : null;
 }

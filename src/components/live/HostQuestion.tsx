@@ -1,5 +1,7 @@
 "use client";
 
+import { QuestionSound } from "@/components/AudioField";
+import type { QuestionAudio } from "@/lib/media";
 import type { CSSProperties } from "react";
 import { MathText } from "@/components/MathText";
 import { Picture } from "@/components/Picture";
@@ -8,6 +10,8 @@ import { GameTile } from "@/components/Stage";
 import { NO_REACTIONS, type ReactionCounts, type ShownPicture } from "@/lib/media";
 import { type AnswerKey, formatNumber, keyText, normaliseTyped, percent, type PinArea, type Pick, pickOf, position } from "@/lib/questionTypes";
 import { PinResults, QuestionImageView } from "@/components/ImageQuestion";
+import { DiagramResults, DiagramSpots, type DiagramShown } from "@/components/LabelDiagram";
+import { DragWordsBank, type DragWordsShown } from "@/components/DragWords";
 
 /**
  * The classroom screen's view of one question, per type (Wave 1b): what players are answering while it is open, the
@@ -21,6 +25,12 @@ export interface HostQuestion {
   pick?: Pick;
   slider?: { min: number; max: number; step: number; unit?: string };
   categorise?: { categories: string[]; items: string[] };
+  /** FILL_BLANKS: how many gaps, and the longest answer per gap. */
+  blanks?: { count: number; maxLength: number };
+  /** LABEL_DIAGRAM (gap 7): the numbered spots and the labels in the game's shuffle. */
+  diagram?: DiagramShown;
+  /** DRAG_WORDS (gap 8): how many gaps and the list of words. */
+  dragWords?: DragWordsShown;
   title?: string;
   /** SCALE (Wave 2e). */
   scale?: { min: number; max: number; lowLabel?: string; highLabel?: string };
@@ -32,6 +42,8 @@ export interface HostQuestion {
   reveal?: boolean;
   /** Wave 2g: a slide's YouTube clip. */
   video?: { id: string; start?: number | null; end?: number | null } | null;
+  /** Gap 5: the question's sound clip, played from the classroom screen. */
+  audio?: QuestionAudio | null;
 }
 
 /** The question's picture above its text on the classroom screen (and nothing when there is none). */
@@ -57,6 +69,10 @@ export interface HostStats {
   /** PIN_ANSWER: how many pinned inside; DROP_PIN: every pin. */
   inside?: number;
   points?: number[][];
+  /** FILL_BLANKS: per gap, how many got it right and the most common texts. */
+  gaps?: { right?: number; top: { text: string; count: number }[] }[];
+  /** CATEGORISE and LABEL_DIAGRAM: per item (label), how many put it in each category (on each spot). */
+  placements?: number[][];
 }
 
 export interface HostClosed {
@@ -125,6 +141,14 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
       </div>
     );
   }
+  if (pick === "label" && question.image && question.diagram) {
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">Put each label on its numbered spot</div>
+        <DiagramSpots image={question.image} data={question.diagram} />
+      </div>
+    );
+  }
   if (pick === "point" && question.image) {
     return (
       <div className="gl-card gl-host-panel gl-in">
@@ -147,6 +171,24 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
       <div className="gl-card gl-host-panel gl-in">
         <div className="gl-host-panel-big">{pick === "word" ? "Send one word or short phrase" : "Write your answer"} on your device</div>
         <div>Up to {question.maxLength ?? (pick === "word" ? 20 : 250)} characters. Your teacher chooses what the class sees.</div>
+      </div>
+    );
+  }
+  if (pick === "words") {
+    const n = question.dragWords?.count ?? 0;
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">Put a word in {n === 1 ? "the gap" : "each of the " + n + " gaps"} on your device</div>
+        <DragWordsBank words={question.dragWords?.words ?? []} />
+      </div>
+    );
+  }
+  if (pick === "blanks") {
+    const n = question.blanks?.count ?? 0;
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">Fill in the {n === 1 ? "gap" : n + " gaps"} on your device</div>
+        <div>Up to {question.blanks?.maxLength ?? 30} characters each. Capital letters don&apos;t matter.</div>
       </div>
     );
   }
@@ -279,8 +321,58 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
     );
   }
 
+  if (qtype === "LABEL_DIAGRAM" && question.image) {
+    const answered = stats.answered ?? 0;
+    const right = stats.fullyRight ?? 0;
+    const share = percent(right, answered);
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">{right} of {answered} labelled every spot right ({share}%)</div>
+        <div className="gl-share" aria-hidden="true"><span style={{ width: share + "%" }} /></div>
+        <DiagramResults image={question.image} labels={closed.key?.labels ?? []} placements={stats.placements} answered={answered} />
+      </div>
+    );
+  }
+
   if (qtype === "WORD_CLOUD" || qtype === "OPEN_ENDED") {
     return <FreeTextResults qtype={qtype} closed={closed} moderation={moderation} />;
+  }
+
+  if (qtype === "FILL_BLANKS" || qtype === "DRAG_WORDS") {
+    const answered = stats.answered ?? 0;
+    const right = stats.fullyRight ?? 0;
+    const share = percent(right, answered);
+    const key = closed.key?.blanks ?? [];
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">{right} of {answered} filled every gap right ({share}%)</div>
+        <div className="gl-share" aria-hidden="true"><span style={{ width: share + "%" }} /></div>
+        {(stats.gaps ?? []).map((gap, g) => {
+          const accepted = new Set((key[g] ?? []).map(normaliseTyped));
+          const most = Math.max(1, ...gap.top.map((t) => t.count));
+          return (
+            <div key={g} className="stack" style={{ gap: 4 }}>
+              <div><strong>Gap {g + 1}</strong>: {(key[g] ?? []).join(" or ") || "—"}
+                {gap.right != null && <> · {gap.right} of {answered} right</>}</div>
+              {gap.top.length > 0 && (
+                <ol className="gl-bars" aria-label={"Most common answers in gap " + (g + 1)}>
+                  {gap.top.map((t, i) => {
+                    const ok = accepted.has(normaliseTyped(t.text));
+                    return (
+                      <li key={i} className={ok ? "ok" : ""}>
+                        <span className="gl-bars-text">{t.text}{ok && <span className="gl-bars-mark"> ✓<span className="sr-only"> accepted</span></span>}</span>
+                        <span className="gl-bars-bar" aria-hidden="true"><span style={{ width: percent(t.count, most) + "%" }} /></span>
+                        <span className="gl-bars-count">{t.count}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
   }
 
   if (qtype === "CATEGORISE") {
@@ -414,9 +506,11 @@ function SliderSpread({ question, closed }: { question: HostQuestion; closed: Ho
 }
 
 /** A content slide on the classroom screen: title and text large, no timer; Next moves on. */
-export function HostSlide({ question, last, onNext, reactions = NO_REACTIONS }: {
+export function HostSlide({ question, last, lastLabel = "Show podium", onNext, reactions = NO_REACTIONS }: {
   question: HostQuestion;
   last: boolean;
+  /** The button's words on the last slide: "Show podium", or the game's own ending (finishLabel). */
+  lastLabel?: string;
   onNext: () => void;
   /** How the class is reacting (part 2g), updated about every 300 ms. */
   reactions?: ReactionCounts;
@@ -426,12 +520,13 @@ export function HostSlide({ question, last, onNext, reactions = NO_REACTIONS }: 
       <div className="gl-row">
         <span className="gl-pill">Slide</span>
         <span className="gl-spacer" />
-        <button type="button" className="gl-btn gl-btn-big" onClick={onNext}>{last ? "Show podium" : "Next"}</button>
+        <button type="button" className="gl-btn gl-btn-big" onClick={onNext}>{last ? lastLabel : "Next"}</button>
       </div>
       <article className="gl-card gl-slide gl-in">
         <h1 className="gl-slide-title"><MathText text={question.title ?? ""} /></h1>
         {question.text && <p className="gl-slide-text"><MathText text={question.text} /></p>}
         <SlideMedia picture={question.image} video={question.video} title={question.title ?? "Slide"} />
+        <QuestionSound audio={question.audio} />
       </article>
       <ReactionWall reactions={reactions} />
     </>

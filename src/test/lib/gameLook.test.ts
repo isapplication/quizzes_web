@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LOOK, lookBand, lookCharacter, lookChoices, lookGrade } from "../../lib/gameLook";
+import { DEFAULT_LOOK, finishLabel, lookBand, lookCharacter, lookChoices, lookGrade } from "../../lib/gameLook";
 
 describe("game looks", () => {
   it("puts each grade in its family", () => {
@@ -24,5 +24,12 @@ describe("game looks", () => {
     expect(choices[0]).toEqual({ value: 4, label: "Grade 4 (this quiz)" });
     expect(choices.map((c) => c.value).sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     expect(lookChoices(0)[0].label).toBe("Kindergarten (this quiz)");
+  });
+
+  it("names the last button by how the game ends", () => {
+    expect(finishLabel(true, "CLASSIC")).toBe("Show podium");
+    expect(finishLabel(false, "CLASSIC")).toBe("Finish the game");
+    expect(finishLabel(false, "LECTURE")).toBe("End the lecture");
+    expect(finishLabel(true, "LECTURE")).toBe("End the lecture");
   });
 });
