@@ -29,6 +29,7 @@ import { QuestionSound } from "@/components/AudioField";
 import { PassageView } from "@/components/live/SlideExtras";
 import { HostOpenAnswers, HostQuestionPicture, HostResults, HostSlide, type HostClosed, type HostQuestion } from "@/components/live/HostQuestion";
 import { embedUrl, NO_REACTIONS, reactionCounts, type ReactionCounts, type SlideVideo, type StoredVideo } from "@/lib/media";
+import { isNextKey, NEXT_KEY_HINT } from "@/lib/hostKeys";
 import { questionSpeech, ReadAloudButton, useAutoRead, useReadAloudSetting } from "@/lib/readAloud";
 import { type Pick, pickOf } from "@/lib/questionTypes";
 import { BrainstormResults, BrainstormWall, ClassAnswerPanel, type IdeasState, LectureSummary, type SummaryRow }
@@ -197,6 +198,19 @@ function HostScreen() {
   // Gap 13: the class screen may hide student names (display only); each player is then "Player N" by join order.
   const [hideNames, setHideNames] = useState(false);
   useEffect(() => setHideNames(readHideNames(pin)), [pin]);
+  // Gap 57, keyboard-only host: N or the right arrow presses the screen's main "next" button.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (!isNextKey(e)) return;
+      const next = document.querySelector<HTMLButtonElement>("button[data-host-next]");
+      if (next && !next.disabled) {
+        e.preventDefault();
+        next.click();
+      }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
   const playerIds = players.map((p) => p.id);
   const nameOf = (id: string, name: string) => shownName(hideNames, id, name, playerIds);
   const toggleHideNames = () => { writeHideNames(pin, !hideNames); setHideNames(!hideNames); };
@@ -603,7 +617,7 @@ function HostScreen() {
               <EndsIn endsAt={endsAt} serverNow={serverNow} />
               <span className="gl-spacer" />
               {/* Build Together: the answers first, then the skyline with the new blocks (polls add none: straight on). */}
-              <button type="button" className="gl-btn gl-btn-big"
+              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={NEXT_KEY_HINT}
                       onClick={() => (closed.leaderboard.length > 0 || (building && build?.scored) ? setShowBoard(true) : send("next"))}>
                 {closed.leaderboard.length > 0 ? (band === "m68" ? "High scores" : "Leaderboard")
                   : building && build?.scored ? "See the skyline" : lastQuestion ? finishLabel(ranked, mode) : "Next question"}
@@ -630,7 +644,7 @@ function HostScreen() {
             <div className="gl-row">
               <span className="gl-pill">After question {closed.index + 1} of {question.total}</span>
               <span className="gl-spacer" />
-              <button type="button" className="gl-btn gl-btn-big" onClick={() => send("next")}>
+              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={NEXT_KEY_HINT} onClick={() => send("next")}>
                 {lastQuestion ? "Show the finished skyline" : "Next question"}
               </button>
             </div>
@@ -645,7 +659,7 @@ function HostScreen() {
             <div className="gl-row">
               <span className="gl-pill">After question {closed.index + 1} of {question.total}</span>
               <span className="gl-spacer" />
-              <button type="button" className="gl-btn gl-btn-big" onClick={() => send("next")}>
+              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={NEXT_KEY_HINT} onClick={() => send("next")}>
                 {lastQuestion ? finishLabel(ranked, mode) : "Next question"}
               </button>
             </div>
