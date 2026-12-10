@@ -5,6 +5,7 @@ import { HotTextFields } from "@/components/HotText";
 import { useId, useState } from "react";
 import { AnswerShape, shapeName, shapeNumber } from "@/components/AnswerShape";
 import { MathTools } from "@/components/MathText";
+import { GraphPaper } from "@/components/GraphPaper";
 import { PictureField } from "@/components/PictureField";
 import { AudioField } from "@/components/AudioField";
 import { StandardField } from "@/components/StandardField";
@@ -106,6 +107,7 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
         <div className="field">
           <span className="field-label" id={id + "-picture"}>Picture (optional)</span>
           <PictureField label={slide ? "the slide" : "the question"} value={q.image} onChange={(image) => onChange({ image })} />
+          {(q.type === "PIN_ANSWER" || q.type === "DROP_PIN") && !q.image && <GraphPaper onPicture={(image) => onChange({ image })} />}
         </div>
       )}
       <VideoFields video={q.payload.video ?? null} onChange={(video) => setPayload({ video })} previousVideo={previousVideo}
