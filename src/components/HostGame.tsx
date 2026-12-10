@@ -48,14 +48,15 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const unplugged = mode === "UNPLUGGED";
   const canBoost = CONFIDENCE_MODES.includes(mode);
   // Classic and Team have a countdown, so the teacher picks how speed counts (wave 1, F4a). Thinking time is the default.
-  const timedMode = mode === "CLASSIC" || mode === "TEAM";
+  const timedMode = mode === "CLASSIC" || mode === "TEAM" || mode === "RELAY";
   const [scoring, setScoring] = useState<"THINKING" | "SPEED">("THINKING");
   // Grade-fit (wave 1, F4c): places on the leaderboard and podium follow the game look's grade unless the teacher picks.
   const canRank = mode !== "LECTURE" && mode !== "BUILD";
   const [places, setPlaces] = useState<"GRADE" | "SHOW" | "HIDE">("GRADE");
   const [teams, setTeams] = useState(2);
   // Team and Build Together share the team settings; Build Together adds the class goal (build-together-plan.md B6).
-  const teamMode = mode === "TEAM" || mode === "BUILD";
+  const teamMode = mode === "TEAM" || mode === "BUILD" || mode === "RELAY";
+  const relay = mode === "RELAY";
   const building = mode === "BUILD";
   const [buildGoal, setBuildGoal] = useState<BuildGoalLevel>("NORMAL");
   // Team games (Wave 2d): one device per player or per team, a talk pause, and names the teacher may change.
@@ -94,7 +95,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
     api<string[]>("/api/v1/live/team-names").then(setBuiltInNames).catch(() => undefined);
   }, [teamMode, builtInNames.length]);
   const shownNames = Array.from({ length: teams }, (_, i) => teamNames[i] ?? builtInNames[i] ?? "");
-  const shared = teamMode && teamDevices === "SHARED";
+  const shared = teamMode && !relay && teamDevices === "SHARED";
 
   async function host() {
     setStarting(true);
@@ -105,7 +106,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         body: {
           ...target, requireSignIn: !unplugged && !shared && signedInOnly,
           classCode: !unplugged && !shared && signedInOnly ? classCode || null : null,
-          teamDevices: teamMode ? teamDevices : null, teamTalkSeconds: teamMode ? talk : null,
+          teamDevices: teamMode ? (relay ? "EACH" : teamDevices) : null, teamTalkSeconds: teamMode ? talk : null,
           // Only names the teacher changed are sent; untouched teams keep the built-in names on the server.
           teamNames: teamMode && teamNames.some((n) => n !== undefined) ? shownNames : null,
           mode, teamCount: teamMode ? teams : null, lookGrade: look, skin: skin || null, shuffle,
@@ -181,7 +182,8 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
               </select>
               <span id="team-talk-hint" className="muted">Each question shows first, then answers open.</span>
             </div>
-            <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+            {relay && <p className="muted">Each player needs their own device: they hold different answers.</p>}
+            {!relay && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
               <legend style={{ fontWeight: 600, marginBottom: 4 }}>Devices</legend>
               <label className="check">
                 <input type="radio" name="team-devices" checked={teamDevices === "EACH"} onChange={() => setTeamDevices("EACH")} />
@@ -191,7 +193,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
                 <input type="radio" name="team-devices" checked={teamDevices === "SHARED"} onChange={() => setTeamDevices("SHARED")} />
                 <span>One device per team <span className="muted">(each team shares one device and adds its first names; every device plays as a guest)</span></span>
               </label>
-            </fieldset>
+            </fieldset>}
             <fieldset className="team-names" style={{ border: 0, padding: 0, margin: 0 }}>
               <legend style={{ fontWeight: 600, marginBottom: 4 }}>Team names</legend>
               {shownNames.map((n, i) => (

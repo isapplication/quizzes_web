@@ -189,7 +189,7 @@ export function TeamBadge({ team, name, big = false }: { team: number; name?: st
 /** The team-talk pauses a teacher can choose (seconds; 0 is none). */
 export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
-export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD";
+export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY";
 
 /**
  * The game modes a teacher can host (wave2-contract.md, build-together-plan.md B16). Each card says what the mode
@@ -209,6 +209,11 @@ export const GAME_MODES: { value: GameModeValue; label: string; trains: string; 
     text: "Players join even teams and a team scores its members' average, so the quiet "
       + "ones count. Use it when you want them arguing a method, or when devices are short — one per team is enough. "
       + "Teams can back an answer with a Confidence bet.",
+  },
+  {
+    value: "RELAY", label: "Team relay", trains: "Talking it through, listening", time: "10–20 min", players: "2–6 teams, 4–200 players",
+    text: "Each player holds only some of a question's answers, so a team must talk to find the right one. "
+      + "The team has one answer, the first pressed, and every member scores it. One device per player.",
   },
   {
     value: "ACCURACY", label: "Accuracy", trains: "Care over speed", time: "10–25 min", players: "1–200 players",

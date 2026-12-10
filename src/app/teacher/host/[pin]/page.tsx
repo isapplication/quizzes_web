@@ -393,7 +393,7 @@ function HostScreen() {
 
   // The build step: each team's "block" cue as its new blocks land, one after another (B11).
   const building = mode === "BUILD";
-  const teamMode = mode === "TEAM" || building;
+  const teamMode = mode === "TEAM" || mode === "RELAY" || building;
   const onSkyline = view === "results" && showBoard && building && !!build;
   useEffect(() => {
     if (!onSkyline || !build) return;
