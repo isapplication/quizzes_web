@@ -24,6 +24,7 @@ import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/com
 import { PlayerQuestions, type QaAck } from "@/components/live/ClassQuestions";
 import { type PlayerQa, playerQaOf } from "@/lib/classQuestions";
 import { lookBand, lookWords } from "@/lib/gameLook";
+import { useGameSkin } from "@/lib/gameSkin";
 import { type GameSoundName, useGameSound } from "@/lib/gameSound";
 import { connectLive, LiveConnection, LiveMessage, LiveStatus } from "@/lib/live";
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
@@ -255,6 +256,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   // The text of the last free-text answer sent, for the message handler.
   const sentText = useRef("");
   const band = lookBand(lookGrade);
+  const skin = useGameSkin(compact ? null : pin);
   const words = lookWords(band);
   const { sound: playSound, buzz, muted, toggle } = useGameSound(band);
   // The class simulator shows many players on one screen: they stay silent.
@@ -542,7 +544,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     ? keyText(key.qtype, key.key, question.choices, key.correctIndexes, question.slider?.step ?? 1) : null;
 
   return (
-    <GameLook grade={lookGrade} kind={compact ? "compact" : "player"} background={brand?.backgroundUrl}>
+    <GameLook grade={lookGrade} kind={compact ? "compact" : "player"} background={brand?.backgroundUrl} skin={skin}>
       <header className="gl-bar">
         {compact ? <span className="brand">{shownName}</span> : <OwnerBrandMark brand={brand} />}
         <span className="gl-spacer" />

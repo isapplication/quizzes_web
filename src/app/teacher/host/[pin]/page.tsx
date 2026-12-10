@@ -13,6 +13,7 @@ import { Buddy, Confetti } from "@/components/live/LookArt";
 import { FairGameNotices, type HeldGuest, type Suspected } from "@/components/live/FairGameNotices";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
 import { finishLabel, lookBand, lookWords, type Band } from "@/lib/gameLook";
+import { useGameSkin } from "@/lib/gameSkin";
 import { readHideNames, shownName, writeHideNames } from "@/lib/hideNames";
 import { useGameSound, useLobbyMusic } from "@/lib/gameSound";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
@@ -200,6 +201,7 @@ function HostScreen() {
   const nameOf = (id: string, name: string) => shownName(hideNames, id, name, playerIds);
   const toggleHideNames = () => { writeHideNames(pin, !hideNames); setHideNames(!hideNames); };
   const look = game?.lookGrade ?? null;
+  const skin = useGameSkin(pin);
   const band = lookBand(look);
   const words = lookWords(band);
   const { sound, muted, toggle } = useGameSound(band);
@@ -403,7 +405,7 @@ function HostScreen() {
   const lastQuestion = closed?.last ?? false;
 
   return (
-    <GameLook grade={look} kind="host" background={shown.backgroundUrl}>
+    <GameLook grade={look} kind="host" background={shown.backgroundUrl} skin={skin}>
       <header className="gl-bar">
         <OwnerBrandMark brand={shown} />
         <span className="gl-spacer" />
