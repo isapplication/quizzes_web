@@ -12,6 +12,7 @@ import { LineChart } from "@/components/LineChart";
 import { Trend } from "@/components/Trend";
 import { api, ApiError } from "@/lib/api";
 import { rangeQuery, withQuery } from "@/lib/reports";
+import { PracticeTestMaker } from "@/components/PracticeTestMaker";
 import { ReviewDue } from "@/components/ReviewDue";
 import { PRACTICE_MAX_STANDARDS, PracticeMade, practiceLine, sourceLine, StandardText } from "@/lib/standardSets";
 import {
@@ -75,6 +76,7 @@ export function ClassMasteryPanel({ classCode, from, to }: { classCode: string; 
       {selected && <StandardWeeks standard={selected} text={data.texts?.[selected.standard]} />}
       <PractiseWeak data={data} from={from} to={to} />
       <ReviewDue classCode={classCode} />
+      <PracticeTestMaker classCode={classCode} standards={data.standards.map((x) => x.standard)} />
       <WeeklyPractice classCode={classCode} />
     </div>
   );
