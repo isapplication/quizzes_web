@@ -200,6 +200,8 @@ export function CategoriseForm({ data, onSubmit, busy = false, variant }: {
   const [placements, setPlacements] = useState<number[]>(() => data.items.map(() => -1));
   const [selected, setSelected] = useState<number | null>(null);
   const [said, setSaid] = useState("");
+  // Gap 18: the same answer as a table, one choice per row: steadier on a phone and easy by keyboard than dragging.
+  const [table, setTable] = useState(false);
   const dragItem = useRef<number | null>(null);
 
   const allPlaced = placements.every((p) => p >= 0);
@@ -245,7 +247,33 @@ export function CategoriseForm({ data, onSubmit, busy = false, variant }: {
       <p id={id} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>
         Sort each item into the right category, then submit.
       </p>
-      <div className="cat-zones">
+      <button type="button" className="cat-view-toggle" aria-pressed={table} onClick={() => setTable(!table)}>
+        {table ? "Show as boxes" : "Show as a table"}
+      </button>
+      {table && (
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Table: choose one category for each item">
+          <table className="cat-grid">
+            <caption className="sr-only">Choose one category for each item</caption>
+            <thead>
+              <tr><th scope="col">Item</th>{data.categories.map((cat, ci) => <th scope="col" key={ci}>{cat}</th>)}</tr>
+            </thead>
+            <tbody>
+              {data.items.map((item, i) => (
+                <tr key={i}>
+                  <th scope="row">{item}</th>
+                  {data.categories.map((cat, ci) => (
+                    <td key={ci}>
+                      <input type="radio" name={id + "-row-" + i} checked={placements[i] === ci}
+                             onChange={() => place(i, ci)} aria-label={item + ": " + cat} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="cat-zones" hidden={table}>
         {data.categories.map((cat, ci) => {
           const here = data.items.map((_, i) => i).filter((i) => placements[i] === ci);
           return (
@@ -267,7 +295,7 @@ export function CategoriseForm({ data, onSubmit, busy = false, variant }: {
           );
         })}
       </div>
-      {unplaced.length > 0 && (
+      {unplaced.length > 0 && !table && (
         <div className="cat-items">
           {unplaced.map((item) => (
             <button key={item} type="button" draggable

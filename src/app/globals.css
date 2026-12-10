@@ -2252,3 +2252,11 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 
 /* Video stops (gap 10): the host's "get ready" pause when the next question has a clip to watch first. */
 .gl-intro-clip .slide-video { width: min(90%, calc(60dvh * 16 / 9)); }
+
+/* Gap 18: the categorise answer as a table, one radio per row. */
+.cat-view-toggle { align-self: flex-start; font: inherit; font-size: 14px; min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line, #d9deea); background: #fff; color: inherit; cursor: pointer; }
+.cat-view-toggle[aria-pressed="true"] { background: var(--pc, #14213d); color: #fff; border-color: var(--pc, #14213d); }
+.table-scroll table.cat-grid { min-width: 0; width: 100%; }
+.cat-grid th, .cat-grid td { text-align: center; }
+.cat-grid th[scope="row"] { text-align: left; }
+.cat-grid input[type="radio"] { width: 24px; height: 24px; margin: 6px; }
