@@ -1,0 +1,48 @@
+"use client";
+
+import { useEffect, useId, useState } from "react";
+import { api, ApiError } from "@/lib/api";
+import { League, LEAGUE_RULE, placeLine } from "@/lib/league";
+
+/**
+ * Gap 40: a league between the school's classes of one grade. A teacher sees every class's name and score; a student sees only
+ * how their own class stands, and never any other class's name. It ranks effort (answers per student), never marks or people.
+ */
+export function ClassLeagueCard({ classCode }: { classCode?: string }) {
+  const id = useId();
+  const [leagues, setLeagues] = useState<League[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    const done = (l: League | League[]) => setLeagues(Array.isArray(l) ? l : [l]);
+    const path = classCode ? "/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/league" : "/api/v1/me/league";
+    api<League | League[]>(path).then(done)
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the league."));
+  }, [classCode]);
+
+  if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
+  if (!leagues || leagues.length === 0) return null;
+  return (
+    <section className="card stack" aria-labelledby={id}>
+      <h2 id={id}>Class league</h2>
+      <p className="muted">{LEAGUE_RULE}</p>
+      {leagues.map((l, i) => (
+        <div key={i} className="stack">
+          <p role="status">{classCode ? (l.mine ? "This class is " + l.mine.rank + " of " + l.standings.length + "." : l.note) : placeLine(l)}</p>
+          {l.standings.length > 0 && (
+            <table className="table">
+              <caption className="sr-only">Classes of grade {l.grade}, by questions answered per student in the last {l.days} days</caption>
+              <thead><tr><th scope="col">Place</th><th scope="col">Class</th><th scope="col">Students</th><th scope="col">Per student</th></tr></thead>
+              <tbody>
+                {l.standings.map((r) => (
+                  <tr key={r.code} aria-current={l.mine?.code === r.code ? "true" : undefined}>
+                    <td>{r.rank}</td><td>{r.name}{l.mine?.code === r.code ? " (this class)" : ""}</td><td>{r.students}</td><td>{r.score}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
