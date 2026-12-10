@@ -4,6 +4,9 @@
  * and turns it into text and layout, so the classroom screen and the phones say the same thing.
  */
 
+/** What the class goal looks like: a skyline of team buildings, or a vault the whole class opens (gap 45). */
+export type BuildTheme = "SKYLINE" | "VAULT";
+
 export type BuildGoalLevel = "EASY" | "NORMAL" | "HARD";
 
 export type BuildBadge = "TALLEST" | "MOST_ACCURATE" | "NEVER_MISSED" | "BEST_COMEBACK" | "TEAM_SPIRIT" | "KEPT_BUILDING";
@@ -21,7 +24,7 @@ export interface BuildTeam {
 
 /** The game server's `build` field on state, lobby, closed, result, joined, podium and final. */
 export interface BuildState {
-  theme: "SKYLINE";
+  theme: BuildTheme;
   goalLevel: BuildGoalLevel;
   goal: number;
   classTotal: number;
@@ -48,7 +51,7 @@ export function parseBuild(raw: unknown): BuildState | null {
   const b = raw as Record<string, unknown>;
   const teams = Array.isArray(b.teams) ? b.teams : [];
   return {
-    theme: "SKYLINE",
+    theme: b.theme === "VAULT" ? "VAULT" : "SKYLINE",
     goalLevel: b.goalLevel === "EASY" || b.goalLevel === "HARD" ? b.goalLevel : "NORMAL",
     goal: Math.max(0, num(b.goal)),
     classTotal: Math.max(0, num(b.classTotal)),
@@ -174,4 +177,18 @@ export function blockCueTimes(b: BuildState, spreadMs = 2000): number[] {
 export function lobbyLine(b: BuildState): string {
   const level = BUILD_GOALS.find((g) => g.value === b.goalLevel) ?? BUILD_GOALS[1];
   return `Build Together · Goal: ${blocks(b.goal)} (${level.label}, ${level.percent}%)`;
+}
+
+/** The locks on the vault (gap 45): ten, and the share of the class goal reached opens that many. */
+export const VAULT_LOCKS = 10;
+
+export function vaultLocksOpen(b: BuildState): number {
+  if (b.goal <= 0) return 0;
+  return Math.min(VAULT_LOCKS, Math.floor((Math.max(0, b.classTotal) / b.goal) * VAULT_LOCKS));
+}
+
+/** "4 of 10 locks open": what the vault says in words, so the picture is never the only cue. */
+export function vaultText(b: BuildState): string {
+  const open = vaultLocksOpen(b);
+  return b.reached ? "The vault is open! The whole class escaped." : `${open} of ${VAULT_LOCKS} locks open · ${toGo(b).toLocaleString()} to go`;
 }
