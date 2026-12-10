@@ -39,6 +39,8 @@ export interface AssignmentSummary {
   late?: boolean;
   /** Hand in at the end (gap 4): students skip, go back and change answers, and it is marked when they hand in. */
   handIn?: boolean;
+  /** Test mode (gap 14): a plain formal assessment, handed in at the end, with a focus check (missing from an older server). */
+  testMode?: boolean;
 }
 
 /**
@@ -67,7 +69,9 @@ export interface AssignmentResults {
     /** A game assignment: how many things the student built in their world ("Oasis: 6 of 8 built"); else null. */
     built?: number | null;
     /** Finished after the due time (an assignment that takes late work; missing from an older server). */
-    late?: boolean }[];
+    late?: boolean;
+    /** Test mode (gap 14): how many times the student left the page while the test was going. */
+    focusLost?: number }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
   questions: (ReportQuestion & { rightInTheEnd?: number })[];
 }
@@ -122,6 +126,8 @@ export interface PlayInfo {
   signInUrl: string | null;
   /** Arcade (V64): the game played while answering, so the start screen can say so (missing: none). */
   game?: Game;
+  /** Test mode (gap 14): the start screen says it is a test and that the teacher is told if the student leaves the page. */
+  testMode?: boolean;
 }
 
 export interface PlayQuestion {
@@ -191,6 +197,8 @@ export interface PlayState {
    * with a saved answer; draft is the saved answer to the question shown, or null.
    */
   handIn?: boolean;
+  /** Test mode (gap 14): the student is told nothing of right or wrong, so a finished test has no score to show. */
+  testMode?: boolean;
   saved?: number[];
   draft?: { answer?: Record<string, unknown>; matches?: number[] } | null;
 }
