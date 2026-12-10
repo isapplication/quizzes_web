@@ -12,6 +12,7 @@ import { LineChart } from "@/components/LineChart";
 import { Trend } from "@/components/Trend";
 import { api, ApiError } from "@/lib/api";
 import { rangeQuery, withQuery } from "@/lib/reports";
+import { ReviewDue } from "@/components/ReviewDue";
 import { PRACTICE_MAX_STANDARDS, PracticeMade, practiceLine, sourceLine, StandardText } from "@/lib/standardSets";
 import {
   ClassMastery, Level, LEVEL_LABEL, levelRule, sparkValues, StandardSummary, StudentStandards,
@@ -73,6 +74,7 @@ export function ClassMasteryPanel({ classCode, from, to }: { classCode: string; 
       <MasteryGrid data={data} open={open} onOpen={(s) => setOpen(open === s ? null : s)} />
       {selected && <StandardWeeks standard={selected} text={data.texts?.[selected.standard]} />}
       <PractiseWeak data={data} from={from} to={to} />
+      <ReviewDue classCode={classCode} />
       <WeeklyPractice classCode={classCode} />
     </div>
   );
