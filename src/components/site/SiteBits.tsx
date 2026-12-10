@@ -108,8 +108,19 @@ export function Looks({ short = false }: { short?: boolean }) {
   );
 }
 
+/**
+ * Numbered steps as an ordered list. Own class names (ps-steps, ps-step): the app's .step (setup checklist) is a
+ * two-column grid and would squeeze these cards. role="list" keeps the list for Safari's VoiceOver, which drops it
+ * when list-style is none.
+ */
 export function Steps({ steps }: { steps: { title: string; text: string }[] }) {
-  return <div className="steps">{steps.map((s) => <div key={s.title} className="step"><b>{s.title}</b><span>{s.text}</span></div>)}</div>;
+  return (
+    <div className="ps-steps-wrap">
+      <ol className="ps-steps" role="list">
+        {steps.map((s) => <li key={s.title} className="ps-step"><h3>{s.title}</h3><p>{s.text}</p></li>)}
+      </ol>
+    </div>
+  );
 }
 
 export function Faq({ items }: { items: { q: string; a: string }[] }) {
