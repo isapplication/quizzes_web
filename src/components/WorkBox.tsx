@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { MAX_WORK, workText } from "@/lib/workNote";
+import { RecordingBox } from "@/components/RecordingBox";
 
 /**
  * Gap 22: after an answer, an optional box for the student to write how they got it. Saved for the teacher only; it
@@ -40,11 +41,12 @@ export function WorkBox({ code, attemptKey, index }: { code: string; attemptKey:
   }
   return (
     <div className="card stack work-box">
-      <label htmlFor={id}>How did you get your answer? Only your teacher sees this.</label>
+      <label htmlFor={id}>How did you get your answer? Write it here. Only your teacher sees this.</label>
       <textarea id={id} rows={4} maxLength={MAX_WORK} value={text}
                 onChange={(e) => { setText(e.target.value); setSaved(false); }} />
       <p className="hint">{text.length} / {MAX_WORK}</p>
       {problem && <p className="field-error" role="alert">{problem}</p>}
+      <RecordingBox code={code} attemptKey={attemptKey} index={index} />
       <div className="row">
         <button type="button" className="btn btn-primary" disabled={busy || text.trim() === ""} onClick={() => void save()}>
           {busy ? "Saving…" : "Save my working"}
