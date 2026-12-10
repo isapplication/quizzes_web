@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Pencil, Play, Printer, Send } from "lucide-react";
+import { Check, Copy, Languages, Pencil, Play, Printer, Send } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -8,6 +8,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { AnswerShape } from "@/components/AnswerShape";
 import { AssignBox } from "@/components/AssignBox";
 import { HostGame } from "@/components/HostGame";
+import { RewriteBox } from "@/components/RewriteBox";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel, QuizView, TYPE_LABEL } from "@/lib/content";
 import { type AnswerKey, keyText } from "@/lib/questionTypes";
@@ -92,6 +93,7 @@ function Quiz() {
               <Copy aria-hidden="true" />{copying ? "Copying…" : "Duplicate"}
             </button>
             <a href="#assign"><Send aria-hidden="true" />Assign it</a>
+            <a href="#rewrite"><Languages aria-hidden="true" />Rewrite with AI</a>
             <Link href={"/teacher/quiz/" + quizId + "/worksheet"}><Printer aria-hidden="true" />Print a worksheet</Link>
           </MoreMenu>
         </>
@@ -104,6 +106,8 @@ function Quiz() {
       <section id="assign" className="con-quiz-section" aria-label="Assign it">
         <AssignBox target={{ quizId }} />
       </section>
+
+      <RewriteBox view={view} />
 
       <section className="stack con-stack-sm" aria-labelledby="quiz-questions">
         <div className="row con-tight">
