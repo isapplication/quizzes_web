@@ -11,6 +11,7 @@ import {
   type SourceKind, sourceProblem, startBody, type StartSettings, toPublish, WRITABLE,
 } from "@/lib/aiStudio";
 import { gradeLabel } from "@/lib/content";
+import { HANDOFF_KEY } from "@/lib/rewriteQuiz";
 import { useMe } from "@/lib/me";
 import { aiEnabled, aiName, type AiStatus, sourceAllowed, visibleSources } from "@/lib/aiSettings";
 import { AiOffNotice } from "@/components/AiOffNotice";
@@ -99,6 +100,29 @@ function Studio() {
     seen.current = new Set();
     setRunId(startedRun);
   }, [startedRun]);
+
+  // "Rewrite with AI" on a quiz (gaps 55 and 56) opens the studio with that quiz's questions and an instruction filled in.
+  // Nothing is sent until the teacher presses Draft; the handoff is read once and then cleared.
+  const rewrite = params.get("rewrite");
+  useEffect(() => {
+    if (!rewrite) return;
+    let raw: string | null = null;
+    try {
+      raw = window.sessionStorage.getItem(HANDOFF_KEY);
+      window.sessionStorage.removeItem(HANDOFF_KEY);
+    } catch { /* storage is off: the form is simply left empty */ }
+    if (!raw) return;
+    try {
+      const h = JSON.parse(raw) as { topic?: unknown; text?: unknown; grade?: unknown; subject?: unknown; count?: unknown };
+      if (typeof h.topic !== "string" || typeof h.text !== "string") return;
+      setSourceKind("TEXT");
+      setTopic(h.topic.slice(0, 300));
+      setText(h.text.slice(0, 20000));
+      if (typeof h.grade === "number" && h.grade >= 0 && h.grade <= 12) setGrade(h.grade);
+      if (typeof h.subject === "string" && SUBJECTS.includes(h.subject)) setSubject(h.subject);
+      if (typeof h.count === "number") setCount(Math.min(Math.max(Math.round(h.count), 1), 10));
+    } catch { /* an unreadable handoff is ignored */ }
+  }, [rewrite]);
 
   // A source this workspace's AI can't read (photos without a vision model, PDFs) isn't offered.
   useEffect(() => {
