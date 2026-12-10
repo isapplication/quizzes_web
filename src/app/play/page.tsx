@@ -1,5 +1,7 @@
 "use client";
 
+import { LanguagePicker } from "@/components/LanguagePicker";
+import { useLocale } from "@/lib/useLocale";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -107,10 +109,12 @@ function Play() {
   // The join page takes the hosting school's colours as soon as the PIN is known.
   useOwnerBrand(info?.brand);
 
+  const { locale, setLocale, t } = useLocale();
+
   async function lookUp(raw: string) {
     const clean = normalizePin(raw);
     if (!clean) {
-      setError("A game PIN is 6 digits. Check the number on your teacher's screen.");
+      setError(t("pinProblem"));
       return;
     }
     const back = saved(clean);
@@ -191,24 +195,25 @@ function Play() {
       <header className="gl-bar">
         <OwnerBrandMark brand={info?.brand} />
         <span className="gl-spacer" />
-        <Link className="gl-quiet" href="/">Leave</Link>
+        <LanguagePicker locale={locale} onChange={setLocale} label={t("language")} />
+        <Link className="gl-quiet" href="/">{t("leave")}</Link>
       </header>
       <main className="gl-main">
         <div className="gl-center gl-in">
           {!info ? (
             <>
-              <JoinHero title="Join a game" subtitle="Enter the PIN on your teacher's screen. No account needed." />
+              <JoinHero title={t("joinTitle")} subtitle={t("joinSubtitle")} />
               <form className="gl-card gl-join-card gl-form" onSubmit={(e) => { e.preventDefault(); lookUp(pin); }}>
                 <div className="gl-field">
-                  <label htmlFor="pin">Game PIN</label>
+                  <label htmlFor="pin">{t("gamePin")}</label>
                   <input id="pin" type="text" inputMode="numeric" autoComplete="off" value={pin} autoFocus
                          onChange={(e) => { setPin(e.target.value.replace(/[^\d ]/g, "")); setError(null); }}
                          placeholder="123 456" maxLength={7} aria-describedby={error ? "join-error" : undefined} />
                 </div>
-                <button className="gl-btn gl-btn-big" type="submit" disabled={busy}>{busy ? "Looking…" : "Enter"}</button>
+                <button className="gl-btn gl-btn-big" type="submit" disabled={busy}>{busy ? t("looking") : t("enter")}</button>
               </form>
               <details className="gl-card gl-keyboard-help">
-                <summary>Playing with a keyboard</summary>
+                <summary>{t("keyboardNote")}</summary>
                 <ul>
                   <li>Type the PIN and press <kbd>Enter</kbd> to join.</li>
                   <li>Press <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> or <kbd>4</kbd> to choose the first, second, third or fourth answer.</li>
@@ -224,16 +229,16 @@ function Play() {
               <Buddy grade={info.lookGrade} />
               {info.joinAs === "SIGNED_IN" && (
                 <div className="gl-card gl-join-card gl-form">
-                  <p style={{ margin: 0 }}>You&apos;re playing as <strong>{info.name}</strong>: your result is saved.</p>
+                  <p style={{ margin: 0 }}>{t("playingAs", { name: info.name ?? "" })}</p>
                   <CharacterPicker value={character} onChange={pickCharacter} banned={banned} />
                   <button className="gl-btn gl-btn-big" type="button" disabled={busy} onClick={join} autoFocus>
-                    {busy ? "Joining…" : "Join the game"}
+                    {busy ? t("joining") : t("joinGame")}
                   </button>
                 </div>
               )}
               {info.joinAs === "GUEST" && info.signInUrl && (
                 <div className="gl-form">
-                  <a className="gl-btn gl-btn-big" href={info.signInUrl}>Sign in through your school</a>
+                  <a className="gl-btn gl-btn-big" href={info.signInUrl}>{t("signInSchool")}</a>
                   <p className="gl-sub" style={{ margin: 0, textAlign: "center" }}>
                     A student of {info.workspaceName}? Sign in to play as yourself and keep your result. Or join with a nickname:
                   </p>
@@ -274,20 +279,20 @@ function Play() {
               {info.joinAs === "GUEST" && info.teamDevices !== "SHARED" && (
                 <form className="gl-card gl-join-card gl-form" onSubmit={(e) => { e.preventDefault(); join(); }}>
                   <div className="gl-field">
-                    <label htmlFor="nickname">Your nickname</label>
+                    <label htmlFor="nickname">{t("nickname")}</label>
                     <input id="nickname" type="text" autoComplete="nickname" value={nickname} maxLength={20} autoFocus
                            onChange={(e) => { setNickname(e.target.value); setError(null); }} placeholder="e.g. Sam"
                            aria-describedby="nickname-hint" />
-                    <span id="nickname-hint" className="hint">2 to 20 characters. Everyone in the game sees it.</span>
+                    <span id="nickname-hint" className="hint">{t("nicknameHint")}</span>
                     <button type="button" className="gl-quiet" onClick={() => { setNickname(suggestNickname()); setError(null); }}>
-                      Suggest a name
+                      {t("suggestName")}
                     </button>
                   </div>
                   <CharacterPicker value={character} onChange={pickCharacter} banned={banned} />
                   {info.roomCheck && <PatternPad value={pattern} onChange={(update) => { setPattern(update); setError(null); }} />}
                   <button className="gl-btn gl-btn-big" type="submit"
                           disabled={busy || nickname.trim().length < 2 || (!!info.roomCheck && pattern.length < 4)}>
-                    {busy ? "Joining…" : "Join the game"}
+                    {busy ? t("joining") : t("joinGame")}
                   </button>
                 </form>
               )}
@@ -296,11 +301,11 @@ function Play() {
                   <div className="gl-alert">
                     This game is for signed-in students of {info.workspaceName}. Sign in, and you&apos;ll come straight back to it.
                   </div>
-                  {info.signInUrl && <a className="gl-btn gl-btn-big" href={info.signInUrl}>Sign in through your school</a>}
+                  {info.signInUrl && <a className="gl-btn gl-btn-big" href={info.signInUrl}>{t("signInSchool")}</a>}
                 </div>
               )}
               <button type="button" className="gl-quiet" onClick={() => { setInfo(null); setError(null); }}>
-                Use another PIN
+                {t("anotherPin")}
               </button>
             </>
           )}
