@@ -86,6 +86,8 @@ interface Question {
   readingMs?: number;
   /** Wave 1 F4b, this player only: the wrong answer their teacher's "fewer choices" takes away. */
   hide?: number;
+  /** Gap 44, this player only (Team relay): the options this player holds; the others are held by teammates. */
+  hold?: number[];
   /** Gap 6: the power-ups this question takes (a game with power-ups only). */
   powerUps?: string[];
   /** Gap 6, this player only: the wrong answer their Cross out crossed out. */
@@ -103,6 +105,7 @@ function adjustedPatch(m: Record<string, unknown>): Partial<Question> {
   return {
     ...(m.closesAt != null ? { closesAt: Number(m.closesAt) } : {}),
     ...(typeof m.hide === "number" ? { hide: m.hide } : {}),
+    ...(Array.isArray(m.hold) ? { hold: m.hold.filter((n): n is number => typeof n === "number") } : {}),
   };
 }
 
@@ -633,10 +636,20 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <PinForm key={question.index} variant="game" image={question.image}
                        onSubmit={(point) => send({ answer: { point } }, { shape: null, text: `Pin at ${Math.round(point.x * 100)}% across, ${Math.round(point.y * 100)}% down` })} />
             )}
+            {pick === "one" && question.hold && !compact && (
+              <p className="gl-sub" role="status">
+                {question.hold.length === 0 ? "You hold no answers this time. Help your team decide who should answer."
+                  : "Team relay: you hold " + question.hold.length + (question.hold.length === 1 ? " answer" : " answers")
+                    + ". Talk with your team, and answer only if you think one of yours is right."}
+              </p>
+            )}
             {pick === "one" && (
               <div className="gl-tiles gl-in" data-count={question.choices.length - (question.hide !== undefined ? 1 : 0)}
                    data-answer-ms={question.closesAt - (question.talkEndsAt ?? question.openedAt)}>
-                {question.choices.map((c, i) => i === question.hide ? null : i === question.crossOut ? (
+                {question.choices.map((c, i) => i === question.hide ? null : question.hold && !question.hold.includes(i) ? (
+                  // Gap 44, Team relay: an option a teammate holds. Its words stay hidden, so the team has to talk.
+                  <GameTile key={i} index={i} text={compact ? "" : "A teammate holds this"} picture={null} state="crossed" />
+                ) : i === question.crossOut ? (
                   // Gap 6: Cross out keeps the answer in its place, crossed out and not to be picked.
                   <GameTile key={i} index={i} text={compact ? "" : c} picture={compact ? null : question.choiceImages?.[i]}
                             state="crossed" />
