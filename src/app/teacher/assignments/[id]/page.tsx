@@ -8,6 +8,7 @@ import { api, ApiError } from "@/lib/api";
 import { AssignmentResults, AssignmentSummary, goalText, rightText, scheduleText } from "@/lib/assignments";
 import { focusText } from "@/lib/focusCheck";
 import { GradeCell } from "@/components/GradeCell";
+import { workList } from "@/lib/workNote";
 import { ScheduleBox } from "@/components/ScheduleBox";
 import { reportText } from "@/lib/arcade";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -114,7 +115,13 @@ function Results() {
             <tbody>
               {results.attempts.map((t, i) => (
                 <tr key={i}>
-                  <td>{t.name} {t.guest && <span className="chip">Guest</span>}</td>
+                  <td>{t.name} {t.guest && <span className="chip">Guest</span>}
+                    {workList(t.work).length > 0 && (
+                      <details className="work-notes">
+                        <summary>Their working ({workList(t.work).length})</summary>
+                        <ul>{workList(t.work).map(([n, text]) => <li key={n}><strong>Question {n}:</strong> {text}</li>)}</ul>
+                      </details>
+                    )}</td>
                   <td>{t.attemptId && t.finishedAt
                     ? <GradeCell assignmentId={id} attemptId={t.attemptId} name={t.name} score={t.score} earnedScore={t.earnedScore}
                                  note={t.teacherNote} onSaved={() => { toast("The score is saved."); load(); }} />
