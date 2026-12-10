@@ -16,6 +16,7 @@ import { api, ApiError } from "@/lib/api";
 import { BlanksForm, CategoriseForm, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, SliderForm, TypeAnswerForm } from "@/components/AnswerInputs";
 import { ACTIVITY_TYPES, ActivityAnswer, Answered, dueText, type HandedIn, handInText, nextPlace, PlayInfo, reviewRows, whenText, PlayState, tryText, type TypedAnswer, typedAnswer } from "@/lib/assignments";
 import { gapCount, keyText, outcomeOf, pickOf } from "@/lib/questionTypes";
+import { awayEpisodes } from "@/lib/focusCheck";
 import { LoadingState } from "@/components/ui/States";
 import { MathText } from "@/components/MathText";
 import { PinForm } from "@/components/ImageQuestion";
@@ -262,6 +263,23 @@ export default function AssignmentPage() {
   }
 
   const handInMode = !!state?.handIn && !state.finished;
+  // Test mode (gap 14): the focus check. Each trip away from the page is reported once; nothing says right or wrong.
+  const testing = !!state?.testMode && !state.finished && !!key;
+  useEffect(() => {
+    if (!testing) return;
+    const watch = awayEpisodes(() => {
+      api("/api/v1/assignments/play/" + code + "/focus", { method: "POST", body: { attemptKey: key } }).catch(() => undefined);
+    });
+    const onVisibility = () => (document.visibilityState === "hidden" ? watch.leave() : watch.back());
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", watch.leave);
+    window.addEventListener("focus", watch.back);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", watch.leave);
+      window.removeEventListener("focus", watch.back);
+    };
+  }, [testing, code, key]);
   const q = review && handInMode ? null : state?.question ?? null;
   // The saved choice of a one-pick question shows as chosen, and can be changed.
   const draftChoice = handInMode && typeof state?.draft?.answer?.choice === "number" ? state.draft.answer.choice as number : null;
@@ -306,7 +324,8 @@ export default function AssignmentPage() {
             {muted ? <VolumeX className="inline-icon" aria-hidden="true" /> : <Volume2 className="inline-icon" aria-hidden="true" />}
           </button>
         )}
-        {state && !handInMode && <span className="status-pill">{(feedback?.state ?? state).score} pts</span>}
+        {testing && <span className="status-pill">Test: your teacher sees if you leave this page</span>}
+        {state && !handInMode && !state.testMode && <span className="status-pill">{(feedback?.state ?? state).score} pts</span>}
         <Link className="btn btn-light pub-leave" href="/">Leave</Link>
       </div>
       <main className="stage-main pub-play-main">
@@ -328,6 +347,13 @@ export default function AssignmentPage() {
             {info.state === "LATE" && (
               <div className="alert alert-warning">
                 This was due{info.dueAt && <> {whenText(info.dueAt)}</>}. Your teacher still takes late work: you can do it now, and it shows as late.
+              </div>
+            )}
+            {info.testMode && (
+              <div className="alert alert-warning">
+                <strong>This is a test.</strong> You will not be told whether your answers are right, not even at the end.
+                Your teacher is told if you leave this page, so stay on it. You can skip a question, come back, and change
+                answers before you hand in.
               </div>
             )}
             {info.game === "OASIS" && (
@@ -599,9 +625,9 @@ export default function AssignmentPage() {
 
         {state && !q && !inBreak && !(review && handInMode) && (
           <div className="feedback neutral">
-            Done, {state.name}!
+            {state.testMode ? "Handed in, " + state.name + "." : "Done, " + state.name + "!"}
             <div className="pub-fb-note">
-              {state.cards !== undefined
+              {state.testMode ? <>Your teacher will share how it went.</> : state.cards !== undefined
                 ? (state.scored === 0 && state.cards > 0
                   ? <>You knew {state.cardsKnown} of {state.cards} cards. Go back over the others another time.</>
                   : state.scored === 0

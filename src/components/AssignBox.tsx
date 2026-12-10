@@ -26,6 +26,8 @@ export function AssignBox({ target }: { target: HostTarget }) {
   const [shuffle, setShuffle] = useState(false);
   // Hand in at the end (gap 4): nothing is marked until the student hands in, so nothing may react to each answer.
   const [handIn, setHandIn] = useState(false);
+  // Test mode (gap 14): handed in at the end, no right or wrong shown to the student, and a focus check for the teacher.
+  const [testMode, setTestMode] = useState(false);
   // The goals, all optional and kept as typed so an empty box means "no goal" (V60).
   const [targetCorrect, setTargetCorrect] = useState("");
   const [targetAccuracy, setTargetAccuracy] = useState("");
@@ -53,7 +55,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
           targetCorrect: targetCorrect ? Number(targetCorrect) : null,
           targetAccuracy: practice && targetAccuracy ? Number(targetAccuracy) : null,
           maxAttempts: Number(maxAttempts) || 1,
-          game, breakEvery: game === "NONE" ? null : breakEvery, handIn,
+          game, breakEvery: game === "NONE" ? null : breakEvery, handIn: handIn || testMode, testMode,
         },
       }));
     } catch (err) {
@@ -81,7 +83,8 @@ export function AssignBox({ target }: { target: HostTarget }) {
           {opensText(made.opensAt) && <> {opensText(made.opensAt)}: students can open the link before then, but start only then.</>}
           {made.dueAt && <> {dueText(made.dueAt)}{made.allowLate && ", late work accepted"}.</>}
           {made.shuffle && <> Each student gets their own order of questions and answers.</>}
-          {made.handIn && <> Students can skip questions, go back and change answers; it is marked when they hand it in.</>}
+          {made.testMode && <> A test: students are not told whether answers are right, and you see how often each one left the page.</>}
+          {made.handIn && !made.testMode && <> Students can skip questions, go back and change answers; it is marked when they hand it in.</>}
           {made.practice && <> Practice: wrong answers come back at the end, up to 2 more times.</>}
           {made.targetCorrect && <> They finish as soon as they have {made.targetCorrect} right.</>}
           {made.targetAccuracy && <> Wrong questions come back until they are {made.targetAccuracy}% right.</>}
@@ -149,7 +152,20 @@ export function AssignBox({ target }: { target: HostTarget }) {
         <span>Shuffle questions and answers <span className="muted">(each student gets their own order, so copying is harder)</span></span>
       </label>
       <label className="check">
-        <input type="checkbox" checked={handIn} aria-describedby="assign-hand-in-hint" onChange={(e) => {
+        <input type="checkbox" checked={testMode} aria-describedby="assign-test-hint" onChange={(e) => {
+          setTestMode(e.target.checked);
+          // A test is handed in at the end, so what reacts to each answer is switched off, as for Hand in.
+          if (e.target.checked) { setPractice(false); setTargetCorrect(""); setGame("NONE"); }
+        }} />
+        <span>Test mode</span>
+      </label>
+      <p className="hint" id="assign-test-hint" style={{ margin: 0 }}>
+        A plain formal assessment. Students skip, go back and change answers, then hand in; they are not told whether
+        any answer is right, not even afterwards, and you see how often each one left the page. Students are told this
+        before they start. Handed in at the end, so not with practice, &ldquo;Done after&rdquo;, a game or flashcards.
+      </p>
+      <label className="check">
+        <input type="checkbox" checked={handIn || testMode} disabled={testMode} aria-describedby="assign-hand-in-hint" onChange={(e) => {
           setHandIn(e.target.checked);
           // These react to each answer as it is given, so they can't wait for the hand-in.
           if (e.target.checked) { setPractice(false); setTargetCorrect(""); setGame("NONE"); }
@@ -161,7 +177,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
         marked until they hand in. Not with practice, &ldquo;Done after&rdquo;, a game or flashcards.
       </p>
       <label className="check">
-        <input type="checkbox" checked={practice} disabled={handIn} onChange={(e) => setPractice(e.target.checked)} aria-describedby="assign-practice-hint" />
+        <input type="checkbox" checked={practice} disabled={handIn || testMode} onChange={(e) => setPractice(e.target.checked)} aria-describedby="assign-practice-hint" />
         <span>Practice</span>
       </label>
       <p className="hint" id="assign-practice-hint" style={{ margin: 0 }}>
@@ -170,7 +186,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
       <div className="row" style={{ gap: 18, flexWrap: "wrap", alignItems: "flex-start" }}>
         <div className="field" style={{ flex: "0 1 190px" }}>
           <label htmlFor="assign-target-correct">Done after (optional)</label>
-          <input id="assign-target-correct" type="number" inputMode="numeric" min={1} step={1} value={targetCorrect} disabled={handIn}
+          <input id="assign-target-correct" type="number" inputMode="numeric" min={1} step={1} value={targetCorrect} disabled={handIn || testMode}
                  aria-describedby="assign-target-correct-hint" onChange={(e) => setTargetCorrect(e.target.value)} />
           <p className="hint" id="assign-target-correct-hint" style={{ margin: "4px 0 0" }}>
             Questions right. A student finishes there, however many are left.
@@ -204,7 +220,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
           <span>None <span className="muted">(questions only)</span></span>
         </label>
         <label className="check">
-          <input type="radio" name="assign-game" value="OASIS" checked={game === "OASIS"} onChange={() => setGame("OASIS")} disabled={handIn}
+          <input type="radio" name="assign-game" value="OASIS" checked={game === "OASIS"} onChange={() => setGame("OASIS")} disabled={handIn || testMode}
                  aria-describedby="assign-oasis-hint" />
           <span>Oasis</span>
         </label>
