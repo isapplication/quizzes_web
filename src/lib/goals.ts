@@ -28,3 +28,9 @@ export function goalFill(g: Goal): number {
 export function cleanStandard(raw: string): string {
   return raw.trim().toUpperCase().replace(/\s+/g, "");
 }
+
+/** Gap 35: the games a student can pick for a solo practice (the API accepts these). */
+export const SOLO_GAMES = [
+  { value: "NONE", label: "No game, just questions" },
+  { value: "OASIS", label: "Oasis: build as you answer" },
+] as const;

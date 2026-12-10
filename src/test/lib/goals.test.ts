@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanStandard, Goal, goalFill, goalText } from "../../lib/goals";
+import { cleanStandard, Goal, goalFill, goalText, SOLO_GAMES } from "../../lib/goals";
 
 const g = (percent: number | null, target = 80): Goal => ({ standard: "A.1", target, percent, answered: percent === null ? 0 : 10, reached: percent !== null && percent >= target });
 
@@ -17,5 +17,8 @@ describe("learning goals", () => {
   it("tidies a typed standard", () => {
     expect(cleanStandard(" 3.nf. a.1 ")).toBe("3.NF.A.1");
     expect(cleanStandard("   ")).toBe("");
+  });
+  it("offers only the games the API accepts for a solo practice", () => {
+    expect(SOLO_GAMES.map((g) => g.value)).toEqual(["NONE", "OASIS"]);
   });
 });

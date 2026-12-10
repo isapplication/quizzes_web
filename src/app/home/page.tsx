@@ -14,6 +14,7 @@ import { isoDay } from "@/lib/reports";
 import { StudentStandardsList } from "@/components/MasteryViews";
 import { LearnPath } from "@/components/LearnPath";
 import { MyGoals } from "@/components/MyGoals";
+import { SoloArcade } from "@/components/SoloArcade";
 import { LevelCard } from "@/components/LevelCard";
 import { CoursePicker } from "@/components/CoursePicker";
 import { StarterShelf } from "@/components/StarterShelf";
@@ -643,6 +644,7 @@ function StudentHome() {
       <MyProgress />
       <LearnPath />
       <MyGoals />
+      <SoloArcade />
       <MySkills />
 
       <section className="stack">
