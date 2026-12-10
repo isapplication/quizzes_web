@@ -73,7 +73,9 @@ export interface AssignmentResults {
     /** Finished after the due time (an assignment that takes late work; missing from an older server). */
     late?: boolean;
     /** Test mode (gap 14): how many times the student left the page while the test was going. */
-    focusLost?: number }[];
+    focusLost?: number;
+    /** Gap 21: the attempt's id (to set a score by hand); with a hand-set score, `score` is the teacher's and `earnedScore` the student's. */
+    attemptId?: string; earnedScore?: number | null; teacherNote?: string | null }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
   questions: (ReportQuestion & { rightInTheEnd?: number })[];
 }
