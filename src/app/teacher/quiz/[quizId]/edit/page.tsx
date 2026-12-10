@@ -19,6 +19,7 @@ import { closePopoverOf } from "@/lib/popover";
 import { QuestionForm } from "@/components/QuestionForm";
 import { GRADES } from "@/lib/school";
 import { LoadingState } from "@/components/ui/States";
+import { endOfRun, type PartPlace, partsOf, partText } from "@/lib/questionParts";
 
 export default function EditQuizPage() {
   return (
@@ -111,6 +112,16 @@ function Editor() {
     setQuestionsAndSave([...questions, blank(type)], questions.length);
   }
 
+  /** Gap 17: a new part for the question's stem, placed after the last part of its run, with the stem carried on. */
+  function addPart(i: number) {
+    const passage = questions[i]?.payload.passage;
+    if (!passage) return;
+    const at = endOfRun(questions.map((x) => x.payload.passage), i) + 1;
+    const next = [...questions];
+    next.splice(at, 0, { ...blank("QUIZ"), payload: { passage: { ...passage } } });
+    setQuestionsAndSave(next, at);
+  }
+
   function remove(i: number) {
     const next = questions.filter((_, k) => k !== i);
     setQuestionsAndSave(next, Math.max(0, Math.min(i, next.length - 1)));
@@ -180,6 +191,8 @@ function Editor() {
   if (!quiz) return <LoadingState rows={6} label="Opening the quiz" />;
   const q = questions[selected];
   const notReady = questions.map(missing);
+  // Gap 17: the runs of questions that share one passage are multi-part questions.
+  const places = partsOf(questions.map((x) => x.payload.passage));
   const status = !quiz.published ? "Draft, not published yet" : quiz.unpublishedChanges ? "Changes not published yet" : "Published";
 
   return (
@@ -231,12 +244,22 @@ function Editor() {
                   <span className="editor-preview">
                     <span className="editor-type">{QTYPE_LABEL[item.type]}</span>
                     {(item.type === "SLIDE" ? item.payload.title ?? "" : item.text).trim() || <em className="muted">{item.type === "SLIDE" ? "No title yet" : "No question yet"}</em>}
+                    {places[i] && <span className="chip">{partText(places[i] as PartPlace)}</span>}
                   </span>
                   {notReady[i] && <span className="editor-warn" title={notReady[i] ?? ""} aria-label={"Not ready: " + notReady[i]}>!</span>}
                 </button>
               </li>
             ))}
           </ol>
+          {q?.payload.passage && (
+            <button type="button" className="btn btn-light btn-sm" onClick={() => addPart(selected)}
+                    aria-describedby="add-part-hint">Add another part</button>
+          )}
+          {q?.payload.passage && (
+            <p className="hint" id="add-part-hint" style={{ margin: "4px 0" }}>
+              A new question under the same passage, after this run. Each part is answered and scored on its own.
+            </p>
+          )}
           <AddQuestion onAdd={add} />
         </aside>
 
