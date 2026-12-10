@@ -83,7 +83,7 @@ function Reports() {
   if (classes.length === 0) {
     return (
       <div className="stack">
-        <PageHeader title="Reports" />
+        <PageHeader title="Reports" action={<Link className="btn btn-light" href="/teacher/reports/combine">Combine assignments</Link>} />
         <EmptyState icon={ChartColumn} title="No class to report on yet"
                     action={<Link className="btn btn-primary" href="/library"><Play aria-hidden="true" />Host a game</Link>}>
           Reports follow the signed-in students of the classes you teach. Your school&apos;s system adds your classes when you sign in.
@@ -98,6 +98,7 @@ function Reports() {
       <PageHeader title="Class reports"
                   description="How each class is doing over time, from the games and assignments its signed-in students did."
                   action={report && <div className="row" style={{ gap: 8 }}>
+                    <Link className="btn btn-light" href="/teacher/reports/combine">Combine assignments</Link>
                     <button type="button" className="btn btn-light" onClick={() => download("csv")}>Download CSV</button>
                     <button type="button" className="btn btn-light" onClick={() => download("xlsx")}>Download Excel</button>
                   </div>} />
