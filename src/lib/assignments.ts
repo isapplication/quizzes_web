@@ -77,7 +77,9 @@ export interface AssignmentResults {
     /** Gap 21: the attempt's id (to set a score by hand); with a hand-set score, `score` is the teacher's and `earnedScore` the student's. */
     attemptId?: string; earnedScore?: number | null; teacherNote?: string | null;
     /** Gap 22: what the student wrote about how they got each answer, by question number (from 1). */
-    work?: Record<string, string> }[];
+    work?: Record<string, string>;
+    /** Gaps 19, 20, 22: what the student added to each question, by question number (from 1): AUDIO, VIDEO or PHOTO. */
+    recordings?: Record<string, string> }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
   questions: (ReportQuestion & { rightInTheEnd?: number })[];
 }

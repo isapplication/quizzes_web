@@ -89,6 +89,26 @@ export async function downloadFile(path: string, name: string): Promise<void> {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Fetches a file from the Quiz API as this tab's person and returns a blob address to play or show it with; the caller
+ * revokes it (URL.revokeObjectURL) when done. Throws an ApiError with the API's message when it can't.
+ */
+export async function fetchBlobUrl(path: string): Promise<string> {
+  const key = tabKey();
+  let response: Response;
+  try {
+    response = await fetch(path, { headers: key ? { Authorization: "Bearer " + key } : undefined, credentials: "same-origin", cache: "no-store" });
+  } catch {
+    throw new ApiError(0, "offline", "IS Quiz cannot reach its server. Check your internet connection and try again.");
+  }
+  if (!response.ok) {
+    if (response.status === 401 && key) clearTabKey();
+    const body = (safeJson(await response.text()) ?? {}) as { error?: string; message?: string };
+    throw new ApiError(response.status, body.error ?? "http_" + response.status, body.message ?? defaultMessage(response.status));
+  }
+  return URL.createObjectURL(await response.blob());
+}
+
 function safeJson(text: string): unknown {
   try {
     return JSON.parse(text);

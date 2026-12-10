@@ -9,6 +9,7 @@ import { AssignmentResults, AssignmentSummary, goalText, rightText, scheduleText
 import { focusText } from "@/lib/focusCheck";
 import { GradeCell } from "@/components/GradeCell";
 import { workList } from "@/lib/workNote";
+import { RecordingView } from "@/components/RecordingView";
 import { ScheduleBox } from "@/components/ScheduleBox";
 import { reportText } from "@/lib/arcade";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -121,7 +122,8 @@ function Results() {
                         <summary>Their working ({workList(t.work).length})</summary>
                         <ul>{workList(t.work).map(([n, text]) => <li key={n}><strong>Question {n}:</strong> {text}</li>)}</ul>
                       </details>
-                    )}</td>
+                    )}
+                    {t.attemptId && t.recordings && <RecordingView assignmentId={id} attemptId={t.attemptId} recordings={t.recordings} onChanged={load} />}</td>
                   <td>{t.attemptId && t.finishedAt
                     ? <GradeCell assignmentId={id} attemptId={t.attemptId} name={t.name} score={t.score} earnedScore={t.earnedScore}
                                  note={t.teacherNote} onSaved={() => { toast("The score is saved."); load(); }} />

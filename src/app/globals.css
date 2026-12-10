@@ -2260,3 +2260,7 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .cat-grid th, .cat-grid td { text-align: center; }
 .cat-grid th[scope="row"] { text-align: left; }
 .cat-grid input[type="radio"] { width: 24px; height: 24px; margin: 6px; }
+
+/* Gaps 19, 20, 22: a student's recording and the teacher's player. */
+.recording-preview { max-width: 100%; max-height: 260px; border-radius: 8px; background: #000; }
+.recording-box audio, .work-notes audio { width: 100%; }
