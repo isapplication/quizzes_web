@@ -1,5 +1,6 @@
 "use client";
 
+import { BoardPad } from "@/components/BoardPad";
 import { QuestionSound } from "@/components/AudioField";
 import { PowerUpBar } from "@/components/live/PowerUpBar";
 import { resultText as powerUpResult } from "@/lib/powerUps";
@@ -379,6 +380,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         if (m.accepted === false && m.message) setMessage(String(m.message));
         if (m.accepted === true) setBoostPending(m.boostPending === true);
         break;
+      case "drawAck":
+        setMessage(m.accepted === false && m.message ? String(m.message) : null);
+        break;
       case "reactAck":
         if (m.accepted === false && m.message) setMessage(String(m.message));
         break;
@@ -715,6 +719,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 live.current?.send({ type: "react", index: question.index, reaction: r });
               }} />
             )}
+            {!compact && <BoardPad key={"board" + question.index} onSend={(strokes) => live.current?.send({ type: "draw", index: question.index, strokes })} />}
             <div className="gl-sub">Your teacher moves on when everyone has read it.</div>
           </div>
         )}
