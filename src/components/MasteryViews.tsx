@@ -138,7 +138,8 @@ function StandardWeeks({ standard, text }: { standard: StandardSummary; text?: S
 }
 
 /** One student's standards, needs help first, each with a small weekly trend. */
-export function StudentStandardsList({ studentId, from, to, own }: { studentId?: string; from: string; to: string; own?: boolean }) {
+export function StudentStandardsList({ studentId, from, to, own, hideWhenEmpty, heading }: {
+  studentId?: string; from: string; to: string; own?: boolean; hideWhenEmpty?: boolean; heading?: string }) {
   const [data, setData] = useState<StudentStandards | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -151,11 +152,13 @@ export function StudentStandardsList({ studentId, from, to, own }: { studentId?:
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
   if (!data) return <LoadingState rows={2} label="Loading standards" />;
+  if (data.standards.length === 0 && hideWhenEmpty) return null;
   if (data.standards.length === 0) {
     return <p className="muted">No standard codes in these results yet, so there is nothing to show by standard.</p>;
   }
   return (
     <div className="stack">
+      {heading && <h2>{heading}</h2>}
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Standards">
         <table>
           <caption className="sr-only">Standards, needs help first</caption>
