@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { DiscussionBox } from "@/components/DiscussionBox";
+import { LanternEcho } from "@/components/LanternEcho";
 import { WorkBox } from "@/components/WorkBox";
 import { Check, Droplet, Sprout, Volume2, VolumeX, X } from "lucide-react";
 import { useParams } from "next/navigation";
@@ -673,6 +674,7 @@ export default function AssignmentPage() {
                 <Oasis world={state.arcade} band={band} variant="finish" fresh={fresh} />
               </GameLook>
             )}
+            {!state.testMode && <LanternEcho />}
           </div>
         )}
       </main>
