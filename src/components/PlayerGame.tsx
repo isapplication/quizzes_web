@@ -31,6 +31,7 @@ import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { Picture } from "@/components/Picture";
 import { PassageView, ReactionButtons } from "@/components/live/SlideExtras";
 import { type ShownPicture } from "@/lib/media";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import { ReaderSettings } from "@/components/ReaderSettings";
 import { questionSpeech, ReadAloudButton, useAutoRead } from "@/lib/readAloud";
 import type { ShownBrand } from "@/lib/me";
@@ -570,6 +571,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       </header>
       {view === "final" && final && (finalBuild ? finalBuild.reached : final.ranked !== false && final.rank <= 3) && <Confetti band={band} />}
       <main className="gl-main">
+        <OfflineBanner where="game" />
         {message && <div className="gl-alert" role="alert">{message}</div>}
         {view === "connecting" && <div className="gl-center"><p className="gl-sub">Joining game {pin}…</p></div>}
         {view === "lobby" && (
