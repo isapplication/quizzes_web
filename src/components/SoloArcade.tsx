@@ -1,0 +1,54 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { FormEvent, useId, useState } from "react";
+import { api, ApiError } from "@/lib/api";
+import { cleanStandard, SOLO_GAMES } from "@/lib/goals";
+import type { PracticeMade } from "@/lib/standardSets";
+
+/**
+ * Gap 35: solo arcade. A student picks a skill and a game and gets their own practice of up to ten questions on it, which
+ * counts towards their skills but is not sent on as a mark.
+ */
+export function SoloArcade() {
+  const id = useId();
+  const router = useRouter();
+  const [standard, setStandard] = useState("");
+  const [game, setGame] = useState<string>("OASIS");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function start(e: FormEvent) {
+    e.preventDefault();
+    const code = cleanStandard(standard);
+    if (!code) {
+      setError("Type the skill you want to practise, for example 3.NF.A.1.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const made = await api<PracticeMade>("/api/v1/me/solo", { method: "POST", body: { standard: code, game } });
+      router.push("/a/" + encodeURIComponent(made.code));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Quizplayo could not start your practice. Try again.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="card stack" onSubmit={start} aria-labelledby={id}>
+      <h2 id={id}>Practise on my own</h2>
+      <p className="muted">Pick a skill and a game. You get up to 10 questions on it. It is just for you, and it counts towards My skills.</p>
+      <label htmlFor={id + "-s"}>Skill (standard)</label>
+      <input id={id + "-s"} type="text" value={standard} maxLength={30} autoComplete="off" placeholder="3.NF.A.1"
+             onChange={(e) => { setStandard(e.target.value); setError(null); }} />
+      <label htmlFor={id + "-g"}>Game</label>
+      <select id={id + "-g"} value={game} onChange={(e) => setGame(e.target.value)}>
+        {SOLO_GAMES.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+      </select>
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Starting…" : "Start practice"}</button>
+    </form>
+  );
+}
