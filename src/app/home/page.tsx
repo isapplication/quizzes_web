@@ -15,6 +15,7 @@ import { StudentStandardsList } from "@/components/MasteryViews";
 import { LearnPath } from "@/components/LearnPath";
 import { AvatarRequests } from "@/components/AvatarRequests";
 import { MyAvatar } from "@/components/MyAvatar";
+import { MyChallenge } from "@/components/MyChallenge";
 import { MyGoals } from "@/components/MyGoals";
 import { SoloArcade } from "@/components/SoloArcade";
 import { LevelCard } from "@/components/LevelCard";
@@ -645,6 +646,7 @@ function StudentHome() {
 
       <LevelCard url="/api/v1/reports/me/level" title="My level" hideWhenEmpty />
       <MyProgress />
+      <MyChallenge />
       <LearnPath />
       <MyGoals />
       <MyAvatar />
