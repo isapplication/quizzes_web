@@ -13,6 +13,7 @@ import type { StudentReport } from "@/lib/reports";
 import { isoDay } from "@/lib/reports";
 import { StudentStandardsList } from "@/components/MasteryViews";
 import { LearnPath } from "@/components/LearnPath";
+import { MyGoals } from "@/components/MyGoals";
 import { LevelCard } from "@/components/LevelCard";
 import { CoursePicker } from "@/components/CoursePicker";
 import { StarterShelf } from "@/components/StarterShelf";
@@ -641,6 +642,7 @@ function StudentHome() {
       <LevelCard url="/api/v1/reports/me/level" title="My level" hideWhenEmpty />
       <MyProgress />
       <LearnPath />
+      <MyGoals />
       <MySkills />
 
       <section className="stack">
