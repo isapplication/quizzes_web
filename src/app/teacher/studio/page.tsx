@@ -12,6 +12,7 @@ import {
 } from "@/lib/aiStudio";
 import { gradeLabel } from "@/lib/content";
 import { HANDOFF_KEY } from "@/lib/rewriteQuiz";
+import { parsePageHandoff } from "@/lib/pageHandoff";
 import { useMe } from "@/lib/me";
 import { aiEnabled, aiName, type AiStatus, sourceAllowed, visibleSources } from "@/lib/aiSettings";
 import { AiOffNotice } from "@/components/AiOffNotice";
@@ -123,6 +124,18 @@ function Studio() {
       if (typeof h.count === "number") setCount(Math.min(Math.max(Math.round(h.count), 1), 10));
     } catch { /* an unreadable handoff is ignored */ }
   }, [rewrite]);
+
+  // The browser extension (gap 62) opens the studio with a page's text after the "#": filled in, never sent until Draft.
+  const fromPage = params.get("page");
+  useEffect(() => {
+    if (!fromPage) return;
+    const h = parsePageHandoff(window.location.hash);
+    if (!h) return;
+    setSourceKind("TEXT");
+    setText(h.text);
+    setTopic(h.topic);
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [fromPage]);
 
   // A source this workspace's AI can't read (photos without a vision model, PDFs) isn't offered.
   useEffect(() => {
