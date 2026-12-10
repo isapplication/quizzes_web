@@ -5,7 +5,7 @@
  */
 
 /** What the class goal looks like: a skyline of team buildings, or a vault the whole class opens (gap 45). */
-export type BuildTheme = "SKYLINE" | "VAULT";
+export type BuildTheme = "SKYLINE" | "VAULT" | "CLIMB";
 
 export type BuildGoalLevel = "EASY" | "NORMAL" | "HARD";
 
@@ -51,7 +51,7 @@ export function parseBuild(raw: unknown): BuildState | null {
   const b = raw as Record<string, unknown>;
   const teams = Array.isArray(b.teams) ? b.teams : [];
   return {
-    theme: b.theme === "VAULT" ? "VAULT" : "SKYLINE",
+    theme: b.theme === "VAULT" || b.theme === "CLIMB" ? b.theme : "SKYLINE",
     goalLevel: b.goalLevel === "EASY" || b.goalLevel === "HARD" ? b.goalLevel : "NORMAL",
     goal: Math.max(0, num(b.goal)),
     classTotal: Math.max(0, num(b.classTotal)),
@@ -191,4 +191,15 @@ export function vaultLocksOpen(b: BuildState): number {
 export function vaultText(b: BuildState): string {
   const open = vaultLocksOpen(b);
   return b.reached ? "The vault is open! The whole class escaped." : `${open} of ${VAULT_LOCKS} locks open · ${toGo(b).toLocaleString()} to go`;
+}
+
+/** Team climb (gap 46): how far up the mountain a team is, 0 to 100, against the summit (the class goal share a team could reach). */
+export function climbPercent(total: number, b: BuildState): number {
+  const summit = Math.max(1, b.goal);
+  return Math.max(0, Math.min(100, Math.round((Math.max(0, total) / summit) * 100)));
+}
+
+/** "Falcons are 40% of the way up": every trail's label, so colour and position are never the only cue. */
+export function climbLabel(t: BuildTeam, b: BuildState): string {
+  return `${t.name} are ${climbPercent(t.total, b)}% of the way up`;
 }
