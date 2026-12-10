@@ -907,3 +907,11 @@
 .market-stalls { list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; align-items: flex-end; }
 .market-stall { display: grid; justify-items: center; gap: 0.3rem; min-width: 7rem; padding: 0.5rem; border: 2px solid var(--line); border-radius: 12px; }
 .market-awning { display: block; width: calc(2rem + var(--size) * 1.2rem); height: calc(0.8rem + var(--size) * 0.6rem); border-radius: 8px 8px 0 0; background: var(--pc); }
+
+/* Tower defence (gap 48): the Tower theme of Build Together. Theme variables only. */
+.towers { display: grid; gap: 0.75rem; }
+.towers-text { margin: 0; font-weight: 700; text-align: center; }
+.towers-wall { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.35rem; align-items: flex-end; justify-content: center; }
+.tower { width: clamp(14px, 3vw, 36px); height: clamp(28px, 6vh, 64px); border-radius: 4px 4px 0 0; border: 2px dashed var(--line); }
+.tower.is-up { border: 2px solid var(--pc); background: color-mix(in srgb, var(--pc) 70%, transparent); }
+.towers-teams { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }

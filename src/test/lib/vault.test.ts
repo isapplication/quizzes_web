@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { climbLabel, climbPercent, parseBuild, stallLabel, stallSize, vaultLocksOpen, vaultText } from "../../lib/build";
+import { climbLabel, climbPercent, parseBuild, stallLabel, stallSize, towerText, towersUp, vaultLocksOpen, vaultText } from "../../lib/build";
 
 const make = (classTotal: number, goal: number, reached = false) =>
   parseBuild({ theme: "VAULT", goal, classTotal, reached, teams: [] })!;
@@ -40,5 +40,15 @@ describe("build and invest market", () => {
     expect(stallLabel({ team: 1, name: "Owls", added: 0, total: 24 })).toBe("Owls: 24 coins, a stall");
     expect(stallLabel({ team: 1, name: "Owls", added: 0, total: 1 })).toBe("Owls: 1 coin, a table");
     expect(parseBuild({ theme: "MARKET", goal: 5 })!.theme).toBe("MARKET");
+  });
+});
+
+describe("tower defence wall", () => {
+  it("raises a tower per tenth of the goal and says so", () => {
+    const b = parseBuild({ theme: "TOWER", goal: 50, classTotal: 24 })!;
+    expect(b.theme).toBe("TOWER");
+    expect(towersUp(b)).toBe(4);
+    expect(towerText(b)).toBe("4 of 10 towers up · 26 to go");
+    expect(towerText(parseBuild({ theme: "TOWER", goal: 5, classTotal: 5, reached: true })!)).toContain("gate is safe");
   });
 });
