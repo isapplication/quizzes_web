@@ -226,6 +226,7 @@ function ConnectedSystem() {
 
       <p className="muted">
         Using an LMS such as Canvas, Moodle, Schoology or Brightspace? <Link href="/admin/lti">Connect your LMS (LTI 1.3)</Link>.
+        {" "}Want your identity provider to add and switch off people itself? <Link href="/admin/scim">Set up provisioning (SCIM)</Link>.
       </p>
     </div>
   );
