@@ -30,3 +30,12 @@ export function practiceLine(m: PracticeMade): string {
 
 /** At most this many standards go into one practice (the API refuses more). */
 export const PRACTICE_MAX_STANDARDS = 5;
+
+/** What a teacher is told after making a practice test (gap 33): it goes to the whole class, in test mode. */
+export function testLine(m: PracticeMade): string {
+  return "“" + m.title + "” is a test for the class (" + m.students + (m.students === 1 ? " student" : " students") + "): "
+    + m.questions + " questions, handed in at the end, with no right or wrong shown. Find it in your assignments.";
+}
+
+/** A practice test has this many questions at least and at most (the API refuses others). */
+export const TEST_SIZES = [10, 15, 20, 25, 30] as const;
