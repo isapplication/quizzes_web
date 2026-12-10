@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { WorkBox } from "@/components/WorkBox";
 import { Check, Droplet, Sprout, Volume2, VolumeX, X } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -591,6 +592,7 @@ export default function AssignmentPage() {
             )}
             {feedback.explanation && <div className="card">{feedback.explanation}</div>}
             {feedback.steps && <Steps steps={feedback.steps} />}
+            {key && state.question && !retry && !comesBack && <WorkBox key={state.question.index} code={code} attemptKey={key} index={state.question.index} />}
             <div className="row pub-center-row">
               <button type="button" className="btn btn-primary pub-play-btn" onClick={next} autoFocus>
                 {feedback.state.finished ? "See how you did" : "Next question"}
