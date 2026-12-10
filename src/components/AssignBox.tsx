@@ -40,6 +40,9 @@ export function AssignBox({ target }: { target: HostTarget }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [made, setMade] = useState<AssignmentSummary | null>(null);
+  // Gap 29: the same assignment for more classes at once, to compare them afterwards.
+  const [alsoClasses, setAlsoClasses] = useState<string[]>([]);
+  const [extras, setExtras] = useState<AssignmentSummary[]>([]);
   const [copied, setCopied] = useState(false);
 
   async function assign(e: React.FormEvent) {
@@ -47,19 +50,23 @@ export function AssignBox({ target }: { target: HostTarget }) {
     setBusy(true);
     setError(null);
     try {
-      setMade(await api<AssignmentSummary>("/api/v1/assignments", {
-        method: "POST",
-        body: {
-          ...target, classCode: classCode || null, requireSignIn: school && signedInOnly, practice: practice && !redemption, redemption,
-          // The picker gives local time; the API wants an instant.
-          dueAt: fromLocalInput(due), opensAt: fromLocalInput(opens), allowLate: !!due && allowLate, shuffle,
-          // An empty goal box is no goal at all, not zero; the server checks the numbers against the quiz.
-          targetCorrect: targetCorrect ? Number(targetCorrect) : null,
-          targetAccuracy: practice && !redemption && targetAccuracy ? Number(targetAccuracy) : null,
-          maxAttempts: Number(maxAttempts) || 1,
-          game, breakEvery: game === "NONE" ? null : breakEvery, handIn: handIn || testMode, testMode,
-        },
-      }));
+      const body = {
+        ...target, requireSignIn: school && signedInOnly, practice: practice && !redemption, redemption,
+        // The picker gives local time; the API wants an instant.
+        dueAt: fromLocalInput(due), opensAt: fromLocalInput(opens), allowLate: !!due && allowLate, shuffle,
+        // An empty goal box is no goal at all, not zero; the server checks the numbers against the quiz.
+        targetCorrect: targetCorrect ? Number(targetCorrect) : null,
+        targetAccuracy: practice && !redemption && targetAccuracy ? Number(targetAccuracy) : null,
+        maxAttempts: Number(maxAttempts) || 1,
+        game, breakEvery: game === "NONE" ? null : breakEvery, handIn: handIn || testMode, testMode,
+      };
+      const first = await api<AssignmentSummary>("/api/v1/assignments", { method: "POST", body: { ...body, classCode: classCode || null } });
+      setMade(first);
+      const more: AssignmentSummary[] = [];
+      for (const c of alsoClasses.filter((x) => x !== classCode)) {
+        more.push(await api<AssignmentSummary>("/api/v1/assignments", { method: "POST", body: { ...body, classCode: c } }));
+        setExtras([...more]);
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "IS Quiz could not make the assignment. Please try again.");
     }
@@ -101,9 +108,14 @@ export function AssignBox({ target }: { target: HostTarget }) {
           <button type="button" className="btn btn-primary" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
         </div>
         <ShareLinks link={made.link} />
+        {extras.length > 0 && (
+          <p style={{ margin: 0 }}>Also made for {extras.map((x, i) => (
+            <span key={x.assignmentId}>{i > 0 && ", "}<Link href={"/teacher/assignments/" + x.assignmentId}>class {x.classCode}</Link></span>
+          ))}. <Link href="/teacher/reports/compare">Compare the classes</Link> once they have done it.</p>
+        )}
         <p style={{ margin: 0 }}>
           <Link href={"/teacher/assignments/" + made.assignmentId}>See who has done it</Link> ·{" "}
-          <button type="button" className="btn-inline" onClick={() => { setMade(null); setCopied(false); }}>Assign it again</button>
+          <button type="button" className="btn-inline" onClick={() => { setMade(null); setCopied(false); setExtras([]); setAlsoClasses([]); }}>Assign it again</button>
         </p>
       </div>
     );
@@ -124,6 +136,18 @@ export function AssignBox({ target }: { target: HostTarget }) {
               {me.classes.map((c) => <option key={c} value={c}>Class {c}</option>)}
             </select>
           </div>
+        )}
+        {school && me.classes.length > 1 && classCode !== "" && (
+          <fieldset className="field">
+            <legend>Also give it to</legend>
+            {me.classes.filter((c) => c !== classCode).map((c) => (
+              <label key={c} className="row">
+                <input type="checkbox" checked={alsoClasses.includes(c)}
+                       onChange={() => setAlsoClasses((l) => (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]))} />
+                Class {c}
+              </label>
+            ))}
+          </fieldset>
         )}
         <div className="field">
           <label htmlFor="assign-opens">Opens (optional)</label>
