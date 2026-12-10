@@ -28,6 +28,8 @@ export function AssignBox({ target }: { target: HostTarget }) {
   const [handIn, setHandIn] = useState(false);
   // Test mode (gap 14): handed in at the end, no right or wrong shown to the student, and a focus check for the teacher.
   const [testMode, setTestMode] = useState(false);
+  // Redemption (gap 16): a missed question comes back once at the end, for half credit.
+  const [redemption, setRedemption] = useState(false);
   // The goals, all optional and kept as typed so an empty box means "no goal" (V60).
   const [targetCorrect, setTargetCorrect] = useState("");
   const [targetAccuracy, setTargetAccuracy] = useState("");
@@ -48,12 +50,12 @@ export function AssignBox({ target }: { target: HostTarget }) {
       setMade(await api<AssignmentSummary>("/api/v1/assignments", {
         method: "POST",
         body: {
-          ...target, classCode: classCode || null, requireSignIn: school && signedInOnly, practice,
+          ...target, classCode: classCode || null, requireSignIn: school && signedInOnly, practice: practice && !redemption, redemption,
           // The picker gives local time; the API wants an instant.
           dueAt: fromLocalInput(due), opensAt: fromLocalInput(opens), allowLate: !!due && allowLate, shuffle,
           // An empty goal box is no goal at all, not zero; the server checks the numbers against the quiz.
           targetCorrect: targetCorrect ? Number(targetCorrect) : null,
-          targetAccuracy: practice && targetAccuracy ? Number(targetAccuracy) : null,
+          targetAccuracy: practice && !redemption && targetAccuracy ? Number(targetAccuracy) : null,
           maxAttempts: Number(maxAttempts) || 1,
           game, breakEvery: game === "NONE" ? null : breakEvery, handIn: handIn || testMode, testMode,
         },
@@ -85,7 +87,8 @@ export function AssignBox({ target }: { target: HostTarget }) {
           {made.shuffle && <> Each student gets their own order of questions and answers.</>}
           {made.testMode && <> A test: students are not told whether answers are right, and you see how often each one left the page.</>}
           {made.handIn && !made.testMode && <> Students can skip questions, go back and change answers; it is marked when they hand it in.</>}
-          {made.practice && <> Practice: wrong answers come back at the end, up to 2 more times.</>}
+          {made.redemption && <> Second chance: a missed question comes back once at the end, and a right answer then earns half the points.</>}
+          {made.practice && !made.redemption && <> Practice: wrong answers come back at the end, up to 2 more times.</>}
           {made.targetCorrect && <> They finish as soon as they have {made.targetCorrect} right.</>}
           {made.targetAccuracy && <> Wrong questions come back until they are {made.targetAccuracy}% right.</>}
           {made.maxAttempts !== undefined && made.maxAttempts > 1
@@ -155,7 +158,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
         <input type="checkbox" checked={testMode} aria-describedby="assign-test-hint" onChange={(e) => {
           setTestMode(e.target.checked);
           // A test is handed in at the end, so what reacts to each answer is switched off, as for Hand in.
-          if (e.target.checked) { setPractice(false); setTargetCorrect(""); setGame("NONE"); }
+          if (e.target.checked) { setPractice(false); setRedemption(false); setTargetCorrect(""); setGame("NONE"); }
         }} />
         <span>Test mode</span>
       </label>
@@ -168,7 +171,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
         <input type="checkbox" checked={handIn || testMode} disabled={testMode} aria-describedby="assign-hand-in-hint" onChange={(e) => {
           setHandIn(e.target.checked);
           // These react to each answer as it is given, so they can't wait for the hand-in.
-          if (e.target.checked) { setPractice(false); setTargetCorrect(""); setGame("NONE"); }
+          if (e.target.checked) { setPractice(false); setRedemption(false); setTargetCorrect(""); setGame("NONE"); }
         }} />
         <span>Hand in at the end</span>
       </label>
@@ -177,11 +180,20 @@ export function AssignBox({ target }: { target: HostTarget }) {
         marked until they hand in. Not with practice, &ldquo;Done after&rdquo;, a game or flashcards.
       </p>
       <label className="check">
-        <input type="checkbox" checked={practice} disabled={handIn || testMode} onChange={(e) => setPractice(e.target.checked)} aria-describedby="assign-practice-hint" />
+        <input type="checkbox" checked={practice} disabled={handIn || testMode} onChange={(e) => { setPractice(e.target.checked); if (e.target.checked) setRedemption(false); }} aria-describedby="assign-practice-hint" />
         <span>Practice</span>
       </label>
       <p className="hint" id="assign-practice-hint" style={{ margin: 0 }}>
         A question answered wrong comes back at the end, up to 2 more times. The score counts first tries only.
+      </p>
+      <label className="check">
+        <input type="checkbox" checked={redemption} disabled={handIn || testMode} aria-describedby="assign-redemption-hint"
+               onChange={(e) => { setRedemption(e.target.checked); if (e.target.checked) { setPractice(false); setTargetAccuracy(""); } }} />
+        <span>Second chance</span>
+      </label>
+      <p className="hint" id="assign-redemption-hint" style={{ margin: 0 }}>
+        A question answered wrong comes back once at the end. A right answer then earns half the points. Not with an
+        accuracy goal, hand in or a test.
       </p>
       <div className="row" style={{ gap: 18, flexWrap: "wrap", alignItems: "flex-start" }}>
         <div className="field" style={{ flex: "0 1 190px" }}>
@@ -192,7 +204,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
             Questions right. A student finishes there, however many are left.
           </p>
         </div>
-        {practice && (
+        {practice && !redemption && (
           <div className="field" style={{ flex: "0 1 190px" }}>
             <label htmlFor="assign-target-accuracy">Accuracy goal (optional)</label>
             <input id="assign-target-accuracy" type="number" inputMode="numeric" min={1} max={100} step={1}

@@ -41,6 +41,8 @@ export interface AssignmentSummary {
   handIn?: boolean;
   /** Test mode (gap 14): a plain formal assessment, handed in at the end, with a focus check (missing from an older server). */
   testMode?: boolean;
+  /** Redemption (gap 16): a missed question comes back once at the end, for half credit (missing from an older server). */
+  redemption?: boolean;
 }
 
 /**
