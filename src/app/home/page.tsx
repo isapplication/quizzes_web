@@ -16,6 +16,7 @@ import { LearnPath } from "@/components/LearnPath";
 import { AvatarRequests } from "@/components/AvatarRequests";
 import { MyAvatar } from "@/components/MyAvatar";
 import { ClassLeagueCard } from "@/components/ClassLeagueCard";
+import { ClassWorldCard } from "@/components/ClassWorldCard";
 import { MyChallenge } from "@/components/MyChallenge";
 import { MyGoals } from "@/components/MyGoals";
 import { SoloArcade } from "@/components/SoloArcade";
@@ -649,6 +650,7 @@ function StudentHome() {
       <MyProgress />
       <MyChallenge />
       <ClassLeagueCard />
+      <ClassWorldCard />
       <LearnPath />
       <MyGoals />
       <MyAvatar />
