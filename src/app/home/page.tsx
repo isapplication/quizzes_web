@@ -25,7 +25,7 @@ import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { SubjectCover } from "@/components/ui/SubjectCover";
 import { toast } from "@/components/ui/Toast";
-import { BookOpen, Copy, Library, ListChecks, Pencil, Play, Rocket, Sparkles, Trash2, type LucideIcon } from "lucide-react";
+import { BookOpen, Copy, Library, ListChecks, MessageCircleQuestion, Pencil, Play, Rocket, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -92,6 +92,7 @@ function TeacherHome() {
         <QuickAction href="/teacher/quiz/new" icon={Pencil} title="Create a quiz" text="Write your own questions in the editor." />
         <QuickAction href="/teacher/studio" icon={Sparkles} title="Draft with AI" text="From a topic, a PDF or your notes." />
         <QuickAction onClick={() => setShowTemplates(true)} icon={Rocket} title="Quick launch" text="Start from a ready-made game template." />
+        <QuickAction href="/teacher/quick" icon={MessageCircleQuestion} title="Ask the class" text="A quick question or an exit ticket, live in one click." />
         <QuickAction href="/library" icon={Library} title="Browse the library" text="Host or copy a quiz for any grade." />
       </section>
       {showTemplates && (
