@@ -78,7 +78,7 @@ function Results() {
                   description={<>{a.classCode ? "Class " + a.classCode : "Anyone with the link"}
                     {a.requireSignIn && " · signed-in students only"}
                     {" · "}{a.open ? "Open" : opening(a) ? "Not open yet" : "Closed"}
-                    {" · "}{scheduleText(a)}{a.practice && " · practice"}
+                    {" · "}{scheduleText(a)}{a.redemption ? " · second chance" : a.practice && " · practice"}
                     {goalText(a) && <> · {goalText(a)}</>}</>}
                   action={a.open ? <button type="button" className="btn btn-light" onClick={close}>Close it</button> : undefined} />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
@@ -109,7 +109,7 @@ function Results() {
           <table className="sticky-head">
             <caption id="attempts-caption" className="sr-only">Students and their scores</caption>
             <thead><tr><th>Name</th><th>Score</th><th>Right{a.practice && " (first try)"}</th>
-              {a.practice && <th>Right by the third try</th>}{a.game === "OASIS" && <th>Oasis</th>}{a.testMode && <th>Page focus</th>}<th>Answered</th><th>Finished</th></tr></thead>
+              {a.practice && <th>{a.redemption ? "Right by the second try" : "Right by the third try"}</th>}{a.game === "OASIS" && <th>Oasis</th>}{a.testMode && <th>Page focus</th>}<th>Answered</th><th>Finished</th></tr></thead>
             <tbody>
               {results.attempts.map((t, i) => (
                 <tr key={i}>
@@ -134,7 +134,7 @@ function Results() {
         {results.questions.map((q) => (
           <QuestionResult key={q.number} q={q} people={results.attempts.length} who="students"
                           note={a.practice && q.counted !== false
-                            ? "First tries: " + q.correct + " of " + q.answered + " right · right by the third try: " + (q.rightInTheEnd ?? q.correct)
+                            ? "First tries: " + q.correct + " of " + q.answered + " right · right by the " + (a.redemption ? "second" : "third") + " try: " + (q.rightInTheEnd ?? q.correct)
                             : undefined} />
         ))}
       </ol>
