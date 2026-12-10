@@ -30,6 +30,7 @@ import { QuestionSound } from "@/components/AudioField";
 import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
 import { PassageView, SlideMedia } from "@/components/live/SlideExtras";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import { ReaderSettings } from "@/components/ReaderSettings";
 import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
 import { useNumberKeys } from "@/lib/numberKeys";
@@ -333,6 +334,7 @@ export default function AssignmentPage() {
         <Link className="btn btn-light pub-leave" href="/">Leave</Link>
       </div>
       <main className="stage-main pub-play-main">
+        <OfflineBanner where="assignment" />
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
         {!info && !error && <LoadingState rows={3} label="Opening the assignment" />}
 
