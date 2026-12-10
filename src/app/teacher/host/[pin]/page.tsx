@@ -1,5 +1,7 @@
 "use client";
 
+import { ClassPulse } from "@/components/ClassPulse";
+import type { Struggling } from "@/lib/pulse";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
@@ -122,6 +124,8 @@ interface Closed extends HostClosed {
   answered: number;
   leaderboard: Ranked[];
   teams?: TeamStanding[];
+  /** Gap 24: who has missed the last scored questions in a row. */
+  pulse?: Struggling[];
   last: boolean;
 }
 
@@ -605,6 +609,7 @@ function HostScreen() {
               <BrainstormResults ideas={((closed.stats as { ideas?: { id: string; text: string; votes: number }[] } | undefined)?.ideas) ?? []} />
             ) : <HostResults question={question} closed={closed}
                          moderation={{ onHide: (id) => send("hide", { index: closed.index, id }), onShow: () => send("show", { index: closed.index }) }} />}
+            {closed.pulse && <ClassPulse pulse={closed.pulse} nameOf={nameOf} />}
           </>
         )}
 
