@@ -28,7 +28,7 @@ export const SOURCES: { kind: SourceKind; label: string; hint: string }[] = [
 ];
 
 /** The types AI Studio writes in a quiz (W46): every type but slides, which only a lesson has. */
-export const WRITABLE: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "TYPE_ANSWER", "SLIDER", "PUZZLE", "CATEGORISE", "POLL"];
+export const WRITABLE: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "TYPE_ANSWER", "SLIDER", "PUZZLE", "CATEGORISE", "FILL_BLANKS", "POLL"];
 export const DEFAULT_TYPES: QType[] = ["QUIZ", "TRUE_FALSE"];
 
 /** What the teacher has filled in on the form. */

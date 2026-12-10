@@ -505,7 +505,7 @@ function ReviewCard({ item, onEdit, onRemove }: { item: ReviewItem; onEdit: () =
   const answer = slide || withChoices ? null
     : keyText(q.type, { accept: q.payload.accept, answer: q.payload.answer ?? undefined, tol: q.payload.tol ?? undefined,
       unit: q.payload.unit, order: q.type === "PUZZLE" ? q.choices : undefined, categories: q.payload.categories,
-      catItems: q.payload.catItems }, q.choices, q.correctIndexes, q.payload.step ?? 1);
+      catItems: q.payload.catItems, blanks: q.payload.blanks }, q.choices, q.correctIndexes, q.payload.step ?? 1);
   return (
     <div className="stack" style={{ gap: 6 }}>
       <div className="row" style={{ flexWrap: "wrap" }}>
