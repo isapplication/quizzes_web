@@ -12,6 +12,7 @@ import { StudentProgress } from "@/components/StudentProgress";
 import type { StudentReport } from "@/lib/reports";
 import { isoDay } from "@/lib/reports";
 import { StudentStandardsList } from "@/components/MasteryViews";
+import { MyCourses, TeacherCourses } from "@/components/Courses";
 import { LearnPath } from "@/components/LearnPath";
 import { AvatarRequests } from "@/components/AvatarRequests";
 import { MyAvatar } from "@/components/MyAvatar";
@@ -548,6 +549,8 @@ function TeacherAssignments() {
     );
   }
   return (
+    <>
+    <TeacherCourses assignments={list} />
     <ul className="assignment-list">
       {list.map((a) => (
         <li key={a.assignmentId}>
@@ -566,6 +569,7 @@ function TeacherAssignments() {
         </li>
       ))}
     </ul>
+    </>
   );
 }
 
@@ -646,6 +650,7 @@ function StudentHome() {
       </form>
 
       <MyAssignments />
+      <MyCourses />
 
       <LevelCard url="/api/v1/reports/me/level" title="My level" hideWhenEmpty />
       <MyProgress />
