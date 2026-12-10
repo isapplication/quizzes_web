@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { learnPath, nextStep, Step, stepText } from "@/lib/learnPath";
+import { climbText, learnPath, nextStep, Step, stepText } from "@/lib/learnPath";
 import { isoDay } from "@/lib/reports";
 import type { StudentStandards } from "@/lib/trends";
 
@@ -17,12 +17,13 @@ export function LearnPath() {
   const id = useId();
   const [path, setPath] = useState<Step[] | null>(null);
   const [text, setText] = useState<StudentStandards["texts"]>();
+  const [goal, setGoal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     const to = isoDay(new Date());
     const from = isoDay(new Date(Date.now() - 365 * 86_400_000));
     api<StudentStandards>("/api/v1/reports/me/mastery?from=" + from + "&to=" + to)
-      .then((d) => { setPath(learnPath(d.standards)); setText(d.texts); })
+      .then((d) => { setPath(learnPath(d.standards)); setText(d.texts); setGoal(d.masteredAt); })
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your learn path."));
   }, []);
 
@@ -39,6 +40,7 @@ export function LearnPath() {
             <strong>{s.standard}</strong>{s === next && <span className="badge"> Next</span>}
             {text?.[s.standard] && <span className="muted"> · {text[s.standard].text}</span>}
             <div className="muted">{stepText(s)}</div>
+            {s.kind !== "TRY" && goal > 0 && <div className="muted">{climbText(s.answered, s.percent, goal)}</div>}
           </li>
         ))}
       </ol>

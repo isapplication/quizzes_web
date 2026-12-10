@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { learnPath, nextStep, stepText } from "../../lib/learnPath";
+import { climbText, learnPath, nextStep, rightInARowToGoal, stepText } from "../../lib/learnPath";
 import type { Level, StandardLine } from "../../lib/trends";
 
 const line = (standard: string, level: Level, percent: number, answered = 10): StandardLine =>
@@ -24,5 +24,24 @@ describe("learn path", () => {
     expect(stepText({ standard: "A", kind: "FIX", percent: 30, answered: 9 })).toContain("Start here");
     expect(stepText({ standard: "A", kind: "TRY", percent: 0, answered: 1 })).toContain("1 answer ");
     expect(stepText({ standard: "A", kind: "KEEP", percent: 92, answered: 9 })).toContain("Mastered");
+  });
+});
+
+describe("mastery climb (gap 49)", () => {
+  it("works out the right answers in a row that reach the accuracy goal", () => {
+    expect(rightInARowToGoal(10, 60, 80)).toBe(10);  // 6/10 -> 16/20
+    expect(rightInARowToGoal(10, 70, 80)).toBe(5);   // 7/10 -> 12/15
+    expect(rightInARowToGoal(10, 80, 80)).toBe(0);
+    expect(rightInARowToGoal(10, 95, 80)).toBe(0);
+  });
+  it("gives nothing when it cannot be worked out", () => {
+    expect(rightInARowToGoal(0, 0, 80)).toBeNull();
+    expect(rightInARowToGoal(10, 50, 100)).toBeNull();
+    expect(climbText(0, 0, 80)).toBe("");
+  });
+  it("says it in words", () => {
+    expect(climbText(10, 70, 80)).toBe("5 right answers in a row reaches 80%.");
+    expect(climbText(4, 50, 80)).toBe("6 right answers in a row reaches 80%.");
+    expect(climbText(10, 90, 80)).toBe("At the 80% goal. Keep it fresh.");
   });
 });

@@ -39,3 +39,24 @@ export function stepText(s: Step): string {
     default: return "Mastered: " + s.percent + "% right. Keep it fresh.";
   }
 }
+
+/**
+ * Gap 49, mastery climb: about how many right answers in a row take a skill to the accuracy goal. The API gives the percent
+ * (rounded) and the number answered, so the right count is worked back from them. 0 when the skill is already there, null
+ * when the goal cannot be worked out (no answers, or a goal outside 1 to 99).
+ */
+export function rightInARowToGoal(answered: number, percent: number, goalPercent: number): number | null {
+  if (answered <= 0 || goalPercent < 1 || goalPercent > 99) return null;
+  const right = Math.round((percent / 100) * answered);
+  if (right * 100 >= goalPercent * answered) return 0;
+  // (right + n) / (answered + n) >= goal / 100  =>  n >= (goal * answered - 100 * right) / (100 - goal)
+  return Math.ceil((goalPercent * answered - 100 * right) / (100 - goalPercent));
+}
+
+/** The climb in words: "5 right in a row reaches 80%", "At the 80% goal", or "" when there is nothing to say. */
+export function climbText(answered: number, percent: number, goalPercent: number): string {
+  const n = rightInARowToGoal(answered, percent, goalPercent);
+  if (n === null) return "";
+  if (n === 0) return "At the " + goalPercent + "% goal. Keep it fresh.";
+  return n + (n === 1 ? " right answer" : " right answers") + " in a row reaches " + goalPercent + "%.";
+}
