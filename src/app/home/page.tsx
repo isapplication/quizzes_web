@@ -13,6 +13,7 @@ import type { StudentReport } from "@/lib/reports";
 import { isoDay } from "@/lib/reports";
 import { StudentStandardsList } from "@/components/MasteryViews";
 import { LearnPath } from "@/components/LearnPath";
+import { MyAvatar } from "@/components/MyAvatar";
 import { MyGoals } from "@/components/MyGoals";
 import { SoloArcade } from "@/components/SoloArcade";
 import { LevelCard } from "@/components/LevelCard";
@@ -644,6 +645,7 @@ function StudentHome() {
       <MyProgress />
       <LearnPath />
       <MyGoals />
+      <MyAvatar />
       <SoloArcade />
       <MySkills />
 
