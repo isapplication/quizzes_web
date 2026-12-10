@@ -1,0 +1,871 @@
+"use client";
+
+import { BoardTiles, Drawn } from "@/components/BoardTiles";
+import { ClassPulse } from "@/components/ClassPulse";
+import type { Struggling } from "@/lib/pulse";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { GAME_MODES, GameTimer, TeamBadge, useCountdown } from "@/components/Stage";
+import { MathText } from "@/components/MathText";
+import { GameLook } from "@/components/live/GameLook";
+import { Buddy, Confetti } from "@/components/live/LookArt";
+import { FairGameNotices, type HeldGuest, type Suspected } from "@/components/live/FairGameNotices";
+import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
+import { finishLabel, lookBand, lookWords, type Band } from "@/lib/gameLook";
+import { useGameSkin } from "@/lib/gameSkin";
+import { readHideNames, shownName, writeHideNames } from "@/lib/hideNames";
+import { useGameSound, useLobbyMusic } from "@/lib/gameSound";
+import { CharacterAvatar } from "@/components/live/CharacterAvatar";
+import { LobbyMusic } from "@/components/live/LobbyMusic";
+import { api } from "@/lib/api";
+import { connectLive, LiveConnection, LiveMessage, LiveStatus } from "@/lib/live";
+import { ownBrand, ShownBrand, useMe } from "@/lib/me";
+import { GuestHostLink } from "@/components/live/GuestHostLink";
+import { formatPin } from "@/lib/pin";
+import { isCharacter } from "@/lib/characters";
+import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
+import { JoinQr, RoomPatternCard } from "@/components/live/JoinExtras";
+import { QuestionSound } from "@/components/AudioField";
+import { PassageView } from "@/components/live/SlideExtras";
+import { HostOpenAnswers, HostQuestionPicture, HostResults, HostSlide, type HostClosed, type HostQuestion } from "@/components/live/HostQuestion";
+import { embedUrl, NO_REACTIONS, reactionCounts, type ReactionCounts, type SlideVideo, type StoredVideo } from "@/lib/media";
+import { isNextKey, NEXT_KEY_HINT } from "@/lib/hostKeys";
+import { questionSpeech, ReadAloudButton, useAutoRead, useReadAloudSetting } from "@/lib/readAloud";
+import { type Pick, pickOf } from "@/lib/questionTypes";
+import { BrainstormResults, BrainstormWall, ClassAnswerPanel, type IdeasState, LectureSummary, type SummaryRow }
+  from "@/components/live/ClassAnswer";
+import { QuestionImageView } from "@/components/ImageQuestion";
+import { HostQuestions, HostQuestionsButton } from "@/components/live/ClassQuestions";
+import { type HostQa, hostQaOf } from "@/lib/classQuestions";
+import { BuildRail, Skyline } from "@/components/live/Skyline";
+import { announcement, badgeText, blockCueTimes, type BuildState, goalOutcome, lobbyLine, parseBuild, statusLine }
+  from "@/lib/build";
+
+interface Hosted {
+  gameId: string;
+  pin: string;
+  quizTitle: string;
+  classCode: string | null;
+  cometdUrl: string;
+  ticket: string;
+  questionCount: number;
+  brand: ShownBrand;
+  /** The grade (0 to 12) whose game look the screens use; null for a game from before game looks. */
+  lookGrade: number | null;
+  /** Players must tap the pattern on this screen to join with the PIN. */
+  roomCheck?: boolean;
+}
+
+interface Player {
+  id: string;
+  name: string;
+  connected: boolean;
+  score: number;
+  /** 1 to the team count in a team game; 0 otherwise. */
+  team: number;
+  /** Joined with the PIN and a nickname, not signed in. */
+  guest?: boolean;
+  /** A shared team device: the first names of the people on it. */
+  members?: string[];
+  /** The player's built-in character (0 to 23); missing for none. */
+  character?: number;
+}
+
+interface TeamStanding {
+  rank: number;
+  team: number;
+  score: number;
+  members: number;
+  /** Wave 2d: the team's name. */
+  name?: string;
+}
+
+/** One device per player: each team's best player, shown on the podium. */
+interface BestPlayer {
+  team: number;
+  teamName: string;
+  name: string;
+  score: number;
+}
+
+interface Ranked {
+  rank: number;
+  id: string;
+  name: string;
+  score: number;
+  /** The player's built-in character (0 to 23); missing for none. */
+  character?: number;
+}
+
+interface Question extends HostQuestion {
+  total: number;
+  visual?: string | null;
+  openedAt: number;
+  closesAt: number;
+  /** False in an accuracy game: no countdown, the teacher closes the question. */
+  timed?: boolean;
+  /** Team talk: answers open (and the timer starts) at this server time. */
+  talkEndsAt?: number;
+  /** Mastery ordering brought this question back: the class got it wrong earlier. */
+  repeat?: boolean;
+}
+
+/** How this game ends and how it is paced, as the teacher set it when hosting. */
+interface Pacing {
+  endAfterMinutes: number;
+  scoreGoal: number;
+  lateJoin: boolean;
+  showCorrect: boolean;
+  wrongPenaltySeconds: number;
+  mastery: boolean;
+}
+
+const NO_PACING: Pacing = { endAfterMinutes: 0, scoreGoal: 0, lateJoin: true, showCorrect: true,
+  wrongPenaltySeconds: 0, mastery: false };
+
+interface Closed extends HostClosed {
+  answered: number;
+  leaderboard: Ranked[];
+  teams?: TeamStanding[];
+  /** Gap 24: who has missed the last scored questions in a row. */
+  pulse?: Struggling[];
+  last: boolean;
+}
+
+const pickFor = (q: { pick?: Pick; qtype?: string }): Pick => q.pick ?? pickOf(q.qtype);
+
+type View = "lobby" | "intro" | "question" | "results" | "podium";
+
+/**
+ * The host screen of a live game. A signed-in teacher opens it with their own session; a guest (gap 60) opens it with the host
+ * link's secret, which is sent as a header and never put in an address the server sees.
+ */
+export function HostScreen({ guestKey }: { guestKey?: string }) {
+  const { pin } = useParams<{ pin: string }>();
+  const me = useMe();
+  const [game, setGame] = useState<Hosted | null>(null);
+  // The game's host school's look; your own school's until the game has loaded.
+  const shown = game?.brand ?? ownBrand(me);
+  useOwnerBrand(game?.brand);
+  const [status, setStatus] = useState<LiveStatus>("connecting");
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<View>("lobby");
+  const [players, setPlayers] = useState<Player[]>([]);
+  // The server lists at most 200 names; the count is always the full number.
+  const [playerCount, setPlayerCount] = useState(0);
+  const [intro, setIntro] = useState<{ index: number; total: number; startsAt: number | null; clip?: StoredVideo | null } | null>(null);
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [answered, setAnswered] = useState({ answered: 0, expected: 0 });
+  // Students with extra time (wave 1, F4b) still answering after the class's time: a count, never names.
+  const [waiting, setWaiting] = useState(0);
+  // Fair game (wave 1, F11): guests held after a burst of look-alike names, a full guest limit, likely bots.
+  const [held, setHeld] = useState<HeldGuest[]>([]);
+  const [fullAt, setFullAt] = useState<number | null>(null);
+  const [suspected, setSuspected] = useState<Suspected[]>([]);
+  const [closed, setClosed] = useState<Closed | null>(null);
+  const [podium, setPodium] = useState<{ top: Ranked[]; leaderboard: Ranked[]; teams?: TeamStanding[];
+    ranked?: boolean; summary?: SummaryRow[]; bestPlayers?: BestPlayer[] } | null>(null);
+  const [teamNames, setTeamNames] = useState<string[]>([]);
+  const [teamDevices, setTeamDevices] = useState("EACH");
+  const [teamTalk, setTeamTalk] = useState(0);
+  // A brainstorm question's wall (Wave 2i).
+  const [ideas, setIdeas] = useState<IdeasState | null>(null);
+  const [mode, setMode] = useState("CLASSIC");
+  // Whether the game shows places (F4c): a game without them ends with a celebration, not a podium.
+  const [ranked, setRanked] = useState(true);
+  // Unplugged: nobody joins; the teacher answers for the class. Confidence: players may boost their answers.
+  const [playersJoin, setPlayersJoin] = useState(true);
+  const [confidence, setConfidence] = useState(false);
+  const [teamCount, setTeamCount] = useState(0);
+  // Build Together (build-together-plan.md): every team's blocks and the class goal, as the game server last sent them.
+  const [build, setBuild] = useState<BuildState | null>(null);
+  // Where this game ends (0: with its questions) and the settings the lobby lists.
+  const [pacing, setPacing] = useState<Pacing>(NO_PACING);
+  const [endsAt, setEndsAt] = useState(0);
+  // After a question closes: its answers first, then the leaderboard when the teacher asks for it.
+  const [showBoard, setShowBoard] = useState(false);
+  // How the class reacts to the slide on screen (part 2g), and whether questions are read aloud (part 2f; off until chosen).
+  const [reactions, setReactions] = useState<ReactionCounts>(NO_REACTIONS);
+  const [boards, setBoards] = useState<Drawn[]>([]);
+  // Class questions (gap run row 9): the server's lists, and whether the panel is open on this screen.
+  const [qa, setQa] = useState<HostQa | null>(null);
+  const [qaPanel, setQaPanel] = useState(false);
+  const [readAloud, setReadAloud] = useReadAloudSetting();
+  // Gap 13: the class screen may hide student names (display only); each player is then "Player N" by join order.
+  const [hideNames, setHideNames] = useState(false);
+  useEffect(() => setHideNames(readHideNames(pin)), [pin]);
+  // Gap 57, keyboard-only host: N or the right arrow presses the screen's main "next" button.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (!isNextKey(e)) return;
+      const next = document.querySelector<HTMLButtonElement>("button[data-host-next]");
+      if (next && !next.disabled) {
+        e.preventDefault();
+        next.click();
+      }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
+  const playerIds = players.map((p) => p.id);
+  const nameOf = (id: string, name: string) => shownName(hideNames, id, name, playerIds);
+  const toggleHideNames = () => { writeHideNames(pin, !hideNames); setHideNames(!hideNames); };
+  const look = game?.lookGrade ?? null;
+  const skin = useGameSkin(pin);
+  const band = lookBand(look);
+  const words = lookWords(band);
+  const { sound, muted, toggle } = useGameSound(band);
+  const lobbyMusic = useLobbyMusic(band, view === "lobby" && !!game, muted);
+  const live = useRef<LiveConnection | null>(null);
+  const serverNow = useCallback(() => live.current?.serverNow() ?? Date.now(), []);
+
+  const onMessage = useCallback((m: LiveMessage) => {
+    switch (m.type) {
+      case "state": {
+        setMode(String(m.mode ?? "CLASSIC"));
+        setRanked(m.ranked !== false);
+        setTeamCount(Number(m.teamCount ?? 0));
+        setPlayersJoin(m.playersJoin !== false);
+        setConfidence(m.confidence === true);
+        setTeamNames((m.teamNames as string[]) ?? []);
+        setTeamDevices(String(m.teamDevices ?? "EACH"));
+        setTeamTalk(Number(m.teamTalkSeconds ?? 0));
+        setBuild(parseBuild(m.build));
+        setPacing({ endAfterMinutes: Number(m.endAfterMinutes ?? 0), scoreGoal: Number(m.scoreGoal ?? 0),
+          lateJoin: m.lateJoin !== false, showCorrect: m.showCorrect !== false,
+          wrongPenaltySeconds: Number(m.wrongPenaltySeconds ?? 0), mastery: m.mastery === true });
+        setEndsAt(Number(m.endsAt ?? 0));
+        setPlayers((m.players as Player[]) ?? []);
+        setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
+        setHeld((m.held as HeldGuest[] | undefined) ?? []);
+        setSuspected((m.suspected as Suspected[] | undefined) ?? []);
+        const phase = String(m.phase);
+        if (phase === "LOBBY") setView("lobby");
+        // Gap 10: a clip holds the pause until the teacher asks the question, so a reconnecting host sees it again.
+        if (phase === "INTRO" && m.intro) {
+          const in_ = m.intro as Record<string, unknown>;
+          setIntro({ index: Number(in_.index), total: Number(in_.total), startsAt: null, clip: (in_.clip as StoredVideo | undefined) ?? null });
+          setView("intro");
+        }
+        if (phase === "QUESTION" && m.question) {
+          setIdeas((m.ideas as IdeasState | undefined) ?? null);
+          setQuestion(m.question as unknown as Question);
+          setReactions(reactionCounts(m.reactions));
+          setAnswered({ answered: Number(m.answered ?? 0), expected: Number(m.expected ?? 0) });
+          setView("question");
+        }
+        if ((phase === "RESULTS" || phase === "INTRO") && m.lastQuestion) {
+          const lq = m.lastQuestion as Record<string, unknown>;
+          setQuestion({ index: Number(lq.index), total: Number(m.total), text: String(lq.text), visual: (lq.visual as string) ?? null,
+            choices: (lq.choices as string[]) ?? [], openedAt: 0, closesAt: 0, qtype: lq.qtype as string | undefined,
+            pick: lq.pick as Pick | undefined, slider: lq.slider as HostQuestion["slider"], title: lq.title as string | undefined,
+            scale: lq.scale as HostQuestion["scale"], image: lq.image as HostQuestion["image"], reveal: lq.reveal === true,
+            choiceImages: lq.choiceImages as HostQuestion["choiceImages"] });
+          setClosed({ index: Number(lq.index), correctIndex: Number(lq.correctIndex), explanation: (lq.explanation as string) ?? null,
+            counts: (lq.counts as number[]) ?? [], answered: 0, leaderboard: (m.leaderboard as Ranked[]) ?? [],
+            teams: (m.teams as TeamStanding[]) ?? undefined,
+            // The server knows whether anything follows: mastery can owe a question, and a goal can end the game early.
+            last: typeof lq.last === "boolean" ? lq.last : Number(lq.index) + 1 >= Number(m.total),
+            qtype: lq.qtype as string | undefined, correctIndexes: lq.correctIndexes as number[] | undefined,
+            key: lq.key as HostClosed["key"], stats: lq.stats as HostClosed["stats"],
+            shown: typeof lq.shown === "boolean" ? lq.shown : undefined });
+          setView("results");
+        }
+        if (phase === "PODIUM") {
+          setPodium({ top: ((m.leaderboard as Ranked[]) ?? []).slice(0, 3), leaderboard: (m.leaderboard as Ranked[]) ?? [],
+            teams: (m.teams as TeamStanding[]) ?? undefined, ranked: m.ranked !== false, summary: m.summary as SummaryRow[] | undefined,
+            bestPlayers: m.bestPlayers as BestPlayer[] | undefined });
+          setView("podium");
+        }
+        break;
+      }
+      case "lobby":
+        if (m.build) setBuild(parseBuild(m.build));
+        setPlayers((m.players as Player[]) ?? []);
+        setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
+        break;
+      case "intro":
+        setIntro({ index: Number(m.index), total: Number(m.total),
+          startsAt: m.startsAt != null ? Number(m.startsAt) : null, clip: (m.clip as StoredVideo | undefined) ?? null });
+        setView("intro");
+        break;
+      case "question":
+        setIdeas(null);
+        setQuestion(m as unknown as Question);
+        setReactions(NO_REACTIONS);
+        setBoards([]);
+        setAnswered({ answered: 0, expected: Number(m.expected ?? 0) });
+        setWaiting(0);
+        if (m.endsAt !== undefined) setEndsAt(Number(m.endsAt));
+        setView("question");
+        break;
+      case "answers":
+        setAnswered({ answered: Number(m.answered), expected: Number(m.expected) });
+        break;
+      case "waiting":
+        setWaiting(Number(m.count ?? 0));
+        break;
+      case "held":
+        setHeld((m.players as HeldGuest[] | undefined) ?? []);
+        break;
+      case "guestsFull":
+        setFullAt(Number(m.cap));
+        break;
+      case "guestCap":
+        setFullAt(null);
+        break;
+      case "suspected": {
+        const s = { id: String(m.id), name: String(m.name), flags: Number(m.flags) };
+        setSuspected((list) => [...list.filter((x) => x.id !== s.id), s]);
+        break;
+      }
+      case "boards":
+        setBoards((m.boards as Drawn[]) ?? []);
+        break;
+      case "reactions":
+        setReactions(reactionCounts(m));
+        break;
+      case "qa":
+        setQa(hostQaOf(m as Record<string, unknown>));
+        break;
+      case "closed":
+        // A slide has no results: the server moves straight on to the next question.
+        if (m.qtype === "SLIDE") break;
+        if (m.build) setBuild(parseBuild(m.build));
+        setClosed(m as unknown as Closed);
+        setShowBoard(false);
+        setView("results");
+        break;
+      case "ideas":
+        setIdeas(m as unknown as IdeasState);
+        break;
+      case "moderated":
+        // The teacher hid an answer: the stats come again without it.
+        setClosed((c) => (c && c.index === Number(m.index) ? { ...c, stats: m.stats as HostClosed["stats"], answered: Number(m.answered) } : c));
+        break;
+      case "shown":
+        setClosed((c) => (c && c.index === Number(m.index) ? { ...c, shown: true } : c));
+        break;
+      case "podium":
+        if (m.build) setBuild(parseBuild(m.build));
+        setPodium({ top: (m.top as Ranked[]) ?? [], leaderboard: (m.leaderboard as Ranked[]) ?? [], teams: (m.teams as TeamStanding[]) ?? undefined,
+          ranked: m.ranked !== false, summary: m.summary as SummaryRow[] | undefined, bestPlayers: m.bestPlayers as BestPlayer[] | undefined });
+        setView("podium");
+        break;
+      case "error":
+        setError(String(m.message));
+        break;
+    }
+  }, []);
+
+  useEffect(() => {
+    let connection: LiveConnection | null = null;
+    let cancelled = false;
+    api<Hosted>(guestKey ? `/api/v1/live/guest-host/${pin}` : `/api/v1/live/games/${pin}/host`,
+      guestKey ? { headers: { "X-Host-Key": guestKey } } : {})
+      .then(async (g) => {
+        if (cancelled) return;
+        setGame(g);
+        connection = await connectLive({
+          url: g.cometdUrl,
+          pin: g.pin,
+          ticket: g.ticket,
+          role: "host",
+          onMessage,
+          onStatus: (s, message) => {
+            setStatus(s);
+            if (message && s === "failed") setError(message);
+          },
+        });
+        live.current = connection;
+      })
+      .catch((e: Error) => setError(e.message));
+    return () => {
+      cancelled = true;
+      connection?.close();
+    };
+  }, [pin, onMessage, guestKey]);
+
+  const send = (type: string, extra: Record<string, unknown> = {}) => {
+    setError(null);
+    live.current?.send({ type, ...extra });
+  };
+
+  // The family's sounds: the reveal, and a fanfare for the podium. The lobby music is useLobbyMusic's.
+  useEffect(() => {
+    if (view === "results") sound("reveal");
+    if (view === "podium") sound("fanfare");
+  }, [view, sound]);
+
+  // The host's option "Read questions aloud": each new question is read on this screen, in this person's language.
+  const spoken = view === "question" && question && pickFor(question) !== "none"
+    ? questionSpeech(question.text, question.choices, question.choiceImages) : null;
+  const canSpeak = useAutoRead(readAloud && view === "question", spoken, me.locale);
+
+  // The build step: each team's "block" cue as its new blocks land, one after another (B11).
+  const building = mode === "BUILD";
+  const teamMode = mode === "TEAM" || mode === "RELAY" || building;
+  const onSkyline = view === "results" && showBoard && building && !!build;
+  useEffect(() => {
+    if (!onSkyline || !build) return;
+    const timers = blockCueTimes(build).map((at) => setTimeout(() => sound("block"), at));
+    return () => timers.forEach(clearTimeout);
+  }, [onSkyline, build, sound]);
+
+  const joinUrl = typeof window === "undefined" ? "" : window.location.host + "/play";
+  const lastQuestion = closed?.last ?? false;
+
+  return (
+    <GameLook grade={look} kind="host" background={shown.backgroundUrl} skin={skin}>
+      <header className="gl-bar">
+        <OwnerBrandMark brand={shown} />
+        <span className="gl-spacer" />
+        {game && <span className="gl-pill">{game.quizTitle}{game.classCode && <> · Class {game.classCode}</>}</span>}
+        <span className="gl-pill" role="status">{status === "connected" ? "● Live" : status === "reconnecting" ? "Reconnecting…" : status}</span>
+        {playersJoin && (
+          <button type="button" className="gl-quiet" aria-pressed={hideNames} onClick={toggleHideNames}>
+            {hideNames ? "Show names" : "Hide names"}
+          </button>
+        )}
+        <SoundToggle muted={muted} onToggle={toggle} />
+        {canSpeak && (
+          <label className="gl-quiet gl-read-aloud-option">
+            <input type="checkbox" checked={readAloud} onChange={(e) => setReadAloud(e.target.checked)} /> Read questions aloud
+          </label>
+        )}
+        {view !== "podium" && playersJoin && <HostQuestionsButton qa={qa} open={qaPanel} onToggle={() => setQaPanel((o) => !o)} />}
+        {view !== "podium" && view !== "lobby" && (
+          <button type="button" className="gl-quiet" onClick={() => window.confirm("End the game now and show the podium?") && send("end")}>
+            End game
+          </button>
+        )}
+        {(view === "podium" || view === "lobby") && (
+          <a className="gl-quiet" href="/home?tab=games"
+             onClick={(e) => { if (view === "lobby" && !window.confirm("Leave the lobby? Players who joined will be sent away.")) e.preventDefault(); }}>
+            Back to My quizzes
+          </a>
+        )}
+      </header>
+      <main className="gl-main">
+        {error && <div className="gl-alert danger" role="alert">{error}</div>}
+        <FairGameNotices held={held} fullAt={fullAt} suspected={suspected} nameOf={nameOf} hideNames={hideNames}
+          onAdmit={() => send("admitHeld")} onRemoveHeld={() => send("removeHeld")}
+          onRaise={(cap) => send("guestCap", { cap })}
+          onKick={(p) => { send("kick", { playerId: p.id }); setSuspected((list) => list.filter((x) => x.id !== p.id)); }}
+          onDismiss={(p) => setSuspected((list) => list.filter((x) => x.id !== p.id))} />
+        {qaPanel && view !== "podium" && (
+          <HostQuestions qa={qa} onClose={() => setQaPanel(false)} onOpen={(open) => send("questionsOpen", { open })}
+            onApprove={(id) => send("approveQuestion", { id })} onAnswered={(id) => send("questionAnswered", { id })}
+            onRemove={(id) => send("removeQuestion", { id })} />
+        )}
+
+        {view === "lobby" && game && !playersJoin && (
+          <div className="gl-center gl-in">
+            <Buddy grade={look} />
+            <h1 className="gl-title">Unplugged game</h1>
+            <p style={{ margin: 0, maxWidth: 640, textAlign: "center" }}>
+              No devices for students: show each question, let the class talk it over, then tap the class&apos;s answer
+              on this screen and reveal it. Nobody joins with a PIN.
+            </p>
+            <button type="button" className="gl-btn gl-btn-big" onClick={() => send("start")}>Start game</button>
+          </div>
+        )}
+
+        {view === "lobby" && game && playersJoin && (
+          <>
+            <div className="gl-lobby-top gl-in">
+              <div className="gl-card gl-join" style={{ "--i": 0 } as CSSProperties}>
+                <span>Join on any device at</span>
+                <b>{joinUrl}</b>
+              </div>
+              <div className="gl-card gl-pin-card" style={{ "--i": 1 } as CSSProperties}>
+                <div className="lbl">Game PIN</div>
+                <div className="gl-pin" aria-label={"Game PIN " + game.pin.split("").join(" ")}>{formatPin(game.pin)}</div>
+              </div>
+              <div className="gl-card gl-qr-card" style={{ "--i": 2 } as CSSProperties}>
+                <JoinQr url={window.location.origin + "/play?pin=" + game.pin} pin={game.pin} />
+              </div>
+              {game.roomCheck && !guestKey && <RoomPatternCard pin={game.pin} />}
+              {!guestKey && <GuestHostLink pin={game.pin} />}
+              <Buddy grade={look} className="gl-buddy-lobby" />
+            </div>
+            <p style={{ textAlign: "center", margin: 0 }}>
+              {building && build ? lobbyLine(build) : <>{GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"} game</>}
+              {teamMode && teamDevices !== "SHARED" && <> · {teamCount} teams, filled as players join</>}
+              {teamMode && teamDevices === "SHARED" && <> · {teamCount} teams, one device each</>}
+              {teamMode && teamTalk > 0 && <> · {teamTalk} seconds of team talk per question</>}
+              {building && <> · no timer: you close each question</>}
+              {mode === "ACCURACY" && <> · no timer: you close each question</>}
+              {mode === "LECTURE" && <> · no timer, no points: you close each question</>}
+              {confidence && <> · Confidence on: players may boost their answers</>}
+              {pacing.endAfterMinutes > 0 && <> · ends after {pacing.endAfterMinutes} {pacing.endAfterMinutes === 1 ? "minute" : "minutes"}</>}
+              {pacing.scoreGoal > 0 && <> · ends at {pacing.scoreGoal.toLocaleString()} points</>}
+              {!pacing.lateJoin && <> · nobody joins once it starts</>}
+              {!pacing.showCorrect && <> · players aren&apos;t told if they were right</>}
+              {pacing.wrongPenaltySeconds > 0 && <> · {pacing.wrongPenaltySeconds}-second pause after a wrong answer</>}
+              {pacing.mastery && <> · questions the class gets wrong come back</>}
+            </p>
+            {building && build && <Skyline build={build} band={band} variant="lobby" />}
+            {teamMode && !building && teamCount > 0 && (
+              <div className="gl-row center">
+                {Array.from({ length: teamCount }, (_, i) => i + 1).map((t) => (
+                  <span key={t} className="gl-row" style={{ gap: 6 }}>
+                    <TeamBadge team={t} name={teamNames[t - 1]} /> {players.filter((p) => p.team === t).length}
+                  </span>
+                ))}
+              </div>
+            )}
+            <LobbyMusic tune={lobbyMusic.tune} volume={lobbyMusic.volume} muted={muted}
+                        onTune={lobbyMusic.setTune} onVolume={lobbyMusic.setVolume} />
+            <div className="gl-row">
+              <span className="gl-pill">{playerCount} {playerCount === 1 ? "player" : "players"}</span>
+              <span className="gl-spacer" />
+              <button type="button" className="gl-btn gl-btn-big" disabled={playerCount === 0} onClick={() => send("start")}>
+                Start game
+              </button>
+            </div>
+            {teamMode && teamCount > 0 && players.length > 0 && (
+              <TeamLobby players={players} teamCount={teamCount} names={teamNames} canMove={teamDevices !== "SHARED"}
+                         nameOf={nameOf} hideNames={hideNames}
+                         onMove={(playerId, team) => send("moveTeam", { playerId, team })}
+                         onKick={(p) => window.confirm(`Remove ${nameOf(p.id, p.name)} from the game?`) && send("kick", { playerId: p.id })} />
+            )}
+            <ul className="gl-chips gl-in" aria-label="Players" hidden={teamMode && teamCount > 0}>
+              {players.map((p, i) => (
+                <li key={p.id} className={"gl-chip" + (p.connected ? "" : " away")} style={{ "--i": Math.min(i, 20) } as CSSProperties}>
+                  {isCharacter(p.character) ? <CharacterAvatar character={p.character} size={30} /> : <PlayerBadge name={hideNames ? "?" : p.name} size={26} />}
+                  {p.team > 0 && <TeamBadge team={p.team} />}
+                  {nameOf(p.id, p.name)}
+                  {p.guest && <span className="gl-guest">Guest</span>}
+                  <button type="button" title={"Remove " + nameOf(p.id, p.name)} aria-label={"Remove " + nameOf(p.id, p.name)}
+                    onClick={() => window.confirm(`Remove ${nameOf(p.id, p.name)} from the game?`) && send("kick", { playerId: p.id })}>
+                    ×
+                  </button>
+                </li>
+              ))}
+              {playerCount > players.length && <li className="gl-chip away">+{playerCount - players.length} more</li>}
+            </ul>
+            {playerCount === 0 && <p style={{ textAlign: "center", margin: 0 }}>Waiting for students to join with the PIN…</p>}
+          </>
+        )}
+
+        {view === "intro" && intro && <Intro intro={intro} serverNow={serverNow} grade={look} onAsk={() => send("next")} />}
+
+        {view === "question" && question && pickFor(question) === "none" && (
+          <HostSlide question={question} last={question.index + 1 >= question.total} lastLabel={finishLabel(ranked, mode)}
+                     onNext={() => send("next")} reactions={reactions} />
+        )}
+
+        {view === "question" && question && pickFor(question) === "none" && (
+          <BoardTiles boards={boards} nameOf={nameOf} />
+        )}
+
+        {view === "question" && question && pickFor(question) !== "none" && (
+          <>
+            {building && build && <BuildRail build={build} />}
+            <div className="gl-row">
+              <span className="gl-pill">Question {question.index + 1} of {question.total}</span>
+              {question.repeat && <span className="gl-pill">Again · the class got this one wrong</span>}
+              <EndsIn endsAt={endsAt} serverNow={serverNow} />
+              <span className="gl-spacer" />
+              {question.timed !== false && band !== "h912" && (
+                <GameTimer band={band} openedAt={question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
+              )}
+              {playersJoin && <div className="gl-answered" aria-live="polite"><b>{answered.answered}</b>of {answered.expected} answered</div>}
+              {playersJoin && waiting > 0 && (
+                <div className="gl-answered" role="status">Waiting for {waiting} more</div>
+              )}
+              {!playersJoin ? <button type="button" className="gl-quiet" onClick={() => send("skip")}>Skip</button>
+                : question.timed === false
+                ? <button type="button" className="gl-btn" onClick={() => send("skip")}>Close question</button>
+                : <button type="button" className="gl-quiet" onClick={() => send("skip")}>Skip</button>}
+            </div>
+            {question.timed !== false && band === "h912" && (
+              <GameTimer band={band} openedAt={question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
+            )}
+            {question.timed !== false && <LastSecondsTicks until={question.closesAt} serverNow={serverNow} tick={() => sound("tick")} />}
+            {question.talkEndsAt && <TalkCountdown until={question.talkEndsAt} serverNow={serverNow} host />}
+            <div className="gl-q-row gl-in">
+              <h1 className="gl-card gl-q">
+                {question.visual && <span className="gl-visual" aria-hidden="true">{question.visual}</span>}<MathText text={question.text} />
+              </h1>
+              <ReadAloudButton text={questionSpeech(question.text, question.choices, question.choiceImages)} locale={me.locale} />
+              <Buddy grade={look} className="gl-buddy-side" />
+            </div>
+            {question.image && pickFor(question) !== "point" && pickFor(question) !== "label" && (question.reveal
+              ? <QuestionImageView image={question.image} reveal openedAt={question.talkEndsAt ?? question.openedAt}
+                                   closesAt={question.closesAt} serverNow={serverNow} />
+              : <HostQuestionPicture question={question} />)}
+            <QuestionSound audio={question.audio} />
+            <PassageView passage={question.passage} />
+            {pickFor(question) === "ideas" && playersJoin && ideas && ideas.index === question.index ? (
+              <BrainstormWall state={ideas} onHide={(id) => send("hide", { index: question.index, id })}
+                              onMerge={(ids) => send("merge", { index: question.index, ids })}
+                              onShow={() => send("show", { index: question.index })} onNext={() => send("next")} />
+            ) : playersJoin ? <HostOpenAnswers question={question} />
+              : <ClassAnswerPanel key={question.index} question={question}
+                                  onAnswer={(answer) => send("classAnswer", { index: question.index, answer })} />}
+          </>
+        )}
+
+        {view === "results" && closed && question && !showBoard && (
+          <>
+            <div className="gl-row">
+              <span className="gl-pill">Question {closed.index + 1} of {question.total}</span>
+              <EndsIn endsAt={endsAt} serverNow={serverNow} />
+              <span className="gl-spacer" />
+              {/* Build Together: the answers first, then the skyline with the new blocks (polls add none: straight on). */}
+              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={NEXT_KEY_HINT}
+                      onClick={() => (closed.leaderboard.length > 0 || (building && build?.scored) ? setShowBoard(true) : send("next"))}>
+                {closed.leaderboard.length > 0 ? (band === "m68" ? "High scores" : "Leaderboard")
+                  : building && build?.scored ? "See the skyline" : lastQuestion ? finishLabel(ranked, mode) : "Next question"}
+              </button>
+            </div>
+            <div className="gl-q-row gl-in">
+              <h1 className="gl-card gl-q">
+                <MathText text={question.text} />
+                {closed.explanation && <span className="gl-explain"><MathText text={closed.explanation} /></span>}
+              </h1>
+              <Buddy grade={look} mood="happy" className="gl-buddy-side" />
+            </div>
+            {pickFor(question) !== "point" && pickFor(question) !== "label" && <HostQuestionPicture question={question} />}
+            {(closed.qtype ?? question.qtype) === "BRAINSTORM" ? (
+              <BrainstormResults ideas={((closed.stats as { ideas?: { id: string; text: string; votes: number }[] } | undefined)?.ideas) ?? []} />
+            ) : <HostResults question={question} closed={closed}
+                         moderation={{ onHide: (id) => send("hide", { index: closed.index, id }), onShow: () => send("show", { index: closed.index }) }} />}
+            {closed.pulse && <ClassPulse pulse={closed.pulse} nameOf={nameOf} />}
+          </>
+        )}
+
+        {onSkyline && closed && question && build && (
+          <>
+            <div className="gl-row">
+              <span className="gl-pill">After question {closed.index + 1} of {question.total}</span>
+              <span className="gl-spacer" />
+              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={NEXT_KEY_HINT} onClick={() => send("next")}>
+                {lastQuestion ? "Show the finished skyline" : "Next question"}
+              </button>
+            </div>
+            <p className="sky-status" aria-hidden="true">{statusLine(build)}</p>
+            <p className="sr-only" role="status">{announcement(build)}</p>
+            <Skyline build={build} band={band} lit />
+          </>
+        )}
+
+        {view === "results" && closed && question && showBoard && !building && (
+          <>
+            <div className="gl-row">
+              <span className="gl-pill">After question {closed.index + 1} of {question.total}</span>
+              <span className="gl-spacer" />
+              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={NEXT_KEY_HINT} onClick={() => send("next")}>
+                {lastQuestion ? finishLabel(ranked, mode) : "Next question"}
+              </button>
+            </div>
+            {closed.teams && closed.teams.length > 0 && <TeamStandings teams={closed.teams} title="Teams" />}
+            <h2 className="gl-title">{closed.teams && closed.teams.length > 0 ? "Top players" : words.leaderboard}</h2>
+            <Board rows={closed.leaderboard} nameOf={nameOf} />
+          </>
+        )}
+
+        {view === "podium" && podium && building && build && (
+          <>
+            {build.reached && <Confetti band={band} />}
+            <h1 className="gl-title">The finished skyline</h1>
+            <p className="sky-outcome" role="status">{goalOutcome(build)}</p>
+            <Skyline build={build} band={band} caption={(t) => t.badgeLabel && (
+              <span className="sky-badge"><span aria-hidden="true">🏅 </span><b>{t.badgeLabel}</b>: {badgeText(t.badge)}</span>
+            )} />
+            <div className="gl-row center">
+              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
+            </div>
+          </>
+        )}
+
+        {view === "podium" && podium && podium.ranked === false && !building && (
+          <>
+            {/* Grade-fit (wave 1, F4c): a game with no places ends with a class celebration. */}
+            {mode !== "LECTURE" && <Confetti band={band} />}
+            <h1 className="gl-title">{mode === "LECTURE" ? <>That&apos;s the end of the lecture</> : "Well done, everyone!"}</h1>
+            <LectureSummary rows={podium.summary ?? []} />
+            <div className="gl-row center">
+              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
+            </div>
+          </>
+        )}
+
+        {view === "podium" && podium && podium.ranked !== false && (
+          <>
+            <Confetti band={band} />
+            <h1 className="gl-title">{!playersJoin ? "The class finished!" : words.podium}</h1>
+            {podium.teams && podium.teams.length > 0 && (
+              <div style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}>
+                <TeamStandings teams={podium.teams.slice(0, 3)}
+                               title={(podium.teams[0].name ?? "Team " + podium.teams[0].team) + " wins!"} />
+                {podium.bestPlayers && podium.bestPlayers.length > 0 && (
+                  <>
+                    <h2 style={{ margin: "16px 0 8px" }}>Each team&apos;s best player</h2>
+                    <ul className="team-standings">
+                      {podium.bestPlayers.map((b) => (
+                        <li key={b.team}>
+                          <TeamBadge team={b.team} name={b.teamName} />
+                          <span>{hideNames ? "Best player" : b.name}</span>
+                          <span className="spacer" />
+                          <span>{b.score.toLocaleString()}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+            <Podium top={podium.top} grade={look} band={band} nameOf={nameOf} />
+            <div className="gl-row center">
+              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
+            </div>
+            {podium.leaderboard.length > 3 && <Board rows={podium.leaderboard} nameOf={nameOf} />}
+          </>
+        )}
+      </main>
+    </GameLook>
+  );
+}
+
+/**
+ * How long the game has left when the teacher set a time limit: the open question closes and the podium comes up when
+ * it runs out. Nothing is drawn for a game that ends with its questions.
+ */
+function EndsIn({ endsAt, serverNow }: { endsAt: number; serverNow: () => number }) {
+  const left = useCountdown(endsAt || null, serverNow);
+  if (!endsAt) return null;
+  return <span className="gl-pill">Game ends in {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>;
+}
+
+function Board({ rows, nameOf }: { rows: Ranked[]; nameOf: (id: string, name: string) => string }) {
+  return (
+    <ol className="gl-board gl-in">
+      {rows.map((r, i) => (
+        <li key={r.id} style={{ "--i": Math.min(i, 10) } as CSSProperties}>
+          <span className="rk gl-on">{r.rank}</span>
+          <span className="nm">{isCharacter(r.character) && <CharacterAvatar character={r.character} size={36} className="gl-char-row" />}{nameOf(r.id, r.name)}</span>
+          <span className="sc">{r.score.toLocaleString()}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** First place in the middle, second on the left, third on the right; each block says its place in words too. */
+function Podium({ top, grade, band, nameOf }: { top: Ranked[]; grade: number | null; band: Band; nameOf: (id: string, name: string) => string }) {
+  const places = ["First", "Second", "Third"];
+  return (
+    <div className="gl-podium gl-in">
+      {[1, 0, 2].map((i) => top[i] && (
+        <div key={top[i].id} className={"col p" + (i + 1)} style={{ "--i": [1, 0, 2][i] } as CSSProperties}>
+          {isCharacter(top[i].character) ? <CharacterAvatar character={top[i].character} size={96} className="gl-char-podium" />
+            : i === 0 && band === "k2" && <Buddy grade={grade} mood="happy" />}
+          <div className="who">{nameOf(top[i].id, top[i].name)}</div>
+          <div className="pts">{top[i].score.toLocaleString()} points</div>
+          <div className="block gl-on-large" aria-label={places[i] + " place"}>{top[i].rank}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Teams in order of their average score; each row shows the team's badge, so colour is never the only cue. */
+function TeamStandings({ teams, title }: { teams: TeamStanding[]; title: string }) {
+  return (
+    <div>
+      <h2 style={{ marginBottom: 10 }}>{title}</h2>
+      <ol className="team-standings">
+        {teams.map((t) => (
+          <li key={t.team}>
+            <span>{t.rank}.</span>
+            <TeamBadge team={t.team} name={t.name} big />
+            <span style={{ opacity: 0.8, fontSize: 16 }}>{t.members} {t.members === 1 ? "player" : "players"}</span>
+            <span className="spacer" />
+            <span>{t.score} <span style={{ fontSize: 14 }}>average</span></span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/**
+ * One device per player: the lobby grouped by team, with a "Move to" menu (a native select, so it works from the
+ * keyboard and a screen reader) on each player. One device per team: each device with its first names.
+ */
+function TeamLobby({ players, teamCount, names, nameOf, hideNames, canMove, onMove, onKick }: {
+  players: Player[];
+  teamCount: number;
+  names: string[];
+  nameOf: (id: string, name: string) => string;
+  hideNames: boolean;
+  canMove: boolean;
+  onMove: (playerId: string, team: number) => void;
+  onKick: (p: Player) => void;
+}) {
+  return (
+    <div className="gl-team-lobby gl-in">
+      {Array.from({ length: teamCount }, (_, i) => i + 1).map((t) => {
+        const here = players.filter((p) => p.team === t);
+        const name = names[t - 1] ?? "Team " + t;
+        return (
+          <section key={t} className="gl-card gl-team-col" aria-label={name}>
+            <h2><TeamBadge team={t} name={name} /> <span className="gl-sub">{here.length}</span></h2>
+            <ul>
+              {here.map((p) => (
+                <li key={p.id} className={p.connected ? "" : "away"}>
+                  {isCharacter(p.character) && <CharacterAvatar character={p.character} size={30} />}
+                  <span className="nm">{nameOf(p.id, p.name)}</span>
+                  {!hideNames && p.members && p.members.length > 0 && <span className="gl-sub">{p.members.join(", ")}</span>}
+                  {canMove && (
+                    <select aria-label={"Move " + nameOf(p.id, p.name) + " to another team"} value={t}
+                            onChange={(e) => onMove(p.id, Number(e.target.value))}>
+                      {Array.from({ length: teamCount }, (_, k) => k + 1).map((o) => (
+                        <option key={o} value={o}>{o === t ? "Move to…" : names[o - 1] ?? "Team " + o}</option>
+                      ))}
+                    </select>
+                  )}
+                  <button type="button" className="gl-quiet" aria-label={"Remove " + nameOf(p.id, p.name)} onClick={() => onKick(p)}>×</button>
+                </li>
+              ))}
+              {here.length === 0 && <li className="gl-sub">Nobody yet</li>}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function Intro({ intro, serverNow, grade, onAsk }: {
+  intro: { index: number; total: number; startsAt: number | null; clip?: StoredVideo | null };
+  serverNow: () => number; grade: number | null; onAsk: () => void;
+}) {
+  const left = useCountdown(intro.startsAt ?? 0, serverNow);
+  if (intro.clip) {
+    // Gap 10: the clip to watch before this question holds the pause; the teacher presses play, then Ask the question.
+    return (
+      <div className="gl-intro gl-in gl-intro-clip">
+        <h2>Question {intro.index + 1} of {intro.total}</h2>
+        <div className="slide-video">
+          <iframe src={embedUrl(intro.clip)} title={"Video for question " + (intro.index + 1)} loading="lazy" allowFullScreen
+                  allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin"
+                  sandbox="allow-scripts allow-same-origin allow-presentation" />
+        </div>
+        <button type="button" className="btn btn-primary" onClick={onAsk}>Ask the question</button>
+      </div>
+    );
+  }
+  return (
+    <div className="gl-intro gl-in">
+      <h2>Question {intro.index + 1} of {intro.total}</h2>
+      <div className="n" aria-live="polite">{left || "…"}</div>
+      <p style={{ margin: 0 }}>Get ready</p>
+      <Buddy grade={grade} className="gl-buddy-side" />
+    </div>
+  );
+}

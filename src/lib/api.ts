@@ -23,9 +23,9 @@ function xsrfToken(): string | undefined {
   return match ? decodeURIComponent(match.split("=")[1]) : undefined;
 }
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T>(path: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<T> {
   const method = init.method ?? "GET";
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = { Accept: "application/json", ...init.headers };
   const form = init.body instanceof FormData;
   const blob = typeof Blob !== "undefined" && init.body instanceof Blob;
   const key = tabKey();
