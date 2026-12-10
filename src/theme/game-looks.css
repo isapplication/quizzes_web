@@ -735,6 +735,15 @@
   .sky-block.is-new { outline: 2px solid Highlight; }
   .sky-goal::before { border-top-color: CanvasText; }
 }
+/*
+ * Gap 42: game skins. Cosmetic only: a lighter backdrop and two accents over the look; the text stays the school's dark colour,
+ * so every skin keeps the contrast of the look it sits on. [data-skin][data-band] outranks the grade's own backdrop.
+ */
+.gl[data-skin="SUNRISE"][data-band] { --stage-bg: linear-gradient(180deg, #fff1dc, #ffe0e0 80%); --g1: #f5a45d; --g2: #ee7b7b; }
+.gl[data-skin="OCEAN"][data-band] { --stage-bg: linear-gradient(180deg, #e3f4ff, #c5e6f7 80%); --g1: #4aa8d8; --g2: #2f7fb5; }
+.gl[data-skin="FOREST"][data-band] { --stage-bg: linear-gradient(180deg, #eaf7e0, #cfe8bd 80%); --g1: #6fb36a; --g2: #4a8a4f; }
+.gl[data-skin="TWILIGHT"][data-band] { --stage-bg: linear-gradient(180deg, #ece8ff, #d9d0f5 80%); --g1: #8f7ad6; --g2: #6a58b3; }
+
 /* ---------- Arcade: the Oasis theme (arcade-plan.md A7, A12, A14; Oasis.tsx) ----------
  * A student's own oasis in an assignment: eight plots in the sand, each built item standing on its plot and captioned
  * with its name and bonus, so colour is never the only cue. Items take the school's Brand colours (--pc, --tc and the

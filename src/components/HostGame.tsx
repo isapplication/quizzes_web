@@ -7,6 +7,7 @@ import { isIndependent, useMe } from "@/lib/me";
 import { CONFIDENCE_MODES, GAME_MODES, type GameModeValue, TEAM_TALK_SECONDS } from "@/components/Stage";
 import { CONFIDENCE_PRESET, type ModeChoice } from "@/lib/confidencePreset";
 import { lookChoices } from "@/lib/gameLook";
+import { SKINS } from "@/lib/gameSkin";
 import { writeHideNames } from "@/lib/hideNames";
 import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
@@ -64,6 +65,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const [teamNames, setTeamNames] = useState<string[]>([]);
   const looks = lookChoices(grade);
   const [look, setLook] = useState(looks[0].value);
+  const [skin, setSkin] = useState<string>("");
   const [shuffle, setShuffle] = useState(false);
   const [hideNames, setHideNames] = useState(false);
   const [roomCheck, setRoomCheck] = useState(false);
@@ -106,7 +108,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           teamDevices: teamMode ? teamDevices : null, teamTalkSeconds: teamMode ? talk : null,
           // Only names the teacher changed are sent; untouched teams keep the built-in names on the server.
           teamNames: teamMode && teamNames.some((n) => n !== undefined) ? shownNames : null,
-          mode, teamCount: teamMode ? teams : null, lookGrade: look, shuffle,
+          mode, teamCount: teamMode ? teams : null, lookGrade: look, skin: skin || null, shuffle,
           buildGoal: building ? buildGoal : null, buildTheme: building ? "SKYLINE" : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           powerUps: canBoost && !confidenceGame && !confidence && powerUps,
@@ -243,6 +245,14 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           {looks.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
         </select>
         <span id="game-look-hint" className="muted">The screens&apos; pictures, fonts and motion suit this grade, in your school&apos;s colours.</span>
+      </div>
+      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <label htmlFor="game-skin" style={{ fontWeight: 600 }}>Skin</label>
+        <select id="game-skin" value={skin} onChange={(e) => setSkin(e.target.value)} aria-describedby="game-skin-hint">
+          <option value="">The look&apos;s own colours</option>
+          {SKINS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+        </select>
+        <span id="game-skin-hint" className="muted">Only the colours and backdrop change. Every skin is free.</span>
       </div>
       {canRank && (
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
