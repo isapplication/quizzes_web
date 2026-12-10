@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, fetchBlobUrl } from "@/lib/api";
 import { Avatar, lockedText } from "@/lib/avatarItems";
+import { photoProblem, photoText, PhotoStatus } from "@/lib/avatarPhoto";
 import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 
@@ -18,10 +19,51 @@ export function MyAvatar() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const status = (saved?.photo ?? null) as PhotoStatus | null;
   useEffect(() => {
     api<Avatar>("/api/v1/me/avatar").then((a) => { setSaved(a); setCharacter(a.character); setItem(a.item); })
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your avatar."));
   }, []);
+  // The student's own picture is shown (as a blob, with their own sign-in) once a teacher has approved it.
+  useEffect(() => {
+    if (status !== "APPROVED") { setPhoto(null); return; }
+    let made: string | null = null;
+    let live = true;
+    fetchBlobUrl("/api/v1/me/avatar/photo").then((u) => { made = u; if (live) setPhoto(u); else URL.revokeObjectURL(u); }).catch(() => undefined);
+    return () => { live = false; if (made) URL.revokeObjectURL(made); };
+  }, [status]);
+
+  async function upload(file: File | undefined) {
+    if (!file) return;
+    const problem = photoProblem(file);
+    if (problem) { setError(problem); return; }
+    setBusy(true);
+    setError(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      await api("/api/v1/me/avatar/photo", { method: "POST", body: form });
+      setSaved(await api<Avatar>("/api/v1/me/avatar"));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not send your picture. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removePhoto() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api("/api/v1/me/avatar/photo", { method: "DELETE" });
+      setSaved(await api<Avatar>("/api/v1/me/avatar"));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not remove your picture. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function save() {
     setBusy(true);
@@ -43,7 +85,10 @@ export function MyAvatar() {
   return (
     <section className="card stack" aria-labelledby={id}>
       <h2 id={id}>My avatar</h2>
-      <CharacterAvatar character={character} item={item} size={96} />
+      {photo
+        /* eslint-disable-next-line @next/next/no-img-element */
+        ? <img src={photo} alt="Your avatar, your own picture" width={96} height={96} style={{ objectFit: "cover", borderRadius: 12 }} />
+        : <CharacterAvatar character={character} item={item} size={96} />}
       {saved && (
         <>
           <fieldset className="practice-choices">
@@ -73,6 +118,15 @@ export function MyAvatar() {
             ))}
           </fieldset>
         </>
+      )}
+      {saved && (
+        <div className="stack">
+          <label htmlFor={id + "-p"}>Use my own picture (a teacher has to approve it)</label>
+          <input id={id + "-p"} type="file" accept="image/jpeg,image/png" disabled={busy}
+                 onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
+          {status && <p className="muted" role="status">{photoText(status)}</p>}
+          {status && <button type="button" className="btn" disabled={busy} onClick={() => void removePhoto()}>Remove my picture</button>}
+        </div>
       )}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {note && <div className="alert alert-success" role="status">{note}</div>}

@@ -6,7 +6,7 @@
 import type { Piece } from "./characters";
 
 export interface ItemView { key: string; name: string; how: string; unlocked: boolean }
-export interface Avatar { character: number; item: string | null; items: ItemView[] }
+export interface Avatar { character: number; item: string | null; items: ItemView[]; photo?: string | null }
 
 const path = (d: string, fill?: Piece["fill"], outline = true): Piece =>
   ({ tag: "path", attrs: { d }, fill, stroke: outline ? "ink" : undefined });

@@ -13,6 +13,7 @@ import type { StudentReport } from "@/lib/reports";
 import { isoDay } from "@/lib/reports";
 import { StudentStandardsList } from "@/components/MasteryViews";
 import { LearnPath } from "@/components/LearnPath";
+import { AvatarRequests } from "@/components/AvatarRequests";
 import { MyAvatar } from "@/components/MyAvatar";
 import { MyGoals } from "@/components/MyGoals";
 import { SoloArcade } from "@/components/SoloArcade";
@@ -94,6 +95,7 @@ function TeacherHome() {
     <div className="stack">
       <PageHeader title={greeting() + ", " + firstName(me.name)}
                   description={<>{me.school.name}{me.classes.length > 0 && <> · Classes {me.classes.join(", ")}</>}</>} />
+      <AvatarRequests />
       <section aria-label="Start something" className="quick-actions">
         <QuickAction href="/teacher/quiz/new" icon={Pencil} title="Create a quiz" text="Write your own questions in the editor." />
         <QuickAction href="/teacher/studio" icon={Sparkles} title="Draft with AI" text="From a topic, a PDF or your notes." />
