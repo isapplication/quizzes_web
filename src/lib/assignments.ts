@@ -43,6 +43,8 @@ export interface AssignmentSummary {
   testMode?: boolean;
   /** Redemption (gap 16): a missed question comes back once at the end, for half credit (missing from an older server). */
   redemption?: boolean;
+  /** Gap 29: which quiz it is of (so assignments of one quiz can be compared across classes). */
+  quizKey?: string;
 }
 
 /**

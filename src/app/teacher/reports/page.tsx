@@ -99,6 +99,7 @@ function Reports() {
                   description="How each class is doing over time, from the games and assignments its signed-in students did."
                   action={report && <div className="row" style={{ gap: 8 }}>
                     <Link className="btn btn-light" href="/teacher/reports/combine">Combine assignments</Link>
+                    <Link className="btn btn-light" href="/teacher/reports/compare">Compare classes</Link>
                     <button type="button" className="btn btn-light" onClick={() => download("csv")}>Download CSV</button>
                     <button type="button" className="btn btn-light" onClick={() => download("xlsx")}>Download Excel</button>
                   </div>} />
