@@ -900,3 +900,10 @@
 .climb-marker { position: absolute; left: 0; right: 0; bottom: 0; height: var(--up); background: var(--pc); border-radius: 999px; transition: height 0.6s; }
 .climb-pct { font-size: 0.85em; }
 @media (prefers-reduced-motion: reduce) { .climb-marker { transition: none; } }
+
+/* Build and invest (gap 47): the Market theme of Build Together. Theme variables only. */
+.market { display: grid; gap: 0.75rem; }
+.market-text { margin: 0; font-weight: 700; text-align: center; }
+.market-stalls { list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; align-items: flex-end; }
+.market-stall { display: grid; justify-items: center; gap: 0.3rem; min-width: 7rem; padding: 0.5rem; border: 2px solid var(--line); border-radius: 12px; }
+.market-awning { display: block; width: calc(2rem + var(--size) * 1.2rem); height: calc(0.8rem + var(--size) * 0.6rem); border-radius: 8px 8px 0 0; background: var(--pc); }
