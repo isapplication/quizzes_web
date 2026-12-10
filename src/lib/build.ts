@@ -5,7 +5,7 @@
  */
 
 /** What the class goal looks like: a skyline of team buildings, or a vault the whole class opens (gap 45). */
-export type BuildTheme = "SKYLINE" | "VAULT" | "CLIMB";
+export type BuildTheme = "SKYLINE" | "VAULT" | "CLIMB" | "MARKET";
 
 export type BuildGoalLevel = "EASY" | "NORMAL" | "HARD";
 
@@ -51,7 +51,7 @@ export function parseBuild(raw: unknown): BuildState | null {
   const b = raw as Record<string, unknown>;
   const teams = Array.isArray(b.teams) ? b.teams : [];
   return {
-    theme: b.theme === "VAULT" || b.theme === "CLIMB" ? b.theme : "SKYLINE",
+    theme: b.theme === "VAULT" || b.theme === "CLIMB" || b.theme === "MARKET" ? b.theme : "SKYLINE",
     goalLevel: b.goalLevel === "EASY" || b.goalLevel === "HARD" ? b.goalLevel : "NORMAL",
     goal: Math.max(0, num(b.goal)),
     classTotal: Math.max(0, num(b.classTotal)),
@@ -202,4 +202,17 @@ export function climbPercent(total: number, b: BuildState): number {
 /** "Falcons are 40% of the way up": every trail's label, so colour and position are never the only cue. */
 export function climbLabel(t: BuildTeam, b: BuildState): string {
   return `${t.name} are ${climbPercent(t.total, b)}% of the way up`;
+}
+
+/** Build and invest (gap 47): a team's coins, one coin per block, and its stall's size from 1 (a table) to 4 (a shop). */
+export function stallSize(total: number): 1 | 2 | 3 | 4 {
+  const t = Math.max(0, total);
+  return t >= 40 ? 4 : t >= 20 ? 3 : t >= 8 ? 2 : 1;
+}
+
+const STALLS = ["a table", "a cart", "a stall", "a shop"];
+
+/** "Owls: 24 coins, a stall": the words for each team's market, so the picture is never the only cue. */
+export function stallLabel(t: BuildTeam): string {
+  return `${t.name}: ${t.total.toLocaleString()} ${t.total === 1 ? "coin" : "coins"}, ${STALLS[stallSize(t.total) - 1]}`;
 }
