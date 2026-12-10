@@ -31,6 +31,7 @@ import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { Picture } from "@/components/Picture";
 import { PassageView, ReactionButtons } from "@/components/live/SlideExtras";
 import { type ShownPicture } from "@/lib/media";
+import { ReaderSettings } from "@/components/ReaderSettings";
 import { questionSpeech, ReadAloudButton, useAutoRead } from "@/lib/readAloud";
 import type { ShownBrand } from "@/lib/me";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
@@ -623,6 +624,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 <ReadAloudButton text={speechOf(question)} />
               </div>
             )}
+            {!compact && <ReaderSettings />}
             {question.image && pick !== "point" && pick !== "label" && !compact && (question.reveal
               ? <QuestionImageView image={question.image} reveal openedAt={question.talkEndsAt ?? question.openedAt}
                                    closesAt={question.closesAt} serverNow={serverNow} />

@@ -30,6 +30,7 @@ import { QuestionSound } from "@/components/AudioField";
 import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
 import { PassageView, SlideMedia } from "@/components/live/SlideExtras";
+import { ReaderSettings } from "@/components/ReaderSettings";
 import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
 import { useNumberKeys } from "@/lib/numberKeys";
 
@@ -488,6 +489,7 @@ export default function AssignmentPage() {
               <div className="question-text"><MathText text={q.text} /></div>
               <ReadAloudButton text={questionSpeech(q.text, q.choices, q.choiceImages)} />
             </div>
+            <ReaderSettings />
             {pick !== "point" && pick !== "label" && <Picture picture={q.image} className="stage-q-picture" main />}
             <QuestionSound audio={q.audio} dark />
             {pick === "one" && (

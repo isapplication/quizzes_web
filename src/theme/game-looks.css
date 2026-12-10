@@ -915,3 +915,15 @@
 .tower { width: clamp(14px, 3vw, 36px); height: clamp(28px, 6vh, 64px); border-radius: 4px 4px 0 0; border: 2px dashed var(--line); }
 .tower.is-up { border: 2px solid var(--pc); background: color-mix(in srgb, var(--pc) 70%, transparent); }
 .towers-teams { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
+
+/* Immersive reader (gap 58): the reader's own text size, spacing and plain font. Theme variables and numbers only. */
+.reader-settings { font-size: 0.9rem; }
+.reader-settings > summary { cursor: pointer; }
+[data-reader-size="large"] { --reader-scale: 1.25; }
+[data-reader-size="xlarge"] { --reader-scale: 1.5; }
+[data-reader-size] .gl-player .gl-q, [data-reader-size] .question-text { font-size: calc(var(--reader-scale) * 1.25rem); }
+[data-reader-size] .gl-player .gl-tiles, [data-reader-size] .answer-grid { font-size: calc(var(--reader-scale) * 1rem); }
+[data-reader-space="on"] .gl-player .gl-q, [data-reader-space="on"] .question-text,
+[data-reader-space="on"] .gl-player .gl-tiles, [data-reader-space="on"] .answer-grid { letter-spacing: 0.06em; word-spacing: 0.16em; line-height: 1.7; }
+[data-reader-font="plain"] .gl-player .gl-q, [data-reader-font="plain"] .question-text,
+[data-reader-font="plain"] .gl-player .gl-tiles, [data-reader-font="plain"] .answer-grid { font-family: "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif; font-weight: 500; }
