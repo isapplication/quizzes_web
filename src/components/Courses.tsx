@@ -1,0 +1,103 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useState } from "react";
+import { api, ApiError } from "@/lib/api";
+import type { AssignmentSummary } from "@/lib/assignments";
+import { type Course, courseProblem, MAX_STEPS, nextText, progressText } from "@/lib/courseSequence";
+
+/** Gap 53, for a student: the courses their class assignments belong to, each step done or not, and the next one. */
+export function MyCourses() {
+  const id = useId();
+  const [list, setList] = useState<Course[] | null>(null);
+  useEffect(() => {
+    api<Course[]>("/api/v1/course-sequences/for-me").then(setList).catch(() => setList([]));
+  }, []);
+  if (!list || list.length === 0) return null;
+  return (
+    <section className="card stack" aria-labelledby={id}>
+      <h2 id={id}>My courses</h2>
+      {list.map((c) => (
+        <div key={c.courseId} className="stack">
+          <strong>{c.title}</strong> <span className="muted">{progressText(c)}</span>
+          <ol>
+            {c.steps.map((s, i) => (
+              <li key={s.assignmentId}>
+                {s.done ? <span>{s.title} <span className="chip chip-ok">Done</span></span>
+                  : <Link href={"/a/" + s.code}>{s.title}{i === c.next && <span className="badge"> Next</span>}</Link>}
+              </li>
+            ))}
+          </ol>
+          <p className="muted">{nextText(c)}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** Gap 53, for a teacher: put some of your assignments in order as a course, and see or delete your courses. */
+export function TeacherCourses({ assignments }: { assignments: AssignmentSummary[] }) {
+  const id = useId();
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [title, setTitle] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = () => api<Course[]>("/api/v1/course-sequences/mine").then(setCourses).catch(() => setCourses([]));
+  useEffect(() => { void load(); }, []);
+  const toggle = (aid: string) => setPicked((p) => p.includes(aid) ? p.filter((x) => x !== aid) : p.length < MAX_STEPS ? [...p, aid] : p);
+
+  async function make(e: React.FormEvent) {
+    e.preventDefault();
+    const problem = courseProblem(title, picked);
+    if (problem) { setError(problem); return; }
+    setBusy(true);
+    setError(null);
+    try {
+      await api("/api/v1/course-sequences", { method: "POST", body: { title: title.trim(), assignmentIds: picked } });
+      setTitle(""); setPicked([]);
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Quizplayo could not make that course.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function remove(courseId: string) {
+    try {
+      await api("/api/v1/course-sequences/" + courseId, { method: "DELETE" });
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Quizplayo could not delete that course.");
+    }
+  }
+  if (assignments.length < 2 && courses.length === 0) return null;
+  return (
+    <details className="card stack">
+      <summary><strong>Courses</strong> <span className="muted">(several assignments in order)</span></summary>
+      {courses.map((c) => (
+        <div key={c.courseId} className="row" style={{ gap: 8, justifyContent: "space-between" }}>
+          <span><strong>{c.title}</strong> <span className="muted">{c.steps.map((s) => s.title).join(" → ")}</span></span>
+          <button type="button" className="btn btn-light" onClick={() => void remove(c.courseId)}>Delete<span className="sr-only"> the course {c.title}</span></button>
+        </div>
+      ))}
+      {assignments.length >= 2 && (
+        <form className="stack" onSubmit={make}>
+          <label htmlFor={id + "-t"}>Course title</label>
+          <input id={id + "-t"} type="text" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <fieldset className="stack" style={{ border: 0, padding: 0 }}>
+            <legend>Tick the assignments in the order students should do them</legend>
+            {assignments.map((a) => (
+              <label key={a.assignmentId} className="check">
+                <input type="checkbox" checked={picked.includes(a.assignmentId)} onChange={() => toggle(a.assignmentId)} />
+                <span>{a.title}{picked.includes(a.assignmentId) && <b> · step {picked.indexOf(a.assignmentId) + 1}</b>}</span>
+              </label>
+            ))}
+          </fieldset>
+          {error && <p className="hint hint-danger" role="alert">{error}</p>}
+          <button type="submit" className="btn" disabled={busy}>{busy ? "Making…" : "Make the course"}</button>
+        </form>
+      )}
+    </details>
+  );
+}
