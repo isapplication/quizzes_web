@@ -6,6 +6,7 @@ import { api, ApiError } from "@/lib/api";
 import { isIndependent, useMe } from "@/lib/me";
 import { CONFIDENCE_MODES, GAME_MODES, type GameModeValue, TEAM_TALK_SECONDS } from "@/components/Stage";
 import { CONFIDENCE_PRESET, type ModeChoice } from "@/lib/confidencePreset";
+import { PRESENTATION_PRESET, serverMode } from "@/lib/presentationPreset";
 import { lookChoices } from "@/lib/gameLook";
 import { SKINS } from "@/lib/gameSkin";
 import { writeHideNames } from "@/lib/hideNames";
@@ -41,7 +42,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   // "Confidence" is a card in the list, but the server sees a Classic game with the bet switched on (Part item G4).
   const [choice, setChoice] = useState<ModeChoice>("CLASSIC");
   const confidenceGame = choice === "CONFIDENCE";
-  const mode: GameModeValue = confidenceGame ? "CLASSIC" : choice;
+  const mode: GameModeValue = serverMode(choice);
   const [confidence, setConfidence] = useState(false);
   // Gap 6: power-ups, never together with Confidence (both change points; the API refuses both).
   const [powerUps, setPowerUps] = useState(false);
@@ -142,7 +143,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
       <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
         <legend style={{ fontWeight: 600, marginBottom: 6 }}>How do you want to play?</legend>
         <div className="mode-choices">
-          {[GAME_MODES[0], CONFIDENCE_PRESET, ...GAME_MODES.slice(1)].map((m) => (
+          {[GAME_MODES[0], CONFIDENCE_PRESET, ...GAME_MODES.slice(1), PRESENTATION_PRESET].map((m) => (
             <label key={m.value} className="mode-choice">
               <input type="radio" name="mode" value={m.value} checked={choice === m.value} onChange={() => setChoice(m.value)} />
               <strong>{m.label}</strong>

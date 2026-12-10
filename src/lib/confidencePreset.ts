@@ -1,4 +1,5 @@
 import type { GameModeValue } from "@/components/Stage";
+import type { PRESENTATION_PRESET } from "./presentationPreset";
 
 /**
  * "Confidence" as a way to start a game (Part item G4): a Classic game with the Confidence bet switched on, so the teacher
@@ -11,4 +12,4 @@ export const CONFIDENCE_PRESET = {
     + "lost if wrong. Use it to get students thinking about how sure they are, not only what they answer.",
 };
 
-export type ModeChoice = GameModeValue | typeof CONFIDENCE_PRESET.value;
+export type ModeChoice = GameModeValue | typeof CONFIDENCE_PRESET.value | typeof PRESENTATION_PRESET.value;
