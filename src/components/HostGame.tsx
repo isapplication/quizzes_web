@@ -173,6 +173,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
               <option value="VAULT">Vault: the whole class escapes together</option>
               <option value="CLIMB">Climb: every team climbs towards the summit</option>
               <option value="MARKET">Market: every team grows a stall</option>
+              <option value="TOWER">Tower: the class raises one wall</option>
             </select>
             <span className="muted">One goal for the whole class. Skyline is drawn to suit the game look below.</span>
           </fieldset>

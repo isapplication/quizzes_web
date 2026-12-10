@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Band } from "../../lib/gameLook";
 import { Climb } from "./Climb";
 import { Market } from "./Market";
+import { Towers } from "./Towers";
 import { Vault } from "./Vault";
 import {
   blockUnits, buildingLabel, type BuildState, type BuildTeam, goalLinePercent, heightPercent, progressText,
@@ -96,6 +97,7 @@ export function Skyline({ build, band, variant = "host", team, lit = false, capt
   if (build.theme === "VAULT") return <Vault build={build} variant={variant} team={team} />;
   if (build.theme === "CLIMB") return <Climb build={build} variant={variant} team={team} />;
   if (build.theme === "MARKET") return <Market build={build} variant={variant} team={team} />;
+  if (build.theme === "TOWER") return <Towers build={build} variant={variant} team={team} />;
   const teams = variant === "mine" ? build.teams.filter((t) => t.team === team) : build.teams;
   const goalText = `Class goal: ${progressText(build)} blocks`;
   return (

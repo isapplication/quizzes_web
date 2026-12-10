@@ -5,7 +5,7 @@
  */
 
 /** What the class goal looks like: a skyline of team buildings, or a vault the whole class opens (gap 45). */
-export type BuildTheme = "SKYLINE" | "VAULT" | "CLIMB" | "MARKET";
+export type BuildTheme = "SKYLINE" | "VAULT" | "CLIMB" | "MARKET" | "TOWER";
 
 export type BuildGoalLevel = "EASY" | "NORMAL" | "HARD";
 
@@ -51,7 +51,7 @@ export function parseBuild(raw: unknown): BuildState | null {
   const b = raw as Record<string, unknown>;
   const teams = Array.isArray(b.teams) ? b.teams : [];
   return {
-    theme: b.theme === "VAULT" || b.theme === "CLIMB" || b.theme === "MARKET" ? b.theme : "SKYLINE",
+    theme: b.theme === "VAULT" || b.theme === "CLIMB" || b.theme === "MARKET" || b.theme === "TOWER" ? b.theme : "SKYLINE",
     goalLevel: b.goalLevel === "EASY" || b.goalLevel === "HARD" ? b.goalLevel : "NORMAL",
     goal: Math.max(0, num(b.goal)),
     classTotal: Math.max(0, num(b.classTotal)),
@@ -215,4 +215,16 @@ const STALLS = ["a table", "a cart", "a stall", "a shop"];
 /** "Owls: 24 coins, a stall": the words for each team's market, so the picture is never the only cue. */
 export function stallLabel(t: BuildTeam): string {
   return `${t.name}: ${t.total.toLocaleString()} ${t.total === 1 ? "coin" : "coins"}, ${STALLS[stallSize(t.total) - 1]}`;
+}
+
+/** Tower defence (gap 48): the wall has ten towers; the share of the class goal reached raises that many. */
+export const WALL_TOWERS = 10;
+
+export function towersUp(b: BuildState): number {
+  if (b.goal <= 0) return 0;
+  return Math.min(WALL_TOWERS, Math.floor((Math.max(0, b.classTotal) / b.goal) * WALL_TOWERS));
+}
+
+export function towerText(b: BuildState): string {
+  return b.reached ? "The wall is complete: the gate is safe!" : `${towersUp(b)} of ${WALL_TOWERS} towers up · ${toGo(b).toLocaleString()} to go`;
 }
