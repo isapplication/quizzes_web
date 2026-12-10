@@ -880,3 +880,13 @@
   .gl-powerup { border: 2px solid ButtonText; }
   .gl-tile.is-crossed { opacity: 1; border-style: dashed; }
 }
+
+/* Co-op escape (gap 45): the Vault theme of Build Together. Theme variables only. */
+.vault { display: grid; gap: 0.75rem; text-align: center; }
+.vault-text { margin: 0; font-weight: 700; }
+.vault-locks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; }
+.vault-lock { display: grid; place-items: center; aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--line); font-size: 1.6rem; }
+.vault-lock.is-open { border-color: var(--pc); background: color-mix(in srgb, var(--pc) 18%, transparent); }
+.vault-keys { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
+@media (prefers-reduced-motion: no-preference) { .vault-lock { transition: background 0.4s; } .vault.is-open .vault-lock { animation: vault-pop 0.5s both; animation-delay: calc(var(--k) * 60ms); } }
+@keyframes vault-pop { from { transform: scale(0.8); } to { transform: scale(1); } }

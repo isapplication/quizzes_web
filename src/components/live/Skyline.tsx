@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Band } from "../../lib/gameLook";
+import { Vault } from "./Vault";
 import {
   blockUnits, buildingLabel, type BuildState, type BuildTeam, goalLinePercent, heightPercent, progressText,
 } from "../../lib/build";
@@ -90,6 +91,7 @@ export function Skyline({ build, band, variant = "host", team, lit = false, capt
   /** Extra words under each building (the podium's badge). */
   caption?: (t: BuildTeam) => ReactNode;
 }) {
+  if (build.theme === "VAULT") return <Vault build={build} variant={variant} team={team} />;
   const teams = variant === "mine" ? build.teams.filter((t) => t.team === team) : build.teams;
   const goalText = `Class goal: ${progressText(build)} blocks`;
   return (

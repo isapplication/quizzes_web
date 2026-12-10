@@ -11,7 +11,7 @@ import { SKINS } from "@/lib/gameSkin";
 import { writeHideNames } from "@/lib/hideNames";
 import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
-import { BUILD_GOALS, type BuildGoalLevel } from "@/lib/build";
+import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme } from "@/lib/build";
 import { Clock, Users } from "lucide-react";
 
 /** How long a wrong answer can hold a player back on the next question. */
@@ -59,6 +59,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const relay = mode === "RELAY";
   const building = mode === "BUILD";
   const [buildGoal, setBuildGoal] = useState<BuildGoalLevel>("NORMAL");
+  const [buildTheme, setBuildTheme] = useState<BuildTheme>("SKYLINE");
   // Team games (Wave 2d): one device per player or per team, a talk pause, and names the teacher may change.
   const [teamDevices, setTeamDevices] = useState<"EACH" | "SHARED">("EACH");
   const [talk, setTalk] = useState(5);
@@ -110,7 +111,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           // Only names the teacher changed are sent; untouched teams keep the built-in names on the server.
           teamNames: teamMode && teamNames.some((n) => n !== undefined) ? shownNames : null,
           mode, teamCount: teamMode ? teams : null, lookGrade: look, skin: skin || null, shuffle,
-          buildGoal: building ? buildGoal : null, buildTheme: building ? "SKYLINE" : null,
+          buildGoal: building ? buildGoal : null, buildTheme: building ? buildTheme : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           powerUps: canBoost && !confidenceGame && !confidence && powerUps,
           // Build Together has the class goal in place of a score goal (B13).
@@ -166,7 +167,12 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
                 </label>
               ))}
             </div>
-            <span className="muted">One goal line for the whole class. Theme: Skyline, drawn to suit the game look below.</span>
+            <label htmlFor="build-theme">Theme</label>
+            <select id="build-theme" value={buildTheme} onChange={(e) => setBuildTheme(e.target.value as BuildTheme)}>
+              <option value="SKYLINE">Skyline: one building per team</option>
+              <option value="VAULT">Vault: the whole class escapes together</option>
+            </select>
+            <span className="muted">One goal for the whole class. Skyline is drawn to suit the game look below.</span>
           </fieldset>
         )}
         {teamMode && (
