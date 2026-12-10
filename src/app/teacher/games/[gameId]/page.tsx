@@ -8,6 +8,7 @@ import { GAME_MODES, TeamBadge } from "@/components/Stage";
 import { api, ApiError } from "@/lib/api";
 import { ReportActions } from "@/components/ReportActions";
 import { hardQuestions } from "@/lib/reports";
+import { calibrationLine, misconceptions, type Calibration } from "@/lib/confidenceView";
 import { fairPlayLine, heldGuestsLine, type FairPlay } from "@/lib/fairGame";
 import { Hourglass } from "lucide-react";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -48,11 +49,14 @@ function GameReport() {
   const { gameId } = useParams<{ gameId: string }>();
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [sure, setSure] = useState<Calibration | null>(null);
 
   useEffect(() => {
     api<Report>("/api/v1/live/games/" + gameId + "/report")
       .then(setReport)
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load this report."));
+    // Confidence bets (gap 43): shown only when somebody bet; a failure here never hides the report.
+    api<Calibration>("/api/v1/live/games/" + gameId + "/confidence").then(setSure).catch(() => setSure(null));
   }, [gameId]);
 
   if (error && !report) return <ErrorState message={error} />;
@@ -105,6 +109,22 @@ function GameReport() {
                 {heldGuestsLine(report.fairPlay) && <span className="con-stat-note">{heldGuestsLine(report.fairPlay)}</span>}
               </div>
             </div>
+          )}
+          {calibrationLine(sure) && (
+            <section className="stack con-stack-sm" aria-labelledby="report-sure">
+              <h2 id="report-sure">How sure the class was</h2>
+              <p>{calibrationLine(sure)}</p>
+              {misconceptions(sure).length > 0 ? (
+                <>
+                  <p className="muted">Many players were sure and wrong on these. They are worth teaching again.</p>
+                  <ul>
+                    {misconceptions(sure).map((q) => (
+                      <li key={q.number}><strong>Question {q.number}</strong>: {q.text} ({q.sureWrong} sure and wrong, {q.sureRight} sure and right)</li>
+                    ))}
+                  </ul>
+                </>
+              ) : <p className="muted">No question had many players who were sure and wrong.</p>}
+            </section>
           )}
           {unplugged && report.players[0] && (
             <div className="con-stats" role="group" aria-label="How the class did">
