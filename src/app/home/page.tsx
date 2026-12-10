@@ -10,6 +10,8 @@ import { StandardFilter } from "@/components/StandardFilter";
 import { Trend } from "@/components/Trend";
 import { StudentProgress } from "@/components/StudentProgress";
 import type { StudentReport } from "@/lib/reports";
+import { isoDay } from "@/lib/reports";
+import { StudentStandardsList } from "@/components/MasteryViews";
 import { LevelCard } from "@/components/LevelCard";
 import { CoursePicker } from "@/components/CoursePicker";
 import { StarterShelf } from "@/components/StarterShelf";
@@ -637,6 +639,7 @@ function StudentHome() {
 
       <LevelCard url="/api/v1/reports/me/level" title="My level" hideWhenEmpty />
       <MyProgress />
+      <MySkills />
 
       <section className="stack">
         <h2>My results</h2>
@@ -668,6 +671,18 @@ function StudentHome() {
  * "My progress" (wave3-plan.md, 3b): a signed-in student's own accuracy over the last 90 days and how their recent games
  * and assignments went. Only the student's own: nothing about classmates.
  */
+/**
+ * Gap 31: the student's saved mastery per skill: every standard they have answered on over the past year, with a level and a
+ * weekly trend, worked out from the answers kept for their reports. Hidden until some answers carry a standard.
+ */
+function MySkills() {
+  const to = isoDay(new Date());
+  const from = isoDay(new Date(Date.now() - 365 * 86_400_000));
+  return (
+    <StudentStandardsList own from={from} to={to} hideWhenEmpty heading="My skills" />
+  );
+}
+
 function MyProgress() {
   const [report, setReport] = useState<StudentReport | null | undefined>(undefined);
 
