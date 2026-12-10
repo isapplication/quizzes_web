@@ -9,6 +9,7 @@ import { AssignmentResults, AssignmentSummary, goalText, rightText, scheduleText
 import { focusText } from "@/lib/focusCheck";
 import { GradeCell } from "@/components/GradeCell";
 import { workList } from "@/lib/workNote";
+import { DrawAdmin } from "@/components/DrawAdmin";
 import { VersionsAdmin } from "@/components/VersionsAdmin";
 import { DiscussionAdmin } from "@/components/DiscussionAdmin";
 import { RecordingView } from "@/components/RecordingView";
@@ -101,6 +102,7 @@ function Results() {
       {a.open && <ShareLinks link={a.link} />}
       <ScheduleBox key={a.opensAt + "|" + a.dueAt + "|" + a.allowLate + "|" + a.closedAt} a={a}
                    onSaved={() => { toast("The schedule is saved."); load(); }} />
+      <DrawAdmin assignmentId={id} />
       {a.classCode && <VersionsAdmin assignmentId={id} />}
       <DiscussionAdmin assignmentId={id} allowed={!a.handIn && !a.testMode} />
       <div className="report-cards">
