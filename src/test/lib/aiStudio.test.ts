@@ -94,6 +94,7 @@ describe("AI drafts in the editor's shape", () => {
   it("offers every type but slides in a quiz", () => {
     expect(WRITABLE).toContain("CATEGORISE");
     expect(WRITABLE).toContain("POLL");
+    expect(WRITABLE).toContain("FILL_BLANKS");
     expect(WRITABLE).not.toContain("SLIDE");
   });
 
