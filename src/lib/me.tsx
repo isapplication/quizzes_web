@@ -143,6 +143,20 @@ export function applyIcon(iconUrl: string | null | undefined) {
 }
 
 /** Loads the signed-in person; sends anyone not signed in to the sign-in page, then back here. */
+/**
+ * Gap 60: a guest host has no account, so this is a stand-in for the host screen's few uses of the signed-in person (a language
+ * and a school name). It grants nothing: the server alone decides what a request may do, and the guest's only key is the host link.
+ */
+export function GuestMeProvider({ children }: { children: React.ReactNode }) {
+  const me: Me = {
+    userId: null, name: "Guest host", role: "TEACHER", roles: [], grade: null, classes: [],
+    locale: typeof navigator === "undefined" ? "en" : navigator.language || "en",
+    school: { id: null, name: "", theme: {}, status: "ACTIVE", code: null, kind: "INDEPENDENT", brand: null, signInMethods: [], grades: [] },
+    schoolSystemUrl: null, devTools: false, platformTeam: false, signedInWith: "GUEST", account: null, mailOn: false,
+  };
+  return <MeContext.Provider value={me}>{children}</MeContext.Provider>;
+}
+
 export function MeProvider({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
