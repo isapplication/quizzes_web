@@ -1,0 +1,30 @@
+/** Gap 34: a student's own learning goals ("reach N percent right on this standard"). The API works out the progress. */
+export interface Goal {
+  standard: string;
+  target: number;
+  /** Percent right over the past year; null before any answer on the standard. */
+  percent: number | null;
+  answered: number;
+  reached: boolean;
+}
+
+/** The targets a student can choose (the API accepts 50 to 100). */
+export const TARGETS = [60, 70, 80, 90, 100] as const;
+export const MAX_GOALS = 5;
+
+export function goalText(g: Goal): string {
+  if (g.percent === null) return "No answers yet. Aim for " + g.target + "% right.";
+  if (g.reached) return "Reached: " + g.percent + "% right (goal " + g.target + "%).";
+  return g.percent + "% right so far, " + (g.target - g.percent) + " points to go (goal " + g.target + "%).";
+}
+
+/** How full the progress bar is: the percent right as a share of the goal, at most 100. */
+export function goalFill(g: Goal): number {
+  if (g.percent === null || g.target <= 0) return 0;
+  return Math.min(100, Math.round((100 * g.percent) / g.target));
+}
+
+/** The standard as the API keeps it: in capitals, without spaces; empty when blank. */
+export function cleanStandard(raw: string): string {
+  return raw.trim().toUpperCase().replace(/\s+/g, "");
+}
