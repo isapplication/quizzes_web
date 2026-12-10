@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseBuild, vaultLocksOpen, vaultText } from "../../lib/build";
+import { climbLabel, climbPercent, parseBuild, vaultLocksOpen, vaultText } from "../../lib/build";
 
 const make = (classTotal: number, goal: number, reached = false) =>
   parseBuild({ theme: "VAULT", goal, classTotal, reached, teams: [] })!;
@@ -18,5 +18,15 @@ describe("co-op escape vault", () => {
   it("says it in words, and cheers when the class is out", () => {
     expect(vaultText(make(24, 50))).toBe("4 of 10 locks open · 26 to go");
     expect(vaultText(make(50, 50, true))).toContain("escaped");
+  });
+});
+
+describe("team climb", () => {
+  it("reads the theme and puts each team a share of the way up, capped at the summit", () => {
+    const b = parseBuild({ theme: "CLIMB", goal: 50, classTotal: 20, teams: [{ team: 1, name: "Owls", total: 20 }] })!;
+    expect(b.theme).toBe("CLIMB");
+    expect(climbPercent(20, b)).toBe(40);
+    expect(climbPercent(500, b)).toBe(100);
+    expect(climbLabel(b.teams[0], b)).toBe("Owls are 40% of the way up");
   });
 });

@@ -171,6 +171,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             <select id="build-theme" value={buildTheme} onChange={(e) => setBuildTheme(e.target.value as BuildTheme)}>
               <option value="SKYLINE">Skyline: one building per team</option>
               <option value="VAULT">Vault: the whole class escapes together</option>
+              <option value="CLIMB">Climb: every team climbs towards the summit</option>
             </select>
             <span className="muted">One goal for the whole class. Skyline is drawn to suit the game look below.</span>
           </fieldset>

@@ -890,3 +890,13 @@
 .vault-keys { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
 @media (prefers-reduced-motion: no-preference) { .vault-lock { transition: background 0.4s; } .vault.is-open .vault-lock { animation: vault-pop 0.5s both; animation-delay: calc(var(--k) * 60ms); } }
 @keyframes vault-pop { from { transform: scale(0.8); } to { transform: scale(1); } }
+
+/* Team climb (gap 46): the Climb theme of Build Together. Theme variables only. */
+.climb { display: grid; gap: 0.75rem; }
+.climb-text { margin: 0; font-weight: 700; text-align: center; }
+.climb-trails { list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem; justify-content: center; align-items: flex-end; flex-wrap: wrap; }
+.climb-trail { display: grid; justify-items: center; gap: 0.35rem; }
+.climb-track { position: relative; width: 14px; height: clamp(120px, 24vh, 240px); border-radius: 999px; background: var(--line); overflow: hidden; }
+.climb-marker { position: absolute; left: 0; right: 0; bottom: 0; height: var(--up); background: var(--pc); border-radius: 999px; transition: height 0.6s; }
+.climb-pct { font-size: 0.85em; }
+@media (prefers-reduced-motion: reduce) { .climb-marker { transition: none; } }
