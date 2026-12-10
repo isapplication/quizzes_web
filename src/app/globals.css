@@ -2269,3 +2269,12 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .class-pulse { margin-top: 12px; padding: 10px 14px; }
 .class-pulse summary { cursor: pointer; font-weight: 600; }
 .class-pulse ul { margin: 8px 0 0; padding-left: 20px; }
+
+/* Gap 25: the live whiteboard (student pad, host tiles). */
+.board-pad { width: min(100%, 360px); margin: 0 auto; display: grid; gap: 10px; }
+.board-surface { width: 100%; aspect-ratio: 1; background: #fff; border: 2px solid currentColor; border-radius: 10px; touch-action: none; cursor: crosshair; }
+.board-ink { fill: none; stroke: #222; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.board-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.board-tile { margin: 0; background: #fff; border-radius: 8px; padding: 4px; color: #222; }
+.board-tile svg { width: 100%; aspect-ratio: 1; display: block; }
+.board-tile figcaption { text-align: center; font-size: 0.85rem; }

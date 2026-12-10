@@ -1,5 +1,6 @@
 "use client";
 
+import { BoardTiles, Drawn } from "@/components/BoardTiles";
 import { ClassPulse } from "@/components/ClassPulse";
 import type { Struggling } from "@/lib/pulse";
 import Link from "next/link";
@@ -187,6 +188,7 @@ function HostScreen() {
   const [showBoard, setShowBoard] = useState(false);
   // How the class reacts to the slide on screen (part 2g), and whether questions are read aloud (part 2f; off until chosen).
   const [reactions, setReactions] = useState<ReactionCounts>(NO_REACTIONS);
+  const [boards, setBoards] = useState<Drawn[]>([]);
   // Class questions (gap run row 9): the server's lists, and whether the panel is open on this screen.
   const [qa, setQa] = useState<HostQa | null>(null);
   const [qaPanel, setQaPanel] = useState(false);
@@ -279,6 +281,7 @@ function HostScreen() {
         setIdeas(null);
         setQuestion(m as unknown as Question);
         setReactions(NO_REACTIONS);
+        setBoards([]);
         setAnswered({ answered: 0, expected: Number(m.expected ?? 0) });
         setWaiting(0);
         if (m.endsAt !== undefined) setEndsAt(Number(m.endsAt));
@@ -304,6 +307,9 @@ function HostScreen() {
         setSuspected((list) => [...list.filter((x) => x.id !== s.id), s]);
         break;
       }
+      case "boards":
+        setBoards((m.boards as Drawn[]) ?? []);
+        break;
       case "reactions":
         setReactions(reactionCounts(m));
         break;
@@ -534,6 +540,10 @@ function HostScreen() {
         {view === "question" && question && pickFor(question) === "none" && (
           <HostSlide question={question} last={question.index + 1 >= question.total} lastLabel={finishLabel(ranked, mode)}
                      onNext={() => send("next")} reactions={reactions} />
+        )}
+
+        {view === "question" && question && pickFor(question) === "none" && (
+          <BoardTiles boards={boards} nameOf={nameOf} />
         )}
 
         {view === "question" && question && pickFor(question) !== "none" && (
