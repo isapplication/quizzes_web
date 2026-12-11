@@ -9,9 +9,9 @@ type Phase = "idle" | "show" | "play" | "over";
  * Gap 36: "While you wait" for a student who has finished early: the lanterns light in an order and the student repeats it.
  * Closed until they open it; nothing is saved or sent. With reduced motion the order is written out instead of flashed.
  */
-export function LanternEcho() {
+export function LanternEcho({ onClose }: { onClose?: () => void } = {}) {
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(onClose !== undefined);
   const [phase, setPhase] = useState<Phase>("idle");
   const [round, setRound] = useState(1);
   const [seq, setSeq] = useState<number[]>([]);
@@ -96,7 +96,7 @@ export function LanternEcho() {
           {phase === "over" && <button type="button" className="btn btn-primary" onClick={begin}>Play again</button>}
         </>
       )}
-      <button type="button" className="btn" onClick={() => setOpen(false)}>Close the game</button>
+      <button type="button" className="btn" onClick={() => (onClose ? onClose() : setOpen(false))}>Close the game</button>
     </section>
   );
 }

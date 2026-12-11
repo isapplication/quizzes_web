@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { DiscussionBox } from "@/components/DiscussionBox";
-import { LanternEcho } from "@/components/LanternEcho";
+import { WhileYouWait } from "@/components/WhileYouWait";
 import { WorkBox } from "@/components/WorkBox";
 import { Check, Droplet, Sprout, Volume2, VolumeX, X } from "lucide-react";
 import { useParams } from "next/navigation";
@@ -707,7 +707,7 @@ export default function AssignmentPage() {
               </GameLook>
             )}
             {/* Part run P5: only when the teacher left the mini-game on (an older API sends nothing: shown). */}
-            {!state.testMode && state.miniGame !== false && <LanternEcho />}
+            {!state.testMode && state.miniGame !== false && <WhileYouWait />}
           </div>
         )}
       </main>

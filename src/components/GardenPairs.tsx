@@ -1,0 +1,84 @@
+"use client";
+
+import { useId, useState } from "react";
+import { finishText, Flower, GARDEN_TARGETS, gardenRound, makesTarget, pairText } from "@/lib/miniGames";
+
+/**
+ * Part run P5: "Garden pairs", a "While you wait" game. Each round shows eight flowers with numbers; the student picks two that
+ * make the target. Wrong picks cost nothing; a round is done when every flower has its pair. Nothing is saved or sent.
+ */
+export function GardenPairs({ onClose }: { onClose: () => void }) {
+  const id = useId();
+  const [round, setRound] = useState(0);
+  const [flowers, setFlowers] = useState<Flower[]>(() => gardenRound(GARDEN_TARGETS[0]));
+  const [gone, setGone] = useState<number[]>([]);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [note, setNote] = useState("Pick two flowers that make " + GARDEN_TARGETS[0] + ".");
+  const over = round >= GARDEN_TARGETS.length;
+  const target = GARDEN_TARGETS[Math.min(round, GARDEN_TARGETS.length - 1)];
+
+  function restart() {
+    setRound(0);
+    setFlowers(gardenRound(GARDEN_TARGETS[0]));
+    setGone([]);
+    setPicked(null);
+    setNote("Pick two flowers that make " + GARDEN_TARGETS[0] + ".");
+  }
+
+  function choose(f: Flower) {
+    if (over || gone.includes(f.id)) return;
+    if (picked === null) {
+      setPicked(f.id);
+      setNote(f.value + " picked. Now one that makes " + target + " with it.");
+      return;
+    }
+    if (picked === f.id) {
+      setPicked(null);
+      setNote("Pick two flowers that make " + target + ".");
+      return;
+    }
+    const first = flowers.find((x) => x.id === picked)!;
+    setPicked(null);
+    if (!makesTarget(first.value, f.value, target)) {
+      setNote(pairText(first.value, f.value, target));
+      return;
+    }
+    const nowGone = [...gone, first.id, f.id];
+    if (nowGone.length < flowers.length) {
+      setGone(nowGone);
+      setNote(pairText(first.value, f.value, target));
+      return;
+    }
+    const next = round + 1;
+    setRound(next);
+    setGone([]);
+    if (next >= GARDEN_TARGETS.length) {
+      setNote(finishText(next, GARDEN_TARGETS.length, "cleared the whole garden"));
+    } else {
+      setFlowers(gardenRound(GARDEN_TARGETS[next]));
+      setNote("Round " + (next + 1) + ": pick two flowers that make " + GARDEN_TARGETS[next] + ".");
+    }
+  }
+
+  return (
+    <section className="stack" aria-labelledby={id}>
+      <h3 id={id} style={{ color: "var(--sc)" }}>Garden pairs</h3>
+      <p className="pub-fb-small" style={{ color: "var(--sc)" }}>Pick two flowers whose numbers add up to the target. It is only for fun: nothing is saved.</p>
+      {!over && <p className="pub-fb-note">Target: <strong>{target}</strong> · round {round + 1} of {GARDEN_TARGETS.length}</p>}
+      <p role="status" className="pub-fb-note">{note}</p>
+      {!over && (
+        <div className="row" role="group" aria-label={"Flowers, target " + target} style={{ flexWrap: "wrap", gap: 8 }}>
+          {flowers.map((f) => (
+            <button key={f.id} type="button" className={"btn" + (picked === f.id ? " btn-primary" : "")}
+                    disabled={gone.includes(f.id)} aria-pressed={picked === f.id}
+                    aria-label={gone.includes(f.id) ? f.value + ", paired" : String(f.value)} onClick={() => choose(f)}>
+              <span aria-hidden="true">✿</span> {f.value}
+            </button>
+          ))}
+        </div>
+      )}
+      {over && <button type="button" className="btn btn-primary" onClick={restart}>Play again</button>}
+      <button type="button" className="btn" onClick={onClose}>Close the game</button>
+    </section>
+  );
+}
