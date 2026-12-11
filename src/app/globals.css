@@ -2281,3 +2281,6 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .board-tile { margin: 0; background: #fff; border-radius: 8px; padding: 4px; color: #222; }
 .board-tile svg { width: 100%; aspect-ratio: 1; display: block; }
 .board-tile figcaption { text-align: center; font-size: 0.85rem; }
+
+/* Part run P11: a month's picture theme beside its challenge's name. */
+.challenge-mark { font-size: 0.8em; opacity: 0.75; letter-spacing: 0.1em; margin-inline-start: 0.4em; }
