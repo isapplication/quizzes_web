@@ -12,6 +12,7 @@ import { GradeCell } from "@/components/GradeCell";
 import { workList } from "@/lib/workNote";
 import { DrawAdmin } from "@/components/DrawAdmin";
 import { TimeLimitAdmin } from "@/components/TimeLimitAdmin";
+import { MiniGameAdmin } from "@/components/MiniGameAdmin";
 import { VersionsAdmin } from "@/components/VersionsAdmin";
 import { DiscussionAdmin } from "@/components/DiscussionAdmin";
 import { RecordingView } from "@/components/RecordingView";
@@ -106,6 +107,7 @@ function Results() {
                    onSaved={() => { toast("The schedule is saved."); load(); }} />
       <DrawAdmin assignmentId={id} />
       <TimeLimitAdmin assignmentId={id} />
+      {!a.testMode && <MiniGameAdmin assignmentId={id} />}
       {a.classCode && <VersionsAdmin assignmentId={id} />}
       <DiscussionAdmin assignmentId={id} allowed={!a.handIn && !a.testMode} />
       <div className="report-cards">

@@ -1,0 +1,42 @@
+"use client";
+
+import { useEffect, useId, useState } from "react";
+import { api, ApiError } from "@/lib/api";
+
+/**
+ * Part run P5: the teacher's switch for the mini-game a student may play after finishing (gap 36). On unless turned off;
+ * a test never shows it.
+ */
+export function MiniGameAdmin({ assignmentId }: { assignmentId: string }) {
+  const id = useId();
+  const [on, setOn] = useState<boolean | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const path = "/api/v1/assignments/" + assignmentId + "/mini-game";
+
+  useEffect(() => {
+    api<{ on: boolean }>(path).then((v) => setOn(v.on))
+      .catch((e: unknown) => setProblem(e instanceof ApiError ? e.message : "Quizplayo could not load this setting."));
+  }, [path]);
+
+  async function change(next: boolean) {
+    setProblem(null);
+    try {
+      await api(path, { method: "PUT", body: { on: next } });
+      setOn(next);
+    } catch (e) {
+      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not save that. Try again.");
+    }
+  }
+
+  if (on === null && !problem) return null;
+  return (
+    <div className="card stack">
+      <label className="check" htmlFor={id}>
+        <input id={id} type="checkbox" checked={!!on} disabled={on === null} onChange={(e) => void change(e.target.checked)} />
+        <span><strong>Mini-game when finished</strong> <span className="muted">Students who finish early may play a short memory game
+          while they wait. It keeps no score.</span></span>
+      </label>
+      {problem && <p className="field-error" role="alert">{problem}</p>}
+    </div>
+  );
+}
