@@ -8,6 +8,8 @@ export interface Assigned {
   classCode: string | null;
   quizKey?: string;
   finished: number;
+  /** Part run P14: "game" for a live game (its id in assignmentId); an assignment otherwise. */
+  kind?: "game";
 }
 
 export interface QuizGroup {

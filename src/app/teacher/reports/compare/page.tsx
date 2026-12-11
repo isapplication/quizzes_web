@@ -6,7 +6,8 @@ import { AppFrame } from "@/components/AppFrame";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentResults, AssignmentSummary } from "@/lib/assignments";
-import { commonGroups, compareClasses, Comparison, QuizGroup } from "@/lib/compareClasses";
+import { Assigned, ClassResult, commonGroups, compareClasses, Comparison, QuizGroup } from "@/lib/compareClasses";
+import { gameAttempts, LiveGameLite, LiveReportLite, reportableGame } from "@/lib/liveReports";
 
 export default function CompareRoute() {
   return (
@@ -18,13 +19,22 @@ export default function CompareRoute() {
 
 /** Gap 29: a common assessment: the same quiz given to several classes, with the classes side by side. */
 function Compare() {
-  const [list, setList] = useState<AssignmentSummary[] | null>(null);
+  const [list, setList] = useState<Assigned[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<QuizGroup | null>(null);
   const [table, setTable] = useState<Comparison | null>(null);
 
   useEffect(() => {
-    api<AssignmentSummary[]>("/api/v1/assignments/mine").then(setList)
+    // Part run P14: live games of the same quiz count as a class's result too; the newest per class is compared.
+    Promise.all([
+      api<AssignmentSummary[]>("/api/v1/assignments/mine"),
+      api<LiveGameLite[]>("/api/v1/live/games/mine").catch(() => [] as LiveGameLite[]),
+    ]).then(([assignments, games]) => setList([
+      ...assignments.map((a) => ({ at: a.createdAt, item: { assignmentId: a.assignmentId, title: a.title, classCode: a.classCode,
+        quizKey: a.quizKey, finished: a.finished } as Assigned })),
+      ...games.filter(reportableGame).map((g) => ({ at: g.createdAt, item: { assignmentId: g.gameId, title: g.quizTitle,
+        classCode: g.classCode, quizKey: g.quizKey ?? undefined, finished: g.players, kind: "game" } as Assigned })),
+    ].sort((x, y) => x.at.localeCompare(y.at)).map((x) => x.item)))
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your assignments."));
   }, []);
 
@@ -33,8 +43,12 @@ function Compare() {
     setTable(null);
     setError(null);
     try {
-      const results = await Promise.all(g.assignments.map((a) => api<AssignmentResults>("/api/v1/assignments/" + a.assignmentId + "/results")));
-      setTable(compareClasses(results.map((r, i) => ({ classCode: g.assignments[i].classCode as string, attempts: r.attempts, questions: r.questions }))));
+      const results = await Promise.all(g.assignments.map((a): Promise<ClassResult> => a.kind === "game"
+        ? api<LiveReportLite>("/api/v1/live/games/" + a.assignmentId + "/report")
+          .then((r) => ({ classCode: a.classCode as string, attempts: gameAttempts(r), questions: r.questions }))
+        : api<AssignmentResults>("/api/v1/assignments/" + a.assignmentId + "/results")
+          .then((r) => ({ classCode: a.classCode as string, attempts: r.attempts, questions: r.questions }))));
+      setTable(compareClasses(results));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quizplayo could not compare those classes. Try again.");
     }
@@ -42,7 +56,7 @@ function Compare() {
 
   if (error && !list) return <ErrorState message={error} />;
   if (!list) return <LoadingState rows={4} label="Loading your assignments" />;
-  const groups = commonGroups(list.map((a) => ({ assignmentId: a.assignmentId, title: a.title, classCode: a.classCode, quizKey: a.quizKey, finished: a.finished })));
+  const groups = commonGroups(list);
 
   return (
     <div className="stack">
@@ -57,7 +71,7 @@ function Compare() {
           <strong>Choose a quiz</strong>
           {groups.map((g) => (
             <button key={g.quizKey} type="button" className="btn btn-light" aria-pressed={picked?.quizKey === g.quizKey} onClick={() => void show(g)}>
-              {g.title} · classes {g.assignments.map((a) => a.classCode).join(", ")}
+              {g.title} · classes {g.assignments.map((a) => a.classCode + (a.kind === "game" ? " (live game)" : "")).join(", ")}
             </button>
           ))}
         </div>

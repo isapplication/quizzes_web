@@ -6,7 +6,11 @@ import { AppFrame } from "@/components/AppFrame";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentResults, AssignmentSummary } from "@/lib/assignments";
-import { columnAverages, combine, combinedCsv, CombinedRow } from "@/lib/combineReports";
+import { AttemptLite, columnAverages, combine, combinedCsv, CombinedRow } from "@/lib/combineReports";
+import { gameAttempts, gameLabel, LiveGameLite, LiveReportLite, reportableGame } from "@/lib/liveReports";
+
+/** Part run P14: an assignment or a finished live game, as one choice. */
+interface Source { id: string; title: string; classCode: string | null; finished: number; load: () => Promise<AttemptLite[]> }
 
 const MOST = 8;
 
@@ -18,17 +22,28 @@ export default function CombineRoute() {
   );
 }
 
-/** Gap 28: pick several assignments and see their results as one table, a row per student, with a file to download. */
+/**
+ * Gap 28: pick several assignments and see their results as one table, a row per student, with a file to download.
+ * Part run P14: finished live games can be picked too.
+ */
 function Combine() {
-  const [list, setList] = useState<AssignmentSummary[] | null>(null);
+  const [list, setList] = useState<Source[] | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [table, setTable] = useState<{ titles: string[]; rows: CombinedRow[] } | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api<AssignmentSummary[]>("/api/v1/assignments/mine").then(setList)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your assignments."));
+    Promise.all([
+      api<AssignmentSummary[]>("/api/v1/assignments/mine"),
+      // Live games are extra: if they cannot be loaded, the assignments are still listed.
+      api<LiveGameLite[]>("/api/v1/live/games/mine").catch(() => [] as LiveGameLite[]),
+    ]).then(([assignments, games]) => setList([
+      ...assignments.map((a): Source => ({ id: "a:" + a.assignmentId, title: a.title, classCode: a.classCode, finished: a.finished,
+        load: () => api<AssignmentResults>("/api/v1/assignments/" + a.assignmentId + "/results").then((r) => r.attempts) })),
+      ...games.filter(reportableGame).map((g): Source => ({ id: "g:" + g.gameId, title: gameLabel(g), classCode: g.classCode, finished: g.players,
+        load: () => api<LiveReportLite>("/api/v1/live/games/" + g.gameId + "/report").then(gameAttempts) })),
+    ])).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your assignments."));
   }, []);
 
   function toggle(id: string) {
@@ -40,10 +55,10 @@ function Combine() {
     setBusy(true);
     setError(null);
     try {
-      const picked = (list ?? []).filter((a) => chosen.includes(a.assignmentId));
-      const results = await Promise.all(picked.map((a) => api<AssignmentResults>("/api/v1/assignments/" + a.assignmentId + "/results")));
+      const picked = (list ?? []).filter((a) => chosen.includes(a.id));
+      const results = await Promise.all(picked.map((a) => a.load()));
       const titles = picked.map((a) => a.title);
-      setTable({ titles, rows: combine(results.map((r, i) => ({ title: titles[i], attempts: r.attempts }))) });
+      setTable({ titles, rows: combine(results.map((attempts, i) => ({ title: titles[i], attempts }))) });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quizplayo could not combine those. Try again.");
     } finally {
@@ -68,22 +83,22 @@ function Combine() {
   return (
     <div className="stack">
       <PageHeader crumbs={[{ href: "/teacher/reports", label: "Reports" }]} title="Combine assignments"
-                  description="Pick two or more assignments to see each student's result in one table." />
+                  description="Pick two or more assignments or live games to see each student's result in one table." />
       {list.length < 2 ? (
-        <EmptyState title="You need two assignments">Make another assignment, then come back to combine them.</EmptyState>
+        <EmptyState title="You need two assignments or games">Make another assignment or play a live game, then come back to combine them.</EmptyState>
       ) : (
         <fieldset className="card stack">
-          <legend>Assignments (up to {MOST})</legend>
+          <legend>Assignments and live games (up to {MOST})</legend>
           {list.map((a) => (
-            <label key={a.assignmentId} className="row">
-              <input type="checkbox" checked={chosen.includes(a.assignmentId)} onChange={() => toggle(a.assignmentId)} />
+            <label key={a.id} className="row">
+              <input type="checkbox" checked={chosen.includes(a.id)} onChange={() => toggle(a.id)} />
               {a.title}{a.classCode ? " · class " + a.classCode : ""} <span className="muted">· {a.finished} finished</span>
             </label>
           ))}
           {error && <p className="field-error" role="alert">{error}</p>}
           <div className="row">
             <button type="button" className="btn btn-primary" disabled={chosen.length < 2 || busy} onClick={() => void run()}>
-              {busy ? "Combining…" : "Combine " + chosen.length + " assignments"}
+              {busy ? "Combining…" : "Combine " + chosen.length + " results"}
             </button>
           </div>
         </fieldset>
