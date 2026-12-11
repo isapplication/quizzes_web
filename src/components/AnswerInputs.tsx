@@ -442,12 +442,14 @@ export function IdeasForm({ onSubmit, busy = false, variant, error = null, initi
 }
 
 /** Brainstorm votes round: a checkbox per idea, up to three; your own ideas are marked and can't be picked. */
-export function VotesForm({ ideas, max = 3, onSubmit, busy = false, variant }: {
+export function VotesForm({ ideas, max = 3, onSubmit, busy = false, variant, onReport }: {
   ideas: { id: string; text: string; mine?: boolean }[];
   max?: number;
   onSubmit: (ids: string[]) => void;
   busy?: boolean;
   variant: Variant;
+  /** New gaps run N19: a classmate's idea can be reported for the teacher to review; never a player's own. */
+  onReport?: (id: string) => void;
 }) {
   const id = useId();
   const [picked, setPicked] = useState<string[]>([]);
@@ -465,6 +467,9 @@ export function VotesForm({ ideas, max = 3, onSubmit, busy = false, variant }: {
                        onChange={(e) => setPicked(e.target.checked ? [...picked, idea.id] : picked.filter((p) => p !== idea.id))} />
                 <span>{idea.text}{idea.mine && <span className="muted"> (your idea)</span>}</span>
               </label>
+              {onReport && !idea.mine && (
+                <button type="button" className="gl-quiet" onClick={() => onReport(idea.id)}>Report</button>
+              )}
             </li>
           ))}
         </ul>
