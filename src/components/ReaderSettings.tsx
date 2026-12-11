@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { attributes, DEFAULT_PREFS, isDefault, KEY, parsePrefs, type Prefs, SIZES, type Size } from "@/lib/readerPrefs";
+import { attributes, DEFAULT_PREFS, isDefault, KEY, parsePrefs, type Prefs, rulerHeight, rulerY, SIZES, type Size } from "@/lib/readerPrefs";
 
 /** Puts the reader's choices on the page as attributes, which the styles read. */
 function apply(p: Prefs) {
@@ -13,8 +13,36 @@ function apply(p: Prefs) {
 }
 
 /**
+ * Part run P6: the line focus ruler. A fixed layer that lets clicks through and dims the window above and below a clear
+ * band, which follows the pointer and, for keyboard users, the focused control. Nothing is hidden: the dim is light, and
+ * the text under it stays readable.
+ */
+function LineRuler({ size }: { size: Size }) {
+  const band = rulerHeight(size);
+  const [y, setY] = useState<number | null>(null);
+  useEffect(() => {
+    const place = (at: number) => setY(rulerY(at, window.innerHeight, band));
+    const onMove = (e: PointerEvent) => place(e.clientY);
+    const onFocus = (e: FocusEvent) => {
+      if (!(e.target instanceof Element)) return;
+      const r = e.target.getBoundingClientRect();
+      place(r.top + r.height / 2);
+    };
+    place(window.innerHeight / 3);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("focusin", onFocus);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("focusin", onFocus);
+    };
+  }, [band]);
+  if (y === null) return null;
+  return <div className="line-ruler" aria-hidden="true" style={{ "--ruler-y": y + "px", "--ruler-band": band + "px" } as React.CSSProperties} />;
+}
+
+/**
  * Gap 58: "Reading settings" on a student's question screen: text size, wider spacing and a plain, very legible font. Kept on
- * this device only (nothing is sent), and applied to the whole page while it is open.
+ * this device only (nothing is sent), and applied to the whole page while it is open. Part run P6: a line focus ruler.
  */
 export function ReaderSettings() {
   const id = useId();
@@ -49,7 +77,12 @@ export function ReaderSettings() {
           <input type="checkbox" checked={prefs.plainFont} onChange={(e) => change({ ...prefs, plainFont: e.target.checked })} />
           <span>Plain, easy-to-read letters</span>
         </label>
+        <label className="check">
+          <input type="checkbox" checked={prefs.ruler} onChange={(e) => change({ ...prefs, ruler: e.target.checked })} />
+          <span>Line focus: a clear band that follows your pointer, with the rest of the page dimmed</span>
+        </label>
       </div>
+      {prefs.ruler && <LineRuler size={prefs.size} />}
     </details>
   );
 }
