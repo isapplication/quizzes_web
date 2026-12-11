@@ -85,7 +85,9 @@ export interface AssignmentResults {
     /** Part run P16: the questions (from 1) that needed a recording and have none; only once finished. */
     recordingsMissing?: number[];
     /** New gaps run N31: the student's own note on why the hand-in is late; null unless they left one. */
-    lateNote?: string | null }[];
+    lateNote?: string | null;
+    /** New gaps run N32: how many times a question came back and was answered again (practice/redemption only). */
+    retries?: number }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
   questions: (ReportQuestion & { rightInTheEnd?: number })[];
 }
