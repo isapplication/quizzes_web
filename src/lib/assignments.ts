@@ -173,7 +173,7 @@ export interface PlayQuestion {
   /** Gap 5: the question's sound clip, with its signed link (or removed). */
   audio?: QuestionAudio | null;
   /** Gap 11: a passage of text beside the question (any type). */
-  passage?: { title?: string; text: string } | null;
+  passage?: { title?: string; text: string; part?: number; of?: number } | null;
   /** 1, or 2 or 3 when a practice assignment brings the question back. */
   tryNumber?: number;
 }
