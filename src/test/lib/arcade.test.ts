@@ -63,8 +63,16 @@ describe("Arcade words (arcade-plan.md section 3)", () => {
     expect(builtText({ built: 3, total: 8, auto: true, game: "PEARL_DIVE" })).toBe("Your pearl boat grew 3 of 8");
     expect(reportText(2, 8, "PEARL_DIVE")).toBe("Pearl dive: 2 of 8 built");
     expect(gameCardText(5, "PEARL_DIVE")).toContain("dive for pearls");
-    expect([...ARCADE_GAMES]).toEqual(["OASIS", "PEARL_DIVE"]);
+    expect([...ARCADE_GAMES]).toEqual(["OASIS", "PEARL_DIVE", "CARAVAN"]);
     expect(wordsOf(undefined).title).toBe("Oasis");
+  });
+  it("speaks of supplies and a caravan in Caravan (P26)", () => {
+    expect(itemCardText(item(), "CARAVAN")).toBe("Palm tree · 20 supplies · +1 per right answer");
+    expect(itemStatus(item({ need: 15 }), "CARAVAN").text).toBe("Need 15 more supplies");
+    expect(waterLabel(40, "CARAVAN")).toBe("40 supplies");
+    expect(builtText({ built: 3, total: 8, auto: true, game: "CARAVAN" })).toBe("Your caravan grew 3 of 8");
+    expect(reportText(2, 8, "CARAVAN")).toBe("Caravan: 2 of 8 built");
+    expect(gameCardText(5, "CARAVAN")).toContain("cross the desert");
   });
 });
 
@@ -78,5 +86,8 @@ describe("Part run P44: a school's allowed games", () => {
   });
   it("can leave no game allowed", () => {
     expect(allowedGames([])).toEqual([]);
+  });
+  it("Part run P26: offers Caravan once a school allows it", () => {
+    expect(allowedGames(["OASIS", "CARAVAN"])).toEqual(["OASIS", "CARAVAN"]);
   });
 });

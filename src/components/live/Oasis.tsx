@@ -1,11 +1,13 @@
-import { Check, Droplet, Gem } from "lucide-react";
+import { Check, Droplet, Gem, Package } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Band } from "../../lib/gameLook";
 import { type ArcadeItem, type ArcadeWorld, builtText, type Game, itemCardText, itemStatus, wordsOf } from "../../lib/arcade";
 
-/** Part run P26: the resource's icon: a drop of water, or a pearl (a gem). */
+/** Part run P26: the resource's icon: a drop of water, a pearl (a gem), or Caravan's supplies (a pack). */
 export function ResourceIcon({ game }: { game?: Game }) {
-  return game === "PEARL_DIVE" ? <Gem className="inline-icon" aria-hidden="true" /> : <Droplet className="inline-icon" aria-hidden="true" />;
+  return game === "PEARL_DIVE" ? <Gem className="inline-icon" aria-hidden="true" />
+    : game === "CARAVAN" ? <Package className="inline-icon" aria-hidden="true" />
+    : <Droplet className="inline-icon" aria-hidden="true" />;
 }
 
 /*
@@ -188,6 +190,57 @@ export function ItemArt({ code }: { code: string }): ReactNode {
           <rect className="oa-accent" x="21" y="24" width="6" height="8" rx="1" />
           <circle className="oa-shine" cx="14" cy="34" r="3" />
           <circle className="oa-shine" cx="34" cy="34" r="3" />
+        </>
+      );
+    // Part run P26: Caravan's gear, drawn with the same classes so a school's colours apply.
+    case "WATERSKIN":
+      return (
+        <>
+          <path className="oa-wood" d="M24 6 C14 6 10 18 10 28 C10 38 16 44 24 44 C32 44 38 38 38 28 C38 18 34 6 24 6Z" />
+          <circle className="oa-accent" cx="24" cy="10" r="3.5" />
+          <path className="oa-ink" d="M20 10 L20 16 M28 10 L28 16" />
+        </>
+      );
+    case "SADDLE":
+      return (
+        <>
+          <path className="oa-wood" d="M6 28 C6 20 14 14 24 14 C34 14 42 20 42 28 L38 34 H10Z" />
+          <rect className="oa-accent" x="16" y="30" width="16" height="8" rx="2" />
+          <path className="oa-ink" d="M10 28 H38" />
+        </>
+      );
+    case "GUIDE":
+      return (
+        <>
+          <rect className="oa-wood" x="10" y="10" width="28" height="28" rx="3" />
+          <path className="oa-ink" d="M14 16 H34 M14 22 H34 M14 28 H28" />
+          <circle className="oa-accent" cx="34" cy="32" r="4" />
+        </>
+      );
+    case "WHEEL":
+      return (
+        <>
+          <circle className="oa-wood" cx="24" cy="24" r="18" />
+          <circle className="oa-stone" cx="24" cy="24" r="12" />
+          <path className="oa-ink" d="M24 6 V42 M6 24 H42 M10.5 10.5 L37.5 37.5 M37.5 10.5 L10.5 37.5" />
+          <circle className="oa-accent" cx="24" cy="24" r="4" />
+        </>
+      );
+    case "CAMEL":
+      return (
+        <>
+          <path className="oa-wood" d="M6 40 Q6 30 14 28 Q16 18 24 18 Q26 10 32 12 Q36 14 34 20 Q40 20 42 28 Q44 34 38 40Z" />
+          <circle className="oa-ink" cx="36" cy="18" r="1.6" />
+          <path className="oa-ink" d="M10 40 V44 M18 40 V44 M30 40 V44 M38 40 V44" />
+        </>
+      );
+    case "GOODS":
+      return (
+        <>
+          <rect className="oa-wood" x="6" y="26" width="16" height="16" rx="2" />
+          <rect className="oa-wood" x="26" y="26" width="16" height="16" rx="2" />
+          <rect className="oa-accent" x="14" y="10" width="20" height="14" rx="2" />
+          <path className="oa-ink" d="M6 34 H22 M26 34 H42 M14 17 H34" />
         </>
       );
     default:
