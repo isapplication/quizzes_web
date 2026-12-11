@@ -31,6 +31,17 @@ export interface QuestionAccuracy {
   sources: SessionRow[];
 }
 
+/** New gaps run N12: a question missed often, across every quiz its owner has (not scoped to one class). */
+export interface WeakQuestion {
+  questionId: string;
+  text: string;
+  type: string;
+  quizId: string | null;
+  quizTitle: string;
+  answered: number;
+  percentRight: number;
+}
+
 export interface StandardAccuracy {
   standard: string;
   answered: number;

@@ -9,7 +9,7 @@ import { JoinSuggestion, LinkAccountOffer } from "@/components/MembershipBanners
 import { StandardFilter } from "@/components/StandardFilter";
 import { Trend } from "@/components/Trend";
 import { StudentProgress } from "@/components/StudentProgress";
-import type { StudentReport } from "@/lib/reports";
+import type { StudentReport, WeakQuestion } from "@/lib/reports";
 import { isoDay } from "@/lib/reports";
 import { StudentStandardsList } from "@/components/MasteryViews";
 import { MyCourses, TeacherCourses } from "@/components/Courses";
@@ -142,6 +142,7 @@ function TeacherHome() {
       </div>
       {tab === "quizzes" && (
         <>
+          <WeakQuestionsWidget />
           <MyQuizzes />
           <SharedByColleagues />
         </>
@@ -411,6 +412,33 @@ function MyQuizzes() {
       </div>
       {confirmDialog}
     </div>
+  );
+}
+
+/** New gaps run N12: the questions a teacher's own students miss most often, across every quiz they own. */
+function WeakQuestionsWidget() {
+  const [weak, setWeak] = useState<WeakQuestion[] | null>(null);
+
+  useEffect(() => {
+    api<WeakQuestion[]>("/api/v1/reports/me/weak-questions").then(setWeak).catch(() => setWeak([]));
+  }, []);
+
+  if (!weak || weak.length === 0) return null;
+
+  return (
+    <section className="card stack con-stack-sm" aria-labelledby="weak-questions">
+      <h2 id="weak-questions">Your weakest questions</h2>
+      <p className="muted">Missed most often across your own quizzes, last 90 days.</p>
+      <ul className="stack con-stack-sm">
+        {weak.map((q) => (
+          <li key={q.questionId} className="row con-tight">
+            <span className="chip chip-warn">{q.percentRight}% right</span>
+            <span>{q.text}</span>
+            {q.quizId && <Link className="muted" href={"/teacher/quiz/" + q.quizId}>{q.quizTitle}</Link>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
