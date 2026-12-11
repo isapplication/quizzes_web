@@ -1,6 +1,8 @@
 /** Gap 40: the class league. The Quiz API ranks; these only shape what people read. */
 export interface LeagueRow { rank: number; code: string; name: string; students: number; score: number }
-export interface League { grade: number | null; days: number; minStudents: number; minClasses: number; standings: LeagueRow[]; mine: LeagueRow | null; note: string | null; season?: string; current?: boolean }
+export interface League { grade: number | null; days: number; minStudents: number; minClasses: number; standings: LeagueRow[]; mine: LeagueRow | null; note: string | null; season?: string; current?: boolean;
+  /** New gaps run N7: consecutive seasons (this one included) the class finished first; 0 without one. */
+  winStreak?: number }
 
 export function ordinal(n: number): string {
   const v = n % 100;
@@ -35,6 +37,13 @@ export function pastSeasons(now: Date, count = 12): string[] {
     out.push(d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"));
   }
   return out;
+}
+
+/** New gaps run N7: a class's win streak, in words; empty string when there is none worth a sentence (fewer than 2). */
+export function streakLine(l: League): string {
+  const n = l.winStreak ?? 0;
+  if (n < 2) return "";
+  return "🔥 First place " + n + " seasons running.";
 }
 
 /** How the score is worked out, in a sentence. */

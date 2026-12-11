@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { League, ordinal, pastSeasons, periodText, placeLine } from "../../lib/league";
+import { League, ordinal, pastSeasons, periodText, placeLine, streakLine } from "../../lib/league";
 
 const row = { rank: 2, code: "8B", name: "8B", students: 20, score: 4.5 };
 const l = (over: Partial<League> = {}): League => ({ grade: 8, days: 7, minStudents: 5, minClasses: 3, standings: [], mine: row, note: null, ...over });
@@ -25,5 +25,13 @@ describe("class league", () => {
   it("shows the reason when there is no place", () => {
     expect(placeLine(l({ mine: null, note: "A league needs at least 3 classes." }))).toBe("A league needs at least 3 classes.");
     expect(placeLine(l({ mine: null, note: null }))).toContain("not in a league");
+  });
+  it("says nothing of a streak under 2 seasons, New gaps run N7", () => {
+    expect(streakLine(l({ winStreak: undefined }))).toBe("");
+    expect(streakLine(l({ winStreak: 1 }))).toBe("");
+  });
+  it("names the streak from 2 seasons on", () => {
+    expect(streakLine(l({ winStreak: 2 }))).toBe("🔥 First place 2 seasons running.");
+    expect(streakLine(l({ winStreak: 5 }))).toBe("🔥 First place 5 seasons running.");
   });
 });
