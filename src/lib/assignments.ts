@@ -83,7 +83,9 @@ export interface AssignmentResults {
     /** Gaps 19, 20, 22: what the student added to each question, by question number (from 1): AUDIO, VIDEO or PHOTO. */
     recordings?: Record<string, string>;
     /** Part run P16: the questions (from 1) that needed a recording and have none; only once finished. */
-    recordingsMissing?: number[] }[];
+    recordingsMissing?: number[];
+    /** New gaps run N31: the student's own note on why the hand-in is late; null unless they left one. */
+    lateNote?: string | null }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
   questions: (ReportQuestion & { rightInTheEnd?: number })[];
 }
@@ -194,6 +196,8 @@ export interface PlayState {
   correct: number;
   finished: boolean;
   question: PlayQuestion | null;
+  /** New gaps run N31: not finished and past the due time, taking late work — a hand-in now would be late. */
+  late?: boolean;
   /** The questions that count towards "right": not polls, slides or flashcards. Missing from an older server. */
   scored?: number;
   /** The attempt's flashcards, and how many the student knew. */

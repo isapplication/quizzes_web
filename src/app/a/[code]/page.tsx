@@ -91,6 +91,7 @@ export default function AssignmentPage() {
   const [busy, setBusy] = useState(false);
   // Part run P16: the places this page has sent a required recording for.
   const [sentRec, setSentRec] = useState<number[]>([]);
+  const [lateNote, setLateNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [key, setKey] = useState<string | null>(null);
   // Arcade (V64): the build break this device closed (by its answers count), the item just built, and its own error.
@@ -236,7 +237,7 @@ export default function AssignmentPage() {
     setError(null);
     try {
       const r = await api<HandedIn>("/api/v1/assignments/play/" + code + "/hand-in", {
-        method: "POST", body: { attemptKey: key },
+        method: "POST", body: { attemptKey: key, note: state.late && lateNote.trim() ? lateNote.trim() : undefined },
       });
       setHanded(r.answers);
       setReview(false);
@@ -667,6 +668,13 @@ export default function AssignmentPage() {
               ))}
             </ol>
             <p className="hand-in-note">{t("chooseToChange")}</p>
+            {state.late && (
+              <label className="stack late-note-field">
+                <span>{t("lateNoteLabel")}</span>
+                <textarea value={lateNote} onChange={(e) => setLateNote(e.target.value)} maxLength={300}
+                          placeholder={t("lateNotePlaceholder")} rows={2} />
+              </label>
+            )}
             <div className="row pub-center-row">
               <button type="button" className="btn btn-primary pub-play-btn" disabled={busy} onClick={handInAll}>
                 {busy ? t("handingIn") : skippedCount(state) > 0 ? t("handInSkipped", { n: String(skippedCount(state)) }) : t("handIn")}
