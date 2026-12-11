@@ -4,6 +4,8 @@
  * browser only. English is the fallback for anything missing, so a new language can grow one screen at a time. These texts were
  * written by Quizplayo's developers and should be read over by a native speaker of each language before a school relies on them.
  */
+import { studentAr, studentEn, studentEs, studentHi } from "./i18nStudent";
+
 export type Locale = "en" | "es" | "ar" | "hi";
 
 export const LOCALES: { code: Locale; name: string; dir: "ltr" | "rtl" }[] = [
@@ -34,6 +36,7 @@ const en = {
   playingAs: "You're playing as {name}: your result is saved.",
   signInSchool: "Sign in through your school",
   keyboardNote: "Playing with a keyboard",
+  ...studentEn,
 };
 
 export type Key = keyof typeof en;
@@ -57,6 +60,7 @@ const es: Record<Key, string> = {
   playingAs: "Juegas como {name}: tu resultado se guarda.",
   signInSchool: "Inicia sesión con tu escuela",
   keyboardNote: "Jugar con el teclado",
+  ...studentEs,
 };
 
 const ar: Record<Key, string> = {
@@ -78,6 +82,7 @@ const ar: Record<Key, string> = {
   playingAs: "أنت تلعب باسم {name}: سيتم حفظ نتيجتك.",
   signInSchool: "سجّل الدخول عبر مدرستك",
   keyboardNote: "اللعب باستخدام لوحة المفاتيح",
+  ...studentAr,
 };
 
 const hi: Record<Key, string> = {
@@ -99,6 +104,7 @@ const hi: Record<Key, string> = {
   playingAs: "आप {name} के रूप में खेल रहे हैं: आपका परिणाम सहेजा जाएगा।",
   signInSchool: "अपने स्कूल से साइन इन करें",
   keyboardNote: "कीबोर्ड से खेलना",
+  ...studentHi,
 };
 
 export const MESSAGES: Record<Locale, Record<Key, string>> = { en, es, ar, hi };

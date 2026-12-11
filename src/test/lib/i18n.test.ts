@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dirOf, LOCALES, missingKeys, parseLocale, translate } from "../../lib/i18n";
+import { dirOf, LOCALES, MESSAGES, missingKeys, parseLocale, translate } from "../../lib/i18n";
 
 describe("interface languages", () => {
   it("has every message in every language", () => {
@@ -24,5 +24,17 @@ describe("interface languages", () => {
   it("keeps the PIN length and the number of players' characters the same in every language", () => {
     for (const l of LOCALES) expect(translate(l.code, "pinProblem")).toContain("6");
     for (const l of LOCALES) expect(translate(l.code, "nicknameHint")).toMatch(/2.*20/);
+  });
+  it("keeps every placeholder in every language (P23)", () => {
+    const vars = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join(",");
+    for (const key of Object.keys(MESSAGES.en) as (keyof typeof MESSAGES.en)[]) {
+      for (const l of LOCALES) expect(vars(MESSAGES[l.code][key]), l.code + " " + key).toBe(vars(MESSAGES.en[key]));
+    }
+  });
+  it("speaks the student's language on the assignment and home (P23)", () => {
+    expect(translate("es", "questionOf", { n: "2", total: "8" })).toBe("Pregunta 2 de 8");
+    expect(translate("ar", "handIn")).toBe("سلّم");
+    expect(translate("hi", "nextQuestion")).toBe("अगला प्रश्न");
+    for (const l of LOCALES) expect(translate(l.code, "errSave")).toContain("Quizplayo");
   });
 });
