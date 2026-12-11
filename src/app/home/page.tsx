@@ -42,7 +42,7 @@ import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { SubjectCover } from "@/components/ui/SubjectCover";
 import { toast } from "@/components/ui/Toast";
-import { BookOpen, Bot, Copy, Printer, Library, ListChecks, MessageCircleQuestion, Pencil, Play, Rocket, Sparkles, Trash2, type LucideIcon } from "lucide-react";
+import { BookOpen, Bot, Copy, Printer, Library, ListChecks, MessageCircleQuestion, Pencil, Pin, PinOff, Play, Rocket, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -327,6 +327,18 @@ function MyQuizzes() {
     }
   }
 
+  /** New gaps run N38: pins (or unpins) a quiz to the top of "My quizzes", for quick access. */
+  async function togglePin(q: QuizSummary) {
+    setBusy(q.quizId);
+    try {
+      await api("/api/v1/content/quizzes/" + q.quizId + "/pinned", { method: "PUT", body: { pinned: !q.pinned } });
+      load();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not change this quiz's pin.");
+      setBusy(null);
+    }
+  }
+
   async function remove(q: QuizSummary) {
     const ok = await confirm({
       title: `Delete "${q.title}"?`, message: "Games already played keep their results. You can't undo this.",
@@ -380,7 +392,7 @@ function MyQuizzes() {
           const href = "/teacher/quiz/" + q.quizId + (published ? "" : "/edit");
           return (
             <article key={q.quizId} className="library-card">
-              <SubjectCover subject={q.subject} labels={[gradeLabel(q.grade), ...(published ? [] : ["Draft"])]} />
+              <SubjectCover subject={q.subject} labels={[gradeLabel(q.grade), ...(published ? [] : ["Draft"]), ...(q.pinned ? ["Pinned"] : [])]} />
               <div className="library-card-body">
                 <h3><Link className="card-link" href={href}>{q.title}</Link></h3>
                 <p className="muted">{q.subject} · updated {new Date(q.updatedAt).toLocaleDateString()}</p>
@@ -396,6 +408,11 @@ function MyQuizzes() {
                 <MoreMenu label={"More for " + q.title}>
                   {editable && published && <Link href={"/teacher/quiz/" + q.quizId + "/edit"}><Pencil aria-hidden="true" />Edit</Link>}
                   <button type="button" disabled={busy === q.quizId} onClick={() => duplicate(q)}><Copy aria-hidden="true" />Duplicate</button>
+                  {editable && (
+                    <button type="button" disabled={busy === q.quizId} onClick={() => togglePin(q)}>
+                      {q.pinned ? <><PinOff aria-hidden="true" />Unpin</> : <><Pin aria-hidden="true" />Pin to top</>}
+                    </button>
+                  )}
                   {editable && (
                     <>
                       <hr />
