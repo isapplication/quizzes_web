@@ -14,8 +14,10 @@ import { AreaEditor } from "@/components/ImageQuestion";
 import { LabelSpotEditor } from "@/components/LabelDiagram";
 import { clock, type MediaRef, PASSAGE, type Passage, parseTime, type SlideVideo } from "@/lib/media";
 import {
-  type EditorPayload, type EditorQuestion, fitBlanks, gapCount, LIMITS, offersSolution, QTYPES, QTYPE_HINT, QTYPE_LABEL, type QType, scored,
+  type EditorPayload, type EditorQuestion, fitBlanks, gapCount, LIMITS, needsAgeConfirm, offersSolution, QTYPES, QTYPE_HINT, QTYPE_LABEL,
+  type QType, scored,
 } from "@/lib/questionTypes";
+
 
 /**
  * The question being edited in the quiz editor: its type, its text, and the fields its type needs (wave1b-contract.md):
@@ -67,7 +69,17 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
 
       <div className="field">
         <label htmlFor={id + "-type"}>Question type</label>
-        <select id={id + "-type"} value={q.type} aria-describedby={id + "-type-hint"} onChange={(e) => onType(e.target.value as QType)}>
+        <select id={id + "-type"} value={q.type} aria-describedby={id + "-type-hint"} onChange={(e) => {
+          const t = e.target.value as QType;
+          // New gaps run N18: a teacher confirms the age group before these free-text types go to a young class.
+          if (needsAgeConfirm(t, grade)
+              && !window.confirm("Brainstorm, Word cloud and Open-ended collect typed text from students. "
+                + "This class is " + (grade === 0 ? "Kindergarten" : "Grade " + grade) + " — use this type for them?")) {
+            e.target.value = q.type;
+            return;
+          }
+          onType(t);
+        }}>
           {(types ?? QTYPES).map((t) => <option key={t} value={t}>{QTYPE_LABEL[t]}</option>)}
         </select>
         <p className="hint" id={id + "-type-hint"}>{QTYPE_HINT[q.type]} Changing the type keeps the text{q.choices.length ? " and, between choice types, the answers" : ""}.</p>
