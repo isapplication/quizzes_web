@@ -9,7 +9,9 @@ import { AnswerShape } from "@/components/AnswerShape";
 import { AssignBox } from "@/components/AssignBox";
 import { HostGame } from "@/components/HostGame";
 import { RewriteBox } from "@/components/RewriteBox";
+import { ShareLinks } from "@/components/ShareLinks";
 import { api, ApiError } from "@/lib/api";
+import type { AssignmentSummary } from "@/lib/assignments";
 import { gradeLabel, QuizView, TYPE_LABEL } from "@/lib/content";
 import { type AnswerKey, keyText } from "@/lib/questionTypes";
 import { Picture } from "@/components/Picture";
@@ -34,6 +36,10 @@ function Quiz() {
   const [error, setError] = useState<string | null>(null);
   const [copying, setCopying] = useState(false);
   const [sharing, setSharing] = useState(false);
+  // New gaps run N22: a one-click, no-score, no-report link for casual drilling.
+  const [practiceLink, setPracticeLink] = useState<AssignmentSummary | null>(null);
+  const [makingPracticeLink, setMakingPracticeLink] = useState(false);
+  const [practiceLinkCopied, setPracticeLinkCopied] = useState(false);
 
   useEffect(() => {
     api<QuizView>("/api/v1/content/quizzes/" + quizId)
@@ -54,6 +60,34 @@ function Quiz() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "IS Quiz could not copy this quiz.");
       setCopying(false);
+    }
+  }
+
+  /**
+   * New gaps run N22: a one-click "practice link" for casual drilling — no score to record, no due date, and it
+   * never shows up in the teacher's own assignment list or reports.
+   */
+  async function makePracticeLink() {
+    setMakingPracticeLink(true);
+    setError(null);
+    try {
+      const made = await api<AssignmentSummary>("/api/v1/assignments/practice-link", { method: "POST", body: { quizId } });
+      setPracticeLink(made);
+      setPracticeLinkCopied(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Quizplayo could not make a practice link for this quiz.");
+    } finally {
+      setMakingPracticeLink(false);
+    }
+  }
+
+  async function copyPracticeLink() {
+    if (!practiceLink) return;
+    try {
+      await navigator.clipboard.writeText(practiceLink.link);
+      setPracticeLinkCopied(true);
+    } catch {
+      setPracticeLinkCopied(false);
     }
   }
 
@@ -112,6 +146,9 @@ function Quiz() {
               <Copy aria-hidden="true" />{copying ? "Copying…" : "Duplicate"}
             </button>
             <a href="#assign"><Send aria-hidden="true" />Assign it</a>
+            <button type="button" onClick={makePracticeLink} disabled={makingPracticeLink}>
+              <Send aria-hidden="true" />{makingPracticeLink ? "Making the link…" : "Practice link (no score, no report)"}
+            </button>
             <a href="#rewrite"><Languages aria-hidden="true" />Rewrite with AI</a>
             <Link href={"/teacher/quiz/" + quizId + "/worksheet"}><Printer aria-hidden="true" />Print a worksheet</Link>
             {owner && q.source !== "BANK" && (
@@ -123,6 +160,24 @@ function Quiz() {
         </>
       } />
       {error && <ErrorState message={error} />}
+
+      {practiceLink && (
+        <div className="card stack" aria-live="polite">
+          <h2>Practice link</h2>
+          <p style={{ margin: 0 }}>
+            Anyone with this link can drill the quiz's questions at their own pace, no sign-in needed. No score is
+            recorded and it never shows up in your assignments or reports.
+          </p>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <input type="text" readOnly value={practiceLink.link} aria-label="Practice link"
+                   style={{ flex: "1 1 260px", minWidth: 0 }} onFocus={(e) => e.target.select()} />
+            <button type="button" className="btn btn-primary" onClick={copyPracticeLink}>
+              {practiceLinkCopied ? "Copied" : "Copy link"}
+            </button>
+          </div>
+          <ShareLinks link={practiceLink.link} />
+        </div>
+      )}
 
       <section id="host" className="con-quiz-section" aria-label="Host a live game">
         <HostGame target={{ quizId }} playable={q.playableCount} total={q.questionCount} grade={q.grade} />
