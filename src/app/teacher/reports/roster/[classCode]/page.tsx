@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -47,7 +48,10 @@ function RosterCard() {
     <div className="stack roster-card">
       <PageHeader crumbs={[{ href: "/teacher/reports", label: "Reports" }]} title={"Roster: " + roster.className}
                   description={roster.students.length + " student" + (roster.students.length === 1 ? "" : "s") + ", for a seating chart."}
-                  action={<button type="button" className="btn btn-primary no-print" onClick={() => window.print()}>Print</button>} />
+                  action={<div className="row no-print" style={{ gap: 8 }}>
+                    <Link className="btn btn-light" href={"/teacher/reports/roster/" + encodeURIComponent(classCode) + "/seating"}>Seating chart</Link>
+                    <button type="button" className="btn btn-primary" onClick={() => window.print()}>Print</button>
+                  </div>} />
       <div className="roster-grid">
         {roster.students.map((s) => (
           <div key={s.userId} className="roster-tile">

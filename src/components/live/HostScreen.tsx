@@ -22,7 +22,7 @@ import { readQuietMode, writeQuietMode } from "@/lib/quietMode";
 import { useGameSound, useLobbyMusic } from "@/lib/gameSound";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { LobbyMusic } from "@/components/live/LobbyMusic";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import type { AssignmentSummary } from "@/lib/assignments";
 import { connectLive, LiveConnection, LiveMessage, LiveStatus } from "@/lib/live";
 import { ownBrand, ShownBrand, useMe } from "@/lib/me";
@@ -442,6 +442,37 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     live.current?.send({ type, ...extra });
   };
 
+  const [seating, setSeating] = useState(false);
+
+  /**
+   * New gaps run N39: builds this team game's teams from the class's saved seating chart (named groups of
+   * students) instead of random or manual picks — one team per group, wrapping if there are more groups than
+   * teams. Only matches signed-in players already joined (their player id is their user id); a guest, or a
+   * student whose seat is empty or who hasn't joined yet, is left exactly where they are.
+   */
+  async function useSeatingChart() {
+    const classCode = game?.classCode;
+    if (!classCode || teamCount === 0) return;
+    setSeating(true);
+    setError(null);
+    try {
+      const chart = await api<{ groups: { userId: string }[][] }>(
+        "/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/seating");
+      const byPlayer = new Map(players.map((p) => [p.id, p] as const));
+      chart.groups.forEach((group, i) => {
+        const team = (i % teamCount) + 1;
+        for (const seat of group) {
+          if (byPlayer.get(seat.userId)) {
+            send("moveTeam", { playerId: seat.userId, team });
+          }
+        }
+      });
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not load this class's seating chart.");
+    }
+    setSeating(false);
+  }
+
   /**
    * New gaps run N21 (a scoped partial of "convert a live game to self-paced"): ends the game and hands out a
    * self-paced, untimed copy of the SAME quiz for stragglers to finish on their own. It restarts the whole quiz
@@ -617,10 +648,20 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               </button>
             </div>
             {teamMode && teamCount > 0 && players.length > 0 && (
-              <TeamLobby players={players} teamCount={teamCount} names={teamNames} canMove={teamDevices !== "SHARED"}
-                         nameOf={nameOf} hideNames={hideNames}
-                         onMove={(playerId, team) => send("moveTeam", { playerId, team })}
-                         onKick={(p) => window.confirm(`Remove ${nameOf(p.id, p.name)} from the game?`) && send("kick", { playerId: p.id })} />
+              <>
+                {game?.classCode && teamDevices !== "SHARED" && (
+                  <div className="gl-row">
+                    <button type="button" className="gl-btn" disabled={seating} onClick={useSeatingChart}
+                            title="Builds teams from this class's saved seating chart (set up on its roster page), one team per group.">
+                      {seating ? "Seating…" : "Use seating chart"}
+                    </button>
+                  </div>
+                )}
+                <TeamLobby players={players} teamCount={teamCount} names={teamNames} canMove={teamDevices !== "SHARED"}
+                           nameOf={nameOf} hideNames={hideNames}
+                           onMove={(playerId, team) => send("moveTeam", { playerId, team })}
+                           onKick={(p) => window.confirm(`Remove ${nameOf(p.id, p.name)} from the game?`) && send("kick", { playerId: p.id })} />
+              </>
             )}
             <ul className="gl-chips gl-in" aria-label="Players" hidden={teamMode && teamCount > 0}>
               {players.map((p, i) => (
