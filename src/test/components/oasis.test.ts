@@ -87,3 +87,26 @@ describe("Oasis motion (game-looks.css)", () => {
     expect(oasisCss).not.toMatch(/#[0-9a-f]{3,6}\b|rgb\(\s*\d/i);
   });
 });
+
+describe("Pearl Dive (Part run P26)", () => {
+  const gear = ["ROPE", "WEIGHT", "CLIP", "BASKET", "BOAT", "SAIL", "LANTERN", "CHEST"];
+  const pearls: ArcadeWorld = {
+    ...world, game: "PEARL_DIVE", built: 8, total: 8,
+    items: gear.map((code, i) => item({ code, name: code.toLowerCase(), built: true, cost: 20 + i * 10 })),
+  };
+  it("draws every piece of gear over the sea, in words as well as pictures", () => {
+    const out = renderToStaticMarkup(createElement(Oasis, { world: pearls, band: "e35" }));
+    expect(out).toContain("os-sea");
+    expect(out).not.toContain('class="os-dune"');
+    expect(out).toContain('aria-label="Your pearl boat: 8 of 8 built.');
+    expect(out.match(/class="oa-art"/g)?.length).toBe(8);
+    expect(out.match(/<svg class="oa-art"[^>]*><\/svg>/g)).toBeNull();
+    expect(out).not.toMatch(/#[0-9a-f]{3,6}\b|rgb\(|hsl\(/i);
+  });
+  it("prices its cards in pearls", () => {
+    const out = renderToStaticMarkup(createElement(BuildCards, {
+      world: { ...pearls, built: 0, items: [item({ code: "ROPE", name: "Diving rope", need: 5 })] }, busy: false, onBuild: () => undefined,
+    }));
+    expect(out).toContain("Diving rope · 20 pearls · +1 per right answer. Need 5 more pearls");
+  });
+});

@@ -1,7 +1,12 @@
-import { Check, Droplet } from "lucide-react";
+import { Check, Droplet, Gem } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Band } from "../../lib/gameLook";
-import { type ArcadeItem, type ArcadeWorld, builtText, itemCardText, itemStatus } from "../../lib/arcade";
+import { type ArcadeItem, type ArcadeWorld, builtText, type Game, itemCardText, itemStatus, wordsOf } from "../../lib/arcade";
+
+/** Part run P26: the resource's icon: a drop of water, or a pearl (a gem). */
+export function ResourceIcon({ game }: { game?: Game }) {
+  return game === "PEARL_DIVE" ? <Gem className="inline-icon" aria-hidden="true" /> : <Droplet className="inline-icon" aria-hidden="true" />;
+}
 
 /*
  * Oasis, the Arcade engine's first theme (arcade-plan.md A7, A12), drawn Skyline-style: CSS plus a small SVG per item,
@@ -110,13 +115,88 @@ export function ItemArt({ code }: { code: string }): ReactNode {
           <rect className="oa-stone" x="32" y="30" width="10" height="14" />
         </>
       );
+    // Part run P26: Pearl Dive's gear, drawn with the same classes so a school's colours apply.
+    case "ROPE":
+      return (
+        <>
+          <ellipse className="oa-wood" cx="24" cy="40" rx="18" ry="6" />
+          <ellipse className="oa-wood" cx="24" cy="34" rx="16" ry="5.5" />
+          <ellipse className="oa-wood" cx="24" cy="28" rx="14" ry="5" />
+          <ellipse className="oa-stone" cx="24" cy="28" rx="6" ry="2" />
+          <rect className="oa-wood" x="22" y="6" width="4" height="20" rx="2" />
+        </>
+      );
+    case "WEIGHT":
+      return (
+        <>
+          <path className="oa-ink" d="M24 4 V16" />
+          <path className="oa-stone" d="M12 44 L16 18 H32 L36 44Z" />
+          <rect className="oa-accent" x="20" y="14" width="8" height="6" rx="2" />
+        </>
+      );
+    case "CLIP":
+      return (
+        <>
+          <path className="oa-main" d="M8 30 C8 10 40 10 40 30 L34 30 C34 18 14 18 14 30Z" />
+          <circle className="oa-accent" cx="11" cy="32" r="6" />
+          <circle className="oa-accent" cx="37" cy="32" r="6" />
+        </>
+      );
+    case "BASKET":
+      return (
+        <>
+          <path className="oa-wood" d="M8 22 H40 L36 44 H12Z" />
+          <path className="oa-ink" d="M10 30 H38 M11 37 H37 M18 22 V44 M24 22 V44 M30 22 V44" />
+          <circle className="oa-shine" cx="18" cy="18" r="4" />
+          <circle className="oa-shine" cx="27" cy="16" r="4" />
+          <circle className="oa-shine" cx="34" cy="19" r="3.5" />
+        </>
+      );
+    case "BOAT":
+      return (
+        <>
+          <path className="oa-wood" d="M4 30 H44 L38 42 H10Z" />
+          <path className="oa-ink" d="M8 34 H40" />
+          <path className="oa-water" d="M0 44 Q8 40 16 44 T32 44 T48 44 V48 H0Z" />
+        </>
+      );
+    case "SAIL":
+      return (
+        <>
+          <rect className="oa-wood" x="22" y="4" width="3" height="36" />
+          <path className="oa-main" d="M25 6 L44 34 H25Z" />
+          <path className="oa-accent" d="M22 10 L6 32 H22Z" />
+          <path className="oa-wood" d="M6 40 H42 L38 46 H10Z" />
+        </>
+      );
+    case "LANTERN":
+      return (
+        <>
+          <path className="oa-ink" d="M24 4 V10" />
+          <rect className="oa-main" x="15" y="10" width="18" height="5" rx="1.5" />
+          <rect className="oa-glow" x="16" y="15" width="16" height="20" rx="3" />
+          <path className="oa-ink" d="M20 15 V35 M28 15 V35" />
+          <rect className="oa-main" x="15" y="35" width="18" height="5" rx="1.5" />
+        </>
+      );
+    case "CHEST":
+      return (
+        <>
+          <path className="oa-wood" d="M6 22 C6 10 42 10 42 22Z" />
+          <rect className="oa-wood" x="6" y="22" width="36" height="20" rx="2" />
+          <path className="oa-ink" d="M6 26 H42" />
+          <rect className="oa-accent" x="21" y="24" width="6" height="8" rx="1" />
+          <circle className="oa-shine" cx="14" cy="34" r="3" />
+          <circle className="oa-shine" cx="34" cy="34" r="3" />
+        </>
+      );
     default:
       return null;
   }
 }
 
 /** The sky and sand behind the plots, one per family; decoration only. */
-function Backdrop({ band }: { band: Band }) {
+function Backdrop({ band, game }: { band: Band; game?: Game }) {
   return (
     <svg className="oasis-sky" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       {band === "k2" && (
@@ -143,7 +223,9 @@ function Backdrop({ band }: { band: Band }) {
         </>
       )}
       {band === "h912" && <circle className="os-sun" cx="276" cy="36" r="14" />}
-      <path className="os-dune" d="M0 62 Q60 48 130 58 T260 54 T320 58 V160 H0Z" />
+      {game === "PEARL_DIVE"
+        ? <path className="os-dune os-sea" d="M0 60 Q20 52 40 60 T80 60 T120 60 T160 60 T200 60 T240 60 T280 60 T320 60 V160 H0Z" />
+        : <path className="os-dune" d="M0 62 Q60 48 130 58 T260 54 T320 58 V160 H0Z" />}
     </svg>
   );
 }
@@ -159,12 +241,12 @@ export function Oasis({ world, band, variant = "break", fresh = null }: {
   variant?: "break" | "finish" | "mini";
   fresh?: string | null;
 }) {
-  const label = "Your oasis: " + world.built + " of " + world.total + " built"
+  const label = "Your " + wordsOf(world.game).world + ": " + world.built + " of " + world.total + " built"
     + (world.built > 0 ? ". " + world.items.filter((i) => i.built).map((i) => i.name).join(", ") : "");
   return (
     <figure className={"oasis oasis-" + variant} data-band={band} aria-label={label}>
       <div className="oasis-land">
-        <Backdrop band={band} />
+        <Backdrop band={band} game={world.game} />
         <ol className="oasis-plots">
           {world.items.map((i) => (
             <li key={i.code} className={"oasis-plot" + (i.built ? " is-built" : "") + (fresh === i.code ? " is-new" : "")}
@@ -197,11 +279,11 @@ export function BuildCards({ world, busy, onBuild }: {
   return (
     <ul className="oasis-cards" aria-label="Things to build">
       {world.items.map((i) => {
-        const status = itemStatus(i);
+        const status = itemStatus(i, world.game);
         return (
           <li key={i.code}>
             <button type="button" className={"oasis-card" + (i.built ? " is-built" : status.can ? " can-build" : " needs-more")}
-                    aria-disabled={!status.can || busy} aria-label={itemCardText(i) + ". " + status.text}
+                    aria-disabled={!status.can || busy} aria-label={itemCardText(i, world.game) + ". " + status.text}
                     onClick={() => status.can && !busy && onBuild(i)}>
               <svg className="oa-art oasis-card-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
                 <ItemArt code={i.code} />
@@ -209,7 +291,7 @@ export function BuildCards({ world, busy, onBuild }: {
               <span className="oasis-card-text">
                 <strong>{i.name}</strong>
                 <span>
-                  <Droplet className="inline-icon" aria-hidden="true" /> {i.cost} water · +{i.bonus} per right answer
+                  <ResourceIcon game={world.game} /> {i.cost} {wordsOf(world.game).resource} · +{i.bonus} per right answer
                 </span>
                 <span className="oasis-card-status">
                   {i.built && <Check className="inline-icon" aria-hidden="true" />}{status.text}

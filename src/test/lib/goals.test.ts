@@ -19,6 +19,6 @@ describe("learning goals", () => {
     expect(cleanStandard("   ")).toBe("");
   });
   it("offers only the games the API accepts for a solo practice", () => {
-    expect(SOLO_GAMES.map((g) => g.value)).toEqual(["NONE", "OASIS"]);
+    expect(SOLO_GAMES.map((g) => g.value)).toEqual(["NONE", "OASIS", "PEARL_DIVE"]);
   });
 });
