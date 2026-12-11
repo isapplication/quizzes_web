@@ -44,6 +44,8 @@ export interface AiSettings {
   updatedByName: string | null;
   workspaceKind: "SCHOOL" | "INDEPENDENT";
   providers: AiProvider[];
+  /** New gaps run N20: the admin's own switch for AI school-wide; a key may be set while this is off. */
+  enabled: boolean;
 }
 
 /** POST /api/v1/admin/ai/test: an answer, not an error, even when the provider refused the key. */

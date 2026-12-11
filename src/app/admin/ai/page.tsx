@@ -34,7 +34,7 @@ function AiSettingsView() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [test, setTest] = useState<AiTestResult | null>(null);
-  const [busy, setBusy] = useState<"save" | "test" | "remove" | null>(null);
+  const [busy, setBusy] = useState<"save" | "test" | "remove" | "enabled" | null>(null);
 
   const show = useCallback((s: AiSettings) => {
     setSettings(s);
@@ -148,6 +148,22 @@ function AiSettingsView() {
     setBusy(null);
   }
 
+  /** New gaps run N20: the admin's own master switch, beside the key itself. */
+  async function toggleEnabled(enabled: boolean) {
+    setBusy("enabled");
+    setError(null);
+    setNotice(null);
+    try {
+      show(await api<AiSettings>("/api/v1/admin/ai/enabled", { method: "PUT", body: { enabled } }));
+      forgetAiStatus();
+      setNotice(enabled ? "AI is turned on for " + me.school.name + "."
+          : "AI is turned off for " + me.school.name + ". Your key is kept.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not change the AI switch. Please try again.");
+    }
+    setBusy(null);
+  }
+
   return (
     <div className="stack">
       {header}
@@ -157,8 +173,17 @@ function AiSettingsView() {
       <section className="card stack" aria-labelledby={id + "-now"}>
         <div className="adm-section-head">
           <h2 id={id + "-now"}>Current settings</h2>
-          <span className={"chip " + (settings.configured ? "chip-ok" : "chip-warn")}>{settings.configured ? "AI is on" : "AI is off"}</span>
+          <span className={"chip " + (settings.configured && settings.enabled ? "chip-ok" : "chip-warn")}>
+            {settings.configured && settings.enabled ? "AI is on" : "AI is off"}
+          </span>
         </div>
+        {settings.configured && (
+          <label className="check">
+            <input type="checkbox" checked={settings.enabled} disabled={busy === "enabled"}
+                   onChange={(e) => void toggleEnabled(e.target.checked)} />
+            <span>Turn AI on for {me.school.name}</span>
+          </label>
+        )}
         {settings.configured ? (
           <dl className="detail-grid ai-details">
             <dt>Provider · model</dt>
