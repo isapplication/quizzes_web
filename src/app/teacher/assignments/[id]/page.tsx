@@ -124,7 +124,9 @@ function Results() {
           <table className="sticky-head">
             <caption id="attempts-caption" className="sr-only">Students and their scores</caption>
             <thead><tr><th>Name</th><th>Score</th><th>Right{a.practice && " (first try)"}</th>
-              {a.practice && <th>{a.redemption ? "Right by the second try" : "Right by the third try"}</th>}{a.game && a.game !== "NONE" && <th>{wordsOf(a.game).title}</th>}{a.testMode && <th>Page focus</th>}<th>Answered</th><th>Finished</th></tr></thead>
+              {a.practice && <th>{a.redemption ? "Right by the second try" : "Right by the third try"}</th>}
+              {a.practice && <th>Retries</th>}
+              {a.game && a.game !== "NONE" && <th>{wordsOf(a.game).title}</th>}{a.testMode && <th>Page focus</th>}<th>Answered</th><th>Finished</th></tr></thead>
             <tbody>
               {results.attempts.map((t, i) => (
                 <tr key={i}>
@@ -143,6 +145,7 @@ function Results() {
                     : t.score}</td>
                   <td>{rightText(t) ?? <span className="muted">Nothing to mark</span>}</td>
                   {a.practice && <td>{t.rightInTheEnd ?? t.correct}{t.scored ? " of " + t.scored : ""}</td>}
+                  {a.practice && <td>{t.retries ? <span className="chip chip-warn" title="A struggle signal: how many times a question came back and was answered again.">{t.retries}</span> : 0}</td>}
                   {a.game && a.game !== "NONE" && <td>{reportText(t.built, 8, a.game).replace(wordsOf(a.game).title + ": ", "")}</td>}
                   {a.testMode && <td>{focusText(true, t.focusLost)}{(t.focusLost ?? 0) > 0 && <> <span className="chip chip-warn">Check</span></>}</td>}
                   <td>{t.answered} of {t.questions}</td>
