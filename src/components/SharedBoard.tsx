@@ -8,13 +8,16 @@ import { boardPoint, BOARD, MAX_POINTS, Stroke, strokePath } from "@/lib/board";
  * the server right away and comes back to everyone (`strokes`), including the one who drew it, so this never keeps
  * its own copy of a finished stroke — only the one still being drawn, locally, until the pointer lifts.
  */
-export function SharedBoard({ strokes, onStroke, onClear, onClose, label }: {
+export function SharedBoard({ strokes, onStroke, onClear, onClose, label, clearLabel = "Clear for everyone",
+                              closeLabel = "Close the board" }: {
   strokes: Stroke[];
   /** Omit to show the board without being able to draw on it (the classroom screen). */
   onStroke?: (stroke: Stroke) => void;
   onClear?: () => void;
   onClose?: () => void;
   label: string;
+  clearLabel?: string;
+  closeLabel?: string;
 }) {
   const [drawing, setDrawing] = useState<Stroke | null>(null);
   const box = useRef<SVGSVGElement>(null);
@@ -43,8 +46,8 @@ export function SharedBoard({ strokes, onStroke, onClear, onClose, label }: {
       <div className="shared-board-bar">
         <span className="gl-who">{label}</span>
         <span className="gl-spacer" />
-        {onClear && <button type="button" className="gl-btn" onClick={onClear}>Clear for everyone</button>}
-        {onClose && <button type="button" className="gl-btn" onClick={onClose}>Close the board</button>}
+        {onClear && <button type="button" className="gl-btn" onClick={onClear}>{clearLabel}</button>}
+        {onClose && <button type="button" className="gl-btn" onClick={onClose}>{closeLabel}</button>}
       </div>
       <svg ref={box} viewBox={`0 0 ${BOARD} ${BOARD}`} className="board-surface shared-board-surface" role="img"
            aria-label={label} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
