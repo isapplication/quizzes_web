@@ -23,6 +23,7 @@ import { MyGoals } from "@/components/MyGoals";
 import { SoloArcade } from "@/components/SoloArcade";
 import { DueReviewShelf } from "@/components/DueReviewShelf";
 import { LevelCard } from "@/components/LevelCard";
+import { StreakBadge } from "@/components/StreakBadge";
 import { CoursePicker } from "@/components/CoursePicker";
 import { StarterShelf } from "@/components/StarterShelf";
 import { TemplateSelector } from "@/components/TemplateSelector";
@@ -662,6 +663,7 @@ function StudentHome() {
       <MyCourses heading={t("myCourses")} />
       <DueReviewShelf heading={t("dueReview")} />
 
+      <StreakBadge url="/api/v1/reports/me/streak" />
       <LevelCard url="/api/v1/reports/me/level" title={t("myLevel")} hideWhenEmpty />
       <MyProgress t={t} />
       <MyChallenge heading={(name) => t("monthChallenge", { name })} />
