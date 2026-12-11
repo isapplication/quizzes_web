@@ -4,12 +4,29 @@ import { useId, useMemo, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { PageHeader } from "@/components/ui/States";
 import { LETTERS, type Letter, MAX_CARDS, parseTally, summarize, summaryText } from "@/lib/paper";
+import { encodeMark, GRID } from "@/lib/paperScan";
+import { PaperScanner } from "@/components/PaperScanner";
 
 export default function PaperPage() {
   return (
     <AppFrame>
       <Paper />
     </AppFrame>
+  );
+}
+
+/** Part run P24: the camera mark, printed once per card in its default (letter A up) orientation; turning the
+ *  whole card to choose a different letter turns the mark with it, which is what the camera reader expects. */
+function CardMark({ card }: { card: number }) {
+  const mark = encodeMark(card, "A");
+  return (
+    <div className="paper-mark" aria-hidden="true">
+      {mark.map((row, r) => (
+        <div key={r} className="paper-mark-row">
+          {row.map((dark, c) => <span key={c} className={"paper-mark-cell" + (dark ? " is-dark" : "")} />)}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -41,6 +58,10 @@ function Paper() {
         .paper-card .b { right: 8px; top: 50%; transform: translateY(-50%) rotate(90deg); }
         .paper-card .c { bottom: 6px; left: 50%; transform: translateX(-50%) rotate(180deg); }
         .paper-card .d { left: 8px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+        .paper-mark { position: absolute; top: 4px; left: 4px; display: grid; grid-template-rows: repeat(${GRID}, 1fr); gap: 0.5px; width: 14%; aspect-ratio: 1; }
+        .paper-mark-row { display: grid; grid-template-columns: repeat(${GRID}, 1fr); gap: 0.5px; }
+        .paper-mark-cell { background: #fff; }
+        .paper-mark-cell.is-dark { background: #000; }
       `}</style>
       <PageHeader title="Paper cards" description="Print a numbered card for every student. Ask a question, they hold up the card with their letter on top, and you tally what you see." />
       <section className="card stack">
@@ -57,7 +78,8 @@ function Paper() {
           <option value="">Not set</option>
           {LETTERS.map((l) => <option key={l} value={l}>{l}</option>)}
         </select>
-        <label htmlFor={id + "-x"}>One line for each card: its number and the letter, like <code>12 b</code></label>
+        <PaperScanner onRead={(card, letter) => setText((t) => t + (t && !t.endsWith("\n") ? "\n" : "") + card + " " + letter + "\n")} />
+        <label htmlFor={id + "-x"}>One line for each card: its number and the letter, like <code>12 b</code>, or scanned above</label>
         <textarea id={id + "-x"} rows={8} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
         {tally.problems.length > 0 && (
           <ul className="alert alert-danger" role="alert">{tally.problems.map((p) => <li key={p}>{p}</li>)}</ul>
@@ -73,6 +95,7 @@ function Paper() {
           <div key={i} className="paper-card">
             <span className="l a">A</span><span className="l b">B</span><span className="l c">C</span><span className="l d">D</span>
             <span className="n">{i + 1}</span>
+            <CardMark card={i + 1} />
           </div>
         ))}
       </div>
