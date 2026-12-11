@@ -12,7 +12,7 @@ import { SKINS } from "@/lib/gameSkin";
 import { writeHideNames } from "@/lib/hideNames";
 import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
-import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme } from "@/lib/build";
+import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
 import { Clock, Users } from "lucide-react";
 
 /** How long a wrong answer can hold a player back on the next question. */
@@ -175,6 +175,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
               <option value="CLIMB">Climb: every team climbs towards the summit</option>
               <option value="MARKET">Market: every team grows a stall</option>
               <option value="TOWER">Tower: the class raises one wall</option>
+              {(Object.keys(STEP_THEMES) as StepTheme[]).map((k) => <option key={k} value={k}>{STEP_THEMES[k].menu}</option>)}
             </select>
             <span className="muted">One goal for the whole class. Skyline is drawn to suit the game look below.</span>
           </fieldset>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { climbLabel, climbPercent, parseBuild, stallLabel, stallSize, towerText, towersUp, vaultLocksOpen, vaultText } from "../../lib/build";
+import { STEPS, STEP_THEMES, climbLabel, climbPercent, isStepTheme, parseBuild, stallLabel, stallSize, stepTeamText, stepText, stepsDone, towerText, towersUp, vaultLocksOpen, vaultText } from "../../lib/build";
 
 const make = (classTotal: number, goal: number, reached = false) =>
   parseBuild({ theme: "VAULT", goal, classTotal, reached, teams: [] })!;
@@ -50,5 +50,34 @@ describe("tower defence wall", () => {
     expect(towersUp(b)).toBe(4);
     expect(towerText(b)).toBe("4 of 10 towers up · 26 to go");
     expect(towerText(parseBuild({ theme: "TOWER", goal: 5, classTotal: 5, reached: true })!)).toContain("gate is safe");
+  });
+
+  it("seven more themes are one picture in ten steps (gap 67)", () => {
+    const themes = Object.keys(STEP_THEMES);
+    expect(themes).toHaveLength(7);
+    for (const t of themes) {
+      expect(isStepTheme(t)).toBe(true);
+      const b = parseBuild({ theme: t, goal: 50, classTotal: 24, teams: [{ team: 1, name: "Red", total: 1 }, { team: 2, name: "Blue", total: 23 }] })!;
+      expect(b.theme).toBe(t);
+      expect(stepsDone(b)).toBe(4);
+      expect(stepText(t as never, b)).toContain("4 of 10");
+      expect(stepText(t as never, b)).toContain("26 to go");
+    }
+  });
+
+  it("a finished step theme says so, never goes past ten, and refuses names it does not know", () => {
+    const b = parseBuild({ theme: "REEF", goal: 5, classTotal: 50, reached: true })!;
+    expect(stepsDone(b)).toBe(STEPS);
+    expect(stepText("REEF", b)).toBe("The reef is alive again!");
+    expect(stepsDone(parseBuild({ theme: "ORBIT", goal: 0, classTotal: 9 })!)).toBe(0);
+    expect(isStepTheme("constructor")).toBe(false);
+    expect(isStepTheme("CASTLE")).toBe(false);
+    expect(parseBuild({ theme: "toString" })!.theme).toBe("SKYLINE");
+  });
+
+  it("a team's share is counted in the theme's own word, singular or plural", () => {
+    const b = parseBuild({ theme: "MARBLES", goal: 10, teams: [{ team: 1, name: "Red", total: 1 }, { team: 2, name: "Blue", total: 3 }] })!;
+    expect(stepTeamText("MARBLES", b.teams[0])).toBe("1 marble");
+    expect(stepTeamText("MARBLES", b.teams[1])).toBe("3 marbles");
   });
 });

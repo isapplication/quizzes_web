@@ -916,6 +916,24 @@
 .tower.is-up { border: 2px solid var(--pc); background: color-mix(in srgb, var(--pc) 70%, transparent); }
 .towers-teams { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
 
+/* Seven more Build Together themes (gap 67): ten steps that fill as the class answers. Theme variables only. */
+.steps { display: grid; gap: 0.75rem; }
+.steps-text { margin: 0; font-weight: 700; text-align: center; }
+.steps-row { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.35rem; align-items: flex-end; justify-content: center; }
+.step { width: clamp(14px, 3vw, 36px); height: clamp(24px, 5vh, 48px); border: 2px dashed var(--line); border-radius: 6px; }
+.step.is-done { border: 2px solid var(--pc); background: color-mix(in srgb, var(--pc) 70%, transparent); }
+.steps-teams { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
+[data-steps="REEF"] .step { border-radius: 50% 50% 4px 4px; height: calc(clamp(24px, 5vh, 48px) + var(--k) * 2px); }
+[data-steps="ORBIT"] .step { border-radius: 4px; height: calc(clamp(18px, 4vh, 36px) + var(--k) * 3px); }
+[data-steps="DIVE"] .step { border-radius: 999px; width: clamp(12px, 2.4vw, 28px); }
+[data-steps="PYRAMID"] .step { border-radius: 2px; width: calc(clamp(14px, 3vw, 36px) + (9 - var(--k)) * 2px); height: clamp(14px, 3vh, 28px); }
+[data-steps="PYRAMID"] .steps-row { flex-direction: column-reverse; align-items: center; }
+[data-steps="TREASURE"] .step { border-radius: 8px; height: clamp(14px, 3vh, 28px); width: clamp(28px, 6vw, 64px); }
+[data-steps="TREASURE"] .steps-row { flex-direction: column-reverse; align-items: center; }
+[data-steps="MAP"] .step { border-radius: 10px 2px 10px 2px; }
+[data-steps="MARBLES"] .step { border-radius: 50%; height: clamp(14px, 3vw, 36px); }
+@media (prefers-reduced-motion: no-preference) { .step.is-done { transition: background-color 0.4s; } }
+
 /* Immersive reader (gap 58): the reader's own text size, spacing and plain font. Theme variables and numbers only. */
 .reader-settings { font-size: 0.9rem; }
 .reader-settings > summary { cursor: pointer; }
