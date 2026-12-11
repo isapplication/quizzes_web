@@ -4,24 +4,25 @@
  * this file only names what it sends and puts it into words. Water never changes a score or a grade (A9).
  */
 
-export type Game = "NONE" | "OASIS" | "PEARL_DIVE";
+export type Game = "NONE" | "OASIS" | "PEARL_DIVE" | "CARAVAN";
 
 /**
  * Part run P26: the words of each game. The engine and its rules are the same; Pearl Dive calls the resource pearls (the
- * API still names it water) and the world a pearl boat.
+ * API still names it water) and the world a pearl boat; Caravan calls it supplies and the world a caravan.
  */
 export const GAME_WORDS: Record<Exclude<Game, "NONE">, { title: string; world: string; resource: string; grows: string }> = {
   OASIS: { title: "Oasis", world: "oasis", resource: "water", grows: "grow an oasis" },
   PEARL_DIVE: { title: "Pearl dive", world: "pearl boat", resource: "pearls", grows: "dive for pearls and fit out a pearl boat" },
+  CARAVAN: { title: "Caravan", world: "caravan", resource: "supplies", grows: "cross the desert and fit out a caravan" },
 };
 
 /** The words of a game; Oasis for anything else, as before P26. */
 export function wordsOf(game: Game | null | undefined) {
-  return game === "PEARL_DIVE" ? GAME_WORDS.PEARL_DIVE : GAME_WORDS.OASIS;
+  return game === "PEARL_DIVE" ? GAME_WORDS.PEARL_DIVE : game === "CARAVAN" ? GAME_WORDS.CARAVAN : GAME_WORDS.OASIS;
 }
 
 /** The games a teacher can choose, in order. */
-export const ARCADE_GAMES = ["OASIS", "PEARL_DIVE"] as const;
+export const ARCADE_GAMES = ["OASIS", "PEARL_DIVE", "CARAVAN"] as const;
 
 /** Part run P44: the games the school has not switched off (`me.school.arcadeGames`), in {@link ARCADE_GAMES} order. */
 export function allowedGames(schoolArcadeGames: string[]): (typeof ARCADE_GAMES)[number][] {

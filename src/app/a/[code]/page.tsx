@@ -381,6 +381,9 @@ export default function AssignmentPage() {
             {info.game === "PEARL_DIVE" && (
               <p className="pub-flush">{t("pearlNote")}</p>
             )}
+            {info.game === "CARAVAN" && (
+              <p className="pub-flush">{t("caravanNote")}</p>
+            )}
             {startable(info) && info.joinAs === "SIGNED_IN" && (
               <>
                 <p>{t("doingAs", { name: info.name ?? "" })}</p>
@@ -781,7 +784,9 @@ function ArcadeVerdict({ feedback }: { feedback: Answered }) {
   const turn = feedback.arcade;
   if (!turn) return null;
   const game = feedback.state.arcade?.game;
-  if (turn.planted) return <div className="pub-fb-note"><Sprout className="inline-icon" aria-hidden="true" /> A {turn.planted.toLowerCase()} {game === "PEARL_DIVE" ? "came up for your pearl boat" : "grew in your oasis"}!</div>;
+  if (turn.planted) return <div className="pub-fb-note"><Sprout className="inline-icon" aria-hidden="true" /> A {turn.planted.toLowerCase()} {
+    game === "PEARL_DIVE" ? "came up for your pearl boat" : game === "CARAVAN" ? "joined your caravan" : "grew in your oasis"
+  }!</div>;
   if (turn.earned > 0) return <div className="pub-fb-note"><ResourceIcon game={game} /> +{waterLabel(turn.earned, game)}</div>;
   return null;
 }
