@@ -3,7 +3,7 @@
  * attempt's score from them. These shape the request and the words; the API checks again.
  */
 export interface MarkedAnswer { number: number; text: string; type: string | null; correct: boolean | null; earned: number;
-  mark: number | null; note: string | null }
+  mark: number | null; note: string | null; given: string | null }
 export interface AnswerSheet { name: string; earned: number; score: number; answers: MarkedAnswer[] }
 
 export const MAX_MARK = 100000;
