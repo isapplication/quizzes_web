@@ -144,6 +144,10 @@ export const studentEn = {
   readAloudOption: "Read questions aloud",
   endGameBtn: "End game",
   endGameConfirm: "End the game now and show the podium?",
+  releaseSelfPacedBtn: "Release to self-paced",
+  releaseSelfPacedConfirm: "End the game now and give stragglers a self-paced, untimed copy of the whole quiz to "
+    + "finish on their own? Its results are separate from this game's report.",
+  releaseSelfPacedDone: "Self-paced copy ready, code {code}:",
   backToQuizzes: "Back to My quizzes",
   leaveLobbyConfirm: "Leave the lobby? Players who joined will be sent away.",
   openSharedBoard: "Open shared whiteboard",
@@ -286,6 +290,10 @@ export const studentEs: Record<StudentKey, string> = {
   readAloudOption: "Leer las preguntas en voz alta",
   endGameBtn: "Terminar juego",
   endGameConfirm: "¿Terminar el juego ahora y mostrar el podio?",
+  releaseSelfPacedBtn: "Liberar a ritmo propio",
+  releaseSelfPacedConfirm: "¿Terminar el juego ahora y dar a los rezagados una copia a su ritmo, sin cronómetro, "
+    + "de todo el cuestionario para terminarla por su cuenta? Sus resultados son aparte del informe de este juego.",
+  releaseSelfPacedDone: "Copia a ritmo propio lista, código {code}:",
   backToQuizzes: "Volver a Mis cuestionarios",
   leaveLobbyConfirm: "¿Salir de la sala de espera? Los jugadores que se unieron serán despedidos.",
   openSharedBoard: "Abrir la pizarra compartida",
@@ -426,6 +434,10 @@ export const studentAr: Record<StudentKey, string> = {
   readAloudOption: "قراءة الأسئلة بصوت عالٍ",
   endGameBtn: "إنهاء اللعبة",
   endGameConfirm: "هل تريد إنهاء اللعبة الآن وعرض المنصة؟",
+  releaseSelfPacedBtn: "التحويل إلى وتيرة ذاتية",
+  releaseSelfPacedConfirm: "هل تريد إنهاء اللعبة الآن ومنح المتأخرين نسخة بوتيرتهم الخاصة وبلا مؤقت من الاختبار "
+    + "كاملاً لإنهائه بمفردهم؟ نتائجها منفصلة عن تقرير هذه اللعبة.",
+  releaseSelfPacedDone: "نسخة الوتيرة الذاتية جاهزة، الرمز {code}:",
   backToQuizzes: "العودة إلى اختباراتي",
   leaveLobbyConfirm: "مغادرة غرفة الانتظار؟ سيُرسَل اللاعبون الذين انضموا بعيدًا.",
   openSharedBoard: "فتح اللوحة البيضاء المشتركة",
@@ -566,6 +578,10 @@ export const studentHi: Record<StudentKey, string> = {
   readAloudOption: "प्रश्न ज़ोर से पढ़ें",
   endGameBtn: "गेम समाप्त करें",
   endGameConfirm: "क्या अभी गेम समाप्त करके पोडियम दिखाया जाए?",
+  releaseSelfPacedBtn: "स्वयं की गति पर भेजें",
+  releaseSelfPacedConfirm: "क्या अभी गेम समाप्त करके पिछड़े विद्यार्थियों को पूरी क्विज़ की स्वयं-गति, बिना समय-सीमा "
+    + "वाली प्रति दी जाए ताकि वे इसे अपने आप पूरा कर सकें? इसके परिणाम इस गेम की रिपोर्ट से अलग हैं।",
+  releaseSelfPacedDone: "स्वयं-गति प्रति तैयार है, कोड {code}:",
   backToQuizzes: "मेरी क्विज़ पर वापस जाएँ",
   leaveLobbyConfirm: "लॉबी छोड़ें? जुड़े हुए खिलाड़ियों को बाहर भेज दिया जाएगा।",
   openSharedBoard: "साझा व्हाइटबोर्ड खोलें",

@@ -23,6 +23,7 @@ import { useGameSound, useLobbyMusic } from "@/lib/gameSound";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { LobbyMusic } from "@/components/live/LobbyMusic";
 import { api } from "@/lib/api";
+import type { AssignmentSummary } from "@/lib/assignments";
 import { connectLive, LiveConnection, LiveMessage, LiveStatus } from "@/lib/live";
 import { ownBrand, ShownBrand, useMe } from "@/lib/me";
 import { GuestHostLink } from "@/components/live/GuestHostLink";
@@ -172,6 +173,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   useOwnerBrand(game?.brand);
   const [status, setStatus] = useState<LiveStatus>("connecting");
   const [error, setError] = useState<string | null>(null);
+  // New gaps run N21: the self-paced copy released when the teacher ends the game early for stragglers.
+  const [released, setReleased] = useState<AssignmentSummary | null>(null);
+  const [releasing, setReleasing] = useState(false);
   const [view, setView] = useState<View>("lobby");
   const [players, setPlayers] = useState<Player[]>([]);
   // The server lists at most 200 names; the count is always the full number.
@@ -438,6 +442,26 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     live.current?.send({ type, ...extra });
   };
 
+  /**
+   * New gaps run N21 (a scoped partial of "convert a live game to self-paced"): ends the game and hands out a
+   * self-paced, untimed copy of the SAME quiz for stragglers to finish on their own. It restarts the whole quiz
+   * rather than resuming exactly what is left, and its results are a separate record from this game's report.
+   */
+  const releaseSelfPaced = async () => {
+    if (!game || !window.confirm(t("releaseSelfPacedConfirm"))) return;
+    setReleasing(true);
+    setError(null);
+    try {
+      const summary = await api<AssignmentSummary>(`/api/v1/live/games/${game.gameId}/release-self-paced`, { method: "POST" });
+      setReleased(summary);
+      send("end");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setReleasing(false);
+    }
+  };
+
   // The family's sounds: the reveal, and a fanfare for the podium. The lobby music is useLobbyMusic's.
   useEffect(() => {
     if (view === "results") sound("reveal");
@@ -492,6 +516,11 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             {t("endGameBtn")}
           </button>
         )}
+        {view !== "podium" && view !== "lobby" && (
+          <button type="button" className="gl-quiet" disabled={releasing} onClick={() => void releaseSelfPaced()}>
+            {t("releaseSelfPacedBtn")}
+          </button>
+        )}
         {(view === "podium" || view === "lobby") && (
           <a className="gl-quiet" href="/home?tab=games"
              onClick={(e) => { if (view === "lobby" && !window.confirm(t("leaveLobbyConfirm"))) e.preventDefault(); }}>
@@ -501,6 +530,12 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       </header>
       <main className="gl-main">
         {error && <div className="gl-alert danger" role="alert">{error}</div>}
+        {released && (
+          <div className="gl-alert" role="status">
+            {t("releaseSelfPacedDone", { code: released.code })}{" "}
+            <a href={released.link} target="_blank" rel="noreferrer">{released.link}</a>
+          </div>
+        )}
         {sharedBoard !== null && (
           <SharedBoard strokes={sharedBoard} label={t("sharedBoard")} clearLabel={t("clearForEveryone")} closeLabel={t("closeTheBoard")}
                        onClear={() => send("clearBoard")} onClose={() => send("closeBoard")} />
