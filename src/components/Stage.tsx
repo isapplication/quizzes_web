@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useState } from "react";
 import type { Band } from "@/lib/gameLook";
+import type { Key } from "@/lib/i18n";
 import { AnswerShape, shapeName, shapeNumber } from "./AnswerShape";
 import { MathText } from "./MathText";
 import { Picture } from "./Picture";
@@ -169,6 +170,36 @@ export function GameTimer({ band, openedAt, closesAt, serverNow }: {
       </svg>
       <span aria-hidden="true">{left}</span>
     </div>
+  );
+}
+
+/**
+ * New gaps run N30: true once the window has scrolled more than a few pixels down, false again once it is back
+ * near the top — for a floating "back to the teacher's slide" button on a tall Lecture slide (a long passage or
+ * a big picture can push the live slide below the fold while the student reads).
+ */
+export function useScrolledAway(threshold = 80): boolean {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    function onScroll() {
+      setAway(window.scrollY > threshold);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [threshold]);
+  return away;
+}
+
+/** New gaps run N30: shown only once the student has scrolled away; jumps back to the top of the slide. */
+export function JumpToSlideButton({ t }: { t: (key: Key, vars?: Record<string, string>) => string }) {
+  const away = useScrolledAway();
+  if (!away) return null;
+  return (
+    <button type="button" className="btn btn-light jump-to-slide"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+      {t("jumpToSlide")}
+    </button>
   );
 }
 

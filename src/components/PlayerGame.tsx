@@ -9,7 +9,7 @@ import { resultText as powerUpResult } from "@/lib/powerUps";
 import { heldTexts, withHeld } from "@/lib/relay";
 import type { QuestionAudio } from "@/lib/media";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GameTile, GameTimer, ordinal, TeamBadge, useCountdown } from "./Stage";
+import { GameTile, GameTimer, JumpToSlideButton, ordinal, TeamBadge, useCountdown } from "./Stage";
 import { AnswerShape, shapeNumber } from "./AnswerShape";
 import { useNumberKeys } from "@/lib/numberKeys";
 import { MathText } from "./MathText";
@@ -674,6 +674,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             )}
             {!compact && <ReaderSettings />}
             {!compact && <CalculatorButton />}
+            {!compact && !ranked && <JumpToSlideButton t={t} />}
             {question.image && pick !== "point" && pick !== "label" && !compact && (question.reveal
               ? <QuestionImageView image={question.image} reveal openedAt={question.talkEndsAt ?? question.openedAt}
                                    closesAt={question.closesAt} serverNow={serverNow} />
