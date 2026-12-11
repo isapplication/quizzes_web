@@ -58,4 +58,14 @@ describe("interface languages", () => {
   it("Part run P25: the shared whiteboard is named in every language", () => {
     for (const l of LOCALES) expect(translate(l.code, "sharedBoard")).toBeTruthy();
   });
+  it("Part run P23 phase 4: the classroom screen's own chrome speaks the teacher's language", () => {
+    for (const l of LOCALES) {
+      expect(translate(l.code, "hideNames")).toBeTruthy();
+      expect(translate(l.code, "showNames")).toBeTruthy();
+      expect(translate(l.code, "endGameBtn")).toBeTruthy();
+      expect(translate(l.code, "endGameConfirm")).toBeTruthy();
+      expect(translate(l.code, "backToQuizzes")).toBeTruthy();
+      expect(translate(l.code, "openSharedBoard")).toBeTruthy();
+    }
+  });
 });

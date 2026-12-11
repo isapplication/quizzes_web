@@ -3,6 +3,7 @@
 import { BoardTiles, Drawn } from "@/components/BoardTiles";
 import { SharedBoard } from "@/components/SharedBoard";
 import type { Stroke } from "@/lib/board";
+import { type Key, translate } from "@/lib/i18n";
 import { ClassPulse } from "@/components/ClassPulse";
 import type { Struggling } from "@/lib/pulse";
 import Link from "next/link";
@@ -147,7 +148,15 @@ type View = "lobby" | "intro" | "question" | "results" | "podium";
  * The host screen of a live game. A signed-in teacher opens it with their own session; a guest (gap 60) opens it with the host
  * link's secret, which is sent as a header and never put in an address the server sees.
  */
-export function HostScreen({ guestKey }: { guestKey?: string }) {
+/**
+ * Part run P23 phase 4: `t`, when passed, speaks the chrome around the classroom screen (status, the Hide/Show names
+ * and End game buttons, the shared whiteboard's controls) in the teacher's chosen language; the question and answer
+ * content stays English, as phase 3 left it for the student's own screens. Omitted, this screen reads as before.
+ */
+export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, vars) }: {
+  guestKey?: string;
+  t?: (key: Key, vars?: Record<string, string>) => string;
+}) {
   const { pin } = useParams<{ pin: string }>();
   const me = useMe();
   const [game, setGame] = useState<Hosted | null>(null);
@@ -442,38 +451,38 @@ export function HostScreen({ guestKey }: { guestKey?: string }) {
         <OwnerBrandMark brand={shown} />
         <span className="gl-spacer" />
         {game && <span className="gl-pill">{game.quizTitle}{game.classCode && <> · Class {game.classCode}</>}</span>}
-        <span className="gl-pill" role="status">{status === "connected" ? "● Live" : status === "reconnecting" ? "Reconnecting…" : status}</span>
+        <span className="gl-pill" role="status">{status === "connected" ? "● " + t("liveStatus") : status === "reconnecting" ? t("reconnecting") : status}</span>
         {playersJoin && (
           <button type="button" className="gl-quiet" aria-pressed={hideNames} onClick={toggleHideNames}>
-            {hideNames ? "Show names" : "Hide names"}
+            {hideNames ? t("showNames") : t("hideNames")}
           </button>
         )}
         <SoundToggle muted={muted} onToggle={toggle} />
         {canSpeak && (
           <label className="gl-quiet gl-read-aloud-option">
-            <input type="checkbox" checked={readAloud} onChange={(e) => setReadAloud(e.target.checked)} /> Read questions aloud
+            <input type="checkbox" checked={readAloud} onChange={(e) => setReadAloud(e.target.checked)} /> {t("readAloudOption")}
           </label>
         )}
         {view !== "podium" && view !== "lobby" && sharedBoard === null && (
-          <button type="button" className="gl-quiet" onClick={() => send("openBoard")}>Open shared whiteboard</button>
+          <button type="button" className="gl-quiet" onClick={() => send("openBoard")}>{t("openSharedBoard")}</button>
         )}
         {view !== "podium" && playersJoin && <HostQuestionsButton qa={qa} open={qaPanel} onToggle={() => setQaPanel((o) => !o)} />}
         {view !== "podium" && view !== "lobby" && (
-          <button type="button" className="gl-quiet" onClick={() => window.confirm("End the game now and show the podium?") && send("end")}>
-            End game
+          <button type="button" className="gl-quiet" onClick={() => window.confirm(t("endGameConfirm")) && send("end")}>
+            {t("endGameBtn")}
           </button>
         )}
         {(view === "podium" || view === "lobby") && (
           <a className="gl-quiet" href="/home?tab=games"
-             onClick={(e) => { if (view === "lobby" && !window.confirm("Leave the lobby? Players who joined will be sent away.")) e.preventDefault(); }}>
-            Back to My quizzes
+             onClick={(e) => { if (view === "lobby" && !window.confirm(t("leaveLobbyConfirm"))) e.preventDefault(); }}>
+            {t("backToQuizzes")}
           </a>
         )}
       </header>
       <main className="gl-main">
         {error && <div className="gl-alert danger" role="alert">{error}</div>}
         {sharedBoard !== null && (
-          <SharedBoard strokes={sharedBoard} label="Shared whiteboard"
+          <SharedBoard strokes={sharedBoard} label={t("sharedBoard")} clearLabel={t("clearForEveryone")} closeLabel={t("closeTheBoard")}
                        onClear={() => send("clearBoard")} onClose={() => send("closeBoard")} />
         )}
         <FairGameNotices held={held} fullAt={fullAt} suspected={suspected} nameOf={nameOf} hideNames={hideNames}
