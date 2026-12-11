@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Course, courseProblem, nextText, progressText } from "../../lib/courseSequence";
+import { type Course, courseProblem, lockedText, nextText, orderText, progressText } from "../../lib/courseSequence";
 
 const step = (title: string, done: boolean) => ({ assignmentId: title, code: title, title, done, mine: false });
 const course = (steps: ReturnType<typeof step>[], next: number): Course => ({ courseId: "c", title: "T", steps, next });
@@ -19,5 +19,20 @@ describe("courses in sequence", () => {
   it("cheers when every step is done and says nothing for no steps", () => {
     expect(nextText(course([step("A", true), step("B", true)], -1))).toBe("You finished every step.");
     expect(nextText(course([], -1))).toBe("");
+  });
+
+  it("says what a locked step waits for in a course that goes in order (Part run P3)", () => {
+    const c = {
+      courseId: "c", title: "Fractions", next: 1, inOrder: true,
+      steps: [
+        { assignmentId: "1", code: "A", title: "Halves", done: true, mine: false, locked: false },
+        { assignmentId: "2", code: "B", title: "Quarters", done: false, mine: false, locked: false },
+        { assignmentId: "3", code: "C", title: "Eighths", done: false, mine: false, locked: true },
+      ],
+    };
+    expect(lockedText(c, 2)).toBe("Opens when you finish Quarters");
+    expect(lockedText(c, 1)).toBeNull();
+    expect(orderText(c)).toContain("In order");
+    expect(orderText({ ...c, inOrder: false })).toBe("Any order");
   });
 });

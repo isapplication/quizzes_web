@@ -9,6 +9,8 @@ export interface CourseStep {
   title: string;
   done: boolean;
   mine: boolean;
+  /** Part run P3: in a course that goes in order, a step after the next one to do: it opens when that one is finished. */
+  locked?: boolean;
 }
 
 export interface Course {
@@ -17,6 +19,8 @@ export interface Course {
   steps: CourseStep[];
   /** The first step a student has not finished (0-based); -1 when all are done, or in a teacher's own list. */
   next: number;
+  /** Part run P3: each step opens only when the one before is finished. */
+  inOrder?: boolean;
 }
 
 export const MIN_STEPS = 2;
@@ -34,6 +38,18 @@ export function courseProblem(title: string, picked: string[]): string | null {
 export function progressText(c: Course): string {
   const done = c.steps.filter((s) => s.done).length;
   return `${done} of ${c.steps.length} done`;
+}
+
+/** Part run P3: the words beside a locked step ("Opens when you finish Fractions 1"), or null when it is open. */
+export function lockedText(c: Course, place: number): string | null {
+  const step = c.steps[place];
+  if (!step?.locked || c.next < 0) return null;
+  return `Opens when you finish ${c.steps[c.next].title}`;
+}
+
+/** Part run P3: how a teacher's course runs, for their list. */
+export function orderText(c: Course): string {
+  return c.inOrder ? "In order: each step opens when the one before is finished" : "Any order";
 }
 
 /** The sentence under a course: what to do next, or that it is finished. */

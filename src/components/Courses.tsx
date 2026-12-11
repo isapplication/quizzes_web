@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { AssignmentSummary } from "@/lib/assignments";
-import { type Course, courseProblem, MAX_STEPS, nextText, progressText } from "@/lib/courseSequence";
+import { type Course, courseProblem, lockedText, MAX_STEPS, nextText, orderText, progressText } from "@/lib/courseSequence";
 
 /** Gap 53, for a student: the courses their class assignments belong to, each step done or not, and the next one. */
 export function MyCourses() {
@@ -24,6 +24,7 @@ export function MyCourses() {
             {c.steps.map((s, i) => (
               <li key={s.assignmentId}>
                 {s.done ? <span>{s.title} <span className="chip chip-ok">Done</span></span>
+                  : s.locked ? <span className="muted">{s.title} <span className="chip">Locked</span> {lockedText(c, i)}</span>
                   : <Link href={"/a/" + s.code}>{s.title}{i === c.next && <span className="badge"> Next</span>}</Link>}
               </li>
             ))}
@@ -41,6 +42,8 @@ export function TeacherCourses({ assignments }: { assignments: AssignmentSummary
   const [courses, setCourses] = useState<Course[]>([]);
   const [title, setTitle] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
+  // Part run P3: each step opens when the one before is finished.
+  const [inOrder, setInOrder] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const load = () => api<Course[]>("/api/v1/course-sequences/mine").then(setCourses).catch(() => setCourses([]));
@@ -54,13 +57,21 @@ export function TeacherCourses({ assignments }: { assignments: AssignmentSummary
     setBusy(true);
     setError(null);
     try {
-      await api("/api/v1/course-sequences", { method: "POST", body: { title: title.trim(), assignmentIds: picked } });
-      setTitle(""); setPicked([]);
+      await api("/api/v1/course-sequences", { method: "POST", body: { title: title.trim(), assignmentIds: picked, inOrder } });
+      setTitle(""); setPicked([]); setInOrder(false);
       await load();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Quizplayo could not make that course.");
     } finally {
       setBusy(false);
+    }
+  }
+  async function switchOrder(c: Course) {
+    try {
+      await api("/api/v1/course-sequences/" + c.courseId + "/in-order", { method: "PUT", body: { on: !c.inOrder } });
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Quizplayo could not change that course.");
     }
   }
   async function remove(courseId: string) {
@@ -77,7 +88,12 @@ export function TeacherCourses({ assignments }: { assignments: AssignmentSummary
       <summary><strong>Courses</strong> <span className="muted">(several assignments in order)</span></summary>
       {courses.map((c) => (
         <div key={c.courseId} className="row" style={{ gap: 8, justifyContent: "space-between" }}>
-          <span><strong>{c.title}</strong> <span className="muted">{c.steps.map((s) => s.title).join(" → ")}</span></span>
+          <span><strong>{c.title}</strong> <span className="muted">{c.steps.map((s) => s.title).join(" → ")}</span>
+            <br /><span className="hint">{orderText(c)}</span></span>
+          <label className="check">
+            <input type="checkbox" checked={!!c.inOrder} onChange={() => void switchOrder(c)} />
+            <span>In order<span className="sr-only"> for the course {c.title}</span></span>
+          </label>
           <button type="button" className="btn btn-light" onClick={() => void remove(c.courseId)}>Delete<span className="sr-only"> the course {c.title}</span></button>
         </div>
       ))}
@@ -94,6 +110,10 @@ export function TeacherCourses({ assignments }: { assignments: AssignmentSummary
               </label>
             ))}
           </fieldset>
+          <label className="check">
+            <input type="checkbox" checked={inOrder} onChange={(e) => setInOrder(e.target.checked)} />
+            <span>In order: a step opens only when the one before is finished</span>
+          </label>
           {error && <p className="hint hint-danger" role="alert">{error}</p>}
           <button type="submit" className="btn" disabled={busy}>{busy ? "Making…" : "Make the course"}</button>
         </form>
