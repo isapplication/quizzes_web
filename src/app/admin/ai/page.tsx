@@ -6,8 +6,8 @@ import { forgetAiStatus } from "@/components/AiOffNotice";
 import { api, ApiError } from "@/lib/api";
 import {
   type AiForm, type AiSettings, type AiTestResult, canKeepKey, chosenModel, consentText, formProblem,
-  initialForm, LIMIT_MAX, LIMIT_MIN, maskedKey, OTHER_MODEL, priceText, type ProviderId, providerModelText, saveBody,
-  testBody,
+  initialForm, LIMIT_MAX, LIMIT_MIN, maskedKey, OTHER_MODEL, PROVIDER_NAMES, priceText, type ProviderId,
+  providerModelText, saveBody, testBody,
 } from "@/lib/aiSettings";
 import { money } from "@/lib/aiStudio";
 import { isSchoolAdmin, useMe } from "@/lib/me";
@@ -34,7 +34,7 @@ function AiSettingsView() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [test, setTest] = useState<AiTestResult | null>(null);
-  const [busy, setBusy] = useState<"save" | "test" | "remove" | "enabled" | null>(null);
+  const [busy, setBusy] = useState<"save" | "test" | "remove" | "enabled" | "allowed" | null>(null);
 
   const show = useCallback((s: AiSettings) => {
     setSettings(s);
@@ -164,6 +164,25 @@ function AiSettingsView() {
     setBusy(null);
   }
 
+  /** New gaps run N26: narrow which provider teachers' own admin may pick; an empty tick list allows every provider. */
+  async function toggleAllowed(id: ProviderId, allow: boolean) {
+    if (!settings) return;
+    const next = allow
+      ? [...settings.allowedProviders, id]
+      : settings.allowedProviders.filter((p) => p !== id);
+    setBusy("allowed");
+    setError(null);
+    setNotice(null);
+    try {
+      show(await api<AiSettings>("/api/v1/admin/ai/allowed-providers", { method: "PUT", body: { providers: next } }));
+      setNotice(next.length === 0 ? "Every AI provider is allowed again."
+          : "AI settings is narrowed to " + next.map((p) => PROVIDER_NAMES[p]).join(", ") + ".");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "IS Quiz could not change the allowed providers. Please try again.");
+    }
+    setBusy(null);
+  }
+
   return (
     <div className="stack">
       {header}
@@ -213,6 +232,22 @@ function AiSettingsView() {
           </p>
         )}
       </section>
+
+      {settings.workspaceKind === "SCHOOL" && (
+        <section className="card stack" aria-labelledby={id + "-allowed"}>
+          <h2 id={id + "-allowed"}>Allowed AI providers</h2>
+          <p className="muted">
+            Narrow which provider AI settings may be saved with. Leave every box unticked to allow any of them.
+          </p>
+          {(Object.keys(PROVIDER_NAMES) as ProviderId[]).map((pid) => (
+            <label key={pid} className="check">
+              <input type="checkbox" checked={settings.allowedProviders.includes(pid)} disabled={busy === "allowed"}
+                     onChange={(e) => void toggleAllowed(pid, e.target.checked)} />
+              <span>{PROVIDER_NAMES[pid]}</span>
+            </label>
+          ))}
+        </section>
+      )}
 
       <form className="card stack" onSubmit={save} noValidate aria-labelledby={id + "-form"}>
         <h2 id={id + "-form"}>{settings.configured ? "Change your AI provider" : "Add your AI provider"}</h2>

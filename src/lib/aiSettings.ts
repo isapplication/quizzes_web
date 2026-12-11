@@ -43,9 +43,12 @@ export interface AiSettings {
   updatedAt: string | null;
   updatedByName: string | null;
   workspaceKind: "SCHOOL" | "INDEPENDENT";
+  /** Already narrowed to allowedProviders, when the admin has set any (N26). */
   providers: AiProvider[];
   /** New gaps run N20: the admin's own switch for AI school-wide; a key may be set while this is off. */
   enabled: boolean;
+  /** New gaps run N26: the provider ids AI settings is narrowed to; empty means every provider is allowed. */
+  allowedProviders: ProviderId[];
 }
 
 /** POST /api/v1/admin/ai/test: an answer, not an error, even when the provider refused the key. */

@@ -22,7 +22,7 @@ const other: AiProvider = {
 const notSetUp: AiSettings = {
   configured: false, provider: null, model: null, baseUrl: null, keyLast4: null, vision: null, pdf: null,
   monthlyLimitUsd: null, spentThisMonthUsd: 0, consentAt: null, consentByName: null, updatedAt: null, updatedByName: null,
-  workspaceKind: "SCHOOL", providers: [openai, other], enabled: true,
+  workspaceKind: "SCHOOL", providers: [openai, other], enabled: true, allowedProviders: [],
 };
 const saved: AiSettings = { ...notSetUp, configured: true, provider: "OPENAI", model: "gpt-5", keyLast4: "x9Qa",
   vision: true, pdf: true, monthlyLimitUsd: 25, spentThisMonthUsd: 1.23 };
