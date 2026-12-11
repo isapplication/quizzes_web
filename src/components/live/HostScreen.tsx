@@ -106,6 +106,12 @@ interface Ranked {
   item?: string;
 }
 
+/** New gaps run N5: podium titles beyond the plain rank, each absent when nobody earned it. */
+interface PodiumTitles {
+  fastest?: { id: string; name: string };
+  mostImproved?: { id: string; name: string };
+}
+
 interface Question extends HostQuestion {
   total: number;
   visual?: string | null;
@@ -181,7 +187,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const [suspected, setSuspected] = useState<Suspected[]>([]);
   const [closed, setClosed] = useState<Closed | null>(null);
   const [podium, setPodium] = useState<{ top: Ranked[]; leaderboard: Ranked[]; teams?: TeamStanding[];
-    ranked?: boolean; summary?: SummaryRow[]; bestPlayers?: BestPlayer[] } | null>(null);
+    ranked?: boolean; summary?: SummaryRow[]; bestPlayers?: BestPlayer[]; titles?: PodiumTitles } | null>(null);
   const [teamNames, setTeamNames] = useState<string[]>([]);
   const [teamDevices, setTeamDevices] = useState("EACH");
   const [teamTalk, setTeamTalk] = useState(0);
@@ -389,7 +395,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       case "podium":
         if (m.build) setBuild(parseBuild(m.build));
         setPodium({ top: (m.top as Ranked[]) ?? [], leaderboard: (m.leaderboard as Ranked[]) ?? [], teams: (m.teams as TeamStanding[]) ?? undefined,
-          ranked: m.ranked !== false, summary: m.summary as SummaryRow[] | undefined, bestPlayers: m.bestPlayers as BestPlayer[] | undefined });
+          ranked: m.ranked !== false, summary: m.summary as SummaryRow[] | undefined, bestPlayers: m.bestPlayers as BestPlayer[] | undefined,
+          titles: m.titles as PodiumTitles | undefined });
         setView("podium");
         break;
       case "error":
@@ -769,6 +776,12 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               </div>
             )}
             <Podium top={podium.top} grade={look} band={band} nameOf={nameOf} />
+            {podium.titles && (podium.titles.fastest || podium.titles.mostImproved) && (
+              <ul className="gl-row center podium-titles" aria-label="Other podium titles">
+                {podium.titles.fastest && <li className="chip chip-ok">⚡ Fastest: {hideNames ? "a player" : podium.titles.fastest.name}</li>}
+                {podium.titles.mostImproved && <li className="chip chip-ok">📈 Most improved: {hideNames ? "a player" : podium.titles.mostImproved.name}</li>}
+              </ul>
+            )}
             <div className="gl-row center">
               {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
             </div>

@@ -155,6 +155,8 @@
 .gl-player .gl-main { gap: 14px; padding: 6px 16px 20px; max-width: 560px; }
 .gl-compact .gl-main { gap: 6px; padding: 4px 8px 8px; }
 .gl-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px clamp(10px, 1.6cqi, 28px); }
+/* New gaps run N5: the podium's "Fastest"/"Most improved" chips sit in a plain row with no list styling. */
+.podium-titles { list-style: none; margin: 0; padding: 0; }
 .gl-row.center { justify-content: center; }
 
 .gl-card { background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); box-shadow: 0 var(--depth) 0 var(--card-edge); }
