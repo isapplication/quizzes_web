@@ -401,7 +401,7 @@ function People() {
         <section className="card adm-setting" aria-labelledby="adjustments-title">
           <div>
             <h2 id="adjustments-title">Live game adjustments</h2>
-            <p className="hint">Teachers may give a student extra time, fewer choices, read-aloud or a hidden timer in live games, from the student&apos;s report. Only that student&apos;s device changes, and no reason is stored.</p>
+            <p className="hint">Teachers may give a student extra time, fewer choices, read-aloud or a hidden timer in live games (extra time also on timed tests), from the student&apos;s report. Only that student&apos;s device changes, and no reason is stored.</p>
           </div>
           <label className="check">
             <input type="checkbox" checked={adjustmentsOn} onChange={(e) => saveAdjustmentsOn(e.target.checked)} />
