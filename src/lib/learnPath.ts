@@ -60,3 +60,12 @@ export function climbText(answered: number, percent: number, goalPercent: number
   if (n === 0) return "At the " + goalPercent + "% goal. Keep it fresh.";
   return n + (n === 1 ? " right answer" : " right answers") + " in a row reaches " + goalPercent + "%.";
 }
+
+/**
+ * Part run P4: the skill a "Practise this now" button starts solo practice on (the solo arcade, gap 35), or null when there
+ * is nothing to practise: everything is mastered, or the path is empty.
+ */
+export function practiseNow(path: Step[]): { standard: string } | null {
+  const next = nextStep(path);
+  return next ? { standard: next.standard } : null;
+}
