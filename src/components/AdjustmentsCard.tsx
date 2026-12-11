@@ -6,6 +6,7 @@ import { type Adjustment, adjustmentSummary, EXTRA_TIME_CHOICES } from "@/lib/ad
 
 /**
  * The teacher's card on a student's report: extra time, fewer choices, read aloud and a hidden timer in live games.
+ * Part run P22: the extra time also lengthens the student's clock on a timed test (hand-in with a time limit).
  * Only this student's teachers and the school's admins see it; no reason is asked for or stored.
  */
 export function AdjustmentsCard({ studentId, name }: { studentId: string; name: string }) {
@@ -67,7 +68,7 @@ export function AdjustmentsCard({ studentId, name }: { studentId: string; name: 
                     onChange={(e) => setDraft({ ...draft, extraTimePct: Number(e.target.value) })} aria-describedby="adj-extra-hint">
               {EXTRA_TIME_CHOICES.map((x) => <option key={x} value={x}>{x === 0 ? "None" : `+${x}%`}</option>)}
             </select>
-            <span id="adj-extra-hint" className="muted">The class waits for them; the extra time never costs points.</span>
+            <span id="adj-extra-hint" className="muted">In live games the class waits for them; on a timed test their clock is longer by as much. It never costs points.</span>
           </div>
           <Check id="adj-fewer" label="Fewer choices" hint="One wrong answer is taken away on questions with 4 or more answers."
                  checked={draft.fewerChoices} onChange={(v) => setDraft({ ...draft, fewerChoices: v })} />
