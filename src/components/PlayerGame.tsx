@@ -36,6 +36,7 @@ import { PassageView, ReactionButtons } from "@/components/live/SlideExtras";
 import { type ShownPicture } from "@/lib/media";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ReaderSettings } from "@/components/ReaderSettings";
+import { CalculatorButton } from "@/components/Calculator";
 import { questionSpeech, ReadAloudButton, useAutoRead } from "@/lib/readAloud";
 import type { ShownBrand } from "@/lib/me";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
@@ -672,6 +673,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               </div>
             )}
             {!compact && <ReaderSettings />}
+            {!compact && <CalculatorButton />}
             {question.image && pick !== "point" && pick !== "label" && !compact && (question.reveal
               ? <QuestionImageView image={question.image} reveal openedAt={question.talkEndsAt ?? question.openedAt}
                                    closesAt={question.closesAt} serverNow={serverNow} />

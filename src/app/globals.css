@@ -78,6 +78,26 @@ svg.lucide { flex: none; stroke-width: 1.75; }
 .btn-ghost:hover:not(:disabled) { --btn-bg: color-mix(in oklab, var(--ink) 6%, transparent); }
 .btn-danger { --btn-bg: var(--danger); --btn-fg: var(--on-danger); --btn-border: transparent; }
 .btn-danger:hover:not(:disabled) { --btn-bg: color-mix(in oklab, var(--danger), black 10%); }
+
+/* N29: the on-screen calculator overlay, opened from a small toolbar button. */
+.calculator-pop { position: relative; }
+.calculator-pop > summary { list-style: none; cursor: pointer; display: inline-flex; padding: var(--space-2); border-radius: var(--radius-sm); }
+.calculator-pop > summary::-webkit-details-marker { display: none; }
+.calculator-pop > summary:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.calculator-pop[open] > summary { background: color-mix(in oklab, var(--ink) 10%, transparent); }
+.calculator {
+  position: absolute; right: 0; top: 100%; z-index: 20; margin-top: var(--space-2); width: 220px;
+  padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-2);
+}
+.calculator-display {
+  display: block; text-align: right; font-size: var(--text-lg); font-variant-numeric: tabular-nums;
+  padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2); border-radius: var(--radius-sm);
+  background: var(--surface-sunken); overflow-x: auto; white-space: nowrap;
+}
+.calculator-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.calculator-grid .btn { padding: var(--space-2); min-height: 36px; }
+.calculator-zero { grid-column: span 2; }
 .btn-sm { min-height: var(--control-h-sm); padding: var(--space-1) var(--space-3); font-size: var(--text-xs); }
 .btn-icon { min-width: var(--control-h); padding: 0; }
 .btn-icon.btn-sm { min-width: var(--control-h-sm); }

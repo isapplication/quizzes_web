@@ -33,6 +33,7 @@ import { PassageView, SlideMedia } from "@/components/live/SlideExtras";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { TestClock } from "@/components/TestClock";
 import { ReaderSettings } from "@/components/ReaderSettings";
+import { CalculatorButton } from "@/components/Calculator";
 import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
 import { useNumberKeys } from "@/lib/numberKeys";
 import { RecordingBox } from "@/components/RecordingBox";
@@ -523,6 +524,7 @@ export default function AssignmentPage() {
               <ReadAloudButton text={questionSpeech(q.text, q.choices, q.choiceImages)} />
             </div>
             <ReaderSettings />
+            <CalculatorButton />
             {pick !== "point" && pick !== "label" && <Picture picture={q.image} className="stage-q-picture" main />}
             <QuestionSound audio={q.audio} dark />
             {pick === "one" && (
