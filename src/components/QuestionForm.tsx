@@ -117,6 +117,13 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
         <AudioField value={q.payload.audio ?? null} onChange={(audio) => setPayload({ audio })} />
       </div>
       <PassageFields passage={q.payload.passage ?? null} onChange={(passage) => setPayload({ passage })} previousPassage={previousPassage} />
+      {!slide && (
+        <label className="row">
+          <input type="checkbox" checked={q.payload.recordingRequired === true}
+                 onChange={(e) => setPayload({ recordingRequired: e.target.checked ? true : undefined })} />
+          Students must add a recording to this question (a sound, a video, a photo or a drawing)
+        </label>
+      )}
 
       {(q.type === "QUIZ" || q.type === "TRUE_FALSE" || q.type === "MULTI_SELECT" || q.type === "POLL") && (
         <ChoiceFields q={q} onChange={onChange} pictures={pictures} />

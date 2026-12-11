@@ -35,6 +35,8 @@ import { TestClock } from "@/components/TestClock";
 import { ReaderSettings } from "@/components/ReaderSettings";
 import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
 import { useNumberKeys } from "@/lib/numberKeys";
+import { RecordingBox } from "@/components/RecordingBox";
+import { missingNumbers, needsRecording, stillMissing } from "@/lib/recordingRequired";
 
 /** This device's key for the attempt at one assignment, kept so a reload carries on. */
 /** Students can start or carry on: open, or past the due time with late work taken (gap 2). */
@@ -78,6 +80,8 @@ export default function AssignmentPage() {
   const [lastType, setLastType] = useState<string | null>(null);
   const [nickname, setNickname] = useState("");
   const [busy, setBusy] = useState(false);
+  // Part run P16: the places this page has sent a required recording for.
+  const [sentRec, setSentRec] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [key, setKey] = useState<string | null>(null);
   // Arcade (V64): the build break this device closed (by its answers count), the item just built, and its own error.
@@ -426,6 +430,10 @@ export default function AssignmentPage() {
               <span>{handInMode ? savedText(state) : q.type === "CARD" ? state.correct + " known so far" : state.score + " points so far"}</span>
             </div>
             {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} />}
+            {handInMode && key && needsRecording(state, q.index) && (
+              <div className="card"><RecordingBox key={"need-" + q.index} code={code} attemptKey={key} index={q.index} required
+                                                   onSent={() => setSentRec((s) => [...s, q.index])} /></div>
+            )}
             {feedback && (
               <div className={"feedback assignment-feedback " + (feedback.correct ? "ok" : comesBack ? "neutral" : "no")} role="status">
                 {feedback.correct ? <><Check className="inline-icon" aria-hidden="true" />All right</>
@@ -463,6 +471,10 @@ export default function AssignmentPage() {
               <span>{handInMode ? savedText(state) : rightSoFar(state)}</span>
             </div>
             {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} />}
+            {handInMode && key && needsRecording(state, q.index) && (
+              <div className="card"><RecordingBox key={"need-" + q.index} code={code} attemptKey={key} index={q.index} required
+                                                   onSent={() => setSentRec((s) => [...s, q.index])} /></div>
+            )}
             <article className="assignment-slide">
               <h1>{q.title}</h1>
               {q.text && <p><MathText text={q.text} /></p>}
@@ -485,6 +497,10 @@ export default function AssignmentPage() {
               <span>{handInMode ? savedText(state) : rightSoFar(state)}</span>
             </div>
             {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} />}
+            {handInMode && key && needsRecording(state, q.index) && (
+              <div className="card"><RecordingBox key={"need-" + q.index} code={code} attemptKey={key} index={q.index} required
+                                                   onSent={() => setSentRec((s) => [...s, q.index])} /></div>
+            )}
             {/* Gap 10: a clip to watch first, shown above the question. */}
             {q.video && <SlideMedia video={q.video} title={"Question " + (q.index + 1)} />}
             <PassageView passage={q.passage} />
@@ -600,10 +616,15 @@ export default function AssignmentPage() {
             )}
             {feedback.explanation && <div className="card">{feedback.explanation}</div>}
             {feedback.steps && <Steps steps={feedback.steps} />}
+            {key && state.question && !comesBack && needsRecording(state, state.question.index) && (
+              <div className="card"><RecordingBox key={"need-" + state.question.index} code={code} attemptKey={key} index={state.question.index}
+                                                   required onSent={() => setSentRec((s) => [...s, (state.question as { index: number }).index])} /></div>
+            )}
             {key && state.question && !retry && !comesBack && <WorkBox key={state.question.index} code={code} attemptKey={key} index={state.question.index} />}
             {key && state.question && !retry && !comesBack && <DiscussionBox key={"d" + state.question.index} code={code} attemptKey={key} index={state.question.index} />}
             <div className="row pub-center-row">
-              <button type="button" className="btn btn-primary pub-play-btn" onClick={next} autoFocus>
+              <button type="button" className="btn btn-primary pub-play-btn" onClick={next} autoFocus
+                      disabled={!!key && !!state.question && !comesBack && stillMissing(state, state.question.index, sentRec)}>
                 {feedback.state.finished ? "See how you did" : "Next question"}
               </button>
             </div>
@@ -613,6 +634,11 @@ export default function AssignmentPage() {
         {state && review && handInMode && (
           <section className="stack hand-in-review" aria-labelledby="review-title">
             <h1 id="review-title" className="pub-start-title">Check your answers</h1>
+            {missingNumbers(state, sentRec).length > 0 && (
+              <p className="alert alert-warning" role="status">
+                Your teacher asks for a recording on question {missingNumbers(state, sentRec).join(", ")}. Go back to add it before you hand in.
+              </p>
+            )}
             <p className="pub-flush">{handInText(state.total, state.saved)}</p>
             <ol className="hand-in-list">
               {reviewRows(state.total, state.saved).map((row) => (

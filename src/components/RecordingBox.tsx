@@ -9,7 +9,13 @@ import { WorkDrawPad } from "@/components/WorkDrawPad";
  * Gaps 19, 20 and 22: a student adds a sound, a video or a photo to the question they just answered. The browser's own
  * recorder is used; nothing leaves the device until the student presses Send, and only their teacher can play it.
  */
-export function RecordingBox({ code, attemptKey, index }: { code: string; attemptKey: string; index: number }) {
+export function RecordingBox({ code, attemptKey, index, onSent, required = false }: {
+  code: string; attemptKey: string; index: number;
+  /** Part run P16: told once a recording is kept. */
+  onSent?: () => void;
+  /** Part run P16: this question needs a recording, so the words say so. */
+  required?: boolean;
+}) {
   const [recording, setRecording] = useState<"AUDIO" | "VIDEO" | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [taken, setTaken] = useState<{ kind: RecordingKind; blob: Blob; url: string } | null>(null);
@@ -107,6 +113,7 @@ export function RecordingBox({ code, attemptKey, index }: { code: string; attemp
       await api("/api/v1/assignments/play/" + code + "/recording", { method: "POST", body: form });
       setSent(taken.kind);
       forget();
+      onSent?.();
     } catch (e) {
       setProblem(e instanceof ApiError ? e.message : "Quizplayo could not send it. Try again.");
     } finally {
@@ -116,7 +123,8 @@ export function RecordingBox({ code, attemptKey, index }: { code: string; attemp
 
   return (
     <div className="stack recording-box">
-      <p className="hint">Or add a sound, a video, a photo or a drawing. Only your teacher can hear or see it.</p>
+      <p className="hint">{required ? "Your teacher asks for a recording here: add a sound, a video, a photo or a drawing. Only your teacher can hear or see it."
+        : "Or add a sound, a video, a photo or a drawing. Only your teacher can hear or see it."}</p>
       {drawingOpen && !taken && (
         <WorkDrawPad onCancel={() => setDrawingOpen(false)} onDone={(png) => {
           setDrawingOpen(false);
