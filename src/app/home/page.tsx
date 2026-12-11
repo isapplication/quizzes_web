@@ -500,39 +500,70 @@ interface GameSummary {
   createdAt: string;
   requireSignIn: boolean;
   mode: string;
+  /** New gaps run N13: hidden from this list unless "Show archived" is on; the game and its data are unchanged. */
+  archived: boolean;
 }
 
 function Games() {
   const [games, setGames] = useState<GameSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showArchived, setShowArchived] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
 
-  useEffect(() => {
-    api<GameSummary[]>("/api/v1/live/games/mine").then(setGames)
+  const load = useCallback(() => {
+    api<GameSummary[]>("/api/v1/live/games/mine" + (showArchived ? "?includeArchived=true" : "")).then(setGames)
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your games."));
-  }, []);
+  }, [showArchived]);
+  useEffect(load, [load]);
+
+  async function setArchived(g: GameSummary, archived: boolean) {
+    setBusy(g.gameId);
+    try {
+      await api("/api/v1/live/games/" + g.gameId + "/archived", { method: "PUT", body: { archived } });
+      load();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not change this game's report.");
+    } finally {
+      setBusy(null);
+    }
+  }
 
   if (error) return <div className="alert alert-danger">{error}</div>;
   if (!games) return <LoadingState rows={3} label="Loading your games" />;
-  if (games.length === 0) {
+  if (games.length === 0 && !showArchived) {
     return <EmptyState title="No games yet">Host a quiz from My quizzes; its report appears here when it ends.</EmptyState>;
   }
   return (
-    <div className="table-scroll">
-      <table>
-        <thead><tr><th>Quiz</th><th>Date</th><th>Players</th><th>Who could join</th><th>Status</th><th /></tr></thead>
-        <tbody>
-          {games.map((g) => (
-            <tr key={g.gameId}>
-              <td>{g.quizTitle}{g.mode && g.mode !== "CLASSIC" && <> <span className="chip">{GAME_MODES.find((m) => m.value === g.mode)?.label ?? g.mode}</span></>}</td>
-              <td>{new Date(g.createdAt).toLocaleString()}</td>
-              <td>{g.players}</td>
-              <td>{g.requireSignIn ? "Signed-in students" + (g.classCode ? " of " + g.classCode : "") : "Anyone with the PIN"}</td>
-              <td>{g.status === "FINISHED" ? "Finished" : g.status === "RUNNING" ? "Playing" : g.status === "LOBBY" ? "Waiting" : "Ended"}</td>
-              <td>{g.status === "FINISHED" && <Link href={"/teacher/games/" + g.gameId}>Report</Link>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="stack con-stack-sm">
+      <label className="row con-tight">
+        <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
+        Show hidden reports
+      </label>
+      <div className="table-scroll">
+        <table>
+          <thead><tr><th>Quiz</th><th>Date</th><th>Players</th><th>Who could join</th><th>Status</th><th /><th /></tr></thead>
+          <tbody>
+            {games.map((g) => (
+              <tr key={g.gameId}>
+                <td>{g.quizTitle}{g.mode && g.mode !== "CLASSIC" && <> <span className="chip">{GAME_MODES.find((m) => m.value === g.mode)?.label ?? g.mode}</span></>}
+                  {g.archived && <> <span className="chip">Hidden</span></>}</td>
+                <td>{new Date(g.createdAt).toLocaleString()}</td>
+                <td>{g.players}</td>
+                <td>{g.requireSignIn ? "Signed-in students" + (g.classCode ? " of " + g.classCode : "") : "Anyone with the PIN"}</td>
+                <td>{g.status === "FINISHED" ? "Finished" : g.status === "RUNNING" ? "Playing" : g.status === "LOBBY" ? "Waiting" : "Ended"}</td>
+                <td>{g.status === "FINISHED" && <Link href={"/teacher/games/" + g.gameId}>Report</Link>}</td>
+                <td>
+                  {g.status === "FINISHED" && (
+                    <button type="button" className="btn btn-light btn-sm" disabled={busy === g.gameId} onClick={() => setArchived(g, !g.archived)}>
+                      {g.archived ? "Unhide" : "Hide"}
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
