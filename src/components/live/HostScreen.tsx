@@ -18,6 +18,7 @@ import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/com
 import { finishLabel, lookBand, lookWords, type Band } from "@/lib/gameLook";
 import { useGameSkin } from "@/lib/gameSkin";
 import { readHideNames, shownName, writeHideNames } from "@/lib/hideNames";
+import { readQuietMode, writeQuietMode } from "@/lib/quietMode";
 import { useGameSound, useLobbyMusic } from "@/lib/gameSound";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { LobbyMusic } from "@/components/live/LobbyMusic";
@@ -212,6 +213,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   // Gap 13: the class screen may hide student names (display only); each player is then "Player N" by join order.
   const [hideNames, setHideNames] = useState(false);
   useEffect(() => setHideNames(readHideNames(pin)), [pin]);
+  // New gaps run N1: one switch that turns off sound, animation and decorative chrome at once.
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => setQuiet(readQuietMode(pin)), [pin]);
   // Gap 57, keyboard-only host: N or the right arrow presses the screen's main "next" button.
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -233,7 +237,13 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const band = lookBand(look);
   const words = lookWords(band);
   const { sound, muted, toggle } = useGameSound(band);
-  const lobbyMusic = useLobbyMusic(band, view === "lobby" && !!game, muted);
+  const toggleQuiet = () => {
+    const next = !quiet;
+    writeQuietMode(pin, next);
+    setQuiet(next);
+    if (next && !muted) toggle();
+  };
+  const lobbyMusic = useLobbyMusic(band, view === "lobby" && !!game, muted || quiet);
   const live = useRef<LiveConnection | null>(null);
   const serverNow = useCallback(() => live.current?.serverNow() ?? Date.now(), []);
 
@@ -446,7 +456,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const lastQuestion = closed?.last ?? false;
 
   return (
-    <GameLook grade={look} kind="host" background={shown.backgroundUrl} skin={skin}>
+    <GameLook grade={look} kind="host" background={shown.backgroundUrl} skin={skin} quiet={quiet}>
       <header className="gl-bar">
         <OwnerBrandMark brand={shown} />
         <span className="gl-spacer" />
@@ -458,6 +468,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </button>
         )}
         <SoundToggle muted={muted} onToggle={toggle} />
+        <button type="button" className="gl-quiet" aria-pressed={quiet} onClick={toggleQuiet} title="Turn off sound, animation and decorative chrome at once">
+          {quiet ? "Quiet mode: on" : "Quiet mode"}
+        </button>
         {canSpeak && (
           <label className="gl-quiet gl-read-aloud-option">
             <input type="checkbox" checked={readAloud} onChange={(e) => setReadAloud(e.target.checked)} /> {t("readAloudOption")}
@@ -706,7 +719,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
 
         {view === "podium" && podium && building && build && (
           <>
-            {build.reached && <Confetti band={band} />}
+            {build.reached && !quiet && <Confetti band={band} />}
             <h1 className="gl-title">The finished skyline</h1>
             <p className="sky-outcome" role="status">{goalOutcome(build)}</p>
             <Skyline build={build} band={band} caption={(t) => t.badgeLabel && (
@@ -721,7 +734,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         {view === "podium" && podium && podium.ranked === false && !building && (
           <>
             {/* Grade-fit (wave 1, F4c): a game with no places ends with a class celebration. */}
-            {mode !== "LECTURE" && <Confetti band={band} />}
+            {mode !== "LECTURE" && !quiet && <Confetti band={band} />}
             <h1 className="gl-title">{mode === "LECTURE" ? <>That&apos;s the end of the lecture</> : "Well done, everyone!"}</h1>
             <LectureSummary rows={podium.summary ?? []} />
             <div className="gl-row center">
@@ -732,7 +745,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
 
         {view === "podium" && podium && podium.ranked !== false && (
           <>
-            <Confetti band={band} />
+            {!quiet && <Confetti band={band} />}
             <h1 className="gl-title">{!playersJoin ? "The class finished!" : words.podium}</h1>
             {podium.teams && podium.teams.length > 0 && (
               <div style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}>
