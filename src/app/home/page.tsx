@@ -27,6 +27,9 @@ import { CoursePicker } from "@/components/CoursePicker";
 import { StarterShelf } from "@/components/StarterShelf";
 import { TemplateSelector } from "@/components/TemplateSelector";
 import { normalizePin } from "@/lib/pin";
+import { LanguagePicker } from "@/components/LanguagePicker";
+import { dirOf, type Key } from "@/lib/i18n";
+import { useLocale } from "@/lib/useLocale";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel, QuizSummary } from "@/lib/content";
 import { AssignmentSummary, dueSoonText, dueText, MyAssignment, opensText, rightText, scheduleText } from "@/lib/assignments";
@@ -576,7 +579,7 @@ function TeacherAssignments() {
 }
 
 /** A student's own class assignments, with where they are in each. */
-function MyAssignments() {
+function MyAssignments({ t }: { t: (key: Key, vars?: Record<string, string>) => string }) {
   const [list, setList] = useState<MyAssignment[] | null>(null);
 
   useEffect(() => {
@@ -586,24 +589,24 @@ function MyAssignments() {
   if (!list || list.length === 0) return null;
   return (
     <section className="stack" aria-labelledby="my-assignments">
-      <h2 id="my-assignments">Your assignments</h2>
+      <h2 id="my-assignments">{t("yourAssignments")}</h2>
       <ul className="assignment-list">
         {list.map((a) => (
           <li key={a.code}>
             <div>
               <strong>{a.title}</strong>
               <div className="muted" style={{ fontSize: 14 }}>
-                {a.questions} questions{a.dueAt && <> · {dueText(a.dueAt)}</>}
-                {a.status === "DONE" && <> · {[a.scored !== undefined ? rightText(a) : a.correct + " right", a.score + " points"]
+                {t("questionCount", { n: String(a.questions) })}{a.dueAt && <> · {dueText(a.dueAt)}</>}
+                {a.status === "DONE" && <> · {[a.scored !== undefined ? rightText(a) : t("rightCount", { n: String(a.correct) }), t("pointsCount", { n: String(a.score) })]
                   .filter(Boolean).join(", ")}</>}
               </div>
             </div>
-            {a.status === "DONE" ? <span className="chip chip-ok">Done</span>
-              : !a.open ? <span className="chip">Closed</span>
+            {a.status === "DONE" ? <span className="chip chip-ok">{t("done")}</span>
+              : !a.open ? <span className="chip">{t("closed")}</span>
               : <span className="row" style={{ gap: 8 }}>
                   {dueSoonText(a) && <span className="chip chip-warn">{dueSoonText(a)}</span>}
-                  {a.late && <span className="chip chip-warn">Late</span>}
-                  <Link className="btn btn-primary" href={"/a/" + a.code}>{a.status === "IN_PROGRESS" ? "Carry on" : "Start"}<span className="sr-only"> {a.title}</span></Link>
+                  {a.late && <span className="chip chip-warn">{t("late")}</span>}
+                  <Link className="btn btn-primary" href={"/a/" + a.code}>{a.status === "IN_PROGRESS" ? t("carryOn") : t("start")}<span className="sr-only"> {a.title}</span></Link>
                 </span>}
           </li>
         ))}
@@ -618,6 +621,8 @@ function StudentHome() {
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<MyResult[] | null>(null);
+  // Part run P23: the student's language for their own part of the home; the menu around it stays as it is.
+  const { locale, setLocale, t } = useLocale({ applyToPage: false });
 
   useEffect(() => {
     api<MyResult[]>("/api/v1/live/results/mine").then(setResults).catch(() => setResults([]));
@@ -627,31 +632,33 @@ function StudentHome() {
     e.preventDefault();
     const clean = normalizePin(pin);
     if (!clean) {
-      setError("A game PIN is 6 digits. Check the number on your teacher's screen.");
+      setError(t("pinProblem"));
       return;
     }
     router.push("/play?pin=" + clean);
   }
 
   return (
-    <div className="stack" style={{ maxWidth: 620, margin: "0 auto", width: "100%" }}>
-      <h1>Hi, {me.name}</h1>
+    <div className="stack" style={{ maxWidth: 620, margin: "0 auto", width: "100%" }} lang={locale} dir={dirOf(locale)}>
+      <LanguagePicker locale={locale} onChange={setLocale} label={t("language")} />
+      <h1>{t("hi", { name: me.name })}</h1>
       <p className="muted">
         {me.school.name}
-        {me.grade !== null && <> · Grade {me.grade === 0 ? "K" : me.grade}</>}
-        {me.classes.length > 0 && <> · Class {me.classes.join(", ")}</>}
+        {me.grade !== null && <> · {t("gradeIs", { grade: me.grade === 0 ? "K" : String(me.grade) })}</>}
+        {me.classes.length > 0 && <> · {t("classIs", { list: me.classes.join(", ") })}</>}
       </p>
+      {locale !== "en" && <p className="muted">{t("moreSoon")}</p>}
       <form className="card stack" onSubmit={join}>
-        <h2>Join a live game</h2>
-        <label htmlFor="pin">Game PIN</label>
+        <h2>{t("joinLive")}</h2>
+        <label htmlFor="pin">{t("gamePin")}</label>
         <input id="pin" type="text" inputMode="numeric" autoComplete="off" placeholder="123 456" value={pin}
                onChange={(e) => { setPin(e.target.value); setError(null); }} className="code-input" />
         {error && <div className="alert alert-danger">{error}</div>}
-        <button className="btn btn-primary" type="submit">Enter</button>
-        <p className="muted">You&apos;re signed in, so games at {me.school.name} save your score here.</p>
+        <button className="btn btn-primary" type="submit">{t("enter")}</button>
+        <p className="muted">{t("signedInSaves", { school: me.school.name })}</p>
       </form>
 
-      <MyAssignments />
+      <MyAssignments t={t} />
       <MyCourses />
       <DueReviewShelf />
 
@@ -667,9 +674,9 @@ function StudentHome() {
       <MySkills />
 
       <section className="stack">
-        <h2>My results</h2>
-        {!results && <LoadingState rows={2} label="Loading your results" />}
-        {results && results.length === 0 && <p className="muted">No games yet. Your results appear here after you play.</p>}
+        <h2>{t("myResults")}</h2>
+        {!results && <LoadingState rows={2} label={t("loadingResults")} />}
+        {results && results.length === 0 && <p className="muted">{t("noGames")}</p>}
         {results && results.length > 0 && (
           <ul className="result-list">
             {results.map((r) => (
@@ -679,9 +686,9 @@ function StudentHome() {
                   <div className="muted">{new Date(r.playedAt).toLocaleDateString()}</div>
                 </div>
                 <div className="result-numbers">
-                  <span><strong>{ordinalPlace(r.rank)}</strong> of {r.players}</span>
-                  <span>{r.correct} of {r.questions} correct</span>
-                  <span>{r.score} points</span>
+                  <span>{t("placeOf", { place: locale === "en" ? ordinalPlace(r.rank) : "#" + r.rank, n: String(r.players) })}</span>
+                  <span>{t("correctOf", { n: String(r.correct), total: String(r.questions) })}</span>
+                  <span>{t("pointsCount", { n: String(r.score) })}</span>
                 </div>
               </li>
             ))}

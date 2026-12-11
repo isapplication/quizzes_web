@@ -37,6 +37,12 @@ import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
 import { useNumberKeys } from "@/lib/numberKeys";
 import { RecordingBox } from "@/components/RecordingBox";
 import { missingNumbers, needsRecording, stillMissing } from "@/lib/recordingRequired";
+import { LanguagePicker } from "@/components/LanguagePicker";
+import type { Key } from "@/lib/i18n";
+import { useLocale } from "@/lib/useLocale";
+
+/** Part run P23: a message in the student's language. */
+type T = (key: Key, vars?: Record<string, string>) => string;
 
 /** This device's key for the attempt at one assignment, kept so a reload carries on. */
 /** Students can start or carry on: open, or past the due time with late work taken (gap 2). */
@@ -73,6 +79,8 @@ function saveKey(code: string, key: string | null) {
  */
 export default function AssignmentPage() {
   const { code } = useParams<{ code: string }>();
+  // Part run P23: the student's language for this screen (kept in this browser), Arabic right to left.
+  const { locale, setLocale, t } = useLocale();
   const [info, setInfo] = useState<PlayInfo | null>(null);
   const [state, setState] = useState<PlayState | null>(null);
   const [feedback, setFeedback] = useState<(Answered & { chosen: number[] }) | null>(null);
@@ -129,7 +137,7 @@ export default function AssignmentPage() {
       setFresh(item.code);
       sound("build");
     } catch (err) {
-      setBuildError(err instanceof ApiError ? err.message : "IS Quiz could not build that. Please try again.");
+      setBuildError(err instanceof ApiError ? err.message : t("errBuild"));
     }
     setBusy(false);
   }
@@ -161,7 +169,7 @@ export default function AssignmentPage() {
           setKey(null);
         }
       }
-    }).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not open this assignment."));
+    }).catch((e: unknown) => setError(e instanceof ApiError ? e.message : t("errOpen")));
   }, [code]);
 
   async function start(e?: React.FormEvent) {
@@ -171,7 +179,7 @@ export default function AssignmentPage() {
     try {
       keep(await api<PlayState>("/api/v1/assignments/play/" + code + "/start", { method: "POST", body: { nickname } }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "IS Quiz could not start the assignment. Please try again.");
+      setError(err instanceof ApiError ? err.message : t("errStart"));
     }
     setBusy(false);
   }
@@ -191,7 +199,7 @@ export default function AssignmentPage() {
       }));
       setReview(false);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "IS Quiz could not open that question. Please try again.");
+      setError(err instanceof ApiError ? err.message : t("errQuestion"));
     }
     setBusy(false);
   }
@@ -215,7 +223,7 @@ export default function AssignmentPage() {
         }));
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "IS Quiz could not save your answer. Please try again.");
+      setError(err instanceof ApiError ? err.message : t("errSave"));
     }
     setBusy(false);
   }
@@ -233,7 +241,7 @@ export default function AssignmentPage() {
       setReview(false);
       setState(r.state);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "IS Quiz could not hand in your answers. Please try again.");
+      setError(err instanceof ApiError ? err.message : t("errHandIn"));
     }
     setBusy(false);
   }
@@ -261,7 +269,7 @@ export default function AssignmentPage() {
       if (type === "CARD" || slide || gone) setState(r.state);
       else setFeedback({ ...r, chosen: "choice" in given ? [given.choice] : "choices" in given ? given.choices : [] });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "IS Quiz could not save your answer. Please try again.");
+      setError(err instanceof ApiError ? err.message : t("errSave"));
     }
     setBusy(false);
   }
@@ -330,74 +338,73 @@ export default function AssignmentPage() {
         )}
         {world && (
           <button type="button" className="btn btn-light btn-sm" onClick={toggle} aria-pressed={muted}
-                  aria-label={muted ? "Sound off. Turn sound on" : "Sound on. Turn sound off"}>
+                  aria-label={muted ? t("soundIsOff") : t("soundIsOn")}>
             {muted ? <VolumeX className="inline-icon" aria-hidden="true" /> : <Volume2 className="inline-icon" aria-hidden="true" />}
           </button>
         )}
-        {testing && <span className="status-pill">Test: your teacher sees if you leave this page</span>}
+        {testing && <span className="status-pill">{t("testPill")}</span>}
         {handInMode && state?.endsAt && <TestClock endsAt={state.endsAt} onUp={() => void handInAll()} />}
-        {state && !handInMode && !state.testMode && <span className="status-pill">{(feedback?.state ?? state).score} pts</span>}
-        <Link className="btn btn-light pub-leave" href="/">Leave</Link>
+        {state && !handInMode && !state.testMode && <span className="status-pill">{t("points", { n: String((feedback?.state ?? state).score) })}</span>}
+        <Link className="btn btn-light pub-leave" href="/">{t("leave")}</Link>
       </div>
       <main className="stage-main pub-play-main">
         <OfflineBanner where="assignment" />
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
-        {!info && !error && <LoadingState rows={3} label="Opening the assignment" />}
+        {!info && !error && <LoadingState rows={3} label={t("openingAssignment")} />}
 
         {info && !state && (
           <div className="pin-box stack pub-start">
             <div>
-              <p className="muted">{info.workspaceName} · {info.questions} questions{info.dueAt && <> · {dueText(info.dueAt)}</>}</p>
+              <LanguagePicker locale={locale} onChange={setLocale} label={t("language")} />
+              <p className="muted">{info.workspaceName} · {t("questionCount", { n: String(info.questions) })}{info.dueAt && <> · {dueText(info.dueAt)}</>}</p>
               <h1 className="pub-start-title">{info.title}</h1>
             </div>
-            {info.state === "CLOSED" && <div className="alert alert-warning">This assignment has closed. Ask your teacher if you need more time.</div>}
+            {info.state === "CLOSED" && <div className="alert alert-warning">{t("closedNote")}</div>}
             {info.state === "NOT_YET" && (
               <div className="alert alert-warning">
-                This assignment hasn&apos;t opened yet.{info.opensAt && <> It opens {whenText(info.opensAt)}: come back to this link then.</>}
+                {t("notYetNote")}{info.opensAt && <> {t("opensNote", { when: whenText(info.opensAt) })}</>}
               </div>
             )}
             {info.state === "LATE" && (
               <div className="alert alert-warning">
-                This was due{info.dueAt && <> {whenText(info.dueAt)}</>}. Your teacher still takes late work: you can do it now, and it shows as late.
+                {info.dueAt ? t("dueWas", { when: whenText(info.dueAt) }) : null} {t("lateNote")}
               </div>
             )}
             {info.testMode && (
               <div className="alert alert-warning">
-                <strong>This is a test.</strong> You will not be told whether your answers are right, not even at the end.
-                Your teacher is told if you leave this page, so stay on it. You can skip a question, come back, and change
-                answers before you hand in.
+                <strong>{t("testTitle")}</strong> {t("testNote")}
               </div>
             )}
             {info.game === "OASIS" && (
-              <p className="pub-flush">This assignment is a game too: right answers grow your own oasis. Wrong answers never take anything away.</p>
+              <p className="pub-flush">{t("oasisNote")}</p>
             )}
             {startable(info) && info.joinAs === "SIGNED_IN" && (
               <>
-                <p>You&apos;re doing it as <strong>{info.name}</strong>: your answers are saved, and you can carry on from any device.</p>
+                <p>{t("doingAs", { name: info.name ?? "" })}</p>
                 <button className="btn btn-primary btn-block pub-play-btn" type="button" disabled={busy} onClick={() => start()}>
-                  {busy ? "Opening…" : "Start"}
+                  {busy ? t("opening") : t("start")}
                 </button>
               </>
             )}
             {startable(info) && info.joinAs === "GUEST" && (
               <form className="stack" onSubmit={start}>
-                <label htmlFor="nickname" className="pub-nick-label">Your name</label>
+                <label htmlFor="nickname" className="pub-nick-label">{t("yourName")}</label>
                 <input id="nickname" type="text" autoComplete="nickname" value={nickname} maxLength={20} autoFocus
                        onChange={(e) => { setNickname(e.target.value); setError(null); }}
-                       className="pub-nick-input" placeholder="e.g. Sam" />
-                <p className="hint pub-start-hint">2 to 20 characters. Your teacher sees it with your answers.</p>
+                       className="pub-nick-input" placeholder={t("namePlaceholder")} />
+                <p className="hint pub-start-hint">{t("nameHint")}</p>
                 <button className="btn btn-primary btn-block pub-play-btn" type="submit"
                         disabled={busy || nickname.trim().length < 2}>
-                  {busy ? "Starting…" : "Start"}
+                  {busy ? t("starting") : t("start")}
                 </button>
               </form>
             )}
             {startable(info) && info.joinAs === "SIGN_IN_FIRST" && (
               <>
                 <div className="alert alert-warning">
-                  This assignment is for signed-in students of {info.workspaceName}. Sign in, and you&apos;ll come straight back to it.
+                  {t("signInFirst", { school: info.workspaceName })}
                 </div>
-                {info.signInUrl && <a className="btn btn-primary pub-play-btn" href={info.signInUrl}>Sign in through your school</a>}
+                {info.signInUrl && <a className="btn btn-primary pub-play-btn" href={info.signInUrl}>{t("signInSchool")}</a>}
               </>
             )}
           </div>
@@ -416,7 +423,7 @@ export default function AssignmentPage() {
               <BuildCards world={state.arcade} busy={busy} onBuild={build} />
               <div className="row pub-center-row">
                 <button type="button" className="btn btn-primary pub-play-btn" onClick={backToQuestions}>
-                  {state.finished ? "See how you did" : "Back to questions"}
+                  {state.finished ? t("seeHowYouDid") : "Back to questions"}
                 </button>
               </div>
             </section>
@@ -426,23 +433,23 @@ export default function AssignmentPage() {
         {state && q && activity && !inBreak && (
           <>
             <div className="assignment-progress">
-              <span>{step} {q.index + 1} of {q.total}{tryText(q.tryNumber) && <span className="chip try-chip">{tryText(q.tryNumber)}</span>}</span>
-              <span>{handInMode ? savedText(state) : q.type === "CARD" ? state.correct + " known so far" : state.score + " points so far"}</span>
+              <span>{t(step === "Card" ? "cardOf" : step === "Round" ? "roundOf" : "questionOf", { n: String(q.index + 1), total: String(q.total) })}{tryText(q.tryNumber) && <span className="chip try-chip">{tryText(q.tryNumber)}</span>}</span>
+              <span>{handInMode ? savedText(state, t) : q.type === "CARD" ? t("knownSoFar", { n: String(state.correct) }) : t("pointsSoFar", { n: String(state.score) })}</span>
             </div>
-            {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} />}
+            {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} t={t} />}
             {handInMode && key && needsRecording(state, q.index) && (
               <div className="card"><RecordingBox key={"need-" + q.index} code={code} attemptKey={key} index={q.index} required
                                                    onSent={() => setSentRec((s) => [...s, q.index])} /></div>
             )}
             {feedback && (
               <div className={"feedback assignment-feedback " + (feedback.correct ? "ok" : comesBack ? "neutral" : "no")} role="status">
-                {feedback.correct ? <><Check className="inline-icon" aria-hidden="true" />All right</>
-                  : comesBack ? "Not quite yet"
-                  : <><X className="inline-icon" aria-hidden="true" />{feedback.right + " of " + feedback.parts + " right"}</>}
-                {feedback.points > 0 && <div className="pub-fb-points">+{feedback.points} points</div>}
+                {feedback.correct ? <><Check className="inline-icon" aria-hidden="true" />{t("allRight")}</>
+                  : comesBack ? t("notQuiteYet")
+                  : <><X className="inline-icon" aria-hidden="true" />{t("partsRight", { right: String(feedback.right), parts: String(feedback.parts) })}</>}
+                {feedback.points > 0 && <div className="pub-fb-points">{t("plusPoints", { n: String(feedback.points) })}</div>}
                 <ArcadeVerdict feedback={feedback} />
-                {comesBack && <div className="pub-fb-note">This one comes back at the end for another try.</div>}
-                {retry && feedback.correct && <div className="pub-fb-note">Right this time. Only first tries count for points.</div>}
+                {comesBack && <div className="pub-fb-note">{t("comesBack")}</div>}
+                {retry && feedback.correct && <div className="pub-fb-note">{t("rightThisTime")}</div>}
               </div>
             )}
             {q.visual && <span className="question-visual-big" aria-hidden="true">{q.visual}</span>}
@@ -457,7 +464,7 @@ export default function AssignmentPage() {
             {feedback && (
               <div className="row pub-center-row">
                 <button type="button" className="btn btn-primary pub-play-btn" onClick={next} autoFocus>
-                  {feedback.state.finished ? "See how you did" : step === "Question" ? "Next question" : "Next round"}
+                  {feedback.state.finished ? t("seeHowYouDid") : step === "Question" ? t("nextQuestion") : t("nextRound")}
                 </button>
               </div>
             )}
@@ -467,10 +474,10 @@ export default function AssignmentPage() {
         {state && q && !activity && pick === "none" && !inBreak && (
           <>
             <div className="assignment-progress">
-              <span>{q.index + 1} of {q.total}</span>
-              <span>{handInMode ? savedText(state) : rightSoFar(state)}</span>
+              <span>{t("nOfTotal", { n: String(q.index + 1), total: String(q.total) })}</span>
+              <span>{handInMode ? savedText(state, t) : rightSoFar(state, t)}</span>
             </div>
-            {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} />}
+            {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} t={t} />}
             {handInMode && key && needsRecording(state, q.index) && (
               <div className="card"><RecordingBox key={"need-" + q.index} code={code} attemptKey={key} index={q.index} required
                                                    onSent={() => setSentRec((s) => [...s, q.index])} /></div>
@@ -484,7 +491,7 @@ export default function AssignmentPage() {
             </article>
             <div className="row pub-center-row">
               <button type="button" className="btn btn-primary pub-play-btn" disabled={busy} onClick={() => answer(typedAnswer.seen())} autoFocus>
-                {busy ? "Opening…" : "Continue"}
+                {busy ? t("opening") : t("continue")}
               </button>
             </div>
           </>
@@ -493,10 +500,10 @@ export default function AssignmentPage() {
         {state && q && !activity && pick !== "none" && !feedback && !inBreak && (
           <>
             <div className="assignment-progress">
-              <span>Question {q.index + 1} of {q.total}{tryText(q.tryNumber) && <span className="chip try-chip">{tryText(q.tryNumber)}</span>}</span>
-              <span>{handInMode ? savedText(state) : rightSoFar(state)}</span>
+              <span>{t("questionOf", { n: String(q.index + 1), total: String(q.total) })}{tryText(q.tryNumber) && <span className="chip try-chip">{tryText(q.tryNumber)}</span>}</span>
+              <span>{handInMode ? savedText(state, t) : rightSoFar(state, t)}</span>
             </div>
-            {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} />}
+            {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} t={t} />}
             {handInMode && key && needsRecording(state, q.index) && (
               <div className="card"><RecordingBox key={"need-" + q.index} code={code} attemptKey={key} index={q.index} required
                                                    onSent={() => setSentRec((s) => [...s, q.index])} /></div>
@@ -530,10 +537,10 @@ export default function AssignmentPage() {
               <div className="activity-panel stack pin-form">
                 {q.image && <Picture picture={q.image} className="stage-q-picture" main />}
                 <p className="hint pub-flush">
-                  This question&apos;s picture was removed, so it can&apos;t be answered. It won&apos;t count for or against you.
+                  {t("pictureRemoved")}
                 </p>
                 <button type="button" className="btn btn-primary activity-check" disabled={busy} onClick={() => answer(typedAnswer.seen())}>
-                  {busy ? "Sending…" : "Go to the next question"}
+                  {busy ? t("sending") : t("goToNext")}
                 </button>
               </div>
             )}
@@ -581,17 +588,17 @@ export default function AssignmentPage() {
           <>
             <div className={"feedback assignment-feedback " + (comesBack ? "neutral" : outcome === "correct" || outcome === "partial" ? "ok" : outcome === "vote" ? "neutral" : "no")}
                  role="status">
-              {comesBack ? "Not quite yet"
-                : outcome === "correct" ? <><Check className="inline-icon" aria-hidden="true" />Correct</>
-                : outcome === "partial" ? <><Check className="inline-icon" aria-hidden="true" />Partly right</>
-                : outcome === "vote" ? "Thanks for voting"
-                : <><X className="inline-icon" aria-hidden="true" />Not quite</>}
-              {!comesBack && !retry && (outcome === "correct" || outcome === "partial") && <div className="pub-fb-points">+{feedback.points} points</div>}
-              {comesBack && <div className="pub-fb-note">This one comes back at the end for another try.</div>}
+              {comesBack ? t("notQuiteYet")
+                : outcome === "correct" ? <><Check className="inline-icon" aria-hidden="true" />{t("correct")}</>
+                : outcome === "partial" ? <><Check className="inline-icon" aria-hidden="true" />{t("partlyRight")}</>
+                : outcome === "vote" ? t("thanksVoting")
+                : <><X className="inline-icon" aria-hidden="true" />{t("notQuite")}</>}
+              {!comesBack && !retry && (outcome === "correct" || outcome === "partial") && <div className="pub-fb-points">{t("plusPoints", { n: String(feedback.points) })}</div>}
+              {comesBack && <div className="pub-fb-note">{t("comesBack")}</div>}
               {retry && !comesBack && (outcome === "correct" || outcome === "partial") && (
-                <div className="pub-fb-note">Right this time. Only first tries count for points.</div>
+                <div className="pub-fb-note">{t("rightThisTime")}</div>
               )}
-              {answerWords && <div className="pub-fb-note">The answer: {answerWords}</div>}
+              {answerWords && <div className="pub-fb-note">{t("theAnswer", { answer: answerWords })}</div>}
               <ArcadeVerdict feedback={feedback} />
             </div>
             {feedback.arcade?.planted && feedback.state.arcade && (
@@ -625,7 +632,7 @@ export default function AssignmentPage() {
             <div className="row pub-center-row">
               <button type="button" className="btn btn-primary pub-play-btn" onClick={next} autoFocus
                       disabled={!!key && !!state.question && !comesBack && stillMissing(state, state.question.index, sentRec)}>
-                {feedback.state.finished ? "See how you did" : "Next question"}
+                {feedback.state.finished ? t("seeHowYouDid") : t("nextQuestion")}
               </button>
             </div>
           </>
@@ -633,10 +640,10 @@ export default function AssignmentPage() {
 
         {state && review && handInMode && (
           <section className="stack hand-in-review" aria-labelledby="review-title">
-            <h1 id="review-title" className="pub-start-title">Check your answers</h1>
+            <h1 id="review-title" className="pub-start-title">{t("checkAnswers")}</h1>
             {missingNumbers(state, sentRec).length > 0 && (
               <p className="alert alert-warning" role="status">
-                Your teacher asks for a recording on question {missingNumbers(state, sentRec).join(", ")}. Go back to add it before you hand in.
+                {t("needRecording", { list: missingNumbers(state, sentRec).join(", ") })}
               </p>
             )}
             <p className="pub-flush">{handInText(state.total, state.saved)}</p>
@@ -646,15 +653,15 @@ export default function AssignmentPage() {
                   <button type="button" className={"hand-in-row" + (row.saved ? "" : " skipped")} disabled={busy}
                           onClick={() => goTo(row.index)}>
                     <span>Question {row.index + 1}</span>
-                    <span className={"chip" + (row.saved ? "" : " chip-warn")}>{row.saved ? "Answered" : "Skipped"}</span>
+                    <span className={"chip" + (row.saved ? "" : " chip-warn")}>{row.saved ? t("answered") : t("skipped")}</span>
                   </button>
                 </li>
               ))}
             </ol>
-            <p className="hand-in-note">Choose a question to look at it again or change your answer.</p>
+            <p className="hand-in-note">{t("chooseToChange")}</p>
             <div className="row pub-center-row">
               <button type="button" className="btn btn-primary pub-play-btn" disabled={busy} onClick={handInAll}>
-                {busy ? "Handing in…" : skippedCount(state) > 0 ? "Hand in with " + skippedCount(state) + " skipped" : "Hand in"}
+                {busy ? t("handingIn") : skippedCount(state) > 0 ? t("handInSkipped", { n: String(skippedCount(state)) }) : t("handIn")}
               </button>
             </div>
           </section>
@@ -662,9 +669,9 @@ export default function AssignmentPage() {
 
         {state && !q && !inBreak && !(review && handInMode) && (
           <div className="feedback neutral">
-            {state.testMode ? "Handed in, " + state.name + "." : "Done, " + state.name + "!"}
+            {state.testMode ? t("handedIn", { name: state.name }) : t("doneName", { name: state.name })}
             <div className="pub-fb-note">
-              {state.testMode ? <>Your teacher will share how it went.</> : state.cards !== undefined
+              {state.testMode ? <>{t("teacherWillShare")}</> : state.cards !== undefined
                 ? (state.scored === 0 && state.cards > 0
                   ? <>You knew {state.cardsKnown} of {state.cards} cards. Go back over the others another time.</>
                   : state.scored === 0
@@ -673,7 +680,7 @@ export default function AssignmentPage() {
                       {state.cards > 0 && <> · you knew {state.cardsKnown} of {state.cards} cards</>}</>)
                 : lastType === "CARD"
                   ? <>You knew {state.correct} of {state.total} cards. Go back over the others another time.</>
-                  : <>{state.correct} of {state.scored ?? state.total} right · {state.score} points</>}
+                  : <>{t("partsRight", { right: String(state.correct), parts: String(state.scored ?? state.total) })} · {t("pointsCount", { n: String(state.score) })}</>}
             </div>
             {state.targetCorrect !== undefined && state.targetCorrect !== null
               && (state.rightInTheEnd ?? state.correct) >= state.targetCorrect && (
@@ -689,18 +696,18 @@ export default function AssignmentPage() {
               </div>
             )}
             {handed && handed.length > 0 && (
-              <ol className="hand-in-list hand-in-results" aria-label="How each question went">
+              <ol className="hand-in-list hand-in-results" aria-label={t("howEach")}>
                 {handed.map((a, i) => (
                   <li key={i} className="hand-in-row">
-                    <span>Question {i + 1}</span>
+                    <span>{t("questionOf", { n: String(i + 1), total: String(handed.length) })}</span>
                     <span className={"chip " + (a.correct ? "chip-ok" : a.counted === false ? "" : "chip-warn")}>
-                      {a.counted === false ? "Not marked" : a.correct ? "Right" : (a.fraction ?? 0) > 0 ? "Partly right" : "Not right"}
+                      {a.counted === false ? t("notMarked") : a.correct ? t("right") : (a.fraction ?? 0) > 0 ? t("partlyRight") : t("notRight")}
                     </span>
                   </li>
                 ))}
               </ol>
             )}
-            <div className="pub-fb-small">Your teacher can see your answers.</div>
+            <div className="pub-fb-small">{t("teacherSees")}</div>
             {state.arcade && (
               <GameLook grade={state.arcade.grade} kind="compact" className="oasis-look oasis-done">
                 <Oasis world={state.arcade} band={band} variant="finish" fresh={fresh} />
@@ -716,8 +723,8 @@ export default function AssignmentPage() {
 }
 
 /** Hand in at the end: "3 of 8 answered". */
-function savedText(state: PlayState): string {
-  return (state.saved?.length ?? 0) + " of " + state.total + " answered";
+function savedText(state: PlayState, t: T): string {
+  return t("answeredOf", { n: String(state.saved?.length ?? 0), total: String(state.total) });
 }
 
 function skippedCount(state: PlayState): number {
@@ -728,28 +735,28 @@ function skippedCount(state: PlayState): number {
  * Hand in at the end (gap 4): back, skip, and the review screen, with a numbered button per question (saved ones
  * marked) to jump straight to it. The question shown is marked as the current step.
  */
-function HandInBar({ state, index, busy, onGo }: { state: PlayState; index: number; busy: boolean; onGo: (i: number | null) => void }) {
+function HandInBar({ state, index, busy, onGo, t }: { state: PlayState; index: number; busy: boolean; onGo: (i: number | null) => void; t: T }) {
   const saved = new Set(state.saved ?? []);
   return (
-    <nav className="hand-in-bar" aria-label="Questions">
+    <nav className="hand-in-bar" aria-label={t("questionsNav")}>
       <div className="hand-in-steps">
         {Array.from({ length: state.total }, (_, i) => (
           <button key={i} type="button" className={"hand-in-step" + (saved.has(i) ? " saved" : "")} disabled={busy}
                   aria-current={i === index ? "step" : undefined} onClick={() => onGo(i)}
-                  aria-label={"Question " + (i + 1) + (saved.has(i) ? ", answered" : ", not answered")}>
+                  aria-label={t("stepLabel", { n: String(i + 1), saved: saved.has(i) ? t("stepAnswered") : t("stepNotAnswered") })}>
             {i + 1}
           </button>
         ))}
       </div>
       <div className="row hand-in-actions">
-        <button type="button" className="btn btn-light btn-sm" disabled={busy || index === 0} onClick={() => onGo(index - 1)}>Back</button>
+        <button type="button" className="btn btn-light btn-sm" disabled={busy || index === 0} onClick={() => onGo(index - 1)}>{t("back")}</button>
         <button type="button" className="btn btn-light btn-sm" disabled={busy} onClick={() => onGo(nextPlace(index, state.total))}>
-          {saved.has(index) ? "Next" : "Skip"}
+          {saved.has(index) ? t("next") : t("skip")}
         </button>
         <span className="spacer" />
-        <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onGo(null)}>Review and hand in</button>
+        <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onGo(null)}>{t("reviewHandIn")}</button>
       </div>
-      {state.draft && <p className="hand-in-note">Answer saved. Answer again to change it.</p>}
+      {state.draft && <p className="hand-in-note">{t("answerSaved")}</p>}
     </nav>
   );
 }
@@ -758,9 +765,9 @@ function HandInBar({ state, index, busy, onGo }: { state: PlayState; index: numb
  * How many right so far: counted against the goal when the assignment has one ("3 of 5 right so far"), so the student
  * can see how close they are to finishing. The goal counts a question right at any try, as the server does.
  */
-function rightSoFar(state: PlayState): string {
+function rightSoFar(state: PlayState, t: T): string {
   const right = state.targetCorrect ? state.rightInTheEnd ?? state.correct : state.correct;
-  return right + (state.targetCorrect ? " of " + state.targetCorrect : "") + " right so far";
+  return state.targetCorrect ? t("rightOfGoal", { n: String(right), goal: String(state.targetCorrect) }) : t("rightSoFar", { n: String(right) });
 }
 
 /**
