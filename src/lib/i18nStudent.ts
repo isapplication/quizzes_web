@@ -137,6 +137,7 @@ export const studentEn = {
   lookForName: "Look for your name on the big screen. The game starts soon",
   powerUpsRule: "Power-ups are on: you hold four (Cross out, Star answer, Safety net and More time). Use one per question, before you answer. Each works once in this game.",
   confidenceRule: "Confidence is on: after you answer, you may bet extra points. You win them if you're right and lose them if you're wrong. You can always choose No boost.",
+  sharedBoard: "The shared whiteboard",
   moreSoon: "The headings below are in your language; what is inside each card will follow.",
 };
 
@@ -267,6 +268,7 @@ export const studentEs: Record<StudentKey, string> = {
   lookForName: "Busca tu nombre en la pantalla grande. El juego empieza pronto",
   powerUpsRule: "Los potenciadores están activados: tienes cuatro (Tachar, Marcar respuesta, Red de seguridad y Más tiempo). Usa uno por pregunta, antes de responder. Cada uno funciona una vez en este juego.",
   confidenceRule: "La confianza está activada: después de responder, puedes apostar puntos extra. Los ganas si aciertas y los pierdes si fallas. Siempre puedes elegir Sin apuesta.",
+  sharedBoard: "La pizarra compartida",
   moreSoon: "Los títulos de abajo están en tu idioma; el resto de cada tarjeta vendrá después.",
 };
 
@@ -395,6 +397,7 @@ export const studentAr: Record<StudentKey, string> = {
   lookForName: "ابحث عن اسمك على الشاشة الكبيرة. تبدأ اللعبة قريبًا",
   powerUpsRule: "القوى الخاصة مفعّلة: لديك أربع (شطب، تمييز إجابة، شبكة أمان، وقت إضافي). استخدم واحدة لكل سؤال قبل الإجابة. كل واحدة تعمل مرة واحدة في هذه اللعبة.",
   confidenceRule: "الثقة مفعّلة: بعد الإجابة يمكنك المراهنة بنقاط إضافية. تربحها إذا كنت محقًا وتخسرها إذا كنت مخطئًا. يمكنك دائمًا اختيار بلا رهان.",
+  sharedBoard: "اللوحة البيضاء المشتركة",
   moreSoon: "العناوين أدناه بلغتك؛ ما بداخل كل بطاقة سيأتي لاحقًا.",
 };
 
@@ -523,5 +526,6 @@ export const studentHi: Record<StudentKey, string> = {
   lookForName: "बड़ी स्क्रीन पर अपना नाम देखें। गेम जल्द शुरू होगा",
   powerUpsRule: "पावर-अप चालू हैं: आपके पास चार हैं (काटें, स्टार उत्तर, सुरक्षा जाल और अतिरिक्त समय)। जवाब देने से पहले हर सवाल पर एक का उपयोग करें। हर एक इस गेम में एक बार काम करता है।",
   confidenceRule: "कॉन्फिडेंस चालू है: जवाब देने के बाद आप अतिरिक्त अंकों की शर्त लगा सकते हैं। सही होने पर आप जीतते हैं, गलत होने पर हारते हैं। आप हमेशा बिना शर्त चुन सकते हैं।",
+  sharedBoard: "साझा व्हाइटबोर्ड",
   moreSoon: "नीचे के शीर्षक आपकी भाषा में हैं; हर कार्ड के अंदर का हिस्सा बाद में आएगा।",
 };
