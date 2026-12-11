@@ -24,6 +24,7 @@ import { SoloArcade } from "@/components/SoloArcade";
 import { DueReviewShelf } from "@/components/DueReviewShelf";
 import { LevelCard } from "@/components/LevelCard";
 import { StreakBadge } from "@/components/StreakBadge";
+import { MyAnswerReview } from "@/components/MyAnswerReview";
 import { CoursePicker } from "@/components/CoursePicker";
 import { StarterShelf } from "@/components/StarterShelf";
 import { TemplateSelector } from "@/components/TemplateSelector";
@@ -582,6 +583,8 @@ function TeacherAssignments() {
 /** A student's own class assignments, with where they are in each. */
 function MyAssignments({ t }: { t: (key: Key, vars?: Record<string, string>) => string }) {
   const [list, setList] = useState<MyAssignment[] | null>(null);
+  // New gaps run N6: the finished assignment whose answers (and any teacher note) are expanded open, if any.
+  const [reviewing, setReviewing] = useState<string | null>(null);
 
   useEffect(() => {
     api<MyAssignment[]>("/api/v1/assignments/for-me").then(setList).catch(() => setList([]));
@@ -594,16 +597,27 @@ function MyAssignments({ t }: { t: (key: Key, vars?: Record<string, string>) => 
       <ul className="assignment-list">
         {list.map((a) => (
           <li key={a.code}>
-            <div>
+            <div style={{ width: "100%" }}>
               <strong>{a.title}</strong>
               <div className="muted" style={{ fontSize: 14 }}>
                 {t("questionCount", { n: String(a.questions) })}{a.dueAt && <> · {dueText(a.dueAt)}</>}
                 {a.status === "DONE" && <> · {[a.scored !== undefined ? rightText(a) : t("rightCount", { n: String(a.correct) }), t("pointsCount", { n: String(a.score) })]
                   .filter(Boolean).join(", ")}</>}
               </div>
+              {a.status === "DONE" && a.assignmentId && a.attemptId && reviewing === a.code && (
+                <div style={{ marginTop: 8 }}><MyAnswerReview assignmentId={a.assignmentId} attemptId={a.attemptId} /></div>
+              )}
             </div>
-            {a.status === "DONE" ? <span className="chip chip-ok">{t("done")}</span>
-              : !a.open ? <span className="chip">{t("closed")}</span>
+            {a.status === "DONE" ? (
+              <span className="row" style={{ gap: 8 }}>
+                <span className="chip chip-ok">{t("done")}</span>
+                {a.assignmentId && a.attemptId && (
+                  <button type="button" className="btn btn-sm" onClick={() => setReviewing(reviewing === a.code ? null : a.code)}>
+                    {reviewing === a.code ? "Hide" : "Review"}
+                  </button>
+                )}
+              </span>
+            ) : !a.open ? <span className="chip">{t("closed")}</span>
               : <span className="row" style={{ gap: 8 }}>
                   {dueSoonText(a) && <span className="chip chip-warn">{dueSoonText(a)}</span>}
                   {a.late && <span className="chip chip-warn">{t("late")}</span>}
