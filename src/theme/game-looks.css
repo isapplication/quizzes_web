@@ -945,3 +945,13 @@
 [data-reader-space="on"] .gl-player .gl-tiles, [data-reader-space="on"] .answer-grid { letter-spacing: 0.06em; word-spacing: 0.16em; line-height: 1.7; }
 [data-reader-font="plain"] .gl-player .gl-q, [data-reader-font="plain"] .question-text,
 [data-reader-font="plain"] .gl-player .gl-tiles, [data-reader-font="plain"] .answer-grid { font-family: "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif; font-weight: 500; }
+/* Part run P6: the line focus ruler. Clicks pass through; above and below the band the page is dimmed, never hidden. */
+.line-ruler {
+  position: fixed; inset: 0; z-index: 900; pointer-events: none;
+  --ruler-dim: color-mix(in srgb, CanvasText 38%, transparent);
+  background: linear-gradient(to bottom,
+    var(--ruler-dim) 0, var(--ruler-dim) calc(var(--ruler-y) - var(--ruler-band) / 2),
+    transparent calc(var(--ruler-y) - var(--ruler-band) / 2), transparent calc(var(--ruler-y) + var(--ruler-band) / 2),
+    var(--ruler-dim) calc(var(--ruler-y) + var(--ruler-band) / 2), var(--ruler-dim) 100%);
+}
+@media (forced-colors: active) { .line-ruler { display: none; } }
