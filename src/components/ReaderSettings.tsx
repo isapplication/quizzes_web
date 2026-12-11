@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { FloatingSelect } from "@/components/ui/FloatingField";
 import { attributes, DEFAULT_PREFS, isDefault, KEY, parsePrefs, type Prefs, rulerHeight, rulerY, SIZES, type Size } from "@/lib/readerPrefs";
 
 /** Puts the reader's choices on the page as attributes, which the styles read. */
@@ -65,10 +66,10 @@ export function ReaderSettings() {
     <details className="reader-settings">
       <summary>Reading settings</summary>
       <div className="stack">
-        <label htmlFor={id + "-size"}>Text size</label>
-        <select id={id + "-size"} value={prefs.size} onChange={(e) => change({ ...prefs, size: e.target.value as Size })}>
+        <FloatingSelect id={id + "-size"} label="Text size" value={prefs.size}
+                        onChange={(e) => change({ ...prefs, size: e.target.value as Size })}>
           {SIZES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </select>
+        </FloatingSelect>
         <label className="check">
           <input type="checkbox" checked={prefs.spacing} onChange={(e) => change({ ...prefs, spacing: e.target.checked })} />
           <span>Wider spacing between letters, words and lines</span>

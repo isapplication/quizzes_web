@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { PageHeader } from "@/components/ui/States";
@@ -67,11 +68,8 @@ function Quick() {
       <section className="card stack" aria-labelledby="quick-q-title">
         <h2 id="quick-q-title" style={{ margin: 0 }}>Quick question</h2>
         <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!problem) ask("question"); }}>
-          <div className="field">
-            <label htmlFor="quick-text">Question</label>
-            <input id="quick-text" type="text" maxLength={200} value={text} onChange={(e) => setText(e.target.value)}
-                   placeholder="e.g. Which of these is a prime number?" />
-          </div>
+          <FloatingInput id="quick-text" label="Question" type="text" maxLength={200} value={text}
+                         onChange={(e) => setText(e.target.value)} />
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
             <legend className="muted">Answers: tick the right one(s). Tick none and it is a poll.</legend>
             {answers.map((a, i) => (

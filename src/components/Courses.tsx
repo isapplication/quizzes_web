@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { AssignmentSummary } from "@/lib/assignments";
@@ -100,8 +101,8 @@ export function TeacherCourses({ assignments }: { assignments: AssignmentSummary
       ))}
       {assignments.length >= 2 && (
         <form className="stack" onSubmit={make}>
-          <label htmlFor={id + "-t"}>Course title</label>
-          <input id={id + "-t"} type="text" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <FloatingInput id={id + "-t"} label="Course title" type="text" maxLength={120}
+                         value={title} onChange={(e) => setTitle(e.target.value)} />
           <fieldset className="stack" style={{ border: 0, padding: 0 }}>
             <legend>Tick the assignments in the order students should do them</legend>
             {assignments.map((a) => (

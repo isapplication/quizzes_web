@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useId, useState } from "react";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { cleanStandard, Goal, goalFill, goalText, MAX_GOALS, TARGETS } from "@/lib/goals";
 
@@ -68,13 +69,11 @@ export function MyGoals({ heading = "My goals" }: { heading?: string } = {}) {
       )}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       <form className="row" onSubmit={add}>
-        <label htmlFor={id + "-s"}>Standard</label>
-        <input id={id + "-s"} type="text" value={standard} maxLength={30} autoComplete="off" placeholder="3.NF.A.1"
-               onChange={(e) => { setStandard(e.target.value); setError(null); }} />
-        <label htmlFor={id + "-t"}>Goal</label>
-        <select id={id + "-t"} value={target} onChange={(e) => setTarget(Number(e.target.value))}>
+        <FloatingInput id={id + "-s"} label="Standard" type="text" value={standard} maxLength={30} autoComplete="off"
+                       onChange={(e) => { setStandard(e.target.value); setError(null); }} />
+        <FloatingSelect id={id + "-t"} label="Goal" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
           {TARGETS.map((t) => <option key={t} value={t}>{t}% right</option>)}
-        </select>
+        </FloatingSelect>
         <button type="submit" className="btn btn-primary" disabled={busy || full}>Set goal</button>
       </form>
       {full && <p className="muted">You have {MAX_GOALS} goals. Remove one to add another.</p>}

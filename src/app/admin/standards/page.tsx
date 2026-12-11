@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { FileSpreadsheet } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
@@ -171,11 +172,8 @@ function ImportSet({ replacing, onSaved, onCancel }: { replacing: SetSummary | n
         Columns: <code>code,parent_code,grade_band,text</code>. The parent code and grade band may be empty.{" "}
         <button type="button" className="link-button" onClick={() => download("standards-template.csv", SET_TEMPLATE)}>Download the template</button>
       </p>
-      <div className="field">
-        <label htmlFor="set-name">Name of the set</label>
-        <input id="set-name" type="text" maxLength={120} value={name} onChange={(e) => { setName(e.target.value); setResult(null); }}
-               placeholder="For example Grade 5 maths" />
-      </div>
+      <FloatingInput id="set-name" label="Name of the set" type="text" maxLength={120} value={name}
+                     onChange={(e) => { setName(e.target.value); setResult(null); }} />
       <label className={"file-drop" + (fileName ? " chosen" : "")}>
         <FileSpreadsheet aria-hidden="true" />
         <span className="file-drop-text">{fileName ?? "Choose a CSV file"}</span>

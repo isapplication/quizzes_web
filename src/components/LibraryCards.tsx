@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FloatingTextarea } from "@/components/ui/FloatingField";
 import { useRouter } from "next/navigation";
 import { Copy, Eye, ListChecks, Play, Send } from "lucide-react";
 import { useRef, useState } from "react";
@@ -139,11 +140,9 @@ export function ReportMistake({ questionId, number, onReported }: {
               </label>
             ))}
           </fieldset>
-          <div className="field">
-            <label htmlFor={"note-" + questionId}>A note for the IS Quiz team (optional)</label>
-            <textarea id={"note-" + questionId} rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)}
-                      placeholder="e.g. Option B is also correct." />
-          </div>
+          <FloatingTextarea id={"note-" + questionId} label="A note for the IS Quiz team (optional)"
+                            rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)}
+                            />
           {error && <div className="alert alert-danger" role="alert">{error}</div>}
           <div className="row" style={{ gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
             <button type="button" className="btn btn-light" onClick={() => dialog.current?.close()}>Cancel</button>

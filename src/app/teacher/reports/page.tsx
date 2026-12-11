@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -105,20 +106,13 @@ function Reports() {
                     <button type="button" className="btn btn-light" onClick={() => download("xlsx")}>Download Excel</button>
                   </div>} />
       <form className="report-filters" onSubmit={(e) => e.preventDefault()}>
-        <div className="field">
-          <label htmlFor="rep-class">Class</label>
-          <select id="rep-class" value={chosen} onChange={(e) => set({ class: e.target.value })}>
-            {classes.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="rep-from">From</label>
-          <input id="rep-from" type="date" value={from} max={to} onChange={(e) => e.target.value && set({ from: e.target.value })} />
-        </div>
-        <div className="field">
-          <label htmlFor="rep-to">To</label>
-          <input id="rep-to" type="date" value={to} min={from} onChange={(e) => e.target.value && set({ to: e.target.value })} />
-        </div>
+        <FloatingSelect id="rep-class" label="Class" value={chosen} onChange={(e) => set({ class: e.target.value })}>
+          {classes.map((c) => <option key={c} value={c}>{c}</option>)}
+        </FloatingSelect>
+        <FloatingInput id="rep-from" label="From" type="date" floated value={from} max={to}
+                       onChange={(e) => e.target.value && set({ from: e.target.value })} />
+        <FloatingInput id="rep-to" label="To" type="date" floated value={to} min={from}
+                       onChange={(e) => e.target.value && set({ to: e.target.value })} />
       </form>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {!report && !error && <LoadingState rows={5} label="Loading the class report" />}

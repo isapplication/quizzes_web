@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel, QuizSummary } from "@/lib/content";
@@ -132,10 +133,8 @@ function Pick() {
         <p>
           {choice ? <>Chosen: <strong>{choice.title}</strong></> : <span className="muted">No quiz chosen yet.</span>}
         </p>
-        <div className="field">
-          <label htmlFor="lti-due">Due (optional)</label>
-          <input id="lti-due" type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
-        </div>
+        <FloatingInput id="lti-due" label="Due (optional)" type="datetime-local" floated
+                       value={due} onChange={(e) => setDue(e.target.value)} />
         <div className="row">
           <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Adding…" : "Add to the course"}</button>
         </div>

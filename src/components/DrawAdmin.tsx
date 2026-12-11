@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { drawCount, drawProblem, drawText } from "@/lib/draw";
 
@@ -42,9 +43,9 @@ export function DrawAdmin({ assignmentId }: { assignmentId: string }) {
   return (
     <details className="card stack">
       <summary><strong>Rotating question sets</strong> <span className="muted">({drawText(view.count, view.total)})</span></summary>
-      <label htmlFor="draw-count">Questions each student answers (leave empty for all {view.total})</label>
-      <input id="draw-count" type="number" inputMode="numeric" min={1} max={view.total} value={text}
-             onChange={(e) => { setText(e.target.value); setSaved(false); }} />
+      <FloatingInput id="draw-count" label={`Questions each student answers (leave empty for all ${view.total})`}
+                     type="number" inputMode="numeric" min={1} max={view.total} value={text}
+                     onChange={(e) => { setText(e.target.value); setSaved(false); }} />
       <p className="hint">Each attempt is dealt a different random few. It applies to attempts that start after you save.</p>
       {(bad || problem) && <p className="field-error" role="alert">{bad ?? problem}</p>}
       {saved && <p className="hint" role="status">Saved.</p>}

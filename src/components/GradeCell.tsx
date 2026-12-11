@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { earnedText, gradeRequest, MAX_NOTE, MAX_SCORE } from "@/lib/teacherGrade";
 import { AnswerMarkSheet } from "./AnswerMarkSheet";
@@ -56,11 +57,11 @@ export function GradeCell({ assignmentId, attemptId, name, score, earnedScore, n
                 aria-label={"Adjust the score of " + name + ", now " + score}>Adjust</button>
       ) : (
         <form className="stack" onSubmit={(e) => { e.preventDefault(); save(); }} aria-describedby={problem ? id + "-p" : undefined}>
-          <label htmlFor={id + "-s"}>Score for {name}</label>
-          <input id={id + "-s"} type="text" inputMode="numeric" maxLength={String(MAX_SCORE).length} value={scoreText}
-                 onChange={(e) => setScoreText(e.target.value)} />
-          <label htmlFor={id + "-n"}>Note for you (optional)</label>
-          <input id={id + "-n"} type="text" maxLength={MAX_NOTE} value={noteText} onChange={(e) => setNoteText(e.target.value)} />
+          <FloatingInput id={id + "-s"} label={`Score for ${name}`} type="text" inputMode="numeric"
+                         maxLength={String(MAX_SCORE).length} value={scoreText}
+                         onChange={(e) => setScoreText(e.target.value)} />
+          <FloatingInput id={id + "-n"} label="Note for you (optional)" type="text" maxLength={MAX_NOTE}
+                         value={noteText} onChange={(e) => setNoteText(e.target.value)} />
           {problem && <p className="field-error" id={id + "-p"} role="alert">{problem}</p>}
           <div className="row">
             <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>{busy ? "Saving…" : "Save"}</button>

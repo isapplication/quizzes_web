@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { FloatingTextarea } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { commentProblem, countText, MAX_COMMENT } from "@/lib/discussion";
 
@@ -64,8 +65,8 @@ export function DiscussionBox({ code, attemptKey, index }: { code: string; attem
           ))}
         </ul>
       )}
-      <label htmlFor={id}>Add a comment (your teacher can read all of them)</label>
-      <textarea id={id} rows={2} maxLength={MAX_COMMENT} value={text} onChange={(e) => setText(e.target.value)} />
+      <FloatingTextarea id={id} label="Add a comment (your teacher can read all of them)"
+                        rows={2} maxLength={MAX_COMMENT} value={text} onChange={(e) => setText(e.target.value)} />
       <p className="hint">{text.length} / {MAX_COMMENT}. No links, please.</p>
       {problem && <p className="field-error" role="alert">{problem}</p>}
       <div className="row">

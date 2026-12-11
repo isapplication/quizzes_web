@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { FloatingSelect } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { League, LEAGUE_RULE, pastSeasons, periodText, placeLine, seasonName, streakLine } from "@/lib/league";
 
@@ -29,12 +30,9 @@ export function ClassLeagueCard({ classCode, heading = "Class league" }: { class
     <section className="card stack" aria-labelledby={id}>
       <h2 id={id}>{heading}</h2>
       <p className="muted">{LEAGUE_RULE}</p>
-      <div className="field">
-        <label htmlFor={id + "-season"}>Season</label>
-        <select id={id + "-season"} value={season} onChange={(e) => setSeason(e.target.value)}>
-          {months.map((m, i) => <option key={m} value={i === 0 ? "" : m}>{i === 0 ? "This month" : seasonName(m)}</option>)}
-        </select>
-      </div>
+      <FloatingSelect id={id + "-season"} label="Season" value={season} onChange={(e) => setSeason(e.target.value)}>
+        {months.map((m, i) => <option key={m} value={i === 0 ? "" : m}>{i === 0 ? "This month" : seasonName(m)}</option>)}
+      </FloatingSelect>
       {leagues.map((l, i) => (
         <div key={i} className="stack">
           <p role="status">{classCode ? (l.mine ? "This class is " + l.mine.rank + " of " + l.standings.length + "." : l.note) : placeLine(l)}</p>

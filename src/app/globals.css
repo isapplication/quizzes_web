@@ -142,6 +142,46 @@ input[type=checkbox], input[type=radio], input[type=range], progress { accent-co
 ::placeholder { color: color-mix(in oklab, var(--muted) 85%, var(--card)); }
 label { display: block; font-weight: 600; font-size: var(--text-sm); }
 
+/* Floating-label fields (FloatingField.tsx): the label sits inside the box, then floats above the border on
+   focus or once filled. A select or date always carries a value, so .floated keeps the label up permanently. */
+.ffield { position: relative; }
+.ffield input, .ffield textarea, .ffield select {
+  width: 100%; min-height: 48px; padding: 22px var(--space-3) 8px; font-size: var(--text-sm);
+}
+.ffield.ffield-icon input, .ffield.ffield-icon select { padding-inline-start: 42px; }
+.ffield select { appearance: none; padding-inline-end: 34px; }
+.ffield textarea { padding-top: 24px; }
+.ffield .ffield-icon-slot {
+  position: absolute; inset-inline-start: 13px; top: 24px; transform: translateY(-50%); color: var(--muted);
+  pointer-events: none; transition: color var(--dur-fast) var(--ease-out); display: flex;
+}
+.ffield textarea ~ .ffield-icon-slot { top: 24px; }
+.ffield .ffield-chev {
+  position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none;
+}
+.ffield label {
+  position: absolute; inset-inline-start: 13px; top: 50%; transform: translateY(-50%); margin: 0;
+  font-weight: 500; font-size: var(--text-sm); color: var(--muted); background: var(--surface);
+  padding: 0 5px; margin-inline-start: -5px; pointer-events: none; white-space: nowrap; max-width: calc(100% - 16px);
+  overflow: hidden; text-overflow: ellipsis; transition: all var(--dur-fast) var(--ease-out);
+}
+.ffield.ffield-icon label { inset-inline-start: 42px; margin-inline-start: -5px; }
+.ffield input:focus ~ label, .ffield input:not(:placeholder-shown) ~ label,
+.ffield textarea:focus ~ label, .ffield textarea:not(:placeholder-shown) ~ label,
+.ffield.floated label {
+  top: 0; font-size: var(--text-xs); font-weight: 700; color: var(--pc-ink);
+}
+.ffield input:focus, .ffield textarea:focus, .ffield select:focus-visible { border-color: var(--pc-ink); }
+.ffield input:focus ~ .ffield-icon-slot, .ffield textarea:focus ~ .ffield-icon-slot,
+.ffield select:focus-visible ~ .ffield-icon-slot, .ffield.floated .ffield-icon-slot { color: var(--pc-ink); }
+.ffield .ffield-req { color: var(--danger); }
+.ffield .ffield-eye {
+  position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); background: none; border: none;
+  cursor: pointer; color: var(--muted); padding: 6px; display: flex; border-radius: var(--radius-sm);
+}
+.ffield .ffield-eye:hover { color: var(--pc-ink); }
+.ffield .ffield-eye:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+
 table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 th, td { text-align: left; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); vertical-align: middle; }
 th {

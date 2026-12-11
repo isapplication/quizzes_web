@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { Info, TriangleAlert } from "lucide-react";
 import { LoadingState } from "@/components/ui/States";
@@ -190,45 +191,33 @@ export function LocationSettings({ onError, onNotice }: {
 
         <h3>Default location</h3>
         <div className="form-grid">
+          <FloatingSelect id="loc-country" label="Country" value={iso2} onChange={(e) => chooseCountry(e.target.value)}>
+            <option value="">Choose…</option>
+            {countries.map((c) => (
+              <option key={c.iso2} value={c.iso2}>{(c.emoji ? c.emoji + " " : "") + c.name}</option>
+            ))}
+          </FloatingSelect>
+          <FloatingSelect id="loc-state" label="State or region" value={stateId ?? ""}
+                          disabled={!iso2 || states.length === 0}
+                          onChange={(e) => { setStateId(e.target.value ? Number(e.target.value) : null); setCityText(""); }}>
+            <option value="">{states.length === 0 ? "No states for this country" : "Choose…"}</option>
+            {states.map((s) => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </FloatingSelect>
           <div className="field">
-            <label htmlFor="loc-country">Country</label>
-            <select id="loc-country" value={iso2} onChange={(e) => chooseCountry(e.target.value)}>
-              <option value="">Choose…</option>
-              {countries.map((c) => (
-                <option key={c.iso2} value={c.iso2}>{(c.emoji ? c.emoji + " " : "") + c.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="loc-state">State or region</label>
-            <select id="loc-state" value={stateId ?? ""} disabled={!iso2 || states.length === 0}
-                    onChange={(e) => { setStateId(e.target.value ? Number(e.target.value) : null); setCityText(""); }}>
-              <option value="">{states.length === 0 ? "No states for this country" : "Choose…"}</option>
-              {states.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="loc-city">City</label>
-            <input id="loc-city" type="text" list="loc-city-list" maxLength={100} value={cityText} disabled={!iso2}
-                   placeholder="Type 2 letters to search" onChange={(e) => setCityText(e.target.value)} />
+            <FloatingInput id="loc-city" label="City" type="text" list="loc-city-list" maxLength={100}
+                           value={cityText} disabled={!iso2} onChange={(e) => setCityText(e.target.value)} />
             <datalist id="loc-city-list">
               {cities.map((c) => (
                 <option key={c.id} value={c.name} />
               ))}
             </datalist>
           </div>
-          <div className="field">
-            <label htmlFor="loc-tz">Time zone</label>
-            <input id="loc-tz" type="text" maxLength={60} value={timezone} placeholder="Asia/Singapore"
-                   onChange={(e) => setTimezone(e.target.value)} />
-          </div>
-          <div className="field">
-            <label htmlFor="loc-cur">Currency</label>
-            <input id="loc-cur" type="text" maxLength={3} value={currency} placeholder="SGD"
-                   onChange={(e) => setCurrency(e.target.value.toUpperCase())} />
-          </div>
+          <FloatingInput id="loc-tz" label="Time zone" type="text" maxLength={60} value={timezone}
+                         onChange={(e) => setTimezone(e.target.value)} />
+          <FloatingInput id="loc-cur" label="Currency" type="text" maxLength={3} value={currency}
+                         onChange={(e) => setCurrency(e.target.value.toUpperCase())} />
         </div>
 
         <div className="row">

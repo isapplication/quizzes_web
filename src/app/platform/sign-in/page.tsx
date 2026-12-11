@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { Started, startTab } from "@/lib/auth";
 import { PublicShell } from "@/components/ui/SiteChrome";
@@ -51,11 +52,8 @@ export default function PlatformSignIn() {
         </div>
         {step === "email" ? (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
-            <div className="field">
-              <label htmlFor="ps-email">Email</label>
-              <input id="ps-email" type="email" autoComplete="email" spellCheck={false} required value={email} autoFocus
-                     onChange={(e) => setEmail(e.target.value)} />
-            </div>
+            <FloatingInput id="ps-email" label="Email" type="email" autoComplete="email" spellCheck={false} required
+                           value={email} autoFocus onChange={(e) => setEmail(e.target.value)} />
             <button className="btn btn-primary btn-block pub-submit" type="submit" disabled={busy || !email.trim()}>
               {busy ? "Sending…" : "Send me a code"}
             </button>
@@ -63,12 +61,10 @@ export default function PlatformSignIn() {
         ) : (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); verify(); }}>
             {notice && <div className="alert">{notice}</div>}
-            <div className="field">
-              <label htmlFor="ps-code">6-digit code for {email}</label>
-              <input id="ps-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required
-                     value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))} className="code-input"
-                     placeholder="123456" autoFocus />
-            </div>
+            <FloatingInput id="ps-code" label={`6-digit code for ${email}`} type="text" inputMode="numeric"
+                           autoComplete="one-time-code" maxLength={7} required value={code}
+                           onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))}
+                           className="code-input" autoFocus />
             <button className="btn btn-primary btn-block pub-submit" type="submit"
                     disabled={busy || code.replace(/\s/g, "").length !== 6}>
               {busy ? "Signing in…" : "Open the console"}

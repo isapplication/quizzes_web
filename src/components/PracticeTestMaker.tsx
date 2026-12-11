@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { FloatingSelect } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { PRACTICE_MAX_STANDARDS, PracticeMade, TEST_SIZES, testLine } from "@/lib/standardSets";
 import { TEST_MINUTES } from "@/lib/timeLimit";
@@ -56,15 +57,13 @@ export function PracticeTestMaker({ classCode, standards }: { classCode: string;
           </label>
         ))}
       </fieldset>
-      <label htmlFor={id + "-n"}>Questions</label>
-      <select id={id + "-n"} value={count} onChange={(e) => setCount(Number(e.target.value))}>
+      <FloatingSelect id={id + "-n"} label="Questions" value={count} onChange={(e) => setCount(Number(e.target.value))}>
         {TEST_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
-      </select>
-      <label htmlFor={id + "-t"}>Time limit</label>
-      <select id={id + "-t"} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+      </FloatingSelect>
+      <FloatingSelect id={id + "-t"} label="Time limit" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
         <option value={0}>No time limit</option>
         {TEST_MINUTES.map((m) => <option key={m} value={m}>{m} minutes</option>)}
-      </select>
+      </FloatingSelect>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {made && <div className="alert alert-success" role="status">{testLine(made)}</div>}
       <div className="row">

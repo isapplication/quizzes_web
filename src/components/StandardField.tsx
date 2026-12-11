@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { api } from "@/lib/api";
 import { standardCode, standardOk, STANDARD_MAX } from "@/lib/questionTypes";
 
@@ -50,11 +51,10 @@ export function StandardField({ value, grade, subject, onChange, label = "Standa
 
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <input id={id} type="text" className="standard-input" list={id + "-list"} maxLength={STANDARD_MAX} value={text}
-             autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false}
-             aria-invalid={invalid} aria-describedby={id + "-hint"}
-             onChange={(e) => change(e.target.value)} onBlur={() => setTouched(true)} placeholder="For example 3.NF.A.1" />
+      <FloatingInput id={id} label={label} type="text" className="standard-input" list={id + "-list"}
+                     maxLength={STANDARD_MAX} value={text} autoComplete="off" autoCapitalize="characters"
+                     autoCorrect="off" spellCheck={false} aria-invalid={invalid} aria-describedby={id + "-hint"}
+                     onChange={(e) => change(e.target.value)} onBlur={() => setTouched(true)} />
       <datalist id={id + "-list"}>
         {suggestions.map((s) => <option key={s.source + s.code} value={s.code}>{s.description ?? (s.source === "school" ? "Used in your school" : "")}</option>)}
       </datalist>

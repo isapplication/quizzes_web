@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { FormEvent, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { allowedSoloGames, cleanStandard } from "@/lib/goals";
@@ -44,13 +45,12 @@ export function SoloArcade({ heading = "Practise on my own" }: { heading?: strin
     <form className="card stack" onSubmit={start} aria-labelledby={id}>
       <h2 id={id}>{heading}</h2>
       <p className="muted">Pick a skill and a game. You get up to 10 questions on it. It is just for you, and it counts towards My skills.</p>
-      <label htmlFor={id + "-s"}>Skill (standard)</label>
-      <input id={id + "-s"} type="text" value={standard} maxLength={30} autoComplete="off" placeholder="3.NF.A.1"
-             onChange={(e) => { setStandard(e.target.value); setError(null); }} />
-      <label htmlFor={id + "-g"}>Game</label>
-      <select id={id + "-g"} value={game} onChange={(e) => setGame(e.target.value)}>
+      <FloatingInput id={id + "-s"} label="Skill (standard)" type="text" value={standard} maxLength={30}
+                     autoComplete="off"
+                     onChange={(e) => { setStandard(e.target.value); setError(null); }} />
+      <FloatingSelect id={id + "-g"} label="Game" value={game} onChange={(e) => setGame(e.target.value)}>
         {games.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
-      </select>
+      </FloatingSelect>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Starting…" : "Start practice"}</button>
     </form>

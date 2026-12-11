@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { FloatingSelect } from "@/components/ui/FloatingField";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { isIndependent, useMe } from "@/lib/me";
@@ -169,15 +170,15 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
                 </label>
               ))}
             </div>
-            <label htmlFor="build-theme">Theme</label>
-            <select id="build-theme" value={buildTheme} onChange={(e) => setBuildTheme(e.target.value as BuildTheme)}>
+            <FloatingSelect id="build-theme" label="Theme" value={buildTheme}
+                            onChange={(e) => setBuildTheme(e.target.value as BuildTheme)}>
               <option value="SKYLINE">Skyline: one building per team</option>
               <option value="VAULT">Vault: the whole class escapes together</option>
               <option value="CLIMB">Climb: every team climbs towards the summit</option>
               <option value="MARKET">Market: every team grows a stall</option>
               <option value="TOWER">Tower: the class raises one wall</option>
               {(Object.keys(STEP_THEMES) as StepTheme[]).map((k) => <option key={k} value={k}>{STEP_THEMES[k].menu}</option>)}
-            </select>
+            </FloatingSelect>
             <span className="muted">One goal for the whole class. Skyline is drawn to suit the game look below.</span>
           </fieldset>
         )}

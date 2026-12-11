@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { CircleAlert, FileArchive, FileSpreadsheet, UserPlus, Users } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError, downloadFile } from "@/lib/api";
@@ -82,13 +83,10 @@ type Access = "INVITE_LINK" | "FIRST_PASSWORD";
 /** Per add or import, how new students get in; starts on the school's default. */
 function AccessChoice({ value, onChange, id }: { value: Access; onChange: (v: Access) => void; id: string }) {
   return (
-    <div className="field">
-      <label htmlFor={id}>New students get</label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value as Access)}>
-        <option value="INVITE_LINK">An invite link to choose their own password</option>
-        <option value="FIRST_PASSWORD">A first password you give them</option>
-      </select>
-    </div>
+    <FloatingSelect id={id} label="New students get" value={value} onChange={(e) => onChange(e.target.value as Access)}>
+      <option value="INVITE_LINK">An invite link to choose their own password</option>
+      <option value="FIRST_PASSWORD">A first password you give them</option>
+    </FloatingSelect>
   );
 }
 
@@ -553,40 +551,28 @@ function AddPerson({ onAdded, defaultAccess }: { onAdded: (login: Login | null) 
         <p className="muted">Teachers and admins get an email invitation; a student gets an invite link or a first password, shown once.</p>
       </div>
       <div className="form-grid">
-        <div className="field">
-          <label htmlFor="ap-role">Role</label>
-          <select id="ap-role" value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            <option value="STUDENT">Student</option>
-            <option value="TEACHER">Teacher</option>
-            <option value="SCHOOL_ADMIN">School admin</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="ap-name">Name</label>
-          <input id="ap-name" type="text" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
-        </div>
+        <FloatingSelect id="ap-role" label="Role" value={role} onChange={(e) => setRole(e.target.value as Role)}>
+          <option value="STUDENT">Student</option>
+          <option value="TEACHER">Teacher</option>
+          <option value="SCHOOL_ADMIN">School admin</option>
+        </FloatingSelect>
+        <FloatingInput id="ap-name" label="Name" type="text" required maxLength={120} value={name}
+                       onChange={(e) => setName(e.target.value)} />
         {student ? (
-          <div className="field">
-            <label htmlFor="ap-user">Username</label>
-            <input id="ap-user" type="text" required autoCapitalize="none" value={username}
-                   onChange={(e) => setUsername(e.target.value.toLowerCase())} placeholder="e.g. layla.a" />
-          </div>
+          <FloatingInput id="ap-user" label="Username" type="text" required autoCapitalize="none" value={username}
+                         onChange={(e) => setUsername(e.target.value.toLowerCase())} />
         ) : (
-          <div className="field">
-            <label htmlFor="ap-email">Work email</label>
-            <input id="ap-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@school.org" />
-          </div>
+          <FloatingInput id="ap-email" label="Work email" type="email" required value={email}
+                         onChange={(e) => setEmail(e.target.value)} />
         )}
-        <div className="field">
-          <label htmlFor="ap-grade">Grade {student ? "" : "(optional)"}</label>
-          <select id="ap-grade" value={grade} onChange={(e) => setGrade(e.target.value)}>
-            <option value="">—</option>
-            {Array.from({ length: 13 }, (_, g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : `Grade ${g}`}</option>)}
-          </select>
-        </div>
+        <FloatingSelect id="ap-grade" label={`Grade${student ? "" : " (optional)"}`} value={grade}
+                        onChange={(e) => setGrade(e.target.value)}>
+          <option value="">—</option>
+          {Array.from({ length: 13 }, (_, g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : `Grade ${g}`}</option>)}
+        </FloatingSelect>
         <div className="field wide">
-          <label htmlFor="ap-classes">Classes (optional)</label>
-          <input id="ap-classes" type="text" value={classes} onChange={(e) => setClasses(e.target.value)} placeholder="8B, Math club" />
+          <FloatingInput id="ap-classes" label="Classes (optional)" type="text" value={classes}
+                         onChange={(e) => setClasses(e.target.value)} />
           <p className="hint">Separate classes with commas. New classes are created for you.</p>
         </div>
       </div>

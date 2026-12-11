@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentSummary, fromLocalInput, toLocalInput } from "@/lib/assignments";
 
@@ -40,17 +41,15 @@ export function ScheduleBox({ a, onSaved }: { a: AssignmentSummary; onSaved: (a:
         {a.closedAt && <p className="muted" style={{ margin: 0 }}>Saving a schedule opens the assignment again.</p>}
         <div className="row" style={{ gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
           <div className="field">
-            <label htmlFor="schedule-opens">Opens</label>
-            <input id="schedule-opens" type="datetime-local" value={opens} disabled={opened}
-                   aria-describedby="schedule-opens-hint" onChange={(e) => setOpens(e.target.value)} />
+            <FloatingInput id="schedule-opens" label="Opens" type="datetime-local" value={opens} disabled={opened}
+                           floated aria-describedby="schedule-opens-hint" onChange={(e) => setOpens(e.target.value)} />
             <p className="hint" id="schedule-opens-hint" style={{ margin: "4px 0 0" }}>
               {opened ? "Already open, so this stays." : "Leave empty to open it now."}
             </p>
           </div>
           <div className="field">
-            <label htmlFor="schedule-due">Due</label>
-            <input id="schedule-due" type="datetime-local" value={due} aria-describedby="schedule-due-hint"
-                   onChange={(e) => setDue(e.target.value)} />
+            <FloatingInput id="schedule-due" label="Due" type="datetime-local" value={due} floated
+                           aria-describedby="schedule-due-hint" onChange={(e) => setDue(e.target.value)} />
             <p className="hint" id="schedule-due-hint" style={{ margin: "4px 0 0" }}>Leave empty for no due date.</p>
           </div>
         </div>

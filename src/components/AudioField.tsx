@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { ApiError } from "@/lib/api";
 import { AUDIO, audioProblem, type QuestionAudio, uploadAudio } from "@/lib/media";
 
@@ -52,10 +53,9 @@ export function AudioField({ value, onChange }: {
             <p className="hint">Sound clip saved.</p>
           )}
           <div className="field">
-            <label htmlFor={id + "-label"}>What is in the clip? (optional)</label>
-            <input id={id + "-label"} type="text" maxLength={AUDIO.maxLabel} value={value.label}
-                   placeholder="For example: The word to spell, said twice" aria-describedby={id + "-label-hint"}
-                   onChange={(e) => onChange({ ...value, label: e.target.value })} />
+            <FloatingInput id={id + "-label"} label="What is in the clip? (optional)" type="text"
+                           maxLength={AUDIO.maxLabel} value={value.label} aria-describedby={id + "-label-hint"}
+                           onChange={(e) => onChange({ ...value, label: e.target.value })} />
             <p className="hint" id={id + "-label-hint"}>
               Shown with the play button and read by screen readers. {value.label.length} / {AUDIO.maxLabel}
             </p>

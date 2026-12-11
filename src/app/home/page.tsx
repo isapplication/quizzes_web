@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -795,9 +796,9 @@ function StudentHome() {
       {locale !== "en" && <p className="muted">{t("moreSoon")}</p>}
       <form className="card stack" onSubmit={join}>
         <h2>{t("joinLive")}</h2>
-        <label htmlFor="pin">{t("gamePin")}</label>
-        <input id="pin" type="text" inputMode="numeric" autoComplete="off" placeholder="123 456" value={pin}
-               onChange={(e) => { setPin(e.target.value); setError(null); }} className="code-input" />
+        <FloatingInput id="pin" label={t("gamePin")} type="text" inputMode="numeric" autoComplete="off"
+                       value={pin} onChange={(e) => { setPin(e.target.value); setError(null); }}
+                       className="code-input" />
         {error && <div className="alert alert-danger">{error}</div>}
         <button className="btn btn-primary" type="submit">{t("enter")}</button>
         <p className="muted">{t("signedInSaves", { school: me.school.name })}</p>

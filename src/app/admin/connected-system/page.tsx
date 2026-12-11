@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
 import { Check, Copy } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
@@ -141,39 +142,27 @@ function ConnectedSystem() {
       <form className="card stack" aria-labelledby="cs-about"
             onSubmit={(e) => { e.preventDefault(); run("save", "/api/v1/admin/connected-system", "PUT", form, "Saved."); }}>
         <h2 id="cs-about" className="adm-num-heading"><StepNumber n={2} />Tell IS Quiz about it</h2>
+        <FloatingInput id="cs-issuer" label="Issuer (iss in its tokens)" type="text" maxLength={200} required
+                       value={form.issuer} onChange={(e) => setForm({ ...form, issuer: e.target.value })} />
         <div className="field">
-          <label htmlFor="cs-issuer">Issuer (<code>iss</code> in its tokens)</label>
-          <input id="cs-issuer" type="text" maxLength={200} required value={form.issuer}
-                 onChange={(e) => setForm({ ...form, issuer: e.target.value })} placeholder="https://portal.your-school.org" />
-        </div>
-        <div className="field">
-          <label htmlFor="cs-key">Its public key (PEM)</label>
-          <textarea id="cs-key" className="adm-mono" rows={6} required value={form.publicKeyPem} spellCheck={false}
-                    onChange={(e) => setForm({ ...form, publicKeyPem: e.target.value })}
-                    placeholder={"-----BEGIN PUBLIC KEY-----\n…\n-----END PUBLIC KEY-----"} />
+          <FloatingTextarea id="cs-key" label="Its public key (PEM)" className="adm-mono" rows={6} required
+                            spellCheck={false} value={form.publicKeyPem}
+                            onChange={(e) => setForm({ ...form, publicKeyPem: e.target.value })} />
           <p className="hint">An RSA key of at least 2048 bits. Never paste a private key here.</p>
         </div>
         <div className="form-grid">
-          <div className="field">
-            <label htmlFor="cs-signin">Where people sign in there</label>
-            <input id="cs-signin" type="url" required value={form.signInUrl} onChange={(e) => setForm({ ...form, signInUrl: e.target.value })}
-                   placeholder="https://portal.your-school.org/is-quiz" />
-          </div>
-          <div className="field">
-            <label htmlFor="cs-roster">Roster address (optional)</label>
-            <input id="cs-roster" type="url" value={form.rosterUrl} onChange={(e) => setForm({ ...form, rosterUrl: e.target.value })}
-                   autoCapitalize="off" autoCorrect="off" spellCheck={false}
-                   placeholder="https://portal.your-school.org/api/is-quiz/roster" />
-          </div>
+          <FloatingInput id="cs-signin" label="Where people sign in there" type="url" required value={form.signInUrl}
+                         onChange={(e) => setForm({ ...form, signInUrl: e.target.value })} />
+          <FloatingInput id="cs-roster" label="Roster address (optional)" type="url" value={form.rosterUrl}
+                         onChange={(e) => setForm({ ...form, rosterUrl: e.target.value })}
+                         autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           <div className="field wide">
-            <label htmlFor="cs-events">Events address (optional)</label>
             <p className="hint adm-hint-above" id="cs-events-hint">
-              IS Quiz tells your school&apos;s system here when a class game opens and ends, so it can let that class know.
+              Quizplayo tells your school&apos;s system here when a class game opens and ends, so it can let that class know.
             </p>
-            <input id="cs-events" type="url" value={form.eventsUrl} aria-describedby="cs-events-hint"
-                   onChange={(e) => setForm({ ...form, eventsUrl: e.target.value })}
-                   autoCapitalize="off" autoCorrect="off" spellCheck={false}
-                   placeholder="https://portal.your-school.org/api/is-quiz/events" />
+            <FloatingInput id="cs-events" label="Events address (optional)" type="url" value={form.eventsUrl}
+                           aria-describedby="cs-events-hint" onChange={(e) => setForm({ ...form, eventsUrl: e.target.value })}
+                           autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           </div>
         </div>
         <div className="row">

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Building2, Mail, User } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { nextFromUrl, Started, startTab } from "@/lib/auth";
-import { PasswordInput } from "@/components/PasswordInput";
+import { FloatingInput, FloatingPasswordInput, FloatingSelect } from "@/components/ui/FloatingField";
 
 interface Country {
   iso2: string;
@@ -58,34 +59,25 @@ export function SignUpForm({ kind }: { kind: "teacher" | "school" }) {
     <form className="stack" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
       {school && (
         <>
-          <div className="field">
-            <label htmlFor="su-school">School name</label>
-            <input id="su-school" type="text" autoComplete="organization" required maxLength={200} value={schoolName}
-                   onChange={(e) => setSchoolName(e.target.value)} placeholder="e.g. Al Noor International School" />
-          </div>
-          <div className="field">
-            <label htmlFor="su-country">Country</label>
-            <select id="su-country" required value={countryCode} onChange={(e) => setCountryCode(e.target.value)}>
-              <option value="" disabled>{countries.length ? "Choose a country" : "Loading countries…"}</option>
-              {countries.map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}
-            </select>
-          </div>
+          <FloatingInput id="su-school" label="School name" type="text" autoComplete="organization" required maxLength={200}
+                         icon={<Building2 size={18} />} value={schoolName} onChange={(e) => setSchoolName(e.target.value)} />
+          <FloatingSelect id="su-country" label="Country" required icon={<Building2 size={18} />} value={countryCode}
+                          onChange={(e) => setCountryCode(e.target.value)}>
+            <option value="" disabled>{countries.length ? "Choose a country" : "Loading countries…"}</option>
+            {countries.map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}
+          </FloatingSelect>
         </>
       )}
       <div className="field">
-        <label htmlFor="su-name">Your name</label>
-        <input id="su-name" type="text" autoComplete="name" required maxLength={120} value={name}
-               onChange={(e) => setName(e.target.value)} placeholder="e.g. Huda Al-Harbi" />
+        <FloatingInput id="su-name" label="Your name" type="text" autoComplete="name" required maxLength={120}
+                       icon={<User size={18} />} value={name} onChange={(e) => setName(e.target.value)} />
         {school && <p className="hint">You&apos;ll be the school&apos;s first IS Quiz admin.</p>}
       </div>
+      <FloatingInput id="su-email" label={school ? "Your work email" : "Email"} type="email" autoComplete="email"
+                     spellCheck={false} required maxLength={254} icon={<Mail size={18} />} value={email}
+                     onChange={(e) => setEmail(e.target.value)} />
       <div className="field">
-        <label htmlFor="su-email">{school ? "Your work email" : "Email"}</label>
-        <input id="su-email" type="email" autoComplete="email" spellCheck={false} required maxLength={254} value={email}
-               onChange={(e) => setEmail(e.target.value)} placeholder={school ? "name@school.org" : "name@example.com"} />
-      </div>
-      <div className="field">
-        <label htmlFor="su-pass">Password</label>
-        <PasswordInput id="su-pass" value={password} onChange={setPassword} autoComplete="new-password" describedBy="su-pass-hint" />
+        <FloatingPasswordInput id="su-pass" value={password} onChange={setPassword} autoComplete="new-password" describedBy="su-pass-hint" />
         <p className={passwordShort ? "hint hint-danger" : "hint"} id="su-pass-hint">At least 8 characters.</p>
       </div>
       {/* Left empty by people; bots fill it in. */}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { CHALLENGE_THEMES, monthLabel, monthProblem, type SchoolMonth, type SchoolMonths, themeMark } from "@/lib/challenge";
@@ -78,15 +79,15 @@ function MonthRow({ month, min, max, onSaved }: { month: SchoolMonth; min: numbe
     <details className="card stack">
       <summary><strong>{monthLabel(month.month)}</strong> <span className="muted">· {month.name} · {month.goal} questions
         {month.custom ? " · your school's" : ""}</span> <span aria-hidden="true">{themeMark(month.theme)}</span></summary>
-      <label htmlFor={id + "-n"}>Name</label>
-      <input id={id + "-n"} type="text" maxLength={40} value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} />
-      <label htmlFor={id + "-g"}>Questions to answer ({min} to {max})</label>
-      <input id={id + "-g"} type="number" inputMode="numeric" min={min} max={max} value={goal}
-             onChange={(e) => { setGoal(e.target.value); setSaved(false); }} />
-      <label htmlFor={id + "-t"}>Picture</label>
-      <select id={id + "-t"} value={theme} onChange={(e) => { setTheme(e.target.value); setSaved(false); }}>
+      <FloatingInput id={id + "-n"} label="Name" type="text" maxLength={40} value={name}
+                     onChange={(e) => { setName(e.target.value); setSaved(false); }} />
+      <FloatingInput id={id + "-g"} label={`Questions to answer (${min} to ${max})`} type="number"
+                     inputMode="numeric" min={min} max={max} value={goal}
+                     onChange={(e) => { setGoal(e.target.value); setSaved(false); }} />
+      <FloatingSelect id={id + "-t"} label="Picture" value={theme}
+                      onChange={(e) => { setTheme(e.target.value); setSaved(false); }}>
         {CHALLENGE_THEMES.map((t) => <option key={t.value} value={t.value}>{t.label} {t.mark}</option>)}
-      </select>
+      </FloatingSelect>
       {problem && <p className="field-error" role="alert">{problem}</p>}
       {saved && <p className="hint" role="status">Saved.</p>}
       <div className="row">

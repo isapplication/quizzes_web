@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { api } from "@/lib/api";
 
 export interface Place {
@@ -87,34 +88,27 @@ export function PlacePicker({ value, onChange, onCountry, idPrefix = "place" }: 
   return (
     <>
       {loadError && <div className="alert alert-danger wide">{loadError}</div>}
-      <div className="field">
-        <label htmlFor={`${idPrefix}-country`}>Country</label>
-        <select id={`${idPrefix}-country`} value={value.countryCode}
-                onChange={(e) => onChange({ countryCode: e.target.value, stateId: null, cityId: null, city: "" })}>
-          <option value="">Choose…</option>
-          {countries.map((c) => (
-            <option key={c.iso2} value={c.iso2}>{(c.emoji ? c.emoji + " " : "") + c.name}</option>
-          ))}
-        </select>
-      </div>
-      <div className="field">
-        <label htmlFor={`${idPrefix}-state`}>State or region</label>
-        <select id={`${idPrefix}-state`} value={value.stateId ?? ""} disabled={!value.countryCode || !hasStates}
-                onChange={(e) => onChange({ ...value, stateId: e.target.value ? Number(e.target.value) : null, cityId: null, city: "" })}>
-          <option value="">
-            {!value.countryCode ? "Choose a country first" : states === null ? "Loading…" : hasStates ? "Choose…" : "No states — go to city"}
-          </option>
-          {(states ?? []).map((s) => (
-            <option key={s.id} value={s.id}>{s.name}</option>
-          ))}
-        </select>
-      </div>
-      <div className="field">
-        <label htmlFor={`${idPrefix}-city`}>City</label>
-        <input id={`${idPrefix}-city`} type="text" list={`${idPrefix}-cities`} maxLength={100} autoComplete="off"
-               value={value.city} disabled={!value.countryCode || (hasStates && value.stateId == null)}
-               placeholder={hasStates && value.stateId == null ? "Choose the state first" : "Start typing the city"}
-               onChange={(e) => typeCity(e.target.value)} />
+      <FloatingSelect id={`${idPrefix}-country`} label="Country" value={value.countryCode}
+                      onChange={(e) => onChange({ countryCode: e.target.value, stateId: null, cityId: null, city: "" })}>
+        <option value="">Choose…</option>
+        {countries.map((c) => (
+          <option key={c.iso2} value={c.iso2}>{(c.emoji ? c.emoji + " " : "") + c.name}</option>
+        ))}
+      </FloatingSelect>
+      <FloatingSelect id={`${idPrefix}-state`} label="State or region" value={value.stateId ?? ""}
+                      disabled={!value.countryCode || !hasStates}
+                      onChange={(e) => onChange({ ...value, stateId: e.target.value ? Number(e.target.value) : null, cityId: null, city: "" })}>
+        <option value="">
+          {!value.countryCode ? "Choose a country first" : states === null ? "Loading…" : hasStates ? "Choose…" : "No states — go to city"}
+        </option>
+        {(states ?? []).map((s) => (
+          <option key={s.id} value={s.id}>{s.name}</option>
+        ))}
+      </FloatingSelect>
+      <FloatingInput id={`${idPrefix}-city`} label="City" type="text" list={`${idPrefix}-cities`}
+                     maxLength={100} autoComplete="off" value={value.city}
+                     disabled={!value.countryCode || (hasStates && value.stateId == null)}
+                     onChange={(e) => typeCity(e.target.value)} />
         <datalist id={`${idPrefix}-cities`}>
           {cities.map((c) => (
             <option key={c.id} value={c.name} />
@@ -123,7 +117,6 @@ export function PlacePicker({ value, onChange, onCountry, idPrefix = "place" }: 
         <p className="hint">
           {value.city && value.cityId == null ? "Not in our list — we'll keep it as you typed it." : "Pick from the list, or type it if it isn't there."}
         </p>
-      </div>
     </>
   );
 }

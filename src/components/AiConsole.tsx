@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { FloatingSelect } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { AiRun, ConsoleAiPage, RUN_STATUS, RunStatus, tokens, usd } from "@/lib/aiActivity";
 import { AiRunDialog } from "@/components/AiRunDialog";
@@ -85,13 +86,11 @@ export function AiConsole({ onError }: { onError: (m: string | null) => void }) 
       )}
 
       <form className="con-filters" role="search" onSubmit={(e) => { e.preventDefault(); setQ(search.trim()); }}>
-        <div className="field">
-          <label htmlFor="aic-status">Status</label>
-          <select id="aic-status" value={status} onChange={(e) => setStatus(e.target.value as "" | RunStatus)}>
-            <option value="">Any status</option>
-            {(Object.keys(RUN_STATUS) as RunStatus[]).map((s) => <option key={s} value={s}>{RUN_STATUS[s]}</option>)}
-          </select>
-        </div>
+        <FloatingSelect id="aic-status" label="Status" value={status}
+                        onChange={(e) => setStatus(e.target.value as "" | RunStatus)}>
+          <option value="">Any status</option>
+          {(Object.keys(RUN_STATUS) as RunStatus[]).map((s) => <option key={s} value={s}>{RUN_STATUS[s]}</option>)}
+        </FloatingSelect>
         <div className="field con-grow">
           <label htmlFor="aic-q">Person or topic</label>
           <div className="con-search">

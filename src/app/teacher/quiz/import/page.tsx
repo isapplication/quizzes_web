@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { ApiError } from "@/lib/api";
 import { DECK, SUBJECTS, deckProblem, importSlides } from "@/lib/content";
@@ -82,18 +83,12 @@ function ImportSlides() {
           </p>
         </div>
         <div className="form-grid">
-          <div className="field">
-            <label htmlFor="is-subject">Subject</label>
-            <select id="is-subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
-              {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="is-grade">Grade</label>
-            <select id="is-grade" value={grade} onChange={(e) => setGrade(Number(e.target.value))}>
-              {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
-            </select>
-          </div>
+          <FloatingSelect id="is-subject" label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
+            {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+          </FloatingSelect>
+          <FloatingSelect id="is-grade" label="Grade" value={grade} onChange={(e) => setGrade(Number(e.target.value))}>
+            {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
+          </FloatingSelect>
         </div>
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
         <p className="hint" role="status">

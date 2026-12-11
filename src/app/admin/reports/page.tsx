@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { BarChart3, Download, TriangleAlert } from "lucide-react";
@@ -98,14 +99,10 @@ function SchoolReports() {
                     <button type="button" className="btn btn-light" onClick={() => download("xlsx")}><Download aria-hidden="true" />Download Excel</button>
                   </div>} />
       <form className="report-filters" aria-label="Dates" onSubmit={(e) => e.preventDefault()}>
-        <div className="field">
-          <label htmlFor="sc-from">From</label>
-          <input id="sc-from" type="date" value={from} max={to} onChange={(e) => e.target.value && set({ from: e.target.value })} />
-        </div>
-        <div className="field">
-          <label htmlFor="sc-to">To</label>
-          <input id="sc-to" type="date" value={to} min={from} onChange={(e) => e.target.value && set({ to: e.target.value })} />
-        </div>
+        <FloatingInput id="sc-from" label="From" type="date" floated value={from} max={to}
+                       onChange={(e) => e.target.value && set({ from: e.target.value })} />
+        <FloatingInput id="sc-to" label="To" type="date" floated value={to} min={from}
+                       onChange={(e) => e.target.value && set({ to: e.target.value })} />
       </form>
       <SchoolTabs tab={tab} setTab={setTab} />
       {tab === "usage" && <div id="sc-panel" role="tabpanel" aria-labelledby="sc-tab-usage"><UsagePanel from={from} to={to} /></div>}
