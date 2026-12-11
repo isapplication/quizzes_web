@@ -4,6 +4,7 @@ import { BoardPad } from "@/components/BoardPad";
 import { QuestionSound } from "@/components/AudioField";
 import { PowerUpBar } from "@/components/live/PowerUpBar";
 import { resultText as powerUpResult } from "@/lib/powerUps";
+import { heldTexts, withHeld } from "@/lib/relay";
 import type { QuestionAudio } from "@/lib/media";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GameTile, GameTimer, ordinal, TeamBadge, useCountdown } from "./Stage";
@@ -90,6 +91,8 @@ interface Question {
   hide?: number;
   /** Gap 44, this player only (Team relay): the options this player holds; the others are held by teammates. */
   hold?: number[];
+  /** Part run P9, this player only (Team relay): the words of the options they hold; the shared message has none. */
+  heldTexts?: Record<number, string>;
   /** Gap 6: the power-ups this question takes (a game with power-ups only). */
   powerUps?: string[];
   /** Gap 6, this player only: the wrong answer their Cross out crossed out. */
@@ -99,7 +102,7 @@ interface Question {
 /** What reading the question aloud says: its text and the answers this player sees. */
 function speechOf(q: Question): string {
   const keep = (_: unknown, i: number) => i !== q.hide && i !== q.crossOut;
-  return questionSpeech(q.text, q.choices.filter(keep), q.choiceImages?.filter(keep));
+  return questionSpeech(q.text, withHeld(q.choices, q.heldTexts).filter(keep), q.choiceImages?.filter(keep));
 }
 
 /** What a quiet adjustment (wave 1, F4b) changes on this player's question: their own close time and a hidden answer. */
@@ -108,6 +111,7 @@ function adjustedPatch(m: Record<string, unknown>): Partial<Question> {
     ...(m.closesAt != null ? { closesAt: Number(m.closesAt) } : {}),
     ...(typeof m.hide === "number" ? { hide: m.hide } : {}),
     ...(Array.isArray(m.hold) ? { hold: m.hold.filter((n): n is number => typeof n === "number") } : {}),
+    ...(heldTexts(m.choiceTexts) ? { heldTexts: heldTexts(m.choiceTexts) ?? undefined } : {}),
   };
 }
 
@@ -367,6 +371,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       }
       case "closed": {
         const ci = Number(m.correctIndex);
+        // Part run P9, team relay: the closed question brings every option's words, which the phone did not have.
+        if (Array.isArray(m.choices) && m.choices.every((c: unknown) => typeof c === "string")) {
+          const words = m.choices as string[];
+          const at = Number(m.index);
+          setQuestion((q) => (q && q.index === at && q.choices.length === words.length ? { ...q, choices: words } : q));
+        }
         setClosedKey({
           index: Number(m.index),
           qtype: String(m.qtype ?? "QUIZ"),
@@ -531,7 +541,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     }
     if (view === "question" && pickFor(question) === "one" && !talking && sent === null && n >= 1 && n <= question.choices.length
         && n - 1 !== question.crossOut) {
-      send({ choice: n - 1 }, { shape: n - 1, text: question.choices[n - 1] });
+      send({ choice: n - 1 }, { shape: n - 1, text: question.heldTexts?.[n - 1] ?? question.choices[n - 1] });
       return true;
     }
     return false;
@@ -658,8 +668,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                   <GameTile key={i} index={i} text={compact ? "" : c} picture={compact ? null : question.choiceImages?.[i]}
                             state="crossed" />
                 ) : (
-                  <GameTile key={i} index={i} text={compact ? "" : c} picture={compact ? null : question.choiceImages?.[i]}
-                            keyNumber={i + 1} onClick={talking ? undefined : () => send({ choice: i }, { shape: i, text: c })} />
+                  <GameTile key={i} index={i} text={compact ? "" : question.heldTexts?.[i] ?? c} picture={compact ? null : question.choiceImages?.[i]}
+                            keyNumber={i + 1} onClick={talking ? undefined : () => send({ choice: i }, { shape: i, text: question.heldTexts?.[i] ?? c })} />
                 ))}
               </div>
             )}
