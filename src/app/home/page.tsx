@@ -702,7 +702,7 @@ function MySkills() {
   const to = isoDay(new Date());
   const from = isoDay(new Date(Date.now() - 365 * 86_400_000));
   return (
-    <StudentStandardsList own from={from} to={to} hideWhenEmpty heading="My skills" />
+    <StudentStandardsList own from={from} to={to} hideWhenEmpty heading="My skills" compare />
   );
 }
 

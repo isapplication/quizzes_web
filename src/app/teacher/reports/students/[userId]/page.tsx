@@ -89,7 +89,7 @@ function StudentTimeline() {
       <StudentProgress weekly={report.weekly} name={report.name} />
       <section className="card stack" aria-labelledby="st-standards">
         <h2 id="st-standards">Standards</h2>
-        <StudentStandardsList studentId={userId} from={from} to={to} />
+        <StudentStandardsList studentId={userId} from={from} to={to} compare />
       </section>
       {report.timeline.length === 0 ? (
         <EmptyState title="No results in these days" icon={CalendarSearch}>Nothing from your games and assignments with {report.name} in this range. Try a longer one.</EmptyState>

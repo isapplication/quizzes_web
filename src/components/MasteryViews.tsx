@@ -11,6 +11,7 @@ import { EmptyState, LoadingState } from "@/components/ui/States";
 import { LineChart } from "@/components/LineChart";
 import { Trend } from "@/components/Trend";
 import { api, ApiError } from "@/lib/api";
+import { lastYearText, onlyLastYear, previousRange } from "@/lib/lastYear";
 import { rangeQuery, withQuery } from "@/lib/reports";
 import { ClassLeagueCard } from "@/components/ClassLeagueCard";
 import { ClassWorldCard } from "@/components/ClassWorldCard";
@@ -143,24 +144,41 @@ function StandardWeeks({ standard, text }: { standard: StandardSummary; text?: S
   );
 }
 
-/** One student's standards, needs help first, each with a small weekly trend. */
-export function StudentStandardsList({ studentId, from, to, own, hideWhenEmpty, heading }: {
-  studentId?: string; from: string; to: string; own?: boolean; hideWhenEmpty?: boolean; heading?: string }) {
+/**
+ * One student's standards, needs help first, each with a small weekly trend. Part run P12: with {@code compare}, each
+ * standard also shows its level in the period just before (last year, for a year's view), and the standards answered
+ * only then are listed, so nothing mastered is lost in a new year.
+ */
+export function StudentStandardsList({ studentId, from, to, own, hideWhenEmpty, heading, compare }: {
+  studentId?: string; from: string; to: string; own?: boolean; hideWhenEmpty?: boolean; heading?: string; compare?: boolean }) {
   const [data, setData] = useState<StudentStandards | null>(null);
+  const [before, setBefore] = useState<StudentStandards | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     setData(null);
+    setBefore(null);
     setError(null);
     const path = own ? "/api/v1/reports/me/mastery" : "/api/v1/reports/students/" + studentId + "/mastery";
     api<StudentStandards>(withQuery(path, rangeQuery({ from, to }))).then(setData)
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the standards."));
-  }, [studentId, own, from, to]);
+    const prev = compare ? previousRange(from, to) : null;
+    // Last year's levels are extra: if they cannot be loaded, the column simply stays empty.
+    if (prev) api<StudentStandards>(withQuery(path, rangeQuery(prev))).then(setBefore).catch(() => setBefore(null));
+  }, [studentId, own, from, to, compare]);
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
   if (!data) return <LoadingState rows={2} label="Loading standards" />;
-  if (data.standards.length === 0 && hideWhenEmpty) return null;
+  const earlier = before ? new Map(before.standards.map((s) => [s.standard, s])) : null;
+  const gone = before ? onlyLastYear(data.standards, before.standards) : [];
+  if (data.standards.length === 0 && gone.length === 0 && hideWhenEmpty) return null;
   if (data.standards.length === 0) {
-    return <p className="muted">No standard codes in these results yet, so there is nothing to show by standard.</p>;
+    return (
+      <div className="stack">
+        {heading && gone.length > 0 && <h2>{heading}</h2>}
+        <p className="muted">No standard codes in these results yet, so there is nothing to show by standard.</p>
+        {gone.length > 0 && <p className="muted">From last year: {gone.map((x) => x.standard + " (" + lastYearText(x) + ")").join(", ")}.</p>}
+      </div>
+    );
   }
   return (
     <div className="stack">
@@ -168,12 +186,13 @@ export function StudentStandardsList({ studentId, from, to, own, hideWhenEmpty, 
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Standards">
         <table>
           <caption className="sr-only">Standards, needs help first</caption>
-          <thead><tr><th scope="col">Standard</th><th scope="col">Level</th><th scope="col" className="num">Answers</th><th scope="col">By week</th></tr></thead>
+          <thead><tr><th scope="col">Standard</th><th scope="col">Level</th>{earlier && <th scope="col">Last year</th>}<th scope="col" className="num">Answers</th><th scope="col">By week</th></tr></thead>
           <tbody>
             {data.standards.map((s) => (
               <tr key={s.standard}>
                 <th scope="row">{s.standard}{data.texts?.[s.standard] && <StandardWords text={data.texts[s.standard]} />}</th>
                 <td><LevelBadge level={s.level} percent={s.percent} answered={s.answered} /></td>
+                {earlier && <td className="muted">{lastYearText(earlier.get(s.standard))}</td>}
                 <td className="num">{s.answered}</td>
                 <td><Trend values={sparkValues(s.weekly)} label={"Fully right on " + s.standard} width={120} height={30} /></td>
               </tr>
@@ -181,6 +200,9 @@ export function StudentStandardsList({ studentId, from, to, own, hideWhenEmpty, 
           </tbody>
         </table>
       </div>
+      {gone.length > 0 && (
+        <p className="muted">From last year, not answered yet this year: {gone.map((s) => s.standard + " (" + lastYearText(s) + ")").join(", ")}.</p>
+      )}
       <p className="muted">{levelRule(data)}</p>
     </div>
   );
