@@ -4,6 +4,7 @@ import { type DragEvent, useId, useRef, useState } from "react";
 import { ImageBox } from "@/components/ImageQuestion";
 import { type DiagramLabel, LIMITS, type QuestionImage } from "@/lib/questionTypes";
 import { allPlaced, answerOf, labelOn, nonePlaced, place, rightOnSpot, unplace } from "@/lib/labelDiagram";
+import { middleSpot, nudge } from "@/lib/keyNudge";
 
 /**
  * Gap 7, label a diagram: the teacher's spots on the picture, the player's form (put each label on its numbered spot)
@@ -49,7 +50,8 @@ export function LabelSpotEditor({ image, labels, onChange }: {
         <ImageBox image={image}>
           {labels.map((l, i) => (
             <button key={i} type="button" className={"qimg-handle dg-handle" + (active === i ? " dragging" : "")} style={at(l.x, l.y)}
-                    aria-label={`Spot ${i + 1}${l.text.trim() ? ", " + l.text.trim() : ""}: drag to move, or use its fields`}
+                    aria-label={`Spot ${i + 1}${l.text.trim() ? ", " + l.text.trim() : ""}: drag or use the arrow keys to move, or use its fields`}
+                    onKeyDown={(e) => { const p = nudge(e.key, e.shiftKey, l); if (p) { e.preventDefault(); set(i, p); } }}
                     onPointerDown={(e) => { if (e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); setActive(i); } }}
                     onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) { const p = point(e); if (p) set(i, p); } }}
                     onLostPointerCapture={() => setActive(null)}>{i + 1}</button>
@@ -60,6 +62,12 @@ export function LabelSpotEditor({ image, labels, onChange }: {
         {full ? `${LIMITS.maxLabels} spots: remove one to add another.` : `Click the picture where a label belongs to add a spot (${LIMITS.minLabels} to ${LIMITS.maxLabels}).`}
         {" "}Players see the numbered spots and your labels mixed up, and put each label on its spot.
       </p>
+      {!full && (
+        <div className="row">
+          <button type="button" className="btn btn-light btn-sm"
+                  onClick={() => onChange([...labels, { text: "", ...middleSpot(labels.length) }])}>Add a spot in the middle</button>
+        </div>
+      )}
       {labels.map((l, i) => (
         <fieldset key={i} className="area-fields dg-fields">
           <legend>Spot {i + 1}</legend>
