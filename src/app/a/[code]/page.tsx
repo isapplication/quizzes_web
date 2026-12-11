@@ -680,7 +680,8 @@ export default function AssignmentPage() {
                 <Oasis world={state.arcade} band={band} variant="finish" fresh={fresh} />
               </GameLook>
             )}
-            {!state.testMode && <LanternEcho />}
+            {/* Part run P5: only when the teacher left the mini-game on (an older API sends nothing: shown). */}
+            {!state.testMode && state.miniGame !== false && <LanternEcho />}
           </div>
         )}
       </main>

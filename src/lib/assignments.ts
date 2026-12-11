@@ -213,6 +213,8 @@ export interface PlayState {
   draft?: { answer?: Record<string, unknown>; matches?: number[] } | null;
   /** Part run P2: when this attempt's time runs out (a test with a time limit), or null. */
   endsAt?: string | null;
+  /** Part run P5: once finished, whether the teacher lets students play the mini-game. */
+  miniGame?: boolean;
 }
 
 /** Hand in at the end (gap 4): each question's verdict in order (their state is null), and the finished attempt. */
