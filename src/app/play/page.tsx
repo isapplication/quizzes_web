@@ -187,7 +187,7 @@ function Play() {
   if (joined) {
     return <PlayerGame url={joined.cometdUrl} pin={joined.pin} ticket={joined.ticket} name={joined.name}
                        quizTitle={joined.quizTitle} brand={joined.brand} lookGrade={joined.lookGrade} character={joined.character ?? null}
-                       backUrl={joined.guest ? null : backUrl} />;
+                       backUrl={joined.guest ? null : backUrl} t={t} />;
   }
 
   return (
