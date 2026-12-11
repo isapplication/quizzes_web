@@ -7,6 +7,7 @@ import { applyExplanations, explanationsNotice, type ExplanationsProposed } from
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { EditorQuestion, Editing, SUBJECTS } from "@/lib/content";
+import type { AssignmentSummary } from "@/lib/assignments";
 import { blank, changeType, fromServer, missing, QTYPE_HINT, QTYPE_LABEL, toServer, type QType } from "@/lib/questionTypes";
 import {
   ChartNoAxesColumn, CheckCheck, Cloud, Gauge, LayoutGrid, Lightbulb, ListChecks, ListOrdered, MapPin, MapPinned,
@@ -49,6 +50,7 @@ function Editor() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const [explaining, setExplaining] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef<{ quiz: Editing | null; questions: EditorQuestion[] }>({ quiz: null, questions: [] });
@@ -185,6 +187,24 @@ function Editor() {
     setPublishing(false);
   }
 
+  /**
+   * New gaps run N27: a no-score, no-report run-through of the published version, opened in a new tab — the same
+   * link N22's "Practice link" makes. Unpublished edits aren't included until Publish is pressed.
+   */
+  async function previewAsStudent() {
+    const tab = window.open("", "_blank");
+    setPreviewing(true);
+    setError(null);
+    try {
+      const made = await api<AssignmentSummary>("/api/v1/assignments/practice-link", { method: "POST", body: { quizId } });
+      if (tab) tab.location.href = made.link; else window.open(made.link, "_blank");
+    } catch (e) {
+      if (tab) tab.close();
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not start a preview for this quiz. Please try again.");
+    }
+    setPreviewing(false);
+  }
+
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   if (error && !quiz) return <div className="alert alert-danger">{error}</div>;
@@ -223,6 +243,12 @@ function Editor() {
                     title="The AI writes the short explanation a student reads after a wrong answer, for questions that have none. You review them before publishing.">
               {explaining ? "Writing explanations…" : "Add explanations with AI"}
             </button>
+            {quiz.published && (
+              <button className="btn btn-light" type="button" onClick={previewAsStudent} disabled={previewing}
+                      title="Opens a new tab with a no-score run-through of the published version, as a student would see it.">
+                {previewing ? "Opening…" : "Preview as a student"}
+              </button>
+            )}
             {quiz.published && <Link className="btn btn-light" href={"/teacher/quiz/" + quizId}>Host</Link>}
             <button className="btn btn-primary" type="button" onClick={publish} disabled={publishing || questions.length === 0}>
               {publishing ? "Publishing…" : "Publish"}
