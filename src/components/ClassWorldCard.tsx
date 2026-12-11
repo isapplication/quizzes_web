@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { parts, Scene, worldLine } from "@/lib/classWorld";
+import { lookOf, parts, Scene, WORLD_LOOKS, type WorldLook, worldLine } from "@/lib/classWorld";
 
 /** The scene of a class's world: ground, sprouts, flowers, trees, a pond and birds, each stage adding to the last. */
-function WorldPicture({ level, label }: { level: number; label: string }) {
+function IslandPicture({ level, label }: { level: number; label: string }) {
   const p = parts(level);
   return (
     <svg viewBox="0 0 240 120" role="img" aria-label={label} style={{ width: "100%", maxWidth: 420, height: "auto" }}>
@@ -26,6 +26,76 @@ function WorldPicture({ level, label }: { level: number; label: string }) {
 }
 
 /**
+ * Part run P7: the reef. Sand and sea, then seaweed, coral, coral heads, a school of fish and bubbles, each stage adding to
+ * the last. The same parts as the island, drawn our own way.
+ */
+function ReefPicture({ level, label }: { level: number; label: string }) {
+  const p = parts(level);
+  return (
+    <svg viewBox="0 0 240 120" role="img" aria-label={label} style={{ width: "100%", maxWidth: 420, height: "auto" }}>
+      <rect width="240" height="120" fill="var(--sc, #3b82c4)" opacity={0.35} />
+      <path d="M0 96 Q60 88 120 96 T240 94 V120 H0 Z" fill="var(--tc, #f2e3b3)" />
+      {Array.from({ length: p.sprouts }, (_, i) => (
+        <path key={"w" + i} d={`M${18 + i * 24} 100 q-5 -10 0 -18 q5 -8 0 -16`} stroke="var(--pc, #2f7d5a)" strokeWidth="2.4" fill="none" />
+      ))}
+      {Array.from({ length: p.flowers }, (_, i) => (
+        <g key={"c" + i} fill="var(--plc, #e07a5f)">
+          <circle cx={12 + i * 28} cy={100 - (i % 3) * 2} r="3" /><circle cx={16 + i * 28} cy={97 - (i % 3) * 2} r="2.4" />
+        </g>
+      ))}
+      {Array.from({ length: p.trees }, (_, i) => (
+        <path key={"h" + i} d={`M${36 + i * 34} 98 v-18 m0 8 l-7 -8 m7 4 l7 -9 m-7 -3 l-4 -8 m4 8 l5 -6`}
+              stroke="var(--plc, #e07a5f)" strokeWidth="3" strokeLinecap="round" fill="none" />
+      ))}
+      {p.pond && (
+        <g fill="var(--pc, #2f5d3a)">
+          {[0, 1, 2, 3].map((i) => <path key={"f" + i} d={`M${150 + i * 14} ${40 + (i % 2) * 8} l8 -4 v8 z m8 -4 q6 4 0 8`} />)}
+        </g>
+      )}
+      {p.birds && (
+        <g fill="none" stroke="var(--sc, #3b82c4)" strokeWidth="1.4">
+          <circle cx="60" cy="30" r="3" /><circle cx="66" cy="20" r="2" /><circle cx="58" cy="12" r="1.5" />
+          <circle cx="200" cy="70" r="2.5" /><circle cx="204" cy="60" r="1.6" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/**
+ * Part run P7: the night sky. A dark sky over a hill, then stars, small planets, star shapes joined by lines, a moon and a
+ * shooting star, each stage adding to the last.
+ */
+function SkyPicture({ level, label }: { level: number; label: string }) {
+  const p = parts(level);
+  return (
+    <svg viewBox="0 0 240 120" role="img" aria-label={label} style={{ width: "100%", maxWidth: 420, height: "auto" }}>
+      <rect width="240" height="120" fill="var(--pc, #1d2b4f)" />
+      <rect width="240" height="120" fill="#000" opacity={0.35} />
+      <path d="M0 104 Q80 90 160 102 T240 100 V120 H0 Z" fill="var(--sc, #2a3d66)" />
+      {Array.from({ length: p.sprouts }, (_, i) => (
+        <circle key={"s" + i} cx={16 + i * 37} cy={18 + (i % 3) * 22} r="1.6" fill="#fff" />
+      ))}
+      {Array.from({ length: p.flowers }, (_, i) => (
+        <circle key={"p" + i} cx={30 + i * 26} cy={60 - (i % 4) * 9} r={2.5 + (i % 2)} fill="var(--plc, #f0b35a)" />
+      ))}
+      {p.trees > 0 && (
+        <polyline points={Array.from({ length: p.trees + 1 }, (_, i) => `${40 + i * 22},${30 + (i % 2) * 14}`).join(" ")}
+                  stroke="#fff" strokeWidth="1" fill="none" opacity={0.8} />
+      )}
+      {p.pond && <circle cx="196" cy="30" r="13" fill="var(--tc, #f5efd6)" />}
+      {p.birds && <path d="M120 16 l34 12" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity={0.9} />}
+    </svg>
+  );
+}
+
+function WorldPicture({ look, level, label }: { look: WorldLook; level: number; label: string }) {
+  if (look === "REEF") return <ReefPicture level={level} label={label} />;
+  if (look === "NIGHT_SKY") return <SkyPicture level={level} label={label} />;
+  return <IslandPicture level={level} label={label} />;
+}
+
+/**
  * Gap 41: a world the whole class grows together. It grows with the questions the class answers, shared out per student, and only
  * ever grows. No student is named. A teacher shows one class; a student sees each of their own.
  */
@@ -33,11 +103,24 @@ export function ClassWorldCard({ classCode }: { classCode?: string }) {
   const id = useId();
   const [scenes, setScenes] = useState<Scene[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [lookError, setLookError] = useState<string | null>(null);
   useEffect(() => {
     const path = classCode ? "/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/world" : "/api/v1/me/world";
     api<Scene | Scene[]>(path).then((r) => setScenes(Array.isArray(r) ? r : [r]))
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the class world."));
   }, [classCode]);
+
+  /** Part run P7: a teacher of the class picks how its world is drawn. */
+  async function choose(look: WorldLook) {
+    if (!classCode) return;
+    setLookError(null);
+    try {
+      const now = await api<Scene>("/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/world/look", { method: "PUT", body: { look } });
+      setScenes([now]);
+    } catch (e) {
+      setLookError(e instanceof ApiError ? e.message : "Quizplayo could not change the picture. Try again.");
+    }
+  }
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
   if (!scenes || scenes.length === 0) return null;
@@ -46,7 +129,16 @@ export function ClassWorldCard({ classCode }: { classCode?: string }) {
       <h2 id={id}>{scenes.length === 1 ? "Class world" : "Class worlds"}</h2>
       {scenes.map((s) => (
         <div key={s.code} className="stack">
-          <WorldPicture level={s.level} label={s.name + " world, stage " + s.level + " of 7: " + s.stage} />
+          <WorldPicture look={lookOf(s)} level={s.level} label={s.name + " world, stage " + s.level + " of 7: " + s.stage} />
+          {classCode && (
+            <>
+              <label htmlFor={id + "-look"}>Picture for this class</label>
+              <select id={id + "-look"} value={lookOf(s)} onChange={(e) => void choose(e.target.value as WorldLook)}>
+                {WORLD_LOOKS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+              </select>
+              {lookError && <p className="field-error" role="alert">{lookError}</p>}
+            </>
+          )}
           <p>{worldLine(s)}</p>
           {s.nextName && <progress max={100} value={s.progress} aria-label={"Progress towards " + s.nextName} style={{ width: "100%" }} />}
         </div>

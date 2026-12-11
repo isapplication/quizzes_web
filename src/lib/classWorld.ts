@@ -2,6 +2,22 @@
 export interface Scene {
   code: string; name: string; level: number; stage: string; perStudent: number; progress: number;
   nextName: string | null; nextAt: number; students: number; answers: number;
+  /** Part run P7: how the world is drawn, chosen by a teacher of the class (ISLAND when an older API sends nothing). */
+  look?: string;
+}
+
+/** Part run P7: the designs a class world can be drawn in, all of our own. */
+export type WorldLook = "ISLAND" | "REEF" | "NIGHT_SKY";
+
+export const WORLD_LOOKS: { value: WorldLook; label: string }[] = [
+  { value: "ISLAND", label: "Island: sprouts, a garden and a forest" },
+  { value: "REEF", label: "Reef: seaweed, coral and fish" },
+  { value: "NIGHT_SKY", label: "Night sky: stars, planets and a moon" },
+];
+
+/** The look to draw: the scene's own when it is one we know, else the island. */
+export function lookOf(s: Pick<Scene, "look">): WorldLook {
+  return WORLD_LOOKS.some((l) => l.value === s.look) ? (s.look as WorldLook) : "ISLAND";
 }
 
 export const MAX_LEVEL = 7;
