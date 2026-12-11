@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { leavesSomething, toggleLeaveOut, VersionQuestion, VersionStudent, versionText } from "@/lib/versions";
+import { hasVersion, leavesSomething, toggleLeaveOut, VersionQuestion, VersionStudent, versionText } from "@/lib/versions";
 
 interface View { questions: VersionQuestion[]; students: VersionStudent[] }
 
@@ -14,6 +14,7 @@ export function VersionsAdmin({ assignmentId }: { assignmentId: string }) {
   const [view, setView] = useState<View | null>(null);
   const [picked, setPicked] = useState<string>("");
   const [draft, setDraft] = useState<number[]>([]);
+  const [fewer, setFewer] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const path = "/api/v1/assignments/" + assignmentId + "/versions";
@@ -31,13 +32,15 @@ export function VersionsAdmin({ assignmentId }: { assignmentId: string }) {
     setPicked(id);
     setSaved(false);
     setProblem(null);
-    setDraft(view?.students.find((s) => s.userId === id)?.leaveOut ?? []);
+    const s = view?.students.find((x) => x.userId === id);
+    setDraft(s?.leaveOut ?? []);
+    setFewer(s?.fewerChoices === true);
   }
   async function save() {
     if (!student) return;
     setProblem(null);
     try {
-      await api(path + "/" + student.userId, { method: "PUT", body: { leaveOut: draft } });
+      await api(path + "/" + student.userId, { method: "PUT", body: { leaveOut: draft, fewerChoices: fewer } });
       setSaved(true);
       load();
     } catch (e) {
@@ -48,11 +51,11 @@ export function VersionsAdmin({ assignmentId }: { assignmentId: string }) {
   return (
     <details className="card stack">
       <summary><strong>Different questions for one student</strong>{" "}
-        <span className="muted">({view.students.filter((s) => s.leaveOut.length > 0).length} with their own version)</span></summary>
+        <span className="muted">({view.students.filter(hasVersion).length} with their own version)</span></summary>
       <label htmlFor="version-student">Student</label>
       <select id="version-student" value={picked} onChange={(e) => choose(e.target.value)}>
         <option value="">Choose a student…</option>
-        {view.students.map((s) => <option key={s.userId} value={s.userId}>{s.name} · {versionText(s.leaveOut, total)}</option>)}
+        {view.students.map((s) => <option key={s.userId} value={s.userId}>{s.name} · {versionText(s.leaveOut, total, s.fewerChoices)}</option>)}
       </select>
       {student && (
         <fieldset className="stack">
@@ -63,6 +66,10 @@ export function VersionsAdmin({ assignmentId }: { assignmentId: string }) {
               {q.number}. {q.text}
             </label>
           ))}
+          <label className="check">
+            <input type="checkbox" checked={fewer} onChange={(e) => { setFewer(e.target.checked); setSaved(false); }} />
+            <span>Fewer answer choices <span className="muted">(one wrong choice is left out of each multiple-choice question with four or more; the marking is the same)</span></span>
+          </label>
           <p className="hint">It applies when they start. Someone who has already begun keeps the questions they have.</p>
           {!leavesSomething(draft, total) && <p className="field-error" role="alert">Leave at least one question in.</p>}
           {problem && <p className="field-error" role="alert">{problem}</p>}

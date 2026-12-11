@@ -3,6 +3,8 @@ export interface VersionStudent {
   userId: string;
   name: string;
   leaveOut: number[];
+  /** Gap 69: an accommodation: one wrong choice fewer on multiple-choice questions of four or more choices. */
+  fewerChoices?: boolean;
 }
 
 export interface VersionQuestion {
@@ -21,7 +23,12 @@ export function leavesSomething(leaveOut: number[], total: number): boolean {
   return leaveOut.filter((n) => n >= 1 && n <= total).length < total;
 }
 
-export function versionText(leaveOut: number[], total: number): string {
-  if (leaveOut.length === 0) return "The whole set";
-  return `${total - leaveOut.length} of ${total} questions`;
+export function versionText(leaveOut: number[], total: number, fewerChoices = false): string {
+  const set = leaveOut.length === 0 ? "The whole set" : `${total - leaveOut.length} of ${total} questions`;
+  return fewerChoices ? `${set}, fewer choices` : set;
+}
+
+/** Whether a student has any version of their own: questions left out, or fewer choices. */
+export function hasVersion(s: VersionStudent): boolean {
+  return s.leaveOut.length > 0 || s.fewerChoices === true;
 }
