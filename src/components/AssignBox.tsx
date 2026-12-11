@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentSummary, dueText, fromLocalInput, opensText } from "@/lib/assignments";
-import { BREAK_CHOICES, gameCardText, type Game } from "@/lib/arcade";
+import { ARCADE_GAMES, BREAK_CHOICES, gameCardText, GAME_WORDS, type Game } from "@/lib/arcade";
 import { isIndependent, useMe } from "@/lib/me";
 import { ShareLinks } from "@/components/ShareLinks";
 import type { HostTarget } from "@/components/HostGame";
@@ -100,7 +100,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
           {made.targetAccuracy && <> Wrong questions come back until they are {made.targetAccuracy}% right.</>}
           {made.maxAttempts !== undefined && made.maxAttempts > 1
             && <> Each signed-in student can take it {made.maxAttempts} times.</>}
-          {made.game === "OASIS" && <> Game: Oasis. {gameCardText(made.breakEvery ?? 3)}</>}
+          {made.game && made.game !== "NONE" && <> Game: {GAME_WORDS[made.game].title}. {gameCardText(made.breakEvery ?? 3, made.game)}</>}
         </p>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <input type="text" readOnly value={made.link} aria-label="Assignment link" style={{ flex: "1 1 260px", minWidth: 0 }}
@@ -255,16 +255,18 @@ export function AssignBox({ target }: { target: HostTarget }) {
           <input type="radio" name="assign-game" value="NONE" checked={game === "NONE"} onChange={() => setGame("NONE")} />
           <span>None <span className="muted">(questions only)</span></span>
         </label>
-        <label className="check">
-          <input type="radio" name="assign-game" value="OASIS" checked={game === "OASIS"} onChange={() => setGame("OASIS")} disabled={handIn || testMode}
-                 aria-describedby="assign-oasis-hint" />
-          <span>Oasis</span>
-        </label>
+        {ARCADE_GAMES.map((g) => (
+          <label key={g} className="check">
+            <input type="radio" name="assign-game" value={g} checked={game === g} onChange={() => setGame(g)} disabled={handIn || testMode}
+                   aria-describedby="assign-oasis-hint" />
+            <span>{GAME_WORDS[g].title}</span>
+          </label>
+        ))}
         <p className="hint" id="assign-oasis-hint" style={{ margin: 0 }}>
-          {gameCardText(breakEvery)} Wrong answers never take anything away, and scores are the same as without the game.
-          Kindergarten to Grade 2 quizzes grow the oasis by themselves.
+          {gameCardText(breakEvery, game === "NONE" ? "OASIS" : game)} Wrong answers never take anything away, and scores are the same as without the game.
+          Kindergarten to Grade 2 quizzes build by themselves.
         </p>
-        {game === "OASIS" && (
+        {game !== "NONE" && (
           <div className="field" style={{ maxWidth: 240 }}>
             <label htmlFor="assign-break-every">Build break after every</label>
             <select id="assign-break-every" value={breakEvery} onChange={(e) => setBreakEvery(Number(e.target.value))}>

@@ -18,7 +18,7 @@ import { DiscussionAdmin } from "@/components/DiscussionAdmin";
 import { RecordingView } from "@/components/RecordingView";
 import { missingText } from "@/lib/recordingRequired";
 import { ScheduleBox } from "@/components/ScheduleBox";
-import { reportText } from "@/lib/arcade";
+import { reportText, wordsOf } from "@/lib/arcade";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { ReportActions } from "@/components/ReportActions";
 import { hardQuestions } from "@/lib/reports";
@@ -124,7 +124,7 @@ function Results() {
           <table className="sticky-head">
             <caption id="attempts-caption" className="sr-only">Students and their scores</caption>
             <thead><tr><th>Name</th><th>Score</th><th>Right{a.practice && " (first try)"}</th>
-              {a.practice && <th>{a.redemption ? "Right by the second try" : "Right by the third try"}</th>}{a.game === "OASIS" && <th>Oasis</th>}{a.testMode && <th>Page focus</th>}<th>Answered</th><th>Finished</th></tr></thead>
+              {a.practice && <th>{a.redemption ? "Right by the second try" : "Right by the third try"}</th>}{a.game && a.game !== "NONE" && <th>{wordsOf(a.game).title}</th>}{a.testMode && <th>Page focus</th>}<th>Answered</th><th>Finished</th></tr></thead>
             <tbody>
               {results.attempts.map((t, i) => (
                 <tr key={i}>
@@ -143,7 +143,7 @@ function Results() {
                     : t.score}</td>
                   <td>{rightText(t) ?? <span className="muted">Nothing to mark</span>}</td>
                   {a.practice && <td>{t.rightInTheEnd ?? t.correct}{t.scored ? " of " + t.scored : ""}</td>}
-                  {a.game === "OASIS" && <td>{reportText(t.built).replace("Oasis: ", "")}</td>}
+                  {a.game && a.game !== "NONE" && <td>{reportText(t.built, 8, a.game).replace(wordsOf(a.game).title + ": ", "")}</td>}
                   {a.testMode && <td>{focusText(true, t.focusLost)}{(t.focusLost ?? 0) > 0 && <> <span className="chip chip-warn">Check</span></>}</td>}
                   <td>{t.answered} of {t.questions}</td>
                   <td>{t.finishedAt ? new Date(t.finishedAt).toLocaleString() : <span className="muted">Not yet</span>}

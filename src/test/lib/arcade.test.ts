@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   type ArcadeItem, type ArcadeWorld, BREAK_CHOICES, breakTimeText, builtText, gameCardText, itemCardText, itemStatus,
-  plantedItem, reportText, showBreak, waterLabel,
+  plantedItem, reportText, showBreak, waterLabel, ARCADE_GAMES, wordsOf,
 } from "../../lib/arcade";
 
 const item = (over: Partial<ArcadeItem> = {}): ArcadeItem =>
@@ -55,5 +55,15 @@ describe("Arcade words (arcade-plan.md section 3)", () => {
   it("finds what a K–2 answer planted by its name", () => {
     expect(plantedItem(world(), "Spring pool")?.code).toBe("POOL");
     expect(plantedItem(world(), null)).toBeNull();
+  });
+  it("speaks of pearls and a pearl boat in Pearl Dive (P26)", () => {
+    expect(itemCardText(item(), "PEARL_DIVE")).toBe("Palm tree · 20 pearls · +1 per right answer");
+    expect(itemStatus(item({ need: 15 }), "PEARL_DIVE").text).toBe("Need 15 more pearls");
+    expect(waterLabel(40, "PEARL_DIVE")).toBe("40 pearls");
+    expect(builtText({ built: 3, total: 8, auto: true, game: "PEARL_DIVE" })).toBe("Your pearl boat grew 3 of 8");
+    expect(reportText(2, 8, "PEARL_DIVE")).toBe("Pearl dive: 2 of 8 built");
+    expect(gameCardText(5, "PEARL_DIVE")).toContain("dive for pearls");
+    expect([...ARCADE_GAMES]).toEqual(["OASIS", "PEARL_DIVE"]);
+    expect(wordsOf(undefined).title).toBe("Oasis");
   });
 });

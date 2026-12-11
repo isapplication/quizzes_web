@@ -760,6 +760,8 @@
 }
 .oasis-sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .os-dune { fill: var(--sand); }
+/* Part run P26: Pearl Dive's sea in place of the dunes. */
+.os-dune.os-sea { fill: color-mix(in oklab, var(--g-tear) 62%, var(--stage-solid)); }
 .os-sun { fill: var(--a3); }
 .os-ray { fill: none; stroke: var(--a3); stroke-width: 3; stroke-linecap: round; }
 .os-line { fill: none; stroke: color-mix(in oklab, var(--stage-ink) 45%, transparent); stroke-width: 1.5; }

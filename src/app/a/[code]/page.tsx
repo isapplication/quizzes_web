@@ -4,11 +4,11 @@ import Link from "next/link";
 import { DiscussionBox } from "@/components/DiscussionBox";
 import { WhileYouWait } from "@/components/WhileYouWait";
 import { WorkBox } from "@/components/WorkBox";
-import { Check, Droplet, Sprout, Volume2, VolumeX, X } from "lucide-react";
+import { Check, Sprout, Volume2, VolumeX, X } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { GameLook } from "@/components/live/GameLook";
-import { BuildCards, Oasis } from "@/components/live/Oasis";
+import { BuildCards, Oasis, ResourceIcon } from "@/components/live/Oasis";
 import { type ArcadeItem, type ArcadeWorld, breakTimeText, builtText, plantedItem, showBreak, waterLabel } from "@/lib/arcade";
 import { lookBand } from "@/lib/gameLook";
 import { useGameSound } from "@/lib/gameSound";
@@ -327,8 +327,8 @@ export default function AssignmentPage() {
         <OwnerBrandMark brand={info?.brand} />
         <span className="spacer" />
         {world && !world.auto && (
-          <span className="status-pill oasis-water" aria-label={waterLabel(world.water)}>
-            <Droplet className="inline-icon" aria-hidden="true" />{world.water}
+          <span className="status-pill oasis-water" aria-label={waterLabel(world.water, world.game)}>
+            <ResourceIcon game={world.game} />{world.water}
           </span>
         )}
         {world && world.auto && (
@@ -378,6 +378,9 @@ export default function AssignmentPage() {
             {info.game === "OASIS" && (
               <p className="pub-flush">{t("oasisNote")}</p>
             )}
+            {info.game === "PEARL_DIVE" && (
+              <p className="pub-flush">{t("pearlNote")}</p>
+            )}
             {startable(info) && info.joinAs === "SIGNED_IN" && (
               <>
                 <p>{t("doingAs", { name: info.name ?? "" })}</p>
@@ -415,7 +418,7 @@ export default function AssignmentPage() {
             <section className="stack" aria-labelledby="oasis-break-title">
               <div className="oasis-break-bar">
                 <h2 id="oasis-break-title">{state.finished ? "Last build break" : "Build break"}</h2>
-                <span className="oasis-water"><Droplet className="inline-icon" aria-hidden="true" />{waterLabel(state.arcade.water)}</span>
+                <span className="oasis-water"><ResourceIcon game={state.arcade.game} />{waterLabel(state.arcade.water, state.arcade.game)}</span>
                 <span className="oasis-timer" role="timer" aria-live="off">{breakTimeText(secondsLeft)}</span>
               </div>
               <Oasis world={state.arcade} band={band} variant="break" fresh={fresh} />
@@ -777,8 +780,9 @@ function rightSoFar(state: PlayState, t: T): string {
 function ArcadeVerdict({ feedback }: { feedback: Answered }) {
   const turn = feedback.arcade;
   if (!turn) return null;
-  if (turn.planted) return <div className="pub-fb-note"><Sprout className="inline-icon" aria-hidden="true" /> A {turn.planted.toLowerCase()} grew in your oasis!</div>;
-  if (turn.earned > 0) return <div className="pub-fb-note"><Droplet className="inline-icon" aria-hidden="true" /> +{turn.earned} water</div>;
+  const game = feedback.state.arcade?.game;
+  if (turn.planted) return <div className="pub-fb-note"><Sprout className="inline-icon" aria-hidden="true" /> A {turn.planted.toLowerCase()} {game === "PEARL_DIVE" ? "came up for your pearl boat" : "grew in your oasis"}!</div>;
+  if (turn.earned > 0) return <div className="pub-fb-note"><ResourceIcon game={game} /> +{waterLabel(turn.earned, game)}</div>;
   return null;
 }
 

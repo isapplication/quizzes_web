@@ -33,4 +33,5 @@ export function cleanStandard(raw: string): string {
 export const SOLO_GAMES = [
   { value: "NONE", label: "No game, just questions" },
   { value: "OASIS", label: "Oasis: build as you answer" },
+  { value: "PEARL_DIVE", label: "Pearl dive: dive for pearls as you answer" },
 ] as const;
