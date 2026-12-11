@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { BITS, clock, deviceProblem, kindLabel, MAX_SECONDS, pickMime, type RecordingKind, sizeProblem } from "@/lib/recorder";
+import { WorkDrawPad } from "@/components/WorkDrawPad";
 
 /**
  * Gaps 19, 20 and 22: a student adds a sound, a video or a photo to the question they just answered. The browser's own
@@ -15,6 +16,8 @@ export function RecordingBox({ code, attemptKey, index }: { code: string; attemp
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<RecordingKind | null>(null);
+  // Part run P10: the drawing pad is open.
+  const [drawingOpen, setDrawingOpen] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const preview = useRef<HTMLVideoElement | null>(null);
@@ -113,8 +116,17 @@ export function RecordingBox({ code, attemptKey, index }: { code: string; attemp
 
   return (
     <div className="stack recording-box">
-      <p className="hint">Or add a sound, a video or a photo. Only your teacher can hear or see it.</p>
-      {!recording && !taken && (
+      <p className="hint">Or add a sound, a video, a photo or a drawing. Only your teacher can hear or see it.</p>
+      {drawingOpen && !taken && (
+        <WorkDrawPad onCancel={() => setDrawingOpen(false)} onDone={(png) => {
+          setDrawingOpen(false);
+          setSent(null);
+          const bad = sizeProblem("PHOTO", png.size);
+          if (bad) { setProblem(bad); return; }
+          keep("PHOTO", png);
+        }} />
+      )}
+      {!recording && !taken && !drawingOpen && (
         <div className="row">
           <button type="button" className="btn btn-light" onClick={() => void start("AUDIO")}>Record a sound</button>
           <button type="button" className="btn btn-light" onClick={() => void start("VIDEO")}>Record a video</button>
@@ -122,6 +134,7 @@ export function RecordingBox({ code, attemptKey, index }: { code: string; attemp
             Add a photo
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => { photo(e.target.files?.[0]); e.target.value = ""; }} />
           </label>
+          <button type="button" className="btn btn-light" onClick={() => { setProblem(null); setSent(null); setDrawingOpen(true); }}>Draw it</button>
         </div>
       )}
       <video ref={preview} muted playsInline className="recording-preview" hidden={recording !== "VIDEO"} aria-label="Your camera" />
