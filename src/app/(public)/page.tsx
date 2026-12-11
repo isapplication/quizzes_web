@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { GraduationCap, KeyRound, School } from "lucide-react";
 import type { Metadata } from "next";
 import { FindSchool } from "@/components/FindSchool";
 import { JoinWithPin } from "@/components/JoinWithPin";
@@ -29,7 +28,7 @@ const STEPS = [
 
 const FAQ = [
   { q: "Do students need an account?", a: "No. For a live game they type the PIN and a nickname. For homework they open a link; a signed-in student carries on from any device, a guest plays with a nickname." },
-  { q: "Is it really free?", a: "Every teacher and student uses every mode, question type, AI Studio and the library free. Schools of International Schooling get their own page, portal sign-in and school reports at no cost." },
+  { q: "Is it really free?", a: "Every teacher and student uses every mode, question type, AI Studio and the library free. Schools on Quizplayo get their own page, portal sign-in and school reports at no cost." },
   { q: "Does AI write the questions?", a: "AI drafts them and a second check answers each one without the key. Nothing reaches a student until a teacher approves it. Topic text is treated as data, never as instructions." },
   { q: "Does the game change grades?", a: "No. Scores, percent right, reports and the gradebook come from the answers exactly as always. Oasis water and buildings are game currency only." },
   { q: "What about younger children?", a: "Kindergarten to Grade 2 get the picture-book look, read-aloud questions, a mascot, and an oasis that grows by itself with every right answer, with no spending choices." },
@@ -63,9 +62,9 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head"><span className="eyebrow">Who it&apos;s for</span><h2>One game room, three doors</h2></div>
           <div className="who">
-            <Link href="/sign-up/teacher"><span className="ico" style={{ background: "var(--pc)" }}><GraduationCap aria-hidden="true" /></span><h3>Teachers</h3><p>Sign up free, pick a ready quiz for your grade or draft one with AI, and host within a minute. Every mode, every question type, reports and downloads.</p><span className="go">Sign up as a teacher →</span></Link>
-            <Link href="/schools"><span className="ico" style={{ background: "var(--tc)" }}><School aria-hidden="true" /></span><h3>Schools</h3><p>Your own page in your colours, sign-in through your school portal, rosters and classes synced, scores back to the gradebook, reports for the head.</p><span className="go">For schools →</span></Link>
-            <Link href="#join"><span className="ico" style={{ background: "var(--sc)" }}><KeyRound aria-hidden="true" /></span><h3>Students</h3><p>Type the PIN on your teacher&apos;s screen and a nickname. No account, nothing to install. Homework opens from a link and carries on from any device.</p><span className="go">Enter a PIN →</span></Link>
+            <Link href="/sign-up/teacher"><span className="ico" role="img" aria-hidden="true">🎓</span><h3>Teachers</h3><p>Sign up free, pick a ready quiz for your grade or draft one with AI, and host within a minute. Every mode, every question type, reports and downloads.</p><span className="go">Sign up as a teacher →</span></Link>
+            <Link href="/schools"><span className="ico" role="img" aria-hidden="true">🏫</span><h3>Schools</h3><p>Your own page in your colours, sign-in through your school portal, rosters and classes synced, scores back to the gradebook, reports for the head.</p><span className="go">For schools →</span></Link>
+            <Link href="#join"><span className="ico" role="img" aria-hidden="true">🗝️</span><h3>Students</h3><p>Type the PIN on your teacher&apos;s screen and a nickname. No account, nothing to install. Homework opens from a link and carries on from any device.</p><span className="go">Enter a PIN →</span></Link>
           </div>
         </div>
       </section>
