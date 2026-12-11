@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { League, LEAGUE_RULE, pastSeasons, periodText, placeLine, seasonName } from "@/lib/league";
+import { League, LEAGUE_RULE, pastSeasons, periodText, placeLine, seasonName, streakLine } from "@/lib/league";
 
 /**
  * Gap 40: a league between the school's classes of one grade. A teacher sees every class's name and score; a student sees only
@@ -38,6 +38,7 @@ export function ClassLeagueCard({ classCode, heading = "Class league" }: { class
       {leagues.map((l, i) => (
         <div key={i} className="stack">
           <p role="status">{classCode ? (l.mine ? "This class is " + l.mine.rank + " of " + l.standings.length + "." : l.note) : placeLine(l)}</p>
+          {streakLine(l) && <p className="chip chip-ok">{streakLine(l)}</p>}
           {l.standings.length > 0 && (
             <table className="table">
               <caption className="sr-only">Classes of grade {l.grade}, by questions answered per student {periodText(l)}</caption>
