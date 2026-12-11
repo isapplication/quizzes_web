@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { QuestionResult } from "@/components/QuestionResult";
@@ -25,6 +25,7 @@ import { hardQuestions } from "@/lib/reports";
 import { ShareLinks } from "@/components/ShareLinks";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { toast } from "@/components/ui/Toast";
+import { useMe } from "@/lib/me";
 
 /** Not open yet because its open time is still ahead (gap 2). */
 function opening(a: AssignmentSummary): boolean {
@@ -42,10 +43,14 @@ export default function AssignmentResultsRoute() {
 /** Who has done an assignment and how, and how each question went. */
 function Results() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const me = useMe();
   const [results, setResults] = useState<AssignmentResults | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirm, confirmDialog] = useConfirm();
+  const [duplicating, setDuplicating] = useState(false);
+  const [duplicateClass, setDuplicateClass] = useState("");
 
   const load = useCallback(() => {
     api<AssignmentResults>("/api/v1/assignments/" + id + "/results").then(setResults)
@@ -65,6 +70,23 @@ function Results() {
       load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not close the assignment.");
+    }
+  }
+
+  async function duplicate() {
+    if (!duplicateClass) return;
+    setDuplicating(true);
+    setError(null);
+    try {
+      const made = await api<AssignmentSummary>("/api/v1/assignments/" + id + "/duplicate", {
+        method: "POST", body: { classCode: duplicateClass },
+      });
+      toast("Duplicated to class " + duplicateClass + ".");
+      router.push("/teacher/assignments/" + made.assignmentId);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not duplicate this assignment.");
+    } finally {
+      setDuplicating(false);
     }
   }
 
@@ -104,6 +126,18 @@ function Results() {
         <button type="button" className="btn btn-light" onClick={() => copy(a.link)}>{copied ? "Copied" : "Copy link"}</button>
       </div>
       {a.open && <ShareLinks link={a.link} />}
+      {me.classes.length > 0 && (
+        <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <label htmlFor="duplicate-class">Duplicate to another class</label>
+          <select id="duplicate-class" value={duplicateClass} onChange={(e) => setDuplicateClass(e.target.value)}>
+            <option value="">Choose a class…</option>
+            {me.classes.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <button type="button" className="btn btn-light" disabled={!duplicateClass || duplicating} onClick={duplicate}>
+            {duplicating ? "Duplicating…" : "Duplicate"}
+          </button>
+        </div>
+      )}
       <ScheduleBox key={a.opensAt + "|" + a.dueAt + "|" + a.allowLate + "|" + a.closedAt} a={a}
                    onSaved={() => { toast("The schedule is saved."); load(); }} />
       <DrawAdmin assignmentId={id} />
