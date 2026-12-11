@@ -432,6 +432,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       case "reactAck":
         if (m.accepted === false && m.message) setMessage(String(m.message));
         break;
+      case "reportAck":
+        // New gaps run N19: a reported idea is pulled from the vote list for everyone, so no extra update here.
+        setMessage(m.accepted === true ? "Reported to the teacher." : m.message ? String(m.message) : null);
+        break;
       case "qa":
         setQa(playerQaOf(m as Record<string, unknown>));
         break;
@@ -735,7 +739,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {pick === "ideas" && votes && (
               <VotesForm key={"v" + question.index} variant="game" ideas={votes.ideas} max={votes.maxVotes}
                          onSubmit={(ids) => send({ answer: { votes: ids } },
-                           { shape: null, text: ids.map((id) => votes.ideas.find((i) => i.id === id)?.text ?? "").join(", ") })} />
+                           { shape: null, text: ids.map((id) => votes.ideas.find((i) => i.id === id)?.text ?? "").join(", ") })}
+                         onReport={(id) => live.current?.send({ type: "reportIdea", index: question.index, id })} />
             )}
             {(pick === "word" || pick === "long") && (
               <FreeTextForm key={question.index + (refused ? ":" + refused.message + refused.text : "")} variant="game"
