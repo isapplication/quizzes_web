@@ -12,6 +12,7 @@ import { SKINS } from "@/lib/gameSkin";
 import { writeHideNames } from "@/lib/hideNames";
 import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
+import { SPARK, isSpark } from "@/lib/spark";
 import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
 import { Clock, Users } from "lucide-react";
 
@@ -296,6 +297,13 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
       )}
       <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
         <legend style={{ fontWeight: 600, marginBottom: 6 }}>When does the game end?</legend>
+        <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <button type="button" className="btn btn-light" aria-pressed={isSpark({ endMinutes, shuffle, lateJoin })}
+                  onClick={() => { setEndMinutes(SPARK.endMinutes); setShuffle(SPARK.shuffle); setLateJoin(SPARK.lateJoin); }}>
+            Make it a five-minute spark
+          </button>
+          <span className="muted">Ends after 5 minutes, shuffled, late joining on. You can change each one below.</span>
+        </div>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <label htmlFor="end-minutes">After</label>
           <input id="end-minutes" type="number" min={1} max={180} step={1} inputMode="numeric" style={{ width: 90 }}
