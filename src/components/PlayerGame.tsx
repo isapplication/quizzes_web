@@ -216,6 +216,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
 }) {
   useOwnerBrand(brand);
   const [myCharacter, setMyCharacter] = useState<number | null>(isCharacter(character) ? character : null);
+  // Part run P15: the earned item the game server read from the ticket; drawn with the character.
+  const [myItem, setMyItem] = useState<string | null>(null);
   // The game server may add a number to a guest's nickname to keep names different ("Sam 2").
   const [shownName, setShownName] = useState(name);
   const [view, setView] = useState<View>("connecting");
@@ -312,6 +314,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       case "joined":
         if (m.name) setShownName(String(m.name));
         if (isCharacter(m.character)) setMyCharacter(m.character);
+        setMyItem(typeof m.item === "string" ? m.item : null);
         setTitle(String(m.quizTitle ?? ""));
         setScore(Number(m.score ?? 0));
         setTeam(Number(m.team ?? 0));
@@ -586,7 +589,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {view === "connecting" && <div className="gl-center"><p className="gl-sub">Joining game {pin}…</p></div>}
         {view === "lobby" && (
           <div className="gl-center gl-in">
-            {myCharacter !== null ? <CharacterAvatar character={myCharacter} size={120} className="gl-char-big" />
+            {myCharacter !== null ? <CharacterAvatar character={myCharacter} item={myItem} size={120} className="gl-char-big" />
               : lookGrade !== null && lookGrade <= 5 ? <Buddy grade={lookGrade} /> : <PlayerBadge name={shownName} size={96} />}
             <div>
               <div className="gl-sub">You&apos;re in!</div>
@@ -855,7 +858,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         )}
         {view === "final" && final && (
           <div className="gl-center gl-in">
-            {myCharacter !== null ? <CharacterAvatar character={myCharacter} size={96} className="gl-char-big" />
+            {myCharacter !== null ? <CharacterAvatar character={myCharacter} item={myItem} size={96} className="gl-char-big" />
               : <Buddy grade={lookGrade} mood="happy" />}
             <div className="gl-sub">You finished</div>
             {finalBuild ? (

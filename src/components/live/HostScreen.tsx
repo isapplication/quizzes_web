@@ -70,6 +70,8 @@ interface Player {
   members?: string[];
   /** The player's built-in character (0 to 23); missing for none. */
   character?: number;
+  /** Part run P15: the item a signed-in student earned and wears (gap 37), by key; missing for none. */
+  item?: string;
 }
 
 interface TeamStanding {
@@ -96,6 +98,8 @@ interface Ranked {
   score: number;
   /** The player's built-in character (0 to 23); missing for none. */
   character?: number;
+  /** Part run P15: the item a signed-in student earned and wears (gap 37), by key; missing for none. */
+  item?: string;
 }
 
 interface Question extends HostQuestion {
@@ -534,7 +538,7 @@ export function HostScreen({ guestKey }: { guestKey?: string }) {
             <ul className="gl-chips gl-in" aria-label="Players" hidden={teamMode && teamCount > 0}>
               {players.map((p, i) => (
                 <li key={p.id} className={"gl-chip" + (p.connected ? "" : " away")} style={{ "--i": Math.min(i, 20) } as CSSProperties}>
-                  {isCharacter(p.character) ? <CharacterAvatar character={p.character} size={30} /> : <PlayerBadge name={hideNames ? "?" : p.name} size={26} />}
+                  {isCharacter(p.character) ? <CharacterAvatar character={p.character} item={p.item} size={30} /> : <PlayerBadge name={hideNames ? "?" : p.name} size={26} />}
                   {p.team > 0 && <TeamBadge team={p.team} />}
                   {nameOf(p.id, p.name)}
                   {p.guest && <span className="gl-guest">Guest</span>}
@@ -747,7 +751,7 @@ function Board({ rows, nameOf }: { rows: Ranked[]; nameOf: (id: string, name: st
       {rows.map((r, i) => (
         <li key={r.id} style={{ "--i": Math.min(i, 10) } as CSSProperties}>
           <span className="rk gl-on">{r.rank}</span>
-          <span className="nm">{isCharacter(r.character) && <CharacterAvatar character={r.character} size={36} className="gl-char-row" />}{nameOf(r.id, r.name)}</span>
+          <span className="nm">{isCharacter(r.character) && <CharacterAvatar character={r.character} item={r.item} size={36} className="gl-char-row" />}{nameOf(r.id, r.name)}</span>
           <span className="sc">{r.score.toLocaleString()}</span>
         </li>
       ))}
@@ -762,7 +766,7 @@ function Podium({ top, grade, band, nameOf }: { top: Ranked[]; grade: number | n
     <div className="gl-podium gl-in">
       {[1, 0, 2].map((i) => top[i] && (
         <div key={top[i].id} className={"col p" + (i + 1)} style={{ "--i": [1, 0, 2][i] } as CSSProperties}>
-          {isCharacter(top[i].character) ? <CharacterAvatar character={top[i].character} size={96} className="gl-char-podium" />
+          {isCharacter(top[i].character) ? <CharacterAvatar character={top[i].character} item={top[i].item} size={96} className="gl-char-podium" />
             : i === 0 && band === "k2" && <Buddy grade={grade} mood="happy" />}
           <div className="who">{nameOf(top[i].id, top[i].name)}</div>
           <div className="pts">{top[i].score.toLocaleString()} points</div>
@@ -818,7 +822,7 @@ function TeamLobby({ players, teamCount, names, nameOf, hideNames, canMove, onMo
             <ul>
               {here.map((p) => (
                 <li key={p.id} className={p.connected ? "" : "away"}>
-                  {isCharacter(p.character) && <CharacterAvatar character={p.character} size={30} />}
+                  {isCharacter(p.character) && <CharacterAvatar character={p.character} item={p.item} size={30} />}
                   <span className="nm">{nameOf(p.id, p.name)}</span>
                   {!hideNames && p.members && p.members.length > 0 && <span className="gl-sub">{p.members.join(", ")}</span>}
                   {canMove && (
