@@ -121,6 +121,8 @@ export interface WallIdea {
   id: string;
   text: string;
   hidden: boolean;
+  /** New gaps run N17: held for the teacher to approve or reject; a watch-listed word kept it off the vote list. */
+  held: boolean;
   mergedInto: string | null;
   votes: number;
 }
@@ -140,17 +142,35 @@ export interface IdeasState {
  * (W10). Then each can be hidden, and two or more merged (the first ticked keeps its words; votes add together).
  * Next ends the ideas round (votes start) or the votes round (results).
  */
-export function BrainstormWall({ state, onHide, onMerge, onShow, onNext }: {
+export function BrainstormWall({ state, onHide, onApprove, onMerge, onShow, onNext }: {
   state: IdeasState;
   onHide: (id: string) => void;
+  onApprove: (id: string) => void;
   onMerge: (ids: string[]) => void;
   onShow: () => void;
   onNext: () => void;
 }) {
   const [picked, setPicked] = useState<string[]>([]);
-  const shown = state.ideas.filter((i) => !i.hidden && !i.mergedInto);
+  const shown = state.ideas.filter((i) => !i.hidden && !i.held && !i.mergedInto);
+  const held = state.ideas.filter((i) => i.held && !i.hidden);
   return (
     <div className="stack gl-in">
+      {held.length > 0 && (
+        <div className="gl-card gl-host-panel" role="alert">
+          <div className="gl-host-panel-big">{held.length} {held.length === 1 ? "idea" : "ideas"} held for your review</div>
+          <ul className="gl-wall">
+            {held.map((i) => (
+              <li key={i.id}>
+                <span>{i.text}</span>
+                <span className="gl-row" style={{ justifyContent: "flex-end", gap: 8 }}>
+                  <button type="button" className="gl-quiet" onClick={() => onApprove(i.id)}>Approve</button>
+                  <button type="button" className="gl-quiet gl-hide" onClick={() => onHide(i.id)}>Reject</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="gl-row">
         <span className="gl-pill" role="status">
           {state.round === "IDEAS" ? `${state.total} ${state.total === 1 ? "idea" : "ideas"} in` : `${state.voted} voted`}

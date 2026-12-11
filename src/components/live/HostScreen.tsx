@@ -657,6 +657,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             <PassageView passage={question.passage} />
             {pickFor(question) === "ideas" && playersJoin && ideas && ideas.index === question.index ? (
               <BrainstormWall state={ideas} onHide={(id) => send("hide", { index: question.index, id })}
+                              onApprove={(id) => send("approveIdea", { index: question.index, id })}
                               onMerge={(ids) => send("merge", { index: question.index, ids })}
                               onShow={() => send("show", { index: question.index })} onNext={() => send("next")} />
             ) : playersJoin ? <HostOpenAnswers question={question} />
