@@ -120,6 +120,9 @@ export interface MyAssignment {
   dueSoon?: boolean;
   /** Past its due time and still taking late work (missing from an older server). */
   late?: boolean;
+  /** New gaps run N6: present once finished, so the student can review their own marked answers. */
+  assignmentId?: string;
+  attemptId?: string;
 }
 
 export interface PlayInfo {
