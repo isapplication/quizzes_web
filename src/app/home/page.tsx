@@ -21,6 +21,7 @@ import { ClassWorldCard } from "@/components/ClassWorldCard";
 import { MyChallenge } from "@/components/MyChallenge";
 import { MyGoals } from "@/components/MyGoals";
 import { SoloArcade } from "@/components/SoloArcade";
+import { DueReviewShelf } from "@/components/DueReviewShelf";
 import { LevelCard } from "@/components/LevelCard";
 import { CoursePicker } from "@/components/CoursePicker";
 import { StarterShelf } from "@/components/StarterShelf";
@@ -652,6 +653,7 @@ function StudentHome() {
 
       <MyAssignments />
       <MyCourses />
+      <DueReviewShelf />
 
       <LevelCard url="/api/v1/reports/me/level" title="My level" hideWhenEmpty />
       <MyProgress />
