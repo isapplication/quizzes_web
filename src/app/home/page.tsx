@@ -659,19 +659,19 @@ function StudentHome() {
       </form>
 
       <MyAssignments t={t} />
-      <MyCourses />
-      <DueReviewShelf />
+      <MyCourses heading={t("myCourses")} />
+      <DueReviewShelf heading={t("dueReview")} />
 
-      <LevelCard url="/api/v1/reports/me/level" title="My level" hideWhenEmpty />
-      <MyProgress />
-      <MyChallenge />
-      <ClassLeagueCard />
-      <ClassWorldCard />
-      <LearnPath />
-      <MyGoals />
-      <MyAvatar />
-      <SoloArcade />
-      <MySkills />
+      <LevelCard url="/api/v1/reports/me/level" title={t("myLevel")} hideWhenEmpty />
+      <MyProgress t={t} />
+      <MyChallenge heading={(name) => t("monthChallenge", { name })} />
+      <ClassLeagueCard heading={t("classLeague")} />
+      <ClassWorldCard singular={t("classWorld")} plural={t("classWorlds")} />
+      <LearnPath heading={t("learnPath")} />
+      <MyGoals heading={t("myGoals")} />
+      <MyAvatar heading={t("myAvatar")} />
+      <SoloArcade heading={t("practiseOwn")} />
+      <MySkills t={t} />
 
       <section className="stack">
         <h2>{t("myResults")}</h2>
@@ -707,16 +707,17 @@ function StudentHome() {
  * Gap 31: the student's saved mastery per skill: every standard they have answered on over the past year, with a level and a
  * weekly trend, worked out from the answers kept for their reports. Hidden until some answers carry a standard.
  */
-function MySkills() {
+function MySkills({ t }: { t: (key: Key, vars?: Record<string, string>) => string }) {
   const to = isoDay(new Date());
   const from = isoDay(new Date(Date.now() - 365 * 86_400_000));
   return (
-    <StudentStandardsList own from={from} to={to} hideWhenEmpty heading="My skills" compare />
+    <StudentStandardsList own from={from} to={to} hideWhenEmpty heading={t("mySkills")} compare />
   );
 }
 
-function MyProgress() {
+function MyProgress({ t }: { t: (key: Key, vars?: Record<string, string>) => string }) {
   const [report, setReport] = useState<StudentReport | null | undefined>(undefined);
+  const say = t;
 
   useEffect(() => {
     api<StudentReport>("/api/v1/reports/me").then(setReport).catch(() => setReport(null));
@@ -726,19 +727,19 @@ function MyProgress() {
   if (report === null || report.sessions === 0) return null;
   return (
     <section className="stack" aria-labelledby="my-progress">
-      <h2 id="my-progress">My progress</h2>
+      <h2 id="my-progress">{say("myProgress")}</h2>
       <div className="card progress-card">
         <div>
-          <span className="muted">Right, last 90 days</span>
+          <span className="muted">{say("right90Days")}</span>
           <strong className="progress-number">{report.percent}%</strong>
         </div>
         <div>
-          <span className="muted">Last 5 games and assignments</span>
+          <span className="muted">{say("last5Games")}</span>
           <strong className="progress-number">{report.recentPercent}%</strong>
         </div>
         <div>
-          <span className="muted">Over time</span>
-          <Trend values={report.trend} label="Your accuracy" width={140} height={40} />
+          <span className="muted">{say("overTime")}</span>
+          <Trend values={report.trend} label={say("yourAccuracy")} width={140} height={40} />
         </div>
       </div>
       <StudentProgress weekly={report.weekly} name="You" own />

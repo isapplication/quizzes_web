@@ -10,7 +10,8 @@ import type { PracticeMade } from "@/lib/standardSets";
  * Part run P18: "Due for review" on a student's home. Nothing is sent to the student: the shelf only shows how many of
  * their questions have come due again, and makes their own review of them (up to 10) when they choose to.
  */
-export function DueReviewShelf() {
+/** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
+export function DueReviewShelf({ heading = "Due for review" }: { heading?: string } = {}) {
   const id = useId();
   const router = useRouter();
   const [shelf, setShelf] = useState<DueShelf | null>(null);
@@ -37,7 +38,7 @@ export function DueReviewShelf() {
 
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>Due for review</h2>
+      <h2 id={id}>{heading}</h2>
       <p>{line}</p>
       <p className="muted">{SHELF_RULE}</p>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}

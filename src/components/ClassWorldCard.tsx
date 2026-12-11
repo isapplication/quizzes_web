@@ -99,7 +99,10 @@ function WorldPicture({ look, level, label }: { look: WorldLook; level: number; 
  * Gap 41: a world the whole class grows together. It grows with the questions the class answers, shared out per student, and only
  * ever grows. No student is named. A teacher shows one class; a student sees each of their own.
  */
-export function ClassWorldCard({ classCode }: { classCode?: string }) {
+/** {@code singular}/{@code plural}: Part run P23 phase 2, this card's title translated for the student's chosen language. */
+export function ClassWorldCard({ classCode, singular = "Class world", plural = "Class worlds" }: {
+  classCode?: string; singular?: string; plural?: string;
+}) {
   const id = useId();
   const [scenes, setScenes] = useState<Scene[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -126,7 +129,7 @@ export function ClassWorldCard({ classCode }: { classCode?: string }) {
   if (!scenes || scenes.length === 0) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>{scenes.length === 1 ? "Class world" : "Class worlds"}</h2>
+      <h2 id={id}>{scenes.length === 1 ? singular : plural}</h2>
       {scenes.map((s) => (
         <div key={s.code} className="stack">
           <WorldPicture look={lookOf(s)} level={s.level} label={s.name + " world, stage " + s.level + " of 7: " + s.stage} />

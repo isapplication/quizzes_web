@@ -8,7 +8,8 @@ import { Challenge, challengeFill, challengeText, monthLabel, themeMark } from "
  * Gap 39: this month's challenge on a student's home: answer 50 questions in the calendar month. Each month has its own name, and
  * the months a student finished are kept as badges for a year. Counted from their answers, so nothing is stored.
  */
-export function MyChallenge() {
+/** {@code heading}: Part run P23 phase 2, the challenge's name worked into the card's title for the student's language. */
+export function MyChallenge({ heading = (name: string) => name + " challenge" }: { heading?: (name: string) => string } = {}) {
   const id = useId();
   const [c, setC] = useState<Challenge | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +22,7 @@ export function MyChallenge() {
   if (!c) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>{c.name} challenge {themeMark(c.theme) && <span className="challenge-mark" aria-hidden="true">{themeMark(c.theme)}</span>}</h2>
+      <h2 id={id}>{heading(c.name)} {themeMark(c.theme) && <span className="challenge-mark" aria-hidden="true">{themeMark(c.theme)}</span>}</h2>
       <p className="muted">{monthLabel(c.month)}: answer {c.goal} questions this month.</p>
       <progress max={100} value={challengeFill(c)} aria-label={"Progress in the " + c.name + " challenge"} style={{ width: "100%" }} />
       <p role="status">{challengeText(c)}</p>

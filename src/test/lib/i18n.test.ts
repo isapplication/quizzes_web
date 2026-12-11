@@ -37,4 +37,14 @@ describe("interface languages", () => {
     expect(translate("hi", "nextQuestion")).toBe("अगला प्रश्न");
     for (const l of LOCALES) expect(translate(l.code, "errSave")).toContain("Quizplayo");
   });
+  it("Part run P23 phase 2: the home page cards have a title in every language", () => {
+    expect(translate("en", "monthChallenge", { name: "Reading week" })).toBe("Reading week challenge");
+    expect(translate("es", "monthChallenge", { name: "Reading week" })).toBe("Reto de Reading week");
+    for (const l of LOCALES) {
+      expect(translate(l.code, "myCourses")).toBeTruthy();
+      expect(translate(l.code, "classLeague")).toBeTruthy();
+      expect(translate(l.code, "classWorld")).toBeTruthy();
+      expect(translate(l.code, "mySkills")).toBeTruthy();
+    }
+  });
 });

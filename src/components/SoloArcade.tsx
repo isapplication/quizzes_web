@@ -11,7 +11,8 @@ import type { PracticeMade } from "@/lib/standardSets";
  * Gap 35: solo arcade. A student picks a skill and a game and gets their own practice of up to ten questions on it, which
  * counts towards their skills but is not sent on as a mark.
  */
-export function SoloArcade() {
+/** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
+export function SoloArcade({ heading = "Practise on my own" }: { heading?: string } = {}) {
   const id = useId();
   const router = useRouter();
   const me = useMe();
@@ -41,7 +42,7 @@ export function SoloArcade() {
 
   return (
     <form className="card stack" onSubmit={start} aria-labelledby={id}>
-      <h2 id={id}>Practise on my own</h2>
+      <h2 id={id}>{heading}</h2>
       <p className="muted">Pick a skill and a game. You get up to 10 questions on it. It is just for you, and it counts towards My skills.</p>
       <label htmlFor={id + "-s"}>Skill (standard)</label>
       <input id={id + "-s"} type="text" value={standard} maxLength={30} autoComplete="off" placeholder="3.NF.A.1"

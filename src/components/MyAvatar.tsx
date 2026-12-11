@@ -11,7 +11,8 @@ import { CharacterAvatar } from "@/components/live/CharacterAvatar";
  * Gap 37: "My avatar" on a student's home: pick a character and wear one item earned by learning (level, skills mastered, goals
  * reached). Items are never bought. Locked items say how to earn them.
  */
-export function MyAvatar() {
+/** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
+export function MyAvatar({ heading = "My avatar" }: { heading?: string } = {}) {
   const id = useId();
   const [saved, setSaved] = useState<Avatar | null>(null);
   const [character, setCharacter] = useState(0);
@@ -84,7 +85,7 @@ export function MyAvatar() {
   if (!saved && !error) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>My avatar</h2>
+      <h2 id={id}>{heading}</h2>
       {photo
         /* eslint-disable-next-line @next/next/no-img-element */
         ? <img src={photo} alt="Your avatar, your own picture" width={96} height={96} style={{ objectFit: "cover", borderRadius: 12 }} />

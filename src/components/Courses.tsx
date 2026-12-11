@@ -7,7 +7,8 @@ import type { AssignmentSummary } from "@/lib/assignments";
 import { type Course, courseProblem, lockedText, MAX_STEPS, nextText, orderText, progressText } from "@/lib/courseSequence";
 
 /** Gap 53, for a student: the courses their class assignments belong to, each step done or not, and the next one. */
-export function MyCourses() {
+/** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
+export function MyCourses({ heading = "My courses" }: { heading?: string } = {}) {
   const id = useId();
   const [list, setList] = useState<Course[] | null>(null);
   useEffect(() => {
@@ -16,7 +17,7 @@ export function MyCourses() {
   if (!list || list.length === 0) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>My courses</h2>
+      <h2 id={id}>{heading}</h2>
       {list.map((c) => (
         <div key={c.courseId} className="stack">
           <strong>{c.title}</strong> <span className="muted">{progressText(c)}</span>
