@@ -81,7 +81,9 @@ export interface AssignmentResults {
     /** Gap 22: what the student wrote about how they got each answer, by question number (from 1). */
     work?: Record<string, string>;
     /** Gaps 19, 20, 22: what the student added to each question, by question number (from 1): AUDIO, VIDEO or PHOTO. */
-    recordings?: Record<string, string> }[];
+    recordings?: Record<string, string>;
+    /** Part run P16: the questions (from 1) that needed a recording and have none; only once finished. */
+    recordingsMissing?: number[] }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
   questions: (ReportQuestion & { rightInTheEnd?: number })[];
 }
@@ -215,6 +217,9 @@ export interface PlayState {
   endsAt?: string | null;
   /** Part run P5: once finished, whether the teacher lets students play the mini-game. */
   miniGame?: boolean;
+  /** Part run P16: the places (from 0) whose question needs a recording, and those that have one. */
+  recordingRequired?: number[];
+  recorded?: number[];
 }
 
 /** Hand in at the end (gap 4): each question's verdict in order (their state is null), and the finished attempt. */

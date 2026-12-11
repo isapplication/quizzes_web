@@ -16,6 +16,7 @@ import { MiniGameAdmin } from "@/components/MiniGameAdmin";
 import { VersionsAdmin } from "@/components/VersionsAdmin";
 import { DiscussionAdmin } from "@/components/DiscussionAdmin";
 import { RecordingView } from "@/components/RecordingView";
+import { missingText } from "@/lib/recordingRequired";
 import { ScheduleBox } from "@/components/ScheduleBox";
 import { reportText } from "@/lib/arcade";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -134,7 +135,8 @@ function Results() {
                         <ul>{workList(t.work).map(([n, text]) => <li key={n}><strong>Question {n}:</strong> {text}</li>)}</ul>
                       </details>
                     )}
-                    {t.attemptId && t.recordings && <RecordingView assignmentId={id} attemptId={t.attemptId} recordings={t.recordings} onChanged={load} />}</td>
+                    {t.attemptId && t.recordings && <RecordingView assignmentId={id} attemptId={t.attemptId} recordings={t.recordings} onChanged={load} />}
+                    {missingText(t.recordingsMissing) && <span className="chip chip-warn">{missingText(t.recordingsMissing)}</span>}</td>
                   <td>{t.attemptId && t.finishedAt
                     ? <GradeCell assignmentId={id} attemptId={t.attemptId} name={t.name} score={t.score} earnedScore={t.earnedScore}
                                  note={t.teacherNote} onSaved={() => { toast("The score is saved."); load(); }} />

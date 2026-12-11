@@ -192,6 +192,8 @@ export interface EditorPayload {
   audio?: QuestionAudio | null;
   /** Gap 11: a passage of text to show beside the question (any type). */
   passage?: Passage | null;
+  /** Part run P16: the student must add a recording (sound, video, photo or drawing) to this question. */
+  recordingRequired?: boolean;
   /** LABEL_DIAGRAM (gap 7): each label and its spot on the picture; spot numbers follow this order. */
   labels?: DiagramLabel[];
 }
