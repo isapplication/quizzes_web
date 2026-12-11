@@ -21,14 +21,16 @@ type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "placeholde
   label: string;
   icon?: ReactNode;
   id?: string;
+  /** Pass true for inputs that always carry a visible value (type="date", type="datetime-local") so the label stays floated. */
+  floated?: boolean;
 };
 
 /** A floating-label `<input>` — every type except password (use `FloatingPasswordInput`) and checkbox/radio/file/range/color, which keep their plain inline label. */
-export function FloatingInput({ label, icon, id, required, ...rest }: InputProps) {
+export function FloatingInput({ label, icon, id, required, floated, ...rest }: InputProps) {
   const autoId = useId();
   const fieldId = id ?? autoId;
   return (
-    <Shell icon={icon}>
+    <Shell icon={icon} floated={floated}>
       <input id={fieldId} placeholder=" " required={required} {...rest} />
       <label htmlFor={fieldId}>{label}{required && <span className="ffield-req" aria-hidden="true"> *</span>}</label>
     </Shell>

@@ -6,7 +6,7 @@ import { api, ApiError } from "@/lib/api";
 import { Started, startTab } from "@/lib/auth";
 import { tokenFromHash } from "@/lib/school";
 import { tabKey } from "@/lib/tab";
-import { PasswordInput } from "@/components/PasswordInput";
+import { FloatingInput, FloatingPasswordInput } from "@/components/ui/FloatingField";
 import { PublicShell } from "@/components/ui/SiteChrome";
 import { LoadingState, StatusCard } from "@/components/ui/States";
 
@@ -182,19 +182,12 @@ function NewAccount({ token, invitation, signInHere }: { token: string; invitati
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); join(); }}>
       <h2>Choose your password</h2>
+      <FloatingInput id="inv-email" label="Email" type="email" value={invitation.email} readOnly floated />
+      <FloatingInput id="inv-name" label="Your name" type="text" autoComplete="name" required maxLength={120}
+                     value={name} onChange={(e) => setName(e.target.value)} />
       <div className="field">
-        <label htmlFor="inv-email">Email</label>
-        <input id="inv-email" type="email" value={invitation.email} readOnly />
-      </div>
-      <div className="field">
-        <label htmlFor="inv-name">Your name</label>
-        <input id="inv-name" type="text" autoComplete="name" required maxLength={120} value={name}
-               onChange={(e) => setName(e.target.value)} />
-      </div>
-      <div className="field">
-        <label htmlFor="inv-password">Password</label>
-        <PasswordInput id="inv-password" value={password} onChange={setPassword} autoComplete="new-password"
-                       describedBy="inv-password-hint" />
+        <FloatingPasswordInput id="inv-password" value={password} onChange={setPassword} autoComplete="new-password"
+                               describedBy="inv-password-hint" />
         <p className="hint" id="inv-password-hint">At least 8 characters. It works in every workspace you join.</p>
       </div>
       <label className="check">

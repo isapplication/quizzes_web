@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { forgetAiStatus } from "@/components/AiOffNotice";
 import { api, ApiError } from "@/lib/api";
@@ -270,10 +271,9 @@ function AiSettingsView() {
 
         {provider?.needsBaseUrl && (
           <div className="field">
-            <label htmlFor={id + "-base"}>Base URL</label>
-            <input id={id + "-base"} type="url" inputMode="url" value={form.baseUrl} maxLength={500} autoComplete="off"
-                   spellCheck={false} placeholder="https://api.example.com/v1" aria-describedby={id + "-base-hint"}
-                   onChange={(e) => update({ baseUrl: e.target.value })} />
+            <FloatingInput id={id + "-base"} label="Base URL" type="url" inputMode="url" value={form.baseUrl}
+                           maxLength={500} autoComplete="off" spellCheck={false}
+                           aria-describedby={id + "-base-hint"} onChange={(e) => update({ baseUrl: e.target.value })} />
             <p className="hint" id={id + "-base-hint"}>The provider&apos;s OpenAI-compatible address. It must start with https:// and be on the public internet.</p>
           </div>
         )}
@@ -281,14 +281,13 @@ function AiSettingsView() {
         <div className="form-grid">
           {provider && provider.models.length > 0 && (
             <div className="field">
-              <label htmlFor={id + "-model"}>Model</label>
-              <select id={id + "-model"} value={form.modelChoice} aria-describedby={id + "-price"}
-                      onChange={(e) => update({ modelChoice: e.target.value })}>
+              <FloatingSelect id={id + "-model"} label="Model" value={form.modelChoice}
+                              aria-describedby={id + "-price"} onChange={(e) => update({ modelChoice: e.target.value })}>
                 {provider.models.map((m) => (
                   <option key={m.id} value={m.id}>{m.name}{m.recommended ? " (recommended)" : ""}</option>
                 ))}
                 <option value={OTHER_MODEL}>Other model ID…</option>
-              </select>
+              </FloatingSelect>
               <p className="hint" id={id + "-price"}>
                 {selected ? priceText(selected) ?? "No price estimate for this model." : "Type the model ID your provider gives it."}
               </p>
@@ -296,10 +295,10 @@ function AiSettingsView() {
           )}
           {(!provider || provider.models.length === 0 || form.modelChoice === OTHER_MODEL) && (
             <div className="field">
-              <label htmlFor={id + "-other"}>{provider && provider.models.length > 0 ? "Other model ID" : "Model ID"}</label>
-              <input id={id + "-other"} type="text" value={form.otherModel} maxLength={80} autoComplete="off"
-                     spellCheck={false} autoCapitalize="off" aria-describedby={id + "-other-hint"}
-                     onChange={(e) => update({ otherModel: e.target.value })} />
+              <FloatingInput id={id + "-other"} label={provider && provider.models.length > 0 ? "Other model ID" : "Model ID"}
+                             type="text" value={form.otherModel} maxLength={80} autoComplete="off"
+                             spellCheck={false} autoCapitalize="off" aria-describedby={id + "-other-hint"}
+                             onChange={(e) => update({ otherModel: e.target.value })} />
               <p className="hint" id={id + "-other-hint"}>Exactly as your provider writes it, for example gpt-5-mini. Letters, digits and . _ : / @ - only.</p>
             </div>
           )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { FloatingInput, FloatingSelect, FloatingTextarea } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { schoolStatus } from "@/lib/school";
 import {
@@ -738,12 +739,9 @@ function MemberDialog({ kind, member, onClose, onDone }: {
       break;
     case "role":
       fields = (
-        <div className="field">
-          <label htmlFor={id + "-role"}>Role</label>
-          <select id={id + "-role"} value={role} autoFocus onChange={(e) => setRole(e.target.value)}>
-            {STAFF_ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
-          </select>
-        </div>
+        <FloatingSelect id={id + "-role"} label="Role" value={role} autoFocus onChange={(e) => setRole(e.target.value)}>
+          {STAFF_ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
+        </FloatingSelect>
       );
       validate = () => role === member.role ? "That is already their role." : null;
       lines.push(`Role: ${roleLabel(member.role)} → ${roleLabel(role)}`);
@@ -759,13 +757,10 @@ function MemberDialog({ kind, member, onClose, onDone }: {
       break;
     case "grade":
       fields = (
-        <div className="field">
-          <label htmlFor={id + "-grade"}>Grade</label>
-          <select id={id + "-grade"} value={grade} autoFocus onChange={(e) => setGrade(e.target.value)}>
-            <option value="">Choose…</option>
-            {Array.from({ length: 13 }, (_, g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
-          </select>
-        </div>
+        <FloatingSelect id={id + "-grade"} label="Grade" value={grade} autoFocus onChange={(e) => setGrade(e.target.value)}>
+          <option value="">Choose…</option>
+          {Array.from({ length: 13 }, (_, g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
+        </FloatingSelect>
       );
       validate = () => grade === "" ? "Choose a grade." : Number(grade) === member.grade ? "That is already their grade." : null;
       lines.push(`Grade: ${gradeLabel(member.grade)} → ${grade === "" ? "—" : gradeLabel(Number(grade))}`);
@@ -775,11 +770,8 @@ function MemberDialog({ kind, member, onClose, onDone }: {
       break;
     case "username":
       fields = (
-        <div className="field">
-          <label htmlFor={id + "-username"}>Username</label>
-          <input id={id + "-username"} type="text" autoComplete="off" spellCheck={false} maxLength={40} autoFocus
-                 value={username} onChange={(e) => setUsername(e.target.value)} />
-        </div>
+        <FloatingInput id={id + "-username"} label="Username" type="text" autoComplete="off" spellCheck={false}
+                       maxLength={40} autoFocus value={username} onChange={(e) => setUsername(e.target.value)} />
       );
       validate = () => usernameProblem(username) ?? (username.trim().toLowerCase() === member.username ? "That is already their username." : null);
       lines.push(`Username: ${member.username ?? "—"} → ${username.trim().toLowerCase()}`);
@@ -848,9 +840,9 @@ function MemberDialog({ kind, member, onClose, onDone }: {
     case "student-link":
       fields = (
         <div className="field">
-          <label htmlFor={id + "-to"}>Email it to (optional)</label>
-          <input id={id + "-to"} type="email" list={id + "-to-list"} autoComplete="off" spellCheck={false} maxLength={254} autoFocus
-                 value={emailTo} onChange={(e) => setEmailTo(e.target.value)} aria-describedby={id + "-to-hint"} />
+          <FloatingInput id={id + "-to"} label="Email it to (optional)" type="email" list={id + "-to-list"}
+                         autoComplete="off" spellCheck={false} maxLength={254} autoFocus
+                         value={emailTo} onChange={(e) => setEmailTo(e.target.value)} aria-describedby={id + "-to-hint"} />
           <datalist id={id + "-to-list"}>
             {suggestions.map((a) => <option key={a.email} value={a.email}>{a.name}</option>)}
           </datalist>
@@ -917,10 +909,8 @@ function nameProblem(value: string, current: string): string | null {
 
 function NameField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
   return (
-    <div className="field">
-      <label htmlFor={id + "-name"}>Name</label>
-      <input id={id + "-name"} type="text" maxLength={120} required autoFocus value={value} onChange={(e) => onChange(e.target.value)} />
-    </div>
+    <FloatingInput id={id + "-name"} label="Name" type="text" maxLength={120} required autoFocus value={value}
+                   onChange={(e) => onChange(e.target.value)} />
   );
 }
 
@@ -934,16 +924,12 @@ function EmailFields({ id, email, confirm, onEmail, onConfirm, label }: {
 }) {
   return (
     <>
+      <FloatingInput id={id + "-email"} label={label} type="email" autoComplete="off" spellCheck={false}
+                     maxLength={254} required autoFocus value={email} onChange={(e) => onEmail(e.target.value)} />
       <div className="field">
-        <label htmlFor={id + "-email"}>{label}</label>
-        <input id={id + "-email"} type="email" autoComplete="off" spellCheck={false} maxLength={254} required autoFocus
-               value={email} onChange={(e) => onEmail(e.target.value)} />
-      </div>
-      <div className="field">
-        <label htmlFor={id + "-confirm"}>Type it again</label>
-        <input id={id + "-confirm"} type="email" autoComplete="off" spellCheck={false} maxLength={254} required
-               value={confirm} onChange={(e) => onConfirm(e.target.value)} onPaste={(e) => e.preventDefault()}
-               aria-describedby={id + "-confirm-hint"} />
+        <FloatingInput id={id + "-confirm"} label="Type it again" type="email" autoComplete="off" spellCheck={false}
+                       maxLength={254} required value={confirm} onChange={(e) => onConfirm(e.target.value)}
+                       onPaste={(e) => e.preventDefault()} aria-describedby={id + "-confirm-hint"} />
         <div id={id + "-confirm-hint"} className="hint">Typed, not pasted, so a mistake in the first box shows up.</div>
       </div>
     </>
@@ -1007,20 +993,15 @@ function ReasonDialog({ title, subtitle, fields, validate, lines = [], effects, 
         {step === "edit" && (
           <form className="stack" onSubmit={review} noValidate>
             {fields}
-            <div className="field">
-              <label htmlFor={titleId + "-why"}>Why</label>
-              <select id={titleId + "-why"} value={category} required autoFocus={!fields}
-                      onChange={(e) => setCategory(e.target.value)}>
-                <option value="">Choose…</option>
-                {REASON_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor={titleId + "-reason"}>What happened</label>
-              <textarea id={titleId + "-reason"} rows={3} maxLength={REASON_MAX} required value={reason}
-                        onChange={(e) => setReason(e.target.value)} aria-describedby={titleId + "-reason-hint"} />
-              <div id={titleId + "-reason-hint"} className="hint">Who asked and the support ticket, for example. Kept in the audit log.</div>
-            </div>
+            <FloatingSelect id={titleId + "-why"} label="Why" value={category} required autoFocus={!fields}
+                            onChange={(e) => setCategory(e.target.value)}>
+              <option value="">Choose…</option>
+              {REASON_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </FloatingSelect>
+            <FloatingTextarea id={titleId + "-reason"} label="What happened" rows={3} maxLength={REASON_MAX}
+                              required value={reason} onChange={(e) => setReason(e.target.value)}
+                              aria-describedby={titleId + "-reason-hint"} />
+            <div id={titleId + "-reason-hint"} className="hint">Who asked and the support ticket, for example. Kept in the audit log.</div>
             <div className="con-dialog-actions">
               <button type="button" className="btn btn-light" onClick={() => dialog.current?.close()}>Cancel</button>
               <button type="submit" className="btn btn-primary">Review the change</button>

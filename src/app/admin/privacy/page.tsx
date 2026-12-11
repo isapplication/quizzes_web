@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useState, type FormEvent } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { LoadingState, PageHeader } from "@/components/ui/States";
 import { toast } from "@/components/ui/Toast";
@@ -121,16 +122,10 @@ function PageSettings({ view, onSaved }: { view: AdminPrivacy; onSaved: (v: Admi
         Quizplayo writes this page from your school&apos;s real settings, so it changes when they do. Parents can read it
         once you make it public.
       </p>
-      <div className="field">
-        <label htmlFor={id + "name"}>Data-protection contact</label>
-        <input id={id + "name"} type="text" value={name} maxLength={120} autoComplete="off" onChange={(e) => setName(e.target.value)}
-               placeholder="For example: Ms Rahman, data protection officer" />
-      </div>
-      <div className="field">
-        <label htmlFor={id + "email"}>Contact&apos;s email address</label>
-        <input id={id + "email"} type="email" value={email} maxLength={254} autoComplete="off"
-               onChange={(e) => setEmail(e.target.value)} placeholder="dpo@yourschool.org" />
-      </div>
+      <FloatingInput id={id + "name"} label="Data-protection contact" type="text" value={name} maxLength={120}
+                     autoComplete="off" onChange={(e) => setName(e.target.value)} />
+      <FloatingInput id={id + "email"} label="Contact's email address" type="email" value={email} maxLength={254}
+                     autoComplete="off" onChange={(e) => setEmail(e.target.value)} />
       <label className="switch-row">
         <input type="checkbox" checked={publicPage} onChange={(e) => setPublicPage(e.target.checked)} />
         <span>

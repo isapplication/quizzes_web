@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
@@ -128,18 +129,10 @@ function WriteAQuestion() {
         </div>
 
         <div className="field">
-          <label htmlFor="question-text">Question</label>
+          <FloatingInput id="question-text" label="Question" name="text" type="text" required
+                         maxLength={MAX_TEXT} aria-describedby="question-hint" value={written.text}
+                         onChange={(e) => change({ text: e.target.value })} />
           <span id="question-hint" className="muted">Up to {MAX_TEXT} characters. Ask one thing clearly.</span>
-          <input
-            id="question-text"
-            name="text"
-            type="text"
-            required
-            maxLength={MAX_TEXT}
-            aria-describedby="question-hint"
-            value={written.text}
-            onChange={(e) => change({ text: e.target.value })}
-          />
         </div>
 
         <fieldset className="stack pub-fieldset">
@@ -179,19 +172,13 @@ function WriteAQuestion() {
         </fieldset>
 
         <div className="field">
-          <label htmlFor="question-explanation">Why is it right? (you can leave this blank)</label>
+          <FloatingTextarea id="question-explanation" label="Why is it right? (you can leave this blank)"
+                            name="explanation" rows={2} maxLength={MAX_EXPLANATION}
+                            aria-describedby="explanation-hint" value={written.explanation}
+                            onChange={(e) => change({ explanation: e.target.value })} />
           <span id="explanation-hint" className="muted">
             Up to {MAX_EXPLANATION} characters. Everyone sees this after they answer.
           </span>
-          <textarea
-            id="question-explanation"
-            name="explanation"
-            rows={2}
-            maxLength={MAX_EXPLANATION}
-            aria-describedby="explanation-hint"
-            value={written.explanation}
-            onChange={(e) => change({ explanation: e.target.value })}
-          />
         </div>
 
         <button className="btn btn-primary" type="submit" disabled={sending}>

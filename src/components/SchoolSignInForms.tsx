@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { nextFromUrl, Started, startTab } from "@/lib/auth";
-import { PasswordInput } from "@/components/PasswordInput";
+import { FloatingInput, FloatingPasswordInput } from "@/components/ui/FloatingField";
 
 /**
  * Sign-in on a school's own page: through the school's own system when it is connected; students with the username
@@ -47,15 +47,12 @@ export function SchoolSignInForms({ school, methods, schoolSystemUrl }: {
       {studentOk && (
         <form className="stack" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
           <h3>Students</h3>
+          <FloatingInput id="si-user" label="Username" type="text" autoComplete="username" autoCapitalize="none"
+                         autoCorrect="off" spellCheck={false} required value={username}
+                         onChange={(e) => setUsername(e.target.value)} />
           <div className="field">
-            <label htmlFor="si-user">Username</label>
-            <input id="si-user" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={username}
-                   onChange={(e) => setUsername(e.target.value)} placeholder="e.g. layla.a" />
-          </div>
-          <div className="field">
-            <label htmlFor="si-pass">Password</label>
-            <PasswordInput id="si-pass" value={password} onChange={setPassword} autoComplete="current-password"
-                           describedBy="si-pass-hint" />
+            <FloatingPasswordInput id="si-pass" label="Password" value={password} onChange={setPassword}
+                                   autoComplete="current-password" describedBy="si-pass-hint" />
             <p className="hint" id="si-pass-hint">Your school gave you these. Forgot them? Ask your teacher to reset your password.</p>
           </div>
           <button className="btn btn-primary btn-block pub-submit" type="submit" disabled={busy || !username.trim() || !password}>

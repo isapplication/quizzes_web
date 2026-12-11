@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applyExplanations, explanationsNotice, type ExplanationsProposed } from "@/lib/aiStudio";
@@ -222,21 +223,21 @@ function Editor() {
   return (
     <div className="stack">
       <div className="editor-head card">
-        <div className="field" style={{ flex: "2 1 280px" }}>
-          <label htmlFor="ed-title">Quiz title</label>
-          <input id="ed-title" type="text" maxLength={120} value={quiz.title} onChange={(e) => setMeta({ title: e.target.value })} />
+        <div style={{ flex: "2 1 280px" }}>
+          <FloatingInput id="ed-title" label="Quiz title" type="text" maxLength={120} value={quiz.title}
+                         onChange={(e) => setMeta({ title: e.target.value })} />
         </div>
-        <div className="field" style={{ flex: "1 1 140px" }}>
-          <label htmlFor="ed-subject">Subject</label>
-          <select id="ed-subject" value={quiz.subject} onChange={(e) => setMeta({ subject: e.target.value })}>
+        <div style={{ flex: "1 1 140px" }}>
+          <FloatingSelect id="ed-subject" label="Subject" value={quiz.subject}
+                          onChange={(e) => setMeta({ subject: e.target.value })}>
             {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
+          </FloatingSelect>
         </div>
-        <div className="field" style={{ flex: "1 1 140px" }}>
-          <label htmlFor="ed-grade">Grade</label>
-          <select id="ed-grade" value={quiz.grade} onChange={(e) => setMeta({ grade: Number(e.target.value) })}>
+        <div style={{ flex: "1 1 140px" }}>
+          <FloatingSelect id="ed-grade" label="Grade" value={quiz.grade}
+                          onChange={(e) => setMeta({ grade: Number(e.target.value) })}>
             {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
-          </select>
+          </FloatingSelect>
         </div>
         <div className="editor-actions">
           <span className="muted" aria-live="polite">

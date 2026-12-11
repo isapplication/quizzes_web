@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FloatingSelect } from "@/components/ui/FloatingField";
 import { api, ApiError, downloadFile } from "@/lib/api";
 import {
   ConsoleDetail, ConsoleEmail, ConsolePage, EmailFile, KIND_LABEL, PROVIDER_NOT_RECORDED, statusChip, statusText, when,
@@ -85,32 +86,23 @@ export function EmailConsole({ onError, onNotice }: { onError: (m: string | null
         </div>
       )}
       <form className="con-filters" role="search" onSubmit={(e) => { e.preventDefault(); setQ(search.trim()); }}>
-        <div className="field">
-          <label htmlFor="em-status">Status</label>
-          <select id="em-status" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">Any status</option>
-            <option value="PENDING">Pending</option>
-            <option value="SENT">Sent</option>
-            <option value="FAILED">Failed</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="em-kind">Kind</label>
-          <select id="em-kind" value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="">Every kind</option>
-            {Object.entries(KIND_LABEL).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="em-provider">Provider</label>
-          <select id="em-provider" value={provider} onChange={(e) => setProvider(e.target.value)}>
-            <option value="">Any provider</option>
-            {page?.providers.map((p) => <option key={p} value={p}>{p}</option>)}
-            {provider && provider !== PROVIDER_NOT_RECORDED && page && !page.providers.includes(provider)
-              && <option value={provider}>{provider}</option>}
-            <option value={PROVIDER_NOT_RECORDED}>Not recorded</option>
-          </select>
-        </div>
+        <FloatingSelect id="em-status" label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">Any status</option>
+          <option value="PENDING">Pending</option>
+          <option value="SENT">Sent</option>
+          <option value="FAILED">Failed</option>
+        </FloatingSelect>
+        <FloatingSelect id="em-kind" label="Kind" value={kind} onChange={(e) => setKind(e.target.value)}>
+          <option value="">Every kind</option>
+          {Object.entries(KIND_LABEL).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+        </FloatingSelect>
+        <FloatingSelect id="em-provider" label="Provider" value={provider} onChange={(e) => setProvider(e.target.value)}>
+          <option value="">Any provider</option>
+          {page?.providers.map((p) => <option key={p} value={p}>{p}</option>)}
+          {provider && provider !== PROVIDER_NOT_RECORDED && page && !page.providers.includes(provider)
+            && <option value={provider}>{provider}</option>}
+          <option value={PROVIDER_NOT_RECORDED}>Not recorded</option>
+        </FloatingSelect>
         <div className="field con-grow">
           <label htmlFor="em-q">Recipient</label>
           <div className="con-search">

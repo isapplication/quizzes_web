@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { Started, startTab } from "@/lib/auth";
@@ -71,11 +72,9 @@ export function JoinSchools({ inSchools = false }: { inSchools?: boolean }) {
 
   return (
     <div className="stack">
-      <div className="field">
-        <label htmlFor="join-message">A note for the school&apos;s admins (optional)</label>
-        <input id="join-message" type="text" maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)}
-               placeholder="e.g. I teach Grade 6 science." />
-      </div>
+      <FloatingInput id="join-message" label="A note for the school's admins (optional)" type="text"
+                     maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)}
+                     />
       <ul className="workspace-list">
         {data.schools.map((s) => (
           <li key={s.tenantId}>
@@ -224,11 +223,9 @@ export function LinkAccountOffer() {
               <PasswordInput id="link-password" value={password} onChange={setPassword} autoComplete="current-password" />
             </div>
           ) : (
-            <div className="field">
-              <label htmlFor="link-code">The 6-digit code</label>
-              <input id="link-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required
-                     value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
-            </div>
+            <FloatingInput id="link-code" label="The 6-digit code" type="text" inputMode="numeric"
+                           autoComplete="one-time-code" maxLength={6} required
+                           value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
           )}
           <div className="row pub-tight">
             <button type="submit" className="btn btn-primary" disabled={busy || (mode === "password" ? !password : code.length !== 6)}>

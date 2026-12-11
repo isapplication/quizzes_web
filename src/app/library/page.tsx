@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { FloatingSelect } from "@/components/ui/FloatingField";
 import { Suspense, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { LibraryQuizCard } from "@/components/LibraryCards";
@@ -128,38 +129,29 @@ function Library() {
           </button>
         </div>
         <div id="lib-filter-row" className={showFilters ? "library-filter-row open" : "library-filter-row"}>
-          <div className="field">
-            <label htmlFor="lib-grade">Grade</label>
-            <select id="lib-grade" value={grade} onChange={(e) => set({ grade: e.target.value, course: "" })}>
-              <option value="">All grades</option>
-              {GRADES.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="lib-kind">Show</label>
-            <select id="lib-kind" value={kind} onChange={(e) => set({ kind: e.target.value })}>
-              <option value="">Quizzes and activities</option>
-              <option value="QUIZ">Quizzes</option>
-              <option value="ACTIVITY">Activities</option>
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="lib-subject">Subject</label>
-            <select id="lib-subject" value={subject} onChange={(e) => set({ subject: e.target.value, course: "" })}>
-              <option value="">All subjects</option>
-              {SUBJECTS.filter((s) => s !== "Other").map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
+          <FloatingSelect id="lib-grade" label="Grade" value={grade}
+                          onChange={(e) => set({ grade: e.target.value, course: "" })}>
+            <option value="">All grades</option>
+            {GRADES.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
+          </FloatingSelect>
+          <FloatingSelect id="lib-kind" label="Show" value={kind} onChange={(e) => set({ kind: e.target.value })}>
+            <option value="">Quizzes and activities</option>
+            <option value="QUIZ">Quizzes</option>
+            <option value="ACTIVITY">Activities</option>
+          </FloatingSelect>
+          <FloatingSelect id="lib-subject" label="Subject" value={subject}
+                          onChange={(e) => set({ subject: e.target.value, course: "" })}>
+            <option value="">All subjects</option>
+            {SUBJECTS.filter((s) => s !== "Other").map((s) => <option key={s} value={s}>{s}</option>)}
+          </FloatingSelect>
           {grade !== "" && courses.length > 0 && (
-            <div className="field">
-              <label htmlFor="lib-course">Course</label>
-              <select id="lib-course" value={course} onChange={(e) => set({ course: e.target.value })}>
-                <option value="">All courses</option>
-                {courses.filter((c) => (!subject || c.subject === subject) && (!scoped || c.chosen)).map((c) => (
-                  <option key={c.courseId} value={c.courseId}>{c.name} ({c.quizzes})</option>
-                ))}
-              </select>
-            </div>
+            <FloatingSelect id="lib-course" label="Course" value={course}
+                            onChange={(e) => set({ course: e.target.value })}>
+              <option value="">All courses</option>
+              {courses.filter((c) => (!subject || c.subject === subject) && (!scoped || c.chosen)).map((c) => (
+                <option key={c.courseId} value={c.courseId}>{c.name} ({c.quizzes})</option>
+              ))}
+            </FloatingSelect>
           )}
           <StandardFilter id="lib-standard" value={standard} grade={grade === "" ? null : Number(grade)} onCommit={(code) => set({ standard: code })} />
         </div>

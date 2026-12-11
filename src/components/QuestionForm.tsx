@@ -3,6 +3,7 @@
 import { DragWordsFields } from "@/components/DragWords";
 import { HotTextFields } from "@/components/HotText";
 import { useId, useState } from "react";
+import { FloatingInput, FloatingSelect, FloatingTextarea } from "@/components/ui/FloatingField";
 import { AnswerShape, shapeName, shapeNumber } from "@/components/AnswerShape";
 import { MathTools } from "@/components/MathText";
 import { GraphPaper } from "@/components/GraphPaper";
@@ -68,38 +69,33 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
       {problem && <p className="hint hint-danger" style={{ margin: 0 }} id={id + "-problem"}>{problem}</p>}
 
       <div className="field">
-        <label htmlFor={id + "-type"}>Question type</label>
-        <select id={id + "-type"} value={q.type} aria-describedby={id + "-type-hint"} onChange={(e) => {
-          const t = e.target.value as QType;
-          // New gaps run N18: a teacher confirms the age group before these free-text types go to a young class.
-          if (needsAgeConfirm(t, grade)
-              && !window.confirm("Brainstorm, Word cloud and Open-ended collect typed text from students. "
-                + "This class is " + (grade === 0 ? "Kindergarten" : "Grade " + grade) + " — use this type for them?")) {
-            e.target.value = q.type;
-            return;
-          }
-          onType(t);
-        }}>
+        <FloatingSelect id={id + "-type"} label="Question type" value={q.type} aria-describedby={id + "-type-hint"}
+                        onChange={(e) => {
+                          const t = e.target.value as QType;
+                          if (needsAgeConfirm(t, grade)
+                              && !window.confirm("Brainstorm, Word cloud and Open-ended collect typed text from students. "
+                                + "This class is " + (grade === 0 ? "Kindergarten" : "Grade " + grade) + " — use this type for them?")) {
+                            e.target.value = q.type;
+                            return;
+                          }
+                          onType(t);
+                        }}>
           {(types ?? QTYPES).map((t) => <option key={t} value={t}>{QTYPE_LABEL[t]}</option>)}
-        </select>
+        </FloatingSelect>
         <p className="hint" id={id + "-type-hint"}>{QTYPE_HINT[q.type]} Changing the type keeps the text{q.choices.length ? " and, between choice types, the answers" : ""}.</p>
       </div>
 
       {slide && (
         <div className="field">
-          <label htmlFor={id + "-title"}>Slide title</label>
-          <input id={id + "-title"} type="text" maxLength={LIMITS.slideTitle} value={q.payload.title ?? ""}
-                 onChange={(e) => setPayload({ title: e.target.value })} placeholder="For example: How plants make food" />
+          <FloatingInput id={id + "-title"} label="Slide title" type="text" maxLength={LIMITS.slideTitle}
+                         value={q.payload.title ?? ""} onChange={(e) => setPayload({ title: e.target.value })} />
           <p className="hint">{(q.payload.title ?? "").length} / {LIMITS.slideTitle}</p>
         </div>
       )}
       <div className="field">
-        <label htmlFor={id + "-text"}>{slide ? "Text (optional)" : "Question"}</label>
-        <textarea id={id + "-text"} rows={slide ? 4 : 2} maxLength={max} value={q.text} onChange={(e) => onChange({ text: e.target.value })}
-                  aria-describedby={gapped || hot ? id + "-blanks-hint" : undefined}
-                  placeholder={slide ? "What the class reads on the big screen" : q.type === "FILL_BLANKS" ? "Plants make food by ___ and give off ___."
-                    : q.type === "DRAG_WORDS" ? "Plants drink through their ___ and make food in their ___."
-                    : q.type === "HOT_TEXT" ? "The *cat* sat on the *mat* while the *dog* barked." : "Type your question"} />
+        <FloatingTextarea id={id + "-text"} label={slide ? "Text (optional)" : "Question"} rows={slide ? 4 : 2}
+                          maxLength={max} value={q.text} onChange={(e) => onChange({ text: e.target.value })}
+                          aria-describedby={gapped || hot ? id + "-blanks-hint" : undefined} />
         {gapped && (
           <p className="hint" id={id + "-blanks-hint"} style={{ margin: 0 }}>
             Type three underscores (___) where each gap goes, up to {LIMITS.maxBlanks} gaps.
@@ -160,18 +156,14 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
         <fieldset className="type-edits">
           <legend>Brainstorm rounds</legend>
           <div className="form-grid">
-            <div className="field">
-              <label htmlFor={id + "-ideas"}>Ideas round</label>
-              <select id={id + "-ideas"} value={q.payload.ideaSeconds ?? 120} onChange={(e) => setPayload({ ideaSeconds: Number(e.target.value) })}>
-                {[30, 60, 90, 120, 180, 240].map((s) => <option key={s} value={s}>{s < 60 ? s + " seconds" : s / 60 + (s === 60 ? " minute" : " minutes")}</option>)}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor={id + "-votes"}>Votes round</label>
-              <select id={id + "-votes"} value={q.payload.voteSeconds ?? 30} onChange={(e) => setPayload({ voteSeconds: Number(e.target.value) })}>
-                {[15, 30, 45, 60, 90, 120].map((s) => <option key={s} value={s}>{s} seconds</option>)}
-              </select>
-            </div>
+            <FloatingSelect id={id + "-ideas"} label="Ideas round" value={q.payload.ideaSeconds ?? 120}
+                             onChange={(e) => setPayload({ ideaSeconds: Number(e.target.value) })}>
+              {[30, 60, 90, 120, 180, 240].map((s) => <option key={s} value={s}>{s < 60 ? s + " seconds" : s / 60 + (s === 60 ? " minute" : " minutes")}</option>)}
+            </FloatingSelect>
+            <FloatingSelect id={id + "-votes"} label="Votes round" value={q.payload.voteSeconds ?? 30}
+                             onChange={(e) => setPayload({ voteSeconds: Number(e.target.value) })}>
+              {[15, 30, 45, 60, 90, 120].map((s) => <option key={s} value={s}>{s} seconds</option>)}
+            </FloatingSelect>
           </div>
           <p className="hint" style={{ margin: 0 }}>
             Players send up to 3 ideas, then vote for up to 3 of the others&apos;. You can hide or merge ideas, and end either
@@ -191,19 +183,15 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
 
       {!slide && (
         <div className="form-grid">
-          <div className="field">
-            <label htmlFor={id + "-time"}>Time limit</label>
-            <select id={id + "-time"} value={q.timeLimitSeconds} onChange={(e) => onChange({ timeLimitSeconds: Number(e.target.value) })}>
-              {TIMES.map((t) => <option key={t} value={t}>{t} seconds</option>)}
-            </select>
-          </div>
+          <FloatingSelect id={id + "-time"} label="Time limit" value={q.timeLimitSeconds}
+                          onChange={(e) => onChange({ timeLimitSeconds: Number(e.target.value) })}>
+            {TIMES.map((t) => <option key={t} value={t}>{t} seconds</option>)}
+          </FloatingSelect>
           {scored(q.type) ? (
-            <div className="field">
-              <label htmlFor={id + "-points"}>Points</label>
-              <select id={id + "-points"} value={q.points} onChange={(e) => onChange({ points: Number(e.target.value) })}>
-                {POINTS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-              </select>
-            </div>
+            <FloatingSelect id={id + "-points"} label="Points" value={q.points}
+                            onChange={(e) => onChange({ points: Number(e.target.value) })}>
+              {POINTS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+            </FloatingSelect>
           ) : (
             <p className="hint" style={{ alignSelf: "end" }}>
               {q.type === "POLL" ? "A poll" : "This question"} gives no points and isn&apos;t counted as right or wrong.
@@ -216,20 +204,14 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
         <StandardField value={q.standard} grade={grade} subject={subject ?? ""} onChange={(standard) => onChange({ standard })} />
       )}
       {!slide && (
-        <div className="field">
-          <label htmlFor={id + "-explain"}>Explanation (optional)</label>
-          <textarea id={id + "-explain"} rows={2} maxLength={LIMITS.explanation} value={q.explanation ?? ""}
-                    onChange={(e) => onChange({ explanation: e.target.value || null })}
-                    placeholder={q.type === "POLL" ? "Shown after the vote" : "Shown after the question: why the answer is right"} />
-        </div>
+        <FloatingTextarea id={id + "-explain"} label="Explanation (optional)" rows={2} maxLength={LIMITS.explanation}
+                          value={q.explanation ?? ""} onChange={(e) => onChange({ explanation: e.target.value || null })} />
       )}
       {offersSolution(q, subject) && (
         <div className="field">
-          <label htmlFor={id + "-solution"}>Worked solution (optional)</label>
-          <textarea id={id + "-solution"} rows={4} maxLength={LIMITS.solution} value={q.solution ?? ""}
-                    aria-describedby={id + "-solution-hint"}
-                    onChange={(e) => onChange({ solution: e.target.value || null })}
-                    placeholder={"One step per line, ending with the answer"} />
+          <FloatingTextarea id={id + "-solution"} label="Worked solution (optional)" rows={4} maxLength={LIMITS.solution}
+                            value={q.solution ?? ""} aria-describedby={id + "-solution-hint"}
+                            onChange={(e) => onChange({ solution: e.target.value || null })} />
           <p className="hint" id={id + "-solution-hint"}>
             Students see the steps only after they answer. {(q.solution ?? "").length} / {LIMITS.solution}
           </p>
@@ -359,23 +341,16 @@ function VideoFields({ video, onChange, previousVideo, label }: {
           Carry on the video (from {clock(previousVideo.end ?? 0)})
         </button>
       )}
-      <div className="field">
-        <label htmlFor={id + "-link"}>YouTube link</label>
-        <input id={id + "-link"} type="url" inputMode="url" value={link} placeholder="https://www.youtube.com/watch?v=…"
-               onChange={(e) => onChange(e.target.value.trim() ? { url: e.target.value, ...times(start, end) } : null)} />
-      </div>
+      <FloatingInput id={id + "-link"} label="YouTube link" type="url" inputMode="url" value={link}
+                     onChange={(e) => onChange(e.target.value.trim() ? { url: e.target.value, ...times(start, end) } : null)} />
       {video && (
         <div className="form-grid">
-          <div className="field">
-            <label htmlFor={id + "-start"}>Starts at</label>
-            <input id={id + "-start"} type="text" inputMode="numeric" value={start} placeholder="0:00" aria-describedby={id + "-time-hint"}
-                   onChange={(e) => { setStart(e.target.value); onChange({ ...video, start: parseTime(e.target.value) }); }} />
-          </div>
-          <div className="field">
-            <label htmlFor={id + "-end"}>Ends at</label>
-            <input id={id + "-end"} type="text" inputMode="numeric" value={end} placeholder="1:30" aria-describedby={id + "-time-hint"}
-                   onChange={(e) => { setEnd(e.target.value); onChange({ ...video, end: parseTime(e.target.value) }); }} />
-          </div>
+          <FloatingInput id={id + "-start"} label="Starts at" type="text" inputMode="numeric" value={start}
+                         floated aria-describedby={id + "-time-hint"}
+                         onChange={(e) => { setStart(e.target.value); onChange({ ...video, start: parseTime(e.target.value) }); }} />
+          <FloatingInput id={id + "-end"} label="Ends at" type="text" inputMode="numeric" value={end}
+                         floated aria-describedby={id + "-time-hint"}
+                         onChange={(e) => { setEnd(e.target.value); onChange({ ...video, end: parseTime(e.target.value) }); }} />
           <p className="hint" id={id + "-time-hint"} style={{ gridColumn: "1 / -1", margin: 0 }}>Minutes and seconds, like 1:05, or seconds, like 65.</p>
         </div>
       )}
@@ -402,17 +377,13 @@ function PassageFields({ passage, onChange, previousPassage }: {
           Carry on this passage
         </button>
       )}
-      <div className="field">
-        <label htmlFor={id + "-title"}>Title (optional)</label>
-        <input id={id + "-title"} type="text" maxLength={PASSAGE.maxTitle} value={passage?.title ?? ""}
-               onChange={(e) => onChange({ title: e.target.value, text: passage?.text ?? "" })} />
-      </div>
-      <div className="field">
-        <label htmlFor={id + "-text"}>Text</label>
-        <textarea id={id + "-text"} rows={6} maxLength={PASSAGE.maxText} value={passage?.text ?? ""}
-                   onChange={(e) => { const text = e.target.value; onChange(text || passage?.title ? { title: passage?.title ?? "", text } : null); }} />
-        <p className="hint">{(passage?.text ?? "").length} / {PASSAGE.maxText}</p>
-      </div>
+      <FloatingInput id={id + "-title"} label="Title (optional)" type="text" maxLength={PASSAGE.maxTitle}
+                     value={passage?.title ?? ""}
+                     onChange={(e) => onChange({ title: e.target.value, text: passage?.text ?? "" })} />
+      <FloatingTextarea id={id + "-text"} label="Text" rows={6} maxLength={PASSAGE.maxText}
+                        value={passage?.text ?? ""}
+                        onChange={(e) => { const text = e.target.value; onChange(text || passage?.title ? { title: passage?.title ?? "", text } : null); }} />
+      <p className="hint">{(passage?.text ?? "").length} / {PASSAGE.maxText}</p>
     </fieldset>
   );
 }
@@ -489,17 +460,17 @@ function NumberField({ label, value, onChange, hint }: { label: string; value: n
   const id = useId();
   const [text, setText] = useState(value === null || value === undefined ? "" : String(value));
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <input id={id} type="text" inputMode="decimal" value={text} aria-describedby={hint ? id + "-hint" : undefined}
-             onChange={(e) => {
-               const t = e.target.value.replace(",", ".");
-               setText(t);
-               const n = t.trim() === "" ? NaN : Number(t);
-               onChange(Number.isFinite(n) ? n : null);
-             }} />
+    <>
+      <FloatingInput id={id} label={label} type="text" inputMode="decimal" value={text}
+                     aria-describedby={hint ? id + "-hint" : undefined}
+                     onChange={(e) => {
+                       const t = e.target.value.replace(",", ".");
+                       setText(t);
+                       const n = t.trim() === "" ? NaN : Number(t);
+                       onChange(Number.isFinite(n) ? n : null);
+                     }} />
       {hint && <p className="hint" id={id + "-hint"}>{hint}</p>}
-    </div>
+    </>
   );
 }
 
@@ -518,11 +489,8 @@ function SliderFields({ payload, onChange }: { payload: EditorPayload; onChange:
         <NumberField label="Right answer" value={payload.answer} onChange={(v) => onChange({ answer: v })} hint="On a step." />
         <NumberField label="Tolerance (±)" value={payload.tol} onChange={(v) => onChange({ tol: v })}
                      hint="Full points this close. 0 means exact." />
-        <div className="field">
-          <label htmlFor={id + "-unit"}>Unit (optional)</label>
-          <input id={id + "-unit"} type="text" maxLength={LIMITS.unit} value={unit} placeholder="e.g. cm, °C, years"
-                 onChange={(e) => onChange({ unit: e.target.value })} />
-        </div>
+        <FloatingInput id={id + "-unit"} label="Unit (optional)" type="text" maxLength={LIMITS.unit}
+                       value={unit} onChange={(e) => onChange({ unit: e.target.value })} />
       </div>
       {ready && (
         <p className="hint" aria-live="polite">
@@ -585,28 +553,18 @@ function ScaleFields({ payload, onChange }: { payload: EditorPayload; onChange: 
     <fieldset className="type-edits">
       <legend>Scale</legend>
       <div className="form-grid">
-        <div className="field">
-          <label htmlFor={id + "-min"}>From</label>
-          <select id={id + "-min"} value={min} onChange={(e) => onChange({ min: Number(e.target.value) })}>
-            {[0, 1].map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor={id + "-max"}>To</label>
-          <select id={id + "-max"} value={max} onChange={(e) => onChange({ max: Number(e.target.value) })}>
-            {Array.from({ length: LIMITS.scaleMax - 1 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor={id + "-low"}>Label at {min}</label>
-          <input id={id + "-low"} type="text" maxLength={LIMITS.scaleLabel} value={payload.lowLabel ?? ""}
-                 placeholder="e.g. Not at all" onChange={(e) => onChange({ lowLabel: e.target.value })} />
-        </div>
-        <div className="field">
-          <label htmlFor={id + "-high"}>Label at {max}</label>
-          <input id={id + "-high"} type="text" maxLength={LIMITS.scaleLabel} value={payload.highLabel ?? ""}
-                 placeholder="e.g. Very sure" onChange={(e) => onChange({ highLabel: e.target.value })} />
-        </div>
+        <FloatingSelect id={id + "-min"} label="From" value={min}
+                        onChange={(e) => onChange({ min: Number(e.target.value) })}>
+          {[0, 1].map((n) => <option key={n} value={n}>{n}</option>)}
+        </FloatingSelect>
+        <FloatingSelect id={id + "-max"} label="To" value={max}
+                        onChange={(e) => onChange({ max: Number(e.target.value) })}>
+          {Array.from({ length: LIMITS.scaleMax - 1 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{n}</option>)}
+        </FloatingSelect>
+        <FloatingInput id={id + "-low"} label={`Label at ${min}`} type="text" maxLength={LIMITS.scaleLabel}
+                       value={payload.lowLabel ?? ""} onChange={(e) => onChange({ lowLabel: e.target.value })} />
+        <FloatingInput id={id + "-high"} label={`Label at ${max}`} type="text" maxLength={LIMITS.scaleLabel}
+                       value={payload.highLabel ?? ""} onChange={(e) => onChange({ highLabel: e.target.value })} />
       </div>
       {min === 0 && max === 10 && <p className="hint">A 0 to 10 scale also shows the Net Promoter Score.</p>}
     </fieldset>

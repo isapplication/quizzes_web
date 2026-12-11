@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { MAX_MINUTES, MIN_MINUTES, timeLimitMinutes, timeLimitProblem, timeLimitText } from "@/lib/timeLimit";
 
@@ -41,9 +42,9 @@ export function TimeLimitAdmin({ assignmentId }: { assignmentId: string }) {
   return (
     <details className="card stack">
       <summary><strong>Time limit</strong> <span className="muted">({timeLimitText(view.minutes)})</span></summary>
-      <label htmlFor="time-limit">Minutes each student has ({MIN_MINUTES} to {MAX_MINUTES}; leave empty for none)</label>
-      <input id="time-limit" type="number" inputMode="numeric" min={MIN_MINUTES} max={MAX_MINUTES} value={text}
-             onChange={(e) => { setText(e.target.value); setSaved(false); }} />
+      <FloatingInput id="time-limit" label={`Minutes each student has (${MIN_MINUTES} to ${MAX_MINUTES}; leave empty for none)`}
+                     type="number" inputMode="numeric" min={MIN_MINUTES} max={MAX_MINUTES} value={text}
+                     onChange={(e) => { setText(e.target.value); setSaved(false); }} />
       <p className="hint">The clock starts when a student starts. When it runs out, their answers are handed in.</p>
       {(bad || problem) && <p className="field-error" role="alert">{bad ?? problem}</p>}
       {saved && <p className="hint" role="status">Saved.</p>}

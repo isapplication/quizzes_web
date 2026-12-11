@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { FloatingSelect } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { hasVersion, leavesSomething, toggleLeaveOut, VersionQuestion, VersionStudent, versionText } from "@/lib/versions";
 
@@ -52,11 +53,10 @@ export function VersionsAdmin({ assignmentId }: { assignmentId: string }) {
     <details className="card stack">
       <summary><strong>Different questions for one student</strong>{" "}
         <span className="muted">({view.students.filter(hasVersion).length} with their own version)</span></summary>
-      <label htmlFor="version-student">Student</label>
-      <select id="version-student" value={picked} onChange={(e) => choose(e.target.value)}>
+      <FloatingSelect id="version-student" label="Student" value={picked} onChange={(e) => choose(e.target.value)}>
         <option value="">Choose a student…</option>
         {view.students.map((s) => <option key={s.userId} value={s.userId}>{s.name} · {versionText(s.leaveOut, total, s.fewerChoices)}</option>)}
-      </select>
+      </FloatingSelect>
       {student && (
         <fieldset className="stack">
           <legend>Questions {student.name} answers (untick to leave one out)</legend>

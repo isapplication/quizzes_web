@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { JoinSchools } from "@/components/MembershipBanners";
 import { api, ApiError } from "@/lib/api";
@@ -174,18 +175,13 @@ function CreateSchool() {
       <h2 id="ws-create">Create a school</h2>
       <p className="muted">Live at once and free. You&apos;ll be its first admin, with the same email and password.</p>
       <div className="form-grid">
-        <div className="field">
-          <label htmlFor="cs-name">School name</label>
-          <input id="cs-name" type="text" required maxLength={200} value={schoolName} autoComplete="organization"
-                 onChange={(e) => setSchoolName(e.target.value)} placeholder="e.g. Al Noor International School" />
-        </div>
-        <div className="field">
-          <label htmlFor="cs-country">Country</label>
-          <select id="cs-country" required value={countryCode} onChange={(e) => setCountryCode(e.target.value)}>
-            <option value="" disabled>{countries.length ? "Choose a country" : "Loading countries…"}</option>
-            {countries.map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}
-          </select>
-        </div>
+        <FloatingInput id="cs-name" label="School name" type="text" required maxLength={200} value={schoolName}
+                       autoComplete="organization" onChange={(e) => setSchoolName(e.target.value)} />
+        <FloatingSelect id="cs-country" label="Country" required value={countryCode}
+                        onChange={(e) => setCountryCode(e.target.value)}>
+          <option value="" disabled>{countries.length ? "Choose a country" : "Loading countries…"}</option>
+          {countries.map((c) => <option key={c.iso2} value={c.iso2}>{c.name}</option>)}
+        </FloatingSelect>
       </div>
       {error && <div className="alert alert-danger" role="alert"><CircleAlert aria-hidden="true" /><span>{error}</span></div>}
       <div className="row">

@@ -1,6 +1,7 @@
 "use client";
 
 import { type ClipboardEvent, type DragEvent, useId, useRef, useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { ApiError } from "@/lib/api";
 import { type MediaRef, PICTURE, PICTURE_REMOVED, pictureProblem, uploadPicture } from "@/lib/media";
 
@@ -76,11 +77,10 @@ export function PictureField({ label, value, onChange, compact = false }: {
             <span className="picture-field-preview picture-field-gone">Picture saved</span>
           )}
           <div className="picture-field-text">
-            <label htmlFor={id + "-alt"}>Describe {label}&apos;s picture</label>
-            <input id={id + "-alt"} type="text" maxLength={PICTURE.maxAlt} value={value.alt} required
-                   aria-invalid={missingAlt} aria-describedby={id + "-alt-hint"}
-                   placeholder="For example: A brown dog running on a beach"
-                   onChange={(e) => onChange({ ...value, alt: e.target.value })} />
+            <FloatingInput id={id + "-alt"} label={`Describe ${label}'s picture`} type="text"
+                           maxLength={PICTURE.maxAlt} value={value.alt} required
+                           aria-invalid={missingAlt} aria-describedby={id + "-alt-hint"}
+                           onChange={(e) => onChange({ ...value, alt: e.target.value })} />
             <p className="hint" id={id + "-alt-hint"}>
               Required. Read out by screen readers and read-aloud. {value.alt.length} / {PICTURE.maxAlt}
             </p>

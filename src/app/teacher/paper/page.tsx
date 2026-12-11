@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { PageHeader } from "@/components/ui/States";
 import { LETTERS, type Letter, MAX_CARDS, parseTally, summarize, summaryText } from "@/lib/paper";
@@ -65,19 +66,18 @@ function Paper() {
       `}</style>
       <PageHeader title="Paper cards" description="Print a numbered card for every student. Ask a question, they hold up the card with their letter on top, and you tally what you see." />
       <section className="card stack">
-        <label htmlFor={id + "-n"}>Cards to print</label>
-        <input id={id + "-n"} type="number" min={1} max={MAX_CARDS} value={cards}
-               onChange={(e) => setCards(Math.max(1, Math.min(MAX_CARDS, Number(e.target.value) || 1)))} />
+        <FloatingInput id={id + "-n"} label="Cards to print" type="number" min={1} max={MAX_CARDS} value={cards}
+                       onChange={(e) => setCards(Math.max(1, Math.min(MAX_CARDS, Number(e.target.value) || 1)))} />
         <button type="button" className="btn" onClick={() => window.print()}>Print {cards} cards</button>
         <p className="muted">Each card has its number in the middle and A, B, C and D round the edge. A student turns the card so the letter they choose is at the top.</p>
       </section>
       <section className="card stack" aria-labelledby={id + "-t"}>
         <h2 id={id + "-t"}>Count the answers</h2>
-        <label htmlFor={id + "-c"}>Right answer (optional)</label>
-        <select id={id + "-c"} value={correct} onChange={(e) => setCorrect(e.target.value as Letter | "")}>
+        <FloatingSelect id={id + "-c"} label="Right answer (optional)" value={correct}
+                        onChange={(e) => setCorrect(e.target.value as Letter | "")}>
           <option value="">Not set</option>
           {LETTERS.map((l) => <option key={l} value={l}>{l}</option>)}
-        </select>
+        </FloatingSelect>
         <PaperScanner onRead={(card, letter) => setText((t) => t + (t && !t.endsWith("\n") ? "\n" : "") + card + " " + letter + "\n")} />
         <label htmlFor={id + "-x"}>One line for each card: its number and the letter, like <code>12 b</code>, or scanned above</label>
         <textarea id={id + "-x"} rows={8} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />

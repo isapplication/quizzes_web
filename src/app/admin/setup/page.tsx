@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { Check } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
@@ -148,28 +149,21 @@ function SchoolSetup() {
           </div>
           <div className="form-grid">
             <div className="field">
-              <label htmlFor="schoolCode">School code</label>
-              <input id="schoolCode" type="text" value={details.schoolCode} maxLength={40}
-                     onChange={(e) => setDetails({ ...details, schoolCode: e.target.value })} />
+              <FloatingInput id="schoolCode" label="School code" type="text" value={details.schoolCode} maxLength={40}
+                             onChange={(e) => setDetails({ ...details, schoolCode: e.target.value })} />
               <p className="hint">
                 Used in your school&apos;s sign-in link. Lower-case letters, digits and hyphens. Changing it stops the old link working.
               </p>
             </div>
-            <div className="field">
-              <label htmlFor="countryCode">Country</label>
-              <select id="countryCode" value={details.countryCode}
-                      onChange={(e) => setDetails({ ...details, countryCode: e.target.value })}>
-                <option value="">Not set</option>
-                {Object.entries(setup.countries).map(([code, name]) => (
-                  <option key={code} value={code}>{name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="city">City</label>
-              <input id="city" type="text" value={details.city} maxLength={100}
-                     onChange={(e) => setDetails({ ...details, city: e.target.value })} />
-            </div>
+            <FloatingSelect id="countryCode" label="Country" value={details.countryCode}
+                            onChange={(e) => setDetails({ ...details, countryCode: e.target.value })}>
+              <option value="">Not set</option>
+              {Object.entries(setup.countries).map(([code, name]) => (
+                <option key={code} value={code}>{name}</option>
+              ))}
+            </FloatingSelect>
+            <FloatingInput id="city" label="City" type="text" value={details.city} maxLength={100}
+                           onChange={(e) => setDetails({ ...details, city: e.target.value })} />
           </div>
           <div>
             <button className="btn btn-secondary" type="button" disabled={busy !== null}

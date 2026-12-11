@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
 import { ChevronDown, Info, ListTree, Sparkles } from "lucide-react";
@@ -289,18 +290,15 @@ export function LibraryConsole({ onError, onNotice }: { onError: (m: string | nu
             <h3 id="lib-start">{pending.label}</h3>
             <div className="con-find">
               {(pending.kind === "QUIZZES" || pending.kind === "ACTIVITIES") && (
-                <div className="field">
-                  <label htmlFor="lib-target">{pending.kind === "ACTIVITIES" ? "Activities per course" : "Quizzes per course"}</label>
-                  <input id="lib-target" type="number" min={1} max={100} value={pending.target}
-                         onChange={(e) => setPending({ ...pending, target: Number(e.target.value), estimate: null })}
-                         onBlur={() => estimate(pending)} />
-                </div>
+                <FloatingInput id="lib-target"
+                               label={pending.kind === "ACTIVITIES" ? "Activities per course" : "Quizzes per course"}
+                               type="number" min={1} max={100} value={pending.target}
+                               onChange={(e) => setPending({ ...pending, target: Number(e.target.value), estimate: null })}
+                               onBlur={() => estimate(pending)} />
               )}
-              <div className="field">
-                <label htmlFor="lib-budget">Budget per run (US$)</label>
-                <input id="lib-budget" type="number" min={0.01} max={500} step={0.01} value={pending.budget}
-                       onChange={(e) => setPending({ ...pending, budget: Number(e.target.value) })} />
-              </div>
+              <FloatingInput id="lib-budget" label="Budget per run (US$)"
+                             type="number" min={0.01} max={500} step={0.01} value={pending.budget}
+                             onChange={(e) => setPending({ ...pending, budget: Number(e.target.value) })} />
             </div>
             <p aria-live="polite">
               {pending.estimate

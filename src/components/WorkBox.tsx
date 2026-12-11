@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { FloatingTextarea } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { MAX_WORK, workText } from "@/lib/workNote";
 import { RecordingBox } from "@/components/RecordingBox";
@@ -41,9 +42,9 @@ export function WorkBox({ code, attemptKey, index }: { code: string; attemptKey:
   }
   return (
     <div className="card stack work-box">
-      <label htmlFor={id}>How did you get your answer? Write it here. Only your teacher sees this.</label>
-      <textarea id={id} rows={4} maxLength={MAX_WORK} value={text}
-                onChange={(e) => { setText(e.target.value); setSaved(false); }} />
+      <FloatingTextarea id={id} label="How did you get your answer? Write it here. Only your teacher sees this."
+                        rows={4} maxLength={MAX_WORK} value={text}
+                        onChange={(e) => { setText(e.target.value); setSaved(false); }} />
       <p className="hint">{text.length} / {MAX_WORK}</p>
       {problem && <p className="field-error" role="alert">{problem}</p>}
       <RecordingBox code={code} attemptKey={attemptKey} index={index} />

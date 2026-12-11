@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentSummary, dueText, fromLocalInput, opensText } from "@/lib/assignments";
 import { allowedGames, BREAK_CHOICES, gameCardText, GAME_WORDS, type Game } from "@/lib/arcade";
@@ -129,13 +130,10 @@ export function AssignBox({ target }: { target: HostTarget }) {
       </p>
       <div className="row" style={{ gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
         {school && me.classes.length > 0 && (
-          <div className="field">
-            <label htmlFor="assign-class">For</label>
-            <select id="assign-class" value={classCode} onChange={(e) => setClassCode(e.target.value)}>
-              <option value="">Anyone with the link</option>
-              {me.classes.map((c) => <option key={c} value={c}>Class {c}</option>)}
-            </select>
-          </div>
+          <FloatingSelect id="assign-class" label="For" value={classCode} onChange={(e) => setClassCode(e.target.value)}>
+            <option value="">Anyone with the link</option>
+            {me.classes.map((c) => <option key={c} value={c}>Class {c}</option>)}
+          </FloatingSelect>
         )}
         {school && me.classes.length > 1 && classCode !== "" && (
           <fieldset className="field">
@@ -149,15 +147,10 @@ export function AssignBox({ target }: { target: HostTarget }) {
             ))}
           </fieldset>
         )}
-        <div className="field">
-          <label htmlFor="assign-opens">Opens (optional)</label>
-          <input id="assign-opens" type="datetime-local" value={opens} aria-describedby="assign-opens-hint"
-                 onChange={(e) => setOpens(e.target.value)} />
-        </div>
-        <div className="field">
-          <label htmlFor="assign-due">Due (optional)</label>
-          <input id="assign-due" type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
-        </div>
+        <FloatingInput id="assign-opens" label="Opens (optional)" type="datetime-local" value={opens}
+                       floated aria-describedby="assign-opens-hint" onChange={(e) => setOpens(e.target.value)} />
+        <FloatingInput id="assign-due" label="Due (optional)" type="datetime-local" value={due}
+                       floated onChange={(e) => setDue(e.target.value)} />
       </div>
       <p className="hint" id="assign-opens-hint" style={{ margin: 0 }}>
         Empty opens it now. With no due date it stays open until you close it.
@@ -221,28 +214,27 @@ export function AssignBox({ target }: { target: HostTarget }) {
       </p>
       <div className="row" style={{ gap: 18, flexWrap: "wrap", alignItems: "flex-start" }}>
         <div className="field" style={{ flex: "0 1 190px" }}>
-          <label htmlFor="assign-target-correct">Done after (optional)</label>
-          <input id="assign-target-correct" type="number" inputMode="numeric" min={1} step={1} value={targetCorrect} disabled={handIn || testMode}
-                 aria-describedby="assign-target-correct-hint" onChange={(e) => setTargetCorrect(e.target.value)} />
+          <FloatingInput id="assign-target-correct" label="Done after (optional)" type="number" inputMode="numeric"
+                         min={1} step={1} value={targetCorrect} disabled={handIn || testMode}
+                         aria-describedby="assign-target-correct-hint" onChange={(e) => setTargetCorrect(e.target.value)} />
           <p className="hint" id="assign-target-correct-hint" style={{ margin: "4px 0 0" }}>
             Questions right. A student finishes there, however many are left.
           </p>
         </div>
         {practice && !redemption && (
           <div className="field" style={{ flex: "0 1 190px" }}>
-            <label htmlFor="assign-target-accuracy">Accuracy goal (optional)</label>
-            <input id="assign-target-accuracy" type="number" inputMode="numeric" min={1} max={100} step={1}
-                   value={targetAccuracy} aria-describedby="assign-target-accuracy-hint"
-                   onChange={(e) => setTargetAccuracy(e.target.value)} />
+            <FloatingInput id="assign-target-accuracy" label="Accuracy goal (optional)" type="number"
+                           inputMode="numeric" min={1} max={100} step={1} value={targetAccuracy}
+                           aria-describedby="assign-target-accuracy-hint" onChange={(e) => setTargetAccuracy(e.target.value)} />
             <p className="hint" id="assign-target-accuracy-hint" style={{ margin: "4px 0 0" }}>
               Per cent right. Wrong questions keep coming back until a student reaches it.
             </p>
           </div>
         )}
         <div className="field" style={{ flex: "0 1 190px" }}>
-          <label htmlFor="assign-max-attempts">Attempts each</label>
-          <input id="assign-max-attempts" type="number" inputMode="numeric" min={1} max={10} step={1} value={maxAttempts}
-                 aria-describedby="assign-max-attempts-hint" onChange={(e) => setMaxAttempts(e.target.value)} />
+          <FloatingInput id="assign-max-attempts" label="Attempts each" type="number" inputMode="numeric"
+                         min={1} max={10} step={1} value={maxAttempts} aria-describedby="assign-max-attempts-hint"
+                         onChange={(e) => setMaxAttempts(e.target.value)} />
           <p className="hint" id="assign-max-attempts-hint" style={{ margin: "4px 0 0" }}>
             1 to 10, for signed-in students. Anyone doing it with a nickname is not recognised, so their tries are
             not counted.
@@ -267,12 +259,10 @@ export function AssignBox({ target }: { target: HostTarget }) {
           Kindergarten to Grade 2 quizzes build by themselves.
         </p>
         {game !== "NONE" && (
-          <div className="field" style={{ maxWidth: 240 }}>
-            <label htmlFor="assign-break-every">Build break after every</label>
-            <select id="assign-break-every" value={breakEvery} onChange={(e) => setBreakEvery(Number(e.target.value))}>
-              {BREAK_CHOICES.map((n) => <option key={n} value={n}>{n} questions</option>)}
-            </select>
-          </div>
+          <FloatingSelect id="assign-break-every" label="Build break after every" value={breakEvery}
+                          onChange={(e) => setBreakEvery(Number(e.target.value))}>
+            {BREAK_CHOICES.map((n) => <option key={n} value={n}>{n} questions</option>)}
+          </FloatingSelect>
         )}
       </fieldset>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}

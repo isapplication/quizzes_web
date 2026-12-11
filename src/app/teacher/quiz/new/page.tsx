@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { SUBJECTS } from "@/lib/content";
@@ -42,24 +43,15 @@ function NewQuiz() {
     <div className="stack" style={{ maxWidth: 560 }}>
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title="Create a quiz" description="Give it a name; you add the questions next." />
       <form className="card stack" onSubmit={(e) => { e.preventDefault(); create(); }}>
-        <div className="field">
-          <label htmlFor="nq-title">Title</label>
-          <input id="nq-title" type="text" required maxLength={120} value={title} autoFocus
-                 onChange={(e) => setTitle(e.target.value)} placeholder="e.g. The water cycle" />
-        </div>
+        <FloatingInput id="nq-title" label="Title" type="text" required maxLength={120} value={title} autoFocus
+                       onChange={(e) => setTitle(e.target.value)} />
         <div className="form-grid">
-          <div className="field">
-            <label htmlFor="nq-subject">Subject</label>
-            <select id="nq-subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
-              {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="nq-grade">Grade</label>
-            <select id="nq-grade" value={grade} onChange={(e) => setGrade(Number(e.target.value))}>
-              {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
-            </select>
-          </div>
+          <FloatingSelect id="nq-subject" label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
+            {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+          </FloatingSelect>
+          <FloatingSelect id="nq-grade" label="Grade" value={grade} onChange={(e) => setGrade(Number(e.target.value))}>
+            {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
+          </FloatingSelect>
         </div>
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
         <div className="row">

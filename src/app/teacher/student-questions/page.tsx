@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -136,33 +137,19 @@ function Waiting({ question, quizzes, busy, onApprove, onReject }: {
 
       {question.explanation && <p className="muted" style={{ margin: 0 }}>Why: {question.explanation}</p>}
 
-      <div className="field">
-        <label htmlFor={"quiz-" + question.id}>Add it to</label>
-        <select
-          id={"quiz-" + question.id}
-          value={chosen}
-          disabled={quizzes.length === 0 || busy}
-          onChange={(e) => setQuizId(e.target.value)}
-        >
-          {quizzes.map((quiz) => (
-            <option key={quiz.quizId} value={quiz.quizId}>
-              {quiz.title} ({quiz.questionCount} questions)
-            </option>
-          ))}
-        </select>
-      </div>
+      <FloatingSelect id={"quiz-" + question.id} label="Add it to" value={chosen}
+                      disabled={quizzes.length === 0 || busy} onChange={(e) => setQuizId(e.target.value)}>
+        {quizzes.map((quiz) => (
+          <option key={quiz.quizId} value={quiz.quizId}>
+            {quiz.title} ({quiz.questionCount} questions)
+          </option>
+        ))}
+      </FloatingSelect>
 
-      <div className="field">
-        <label htmlFor={"reason-" + question.id}>Why not, if you turn it down (you can leave this blank)</label>
-        <input
-          id={"reason-" + question.id}
-          type="text"
-          maxLength={MAX_REASON}
-          value={reason}
-          disabled={busy}
-          onChange={(e) => setReason(e.target.value)}
-        />
-      </div>
+      <FloatingInput id={"reason-" + question.id}
+                     label="Why not, if you turn it down (you can leave this blank)"
+                     type="text" maxLength={MAX_REASON} value={reason} disabled={busy}
+                     onChange={(e) => setReason(e.target.value)} />
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
         <button

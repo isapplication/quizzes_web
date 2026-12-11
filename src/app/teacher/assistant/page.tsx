@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { mcpConfig } from "@/lib/assistantConfig";
@@ -92,10 +93,8 @@ function Assistant() {
           </div>
         )}
         <form className="row" onSubmit={make}>
-          <div className="field">
-            <label htmlFor="as-label">Name</label>
-            <input id="as-label" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder="For example: Claude Desktop" />
-          </div>
+          <FloatingInput id="as-label" label="Name" type="text" value={label} maxLength={60}
+                         onChange={(e) => setLabel(e.target.value)} />
           <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "Making…" : "Make a token"}</button>
         </form>
         {tokens.length === 0 ? <p className="muted">No tokens yet.</p> : (

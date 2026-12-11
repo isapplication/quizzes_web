@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { lookOf, parts, Scene, WORLD_LOOKS, type WorldLook, worldLine } from "@/lib/classWorld";
+import { FloatingSelect } from "@/components/ui/FloatingField";
 
 /** The scene of a class's world: ground, sprouts, flowers, trees, a pond and birds, each stage adding to the last. */
 function IslandPicture({ level, label }: { level: number; label: string }) {
@@ -135,10 +136,10 @@ export function ClassWorldCard({ classCode, singular = "Class world", plural = "
           <WorldPicture look={lookOf(s)} level={s.level} label={s.name + " world, stage " + s.level + " of 7: " + s.stage} />
           {classCode && (
             <>
-              <label htmlFor={id + "-look"}>Picture for this class</label>
-              <select id={id + "-look"} value={lookOf(s)} onChange={(e) => void choose(e.target.value as WorldLook)}>
+              <FloatingSelect id={id + "-look"} label="Picture for this class" value={lookOf(s)}
+                              onChange={(e) => void choose(e.target.value as WorldLook)}>
                 {WORLD_LOOKS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-              </select>
+              </FloatingSelect>
               {lookError && <p className="field-error" role="alert">{lookError}</p>}
             </>
           )}

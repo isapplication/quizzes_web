@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { FloatingSelect } from "@/components/ui/FloatingField";
 import { Sparkles } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { AiRunDialog } from "@/components/AiRunDialog";
@@ -76,20 +77,15 @@ function AiUse() {
       )}
 
       <form className="report-filters" aria-label="Filter the requests" onSubmit={(e) => e.preventDefault()}>
-        <div className="field">
-          <label htmlFor="ai-person">Person</label>
-          <select id="ai-person" value={person} onChange={(e) => setPerson(e.target.value)}>
-            <option value="">Everyone</option>
-            {page?.people.map((p) => <option key={p.userId} value={p.userId}>{p.name}</option>)}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="ai-status">Status</label>
-          <select id="ai-status" value={status} onChange={(e) => setStatus(e.target.value as "" | RunStatus)}>
-            <option value="">Any status</option>
-            {(Object.keys(RUN_STATUS) as RunStatus[]).map((s) => <option key={s} value={s}>{RUN_STATUS[s]}</option>)}
-          </select>
-        </div>
+        <FloatingSelect id="ai-person" label="Person" value={person} onChange={(e) => setPerson(e.target.value)}>
+          <option value="">Everyone</option>
+          {page?.people.map((p) => <option key={p.userId} value={p.userId}>{p.name}</option>)}
+        </FloatingSelect>
+        <FloatingSelect id="ai-status" label="Status" value={status}
+                        onChange={(e) => setStatus(e.target.value as "" | RunStatus)}>
+          <option value="">Any status</option>
+          {(Object.keys(RUN_STATUS) as RunStatus[]).map((s) => <option key={s} value={s}>{RUN_STATUS[s]}</option>)}
+        </FloatingSelect>
       </form>
 
       {!page && !error && <LoadingState rows={4} label="Loading AI use" />}

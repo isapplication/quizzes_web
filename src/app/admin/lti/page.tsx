@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
 import { Check, Copy, Link2 } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { ScoreDelivery } from "@/components/ScoreDelivery";
@@ -193,44 +194,35 @@ function Lti() {
           Your LMS shows these after you add the tool. The IS Quiz platform team approves them before they are used.
         </p>
         <div className="form-grid">
+          <FloatingInput id="lti-name" label="Name" type="text" required maxLength={120} value={form.name} onChange={set("name")} />
+          <FloatingInput id="lti-issuer" label="Issuer (platform ID)" type="text" required maxLength={300} value={form.issuer}
+                         onChange={set("issuer")} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+          <FloatingInput id="lti-client" label="Client ID" type="text" required maxLength={200} value={form.clientId}
+                         onChange={set("clientId")} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           <div className="field">
-            <label htmlFor="lti-name">Name</label>
-            <input id="lti-name" type="text" required maxLength={120} value={form.name} onChange={set("name")} placeholder="Our Canvas" />
-          </div>
-          <div className="field">
-            <label htmlFor="lti-issuer">Issuer (platform ID)</label>
-            <input id="lti-issuer" {...idInput} required maxLength={300} value={form.issuer} onChange={set("issuer")}
-                   placeholder="https://canvas.instructure.com" />
-          </div>
-          <div className="field">
-            <label htmlFor="lti-client">Client ID</label>
-            <input id="lti-client" {...idInput} required maxLength={200} value={form.clientId} onChange={set("clientId")} />
-          </div>
-          <div className="field">
-            <label htmlFor="lti-deployments">Deployment IDs</label>
             <p className="hint adm-hint-above" id="lti-deployments-hint">One per line, 1 to 20.</p>
-            <textarea id="lti-deployments" rows={3} required spellCheck={false} autoCapitalize="off" autoCorrect="off"
-                      aria-describedby="lti-deployments-hint" value={form.deploymentIds} onChange={set("deploymentIds")} />
+            <FloatingTextarea id="lti-deployments" label="Deployment IDs" rows={3} required spellCheck={false}
+                              autoCapitalize="off" autoCorrect="off" aria-describedby="lti-deployments-hint"
+                              value={form.deploymentIds} onChange={set("deploymentIds")} />
           </div>
-          <div className="field wide">
-            <label htmlFor="lti-login">OIDC authorization (login) address</label>
-            <input id="lti-login" {...urlInput} required value={form.authLoginUrl} onChange={set("authLoginUrl")}
-                   placeholder="https://sso.canvaslms.com/api/lti/authorize_redirect" />
+          <div className="wide">
+            <FloatingInput id="lti-login" label="OIDC authorization (login) address" type="url" required
+                           value={form.authLoginUrl} onChange={set("authLoginUrl")}
+                           autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           </div>
-          <div className="field wide">
-            <label htmlFor="lti-token">Token address</label>
-            <input id="lti-token" {...urlInput} required value={form.authTokenUrl} onChange={set("authTokenUrl")}
-                   placeholder="https://sso.canvaslms.com/login/oauth2/token" />
+          <div className="wide">
+            <FloatingInput id="lti-token" label="Token address" type="url" required value={form.authTokenUrl}
+                           onChange={set("authTokenUrl")} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           </div>
-          <div className="field wide">
-            <label htmlFor="lti-audience">Token audience (optional)</label>
+          <div className="wide">
             <p className="hint adm-hint-above" id="lti-audience-hint">Only if your LMS names one. Otherwise leave it empty.</p>
-            <input id="lti-audience" {...idInput} aria-describedby="lti-audience-hint" value={form.tokenAudience} onChange={set("tokenAudience")} />
+            <FloatingInput id="lti-audience" label="Token audience (optional)" type="text" value={form.tokenAudience}
+                           onChange={set("tokenAudience")} aria-describedby="lti-audience-hint"
+                           autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           </div>
-          <div className="field wide">
-            <label htmlFor="lti-keyset">Key set (JWKS) address</label>
-            <input id="lti-keyset" {...urlInput} required value={form.keysetUrl} onChange={set("keysetUrl")}
-                   placeholder="https://sso.canvaslms.com/api/lti/security/jwks" />
+          <div className="wide">
+            <FloatingInput id="lti-keyset" label="Key set (JWKS) address" type="url" required value={form.keysetUrl}
+                           onChange={set("keysetUrl")} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           </div>
         </div>
         <div className="row">

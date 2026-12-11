@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -63,14 +64,10 @@ function StudentTimeline() {
                   description={<>{report.grade !== null && <>{gradeLabel(report.grade)} · </>}Games and assignments your classes did</>}
                   action={<Link className="btn btn-light" href="/teacher/reports">All class reports</Link>} />
       <form className="report-filters" onSubmit={(e) => e.preventDefault()}>
-        <div className="field">
-          <label htmlFor="st-from">From</label>
-          <input id="st-from" type="date" value={from} max={to} onChange={(e) => e.target.value && set({ from: e.target.value })} />
-        </div>
-        <div className="field">
-          <label htmlFor="st-to">To</label>
-          <input id="st-to" type="date" value={to} min={from} onChange={(e) => e.target.value && set({ to: e.target.value })} />
-        </div>
+        <FloatingInput id="st-from" label="From" type="date" floated value={from} max={to}
+                       onChange={(e) => e.target.value && set({ from: e.target.value })} />
+        <FloatingInput id="st-to" label="To" type="date" floated value={to} min={from}
+                       onChange={(e) => e.target.value && set({ to: e.target.value })} />
       </form>
       <LevelCard url={"/api/v1/reports/students/" + userId + "/level"} title={report.name + "'s level"} />
       <AdjustmentsCard studentId={userId} name={report.name} />

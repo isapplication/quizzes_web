@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Sparkles, X } from "lucide-react";
+import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -318,18 +319,16 @@ function Studio() {
 
         {sourceKind === "TEXT" && (
           <div className="field">
-            <label htmlFor={id + "-text"}>Text to draft from</label>
-            <textarea id={id + "-text"} rows={8} maxLength={20_000} value={text} aria-describedby={id + "-text-hint"}
-                      onChange={(e) => setText(e.target.value)} placeholder="Paste a reading passage, an article or your notes" />
+            <FloatingTextarea id={id + "-text"} label="Text to draft from" rows={8} maxLength={20_000} value={text}
+                              aria-describedby={id + "-text-hint"} onChange={(e) => setText(e.target.value)} />
             <p className="hint" id={id + "-text-hint"}>{text.trim().length.toLocaleString()} / 20,000 characters</p>
           </div>
         )}
         {sourceKind === "WIKIPEDIA" && (
           <div className="field">
-            <label htmlFor={id + "-wiki"}>Wikipedia article</label>
-            <input id={id + "-wiki"} type="text" maxLength={500} value={wikipedia} autoCorrect="off" autoCapitalize="off"
-                   spellCheck={false} onChange={(e) => setWikipedia(e.target.value)}
-                   placeholder="For example: Water cycle, or https://en.wikipedia.org/wiki/Water_cycle" />
+            <FloatingInput id={id + "-wiki"} label="Wikipedia article" type="text" maxLength={500} value={wikipedia}
+                           autoCorrect="off" autoCapitalize="off" spellCheck={false}
+                           onChange={(e) => setWikipedia(e.target.value)} />
           </div>
         )}
         {(sourceKind === "PDF" || sourceKind === "PHOTOS") && (
@@ -342,10 +341,8 @@ function Studio() {
           </div>
         )}
         <div className="field">
-          <label htmlFor={id + "-topic"}>{sourceKind === "TOPIC" ? "Topic" : "What to focus on (optional)"}</label>
-          <textarea id={id + "-topic"} rows={2} maxLength={300} value={topic} onChange={(e) => setTopic(e.target.value)}
-                    placeholder={sourceKind === "TOPIC" ? "For example: Photosynthesis and how plants make food"
-                      : "For example: only the part about evaporation"} />
+          <FloatingTextarea id={id + "-topic"} label={sourceKind === "TOPIC" ? "Topic" : "What to focus on (optional)"}
+                            rows={2} maxLength={300} value={topic} onChange={(e) => setTopic(e.target.value)} />
         </div>
 
         <div className="row" style={{ flexWrap: "wrap" }}>
