@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { earnedText, gradeRequest, MAX_NOTE, MAX_SCORE } from "@/lib/teacherGrade";
+import { AnswerMarkSheet } from "./AnswerMarkSheet";
 
 /**
  * Gap 21: one student's score on the teacher's results page, with "Adjust" to set it by hand and a note. A hand-set
@@ -19,6 +20,7 @@ export function GradeCell({ assignmentId, attemptId, name, score, earnedScore, n
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const [marking, setMarking] = useState(false);
   const [scoreText, setScoreText] = useState(String(score));
   const [noteText, setNoteText] = useState(note ?? "");
   const [problem, setProblem] = useState<string | null>(null);
@@ -71,6 +73,10 @@ export function GradeCell({ assignmentId, attemptId, name, score, earnedScore, n
           </div>
         </form>
       )}
+      {/* Part run P13: mark the answers one by one. */}
+      <button type="button" className="btn btn-light btn-sm" aria-expanded={marking}
+              onClick={() => setMarking((m) => !m)}>{marking ? "Close answers" : "Mark answers"}</button>
+      {marking && <AnswerMarkSheet assignmentId={assignmentId} attemptId={attemptId} onSaved={onSaved} />}
     </div>
   );
 }
