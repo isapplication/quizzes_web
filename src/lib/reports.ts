@@ -59,6 +59,8 @@ export interface StudentRow {
   /** Each of the last 10 scored sessions' percent, oldest first. */
   trend: number[];
   needsHelp: boolean;
+  /** N25: a teacher has set this student a quiet adjustment — never which one, just that one exists. */
+  hasAdjustment: boolean;
 }
 
 export interface ClassReport {

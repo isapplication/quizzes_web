@@ -208,6 +208,7 @@ function StudentsTable({ rows, caption }: { rows: StudentRow[]; caption: string 
           {rows.map((s) => (
             <tr key={s.userId}>
               <th scope="row"><Link href={"/teacher/reports/students/" + s.userId}>{s.name}</Link>
+                {s.hasAdjustment && <> <span className="chip" title="Has an adjustment set">Accommodation</span></>}
                 {s.needsHelp && <> <span className="chip chip-danger">Needs help</span></>}</th>
               <td>{s.sessions}</td>
               <td>{s.answers}</td>
