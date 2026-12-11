@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { closePopoverOf } from "@/lib/popover";
 import { QuestionForm } from "@/components/QuestionForm";
+import { QuizVersionHistory } from "@/components/QuizVersionHistory";
 import { GRADES } from "@/lib/school";
 import { LoadingState } from "@/components/ui/States";
 import { endOfRun, type PartPlace, partsOf, partText } from "@/lib/questionParts";
@@ -52,10 +53,11 @@ function Editor() {
   const [publishing, setPublishing] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [explaining, setExplaining] = useState(false);
+  const [history, setHistory] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef<{ quiz: Editing | null; questions: EditorQuestion[] }>({ quiz: null, questions: [] });
 
-  useEffect(() => {
+  const reload = useCallback(() => {
     api<Editing>("/api/v1/content/quizzes/" + quizId + "/draft")
       .then((raw) => {
         const e = opened(raw);
@@ -65,6 +67,8 @@ function Editor() {
       })
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not open this quiz."));
   }, [quizId]);
+
+  useEffect(() => { reload(); }, [reload]);
 
   const save = useCallback(async (): Promise<boolean> => {
     const { quiz: q, questions: qs } = latest.current;
@@ -250,12 +254,19 @@ function Editor() {
               </button>
             )}
             {quiz.published && <Link className="btn btn-light" href={"/teacher/quiz/" + quizId}>Host</Link>}
+            <button className="btn btn-light" type="button" onClick={() => setHistory(true)}
+                    title="See every saved version of this quiz, and restore an earlier one onto your draft.">
+              History
+            </button>
             <button className="btn btn-primary" type="button" onClick={publish} disabled={publishing || questions.length === 0}>
               {publishing ? "Publishing…" : "Publish"}
             </button>
           </div>
         </div>
       </div>
+      {history && (
+        <QuizVersionHistory quizId={quizId} onClose={() => setHistory(false)} onRestored={reload} />
+      )}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {notice && <div className="alert alert-success">{notice}</div>}
 
