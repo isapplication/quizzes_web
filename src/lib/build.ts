@@ -5,7 +5,7 @@
  */
 
 /** What the class goal looks like: a skyline of team buildings, or a vault the whole class opens (gap 45). */
-export type BuildTheme = "SKYLINE" | "VAULT" | "CLIMB" | "MARKET" | "TOWER";
+export type BuildTheme = "SKYLINE" | "VAULT" | "CLIMB" | "MARKET" | "TOWER" | StepTheme;
 
 export type BuildGoalLevel = "EASY" | "NORMAL" | "HARD";
 
@@ -51,7 +51,7 @@ export function parseBuild(raw: unknown): BuildState | null {
   const b = raw as Record<string, unknown>;
   const teams = Array.isArray(b.teams) ? b.teams : [];
   return {
-    theme: b.theme === "VAULT" || b.theme === "CLIMB" || b.theme === "MARKET" || b.theme === "TOWER" ? b.theme : "SKYLINE",
+    theme: b.theme === "VAULT" || b.theme === "CLIMB" || b.theme === "MARKET" || b.theme === "TOWER" || isStepTheme(b.theme) ? b.theme : "SKYLINE",
     goalLevel: b.goalLevel === "EASY" || b.goalLevel === "HARD" ? b.goalLevel : "NORMAL",
     goal: Math.max(0, num(b.goal)),
     classTotal: Math.max(0, num(b.classTotal)),
@@ -227,4 +227,65 @@ export function towersUp(b: BuildState): number {
 
 export function towerText(b: BuildState): string {
   return b.reached ? "The wall is complete: the gate is safe!" : `${towersUp(b)} of ${WALL_TOWERS} towers up · ${toGo(b).toLocaleString()} to go`;
+}
+
+/*
+ * Seven more themes (gap 67), all our own designs and all one picture of the class goal in ten steps: every right answer,
+ * from any team, adds to the same total, and a wrong answer never takes anything away. Nothing is taken from another team.
+ */
+export type StepTheme = "REEF" | "ORBIT" | "DIVE" | "PYRAMID" | "TREASURE" | "MAP" | "MARBLES";
+
+export const STEPS = 10;
+
+export interface StepLook {
+  /** Shown in the host's theme list. */
+  menu: string;
+  /** What one step is called, singular and plural. */
+  step: [string, string];
+  /** What each team's share is counted in. */
+  unit: [string, string];
+  /** The line shown when the goal is reached. */
+  done: string;
+  /** The picture's name, for screen readers. */
+  picture: string;
+}
+
+export const STEP_THEMES: Record<StepTheme, StepLook> = {
+  REEF: { menu: "Reef: the class brings a coral reef back to life", step: ["coral", "corals"], unit: ["polyp", "polyps"],
+    done: "The reef is alive again!", picture: "Coral reef" },
+  ORBIT: { menu: "Orbit: the class fuels one rocket", step: ["stage", "stages"], unit: ["litre of fuel", "litres of fuel"],
+    done: "The rocket reached orbit!", picture: "Rocket" },
+  DIVE: { menu: "Dive: the class fills the air tank for a safe trip", step: ["air bar", "air bars"], unit: ["bubble", "bubbles"],
+    done: "The tank is full: the dive is safe!", picture: "Air tank" },
+  PYRAMID: { menu: "Pyramid: the class lays stones to reach the top", step: ["level", "levels"], unit: ["stone", "stones"],
+    done: "The pyramid is topped out!", picture: "Pyramid" },
+  TREASURE: { menu: "Treasure: the class fills one chest", step: ["layer", "layers"], unit: ["gem", "gems"],
+    done: "The chest is full!", picture: "Treasure chest" },
+  MAP: { menu: "Map: the class lights up a shared map", step: ["region", "regions"], unit: ["lantern", "lanterns"],
+    done: "The whole map is lit!", picture: "Map" },
+  MARBLES: { menu: "Marbles: every right answer fills the class jar", step: ["row", "rows"], unit: ["marble", "marbles"],
+    done: "The jar is full!", picture: "Jar of marbles" },
+};
+
+export function isStepTheme(v: unknown): v is StepTheme {
+  return typeof v === "string" && Object.prototype.hasOwnProperty.call(STEP_THEMES, v);
+}
+
+/** How many of the ten steps the class has filled: the share of the goal reached. */
+export function stepsDone(b: BuildState): number {
+  if (b.goal <= 0) return 0;
+  return Math.min(STEPS, Math.floor((Math.max(0, b.classTotal) / b.goal) * STEPS));
+}
+
+const noun = (n: number, w: [string, string]): string => (n === 1 ? w[0] : w[1]);
+
+export function stepText(theme: StepTheme, b: BuildState): string {
+  const look = STEP_THEMES[theme];
+  if (b.reached) return look.done;
+  const n = stepsDone(b);
+  return `${n} of ${STEPS} ${look.step[1]} done · ${toGo(b).toLocaleString()} to go`;
+}
+
+export function stepTeamText(theme: StepTheme, t: BuildTeam): string {
+  return `${t.total.toLocaleString()} ${noun(t.total, STEP_THEMES[theme].unit)}`;
 }
