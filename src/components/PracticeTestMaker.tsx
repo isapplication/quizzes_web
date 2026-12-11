@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { PRACTICE_MAX_STANDARDS, PracticeMade, TEST_SIZES, testLine } from "@/lib/standardSets";
+import { TEST_MINUTES } from "@/lib/timeLimit";
 
 /**
  * Gap 33: a practice test. The teacher picks standards and a size; the class gets a test-mode assessment (handed in at the
@@ -12,6 +13,8 @@ export function PracticeTestMaker({ classCode, standards }: { classCode: string;
   const id = useId();
   const [chosen, setChosen] = useState<string[]>([]);
   const [count, setCount] = useState<number>(20);
+  // Part run P2: a time limit in minutes, or 0 for none.
+  const [minutes, setMinutes] = useState<number>(0);
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<PracticeMade | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +31,7 @@ export function PracticeTestMaker({ classCode, standards }: { classCode: string;
     setMade(null);
     try {
       setMade(await api<PracticeMade>("/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/practice-test",
-        { method: "POST", body: { standards: chosen, count } }));
+        { method: "POST", body: { standards: chosen, count, minutes: minutes || null } }));
       setChosen([]);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quizplayo could not make the test. Try again.");
@@ -56,6 +59,11 @@ export function PracticeTestMaker({ classCode, standards }: { classCode: string;
       <label htmlFor={id + "-n"}>Questions</label>
       <select id={id + "-n"} value={count} onChange={(e) => setCount(Number(e.target.value))}>
         {TEST_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
+      </select>
+      <label htmlFor={id + "-t"}>Time limit</label>
+      <select id={id + "-t"} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+        <option value={0}>No time limit</option>
+        {TEST_MINUTES.map((m) => <option key={m} value={m}>{m} minutes</option>)}
       </select>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {made && <div className="alert alert-success" role="status">{testLine(made)}</div>}

@@ -211,6 +211,8 @@ export interface PlayState {
   testMode?: boolean;
   saved?: number[];
   draft?: { answer?: Record<string, unknown>; matches?: number[] } | null;
+  /** Part run P2: when this attempt's time runs out (a test with a time limit), or null. */
+  endsAt?: string | null;
 }
 
 /** Hand in at the end (gap 4): each question's verdict in order (their state is null), and the finished attempt. */

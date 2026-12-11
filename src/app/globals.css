@@ -990,6 +990,9 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
 .assignment-feedback { text-align: center; }
 /* Hand in at the end (gap 4): a numbered step per question, back and skip, and the review screen before handing in. */
 .hand-in-bar { display: grid; gap: 8px; }
+/* Part run P2: a test's countdown; the last minute stands out by weight and outline, not colour alone. */
+.test-clock { font-variant-numeric: tabular-nums; }
+.test-clock-low { font-weight: 800; outline: 2px solid currentColor; outline-offset: 1px; }
 .hand-in-steps { display: flex; flex-wrap: wrap; gap: 6px; }
 .hand-in-step {
   min-width: 36px; min-height: 36px; padding: 0 6px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer;
