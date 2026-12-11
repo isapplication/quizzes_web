@@ -140,7 +140,12 @@ function TeacherHome() {
           </button>
         ))}
       </div>
-      {tab === "quizzes" && <MyQuizzes />}
+      {tab === "quizzes" && (
+        <>
+          <MyQuizzes />
+          <SharedByColleagues />
+        </>
+      )}
       {tab === "games" && <Games />}
       {tab === "assignments" && <TeacherAssignments />}
       {tab === "activity" && <ActivityFeed />}
@@ -406,6 +411,55 @@ function MyQuizzes() {
       </div>
       {confirmDialog}
     </div>
+  );
+}
+
+/** New gaps run N10: the school staff library — quizzes colleagues have shared (N9/N11), ready to copy. */
+function SharedByColleagues() {
+  const router = useRouter();
+  const [quizzes, setQuizzes] = useState<QuizSummary[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  useEffect(() => {
+    api<QuizSummary[]>("/api/v1/content/quizzes/shared").then(setQuizzes)
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load shared quizzes."));
+  }, []);
+
+  async function useCopy(q: QuizSummary) {
+    setBusy(q.quizId);
+    try {
+      const copy = await api<{ quizId: string }>("/api/v1/content/quizzes/" + q.quizId + "/duplicate", { method: "POST" });
+      router.push("/teacher/quiz/" + copy.quizId + "/edit");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not copy the quiz.");
+      setBusy(null);
+    }
+  }
+
+  if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
+  if (!quizzes || quizzes.length === 0) return null;
+
+  return (
+    <section className="stack con-stack-sm">
+      <h2>Shared by your school's staff</h2>
+      <div className="library-grid">
+        {quizzes.map((q) => (
+          <article key={q.quizId} className="library-card">
+            <SubjectCover subject={q.subject} labels={[gradeLabel(q.grade)]} />
+            <div className="library-card-body">
+              <h3><Link className="card-link" href={"/teacher/quiz/" + q.quizId}>{q.title}</Link></h3>
+              <p className="muted">{q.subject} · updated {new Date(q.updatedAt).toLocaleDateString()}</p>
+            </div>
+            <footer>
+              <button type="button" className="btn btn-light btn-sm" disabled={busy === q.quizId} onClick={() => useCopy(q)}>
+                <Copy aria-hidden="true" />Use a copy
+              </button>
+            </footer>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 
