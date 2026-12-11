@@ -54,6 +54,15 @@ export interface PinArea {
 
 /** Wave 2e: the class's views, never scored (wave2-contract.md). */
 export const OPINION_TYPES: QType[] = ["POLL", "SCALE", "WORD_CLOUD", "OPEN_ENDED", "BRAINSTORM"];
+
+/** New gaps run N18: these collect typed text from students, so a young class (grade 2 or under) needs the teacher's OK. */
+const FREE_TEXT_AGE_GATE: QType[] = ["BRAINSTORM", "WORD_CLOUD", "OPEN_ENDED"];
+const YOUNG_GRADE_MAX = 2;
+
+/** New gaps run N18: whether picking {@code type} for a class of {@code grade} needs the teacher's confirmation first. */
+export function needsAgeConfirm(type: QType, grade: number | undefined): boolean {
+  return grade !== undefined && grade <= YOUNG_GRADE_MAX && FREE_TEXT_AGE_GATE.includes(type);
+}
 /** Free text that may reach the classroom screen: filtered, and shown only when the teacher says so (W10). */
 export const FREE_TEXT_TYPES: QType[] = ["WORD_CLOUD", "OPEN_ENDED"];
 
