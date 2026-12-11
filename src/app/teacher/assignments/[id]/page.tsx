@@ -147,7 +147,7 @@ function Results() {
                   {a.testMode && <td>{focusText(true, t.focusLost)}{(t.focusLost ?? 0) > 0 && <> <span className="chip chip-warn">Check</span></>}</td>}
                   <td>{t.answered} of {t.questions}</td>
                   <td>{t.finishedAt ? new Date(t.finishedAt).toLocaleString() : <span className="muted">Not yet</span>}
-                    {t.late && <> <span className="chip chip-warn">Late</span></>}</td>
+                    {t.late && <> <span className="chip chip-warn" title={t.lateNote ?? undefined}>Late{t.lateNote ? ": " + t.lateNote : ""}</span></>}</td>
                 </tr>
               ))}
             </tbody>
