@@ -380,6 +380,9 @@ function UserMenu({ placement, variant, console = false }: { placement: "above" 
         {!console && (me.account || me.signedInWith === "PASSWORD") && (
           <Link href="/account/password" onClick={close}>Change password</Link>
         )}
+        {!console && me.role === "TEACHER" && (
+          <Link href="/account/notifications" onClick={close}>Email notifications</Link>
+        )}
         <Link href="/help" onClick={close}>Help</Link>
         <hr className="user-menu-sep" />
         {!console && (
