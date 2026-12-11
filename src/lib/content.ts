@@ -23,6 +23,8 @@ export interface QuizSummary {
   originVersionNo: number | null;
   /** New gaps run N9/N11: the owner shares this with every other teacher and admin of the school. */
   shared: boolean;
+  /** New gaps run N38: pinned to the top of the owner's "My quizzes", for quick access. */
+  pinned: boolean;
 }
 
 export interface QuestionView {
