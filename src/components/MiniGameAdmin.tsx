@@ -33,8 +33,8 @@ export function MiniGameAdmin({ assignmentId }: { assignmentId: string }) {
     <div className="card stack">
       <label className="check" htmlFor={id}>
         <input id={id} type="checkbox" checked={!!on} disabled={on === null} onChange={(e) => void change(e.target.checked)} />
-        <span><strong>Mini-game when finished</strong> <span className="muted">Students who finish early may play a short memory game
-          while they wait. It keeps no score.</span></span>
+        <span><strong>Mini-game when finished</strong> <span className="muted">Students who finish early may play a short game while they
+          wait: a memory game, a number-pairs game or a number-pattern game. It keeps no score.</span></span>
       </label>
       {problem && <p className="field-error" role="alert">{problem}</p>}
     </div>
