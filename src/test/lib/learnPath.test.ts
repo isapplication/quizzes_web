@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { climbText, learnPath, nextStep, rightInARowToGoal, stepText } from "../../lib/learnPath";
+import { climbText, learnPath, nextStep, rightInARowToGoal, stepText, practiseNow } from "../../lib/learnPath";
 import type { Level, StandardLine } from "../../lib/trends";
 
 const line = (standard: string, level: Level, percent: number, answered = 10): StandardLine =>
@@ -43,5 +43,15 @@ describe("mastery climb (gap 49)", () => {
     expect(climbText(10, 70, 80)).toBe("5 right answers in a row reaches 80%.");
     expect(climbText(4, 50, 80)).toBe("6 right answers in a row reaches 80%.");
     expect(climbText(10, 90, 80)).toBe("At the 80% goal. Keep it fresh.");
+  });
+
+  it("starts practice on the next skill, and on none when all are mastered (Part run P4)", () => {
+    const path = [
+      { standard: "3.NF.A.1", kind: "FIX" as const, percent: 30, answered: 10 },
+      { standard: "3.OA.A.1", kind: "KEEP" as const, percent: 95, answered: 20 },
+    ];
+    expect(practiseNow(path)).toEqual({ standard: "3.NF.A.1" });
+    expect(practiseNow([path[1]])).toBeNull();
+    expect(practiseNow([])).toBeNull();
   });
 });
