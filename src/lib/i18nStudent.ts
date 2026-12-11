@@ -127,6 +127,15 @@ export const studentEn = {
   myAvatar: "My avatar",
   practiseOwn: "Practise on my own",
   mySkills: "My skills",
+  // Phase 3: the live game screens on a student's own phone, after joining
+  reconnecting: "Reconnecting…",
+  leaveGame: "Leave",
+  leaveConfirm: "Leave this game? Your score so far is kept.",
+  joiningGame: "Joining game {pin}…",
+  youreIn: "You're in!",
+  lookForName: "Look for your name on the big screen. The game starts soon",
+  powerUpsRule: "Power-ups are on: you hold four (Cross out, Star answer, Safety net and More time). Use one per question, before you answer. Each works once in this game.",
+  confidenceRule: "Confidence is on: after you answer, you may bet extra points. You win them if you're right and lose them if you're wrong. You can always choose No boost.",
   moreSoon: "The headings below are in your language; what is inside each card will follow.",
 };
 
@@ -248,6 +257,14 @@ export const studentEs: Record<StudentKey, string> = {
   myAvatar: "Mi avatar",
   practiseOwn: "Practicar por mi cuenta",
   mySkills: "Mis habilidades",
+  reconnecting: "Reconectando…",
+  leaveGame: "Salir",
+  leaveConfirm: "¿Salir de este juego? Tu puntuación hasta ahora se conserva.",
+  joiningGame: "Entrando al juego {pin}…",
+  youreIn: "¡Ya estás dentro!",
+  lookForName: "Busca tu nombre en la pantalla grande. El juego empieza pronto",
+  powerUpsRule: "Los potenciadores están activados: tienes cuatro (Tachar, Marcar respuesta, Red de seguridad y Más tiempo). Usa uno por pregunta, antes de responder. Cada uno funciona una vez en este juego.",
+  confidenceRule: "La confianza está activada: después de responder, puedes apostar puntos extra. Los ganas si aciertas y los pierdes si fallas. Siempre puedes elegir Sin apuesta.",
   moreSoon: "Los títulos de abajo están en tu idioma; el resto de cada tarjeta vendrá después.",
 };
 
@@ -367,6 +384,14 @@ export const studentAr: Record<StudentKey, string> = {
   myAvatar: "صورتي الرمزية",
   practiseOwn: "التدرب بمفردي",
   mySkills: "مهاراتي",
+  reconnecting: "إعادة الاتصال…",
+  leaveGame: "مغادرة",
+  leaveConfirm: "مغادرة هذه اللعبة؟ تُحفظ نتيجتك حتى الآن.",
+  joiningGame: "جارٍ الانضمام إلى اللعبة {pin}…",
+  youreIn: "لقد انضممت!",
+  lookForName: "ابحث عن اسمك على الشاشة الكبيرة. تبدأ اللعبة قريبًا",
+  powerUpsRule: "القوى الخاصة مفعّلة: لديك أربع (شطب، تمييز إجابة، شبكة أمان، وقت إضافي). استخدم واحدة لكل سؤال قبل الإجابة. كل واحدة تعمل مرة واحدة في هذه اللعبة.",
+  confidenceRule: "الثقة مفعّلة: بعد الإجابة يمكنك المراهنة بنقاط إضافية. تربحها إذا كنت محقًا وتخسرها إذا كنت مخطئًا. يمكنك دائمًا اختيار بلا رهان.",
   moreSoon: "العناوين أدناه بلغتك؛ ما بداخل كل بطاقة سيأتي لاحقًا.",
 };
 
@@ -486,5 +511,13 @@ export const studentHi: Record<StudentKey, string> = {
   myAvatar: "मेरा अवतार",
   practiseOwn: "अपने आप अभ्यास करें",
   mySkills: "मेरे कौशल",
+  reconnecting: "फिर से जुड़ रहे हैं…",
+  leaveGame: "छोड़ें",
+  leaveConfirm: "यह गेम छोड़ें? अब तक का आपका स्कोर सुरक्षित रहेगा।",
+  joiningGame: "गेम {pin} में शामिल हो रहे हैं…",
+  youreIn: "आप शामिल हो गए हैं!",
+  lookForName: "बड़ी स्क्रीन पर अपना नाम देखें। गेम जल्द शुरू होगा",
+  powerUpsRule: "पावर-अप चालू हैं: आपके पास चार हैं (काटें, स्टार उत्तर, सुरक्षा जाल और अतिरिक्त समय)। जवाब देने से पहले हर सवाल पर एक का उपयोग करें। हर एक इस गेम में एक बार काम करता है।",
+  confidenceRule: "कॉन्फिडेंस चालू है: जवाब देने के बाद आप अतिरिक्त अंकों की शर्त लगा सकते हैं। सही होने पर आप जीतते हैं, गलत होने पर हारते हैं। आप हमेशा बिना शर्त चुन सकते हैं।",
   moreSoon: "नीचे के शीर्षक आपकी भाषा में हैं; हर कार्ड के अंदर का हिस्सा बाद में आएगा।",
 };

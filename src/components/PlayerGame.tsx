@@ -38,6 +38,7 @@ import { questionSpeech, ReadAloudButton, useAutoRead } from "@/lib/readAloud";
 import type { ShownBrand } from "@/lib/me";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { isCharacter } from "@/lib/characters";
+import { type Key, translate } from "@/lib/i18n";
 import { Skyline } from "@/components/live/Skyline";
 import { badgeText, type BuildState, goalOutcome, parseBuild, progressText, teamAddedText } from "@/lib/build";
 
@@ -198,7 +199,8 @@ type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "
  * A student's device in a live game. The question and options come from the server without the key;
  * after the question closes the server says whether the answer was right and how many points it earned.
  */
-export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade = null, compact = false, backUrl = null, character = null }: {
+export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade = null, compact = false, backUrl = null,
+                            character = null, t = (key, vars) => translate("en", key, vars) }: {
   url: string;
   pin: string;
   ticket: string;
@@ -213,6 +215,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   backUrl?: string | null;
   /** The player's built-in character (0 to 23) from the join page; the game server confirms it. Null for none. */
   character?: number | null;
+  /**
+   * Part run P23 phase 3: the student's own language for this screen's shared chrome (header, lobby). Defaults to
+   * English; question text, the teacher's words and most question-type screens stay as written (later phases).
+   */
+  t?: (key: Key, vars?: Record<string, string>) => string;
 }) {
   useOwnerBrand(brand);
   const [myCharacter, setMyCharacter] = useState<number | null>(isCharacter(character) ? character : null);
@@ -569,7 +576,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {!compact && <span className="gl-who">{shownName}</span>}
         {team > 0 && <TeamBadge team={team} name={teamName} />}
         {ranked && <span className="gl-pill">{score.toLocaleString()} pts</span>}
-        {status === "reconnecting" && <span className="gl-pill" role="status">Reconnecting…</span>}
+        {status === "reconnecting" && <span className="gl-pill" role="status">{t("reconnecting")}</span>}
         {!compact && view !== "final" && (
           <PlayerQuestions qa={qa} ack={qaAck} onAsk={(text) => live.current?.send({ type: "ask", text })}
                            onVote={(id) => live.current?.send({ type: "vote", id })} />
@@ -577,8 +584,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {!compact && <SoundToggle muted={muted} onToggle={toggle} compact />}
         {!compact && (
           <a className="gl-quiet" href="/home"
-             onClick={(e) => { if (!window.confirm("Leave this game? Your score so far is kept.")) e.preventDefault(); }}>
-            Leave
+             onClick={(e) => { if (!window.confirm(t("leaveConfirm"))) e.preventDefault(); }}>
+            {t("leaveGame")}
           </a>
         )}
       </header>
@@ -586,30 +593,28 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       <main className="gl-main">
         <OfflineBanner where="game" />
         {message && <div className="gl-alert" role="alert">{message}</div>}
-        {view === "connecting" && <div className="gl-center"><p className="gl-sub">Joining game {pin}…</p></div>}
+        {view === "connecting" && <div className="gl-center"><p className="gl-sub">{t("joiningGame", { pin })}</p></div>}
         {view === "lobby" && (
           <div className="gl-center gl-in">
             {myCharacter !== null ? <CharacterAvatar character={myCharacter} item={myItem} size={120} className="gl-char-big" />
               : lookGrade !== null && lookGrade <= 5 ? <Buddy grade={lookGrade} /> : <PlayerBadge name={shownName} size={96} />}
             <div>
-              <div className="gl-sub">You&apos;re in!</div>
+              <div className="gl-sub">{t("youreIn")}</div>
               <div className="gl-big gl-name">{shownName}</div>
             </div>
             {team > 0 && <TeamBadge team={team} name={teamName} big />}
             <div className="gl-card gl-waiting">
               <span className="gl-waiting-title">{title}</span>
-              <span>Look for your name on the big screen. The game starts soon<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
+              <span>{t("lookForName")}<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
             </div>
             {powerUpsOn && (
               <p className="gl-card gl-boost-rule">
-                Power-ups are on: you hold four (Cross out, Star answer, Safety net and More time). Use one per question,
-                before you answer. Each works once in this game.
+                {t("powerUpsRule")}
               </p>
             )}
             {confidenceOn && (
               <p className="gl-card gl-boost-rule">
-                Confidence is on: after you answer, you may bet extra points. You win them if you&apos;re right and lose them if
-                you&apos;re wrong. You can always choose No boost.
+                {t("confidenceRule")}
               </p>
             )}
           </div>
@@ -618,7 +623,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {view === "question" && question && (
           <>
             <div className="gl-row" style={{ justifyContent: "space-between" }}>
-              <span className="gl-pill">{question.index + 1} of {question.total}</span>
+              <span className="gl-pill">{t("nOfTotal", { n: String(question.index + 1), total: String(question.total) })}</span>
               {question.timed !== false && !talking && !hideTimer && (
                 <GameTimer band={band} openedAt={question.talkEndsAt ?? question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
               )}

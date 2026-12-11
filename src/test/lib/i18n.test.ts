@@ -47,4 +47,12 @@ describe("interface languages", () => {
       expect(translate(l.code, "mySkills")).toBeTruthy();
     }
   });
+  it("Part run P23 phase 3: the live game's shared screens speak the student's language", () => {
+    for (const l of LOCALES) {
+      expect(translate(l.code, "joiningGame", { pin: "123 456" })).toContain("123 456");
+      expect(translate(l.code, "reconnecting")).toBeTruthy();
+      expect(translate(l.code, "leaveConfirm")).toBeTruthy();
+      expect(translate(l.code, "youreIn")).toBeTruthy();
+    }
+  });
 });
