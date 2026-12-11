@@ -1,6 +1,8 @@
 "use client";
 
 import { BoardTiles, Drawn } from "@/components/BoardTiles";
+import { SharedBoard } from "@/components/SharedBoard";
+import type { Stroke } from "@/lib/board";
 import { ClassPulse } from "@/components/ClassPulse";
 import type { Struggling } from "@/lib/pulse";
 import Link from "next/link";
@@ -192,6 +194,8 @@ export function HostScreen({ guestKey }: { guestKey?: string }) {
   // How the class reacts to the slide on screen (part 2g), and whether questions are read aloud (part 2f; off until chosen).
   const [reactions, setReactions] = useState<ReactionCounts>(NO_REACTIONS);
   const [boards, setBoards] = useState<Drawn[]>([]);
+  // Part run P25: the one shared board, open or not, independent of the lobby/question/results view underneath.
+  const [sharedBoard, setSharedBoard] = useState<Stroke[] | null>(null);
   // Class questions (gap run row 9): the server's lists, and whether the panel is open on this screen.
   const [qa, setQa] = useState<HostQa | null>(null);
   const [qaPanel, setQaPanel] = useState(false);
@@ -327,6 +331,18 @@ export function HostScreen({ guestKey }: { guestKey?: string }) {
       case "boards":
         setBoards((m.boards as Drawn[]) ?? []);
         break;
+      case "boardOpen":
+        setSharedBoard((m.strokes as Stroke[] | undefined) ?? []);
+        break;
+      case "boardStroke":
+        setSharedBoard((b) => (b === null ? b : [...b, m.stroke as Stroke]));
+        break;
+      case "boardCleared":
+        setSharedBoard((b) => (b === null ? b : []));
+        break;
+      case "boardClosed":
+        setSharedBoard(null);
+        break;
       case "reactions":
         setReactions(reactionCounts(m));
         break;
@@ -438,6 +454,9 @@ export function HostScreen({ guestKey }: { guestKey?: string }) {
             <input type="checkbox" checked={readAloud} onChange={(e) => setReadAloud(e.target.checked)} /> Read questions aloud
           </label>
         )}
+        {view !== "podium" && view !== "lobby" && sharedBoard === null && (
+          <button type="button" className="gl-quiet" onClick={() => send("openBoard")}>Open shared whiteboard</button>
+        )}
         {view !== "podium" && playersJoin && <HostQuestionsButton qa={qa} open={qaPanel} onToggle={() => setQaPanel((o) => !o)} />}
         {view !== "podium" && view !== "lobby" && (
           <button type="button" className="gl-quiet" onClick={() => window.confirm("End the game now and show the podium?") && send("end")}>
@@ -453,6 +472,10 @@ export function HostScreen({ guestKey }: { guestKey?: string }) {
       </header>
       <main className="gl-main">
         {error && <div className="gl-alert danger" role="alert">{error}</div>}
+        {sharedBoard !== null && (
+          <SharedBoard strokes={sharedBoard} label="Shared whiteboard"
+                       onClear={() => send("clearBoard")} onClose={() => send("closeBoard")} />
+        )}
         <FairGameNotices held={held} fullAt={fullAt} suspected={suspected} nameOf={nameOf} hideNames={hideNames}
           onAdmit={() => send("admitHeld")} onRemoveHeld={() => send("removeHeld")}
           onRaise={(cap) => send("guestCap", { cap })}

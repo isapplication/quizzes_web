@@ -2280,6 +2280,12 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .board-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
 .board-tile { margin: 0; background: #fff; border-radius: 8px; padding: 4px; color: #222; }
 .board-tile svg { width: 100%; aspect-ratio: 1; display: block; }
+
+/* Part run P25: the one shared board, over everything else until it is closed. */
+.shared-board { position: fixed; inset: 0; z-index: 50; background: var(--bg, #0b1220); display: grid; grid-template-rows: auto 1fr;
+  padding: 10px; gap: 10px; }
+.shared-board-bar { display: flex; align-items: center; gap: 10px; color: #fff; }
+.shared-board-surface { width: min(100%, 92vh); max-height: calc(100% - 50px); margin: 0 auto; }
 .board-tile figcaption { text-align: center; font-size: 0.85rem; }
 
 /* Part run P11: a month's picture theme beside its challenge's name. */

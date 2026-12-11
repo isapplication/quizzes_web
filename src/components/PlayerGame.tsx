@@ -1,6 +1,8 @@
 "use client";
 
 import { BoardPad } from "@/components/BoardPad";
+import { SharedBoard } from "@/components/SharedBoard";
+import type { Stroke } from "@/lib/board";
 import { QuestionSound } from "@/components/AudioField";
 import { PowerUpBar } from "@/components/live/PowerUpBar";
 import { resultText as powerUpResult } from "@/lib/powerUps";
@@ -264,6 +266,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [votes, setVotes] = useState<VoteRound | null>(null);
   // The reaction this player chose on the slide on screen (part 2g): one each, a new one replaces it.
   const [reaction, setReaction] = useState<number | null>(null);
+  // Part run P25: the one shared board, open or not, independent of the question/lobby/results view underneath.
+  const [sharedBoard, setSharedBoard] = useState<Stroke[] | null>(null);
   // The question on screen, for the message handler (a slide's closing sends no result to show).
   const shownQuestion = useRef<Question | null>(null);
   // Quiet adjustments (wave 1, F4b), from this player's own ticket: only this device knows.
@@ -409,6 +413,21 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         break;
       case "drawAck":
         setMessage(m.accepted === false && m.message ? String(m.message) : null);
+        break;
+      case "boardOpen":
+        setSharedBoard((m.strokes as Stroke[] | undefined) ?? []);
+        break;
+      case "boardStroke":
+        setSharedBoard((b) => (b === null ? b : [...b, m.stroke as Stroke]));
+        break;
+      case "boardCleared":
+        setSharedBoard((b) => (b === null ? b : []));
+        break;
+      case "boardClosed":
+        setSharedBoard(null);
+        break;
+      case "sharedDrawAck":
+        if (m.accepted === false && m.message) setMessage(String(m.message));
         break;
       case "reactAck":
         if (m.accepted === false && m.message) setMessage(String(m.message));
@@ -593,6 +612,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       <main className="gl-main">
         <OfflineBanner where="game" />
         {message && <div className="gl-alert" role="alert">{message}</div>}
+        {sharedBoard !== null && (
+          <SharedBoard strokes={sharedBoard} label={t("sharedBoard")}
+                       onStroke={(stroke) => live.current?.send({ type: "sharedDraw", stroke })} />
+        )}
         {view === "connecting" && <div className="gl-center"><p className="gl-sub">{t("joiningGame", { pin })}</p></div>}
         {view === "lobby" && (
           <div className="gl-center gl-in">

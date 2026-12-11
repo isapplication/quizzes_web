@@ -55,4 +55,7 @@ describe("interface languages", () => {
       expect(translate(l.code, "youreIn")).toBeTruthy();
     }
   });
+  it("Part run P25: the shared whiteboard is named in every language", () => {
+    for (const l of LOCALES) expect(translate(l.code, "sharedBoard")).toBeTruthy();
+  });
 });
