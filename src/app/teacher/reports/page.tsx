@@ -100,6 +100,7 @@ function Reports() {
                   action={report && <div className="row" style={{ gap: 8 }}>
                     <Link className="btn btn-light" href="/teacher/reports/combine">Combine assignments</Link>
                     <Link className="btn btn-light" href="/teacher/reports/compare">Compare classes</Link>
+                    {chosen && <Link className="btn btn-light" href={"/teacher/reports/roster/" + encodeURIComponent(chosen)}>Print roster</Link>}
                     <button type="button" className="btn btn-light" onClick={() => download("csv")}>Download CSV</button>
                     <button type="button" className="btn btn-light" onClick={() => download("xlsx")}>Download Excel</button>
                   </div>} />
