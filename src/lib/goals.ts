@@ -35,3 +35,8 @@ export const SOLO_GAMES = [
   { value: "OASIS", label: "Oasis: build as you answer" },
   { value: "PEARL_DIVE", label: "Pearl dive: dive for pearls as you answer" },
 ] as const;
+
+/** Part run P44: {@link SOLO_GAMES} cut down to NONE plus the games the school has not switched off. */
+export function allowedSoloGames(schoolArcadeGames: string[]) {
+  return SOLO_GAMES.filter((g) => g.value === "NONE" || schoolArcadeGames.includes(g.value));
+}

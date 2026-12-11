@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CalendarDays, ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gauge, House, Image as ImageIcon, Inbox, KeyRound, Library, ListChecks, Lock, Menu,
+  CalendarDays, ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gamepad2, Gauge, House, Image as ImageIcon, Inbox, KeyRound, Library, ListChecks, Lock, Menu,
   MessageCircleQuestion, Palette, Pencil, Play, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Users, X,
   type LucideIcon,
 } from "lucide-react";
@@ -105,6 +105,7 @@ function navGroups(me: Me): { label: string; items: NavItem[] }[] {
       { href: "/admin/reports", label: "School reports", icon: ChartLine },
       { href: "/admin/standards", label: "Standards", icon: ListChecks },
       { href: "/admin/challenges", label: "Monthly challenges", icon: CalendarDays },
+      { href: "/admin/arcade-games", label: "Arcade games", icon: Gamepad2 },
       { href: "/admin/privacy", label: "Privacy", icon: Lock },
       { href: "/admin/ai-use", label: "AI use", icon: Gauge },
       { href: "/admin/ai", label: "AI settings", icon: KeyRound },

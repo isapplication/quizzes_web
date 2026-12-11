@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { cleanStandard, SOLO_GAMES } from "@/lib/goals";
+import { allowedSoloGames, cleanStandard } from "@/lib/goals";
+import { useMe } from "@/lib/me";
 import type { PracticeMade } from "@/lib/standardSets";
 
 /**
@@ -13,8 +14,10 @@ import type { PracticeMade } from "@/lib/standardSets";
 export function SoloArcade() {
   const id = useId();
   const router = useRouter();
+  const me = useMe();
+  const games = allowedSoloGames(me.school.arcadeGames);
   const [standard, setStandard] = useState("");
-  const [game, setGame] = useState<string>("OASIS");
+  const [game, setGame] = useState<string>(games.some((g) => g.value === "OASIS") ? "OASIS" : games[0].value);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,7 +48,7 @@ export function SoloArcade() {
              onChange={(e) => { setStandard(e.target.value); setError(null); }} />
       <label htmlFor={id + "-g"}>Game</label>
       <select id={id + "-g"} value={game} onChange={(e) => setGame(e.target.value)}>
-        {SOLO_GAMES.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+        {games.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
       </select>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Starting…" : "Start practice"}</button>

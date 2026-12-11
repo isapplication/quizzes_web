@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  type ArcadeItem, type ArcadeWorld, BREAK_CHOICES, breakTimeText, builtText, gameCardText, itemCardText, itemStatus,
-  plantedItem, reportText, showBreak, waterLabel, ARCADE_GAMES, wordsOf,
+  type ArcadeItem, type ArcadeWorld, allowedGames, BREAK_CHOICES, breakTimeText, builtText, gameCardText, itemCardText,
+  itemStatus, plantedItem, reportText, showBreak, waterLabel, ARCADE_GAMES, wordsOf,
 } from "../../lib/arcade";
 
 const item = (over: Partial<ArcadeItem> = {}): ArcadeItem =>
@@ -65,5 +65,18 @@ describe("Arcade words (arcade-plan.md section 3)", () => {
     expect(gameCardText(5, "PEARL_DIVE")).toContain("dive for pearls");
     expect([...ARCADE_GAMES]).toEqual(["OASIS", "PEARL_DIVE"]);
     expect(wordsOf(undefined).title).toBe("Oasis");
+  });
+});
+
+describe("Part run P44: a school's allowed games", () => {
+  it("offers both games by default and keeps ARCADE_GAMES order", () => {
+    expect(allowedGames(["OASIS", "PEARL_DIVE"])).toEqual(["OASIS", "PEARL_DIVE"]);
+  });
+  it("drops a game the school switched off", () => {
+    expect(allowedGames(["OASIS"])).toEqual(["OASIS"]);
+    expect(allowedGames(["PEARL_DIVE"])).toEqual(["PEARL_DIVE"]);
+  });
+  it("can leave no game allowed", () => {
+    expect(allowedGames([])).toEqual([]);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanStandard, Goal, goalFill, goalText, SOLO_GAMES } from "../../lib/goals";
+import { allowedSoloGames, cleanStandard, Goal, goalFill, goalText, SOLO_GAMES } from "../../lib/goals";
 
 const g = (percent: number | null, target = 80): Goal => ({ standard: "A.1", target, percent, answered: percent === null ? 0 : 10, reached: percent !== null && percent >= target });
 
@@ -20,5 +20,10 @@ describe("learning goals", () => {
   });
   it("offers only the games the API accepts for a solo practice", () => {
     expect(SOLO_GAMES.map((g) => g.value)).toEqual(["NONE", "OASIS", "PEARL_DIVE"]);
+  });
+  it("Part run P44: keeps NONE and drops a game the school switched off", () => {
+    expect(allowedSoloGames(["OASIS", "PEARL_DIVE"]).map((g) => g.value)).toEqual(["NONE", "OASIS", "PEARL_DIVE"]);
+    expect(allowedSoloGames(["OASIS"]).map((g) => g.value)).toEqual(["NONE", "OASIS"]);
+    expect(allowedSoloGames([]).map((g) => g.value)).toEqual(["NONE"]);
   });
 });
