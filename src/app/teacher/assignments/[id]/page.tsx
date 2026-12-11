@@ -51,6 +51,7 @@ function Results() {
   const [confirm, confirmDialog] = useConfirm();
   const [duplicating, setDuplicating] = useState(false);
   const [duplicateClass, setDuplicateClass] = useState("");
+  const [assigningAgain, setAssigningAgain] = useState(false);
 
   const load = useCallback(() => {
     api<AssignmentResults>("/api/v1/assignments/" + id + "/results").then(setResults)
@@ -90,6 +91,32 @@ function Results() {
     }
   }
 
+  /**
+   * New gaps run N40: one click, on a finished assignment, to assign the same quiz again to the same class with
+   * a fresh week-long due date — reusing the existing duplicate (N34) and schedule endpoints rather than adding
+   * new backend behaviour.
+   */
+  async function assignAgain() {
+    if (!a.classCode) return;
+    setAssigningAgain(true);
+    setError(null);
+    try {
+      const made = await api<AssignmentSummary>("/api/v1/assignments/" + id + "/duplicate", {
+        method: "POST", body: { classCode: a.classCode },
+      });
+      const dueAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      await api("/api/v1/assignments/" + made.assignmentId + "/schedule", {
+        method: "POST", body: { opensAt: null, dueAt, allowLate: false },
+      });
+      toast("Assigned again, due in a week.");
+      router.push("/teacher/assignments/" + made.assignmentId);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quizplayo could not assign this again.");
+    } finally {
+      setAssigningAgain(false);
+    }
+  }
+
   async function copy(link: string) {
     try {
       await navigator.clipboard.writeText(link);
@@ -112,7 +139,10 @@ function Results() {
                     {" · "}{a.open ? "Open" : opening(a) ? "Not open yet" : "Closed"}
                     {" · "}{scheduleText(a)}{a.redemption ? " · second chance" : a.practice && " · practice"}
                     {goalText(a) && <> · {goalText(a)}</>}</>}
-                  action={a.open ? <button type="button" className="btn btn-light" onClick={close}>Close it</button> : undefined} />
+                  action={a.open ? <button type="button" className="btn btn-light" onClick={close}>Close it</button>
+                    : (!opening(a) && a.classCode) ? <button type="button" className="btn btn-primary" disabled={assigningAgain} onClick={assignAgain}>
+                        {assigningAgain ? "Assigning…" : "Assign again"}
+                      </button> : undefined} />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {results.attempts.length > 0 && (
         <ReportActions filePath={{ csv: "/api/v1/assignments/" + id + "/results.csv", xlsx: "/api/v1/assignments/" + id + "/results.xlsx" }}
