@@ -4,7 +4,8 @@ import { useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/lib/me";
-import { CircleAlert, Info } from "lucide-react";
+import { CircleAlert, Info, Lock } from "lucide-react";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { PageHeader, StatusCard } from "@/components/ui/States";
 
 /**
@@ -76,22 +77,18 @@ function ChangePassword() {
                     : account ? "For " + me.account?.email + ". It works in every workspace you belong to." : undefined} />
       <form className="card stack" onSubmit={(e) => { e.preventDefault(); save(); }}>
         {!(first && account) && <div className="field">
-          <label htmlFor="pw-current">{first ? "The password your school gave you" : "Current password"}</label>
-          <input id="pw-current" type={show ? "text" : "password"} autoComplete="current-password" required={!account}
-                 value={current} onChange={(e) => setCurrent(e.target.value)} aria-describedby={account ? "pw-current-hint" : undefined} />
+          <FloatingInput id="pw-current" label={first ? "The password your school gave you" : "Current password"}
+                         type={show ? "text" : "password"} autoComplete="current-password" required={!account} icon={<Lock size={18} />}
+                         value={current} onChange={(e) => setCurrent(e.target.value)} aria-describedby={account ? "pw-current-hint" : undefined} />
           {account && <p className="hint" id="pw-current-hint">Never set one? Leave this empty.</p>}
         </div>}
         <div className="field">
-          <label htmlFor="pw-new">New password</label>
-          <input id="pw-new" type={show ? "text" : "password"} autoComplete="new-password" required minLength={8}
-                 value={next} onChange={(e) => setNext(e.target.value)} />
+          <FloatingInput id="pw-new" label="New password" type={show ? "text" : "password"} autoComplete="new-password"
+                         required minLength={8} icon={<Lock size={18} />} value={next} onChange={(e) => setNext(e.target.value)} />
           <p className="hint">At least 8 characters. A few words together are easy to remember and hard to guess.</p>
         </div>
-        <div className="field">
-          <label htmlFor="pw-again">New password again</label>
-          <input id="pw-again" type={show ? "text" : "password"} autoComplete="new-password" required
-                 value={again} onChange={(e) => setAgain(e.target.value)} />
-        </div>
+        <FloatingInput id="pw-again" label="New password again" type={show ? "text" : "password"} autoComplete="new-password"
+                       required icon={<Lock size={18} />} value={again} onChange={(e) => setAgain(e.target.value)} />
         <label className="switch-row">
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
           <span>Show passwords</span>

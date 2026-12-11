@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Mail } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { nextFromUrl, Started, startTab } from "@/lib/auth";
-import { PasswordInput } from "@/components/PasswordInput";
+import { FloatingInput, FloatingPasswordInput } from "@/components/ui/FloatingField";
 import { PublicShell } from "@/components/ui/SiteChrome";
 
 type Mode = "password" | "code";
@@ -72,14 +73,10 @@ export default function SignIn() {
 
         {mode === "password" && (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
+            <FloatingInput id="in-email" label="Email" name="email" type="email" autoComplete="username" spellCheck={false}
+                           required icon={<Mail size={18} />} value={email} onChange={(e) => setEmail(e.target.value)} />
             <div className="field">
-              <label htmlFor="in-email">Email</label>
-              <input id="in-email" name="email" type="email" autoComplete="username" spellCheck={false} required
-                     value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
-            </div>
-            <div className="field">
-              <label htmlFor="in-pass">Password</label>
-              <PasswordInput id="in-pass" value={password} onChange={setPassword} autoComplete="current-password" />
+              <FloatingPasswordInput id="in-pass" value={password} onChange={setPassword} autoComplete="current-password" />
               <div className="pub-field-end">
                 <button type="button" className="link-button pub-link" onClick={() => switchMode("code")}>
                   Forgot password?
@@ -94,14 +91,11 @@ export default function SignIn() {
 
         {mode === "code" && !codeSent && (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
-            <div className="field">
-              <label htmlFor="in-code-email">Email</label>
-              <input id="in-code-email" name="email" type="email" autoComplete="username" spellCheck={false} required
-                     value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
-              <p className="hint">
-                Forgot your password, or never set one? We email you a 6-digit code that works for 10 minutes.
-              </p>
-            </div>
+            <FloatingInput id="in-code-email" label="Email" name="email" type="email" autoComplete="username" spellCheck={false}
+                           required icon={<Mail size={18} />} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <p className="hint">
+              Forgot your password, or never set one? We email you a 6-digit code that works for 10 minutes.
+            </p>
             <button className="btn btn-primary btn-block pub-submit" type="submit" disabled={busy || !email.trim()}>
               {busy ? "Sending…" : "Email me a code"}
             </button>
@@ -116,12 +110,9 @@ export default function SignIn() {
         {mode === "code" && codeSent && (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); verify(); }}>
             {notice && <div className="alert">{notice}</div>}
-            <div className="field">
-              <label htmlFor="in-code">6-digit code for {email}</label>
-              <input id="in-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required
-                     value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))} placeholder="123456"
-                     className="code-input" autoFocus />
-            </div>
+            <FloatingInput id="in-code" label={"6-digit code for " + email} type="text" inputMode="numeric"
+                           autoComplete="one-time-code" maxLength={7} required className="code-input" autoFocus
+                           value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))} />
             <button className="btn btn-primary btn-block pub-submit" type="submit"
                     disabled={busy || code.replace(/\s/g, "").length !== 6}>
               {busy ? "Signing in…" : "Sign in"}
