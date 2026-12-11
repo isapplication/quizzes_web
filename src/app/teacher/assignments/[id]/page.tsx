@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { QuestionResult } from "@/components/QuestionResult";
+import { partGroups } from "@/lib/questionParts";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentResults, AssignmentSummary, goalText, rightText, scheduleText } from "@/lib/assignments";
 import { focusText } from "@/lib/focusCheck";
@@ -149,6 +150,17 @@ function Results() {
       )}
 
       <h2>Questions</h2>
+      {partGroups(results.questions).length > 0 && (
+        <div className="card stack" style={{ gap: 6 }}>
+          <strong>Multi-part questions</strong>
+          <ul>
+            {partGroups(results.questions).map((g) => (
+              <li key={g.numbers[0]}>Questions {g.numbers[0]} to {g.numbers[g.numbers.length - 1]} ({g.numbers.length} parts):{" "}
+                {g.answered === 0 ? <span className="muted">no answers yet</span> : <>{g.right} of {g.answered} part answers right, {g.percent}%</>}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <ol className="question-list">
         {results.questions.map((q) => (
           <QuestionResult key={q.number} q={q} people={results.attempts.length} who="students"

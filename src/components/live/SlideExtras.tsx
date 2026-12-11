@@ -33,11 +33,13 @@ export function SlideMedia({ picture, video, title }: {
  * Gap 11: a passage of text beside the question, the whole time it is open (any type, not only a slide). Beside the
  * question on a wide screen; a collapsible panel above it on a phone (globals.css handles the two layouts).
  */
-export function PassageView({ passage }: { passage?: { title?: string; text: string } | null }) {
+export function PassageView({ passage }: { passage?: { title?: string; text: string; part?: number; of?: number } | null }) {
   if (!passage?.text) return null;
   return (
     <details className="passage-panel" open>
-      <summary>{passage.title?.trim() || "Reading passage"}</summary>
+      <summary>{passage.title?.trim() || "Reading passage"}
+        {/* Part run P1: the questions sharing this passage are parts of one question. */}
+        {passage.part && passage.of ? <> <span className="chip">Part {passage.part} of {passage.of}</span></> : null}</summary>
       <div className="passage-text">{passage.text}</div>
     </details>
   );

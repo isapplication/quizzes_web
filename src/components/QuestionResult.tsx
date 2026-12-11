@@ -29,7 +29,9 @@ export interface ReportQuestion {
     /** Wave 2e: a scale's count per point and NPS; a word cloud's words. */
     counts?: number[]; nps?: number | null; words?: { text: string; count: number }[];
     /** Fill in the blanks: per gap, how many got it right and the most common texts. */
-    gaps?: { right?: number; top: { text: string; count: number }[] }[] };
+    gaps?: { right?: number; top: { text: string; count: number }[] }[];
+    /** Part run P1: this question is part {part} of {of} of a multi-part question. */
+    part?: number; of?: number };
   /** Wave 2e: an open-ended question's answers with each player's name (teacher only). */
   entries?: { name: string; text: string; votes?: number }[] | null;
   /** A scale's labels, when the report sends them. */
@@ -62,6 +64,7 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
       <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <strong><MathText text={q.text} /></strong>
         <span className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+          {stats.part && stats.of ? <span className="chip">Part {stats.part} of {stats.of}</span> : null}
           <span className="chip">{label}</span>
           {!counted ? (type as string) !== "CARD" && <span className="chip">No right answer</span> : answered > 0 && (
             <span className={"chip " + (q.percentCorrect >= 70 ? "chip-ok" : q.percentCorrect >= 40 ? "chip-warn" : "chip-danger")}>

@@ -50,3 +50,38 @@ export function endOfRun(stems: (StemLike | null | undefined)[], index: number):
   const place = partsOf(stems)[index];
   return place ? index + (place.of - place.part) : index;
 }
+
+/** A row of results with the part place the API sends in its stats (Part run P1). */
+export interface PartRow {
+  number: number;
+  text: string;
+  answered: number;
+  correct?: number;
+  stats?: { part?: number; of?: number } | null;
+}
+
+/** One multi-part question in results: its parts' numbers and the right answers over every part. */
+export interface PartGroup {
+  numbers: number[];
+  first: string;
+  right: number;
+  answered: number;
+  percent: number;
+}
+
+/** The multi-part questions in a results list: each run of parts, with one combined score. */
+export function partGroups(rows: PartRow[]): PartGroup[] {
+  const out: PartGroup[] = [];
+  for (const r of rows) {
+    const part = r.stats?.part;
+    const of = r.stats?.of;
+    if (!part || !of) continue;
+    if (part === 1 || out.length === 0) out.push({ numbers: [], first: r.text, right: 0, answered: 0, percent: 0 });
+    const g = out[out.length - 1];
+    g.numbers.push(r.number);
+    g.right += r.correct ?? 0;
+    g.answered += r.answered;
+  }
+  for (const g of out) g.percent = g.answered === 0 ? 0 : Math.round((100 * g.right) / g.answered);
+  return out;
+}
