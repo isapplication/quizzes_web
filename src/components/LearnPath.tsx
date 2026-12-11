@@ -16,7 +16,8 @@ const SHOWN = 5;
  * marked. Hidden until some answers carry a standard. Part run P4: "Practise this now" starts the student's own solo
  * practice on the next skill (the solo arcade route), so the path leads straight to practice.
  */
-export function LearnPath() {
+/** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
+export function LearnPath({ heading = "My learn path" }: { heading?: string } = {}) {
   const id = useId();
   const [path, setPath] = useState<Step[] | null>(null);
   const [text, setText] = useState<StudentStandards["texts"]>();
@@ -55,7 +56,7 @@ export function LearnPath() {
 
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>My learn path</h2>
+      <h2 id={id}>{heading}</h2>
       <p className="muted">{next ? "Work on " + next.standard + " next." : "Every skill so far is mastered. Keep them fresh."}</p>
       {practise && (
         <div className="row">

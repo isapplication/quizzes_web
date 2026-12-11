@@ -8,7 +8,8 @@ import { League, LEAGUE_RULE, pastSeasons, periodText, placeLine, seasonName } f
  * Gap 40: a league between the school's classes of one grade. A teacher sees every class's name and score; a student sees only
  * how their own class stands, and never any other class's name. It ranks effort (answers per student), never marks or people.
  */
-export function ClassLeagueCard({ classCode }: { classCode?: string }) {
+/** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
+export function ClassLeagueCard({ classCode, heading = "Class league" }: { classCode?: string; heading?: string }) {
   const id = useId();
   const [leagues, setLeagues] = useState<League[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +27,7 @@ export function ClassLeagueCard({ classCode }: { classCode?: string }) {
   if (!leagues || leagues.length === 0) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>Class league</h2>
+      <h2 id={id}>{heading}</h2>
       <p className="muted">{LEAGUE_RULE}</p>
       <div className="field">
         <label htmlFor={id + "-season"}>Season</label>

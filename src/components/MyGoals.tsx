@@ -8,7 +8,8 @@ import { cleanStandard, Goal, goalFill, goalText, MAX_GOALS, TARGETS } from "@/l
  * Gap 34: "My goals" on a student's home. The student picks a standard and a percent to reach; the bar fills as their answers
  * improve. Only they see it.
  */
-export function MyGoals() {
+/** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
+export function MyGoals({ heading = "My goals" }: { heading?: string } = {}) {
   const id = useId();
   const [goals, setGoals] = useState<Goal[] | null>(null);
   const [standard, setStandard] = useState("");
@@ -48,7 +49,7 @@ export function MyGoals() {
   const full = (goals?.length ?? 0) >= MAX_GOALS;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>My goals</h2>
+      <h2 id={id}>{heading}</h2>
       {goals && goals.length === 0 && <p className="muted">Set a goal: pick a skill and how much of it you want to get right.</p>}
       {goals && goals.length > 0 && (
         <ul className="stack">
