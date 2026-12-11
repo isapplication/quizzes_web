@@ -3,6 +3,7 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { PICTURE_REMOVED } from "@/lib/media";
 import { insideArea, LIMITS, type PinArea, type QuestionImage, revealStep } from "@/lib/questionTypes";
+import { middleSpot, nudge } from "@/lib/keyNudge";
 
 /**
  * Wave 2h image questions (wave2-contract.md): the question's image (with image reveal, W30), placing a pin (pin answer
@@ -211,7 +212,8 @@ export function AreaEditor({ image, areas, onChange }: { image: QuestionImage; a
           {areas.map((a, i) => (
             <button key={i} type="button" className={"qimg-handle" + (active === i ? " dragging" : "")}
                     style={{ left: a.x * 100 + "%", top: a.y * 100 + "%" }}
-                    aria-label={`Right area ${i + 1}: drag to move, or use its number fields`}
+                    aria-label={`Right area ${i + 1}: drag or use the arrow keys to move, or use its number fields`}
+                    onKeyDown={(e) => { const p = nudge(e.key, e.shiftKey, a); if (p) { e.preventDefault(); set(i, p); } }}
                     onPointerDown={(e) => { if (e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); setActive(i); } }}
                     onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) { const p = at(e); if (p) set(i, p); } }}
                     onLostPointerCapture={() => setActive(null)}>{i + 1}</button>
@@ -222,6 +224,12 @@ export function AreaEditor({ image, areas, onChange }: { image: QuestionImage; a
         {areas.length < LIMITS.maxAreas ? "Click the picture to add a right area (up to 3)." : "Three areas: remove one to add another."}
         {" "}A pin inside any of them is right.
       </p>
+      {areas.length < LIMITS.maxAreas && (
+        <div className="row">
+          <button type="button" className="btn btn-light btn-sm"
+                  onClick={() => onChange([...areas, { ...middleSpot(areas.length), r: 0.08 }])}>Add a right area in the middle</button>
+        </div>
+      )}
       {areas.map((a, i) => (
         <fieldset key={i} className="area-fields">
           <legend>Right area {i + 1}</legend>
