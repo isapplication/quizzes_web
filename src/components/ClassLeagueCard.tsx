@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { League, LEAGUE_RULE, placeLine } from "@/lib/league";
+import { League, LEAGUE_RULE, pastSeasons, periodText, placeLine, seasonName } from "@/lib/league";
 
 /**
  * Gap 40: a league between the school's classes of one grade. A teacher sees every class's name and score; a student sees only
@@ -12,12 +12,15 @@ export function ClassLeagueCard({ classCode }: { classCode?: string }) {
   const id = useId();
   const [leagues, setLeagues] = useState<League[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [season, setSeason] = useState("");
+  const [months] = useState(() => pastSeasons(new Date()));
   useEffect(() => {
     const done = (l: League | League[]) => setLeagues(Array.isArray(l) ? l : [l]);
     const path = classCode ? "/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/league" : "/api/v1/me/league";
-    api<League | League[]>(path).then(done)
+    setError(null);
+    api<League | League[]>(path + (season ? "?season=" + season : "")).then(done)
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the league."));
-  }, [classCode]);
+  }, [classCode, season]);
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
   if (!leagues || leagues.length === 0) return null;
@@ -25,12 +28,18 @@ export function ClassLeagueCard({ classCode }: { classCode?: string }) {
     <section className="card stack" aria-labelledby={id}>
       <h2 id={id}>Class league</h2>
       <p className="muted">{LEAGUE_RULE}</p>
+      <div className="field">
+        <label htmlFor={id + "-season"}>Season</label>
+        <select id={id + "-season"} value={season} onChange={(e) => setSeason(e.target.value)}>
+          {months.map((m, i) => <option key={m} value={i === 0 ? "" : m}>{i === 0 ? "This month" : seasonName(m)}</option>)}
+        </select>
+      </div>
       {leagues.map((l, i) => (
         <div key={i} className="stack">
           <p role="status">{classCode ? (l.mine ? "This class is " + l.mine.rank + " of " + l.standings.length + "." : l.note) : placeLine(l)}</p>
           {l.standings.length > 0 && (
             <table className="table">
-              <caption className="sr-only">Classes of grade {l.grade}, by questions answered per student in the last {l.days} days</caption>
+              <caption className="sr-only">Classes of grade {l.grade}, by questions answered per student {periodText(l)}</caption>
               <thead><tr><th scope="col">Place</th><th scope="col">Class</th><th scope="col">Students</th><th scope="col">Per student</th></tr></thead>
               <tbody>
                 {l.standings.map((r) => (
