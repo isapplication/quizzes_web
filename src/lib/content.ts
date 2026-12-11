@@ -21,6 +21,8 @@ export interface QuizSummary {
   /** For a copy of a library quiz: which one, and which of its versions was copied. */
   originLibraryQuizId: string | null;
   originVersionNo: number | null;
+  /** New gaps run N9/N11: the owner shares this with every other teacher and admin of the school. */
+  shared: boolean;
 }
 
 export interface QuestionView {

@@ -33,6 +33,7 @@ function Quiz() {
   const [view, setView] = useState<QuizView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copying, setCopying] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   useEffect(() => {
     api<QuizView>("/api/v1/content/quizzes/" + quizId)
@@ -56,10 +57,26 @@ function Quiz() {
     }
   }
 
+  async function toggleShared() {
+    if (!view) return;
+    setSharing(true);
+    setError(null);
+    try {
+      const shared = !view.quiz.shared;
+      await api("/api/v1/content/quizzes/" + quizId + "/shared", { method: "PUT", body: { shared } });
+      setView({ ...view, quiz: { ...view.quiz, shared } });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "IS Quiz could not change sharing for this quiz.");
+    } finally {
+      setSharing(false);
+    }
+  }
+
   if (error && !view) return <ErrorState message={error} />;
   if (!view) return <LoadingState rows={5} label="Loading the quiz" />;
   const q = view.quiz;
-  const canEdit = q.source !== "BANK" && (q.ownerUserId === me.userId || isSchoolAdmin(me));
+  const owner = q.ownerUserId === me.userId;
+  const canEdit = q.source !== "BANK" && (owner || isSchoolAdmin(me));
 
   return (
     <div className="stack">
@@ -71,6 +88,8 @@ function Quiz() {
             {q.course && <> · {q.course}</>}
             {q.standard && <> · {q.standard}</>}
             {q.source === "BANK" && <> · IS Quiz bank {q.bankRef}</>}
+            {q.shared && !owner && <> · shared with school staff</>}
+            {q.shared && owner && <> · shared with your school's staff</>}
             {q.source === "LIBRARY" && q.originLibraryQuizId && (
               <> · Copied from the <Link href={"/library/" + q.originLibraryQuizId}>IS Quiz library</Link> (version {q.originVersionNo})</>
             )}
@@ -95,6 +114,11 @@ function Quiz() {
             <a href="#assign"><Send aria-hidden="true" />Assign it</a>
             <a href="#rewrite"><Languages aria-hidden="true" />Rewrite with AI</a>
             <Link href={"/teacher/quiz/" + quizId + "/worksheet"}><Printer aria-hidden="true" />Print a worksheet</Link>
+            {owner && q.source !== "BANK" && (
+              <button type="button" onClick={toggleShared} disabled={sharing}>
+                <Send aria-hidden="true" />{q.shared ? "Stop sharing with staff" : "Share with school staff"}
+              </button>
+            )}
           </MoreMenu>
         </>
       } />
