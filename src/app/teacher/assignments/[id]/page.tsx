@@ -11,6 +11,7 @@ import { focusText } from "@/lib/focusCheck";
 import { GradeCell } from "@/components/GradeCell";
 import { workList } from "@/lib/workNote";
 import { DrawAdmin } from "@/components/DrawAdmin";
+import { TimeLimitAdmin } from "@/components/TimeLimitAdmin";
 import { VersionsAdmin } from "@/components/VersionsAdmin";
 import { DiscussionAdmin } from "@/components/DiscussionAdmin";
 import { RecordingView } from "@/components/RecordingView";
@@ -104,6 +105,7 @@ function Results() {
       <ScheduleBox key={a.opensAt + "|" + a.dueAt + "|" + a.allowLate + "|" + a.closedAt} a={a}
                    onSaved={() => { toast("The schedule is saved."); load(); }} />
       <DrawAdmin assignmentId={id} />
+      <TimeLimitAdmin assignmentId={id} />
       {a.classCode && <VersionsAdmin assignmentId={id} />}
       <DiscussionAdmin assignmentId={id} allowed={!a.handIn && !a.testMode} />
       <div className="report-cards">

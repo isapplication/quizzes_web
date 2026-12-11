@@ -31,6 +31,7 @@ import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
 import { PassageView, SlideMedia } from "@/components/live/SlideExtras";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { TestClock } from "@/components/TestClock";
 import { ReaderSettings } from "@/components/ReaderSettings";
 import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
 import { useNumberKeys } from "@/lib/numberKeys";
@@ -330,6 +331,7 @@ export default function AssignmentPage() {
           </button>
         )}
         {testing && <span className="status-pill">Test: your teacher sees if you leave this page</span>}
+        {handInMode && state?.endsAt && <TestClock endsAt={state.endsAt} onUp={() => void handInAll()} />}
         {state && !handInMode && !state.testMode && <span className="status-pill">{(feedback?.state ?? state).score} pts</span>}
         <Link className="btn btn-light pub-leave" href="/">Leave</Link>
       </div>
