@@ -2121,6 +2121,25 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
   .privacy-doc .no-print { display: none; }
 }
 
+/* New gaps run N35: a class's printable roster card (names and avatars), for a seating chart. */
+.roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+.roster-tile {
+  display: grid; justify-items: center; gap: 8px; padding: 16px 8px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--card);
+}
+.roster-initial {
+  display: grid; place-items: center; inline-size: 64px; block-size: 64px; border-radius: 50%;
+  background: var(--sc); color: var(--on-sc, #fff); font-size: 1.5rem; font-weight: 700;
+}
+.roster-name { font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+@media print {
+  body:has(.roster-card) * { visibility: hidden; }
+  .roster-card, .roster-card * { visibility: visible; }
+  .roster-card { position: absolute; inset: 0; }
+  .roster-card .no-print { display: none; }
+  .roster-tile { break-inside: avoid; }
+}
+
 /* Fill in the blanks: the sentence with a text box in each gap, wrapping like text. */
 .blanks-sentence { font-size: 1.25rem; line-height: 2.4; margin: 0; overflow-wrap: anywhere; }
 .blanks-sentence .blank-input {
