@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentSummary, dueText, fromLocalInput, opensText } from "@/lib/assignments";
-import { ARCADE_GAMES, BREAK_CHOICES, gameCardText, GAME_WORDS, type Game } from "@/lib/arcade";
+import { allowedGames, BREAK_CHOICES, gameCardText, GAME_WORDS, type Game } from "@/lib/arcade";
 import { isIndependent, useMe } from "@/lib/me";
 import { ShareLinks } from "@/components/ShareLinks";
 import type { HostTarget } from "@/components/HostGame";
@@ -255,7 +255,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
           <input type="radio" name="assign-game" value="NONE" checked={game === "NONE"} onChange={() => setGame("NONE")} />
           <span>None <span className="muted">(questions only)</span></span>
         </label>
-        {ARCADE_GAMES.map((g) => (
+        {allowedGames(me.school.arcadeGames).map((g) => (
           <label key={g} className="check">
             <input type="radio" name="assign-game" value={g} checked={game === g} onChange={() => setGame(g)} disabled={handIn || testMode}
                    aria-describedby="assign-oasis-hint" />

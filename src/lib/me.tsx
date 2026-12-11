@@ -42,6 +42,8 @@ export interface Me {
     signInMethods: string[];
     /** The grades it teaches; empty for a personal workspace whose teacher hasn't picked them yet. */
     grades: number[];
+    /** Part run P44: the arcade games this school allows in assignments and solo practice. */
+    arcadeGames: string[];
   };
   /** For someone who came from their school's own system: where to go back to; otherwise null. */
   schoolSystemUrl: string | null;
@@ -151,7 +153,7 @@ export function GuestMeProvider({ children }: { children: React.ReactNode }) {
   const me: Me = {
     userId: null, name: "Guest host", role: "TEACHER", roles: [], grade: null, classes: [],
     locale: typeof navigator === "undefined" ? "en" : navigator.language || "en",
-    school: { id: null, name: "", theme: {}, status: "ACTIVE", code: null, kind: "INDEPENDENT", brand: null, signInMethods: [], grades: [] },
+    school: { id: null, name: "", theme: {}, status: "ACTIVE", code: null, kind: "INDEPENDENT", brand: null, signInMethods: [], grades: [], arcadeGames: ["OASIS", "PEARL_DIVE"] },
     schoolSystemUrl: null, devTools: false, platformTeam: false, signedInWith: "GUEST", account: null, mailOn: false,
   };
   return <MeContext.Provider value={me}>{children}</MeContext.Provider>;

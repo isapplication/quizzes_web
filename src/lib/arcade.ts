@@ -23,6 +23,11 @@ export function wordsOf(game: Game | null | undefined) {
 /** The games a teacher can choose, in order. */
 export const ARCADE_GAMES = ["OASIS", "PEARL_DIVE"] as const;
 
+/** Part run P44: the games the school has not switched off (`me.school.arcadeGames`), in {@link ARCADE_GAMES} order. */
+export function allowedGames(schoolArcadeGames: string[]): (typeof ARCADE_GAMES)[number][] {
+  return ARCADE_GAMES.filter((g) => schoolArcadeGames.includes(g));
+}
+
 /** One thing to build, as its card shows it. {@code need}: how much more water it takes, 0 when affordable. */
 export interface ArcadeItem {
   code: string;
