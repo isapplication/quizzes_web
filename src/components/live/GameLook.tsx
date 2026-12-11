@@ -19,7 +19,7 @@ const FONTS = [andika, fredoka, lexend, spaceGrotesk, inter].map((f) => f.variab
  * school's colours. {@code kind} "host" is the classroom screen (scales with its width up to a projector), "player"
  * a phone, "compact" the class simulator's small frames (no scene).
  */
-export function GameLook({ grade, kind, className = "", background = null, skin = null, children }: {
+export function GameLook({ grade, kind, className = "", background = null, skin = null, quiet = false, children }: {
   grade: number | null | undefined;
   /** Gap 42: the host's cosmetic skin (colours and backdrop only); null is the look's own colours. */
   skin?: Skin | null;
@@ -27,14 +27,17 @@ export function GameLook({ grade, kind, className = "", background = null, skin 
   className?: string;
   /** The hosting school's own background (Brand settings): shown in place of the look's art, under a dark layer. */
   background?: string | null;
+  /** New gaps run N1: skip the decorative scene/background for a plain, quiet screen. */
+  quiet?: boolean;
   children: ReactNode;
 }) {
   const g = lookGrade(grade);
-  const own = kind !== "compact" && background;
+  const own = kind !== "compact" && background && !quiet;
   return (
     <div className={`gl gl-${kind} ${FONTS} ${className}${own ? " has-background" : ""}`} data-band={lookBand(g)} data-grade={g} data-skin={skin ?? undefined}
+         data-quiet={quiet || undefined}
          style={own ? ({ "--gl-background": `url("${background}")` } as CSSProperties) : undefined}>
-      {kind !== "compact" && !own && <Scene grade={g} tall={kind === "player"} />}
+      {kind !== "compact" && !own && !quiet && <Scene grade={g} tall={kind === "player"} />}
       {own && <div className="gl-school-background" aria-hidden="true" />}
       {children}
     </div>

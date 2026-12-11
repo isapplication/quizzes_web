@@ -90,6 +90,8 @@
   background: var(--stage-bg); color: var(--stage-ink); font-family: var(--font-text);
 }
 .gl h1, .gl h2, .gl h3 { color: inherit; margin: 0; }
+/* New gaps run N1: quiet mode turns off animation on top of the sound and decorative art the screen already skips. */
+.gl[data-quiet] *, .gl[data-quiet] *::before, .gl[data-quiet] *::after { animation: none !important; transition: none !important; }
 .gl :focus-visible { outline: 3px solid var(--pc-ink); outline-offset: 3px; }
 .gl[data-band="m68"] :focus-visible { outline-color: var(--g1); }
 /* The classroom screen fills the window exactly, so the answer tiles take the space left; a long podium list scrolls. */
