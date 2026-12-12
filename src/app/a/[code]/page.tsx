@@ -32,6 +32,7 @@ import { isRemoved } from "@/lib/media";
 import { PassageView, SlideMedia } from "@/components/live/SlideExtras";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { TestClock } from "@/components/TestClock";
+import { masteryLabel, TestResultsView } from "@/lib/standardSets";
 import { ReaderSettings } from "@/components/ReaderSettings";
 import { CalculatorButton } from "@/components/Calculator";
 import { questionSpeech, ReadAloudButton } from "@/lib/readAloud";
@@ -94,6 +95,8 @@ export default function AssignmentPage() {
   const [lateNote, setLateNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [key, setKey] = useState<string | null>(null);
+  // L2: per-standard results loaded after a test-mode hand-in.
+  const [testResults, setTestResults] = useState<TestResultsView | null>(null);
   // Arcade (V64): the build break this device closed (by its answers count), the item just built, and its own error.
   const [breakClosedAt, setBreakClosedAt] = useState<number | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
@@ -300,6 +303,14 @@ export default function AssignmentPage() {
       window.removeEventListener("focus", watch.back);
     };
   }, [testing, code, key]);
+  // L2: fetch per-standard test results once the student has handed in a test-mode assignment.
+  useEffect(() => {
+    if (!state?.testMode || !state.finished) return;
+    api<TestResultsView>("/api/v1/assignments/" + encodeURIComponent(code) + "/attempts/me/test-results")
+      .then(setTestResults)
+      .catch(() => setTestResults(null));
+  }, [state?.testMode, state?.finished, code]);
+
   const q = review && handInMode ? null : state?.question ?? null;
   // The saved choice of a one-pick question shows as chosen, and can be changed.
   const draftChoice = handInMode && typeof state?.draft?.answer?.choice === "number" ? state.draft.answer.choice as number : null;
@@ -687,7 +698,11 @@ export default function AssignmentPage() {
           <div className="feedback neutral">
             {state.testMode ? t("handedIn", { name: state.name }) : t("doneName", { name: state.name })}
             <div className="pub-fb-note">
-              {state.testMode ? <>{t("teacherWillShare")}</> : state.cards !== undefined
+              {state.testMode ? (
+                testResults
+                  ? <TestResultsPanel results={testResults} />
+                  : <>{t("teacherWillShare")}</>
+              ) : state.cards !== undefined
                 ? (state.scored === 0 && state.cards > 0
                   ? <>You knew {state.cardsKnown} of {state.cards} cards. Go back over the others another time.</>
                   : state.scored === 0
@@ -799,6 +814,38 @@ function ArcadeVerdict({ feedback }: { feedback: Answered }) {
   }!</div>;
   if (turn.earned > 0) return <div className="pub-fb-note"><ResourceIcon game={game} /> +{waterLabel(turn.earned, game)}</div>;
   return null;
+}
+
+/** L2: per-standard results shown to the student after handing in a practice test. */
+function TestResultsPanel({ results }: { results: TestResultsView }) {
+  const pct = results.total > 0 ? Math.round(results.correct * 100 / results.total) : 0;
+  return (
+    <div className="test-results-panel">
+      <p className="test-results-total">
+        <strong>{results.correct} of {results.total}</strong> right &mdash; {pct}%
+      </p>
+      {results.byStandard.length > 0 && (
+        <table className="test-results-table" aria-label="Results by standard">
+          <thead>
+            <tr><th scope="col">Standard</th><th scope="col">Score</th><th scope="col">Level</th></tr>
+          </thead>
+          <tbody>
+            {results.byStandard.map((r) => {
+              const { text, cls } = masteryLabel(r.level);
+              const rowPct = r.total > 0 ? Math.round(r.correct * 100 / r.total) : 0;
+              return (
+                <tr key={r.code}>
+                  <td><strong>{r.code}</strong></td>
+                  <td>{r.correct}/{r.total} ({rowPct}%)</td>
+                  <td><span className={"chip " + cls}>{text}</span></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
 }
 
 /** A worked solution (Wave 3), folded away until the student opens it: the steps, one per line. */
