@@ -30,6 +30,6 @@ npm run typecheck && npm test && npm run build
 ## Vercel
 
 Root Directory `.`; Node 22; region `bom1` (in `vercel.json`). Set `ISQUIZ_API_URL` per environment:
-Production (`main`) → `https://api.quizplayo.com`, Preview `uat` → `https://uat-api.quizplayo.com`,
+Production (`main`) → `https://quizapp.internationalschooling.org`, Preview `uat` → `https://uat-api.quizplayo.com`,
 Preview `develop` → `https://dev-api.quizplayo.com`. Changing it needs a redeploy (it is read at build time).
 The full plan is `docs/repos-and-environments.md` in `quizplayo-docs`.
