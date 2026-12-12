@@ -39,3 +39,22 @@ export function testLine(m: PracticeMade): string {
 
 /** A practice test has this many questions at least and at most (the API refuses others). */
 export const TEST_SIZES = [10, 15, 20, 25, 30] as const;
+
+/** L2: one standard's result returned by GET /api/v1/assignments/{code}/attempts/me/test-results. */
+export interface StandardResult { code: string; correct: number; total: number; level: string }
+
+/** L2: the full per-standard results for a finished practice test. */
+export interface TestResultsView {
+  title: string; correct: number; total: number;
+  byStandard: StandardResult[];
+}
+
+/** L2: human-readable label and CSS class for a mastery level returned by the API. */
+export function masteryLabel(level: string): { text: string; cls: string } {
+  switch (level) {
+    case "MASTERED":    return { text: "Mastered",   cls: "mastery-mastered" };
+    case "SECURE":      return { text: "Secure",     cls: "mastery-secure" };
+    case "DEVELOPING":  return { text: "Developing", cls: "mastery-developing" };
+    default:            return { text: "Beginning",  cls: "mastery-beginning" };
+  }
+}
