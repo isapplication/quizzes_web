@@ -5,6 +5,13 @@ import type { QuestionAudio, ShownPicture } from "@/lib/media";
 import type { ShownBrand } from "@/lib/me";
 import type { AnswerKey, Pick } from "@/lib/questionTypes";
 
+/** G1a: a student's power-up allowance for the current attempt. */
+export interface PowerUpState {
+  available: string[];
+  used: string[];
+  active: string | null;
+}
+
 export interface AssignmentSummary {
   assignmentId: string;
   code: string;
@@ -213,6 +220,8 @@ export interface PlayState {
   attemptsLeft?: number | null;
   /** Arcade (V64): the attempt's world, kept on the server; null when the assignment has no game. */
   arcade?: ArcadeWorld | null;
+  /** G1a: the attempt's power-up allowance; null for K–2 or assignments without an economy grade profile. */
+  powerUpState?: PowerUpState | null;
   /**
    * Hand in at the end (gap 4): the question shown is the one the student is on, at any place; saved lists the places
    * with a saved answer; draft is the saved answer to the question shown, or null.

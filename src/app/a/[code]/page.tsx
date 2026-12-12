@@ -17,7 +17,8 @@ import { AnswerTile } from "@/components/Stage";
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { api, ApiError } from "@/lib/api";
 import { BlanksForm, CategoriseForm, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, SliderForm, TypeAnswerForm } from "@/components/AnswerInputs";
-import { ACTIVITY_TYPES, ActivityAnswer, Answered, dueText, type HandedIn, handInText, nextPlace, PlayInfo, reviewRows, whenText, PlayState, tryText, type TypedAnswer, typedAnswer } from "@/lib/assignments";
+import { ACTIVITY_TYPES, ActivityAnswer, Answered, dueText, type HandedIn, handInText, nextPlace, PlayInfo, reviewRows, whenText, PlayState, tryText, type TypedAnswer, typedAnswer, type PowerUpState } from "@/lib/assignments";
+import { activatePowerUp, POWER_UP_META, TIME_FREEZE_SECONDS, type PowerUpResult } from "@/lib/assignmentPowerUps";
 import { gapCount, keyText, outcomeOf, pickOf } from "@/lib/questionTypes";
 import { awayEpisodes } from "@/lib/focusCheck";
 import { LoadingState } from "@/components/ui/States";
@@ -105,6 +106,9 @@ export default function AssignmentPage() {
   // Hand in at the end (gap 4): the review screen is open; each question's verdict once handed in.
   const [review, setReview] = useState(false);
   const [handed, setHanded] = useState<HandedIn["answers"] | null>(null);
+  // G1a: power-up UI state — which shown choice indexes to dim (fifty_fifty) and extra timer seconds (time_freeze).
+  const [dim, setDim] = useState<number[]>([]);
+  const [frozenSeconds, setFrozenSeconds] = useState(0);
   useOwnerBrand(info?.brand);
   const world: ArcadeWorld | null = (feedback?.state ?? state)?.arcade ?? null;
   const band = lookBand(world?.grade);
@@ -283,6 +287,23 @@ export default function AssignmentPage() {
     if (!feedback) return;
     setState(feedback.state);
     setFeedback(null);
+    setDim([]);
+    setFrozenSeconds(0);
+  }
+
+  async function activatePU(name: string) {
+    if (!key || !state?.question || busy || feedback) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await activatePowerUp(code, key, name);
+      setDim(r.dim);
+      if (name === "time_freeze") setFrozenSeconds((s) => s + TIME_FREEZE_SECONDS);
+      setState((prev) => prev ? { ...prev, powerUpState: r.state } : prev);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not use power-up. Try again.");
+    }
+    setBusy(false);
   }
 
   const handInMode = !!state?.handIn && !state.finished;
@@ -356,7 +377,7 @@ export default function AssignmentPage() {
           </button>
         )}
         {testing && <span className="status-pill">{t("testPill")}</span>}
-        {handInMode && state?.endsAt && <TestClock endsAt={state.endsAt} onUp={() => void handInAll()} />}
+        {handInMode && state?.endsAt && <TestClock endsAt={frozenSeconds > 0 ? new Date(new Date(state.endsAt).getTime() + frozenSeconds * 1000).toISOString() : state.endsAt} onUp={() => void handInAll()} />}
         {state && !handInMode && !state.testMode && <span className="status-pill">{t("points", { n: String((feedback?.state ?? state).score) })}</span>}
         <Link className="btn btn-light pub-leave" href="/">{t("leave")}</Link>
       </div>
@@ -527,6 +548,10 @@ export default function AssignmentPage() {
               <div className="card"><RecordingBox key={"need-" + q.index} code={code} attemptKey={key} index={q.index} required
                                                    onSent={() => setSentRec((s) => [...s, q.index])} /></div>
             )}
+            {/* G1a: power-up bar — shown when the grade profile offers power-ups for this attempt. */}
+            {state.powerUpState && !state.finished && (
+              <PowerUpBar pup={state.powerUpState} busy={busy} onActivate={activatePU} />
+            )}
             {/* Gap 10: a clip to watch first, shown above the question. */}
             {q.video && <SlideMedia video={q.video} title={"Question " + (q.index + 1)} />}
             <PassageView passage={q.passage} />
@@ -541,8 +566,8 @@ export default function AssignmentPage() {
             <QuestionSound audio={q.audio} dark />
             {pick === "one" && (
               <div className="answer-grid">
-                {q.choices.map((c, i) => <AnswerTile key={i} index={i} text={c} picture={q.choiceImages?.[i]} disabled={busy} keyNumber={i + 1}
-                                                     state={draftChoice === i ? "chosen" : undefined} onClick={() => answer({ choice: i })} />)}
+                {q.choices.map((c, i) => <AnswerTile key={i} index={i} text={c} picture={q.choiceImages?.[i]} disabled={busy || dim.includes(i)} keyNumber={i + 1}
+                                                     state={dim.includes(i) ? "dim" : draftChoice === i ? "chosen" : undefined} onClick={() => !dim.includes(i) && answer({ choice: i })} />)}
               </div>
             )}
             {pick === "many" && (
@@ -857,5 +882,32 @@ function Steps({ steps }: { steps: string }) {
         {steps.split("\n").map((line) => line.trim()).filter(Boolean).map((line, i) => <li key={i}>{line}</li>)}
       </ol>
     </details>
+  );
+}
+
+/** G1a: the row of power-up buttons above the question. Only the available unused ones show; the active one is highlighted. */
+function PowerUpBar({ pup, busy, onActivate }: { pup: PowerUpState; busy: boolean; onActivate: (name: string) => void }) {
+  const visible = pup.available.filter((n: string) => !pup.used.includes(n));
+  if (visible.length === 0) return null;
+  return (
+    <div className="power-up-bar" role="group" aria-label="Power-ups">
+      {visible.map((name: string) => {
+        const m = POWER_UP_META[name];
+        const isActive = pup.active === name;
+        return (
+          <button
+            key={name}
+            type="button"
+            className={"power-up-btn" + (isActive ? " power-up-active" : "")}
+            disabled={busy || (pup.active !== null && !isActive)}
+            aria-pressed={isActive}
+            title={m?.desc}
+            onClick={() => !isActive && onActivate(name)}
+          >
+            {m?.label ?? name}
+          </button>
+        );
+      })}
+    </div>
   );
 }

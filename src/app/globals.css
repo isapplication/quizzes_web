@@ -2403,3 +2403,11 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
   .update-slides-table td:nth-child(1)::before { content: "#"; font-weight: 600; }
   .update-slides-table td:nth-child(2) { font-weight: 600; }
 }
+
+/* G1a: power-up bar in solo / assignment play. */
+.power-up-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.power-up-btn { padding: 6px 14px; border-radius: 20px; border: 2px solid var(--pc, #4f46e5); background: transparent;
+  color: var(--pc, #4f46e5); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+.power-up-btn:hover:not(:disabled) { background: var(--pc, #4f46e5); color: #fff; }
+.power-up-btn:disabled { opacity: 0.4; cursor: default; }
+.power-up-active { background: var(--pc, #4f46e5) !important; color: #fff !important; box-shadow: 0 0 0 3px var(--plc, rgba(79,70,229,.35)); }
