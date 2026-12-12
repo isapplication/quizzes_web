@@ -106,7 +106,7 @@ export function deckProblem(file: { name: string; size: number }): string | null
     if (name.endsWith(".ppt")) return "That is an older .ppt file. Open it in PowerPoint and save it as a .pptx file.";
     if (name.endsWith(".key")) return "That is a Keynote file. In Keynote, choose File, Export To, PowerPoint.";
     if (name.endsWith(".odp")) return "In your presentation program, save a copy as a .pptx file, then choose that.";
-    if (name.endsWith(".pdf")) return "A PDF has no slides IS Quiz can read. Choose the PowerPoint deck it was made from.";
+    if (name.endsWith(".pdf")) return "A PDF has no slides. Choose the PowerPoint deck it was made from.";
     return "Choose a PowerPoint .pptx file. From Google Slides, use File, Download, Microsoft PowerPoint (.pptx).";
   }
   if (file.size === 0) return "That file is empty. Choose a deck that has slides in it.";
@@ -131,4 +131,37 @@ export function importSlides(file: File, subject: string, grade: number): Promis
   body.append("subject", subject);
   body.append("grade", String(grade));
   return api<ImportedDeck>("/api/v1/content/quizzes/import-slides", { method: "POST", body });
+}
+
+/** One slide's change when updating slides from a new deck. */
+export interface SlideChange {
+  slideNumber: number;
+  kind: "NEW" | "REPLACED" | "REMOVED";
+  newTitle: string | null;
+  oldTitle: string | null;
+}
+
+/** What the update-slides endpoint returned (preview or applied). */
+export interface SlideUpdate {
+  applied: boolean;
+  slidesInFile: number;
+  slidesReplaced: number;
+  questionsKept: number;
+  changes: SlideChange[];
+}
+
+/** Sends the deck up against an existing quiz and returns the diff without saving anything. */
+export function previewSlideUpdate(quizId: string, file: File): Promise<SlideUpdate> {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("confirm", "false");
+  return api<SlideUpdate>(`/api/v1/content/quizzes/${quizId}/update-slides`, { method: "POST", body });
+}
+
+/** Sends the deck up, replaces the quiz's SLIDE questions with the new slides, and returns the result. */
+export function applySlideUpdate(quizId: string, file: File): Promise<SlideUpdate> {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("confirm", "true");
+  return api<SlideUpdate>(`/api/v1/content/quizzes/${quizId}/update-slides`, { method: "POST", body });
 }

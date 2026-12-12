@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { applyExplanations, explanationsNotice, type ExplanationsProposed } from "@/lib/aiStudio";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
-import { EditorQuestion, Editing, SUBJECTS } from "@/lib/content";
+import { applySlideUpdate, EditorQuestion, Editing, previewSlideUpdate, SUBJECTS, type SlideChange, type SlideUpdate } from "@/lib/content";
 import type { AssignmentSummary } from "@/lib/assignments";
 import { blank, changeType, fromServer, missing, QTYPE_HINT, QTYPE_LABEL, toServer, type QType } from "@/lib/questionTypes";
 import {
@@ -55,6 +55,7 @@ function Editor() {
   const [previewing, setPreviewing] = useState(false);
   const [explaining, setExplaining] = useState(false);
   const [history, setHistory] = useState(false);
+  const [updateSlides, setUpdateSlides] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef<{ quiz: Editing | null; questions: EditorQuestion[] }>({ quiz: null, questions: [] });
 
@@ -218,6 +219,7 @@ function Editor() {
   const notReady = questions.map(missing);
   // Gap 17: the runs of questions that share one passage are multi-part questions.
   const places = partsOf(questions.map((x) => x.payload.passage));
+  const hasSlides = questions.some((q) => q.type === "SLIDE");
   const status = !quiz.published ? "Draft, not published yet" : quiz.unpublishedChanges ? "Changes not published yet" : "Published";
 
   return (
@@ -255,6 +257,12 @@ function Editor() {
               </button>
             )}
             {quiz.published && <Link className="btn btn-light" href={"/teacher/quiz/" + quizId}>Host</Link>}
+            {hasSlides && (
+              <button className="btn btn-light" type="button" onClick={() => setUpdateSlides(true)}
+                      title="Replace this quiz's slides from a new PowerPoint file. Your questions between slides stay.">
+                Update slides
+              </button>
+            )}
             <button className="btn btn-light" type="button" onClick={() => setHistory(true)}
                     title="See every saved version of this quiz, and restore an earlier one onto your draft.">
               History
@@ -270,6 +278,13 @@ function Editor() {
       )}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {notice && <div className="alert alert-success">{notice}</div>}
+      {updateSlides && (
+        <UpdateSlidesPanel
+          quizId={quizId}
+          onClose={() => setUpdateSlides(false)}
+          onApplied={(msg) => { setUpdateSlides(false); setNotice(msg); reload(); }}
+        />
+      )}
 
       <div className="editor">
         <aside className="editor-list card" aria-label="Questions">
@@ -333,6 +348,125 @@ const QTYPE_GROUPS: { label: string; types: QType[] }[] = [
   { label: "Hear from everyone", types: ["POLL", "SCALE", "WORD_CLOUD", "OPEN_ENDED", "DROP_PIN", "BRAINSTORM"] },
   { label: "Teach", types: ["SLIDE"] },
 ];
+
+/** Inline panel for A3: re-upload a .pptx deck to replace the quiz's SLIDE questions in-place. */
+function UpdateSlidesPanel({
+  quizId,
+  onClose,
+  onApplied,
+}: {
+  quizId: string;
+  onClose: () => void;
+  onApplied: (notice: string) => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<SlideUpdate | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function doPreview() {
+    if (!file) return;
+    setLoading(true);
+    setErr(null);
+    setPreview(null);
+    try {
+      setPreview(await previewSlideUpdate(quizId, file));
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Something went wrong. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function doApply() {
+    if (!file) return;
+    setLoading(true);
+    setErr(null);
+    try {
+      const result = await applySlideUpdate(quizId, file);
+      onApplied(
+        `Slides updated — ${result.slidesInFile} slide${result.slidesInFile === 1 ? "" : "s"} imported, ${result.questionsKept} question${result.questionsKept === 1 ? "" : "s"} kept.`,
+      );
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Something went wrong. Try again.");
+      setLoading(false);
+    }
+  }
+
+  function kindLabel(c: SlideChange): string {
+    if (c.kind === "NEW") return "New";
+    if (c.kind === "REMOVED") return "Removed";
+    return c.newTitle === c.oldTitle ? "Unchanged" : "Updated";
+  }
+
+  return (
+    <div className="card update-slides-panel" role="region" aria-label="Update slides">
+      <div className="update-slides-head">
+        <h3 style={{ margin: 0 }}>Update slides from a new file</h3>
+        <button type="button" className="btn-icon" onClick={onClose} aria-label="Close">×</button>
+      </div>
+      <p className="hint" style={{ marginTop: 4 }}>
+        Choose a new .pptx file. The quiz&#39;s slides are replaced in order; questions between slides stay.
+        A large deck can take a minute — keep this page open.
+      </p>
+      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <input
+          type="file"
+          accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+          onChange={(e) => { setFile(e.target.files?.[0] ?? null); setPreview(null); setErr(null); }}
+          disabled={loading}
+          aria-label="PowerPoint file"
+        />
+        <button
+          type="button"
+          className="btn btn-light"
+          onClick={doPreview}
+          disabled={!file || loading}
+        >
+          {loading && !preview ? "Previewing…" : "Preview changes"}
+        </button>
+      </div>
+      {err && <div className="alert alert-danger" role="alert" style={{ marginTop: 8 }}>{err}</div>}
+      {preview && (
+        <div className="update-slides-preview">
+          <p style={{ margin: "12px 0 8px" }}>
+            <strong>{preview.slidesInFile}</strong> slide{preview.slidesInFile === 1 ? "" : "s"} in the new file
+            {" · "}
+            <strong>{preview.questionsKept}</strong> question{preview.questionsKept === 1 ? "" : "s"} kept
+          </p>
+          <table className="update-slides-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Change</th>
+                <th>New title</th>
+                <th>Old title</th>
+              </tr>
+            </thead>
+            <tbody>
+              {preview.changes.map((c) => (
+                <tr key={c.slideNumber} className={`slide-change-${c.kind.toLowerCase()}`}>
+                  <td>{c.slideNumber}</td>
+                  <td>{kindLabel(c)}</td>
+                  <td>{c.newTitle ?? <em className="muted">—</em>}</td>
+                  <td>{c.oldTitle ?? <em className="muted">—</em>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="row" style={{ gap: 8, marginTop: 12 }}>
+            <button type="button" className="btn btn-primary" onClick={doApply} disabled={loading}>
+              {loading ? "Applying…" : "Apply changes"}
+            </button>
+            <button type="button" className="btn btn-light" onClick={onClose} disabled={loading}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** "Add a question": multiple choice in one click, every other type in a grouped panel with a line on each. */
 function AddQuestion({ onAdd }: { onAdd: (t: QType) => void }) {
