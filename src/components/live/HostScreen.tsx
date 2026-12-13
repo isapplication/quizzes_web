@@ -495,7 +495,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         }
       });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not load this class's seating chart.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not load this class's seating chart.");
     }
     setSeating(false);
   }

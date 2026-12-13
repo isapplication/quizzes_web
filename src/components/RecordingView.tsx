@@ -36,12 +36,12 @@ function Item({ path, number, kind, onChanged }: { path: string; number: number;
 
   async function show() {
     setProblem(null);
-    try { setUrl(await fetchBlobUrl(path)); } catch (e) { setProblem(e instanceof ApiError ? e.message : "Quizplayo could not open it."); }
+    try { setUrl(await fetchBlobUrl(path)); } catch (e) { setProblem(e instanceof ApiError ? e.message : "Quiz could not open it."); }
   }
 
   async function remove() {
     if (!window.confirm("Remove this " + kindLabel(kind).toLowerCase() + "? The student's file is deleted and cannot be brought back.")) return;
-    try { await api(path, { method: "DELETE" }); onChanged(); } catch (e) { setProblem(e instanceof ApiError ? e.message : "Quizplayo could not remove it."); }
+    try { await api(path, { method: "DELETE" }); onChanged(); } catch (e) { setProblem(e instanceof ApiError ? e.message : "Quiz could not remove it."); }
   }
 
   return (

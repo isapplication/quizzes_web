@@ -25,7 +25,7 @@ function LibraryWorksheet() {
 
   useEffect(() => {
     api<LibraryDetail>("/api/v1/library/quizzes/" + id).then(setDetail)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this quiz."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load this quiz."));
   }, [id]);
 
   if (error) return <ErrorState message={error} />;

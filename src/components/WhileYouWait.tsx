@@ -8,7 +8,7 @@ import { MINI_GAMES, MiniGameKey } from "@/lib/miniGames";
 
 /**
  * Gap 36 and Part run P5: "Play while you wait" for a student who has finished early. Closed until they open it; then they
- * choose one of three small games of Quizplayo's own. Nothing is saved or sent. The teacher's mini-game switch hides it all.
+ * choose one of three small games of Quiz's own. Nothing is saved or sent. The teacher's mini-game switch hides it all.
  */
 export function WhileYouWait() {
   const id = useId();

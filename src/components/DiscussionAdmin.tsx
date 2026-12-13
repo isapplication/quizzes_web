@@ -17,13 +17,13 @@ export function DiscussionAdmin({ assignmentId, allowed }: { assignmentId: strin
   const path = "/api/v1/assignments/" + assignmentId;
 
   const load = useCallback(() => {
-    api<View>(path + "/discussion").then(setView).catch((e: unknown) => setProblem(e instanceof ApiError ? e.message : "Quizplayo could not load the discussion."));
+    api<View>(path + "/discussion").then(setView).catch((e: unknown) => setProblem(e instanceof ApiError ? e.message : "Quiz could not load the discussion."));
   }, [path]);
   useEffect(load, [load]);
 
   async function run(action: () => Promise<unknown>) {
     setProblem(null);
-    try { await action(); load(); } catch (e) { setProblem(e instanceof ApiError ? e.message : "Quizplayo could not save that. Try again."); }
+    try { await action(); load(); } catch (e) { setProblem(e instanceof ApiError ? e.message : "Quiz could not save that. Try again."); }
   }
 
   if (!view) return problem ? <p className="field-error" role="alert">{problem}</p> : null;

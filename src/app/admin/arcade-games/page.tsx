@@ -33,11 +33,11 @@ function ArcadeGames() {
   useEffect(() => {
     if (!isSchoolAdmin(me)) return;
     api<Allowed>("/api/v1/admin/arcade-games").then(setData)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the arcade games."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the arcade games."));
   }, [me]);
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">Arcade games are a choice for your school&apos;s Quizplayo admins.</div>;
+    return <div className="alert alert-danger">Arcade games are a choice for your school&apos;s Quiz admins.</div>;
   }
 
   async function toggle(game: string, on: boolean) {
@@ -51,7 +51,7 @@ function ArcadeGames() {
       setData(next);
       setSaved(true);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save that.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not save that.");
     } finally {
       setBusy(false);
     }

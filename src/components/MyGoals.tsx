@@ -19,7 +19,7 @@ export function MyGoals({ heading = "My goals" }: { heading?: string } = {}) {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api<Goal[]>("/api/v1/me/goals").then(setGoals)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your goals."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your goals."));
   }, []);
 
   async function change(path: string, init: { method: string; body?: unknown }) {
@@ -29,7 +29,7 @@ export function MyGoals({ heading = "My goals" }: { heading?: string } = {}) {
       setGoals(await api<Goal[]>(path, init));
       return true;
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save your goal. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not save your goal. Try again.");
       return false;
     } finally {
       setBusy(false);

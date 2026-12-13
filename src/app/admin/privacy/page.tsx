@@ -20,7 +20,7 @@ export default function PrivacyRoute() {
 }
 
 /**
- * Privacy (differentiators-wave1-plan.md, F8a and F8b): how long Quizplayo keeps each kind of data at this school (a
+ * Privacy (differentiators-wave1-plan.md, F8a and F8b): how long Quiz keeps each kind of data at this school (a
  * school may shorten a period, never lengthen it), the school's privacy page written from its real settings, the
  * switch that makes it public, and the data processing agreement. A student's own data is downloaded or erased from
  * People.
@@ -34,9 +34,9 @@ function Privacy() {
 
   useEffect(() => {
     api<Periods>("/api/v1/admin/retention").then(setPeriods)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load how long data is kept."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load how long data is kept."));
     api<AdminPrivacy>("/api/v1/admin/privacy").then(setView)
-      .catch((e: unknown) => setViewError(e instanceof ApiError ? e.message : "Quizplayo could not load your privacy page."));
+      .catch((e: unknown) => setViewError(e instanceof ApiError ? e.message : "Quiz could not load your privacy page."));
   }, []);
 
   // The page's "How long it is kept" follows the periods, so it is read again after they change.
@@ -46,11 +46,11 @@ function Privacy() {
   }
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">Privacy settings are for your school&apos;s Quizplayo admins.</div>;
+    return <div className="alert alert-danger">Privacy settings are for your school&apos;s Quiz admins.</div>;
   }
   return (
     <div className="stack">
-      <PageHeader title="Privacy" description="How long Quizplayo keeps your students' data, your school's privacy page, and the data processing agreement." />
+      <PageHeader title="Privacy" description="How long Quiz keeps your students' data, your school's privacy page, and the data processing agreement." />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {!periods && !error && <LoadingState rows={3} label="Loading how long data is kept" />}
       {periods && <RetentionForm periods={periods} onSaved={periodsSaved} />}
@@ -109,7 +109,7 @@ function PageSettings({ view, onSaved }: { view: AdminPrivacy; onSaved: (v: Admi
       setEmail(saved.settings.contactEmail ?? "");
       toast(saved.settings.publicPage ? "Saved. Your privacy page is public." : "Saved. Your privacy page is not public.");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not save the privacy page settings. Try again.");
+      setError(err instanceof ApiError ? err.message : "Quiz could not save the privacy page settings. Try again.");
     } finally {
       setBusy(false);
     }
@@ -119,7 +119,7 @@ function PageSettings({ view, onSaved }: { view: AdminPrivacy; onSaved: (v: Admi
     <form className="card stack" aria-labelledby={id} onSubmit={save} noValidate>
       <h2 id={id}>Your privacy page</h2>
       <p className="muted">
-        Quizplayo writes this page from your school&apos;s real settings, so it changes when they do. Parents can read it
+        Quiz writes this page from your school&apos;s real settings, so it changes when they do. Parents can read it
         once you make it public.
       </p>
       <FloatingInput id={id + "name"} label="Data-protection contact" type="text" value={name} maxLength={120}
@@ -158,7 +158,7 @@ function AgreementCard({ view, onAccepted }: { view: AdminPrivacy; onAccepted: (
       onAccepted(await api<AdminPrivacy>("/api/v1/admin/privacy/agreement/accept", { method: "POST", body: { version: a.version } }));
       toast("Accepted. Thank you.");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not record your acceptance. Try again.");
+      setError(err instanceof ApiError ? err.message : "Quiz could not record your acceptance. Try again.");
     } finally {
       setBusy(false);
     }
@@ -221,7 +221,7 @@ function RetentionForm({ periods, onSaved }: { periods: Periods; onSaved: (p: Pe
       onSaved(saved);
       toast("Saved. The shorter periods apply from tonight.");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not save the periods. Try again.");
+      setError(err instanceof ApiError ? err.message : "Quiz could not save the periods. Try again.");
     } finally {
       setBusy(false);
     }
@@ -239,7 +239,7 @@ function RetentionForm({ periods, onSaved }: { periods: Periods; onSaved: (p: Pe
   return (
     <form className="card stack" aria-labelledby={id} onSubmit={save} noValidate>
       <h2 id={id}>How long data is kept</h2>
-      <p className="muted">You can make each period shorter than Quizplayo&apos;s, never longer. Leave a box empty to keep Quizplayo&apos;s period.</p>
+      <p className="muted">You can make each period shorter than Quiz&apos;s, never longer. Leave a box empty to keep Quiz&apos;s period.</p>
       {rows.map((r) => (
         <div className="field" key={r.key}>
           <label htmlFor={id + r.key}>{r.label}</label>

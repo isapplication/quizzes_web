@@ -63,7 +63,7 @@ export function TeacherCourses({ assignments }: { assignments: AssignmentSummary
       setTitle(""); setPicked([]); setInOrder(false);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not make that course.");
+      setError(err instanceof ApiError ? err.message : "Quiz could not make that course.");
     } finally {
       setBusy(false);
     }
@@ -73,7 +73,7 @@ export function TeacherCourses({ assignments }: { assignments: AssignmentSummary
       await api("/api/v1/course-sequences/" + c.courseId + "/in-order", { method: "PUT", body: { on: !c.inOrder } });
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not change that course.");
+      setError(err instanceof ApiError ? err.message : "Quiz could not change that course.");
     }
   }
   async function remove(courseId: string) {
@@ -81,7 +81,7 @@ export function TeacherCourses({ assignments }: { assignments: AssignmentSummary
       await api("/api/v1/course-sequences/" + courseId, { method: "DELETE" });
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not delete that course.");
+      setError(err instanceof ApiError ? err.message : "Quiz could not delete that course.");
     }
   }
   if (assignments.length < 2 && courses.length === 0) return null;

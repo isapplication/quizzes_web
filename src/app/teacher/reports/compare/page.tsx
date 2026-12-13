@@ -35,7 +35,7 @@ function Compare() {
       ...games.filter(reportableGame).map((g) => ({ at: g.createdAt, item: { assignmentId: g.gameId, title: g.quizTitle,
         classCode: g.classCode, quizKey: g.quizKey ?? undefined, finished: g.players, kind: "game" } as Assigned })),
     ].sort((x, y) => x.at.localeCompare(y.at)).map((x) => x.item)))
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your assignments."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your assignments."));
   }, []);
 
   async function show(g: QuizGroup) {
@@ -50,7 +50,7 @@ function Compare() {
           .then((r) => ({ classCode: a.classCode as string, attempts: r.attempts, questions: r.questions }))));
       setTable(compareClasses(results));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not compare those classes. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not compare those classes. Try again.");
     }
   }
 

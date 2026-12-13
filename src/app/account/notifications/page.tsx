@@ -14,7 +14,7 @@ export default function NotificationsRoute() {
 
   useEffect(() => {
     api<{ on: boolean }>("/api/v1/me/weekly-digest").then((w) => setOn(w.on))
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your email setting."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your email setting."));
   }, []);
 
   async function change(next: boolean) {
@@ -24,7 +24,7 @@ export default function NotificationsRoute() {
       const w = await api<{ on: boolean }>("/api/v1/me/weekly-digest", { method: "PUT", body: { on: next } });
       setOn(w.on);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not change this setting. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not change this setting. Try again.");
     } finally {
       setBusy(false);
     }
@@ -33,7 +33,7 @@ export default function NotificationsRoute() {
   return (
     <AppFrame>
       <div className="stack">
-        <PageHeader title="Email notifications" description="Choose which emails Quizplayo sends you." />
+        <PageHeader title="Email notifications" description="Choose which emails Quiz sends you." />
         <section className="card stack" aria-labelledby={id}>
           <h3 id={id}>Weekly class digest</h3>
           <label className="check">

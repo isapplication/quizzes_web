@@ -25,7 +25,7 @@ function QuizWorksheet() {
 
   useEffect(() => {
     api<QuizView>("/api/v1/content/quizzes/" + quizId).then(setView)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this quiz."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load this quiz."));
   }, [quizId]);
 
   if (error) return <ErrorState message={error} />;

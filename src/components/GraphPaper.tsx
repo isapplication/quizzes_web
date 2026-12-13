@@ -67,7 +67,7 @@ export function GraphPaper({ onPicture }: { onPicture: (p: MediaRef) => void }) 
       const up = await uploadPicture(await draw(r));
       onPicture({ mediaId: up.mediaId, alt: graphAlt(r), url: up.url, width: up.width, height: up.height });
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not make that graph. Please try again.");
+      setProblem(e instanceof ApiError ? e.message : "Quiz could not make that graph. Please try again.");
     } finally {
       setBusy(false);
     }

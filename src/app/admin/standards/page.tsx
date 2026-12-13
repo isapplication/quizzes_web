@@ -33,12 +33,12 @@ function Standards() {
 
   function load() {
     api<SetSummary[]>("/api/v1/standard-sets").then(setSets)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the standard sets."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the standard sets."));
   }
   useEffect(load, []);
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">Standard sets are for your school&apos;s Quizplayo admins.</div>;
+    return <div className="alert alert-danger">Standard sets are for your school&apos;s Quiz admins.</div>;
   }
 
   async function remove(s: SetSummary) {
@@ -54,7 +54,7 @@ function Standards() {
       if (replacing?.setId === s.setId) setReplacing(null);
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not delete this set. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not delete this set. Try again.");
     }
   }
 
@@ -88,7 +88,7 @@ function Standards() {
       {sets && builtIn.length > 0 && (
         <section className="card stack" aria-labelledby="built-in-sets">
           <h2 id="built-in-sets">Built-in sets</h2>
-          <p className="muted">Ready for every school. The Quizplayo team keeps them up to date.</p>
+          <p className="muted">Ready for every school. The Quiz team keeps them up to date.</p>
           <SetTable sets={builtIn} caption="Built-in standard sets" />
         </section>
       )}
@@ -146,7 +146,7 @@ function ImportSet({ replacing, onSaved, onCancel }: { replacing: SetSummary | n
         onSaved();
       }
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not read this file. Check it and try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not read this file. Check it and try again.");
     } finally {
       setBusy(false);
     }

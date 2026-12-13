@@ -35,7 +35,7 @@ export function QuizVersionHistory({ quizId, onClose, onRestored }: {
   useEffect(() => {
     api<QuizVersion[]>("/api/v1/content/quizzes/" + quizId + "/versions")
       .then(setVersions)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this quiz's version history."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load this quiz's version history."));
   }, [quizId]);
 
   async function restore(v: QuizVersion) {
@@ -46,7 +46,7 @@ export function QuizVersionHistory({ quizId, onClose, onRestored }: {
       onRestored();
       dialog.current?.close();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not restore this version. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not restore this version. Try again.");
       setRestoring(null);
     }
   }

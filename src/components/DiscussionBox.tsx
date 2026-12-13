@@ -40,7 +40,7 @@ export function DiscussionBox({ code, attemptKey, index }: { code: string; attem
       setData((d) => (d ? { ...d, comments: [...d.comments, c] } : d));
       setText("");
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not post your comment. Try again.");
+      setProblem(e instanceof ApiError ? e.message : "Quiz could not post your comment. Try again.");
     } finally {
       setBusy(false);
     }

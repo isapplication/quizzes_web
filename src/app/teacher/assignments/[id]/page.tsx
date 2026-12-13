@@ -85,7 +85,7 @@ function Results() {
       toast("Duplicated to class " + duplicateClass + ".");
       router.push("/teacher/assignments/" + made.assignmentId);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not duplicate this assignment.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not duplicate this assignment.");
     } finally {
       setDuplicating(false);
     }
@@ -111,7 +111,7 @@ function Results() {
       toast("Assigned again, due in a week.");
       router.push("/teacher/assignments/" + made.assignmentId);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not assign this again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not assign this again.");
     } finally {
       setAssigningAgain(false);
     }

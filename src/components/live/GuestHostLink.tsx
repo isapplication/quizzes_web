@@ -20,7 +20,7 @@ export function GuestHostLink({ pin }: { pin: string }) {
       const r = await api<{ key: string }>(`/api/v1/live/games/${pin}/guest-host`, { method: "POST", body: {} });
       setLink(hostLink(window.location.origin, pin, r.key));
     } catch (e) {
-      setMessage(e instanceof ApiError ? e.message : "Quizplayo could not make the host link. Please try again.");
+      setMessage(e instanceof ApiError ? e.message : "Quiz could not make the host link. Please try again.");
     }
     setBusy(false);
   }
@@ -33,7 +33,7 @@ export function GuestHostLink({ pin }: { pin: string }) {
       setLink(null);
       setMessage("The host link has ended.");
     } catch (e) {
-      setMessage(e instanceof ApiError ? e.message : "Quizplayo could not end the host link. Please try again.");
+      setMessage(e instanceof ApiError ? e.message : "Quiz could not end the host link. Please try again.");
     }
     setBusy(false);
   }

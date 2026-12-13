@@ -27,10 +27,10 @@ function Challenges() {
   useEffect(() => {
     if (!isSchoolAdmin(me)) return;
     api<SchoolMonths>("/api/v1/school/challenges").then(setData)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the monthly challenges."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the monthly challenges."));
   }, [me]);
 
-  if (!isSchoolAdmin(me)) return <div className="alert alert-danger">Monthly challenges are for your school&apos;s Quizplayo admins.</div>;
+  if (!isSchoolAdmin(me)) return <div className="alert alert-danger">Monthly challenges are for your school&apos;s Quiz admins.</div>;
   return (
     <div className="stack">
       <PageHeader title="Monthly challenges" />
@@ -69,7 +69,7 @@ function MonthRow({ month, min, max, onSaved }: { month: SchoolMonth; min: numbe
       setSaved(true);
       onSaved(next);
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not save that month. Try again.");
+      setProblem(e instanceof ApiError ? e.message : "Quiz could not save that month. Try again.");
     } finally {
       setBusy(false);
     }

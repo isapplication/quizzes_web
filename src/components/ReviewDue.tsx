@@ -21,7 +21,7 @@ export function ReviewDue({ classCode }: { classCode: string }) {
     try {
       setMade(await api<PracticeMade>("/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/review", { method: "POST", body: {} }));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not make the review. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not make the review. Try again.");
     } finally {
       setBusy(false);
     }

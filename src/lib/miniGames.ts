@@ -1,6 +1,6 @@
 /**
  * Part run P5: two more "While you wait" games for a student who has finished early, beside Lantern echo (gap 36). Both are
- * Quizplayo's own designs, keep nothing on the server and send nothing anywhere. Pure rules, so they are tested; the
+ * Quiz's own designs, keep nothing on the server and send nothing anywhere. Pure rules, so they are tested; the
  * random source is passed in.
  */
 

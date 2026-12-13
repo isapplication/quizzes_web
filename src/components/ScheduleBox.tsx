@@ -29,7 +29,7 @@ export function ScheduleBox({ a, onSaved }: { a: AssignmentSummary; onSaved: (a:
         body: { opensAt: opened ? null : fromLocalInput(opens), dueAt: fromLocalInput(due), allowLate: !!due && allowLate },
       }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not save the schedule. Please try again.");
+      setError(err instanceof ApiError ? err.message : "Quiz could not save the schedule. Please try again.");
     }
     setBusy(false);
   }

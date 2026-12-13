@@ -36,7 +36,7 @@ export function SoloArcade({ heading = "Practise on my own" }: { heading?: strin
       const made = await api<PracticeMade>("/api/v1/me/solo", { method: "POST", body: { standard: code, game } });
       router.push("/a/" + encodeURIComponent(made.code));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not start your practice. Try again.");
+      setError(err instanceof ApiError ? err.message : "Quiz could not start your practice. Try again.");
       setBusy(false);
     }
   }

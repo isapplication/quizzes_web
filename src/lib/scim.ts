@@ -4,7 +4,7 @@ export interface ScimOverview { path: string; tokens: ScimToken[] }
 
 export const MAX_LIVE_TOKENS = 5;
 
-/** The address an identity provider calls: where Quizplayo is open, plus the SCIM path. */
+/** The address an identity provider calls: where Quiz is open, plus the SCIM path. */
 export function scimUrl(origin: string, path: string): string {
   return origin.replace(/\/+$/, "") + path;
 }

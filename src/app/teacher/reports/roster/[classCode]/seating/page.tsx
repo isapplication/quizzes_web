@@ -52,7 +52,7 @@ function SeatingEditor() {
       const assigned: Record<string, number> = {};
       c.groups.forEach((group, i) => { group.forEach((seat) => { assigned[seat.userId] = i + 1; }); });
       setGroupOf(assigned);
-    }).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this class's seating chart."));
+    }).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load this class's seating chart."));
   }, [classCode]);
 
   function setGroup(userId: string, group: number) {
@@ -73,7 +73,7 @@ function SeatingEditor() {
       await api("/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/seating", { method: "PUT", body: { groups } });
       toast("Seating chart saved.");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save this seating chart.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not save this seating chart.");
     }
     setSaving(false);
   }

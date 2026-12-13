@@ -216,7 +216,7 @@ function People() {
       await downloadFile(`/api/v1/admin/people/${p.userId}/export`, studentDataFileName(p.name));
       toast(`${p.name}'s data was downloaded.`);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not prepare this student's data. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not prepare this student's data. Try again.");
     }
   }
 
@@ -243,7 +243,7 @@ function People() {
       toast(`${p.name} is archived and will be erased ${erasureLabel(r.eraseAfter)}.`);
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not erase this student. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not erase this student. Try again.");
     }
   }
 
@@ -261,7 +261,7 @@ function People() {
       toast(`${p.name} will not be erased. They stay archived until you restore them.`);
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not cancel the erasure. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not cancel the erasure. Try again.");
     }
   }
 

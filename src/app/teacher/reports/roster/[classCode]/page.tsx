@@ -37,7 +37,7 @@ function RosterCard() {
 
   useEffect(() => {
     api<Roster>("/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/roster").then(setRoster)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the roster."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the roster."));
   }, [classCode]);
 
   if (error) return <ErrorState message={error} />;

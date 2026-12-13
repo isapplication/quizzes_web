@@ -20,7 +20,7 @@ export function TimeLimitAdmin({ assignmentId }: { assignmentId: string }) {
 
   const load = useCallback(() => {
     api<View>(path).then((v) => { setView(v); setText(v.minutes == null ? "" : String(v.minutes)); })
-      .catch((e: unknown) => setProblem(e instanceof ApiError ? e.message : "Quizplayo could not load this setting."));
+      .catch((e: unknown) => setProblem(e instanceof ApiError ? e.message : "Quiz could not load this setting."));
   }, [path]);
   useEffect(load, [load]);
 
@@ -35,7 +35,7 @@ export function TimeLimitAdmin({ assignmentId }: { assignmentId: string }) {
       setSaved(true);
       load();
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not save that. Try again.");
+      setProblem(e instanceof ApiError ? e.message : "Quiz could not save that. Try again.");
     }
   }
 

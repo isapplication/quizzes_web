@@ -21,7 +21,7 @@ export function VersionsAdmin({ assignmentId }: { assignmentId: string }) {
   const path = "/api/v1/assignments/" + assignmentId + "/versions";
 
   const load = useCallback(() => {
-    api<View>(path).then(setView).catch((e: unknown) => setProblem(e instanceof ApiError ? e.message : "Quizplayo could not load the versions."));
+    api<View>(path).then(setView).catch((e: unknown) => setProblem(e instanceof ApiError ? e.message : "Quiz could not load the versions."));
   }, [path]);
   useEffect(load, [load]);
 
@@ -45,7 +45,7 @@ export function VersionsAdmin({ assignmentId }: { assignmentId: string }) {
       setSaved(true);
       load();
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not save that. Try again.");
+      setProblem(e instanceof ApiError ? e.message : "Quiz could not save that. Try again.");
     }
   }
 

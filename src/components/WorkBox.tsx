@@ -27,7 +27,7 @@ export function WorkBox({ code, attemptKey, index }: { code: string; attemptKey:
       await api("/api/v1/assignments/play/" + code + "/work", { method: "POST", body: { attemptKey, index, text: r.text } });
       setSaved(true);
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not save your working. Try again.");
+      setProblem(e instanceof ApiError ? e.message : "Quiz could not save your working. Try again.");
     } finally {
       setBusy(false);
     }

@@ -28,7 +28,7 @@ const STEPS = [
 
 const FAQ = [
   { q: "Do students need an account?", a: "No. For a live game they type the PIN and a nickname. For homework they open a link; a signed-in student carries on from any device, a guest plays with a nickname." },
-  { q: "Is it really free?", a: "Every teacher and student uses every mode, question type, AI Studio and the library free. Schools on Quizplayo get their own page, portal sign-in and school reports at no cost." },
+  { q: "Is it really free?", a: "Every teacher and student uses every mode, question type, AI Studio and the library free. Schools on Quiz get their own page, portal sign-in and school reports at no cost." },
   { q: "Does AI write the questions?", a: "AI drafts them and a second check answers each one without the key. Nothing reaches a student until a teacher approves it. Topic text is treated as data, never as instructions." },
   { q: "Does the game change grades?", a: "No. Scores, percent right, reports and the gradebook come from the answers exactly as always. Oasis water and buildings are game currency only." },
   { q: "What about younger children?", a: "Kindergarten to Grade 2 get the picture-book look, read-aloud questions, a mascot, and an oasis that grows by itself with every right answer, with no spending choices." },

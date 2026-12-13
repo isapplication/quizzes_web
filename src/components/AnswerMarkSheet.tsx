@@ -14,7 +14,7 @@ export function AnswerMarkSheet({ assignmentId, attemptId, onSaved }: { assignme
   const base = "/api/v1/assignments/" + assignmentId + "/attempts/" + attemptId + "/answers";
   useEffect(() => {
     api<AnswerSheet>(base).then(setSheet)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the answers."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the answers."));
   }, [base]);
 
   if (error) return <p className="field-error" role="alert">{error}</p>;
@@ -48,7 +48,7 @@ function MarkRow({ answer, path, onSaved }: { answer: MarkedAnswer; path: string
     try {
       onSaved(await api<AnswerSheet>(path, { method: "PUT", body: r.body }));
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not save that mark. Try again.");
+      setProblem(e instanceof ApiError ? e.message : "Quiz could not save that mark. Try again.");
     } finally {
       setBusy(false);
     }

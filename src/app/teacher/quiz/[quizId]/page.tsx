@@ -75,7 +75,7 @@ function Quiz() {
       setPracticeLink(made);
       setPracticeLinkCopied(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Quizplayo could not make a practice link for this quiz.");
+      setError(e instanceof Error ? e.message : "Quiz could not make a practice link for this quiz.");
     } finally {
       setMakingPracticeLink(false);
     }

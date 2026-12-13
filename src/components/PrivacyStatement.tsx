@@ -14,7 +14,7 @@ export function PrivacyStatement({ page, children, inPage = false }: {
   return (
     <article className="card stack privacy-doc" aria-labelledby="privacy-title">
       <div className="stack">
-        <Title id="privacy-title">How {page.schoolName} uses student data in Quizplayo</Title>
+        <Title id="privacy-title">How {page.schoolName} uses student data in Quiz</Title>
         <p className="privacy-meta">Written from the school&apos;s settings on {shortDate(page.writtenAt)}.</p>
       </div>
       {page.sections.map((s) => (

@@ -15,7 +15,7 @@ export function MyChallenge({ heading = (name: string) => name + " challenge" }:
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api<Challenge>("/api/v1/me/challenge").then(setC)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this month's challenge."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load this month's challenge."));
   }, []);
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;

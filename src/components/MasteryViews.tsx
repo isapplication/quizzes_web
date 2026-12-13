@@ -58,7 +58,7 @@ export function ClassMasteryPanel({ classCode, from, to }: { classCode: string; 
     setData(null);
     setError(null);
     api<ClassMastery>(withQuery("/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/mastery", rangeQuery({ from, to }))).then(setData)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the mastery for this class."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the mastery for this class."));
   }, [classCode, from, to]);
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
@@ -160,7 +160,7 @@ export function StudentStandardsList({ studentId, from, to, own, hideWhenEmpty, 
     setError(null);
     const path = own ? "/api/v1/reports/me/mastery" : "/api/v1/reports/students/" + studentId + "/mastery";
     api<StudentStandards>(withQuery(path, rangeQuery({ from, to }))).then(setData)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the standards."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the standards."));
     const prev = compare ? previousRange(from, to) : null;
     // Last year's levels are extra: if they cannot be loaded, the column simply stays empty.
     if (prev) api<StudentStandards>(withQuery(path, rangeQuery(prev))).then(setBefore).catch(() => setBefore(null));
@@ -247,7 +247,7 @@ function PractiseWeak({ data, from, to }: { data: ClassMastery; from: string; to
       setMade(m);
       setChosen([]);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not make the practice. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not make the practice. Try again.");
     } finally {
       setBusy(false);
     }
@@ -291,7 +291,7 @@ function WeeklyPractice({ classCode }: { classCode: string }) {
     setOn(null);
     setError(null);
     api<{ on: boolean }>(path).then((w) => setOn(w.on))
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the weekly practice setting."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the weekly practice setting."));
   }, [path]);
 
   async function change(next: boolean) {
@@ -301,7 +301,7 @@ function WeeklyPractice({ classCode }: { classCode: string }) {
       const w = await api<{ on: boolean }>(path, { method: "PUT", body: { on: next } });
       setOn(w.on);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not change the weekly practice. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not change the weekly practice. Try again.");
     } finally {
       setBusy(false);
     }

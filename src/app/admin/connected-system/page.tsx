@@ -158,7 +158,7 @@ function ConnectedSystem() {
                          autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           <div className="field wide">
             <p className="hint adm-hint-above" id="cs-events-hint">
-              Quizplayo tells your school&apos;s system here when a class game opens and ends, so it can let that class know.
+              Quiz tells your school&apos;s system here when a class game opens and ends, so it can let that class know.
             </p>
             <FloatingInput id="cs-events" label="Events address (optional)" type="url" value={form.eventsUrl}
                            aria-describedby="cs-events-hint" onChange={(e) => setForm({ ...form, eventsUrl: e.target.value })}

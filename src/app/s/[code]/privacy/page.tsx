@@ -24,7 +24,7 @@ export default function PublicPrivacy({ params }: { params: Promise<{ code: stri
         // The school's colours are a nicety: the page shows without them.
         api<SchoolLook>(base).then((s) => { applyTheme(s.theme ?? {}); applyIcon(s.brand?.iconUrl); }).catch(() => undefined);
       })
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load this privacy page. Check your connection and try again."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load this privacy page. Check your connection and try again."));
   }, [code]);
 
   return (

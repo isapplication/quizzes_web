@@ -17,7 +17,7 @@ export function MyAnswerReview({ assignmentId, attemptId }: { assignmentId: stri
   useEffect(() => {
     api<AnswerSheet>("/api/v1/assignments/" + assignmentId + "/attempts/" + attemptId + "/answers/mine")
       .then(setSheet)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your answers."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your answers."));
   }, [assignmentId, attemptId]);
 
   if (error) return <p className="field-error" role="alert">{error}</p>;

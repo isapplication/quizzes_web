@@ -31,7 +31,7 @@ export function DueReviewShelf({ heading = "Due for review" }: { heading?: strin
       const made = await api<PracticeMade>("/api/v1/me/review", { method: "POST" });
       router.push("/a/" + encodeURIComponent(made.code));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Quizplayo could not start your review. Try again.");
+      setError(err instanceof ApiError ? err.message : "Quiz could not start your review. Try again.");
       setBusy(false);
     }
   }

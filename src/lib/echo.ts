@@ -1,7 +1,7 @@
 /**
  * Gap 36: "Lantern echo", a small memory game for a student who has finished early. Four lanterns, each with its own shape and
  * name (colour is never the only cue). The lanterns light up in an order; the student repeats it. Each round adds one. It is
- * Quizplayo's own design, keeps no score on the server and sends nothing anywhere. Pure rules, so they are tested.
+ * Quiz's own design, keeps no score on the server and sends nothing anywhere. Pure rules, so they are tested.
  */
 export const LANTERNS = [
   { id: 0, name: "Circle", shape: "●" },

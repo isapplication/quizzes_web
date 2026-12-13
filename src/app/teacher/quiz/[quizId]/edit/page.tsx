@@ -206,7 +206,7 @@ function Editor() {
       if (tab) tab.location.href = made.link; else window.open(made.link, "_blank");
     } catch (e) {
       if (tab) tab.close();
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not start a preview for this quiz. Please try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not start a preview for this quiz. Please try again.");
     }
     setPreviewing(false);
   }

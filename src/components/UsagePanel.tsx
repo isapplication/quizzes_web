@@ -2,7 +2,7 @@
 
 /**
  * Usage and adoption for the school admin (reports-over-time-plan.md, item C): how many teachers and students are
- * registered and active, how that moves week by week, which teachers have made Quizplayo a habit, and the quizzes used
+ * registered and active, how that moves week by week, which teachers have made Quiz a habit, and the quizzes used
  * most. Counts and teacher names only; a student's name never appears here.
  */
 import { useEffect, useId, useState } from "react";

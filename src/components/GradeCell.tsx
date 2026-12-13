@@ -36,7 +36,7 @@ export function GradeCell({ assignmentId, attemptId, name, score, earnedScore, n
       setOpen(false);
       onSaved();
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not save the score. Try again.");
+      setProblem(e instanceof ApiError ? e.message : "Quiz could not save the score. Try again.");
     } finally {
       setBusy(false);
     }

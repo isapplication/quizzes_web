@@ -15,7 +15,7 @@ export function MiniGameAdmin({ assignmentId }: { assignmentId: string }) {
 
   useEffect(() => {
     api<{ on: boolean }>(path).then((v) => setOn(v.on))
-      .catch((e: unknown) => setProblem(e instanceof ApiError ? e.message : "Quizplayo could not load this setting."));
+      .catch((e: unknown) => setProblem(e instanceof ApiError ? e.message : "Quiz could not load this setting."));
   }, [path]);
 
   async function change(next: boolean) {
@@ -24,7 +24,7 @@ export function MiniGameAdmin({ assignmentId }: { assignmentId: string }) {
       await api(path, { method: "PUT", body: { on: next } });
       setOn(next);
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not save that. Try again.");
+      setProblem(e instanceof ApiError ? e.message : "Quiz could not save that. Try again.");
     }
   }
 

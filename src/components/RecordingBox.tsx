@@ -115,7 +115,7 @@ export function RecordingBox({ code, attemptKey, index, onSent, required = false
       forget();
       onSent?.();
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "Quizplayo could not send it. Try again.");
+      setProblem(e instanceof ApiError ? e.message : "Quiz could not send it. Try again.");
     } finally {
       setBusy(false);
     }

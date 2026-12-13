@@ -2,7 +2,7 @@
  * Gaps 64 and 65, the interface in more languages and Arabic right to left. A small, dependency-free base: each language is a
  * set of messages with the same keys as English; the page's language and direction follow the reader's choice, kept in the
  * browser only. English is the fallback for anything missing, so a new language can grow one screen at a time. These texts were
- * written by Quizplayo's developers and should be read over by a native speaker of each language before a school relies on them.
+ * written by Quiz's developers and should be read over by a native speaker of each language before a school relies on them.
  */
 import { studentAr, studentEn, studentEs, studentHi } from "./i18nStudent";
 

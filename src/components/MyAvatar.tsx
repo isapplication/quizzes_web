@@ -24,7 +24,7 @@ export function MyAvatar({ heading = "My avatar" }: { heading?: string } = {}) {
   const status = (saved?.photo ?? null) as PhotoStatus | null;
   useEffect(() => {
     api<Avatar>("/api/v1/me/avatar").then((a) => { setSaved(a); setCharacter(a.character); setItem(a.item); })
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your avatar."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your avatar."));
   }, []);
   // The student's own picture is shown (as a blob, with their own sign-in) once a teacher has approved it.
   useEffect(() => {
@@ -47,7 +47,7 @@ export function MyAvatar({ heading = "My avatar" }: { heading?: string } = {}) {
       await api("/api/v1/me/avatar/photo", { method: "POST", body: form });
       setSaved(await api<Avatar>("/api/v1/me/avatar"));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not send your picture. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not send your picture. Try again.");
     } finally {
       setBusy(false);
     }
@@ -60,7 +60,7 @@ export function MyAvatar({ heading = "My avatar" }: { heading?: string } = {}) {
       await api("/api/v1/me/avatar/photo", { method: "DELETE" });
       setSaved(await api<Avatar>("/api/v1/me/avatar"));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not remove your picture. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not remove your picture. Try again.");
     } finally {
       setBusy(false);
     }
@@ -76,7 +76,7 @@ export function MyAvatar({ heading = "My avatar" }: { heading?: string } = {}) {
       setItem(a.item);
       setNote("Saved.");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save your avatar. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not save your avatar. Try again.");
     } finally {
       setBusy(false);
     }

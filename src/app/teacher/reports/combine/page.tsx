@@ -43,7 +43,7 @@ function Combine() {
         load: () => api<AssignmentResults>("/api/v1/assignments/" + a.assignmentId + "/results").then((r) => r.attempts) })),
       ...games.filter(reportableGame).map((g): Source => ({ id: "g:" + g.gameId, title: gameLabel(g), classCode: g.classCode, finished: g.players,
         load: () => api<LiveReportLite>("/api/v1/live/games/" + g.gameId + "/report").then(gameAttempts) })),
-    ])).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your assignments."));
+    ])).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your assignments."));
   }, []);
 
   function toggle(id: string) {
@@ -60,7 +60,7 @@ function Combine() {
       const titles = picked.map((a) => a.title);
       setTable({ titles, rows: combine(results.map((attempts, i) => ({ title: titles[i], attempts }))) });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not combine those. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not combine those. Try again.");
     } finally {
       setBusy(false);
     }

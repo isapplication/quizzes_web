@@ -78,7 +78,7 @@ function PracticeTestPage() {
         { method: "POST", body: { standards: chosen, count, minutes: minutes || null } }));
       setChosen([]);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not make the test. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not make the test. Try again.");
     } finally {
       setBusy(false);
     }

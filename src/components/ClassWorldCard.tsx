@@ -111,7 +111,7 @@ export function ClassWorldCard({ classCode, singular = "Class world", plural = "
   useEffect(() => {
     const path = classCode ? "/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/world" : "/api/v1/me/world";
     api<Scene | Scene[]>(path).then((r) => setScenes(Array.isArray(r) ? r : [r]))
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the class world."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the class world."));
   }, [classCode]);
 
   /** Part run P7: a teacher of the class picks how its world is drawn. */
@@ -122,7 +122,7 @@ export function ClassWorldCard({ classCode, singular = "Class world", plural = "
       const now = await api<Scene>("/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/world/look", { method: "PUT", body: { look } });
       setScenes([now]);
     } catch (e) {
-      setLookError(e instanceof ApiError ? e.message : "Quizplayo could not change the picture. Try again.");
+      setLookError(e instanceof ApiError ? e.message : "Quiz could not change the picture. Try again.");
     }
   }
 

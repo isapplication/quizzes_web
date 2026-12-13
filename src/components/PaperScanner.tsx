@@ -8,10 +8,10 @@ import type { Letter } from "@/lib/paper";
 /** The words for a camera error: a blocked camera, or none found. */
 function cameraProblem(name: string | undefined): string {
   if (name === "NotAllowedError" || name === "SecurityError") {
-    return "Quizplayo cannot use your camera. Allow it in your browser's settings, then try again.";
+    return "Quiz cannot use your camera. Allow it in your browser's settings, then try again.";
   }
   if (name === "NotFoundError") return "No camera was found on this device.";
-  return "Quizplayo could not start the camera. Try again, or type the tally instead.";
+  return "Quiz could not start the camera. Try again, or type the tally instead.";
 }
 
 /** How often the guide square is sampled and tried against the mark (paperScan.ts). */

@@ -16,7 +16,7 @@ export function AvatarRequests() {
 
   const load = useCallback(() => {
     api<PhotoRequest[]>("/api/v1/avatar-requests").then(setList)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the pictures waiting for you."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the pictures waiting for you."));
   }, []);
   useEffect(load, [load]);
   useEffect(() => {
@@ -37,7 +37,7 @@ export function AvatarRequests() {
       await api("/api/v1/avatar-requests/" + r.userId + (approve ? "/approve" : "/reject"), { method: "POST", body: {} });
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not save your answer. Try again.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not save your answer. Try again.");
     }
   }
 

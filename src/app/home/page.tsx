@@ -335,7 +335,7 @@ function MyQuizzes() {
       await api("/api/v1/content/quizzes/" + q.quizId + "/pinned", { method: "PUT", body: { pinned: !q.pinned } });
       load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Quizplayo could not change this quiz's pin.");
+      setError(e instanceof ApiError ? e.message : "Quiz could not change this quiz's pin.");
       setBusy(null);
     }
   }

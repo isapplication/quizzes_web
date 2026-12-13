@@ -46,8 +46,8 @@ export function sizeProblem(kind: RecordingKind, bytes: number): string | null {
 export function deviceProblem(name: string | undefined, kind: "AUDIO" | "VIDEO"): string {
   const thing = kind === "AUDIO" ? "microphone" : "camera and microphone";
   if (name === "NotAllowedError" || name === "SecurityError") {
-    return "Quizplayo cannot use your " + thing + ". Allow it in your browser's settings, then try again.";
+    return "Quiz cannot use your " + thing + ". Allow it in your browser's settings, then try again.";
   }
   if (name === "NotFoundError") return "No " + thing + " was found on this device.";
-  return "Quizplayo could not start the recording. Try again, or type your answer instead.";
+  return "Quiz could not start the recording. Try again, or type your answer instead.";
 }

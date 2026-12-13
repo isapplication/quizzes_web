@@ -35,7 +35,7 @@ describe("interface languages", () => {
     expect(translate("es", "questionOf", { n: "2", total: "8" })).toBe("Pregunta 2 de 8");
     expect(translate("ar", "handIn")).toBe("سلّم");
     expect(translate("hi", "nextQuestion")).toBe("अगला प्रश्न");
-    for (const l of LOCALES) expect(translate(l.code, "errSave")).toContain("Quizplayo");
+    for (const l of LOCALES) expect(translate(l.code, "errSave")).toContain("Quiz");
   });
   it("Part run P23 phase 2: the home page cards have a title in every language", () => {
     expect(translate("en", "monthChallenge", { name: "Reading week" })).toBe("Reading week challenge");

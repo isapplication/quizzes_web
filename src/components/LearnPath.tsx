@@ -31,7 +31,7 @@ export function LearnPath({ heading = "My learn path" }: { heading?: string } = 
     const from = isoDay(new Date(Date.now() - 365 * 86_400_000));
     api<StudentStandards>("/api/v1/reports/me/mastery?from=" + from + "&to=" + to)
       .then((d) => { setPath(learnPath(d.standards)); setText(d.texts); setGoal(d.masteredAt); })
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your learn path."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your learn path."));
   }, []);
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
@@ -49,7 +49,7 @@ export function LearnPath({ heading = "My learn path" }: { heading?: string } = 
       });
       router.push("/a/" + encodeURIComponent(made.code));
     } catch (e) {
-      setStartError(e instanceof ApiError ? e.message : "Quizplayo could not start your practice. Try again.");
+      setStartError(e instanceof ApiError ? e.message : "Quiz could not start your practice. Try again.");
       setStarting(false);
     }
   }

@@ -44,12 +44,12 @@ describe("privacy page helpers", () => {
       "yet.",
       "",
       "1. **Who is who.** The school decides;",
-      "   Quizplayo processes.",
+      "   Quiz processes.",
       "2. Plain item.",
     ].join("\n"));
     expect(blocks.map((b) => b.kind)).toEqual(["heading", "para", "item", "item"]);
     expect(blocks[1].spans).toEqual([{ text: "Draft outline.", bold: true }, { text: " Not in force yet.", bold: false }]);
-    expect(blocks[2].spans.map((s) => s.text).join("")).toBe("Who is who. The school decides; Quizplayo processes.");
+    expect(blocks[2].spans.map((s) => s.text).join("")).toBe("Who is who. The school decides; Quiz processes.");
     expect(blocks[3].spans).toEqual([{ text: "Plain item.", bold: false }]);
   });
 

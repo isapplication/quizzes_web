@@ -30,7 +30,7 @@ function Assistant() {
   const [error, setError] = useState<string | null>(null);
 
   const load = () => api<ScimToken[]>("/api/v1/assistant-tokens").then(setTokens)
-    .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load your tokens."));
+    .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your tokens."));
   useEffect(() => {
     if (isStaff(me)) void load();
   }, [me]);
@@ -77,7 +77,7 @@ function Assistant() {
         <h2 id="as-how">How it works</h2>
         <ol>
           <li>Make a token below. It acts as you, can only list and read your own quizzes, and never sees students.</li>
-          <li>Put the Quizplayo MCP server (<code>tools/mcp</code>, one file, needs Node 20) where your assistant can run it.</li>
+          <li>Put the Quiz MCP server (<code>tools/mcp</code>, one file, needs Node 20) where your assistant can run it.</li>
           <li>Add this to the assistant&apos;s MCP settings, with your token pasted where it says so:</li>
         </ol>
         <pre className="adm-mono" tabIndex={0} aria-label="Assistant settings">{mcpConfig(origin)}</pre>

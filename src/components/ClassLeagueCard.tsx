@@ -21,7 +21,7 @@ export function ClassLeagueCard({ classCode, heading = "Class league" }: { class
     const path = classCode ? "/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/league" : "/api/v1/me/league";
     setError(null);
     api<League | League[]>(path + (season ? "?season=" + season : "")).then(done)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load the league."));
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the league."));
   }, [classCode, season]);
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;

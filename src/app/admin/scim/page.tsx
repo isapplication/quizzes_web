@@ -29,7 +29,7 @@ function Scim() {
   const [error, setError] = useState<string | null>(null);
 
   const load = () => api<ScimOverview>("/api/v1/admin/scim").then(setData)
-    .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quizplayo could not load these settings."));
+    .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load these settings."));
   useEffect(() => {
     if (isSchoolAdmin(me) && !isIndependent(me)) void load();
   }, [me]);
@@ -63,7 +63,7 @@ function Scim() {
   }
 
   if (!isSchoolAdmin(me) || isIndependent(me)) {
-    return <div className="alert alert-danger">Only a school&apos;s Quizplayo admins can set up provisioning.</div>;
+    return <div className="alert alert-danger">Only a school&apos;s Quiz admins can set up provisioning.</div>;
   }
   if (!data) return error ? <div className="alert alert-danger" role="alert">{error}</div> : <LoadingState rows={4} label="Loading these settings" />;
   const address = scimUrl(typeof window === "undefined" ? "" : window.location.origin, data.path);
