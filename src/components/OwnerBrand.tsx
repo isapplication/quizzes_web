@@ -20,7 +20,7 @@ export function OwnerBrandMark({ brand, size = 28 }: { brand: ShownBrand | null 
   );
 }
 
-/** Uses the owner's colours and browser icon while this screen is open (IS Quiz's own for "quizplayo"). */
+/** Uses the owner's colours and browser icon while this screen is open (IS Quiz's own for "quiz"). */
 export function useOwnerBrand(brand: ShownBrand | null | undefined) {
   useEffect(() => {
     if (!brand) return;

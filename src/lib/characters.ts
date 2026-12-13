@@ -200,7 +200,7 @@ export function slotColor(slot: Slot): string {
   return `var(--${slot})`;
 }
 
-const STORED = "quizplayo.character";
+const STORED = "quiz.character";
 
 /** The character this device picked last time (0 to 23), so a student need not pick again; null when none. */
 export function readStoredCharacter(raw: string | null | undefined): number | null {

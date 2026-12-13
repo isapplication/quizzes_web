@@ -85,10 +85,10 @@ export function useMe(): Me {
 
 /**
  * Whose look a screen shows (the Quiz API's ShownBrand): your own pages follow your school; a game follows the
- * school hosting it. "quizplayo" means IS Quiz's own look.
+ * school hosting it. "quiz" means IS Quiz's own look.
  */
 export interface ShownBrand {
-  owner: "school" | "quizplayo";
+  owner: "school" | "quiz";
   name: string | null;
   logoUrl: string | null;
   iconUrl: string | null;

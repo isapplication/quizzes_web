@@ -1,4 +1,4 @@
-/** The shared IS Quiz library and a workspace's starter shelf (quizplayo-docs/docs/starter-library-plan.md). */
+/** The shared IS Quiz library and a workspace's starter shelf (quiz-docs/docs/starter-library-plan.md). */
 
 export interface LibraryCard {
   libraryQuizId: string;

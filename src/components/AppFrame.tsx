@@ -34,7 +34,7 @@ const ROLE_WORDS: Record<string, string> = {
 };
 
 /** Fired when Communication's unread count may have changed (a message was read). */
-export const COMMUNICATION_CHANGED = "quizplayo:communication-changed";
+export const COMMUNICATION_CHANGED = "quiz:communication-changed";
 
 function Shell({ children, wide }: { children: React.ReactNode; wide: boolean }) {
   const me = useMe();
@@ -462,7 +462,7 @@ function Workspaces({ onDone }: { onDone: () => void }) {
   );
 }
 
-const BANNER_KEY = "quizplayo:confirm-email-banner-hidden";
+const BANNER_KEY = "quiz:confirm-email-banner-hidden";
 
 /** Until a teacher or admin confirms their email, a one-line reminder with "Send again"; it can be hidden for this visit. */
 function ConfirmEmailBanner() {

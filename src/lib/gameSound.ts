@@ -19,7 +19,7 @@ export type GameSoundName =
   | "joined" | "tap" | "correct" | "wrong"
   | "block" | "build";
 
-const MUTED = "quizplayo.sound.muted";
+const MUTED = "quiz.sound.muted";
 
 const VOICE: Record<Band, { wave: OscillatorType; volume: number; base: number }> = {
   k2: { wave: "sine", volume: 0.22, base: 523.25 },
@@ -120,7 +120,7 @@ export interface LobbyMusic {
 }
 
 export const DEFAULT_LOBBY_VOLUME = 70;
-const MUSIC = "quizplayo.sound.lobby";
+const MUSIC = "quiz.sound.lobby";
 
 /** Reads the saved choice. Anything unreadable gives the default (the game's own tune, volume 70). */
 export function parseLobbyMusic(raw: string | null | undefined): LobbyMusic {

@@ -1,5 +1,5 @@
 /*
- * The public site (home, features, for schools): quizplayo-docs/prototype/site-redesign brought into the app.
+ * The public site (home, features, for schools): quiz-docs/prototype/site-redesign brought into the app.
  * Everything is scoped under .ps with native CSS nesting, so none of it touches the app's own .row, .chip or .tile.
  * Colours are the theme tokens only (tokens.css): the school's blue, navy and green, the gold of answer 3 for the
  * podium and the danger red for answer 4. The display face is loaded by app/(public)/layout.tsx as --font-display.

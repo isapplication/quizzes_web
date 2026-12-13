@@ -4,8 +4,8 @@
  * with no key uses the normal session cookie, then claims that session's key so it stays this person even when
  * someone else signs in from another tab.
  */
-const KEY = "quizplayo.tab";
-const CHANNEL = "quizplayo-auth";
+const KEY = "quiz.tab";
+const CHANNEL = "quiz-auth";
 
 export function tabKey(): string | null {
   try {

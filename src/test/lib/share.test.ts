@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { classroomShareUrl, teamsShareUrl } from "../../lib/share";
 
-const link = "https://quizplayo.example/a/AB12CD?x=1&y=two words#frag";
+const link = "https://quiz.example/a/AB12CD?x=1&y=two words#frag";
 
 describe("share links", () => {
   it("puts only the encoded assignment link into Google Classroom's address", () => {

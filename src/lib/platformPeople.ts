@@ -1,5 +1,5 @@
 /**
- * The platform console's People (quizplayo-docs/docs/platform-people-plan.md, step 1): the shapes the Quiz API returns
+ * The platform console's People (quiz-docs/docs/platform-people-plan.md, step 1): the shapes the Quiz API returns
  * (PlatformPeople records) and the plain-words rules the dialogs share. Pure, so it is unit-tested.
  */
 

@@ -1,4 +1,4 @@
-/** AI use (quizplayo-docs/docs/ai-activity-plan.md): AI Studio runs, for the school admin and the platform console. */
+/** AI use (quiz-docs/docs/ai-activity-plan.md): AI Studio runs, for the school admin and the platform console. */
 
 export type RunStatus = "DRAFTING" | "CHECKING" | "READY" | "FAILED" | "PUBLISHED";
 

@@ -57,7 +57,7 @@ interface JoinInfo {
 const MAX_MEMBERS = 5;
 
 /** A refreshed tab goes back into its game (the ticket lasts the lesson); one game per tab. */
-const SAVED = "quizplayo.play";
+const SAVED = "quiz.play";
 
 function saved(pin: string): Joined | null {
   try {

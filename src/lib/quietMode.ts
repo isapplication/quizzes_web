@@ -2,7 +2,7 @@
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-const key = (pin: string) => "quizplayo.quietMode." + pin;
+const key = (pin: string) => "quiz.quietMode." + pin;
 
 const session = (): Store | null => {
   try {

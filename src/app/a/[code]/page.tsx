@@ -54,7 +54,7 @@ function startable(info: PlayInfo): boolean {
 }
 
 function keyName(code: string) {
-  return "quizplayo.assignment." + code.toUpperCase();
+  return "quiz.assignment." + code.toUpperCase();
 }
 
 function savedKey(code: string): string | null {

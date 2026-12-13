@@ -3,7 +3,7 @@
 import { CircleCheck, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-const TOAST_EVENT = "quizplayo:toast";
+const TOAST_EVENT = "quiz:toast";
 
 /**
  * A short "done" message ("Quiz deleted.") at the corner of the screen. Use it only for results the page also shows

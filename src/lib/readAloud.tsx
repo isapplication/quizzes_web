@@ -125,7 +125,7 @@ export function useAutoRead(on: boolean, text: string | null, locale?: string | 
   return ready;
 }
 
-const KEY = "quizplayo.readAloud";
+const KEY = "quiz.readAloud";
 
 /** The host's "Read questions aloud" choice, kept on this device only; off until it is switched on. */
 export function useReadAloudSetting(): [boolean, (on: boolean) => void] {

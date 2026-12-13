@@ -1,5 +1,5 @@
 /**
- * Build Together (quizplayo-docs/docs/build-together-plan.md): the words and sizes the screens show for a team's
+ * Build Together (quiz-docs/docs/build-together-plan.md): the words and sizes the screens show for a team's
  * blocks, the class goal and the badges. The game server decides every block; this file only reads its `build` field
  * and turns it into text and layout, so the classroom screen and the phones say the same thing.
  */
