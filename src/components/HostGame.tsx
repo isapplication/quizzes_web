@@ -61,6 +61,8 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const teamMode = mode === "TEAM" || mode === "BUILD" || mode === "RELAY";
   const relay = mode === "RELAY";
   const building = mode === "BUILD";
+  const exploring = mode === "EXPLORE";
+  const [worldMap, setWorldMap] = useState(1);
   const [buildGoal, setBuildGoal] = useState<BuildGoalLevel>("NORMAL");
   const [buildTheme, setBuildTheme] = useState<BuildTheme>("SKYLINE");
   // Team games (Wave 2d): one device per player or per team, a talk pause, and names the teacher may change.
@@ -115,6 +117,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           teamNames: teamMode && teamNames.some((n) => n !== undefined) ? shownNames : null,
           mode, teamCount: teamMode ? teams : null, lookGrade: look, skin: skin || null, shuffle,
           buildGoal: building ? buildGoal : null, buildTheme: building ? buildTheme : null,
+          worldMap: exploring ? worldMap : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           powerUps: canBoost && !confidenceGame && !confidence && powerUps,
           // Build Together has the class goal in place of a score goal (B13).
@@ -158,6 +161,21 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             </label>
           ))}
         </div>
+        {exploring && (
+          <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+            <legend style={{ fontWeight: 600, marginBottom: 4 }}>Map</legend>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              {[{ n: 1, name: "Lab" }, { n: 2, name: "Museum" }, { n: 3, name: "Cave" }, { n: 4, name: "School" }].map((m) => (
+                <label key={m.n} className="check">
+                  <input type="radio" name="world-map" value={m.n} checked={worldMap === m.n}
+                         onChange={() => setWorldMap(m.n)} />
+                  <span>{m.name}</span>
+                </label>
+              ))}
+            </div>
+            <span className="muted">Players explore the map and answer questions at locked doors. First to the exit wins.</span>
+          </fieldset>
+        )}
         {building && (
           <fieldset className="stack build-goal" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
             <legend style={{ fontWeight: 600, marginBottom: 4 }}>Class goal</legend>

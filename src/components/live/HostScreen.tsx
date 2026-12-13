@@ -46,6 +46,7 @@ import { type HostQa, hostQaOf } from "@/lib/classQuestions";
 import { BuildRail, Skyline } from "@/components/live/Skyline";
 import { announcement, badgeText, blockCueTimes, type BuildState, goalOutcome, lobbyLine, parseBuild, statusLine }
   from "@/lib/build";
+import WorldHost from "@/components/WorldHost";
 
 interface Hosted {
   gameId: string;
@@ -150,7 +151,7 @@ interface Closed extends HostClosed {
 
 const pickFor = (q: { pick?: Pick; qtype?: string }): Pick => q.pick ?? pickOf(q.qtype);
 
-type View = "lobby" | "intro" | "question" | "results" | "podium";
+type View = "lobby" | "intro" | "question" | "results" | "podium" | "world";
 
 /**
  * The host screen of a live game. A signed-in teacher opens it with their own session; a guest (gap 60) opens it with the host
@@ -176,6 +177,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   // New gaps run N21: the self-paced copy released when the teacher ends the game early for stragglers.
   const [released, setReleased] = useState<AssignmentSummary | null>(null);
   const [releasing, setReleasing] = useState(false);
+  const [worldMapIndex, setWorldMapIndex] = useState(1);
+  const [worldPositions, setWorldPositions] = useState<Record<string, [number, number]>>({});
+  const [worldOpenDoors, setWorldOpenDoors] = useState<string[]>([]);
+  const [worldEnded, setWorldEnded] = useState<{ winnerName: string } | null>(null);
   const [view, setView] = useState<View>("lobby");
   const [players, setPlayers] = useState<Player[]>([]);
   // The server lists at most 200 names; the count is always the full number.
@@ -315,6 +320,13 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             bestPlayers: m.bestPlayers as BestPlayer[] | undefined });
           setView("podium");
         }
+        if (phase === "WORLD" && m.worldState) {
+          const ws = m.worldState as Record<string, unknown>;
+          setWorldMapIndex(Number(ws.mapIndex ?? 1));
+          setWorldPositions((ws.positions ?? {}) as Record<string, [number, number]>);
+          setWorldOpenDoors(Array.isArray(ws.openDoors) ? (ws.openDoors as string[]) : []);
+          setView("world");
+        }
         break;
       }
       case "lobby":
@@ -402,6 +414,21 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           ranked: m.ranked !== false, summary: m.summary as SummaryRow[] | undefined, bestPlayers: m.bestPlayers as BestPlayer[] | undefined,
           titles: m.titles as PodiumTitles | undefined });
         setView("podium");
+        break;
+      case "worldStart":
+        setWorldMapIndex(Number(m.mapIndex ?? 1));
+        setWorldPositions((m.positions ?? {}) as Record<string, [number, number]>);
+        setWorldOpenDoors([]);
+        setView("world");
+        break;
+      case "positions":
+        setWorldPositions((m.p ?? {}) as Record<string, [number, number]>);
+        break;
+      case "doorOpen":
+        setWorldOpenDoors(Array.isArray(m.openDoors) ? (m.openDoors as string[]) : []);
+        break;
+      case "worldEnd":
+        setWorldEnded({ winnerName: String(m.winnerName ?? "") });
         break;
       case "error":
         setError(String(m.message));
@@ -580,6 +607,11 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           <HostQuestions qa={qa} onClose={() => setQaPanel(false)} onOpen={(open) => send("questionsOpen", { open })}
             onApprove={(id) => send("approveQuestion", { id })} onAnswered={(id) => send("questionAnswered", { id })}
             onRemove={(id) => send("removeQuestion", { id })} />
+        )}
+
+        {view === "world" && (
+          <WorldHost mapIndex={worldMapIndex} positions={worldPositions} openDoors={worldOpenDoors}
+                     ended={worldEnded} onEnd={() => send("end")} />
         )}
 
         {view === "lobby" && game && !playersJoin && (

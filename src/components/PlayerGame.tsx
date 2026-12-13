@@ -44,6 +44,7 @@ import { isCharacter } from "@/lib/characters";
 import { type Key, translate } from "@/lib/i18n";
 import { Skyline } from "@/components/live/Skyline";
 import { badgeText, type BuildState, goalOutcome, parseBuild, progressText, teamAddedText } from "@/lib/build";
+import WorldGame from "./WorldGame";
 
 interface Question {
   index: number;
@@ -196,7 +197,7 @@ interface Final {
   build?: unknown;
 }
 
-type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out";
+type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world";
 
 /**
  * A student's device in a live game. The question and options come from the server without the key;
@@ -258,6 +259,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [powerUpsOn, setPowerUpsOn] = useState(false);
   const [powerUpsUsed, setPowerUpsUsed] = useState<string[]>([]);
   const [powerUpHere, setPowerUpHere] = useState<string | null>(null);
+  const [worldMapIndex, setWorldMapIndex] = useState<number | null>(null);
+  const [worldPositions, setWorldPositions] = useState<Record<string, [number, number]>>({});
+  const [worldOpenDoors, setWorldOpenDoors] = useState<string[]>([]);
+  const [worldEnded, setWorldEnded] = useState<{ winnerId: string; winnerName: string } | null>(null);
+  const myUserId = useRef<string | null>(null);
   // A Lecture has no points or ranks.
   const [ranked, setRanked] = useState(true);
   // K-2 (wave 1, F4c): stars instead of points.
@@ -355,9 +361,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           shownQuestion.current = m.question as unknown as Question;
           setBoostPending(m.boostPending === true);
           setView("answered");
+        } else if (m.worldState) {
+          const ws = m.worldState as Record<string, unknown>;
+          setWorldMapIndex(Number(ws.mapIndex ?? 1));
+          setWorldPositions((ws.positions ?? {}) as Record<string, [number, number]>);
+          setWorldOpenDoors(Array.isArray(ws.openDoors) ? (ws.openDoors as string[]) : []);
+          setView("world");
         } else {
           setView(m.phase === "PODIUM" ? "final" : "lobby");
         }
+        if (m.userId || m.playerId) myUserId.current = String(m.userId ?? m.playerId);
         break;
       case "team":
         // The teacher moved this player to another team in the lobby.
@@ -495,6 +508,23 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           live.current?.close();
         }
         break;
+      case "worldStart":
+        setWorldMapIndex(Number(m.mapIndex ?? 1));
+        setWorldPositions((m.positions ?? {}) as Record<string, [number, number]>);
+        setWorldOpenDoors([]);
+        setWorldEnded(null);
+        setView("world");
+        break;
+      case "positions":
+        setWorldPositions((m.p ?? {}) as Record<string, [number, number]>);
+        break;
+      case "doorOpen":
+        setWorldOpenDoors(Array.isArray(m.openDoors) ? (m.openDoors as string[]) : []);
+        setView("world");
+        break;
+      case "worldEnd":
+        setWorldEnded({ winnerId: String(m.winnerId ?? ""), winnerName: String(m.winnerName ?? "") });
+        break;
     }
   }, [powerUpTook]);
 
@@ -620,6 +650,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {sharedBoard !== null && (
           <SharedBoard strokes={sharedBoard} label={t("sharedBoard")}
                        onStroke={(stroke) => live.current?.send({ type: "sharedDraw", stroke })} />
+        )}
+        {view === "world" && worldMapIndex !== null && (
+          <WorldGame mapIndex={worldMapIndex} positions={worldPositions} openDoors={worldOpenDoors}
+                     myUserId={myUserId.current ?? ""} ended={worldEnded}
+                     onMove={(x, y) => live.current?.send({ type: "move", x, y })}
+                     onEnterDoor={(doorId) => live.current?.send({ type: "enterDoor", doorId })} />
         )}
         {view === "connecting" && <div className="gl-center"><p className="gl-sub">{t("joiningGame", { pin })}</p></div>}
         {view === "lobby" && (

@@ -220,7 +220,7 @@ export function TeamBadge({ team, name, big = false }: { team: number; name?: st
 /** The team-talk pauses a teacher can choose (seconds; 0 is none). */
 export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
-export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY";
+export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY" | "EXPLORE";
 
 /**
  * The game modes a teacher can host (wave2-contract.md, build-together-plan.md B16). Each card says what the mode
@@ -268,6 +268,11 @@ export const GAME_MODES: { value: GameModeValue; label: string; trains: string; 
     text: "Teams earn blocks for right answers and build a skyline towards one class goal. "
       + "Wrong answers never take blocks away, there is no timer, and every team ends with a badge. "
       + "Great for younger classes: one device per team is enough.",
+  },
+  {
+    value: "EXPLORE", label: "2D World", trains: "Active recall on the move", time: "10–20 min", players: "1–200 players",
+    text: "Players move an avatar through a tile-based map. Locked doors trigger a question for the whole class — "
+      + "answer correctly and the door opens. First player to reach the exit ends the game. No timer, ranked.",
   },
 ];
 
