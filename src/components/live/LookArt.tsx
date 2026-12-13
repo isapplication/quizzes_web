@@ -136,7 +136,7 @@ function art(grade: number): ReactNode {
             </linearGradient>
           </defs>
           <circle cx="800" cy="560" r="230" fill="url(#gl-sun8)" opacity=".5" />
-          {[0, 1, 2, 3, 4].map((i) => <rect key={i} x="560" y={600 + i * 34} width="480" height={6 + i * 3} style={fill("stage-solid")} />)}
+          {[0, 1, 2, 3, 4].map((i) => <rect key={i} x="560" y={600 + i * 34} width="480" height={6 + i * 3} style={fill("sc")} />)}
         </>
       );
     case 9:
