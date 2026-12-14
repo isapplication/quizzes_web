@@ -30,6 +30,7 @@ npm run typecheck && npm test && npm run build
 ## Vercel
 
 Root Directory `.`; Node 22; region `bom1` (in `vercel.json`). Set `ISQUIZ_API_URL` per environment:
-Production (`main`) → `https://quizapp.internationalschooling.org`, Preview `uat` → `https://uat-api.quizplayo.com`,
-Preview `develop` → `https://dev-api.quizplayo.com`. Changing it needs a redeploy (it is read at build time).
+Production (`main`) → `https://quizapp.internationalschooling.org`, Preview `uat` → `https://quizapp.internationalschooling.org`,
+Preview `develop` → `https://quizapp.internationalschooling.org`. Changing it needs a redeploy (it is read at build time).
+See `docs/decisions.md` (Dec 8 2026) in `quiz-docs`: `api.quizplayo.com` was always a placeholder, never an owned domain.
 The full plan is `docs/repos-and-environments.md` in `quiz-docs`.
