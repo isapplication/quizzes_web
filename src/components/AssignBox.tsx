@@ -9,6 +9,8 @@ import { allowedGames, BREAK_CHOICES, gameCardText, GAME_WORDS, type Game } from
 import { isIndependent, useMe } from "@/lib/me";
 import { ShareLinks } from "@/components/ShareLinks";
 import type { HostTarget } from "@/components/HostGame";
+import { HowToPlay } from "@/components/HowToPlay";
+import { arcadeHowTo, arcadeScenes } from "@/lib/howToPlay";
 
 /**
  * "Assign it": the same quiz done at each student's own pace instead of live. For a class (its students see it on
@@ -258,6 +260,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
           {gameCardText(breakEvery, game === "NONE" ? "OASIS" : game)} Wrong answers never take anything away, and scores are the same as without the game.
           Kindergarten to Grade 2 quizzes build by themselves.
         </p>
+        {game !== "NONE" && <HowToPlay game={GAME_WORDS[game].title} how={arcadeHowTo(game, breakEvery)} scenes={arcadeScenes(game, breakEvery)} folded />}
         {game !== "NONE" && (
           <FloatingSelect id="assign-break-every" label="Build break after every" value={breakEvery}
                           onChange={(e) => setBreakEvery(Number(e.target.value))}>

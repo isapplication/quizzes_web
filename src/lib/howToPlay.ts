@@ -1,0 +1,253 @@
+// A relative import: the unit tests run without the "@/" alias, and this one is needed at run time.
+import { wordsOf, type Game } from "./arcade";
+import type { ModeChoice } from "@/lib/confidencePreset";
+
+/**
+ * How to play each game, in a few lines a teacher can read once and then run the game: what the teacher does, in
+ * order; what students do; and one tip. A mode's card says what it is for (GAME_MODES); this says how it goes.
+ * Every choice a teacher can make has a note: the type below makes a new mode without one a compile error.
+ */
+export interface HowTo {
+  /** The teacher's steps, in order. */
+  teacher: string[];
+  /** What students do and how they score. */
+  students: string;
+  tip: string;
+}
+
+const JOIN = "Press Host live game and put the join screen on the classroom screen. Students enter the Game PIN or scan the code.";
+
+export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
+  CLASSIC: {
+    teacher: [
+      JOIN,
+      "Press Start game when everyone is in. Each question runs on a timer.",
+      "After each question the right answer and the leaderboard show. Move on when the class is ready.",
+      "The game ends with a podium of the top players.",
+    ],
+    students: "Each student answers on their own device. A right answer scores, a faster one scores more, and a run of right answers adds a streak bonus.",
+    tip: "Use it for ground the class has already covered. For new material choose Accuracy, where speed doesn't count.",
+  },
+  CONFIDENCE: {
+    teacher: [
+      JOIN,
+      "Press Start game. It plays like Classic, on a timer.",
+      "After each answer, players may bet extra points on it before the right answer shows.",
+      "Talk about the bets as well as the answers: who was sure and wrong?",
+    ],
+    students: "Students answer, then choose whether to back their answer. A bet is won when the answer is right and lost when it is wrong.",
+    tip: "Tell the class before you start that a wrong bet costs points, so a bet means \"I am sure\".",
+  },
+  TEAM: {
+    teacher: [
+      "Choose how many teams, and whether each player has a device or each team shares one.",
+      JOIN + " Players are put into even teams as they join.",
+      "Press Start game. Give teams a moment to talk before they answer.",
+      "After each question the team scores show; the game ends with the winning team.",
+    ],
+    students: "Students answer on their own device, or the team answers on its shared one. A team's score is the average of its members', so every answer counts.",
+    tip: "Seat each team together before you start, and set some team talk time so they argue the method first.",
+  },
+  RELAY: {
+    teacher: [
+      "Choose how many teams. Every player needs their own device.",
+      JOIN + " Players are put into teams as they join.",
+      "Press Start game. Each player sees only some of a question's answers.",
+      "The first answer a team presses is the team's answer, so they must agree before anyone presses.",
+    ],
+    students: "Each student reads out the answers on their own screen. The team decides together, one of them presses, and every member scores it.",
+    tip: "Seat teams close together: they can only find the right answer by saying their options out loud.",
+  },
+  ACCURACY: {
+    teacher: [
+      JOIN,
+      "Press Start game. There is no timer.",
+      "Watch how many have answered, and press Close question when the class is ready.",
+      "The right answer and the scores show; move on at your own pace.",
+    ],
+    students: "Students take the time they need. Every fully right answer earns the same points, and a partly right one earns its share.",
+    tip: "Use it for new or hard material, and for students the clock rattles.",
+  },
+  LECTURE: {
+    teacher: [
+      JOIN,
+      "Press Start game in the middle of your lesson, when you want to check the class followed.",
+      "There is no timer: press Close question when most have answered.",
+      "Read the spread of answers, then move on or teach it again.",
+    ],
+    students: "Students answer on their own device. Nothing is at stake: no points, no leaderboard and no podium.",
+    tip: "Answers are still kept for your report, so you can see later who needs help.",
+  },
+  UNPLUGGED: {
+    teacher: [
+      "Press Host live game. No student needs a device.",
+      "Read each question out and let the class talk it over.",
+      "Tap the class's answer on this screen yourself.",
+      "The right answer shows and the class scores together; move on when you are ready.",
+    ],
+    students: "Students talk, argue and agree on one answer as a class. They play as one team called \"the class\".",
+    tip: "Ask for a show of hands before you tap, so the quiet ones have a say.",
+  },
+  BUILD: {
+    teacher: [
+      "Choose how many teams and a class goal to build towards.",
+      JOIN + " One device per team is enough.",
+      "Press Start game. There is no timer: press Close question when the teams are ready.",
+      "Watch the skyline grow after every question until the class reaches its goal.",
+    ],
+    students: "Teams earn blocks for right answers and build one skyline together. Wrong answers never take blocks away, and every team ends with a badge.",
+    tip: "Great for younger classes. Nobody is ranked, so talk about the goal, not about who is ahead.",
+  },
+  EXPLORE: {
+    teacher: [
+      "Choose a map: Lab, Museum, Cave or School.",
+      JOIN,
+      "Press Start game. Players walk their avatar around the map.",
+      "When someone walks into a locked door, the whole class gets a question. A right class answer opens the door.",
+    ],
+    students: "Students move their avatar through the map and answer the question at each locked door. The first player to reach the exit ends the game.",
+    tip: "There is no timer, so let the class enjoy exploring between questions.",
+  },
+  PRESENTATION: {
+    teacher: [
+      JOIN,
+      "Press Start game and talk through your slides. A slide stays until you move on.",
+      "At a check-in question, wait for the answers, then press Close question.",
+      "Read the spread of answers with the group before the next slide.",
+    ],
+    students: "People answer the check-in questions on their own device. Nothing is scored and nobody is ranked, so they can answer honestly.",
+    tip: "Made for staff training, a briefing or a parents' evening.",
+  },
+};
+
+/** The note of a running game, from the mode the server names (an unknown one reads as Classic) and its Confidence option. */
+export function howToPlayGame(mode: string, confidence: boolean): HowTo {
+  if (confidence && mode === "CLASSIC") return HOW_TO_PLAY.CONFIDENCE;
+  return mode in HOW_TO_PLAY ? HOW_TO_PLAY[mode as ModeChoice] : HOW_TO_PLAY.CLASSIC;
+}
+
+/** How a student's own-pace assignment game goes; the three games share one set of rules and differ in their words. */
+export function arcadeHowTo(game: Exclude<Game, "NONE">, breakEvery: number): HowTo {
+  const w = wordsOf(game);
+  return {
+    teacher: [
+      "Choose " + w.title + " when you assign the quiz, and how often a build break opens.",
+      "Share the assignment link, or give it to a class.",
+      "Students open it and answer at their own pace. Their score is the same as without the game.",
+      "Open the report to see each student's score and how much of their " + w.world + " they built.",
+    ],
+    students: "Each right answer earns " + w.resource + ". After every " + breakEvery + " questions a build break opens, and they spend it on their "
+      + w.world + "; what they build earns more per right answer. In Kindergarten to Grade 2 the " + w.world + " grows by itself.",
+    tip: "Wrong answers never take anything away, and the game never changes a score or a grade.",
+  };
+}
+
+/** What a demo screen draws: the join screen, a question, what shows after it, and the end. */
+export type SceneKind = "join" | "question" | "result" | "end";
+
+/**
+ * One moment of a game as the "See how it plays" demo shows it: the teacher's screen beside a student's device, each
+ * with a line saying what that person does. {@code student} is null when students have no device (Unplugged).
+ */
+export interface Scene {
+  kind: SceneKind;
+  title: string;
+  teacher: string;
+  student: string | null;
+}
+
+const SCENES: Scene[] = [
+  { kind: "join", title: "Everyone joins", teacher: "Your screen shows the Game PIN and a code to scan. Names appear as students join. Press Start game.",
+    student: "Opens the join page, types the Game PIN and a name, and waits for you to start." },
+  { kind: "question", title: "A question plays", teacher: "The question and its answers show on your screen, with how many have answered so far.",
+    student: "Reads the question on your screen and taps the matching answer on their own device." },
+  { kind: "result", title: "The answer shows", teacher: "You see the right answer and how the class answered. Talk it over, then move on.",
+    student: "Sees whether they were right and the points they earned." },
+  { kind: "end", title: "The game ends", teacher: "A podium shows the top three. The full report is saved for you.",
+    student: "Sees their final place and score." },
+];
+
+/** What a mode changes in the four moments: only the lines that differ from a Classic game. */
+const SCENE_CHANGES: Partial<Record<ModeChoice, Partial<Record<SceneKind, Partial<Scene>>>>> = {
+  CONFIDENCE: {
+    result: { teacher: "Before the right answer shows, players may bet on their answer. Then you see who was sure, and who was right.",
+      student: "Chooses whether to bet extra points on their answer: won if right, lost if wrong." },
+  },
+  TEAM: {
+    join: { student: "Types the Game PIN and a name, and is put into a team. Team-mates sit together." },
+    question: { student: "Talks it over with the team, then answers on their own device (or the team's shared one)." },
+    result: { teacher: "You see the right answer and each team's score: the average of its members.", student: "Sees their own result and their team's score." },
+    end: { teacher: "The winning team is shown. The full report is saved for you.", student: "Sees where their team finished." },
+  },
+  RELAY: {
+    join: { student: "Types the Game PIN and a name, and is put into a team. Everyone needs their own device." },
+    question: { teacher: "The question shows on your screen. Each player's device holds only some of the answers.",
+      student: "Reads their own answers out loud. The team agrees, and one of them presses: the first press is the team's answer." },
+    result: { teacher: "You see the right answer and each team's score.", student: "Every member of the team scores the team's answer." },
+    end: { teacher: "The winning team is shown. The full report is saved for you.", student: "Sees where their team finished." },
+  },
+  ACCURACY: {
+    question: { teacher: "There is no timer. Watch how many have answered and press Close question when the class is ready.",
+      student: "Takes the time they need, then taps their answer." },
+    result: { student: "Sees whether they were right. Every right answer earns the same points, fast or slow." },
+  },
+  LECTURE: {
+    question: { teacher: "There is no timer. Press Close question when most have answered.", student: "Taps their answer. Nothing is at stake." },
+    result: { teacher: "You see the spread of answers, with no points. Decide whether to move on or teach it again.",
+      student: "Sees the right answer. There are no points and no leaderboard." },
+    end: { teacher: "No podium: the game just ends. The answers are kept in your report.", student: "Sees that the check is over. Nobody is ranked." },
+  },
+  UNPLUGGED: {
+    join: { teacher: "Press Host live game. There is no PIN to share: only your screen is used.", student: null },
+    question: { teacher: "Read the question out, let the class talk, then tap the class's answer on your screen.", student: null },
+    result: { teacher: "The right answer shows and the class scores together, as one team.", student: null },
+    end: { teacher: "The class's final score shows. The report is saved for you.", student: null },
+  },
+  BUILD: {
+    join: { teacher: "Your screen shows the Game PIN and the class goal. Teams form as players join.",
+      student: "Types the Game PIN and a name, and joins a team. One device per team is enough." },
+    question: { teacher: "There is no timer. Press Close question when the teams are ready.", student: "Talks it over with the team and taps an answer." },
+    result: { teacher: "Right answers add blocks, and the class skyline grows towards its goal. Wrong answers take nothing away.",
+      student: "Sees the blocks their team earned and added to the skyline." },
+    end: { teacher: "The finished skyline shows, and every team gets a badge. Nobody is ranked.", student: "Sees their team's badge." },
+  },
+  EXPLORE: {
+    join: { teacher: "Your screen shows the Game PIN and the map you chose. Press Start game when everyone is in." },
+    question: { teacher: "When a player walks into a locked door, a question opens for the whole class.",
+      student: "Walks their avatar around the map. At a locked door, answers the question with the class." },
+    result: { teacher: "A right class answer opens the door, and everyone walks on.", student: "Sees the door open and keeps exploring." },
+    end: { teacher: "The first player to reach the exit ends the game. A ranking shows.", student: "Sees their place when someone reaches the exit." },
+  },
+  PRESENTATION: {
+    question: { title: "A slide, then a check-in", teacher: "Talk through your slides. At a check-in question, wait for answers, then press Close question.",
+      student: "Follows the slides on your screen and answers the check-in on their own device." },
+    result: { teacher: "You see the spread of answers, with no scores. Talk it over before the next slide.", student: "Sees the right answer. Nothing is scored." },
+    end: { teacher: "The presentation ends with no podium. The answers are kept in your report.", student: "Sees that it is over. Nobody is ranked." },
+  },
+};
+
+/** The four moments of a live game in the chosen mode, for the "See how it plays" demo. */
+export function demoScenes(choice: ModeChoice): Scene[] {
+  return SCENES.map((s) => ({ ...s, ...SCENE_CHANGES[choice]?.[s.kind] }));
+}
+
+/** The four moments of an own-pace assignment with an arcade game. */
+export function arcadeScenes(game: Exclude<Game, "NONE">, breakEvery: number): Scene[] {
+  const w = wordsOf(game);
+  return [
+    { kind: "join", title: "You share the assignment", teacher: "Assign the quiz with " + w.title + " and share the link, or give it to a class.",
+      student: "Opens the link, at school or at home. There is no live game to wait for." },
+    { kind: "question", title: "Students answer at their own pace", teacher: "Nothing to run: each student works alone, when they like.",
+      student: "Answers one question at a time. Each right answer earns " + w.resource + "." },
+    { kind: "result", title: "A build break opens", teacher: "You see nothing here: the break is the student's own.",
+      student: "After every " + breakEvery + " questions, spends their " + w.resource + " on their " + w.world + ". What they build earns more per right answer." },
+    { kind: "end", title: "You read the report", teacher: "The report shows each student's score and how much of their " + w.world + " they built. The game never changes a score.",
+      student: "Sees their score and their finished " + w.world + "." },
+  ];
+}
+
+/** The demo of a running game, from the mode the server names (an unknown one reads as Classic) and its Confidence option. */
+export function demoScenesOfGame(mode: string, confidence: boolean): Scene[] {
+  if (confidence && mode === "CLASSIC") return demoScenes("CONFIDENCE");
+  return demoScenes(mode in HOW_TO_PLAY ? (mode as ModeChoice) : "CLASSIC");
+}

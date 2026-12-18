@@ -16,6 +16,11 @@ import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { SPARK, isSpark } from "@/lib/spark";
 import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
 import { Clock, Users } from "lucide-react";
+import { HowToPlay } from "@/components/HowToPlay";
+import { demoScenes, HOW_TO_PLAY } from "@/lib/howToPlay";
+
+/** Every way to play, in the order the cards show: Classic, its Confidence preset, the other modes, Presentation. */
+const MODE_CHOICES = [GAME_MODES[0], CONFIDENCE_PRESET, ...GAME_MODES.slice(1), PRESENTATION_PRESET];
 
 /** How long a wrong answer can hold a player back on the next question. */
 const WRONG_PENALTY_SECONDS = [0, 3, 5, 10];
@@ -148,7 +153,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
       <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
         <legend style={{ fontWeight: 600, marginBottom: 6 }}>How do you want to play?</legend>
         <div className="mode-choices">
-          {[GAME_MODES[0], CONFIDENCE_PRESET, ...GAME_MODES.slice(1), PRESENTATION_PRESET].map((m) => (
+          {MODE_CHOICES.map((m) => (
             <label key={m.value} className="mode-choice">
               <input type="radio" name="mode" value={m.value} checked={choice === m.value} onChange={() => setChoice(m.value)} />
               <strong>{m.label}</strong>
@@ -164,6 +169,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         {exploring && (
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
             <legend style={{ fontWeight: 600, marginBottom: 4 }}>Map</legend>
+        <HowToPlay game={MODE_CHOICES.find((m) => m.value === choice)?.label ?? "Classic"} how={HOW_TO_PLAY[choice]} scenes={demoScenes(choice)} />
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               {[{ n: 1, name: "Lab" }, { n: 2, name: "Museum" }, { n: 3, name: "Cave" }, { n: 4, name: "School" }].map((m) => (
                 <label key={m.n} className="check">

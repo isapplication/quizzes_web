@@ -10,6 +10,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { GAME_MODES, GameTimer, TeamBadge, useCountdown } from "@/components/Stage";
+import { HowToPlay } from "@/components/HowToPlay";
+import { demoScenesOfGame, howToPlayGame } from "@/lib/howToPlay";
 import { MathText } from "@/components/MathText";
 import { GameLook } from "@/components/live/GameLook";
 import { Buddy, Confetti } from "@/components/live/LookArt";
@@ -660,6 +662,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               {pacing.wrongPenaltySeconds > 0 && <> · {pacing.wrongPenaltySeconds}-second pause after a wrong answer</>}
               {pacing.mastery && <> · questions the class gets wrong come back</>}
             </p>
+            <HowToPlay game={confidence && mode === "CLASSIC" ? "Confidence" : GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"}
+                       how={howToPlayGame(mode, confidence)} scenes={demoScenesOfGame(mode, confidence)} folded />
             {building && build && <Skyline build={build} band={band} variant="lobby" />}
             {teamMode && !building && teamCount > 0 && (
               <div className="gl-row center">

@@ -985,6 +985,65 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
 .mode-choice > input { margin-top: 3px; }
 .mode-choice > strong { grid-column: 2; }
 .mode-choice > span { grid-column: 2; font-size: 13px; color: var(--muted); line-height: 1.45; text-wrap: pretty; }
+/* "How to play" note (HowToPlay): numbered teacher steps beside what students do. Two columns when there is room. */
+.how {
+  container-type: inline-size; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);
+  border-inline-start: 5px solid var(--pc); padding: 14px 16px; text-align: start;
+}
+.how > h3, .how > summary { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+.how > summary { cursor: pointer; }
+.how-folded { inline-size: 100%; max-inline-size: 720px; margin-inline: auto; }
+.how-body { display: grid; gap: 14px 24px; margin-top: 10px; }
+@container (width >= 620px) { .how-body { grid-template-columns: 1.2fr 1fr; } }
+.how-part h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--pc); text-transform: uppercase; letter-spacing: .04em; }
+.how-part p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.how-steps { list-style: none; margin: 0; padding: 0; counter-reset: how; display: grid; gap: 8px; }
+.how-steps li { counter-increment: how; display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.how-steps li::before {
+  content: counter(how); inline-size: 26px; block-size: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--plc); border: 2px solid var(--pc); color: #000; font-weight: 700; font-size: 13px;
+}
+.how-part .how-tip { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 10px; padding: 8px 10px; border-radius: var(--radius); background: var(--plc); }
+.how-tip svg { margin-top: 3px; color: var(--pc); }
+/* "See how it plays" demo (HowToDemo): the teacher's screen beside a student's device, one moment at a time. */
+.how-demo-open { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; }
+dialog.dialog.how-demo { inline-size: min(880px, calc(100vw - 32px)); }
+.how-demo-dots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.how-demo-dots button {
+  display: inline-flex; align-items: center; gap: 6px; min-block-size: 36px; padding: 4px 12px 4px 4px; cursor: pointer;
+  border: 2px solid var(--border); border-radius: 999px; background: var(--card); color: #000; font: inherit; font-size: 13px; font-weight: 700;
+}
+.how-demo-dots button > span[aria-hidden] { inline-size: 24px; block-size: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--plc); }
+.how-demo-dots [aria-current] button { border-color: var(--pc); background: var(--plc); }
+.how-demo-dots [aria-current] button > span[aria-hidden] { background: var(--card); border: 2px solid var(--pc); }
+.how-demo-stage { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); align-items: start; }
+.how-demo-side { margin: 0; display: grid; gap: 10px; justify-items: center; }
+.how-demo-side figcaption { justify-self: stretch; font-size: 14px; line-height: 1.5; color: var(--ink); text-wrap: pretty; min-block-size: 6.5em; }
+.how-demo-side figcaption strong { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; color: var(--pc); }
+.how-screen, .how-phone { display: grid; place-items: center; background: var(--plc); border: 6px solid var(--ink); overflow: hidden; }
+.how-screen { inline-size: 100%; max-inline-size: 360px; aspect-ratio: 16 / 10; border-radius: 12px; }
+.how-phone { block-size: 225px; aspect-ratio: 9 / 16; border-radius: 22px; }
+.how-phone.off { border-style: dashed; border-color: var(--border); background: var(--card); color: var(--muted); font-weight: 700; font-size: 13px; }
+.mock { inline-size: 100%; block-size: 100%; padding: 10px; display: grid; gap: 6px; align-content: center; justify-items: center; text-align: center; color: #000; }
+.mock i { font-style: normal; }
+.mock-label { font-size: 11px; font-weight: 700; }
+.mock-pin { font-size: 24px; font-weight: 800; letter-spacing: .04em; }
+.how-phone .mock-pin { font-size: 18px; }
+.mock-names { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.mock-names i, .mock-field { padding: 3px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); font-size: 11px; font-weight: 700; }
+.mock-field { inline-size: 100%; border-radius: 6px; }
+.mock-go { inline-size: 100%; padding: 5px; border-radius: 6px; background: var(--pc); color: #fff; font-size: 12px; font-weight: 700; }
+.mock-question { inline-size: 100%; padding: 6px; border-radius: 6px; background: var(--card); font-size: 12px; font-weight: 700; }
+.mock-answers { inline-size: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.mock-answers i { display: grid; place-items: center; min-block-size: 30px; border-radius: 6px; font-size: 15px; border: 3px solid transparent; }
+.how-phone .mock-answers i { min-block-size: 62px; }
+.mock .a0 { background: #f87171; } .mock .a1 { background: #60a5fa; } .mock .a2 { background: #fbbf24; } .mock .a3 { background: #4ade80; }
+.mock-answers i.picked { border-color: #000; }
+.mock-bars { inline-size: 80%; block-size: 70px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-items: end; }
+.mock-bars i { border-radius: 4px 4px 0 0; font-weight: 800; font-size: 13px; min-block-size: 8px; }
+.mock-tick { inline-size: 40px; block-size: 40px; border-radius: 50%; display: grid; place-items: center; background: #4ade80; }
+.mock-podium { inline-size: 70%; block-size: 100px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; align-items: end; }
+.mock-podium i { background: var(--pc); color: #fff; font-weight: 800; border-radius: 5px 5px 0 0; display: grid; place-items: start center; padding-top: 3px; }
 /* What a mode trains, its ideal time and its players (build-together-plan.md B16): words with a clock and people icon. */
 .mode-choice > .mode-trains { color: var(--ink); font-weight: 600; }
 .mode-choice > .mode-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; }
