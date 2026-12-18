@@ -247,6 +247,12 @@ function SchoolSetup() {
               {busy === "grades" ? "Saving…" : "Save grades"}
             </button>
           </div>
+          {setup.grades.done && (
+            <p className="hint">
+              Next, choose which courses each grade has at your school, and add your own, in{" "}
+              <a href="/admin/courses">Grades and courses</a>. Teachers tick their courses from that list only.
+            </p>
+          )}
         </Step>
 
         <Step n={5} id="ai" done={!!ai?.configured} title="Set up AI" optional>

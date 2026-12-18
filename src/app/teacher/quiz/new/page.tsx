@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
-import { SUBJECTS } from "@/lib/content";
+import { gradeLabel, SUBJECTS } from "@/lib/content";
+import type { MyCourses } from "@/lib/courses";
 import { GRADES } from "@/lib/school";
 import { PageHeader } from "@/components/ui/States";
 
@@ -53,6 +54,7 @@ function NewQuiz() {
             {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
           </FloatingSelect>
         </div>
+        <CoursesNote grade={grade} />
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
         <div className="row">
           <button className="btn btn-primary" type="submit" disabled={busy || !title.trim()}>

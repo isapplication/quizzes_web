@@ -11,9 +11,44 @@ export interface CourseItem {
   quizzes: number;
 }
 
+/** One of the school's own courses: not from the course master, with a short brief saying what it is for. */
+export interface OwnCourse {
+  grade: number;
+  name: string;
+  subjectArea: string;
+  brief: string | null;
+}
+
 export interface GradeCourses {
   grade: number;
   courses: CourseItem[];
+  /** The school's own courses of the grade; missing from an API one release behind. */
+  own?: OwnCourse[];
+}
+
+/** The school's course list per grade, as its admin sees it; `set` is false until a list is saved. */
+export interface SchoolList {
+  set: boolean;
+  grades: Required<GradeCourses>[];
+}
+
+/** The groups a course belongs to, as the course master names them. */
+export const SUBJECT_AREAS = ["ELA", "Math", "Science", "Social Studies", "Computer Science & AI", "Arts", "World Languages",
+  "Health & PE", "Career & Technical", "Business & Finance", "Other"] as const;
+
+export const OWN_COURSE = { maxName: 120, maxBrief: 300, maxPerGrade: 20 } as const;
+
+/** Why this course of your own cannot be added to the grade, or null when it can. */
+export function ownCourseProblem(name: string, brief: string, grade: Required<GradeCourses>): string | null {
+  const n = name.trim().replace(/\s+/g, " ");
+  if (!n) return "Give the course a name.";
+  if (n.length > OWN_COURSE.maxName) return "Use up to " + OWN_COURSE.maxName + " characters for the course name.";
+  const same = (x: string) => x.toLowerCase() === n.toLowerCase();
+  if (grade.courses.some((c) => same(c.name))) return "\"" + n + "\" is already in the list above. Tick it there instead.";
+  if (grade.own.some((o) => same(o.name))) return "\"" + n + "\" is already one of your own courses in this grade.";
+  if (grade.own.length >= OWN_COURSE.maxPerGrade) return "A grade can have up to " + OWN_COURSE.maxPerGrade + " courses of your own. Remove one first.";
+  if (brief.trim().length > OWN_COURSE.maxBrief) return "Use up to " + OWN_COURSE.maxBrief + " characters for the brief.";
+  return null;
 }
 
 export interface MyCourses {
@@ -41,7 +76,8 @@ export function byArea(courses: CourseItem[]): [string, CourseItem[]][] {
 }
 
 export function gradesMissingCourse(mine: MyCourses, picked: Set<string>): number[] {
-  return mine.grades.filter((g) => !g.courses.some((c) => picked.has(c.courseId))).map((g) => g.grade);
+  // A grade whose list holds only the school's own courses has nothing to tick.
+  return mine.grades.filter((g) => g.courses.length > 0 && !g.courses.some((c) => picked.has(c.courseId))).map((g) => g.grade);
 }
 
 /** The library's "show all courses" switch is remembered on this device. */

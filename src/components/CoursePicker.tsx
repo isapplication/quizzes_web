@@ -134,8 +134,15 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
         </nav>
       )}
       <div>
-        <h2 id="course-picker-title" style={{ margin: 0 }}>{title}</h2>
-        <p className="muted" style={{ margin: "4px 0 0" }}>{intro}</p>
+        <h2 id="course-picker-title" ref={heading} tabIndex={-1} style={{ margin: 0 }}>
+          {onGrades ? "Which grades do you teach?" : title}
+        </h2>
+        <p className="muted" style={{ margin: "4px 0 0" }}>
+          {onGrades
+            ? "Tick your grades at " + me.school.name + ". Next you choose courses for these grades only. You can change this any time under My courses."
+            : intro}
+          {!onGrades && mine?.schoolList && !isIndependent(me) && " Your school's admin chose the courses of each grade."}
+        </p>
       </div>
       {!mine && !error && <p className="muted" aria-live="polite">Loading the courses for your grades…</p>}
 
@@ -180,6 +187,21 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
               </div>
             </div>
           ))}
+          {(g.own ?? []).length > 0 && (
+            <div className="course-own">
+              <h3>{isIndependent(me) ? "Your own courses" : "Your school's own courses"}</h3>
+              <ul className="sc-own">
+                {(g.own ?? []).map((o) => (
+                  <li key={o.name}>
+                    <div>
+                      <strong>{o.name}</strong> <span className="chip sc-chip">{o.subjectArea}</span>
+                      {o.brief && <p>{o.brief}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </fieldset>
       ))}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
