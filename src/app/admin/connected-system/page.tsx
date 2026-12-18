@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
-import { addressesFromBase, followsBase } from "@/lib/connectedSystem";
+import { addressesFromBase, addressesFromParts, followsBase, isBaseOnly, partsFromAddresses, SCHOOL_PLACEHOLDER, type SystemParts } from "@/lib/connectedSystem";
 import { Check, Copy } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
@@ -28,6 +28,17 @@ interface Settings {
   lastSignIn: Record<string, unknown> | null;
 }
 
+type Layout = "standard" | "paths" | "full";
+
+const NO_PARTS: SystemParts = { base: "", issuerPath: "", signInPath: "", rosterPath: "", eventsPath: "" };
+
+/** The three layouts a school's system can have, commonest first. */
+const LAYOUTS: [Layout, string][] = [
+  ["standard", "One base address, on the paths IS Quiz expects"],
+  ["paths", "One base address, on the system's own paths"],
+  ["full", "Each address written out in full"],
+];
+
 export default function ConnectedSystemPage() {
   return (
     <AppFrame>
@@ -44,8 +55,14 @@ function ConnectedSystem() {
   const me = useMe();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [form, setForm] = useState({ issuer: "", publicKeyPem: "", signInUrl: "", rosterUrl: "", eventsUrl: "" });
-  // One base address fills the issuer and the three addresses; "separately" is for a system with other paths.
-  const [separate, setSeparate] = useState(false);
+  /**
+   * How the school's system lays its addresses out: "standard" means one base address and the paths IS Quiz
+   * expects, "paths" one base address and the system's own paths, "full" each address written out in full.
+   */
+  const [layout, setLayout] = useState<Layout>("standard");
+  const [parts, setParts] = useState<SystemParts>(NO_PARTS);
+  // The base is only checked once the admin has left it, so a half-typed address isn't called wrong.
+  const [baseLeft, setBaseLeft] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -56,9 +73,31 @@ function ConnectedSystem() {
   function show(s: Settings) {
     setSettings(s);
     if (s.system) {
-      setForm({ issuer: s.system.issuer, publicKeyPem: s.system.publicKeyPem, signInUrl: s.system.signInUrl,
-        rosterUrl: s.system.rosterUrl ?? "", eventsUrl: s.system.eventsUrl ?? "" });
-      setSeparate(!followsBase(s.system));
+      const saved = { issuer: s.system.issuer, signInUrl: s.system.signInUrl,
+        rosterUrl: s.system.rosterUrl ?? "", eventsUrl: s.system.eventsUrl ?? "" };
+      setForm({ ...saved, publicKeyPem: s.system.publicKeyPem });
+      if (followsBase(s.system)) {
+        setLayout("standard");
+        return;
+      }
+      const split = partsFromAddresses(saved, s.schoolId);
+      setParts(split ?? NO_PARTS);
+      setLayout(split ? "paths" : "full");
+    }
+  }
+
+  /** Edit one path or the base: the four addresses are rebuilt from them, so what is saved stays the full addresses. */
+  function editParts(next: SystemParts) {
+    setParts(next);
+    setForm({ ...form, ...addressesFromParts(next, settings?.schoolId ?? "") });
+  }
+
+  function chooseLayout(next: Layout) {
+    setLayout(next);
+    if (next === "standard") {
+      setForm({ ...form, ...addressesFromBase(form.issuer), issuer: form.issuer });
+    } else if (next === "paths") {
+      setParts(partsFromAddresses(form, settings?.schoolId ?? "") ?? NO_PARTS);
     }
   }
 
@@ -100,6 +139,8 @@ function ConnectedSystem() {
   const s = settings.system;
   const t = settings.forTheirSystem;
   const last = settings.lastSignIn;
+  // Only once the admin has left the field, so a half-typed address is not called wrong while they are typing.
+  const baseWrong = baseLeft && parts.base.trim() !== "" && !isBaseOnly(parts.base);
 
   return (
     <div className="stack adm-page">
@@ -146,32 +187,80 @@ function ConnectedSystem() {
       <form className="card stack" aria-labelledby="cs-about"
             onSubmit={(e) => { e.preventDefault(); run("save", "/api/v1/admin/connected-system", "PUT", form, "Saved."); }}>
         <h2 id="cs-about" className="adm-num-heading"><StepNumber n={2} />Tell IS Quiz about it</h2>
-        <div className="field">
-          <FloatingInput id="cs-issuer" label={separate ? "Issuer (iss in its tokens)" : "Your school system's base address"}
-                         type="text" inputMode="url" maxLength={200} required aria-describedby="cs-issuer-hint"
-                         autoCapitalize="off" autoCorrect="off" spellCheck={false} value={form.issuer}
-                         onChange={(e) => setForm(separate ? { ...form, issuer: e.target.value }
-                           : { ...form, ...addressesFromBase(e.target.value), issuer: e.target.value })} />
-          <p className="hint" id="cs-issuer-hint">
-            {separate ? "The issuer exactly as your school's system signs it."
-              : "Copy it from your school's system (its Issuer). The sign-in, roster and events addresses are built from it."}
-          </p>
-        </div>
+        <fieldset className="stack">
+          <legend>How its addresses are laid out</legend>
+          {LAYOUTS.map(([value, label]) => (
+            <label className="row" key={value}>
+              <input type="radio" name="cs-layout" value={value} checked={layout === value}
+                     onChange={() => chooseLayout(value)} />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+        {layout === "paths" ? (
+          <div className="field">
+            <p className="hint adm-hint-above" id="cs-base-hint">
+              Scheme, host and port only, such as http://localhost:9000. Everything after it goes in the paths below.
+            </p>
+            <FloatingInput id="cs-base" label="Its base address" type="text" inputMode="url" required maxLength={200}
+                           pattern="https?://[^/?#]+/?" aria-describedby={baseWrong ? "cs-base-hint cs-base-error" : "cs-base-hint"}
+                           autoCapitalize="off" autoCorrect="off" spellCheck={false} value={parts.base}
+                           onBlur={() => setBaseLeft(true)} onChange={(e) => editParts({ ...parts, base: e.target.value })} />
+            {baseWrong && (
+              <p className="hint adm-field-error" id="cs-base-error">
+                <span role="img" aria-label="Error">❌</span> Keep the base to the port, such as http://localhost:9000, and move the rest
+                (for example /schools/{SCHOOL_PLACEHOLDER}) into the issuer path below.
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="field">
+            <FloatingInput id="cs-issuer" label={layout === "full" ? "Issuer (iss in its tokens)" : "Your school system's base address"}
+                           type="text" inputMode="url" maxLength={200} required aria-describedby="cs-issuer-hint"
+                           autoCapitalize="off" autoCorrect="off" spellCheck={false} value={form.issuer}
+                           onChange={(e) => setForm(layout === "full" ? { ...form, issuer: e.target.value }
+                             : { ...form, ...addressesFromBase(e.target.value), issuer: e.target.value })} />
+            <p className="hint" id="cs-issuer-hint">
+              {layout === "full" ? "The issuer exactly as your school's system signs it."
+                : "Copy it from your school's system (its Issuer). The sign-in, roster and events addresses are built from it."}
+            </p>
+          </div>
+        )}
         <div className="field">
           <FloatingTextarea id="cs-key" label="Its public key (PEM)" className="adm-mono" rows={6} required
                             spellCheck={false} value={form.publicKeyPem}
                             onChange={(e) => setForm({ ...form, publicKeyPem: e.target.value })} />
           <p className="hint">An RSA key of at least 2048 bits. Never paste a private key here.</p>
         </div>
-        <label className="row">
-          <input type="checkbox" checked={separate}
-                 onChange={(e) => {
-                   setSeparate(e.target.checked);
-                   if (!e.target.checked) setForm({ ...form, ...addressesFromBase(form.issuer), issuer: form.issuer });
-                 }} />
-          Set each address separately (for a system with its own paths)
-        </label>
-        {separate ? (
+        {layout === "paths" && (
+          <>
+            <p className="hint" id="cs-paths-hint">
+              Each path starts at the base address. Write {SCHOOL_PLACEHOLDER} where the school&apos;s id goes and IS Quiz
+              fills it in, so the same paths fit every school. Leave the issuer path empty if the base itself is the issuer.
+            </p>
+            <div className="form-grid">
+              <FloatingInput id="cs-issuer-path" label="Issuer path" type="text" aria-describedby="cs-paths-hint"
+                             autoCapitalize="off" autoCorrect="off" spellCheck={false} value={parts.issuerPath}
+                             onChange={(e) => editParts({ ...parts, issuerPath: e.target.value })} />
+              <FloatingInput id="cs-signin-path" label="Sign-in path" type="text" required aria-describedby="cs-paths-hint"
+                             autoCapitalize="off" autoCorrect="off" spellCheck={false} value={parts.signInPath}
+                             onChange={(e) => editParts({ ...parts, signInPath: e.target.value })} />
+              <FloatingInput id="cs-roster-path" label="Roster path (optional)" type="text" aria-describedby="cs-paths-hint"
+                             autoCapitalize="off" autoCorrect="off" spellCheck={false} value={parts.rosterPath}
+                             onChange={(e) => editParts({ ...parts, rosterPath: e.target.value })} />
+              <div className="field wide">
+                <p className="hint adm-hint-above" id="cs-events-path-hint">
+                  Quiz tells your school&apos;s system here when a class game opens and ends, so it can let that class know.
+                </p>
+                <FloatingInput id="cs-events-path" label="Events path (optional)" type="text"
+                               aria-describedby="cs-events-path-hint cs-paths-hint" autoCapitalize="off" autoCorrect="off"
+                               spellCheck={false} value={parts.eventsPath}
+                               onChange={(e) => editParts({ ...parts, eventsPath: e.target.value })} />
+              </div>
+            </div>
+          </>
+        )}
+        {layout === "full" ? (
           <div className="form-grid">
             <FloatingInput id="cs-signin" label="Where people sign in there" type="url" required value={form.signInUrl}
                            onChange={(e) => setForm({ ...form, signInUrl: e.target.value })} />
@@ -189,6 +278,7 @@ function ConnectedSystem() {
           </div>
         ) : form.issuer.trim() !== "" && (
           <dl className="detail-grid adm-details">
+            {layout === "paths" && <><dt>Issuer</dt><dd className="adm-mono">{form.issuer}</dd></>}
             <dt>Where people sign in there</dt><dd className="adm-mono">{form.signInUrl}</dd>
             <dt>Roster address</dt><dd className="adm-mono">{form.rosterUrl}</dd>
             <dt>Events address</dt><dd className="adm-mono">{form.eventsUrl}</dd>
