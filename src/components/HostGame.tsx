@@ -108,7 +108,8 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const shownNames = Array.from({ length: teams }, (_, i) => teamNames[i] ?? builtInNames[i] ?? "");
   const shared = teamMode && !relay && teamDevices === "SHARED";
 
-  async function host() {
+  // test: the same game, opened on the self-test page where the teacher plays as a few named test students first.
+  async function host(test = false) {
     setStarting(true);
     setError(null);
     try {
@@ -136,7 +137,9 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         },
       });
       writeHideNames(game.pin, !unplugged && hideNames);
-      router.push("/teacher/host/" + game.pin);
+      // The self-test page shows its test students in frames, which its own page policy allows: a full load applies it.
+      if (test) window.location.assign("/teacher/host/" + game.pin + "/test");
+      else router.push("/teacher/host/" + game.pin);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
       setStarting(false);
@@ -166,10 +169,10 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             </label>
           ))}
         </div>
+        <HowToPlay game={MODE_CHOICES.find((m) => m.value === choice)?.label ?? "Classic"} how={HOW_TO_PLAY[choice]} scenes={demoScenes(choice)} />
         {exploring && (
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
             <legend style={{ fontWeight: 600, marginBottom: 4 }}>Map</legend>
-        <HowToPlay game={MODE_CHOICES.find((m) => m.value === choice)?.label ?? "Classic"} how={HOW_TO_PLAY[choice]} scenes={demoScenes(choice)} />
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               {[{ n: 1, name: "Lab" }, { n: 2, name: "Museum" }, { n: 3, name: "Cave" }, { n: 4, name: "School" }].map((m) => (
                 <label key={m.n} className="check">
@@ -418,9 +421,15 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             </select>
           </>
         )}
-        <button className="btn btn-primary" type="button" onClick={host} disabled={starting || playable === 0}>
+        <button className="btn btn-primary" type="button" onClick={() => host()} disabled={starting || playable === 0}>
           {starting ? "Starting…" : "Host live game"}
         </button>
+        {!unplugged && (
+          <button className="btn btn-secondary" type="button" onClick={() => host(true)} disabled={starting || playable === 0}
+            title="Play this game yourself as one or two test students before your class does">
+            Test it yourself first
+          </button>
+        )}
       </div>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
     </div>

@@ -2572,3 +2572,15 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 }
 /* On a phone the save bar stays in the page flow, so it never covers the list. */
 @media (max-width: 640px) { .sc-save { position: static; } }
+
+/* A teacher's self-test: the classroom screen with the test students beside it (below it on a narrow screen). */
+.selftest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); align-items: start; }
+.selftest-host { min-width: 0; }
+.selftest-side { position: -webkit-sticky; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--surface); border-left: 1px solid var(--border); }
+.selftest-side h2 { margin: 0; font-size: 18px; }
+.selftest-device h3 { margin: 0 0 4px; font-size: 14px; }
+.selftest-device iframe { width: 100%; height: 320px; border: 1px solid var(--border); border-radius: 8px; background: var(--sc); }
+@media (max-width: 900px) {
+  .selftest { grid-template-columns: minmax(0, 1fr); }
+  .selftest-side { position: static; max-height: none; border-left: 0; border-top: 1px solid var(--border); }
+}

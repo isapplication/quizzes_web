@@ -24,7 +24,8 @@ export function middleware(request: NextRequest) {
   const lmsHosts = dev ? "https: http://localhost:*" : "https:";
   const frameAncestors =
     path === "/lti/opening" || path === "/signin-error" ? lmsHosts : path === "/play/sim" ? "'self'" : "'none'";
-  const frameSrc = (path === "/dev/class-simulator" ? "'self' " : "") + "https://www.youtube-nocookie.com";
+  // A teacher's self-test page shows its test students the same way, each /play/sim in a frame.
+  const frameSrc = (path === "/dev/class-simulator" || /^\/teacher\/host\/[^/]+\/test$/.test(path) ? "'self' " : "") + "https://www.youtube-nocookie.com";
   const formAction = path === "/lti/pick" ? "'self' " + lmsHosts : "'self'";
   const policy = [
     "default-src 'self'",

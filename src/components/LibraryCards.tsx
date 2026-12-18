@@ -21,12 +21,14 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
   const [busy, setBusy] = useState<"host" | "copy" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function host() {
+  async function host(test = false) {
     setBusy("host");
     setError(null);
     try {
       const game = await api<{ pin: string }>("/api/v1/live/games", { method: "POST", body: { libraryQuizId: quiz.libraryQuizId } });
-      router.push("/teacher/host/" + game.pin);
+      // The self-test page shows its test students in frames, which its own page policy allows: a full load applies it.
+      if (test) window.location.assign("/teacher/host/" + game.pin + "/test");
+      else router.push("/teacher/host/" + game.pin);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
       setBusy(null);
@@ -67,11 +69,14 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
           </Link>
         </footer>
       ) : <footer>
-        <button type="button" className="btn btn-primary btn-sm" onClick={host} disabled={busy !== null}>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => host()} disabled={busy !== null}>
           <Play aria-hidden="true" />{busy === "host" ? "Starting…" : "Host"}<span className="sr-only"> {quiz.title}</span>
         </button>
         <MoreMenu label={"More for " + quiz.title}>
           <Link href={"/library/" + quiz.libraryQuizId}><Eye aria-hidden="true" />Preview</Link>
+          <button type="button" onClick={() => host(true)} disabled={busy !== null}>
+            <Play aria-hidden="true" />Test it yourself
+          </button>
           <button type="button" onClick={copy} disabled={busy !== null}>
             <Copy aria-hidden="true" />{busy === "copy" ? "Copying…" : "Edit a copy"}
           </button>
