@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
+import { addressesFromBase, followsBase } from "@/lib/connectedSystem";
 import { Check, Copy } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
@@ -43,6 +44,8 @@ function ConnectedSystem() {
   const me = useMe();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [form, setForm] = useState({ issuer: "", publicKeyPem: "", signInUrl: "", rosterUrl: "", eventsUrl: "" });
+  // One base address fills the issuer and the three addresses; "separately" is for a system with other paths.
+  const [separate, setSeparate] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -55,6 +58,7 @@ function ConnectedSystem() {
     if (s.system) {
       setForm({ issuer: s.system.issuer, publicKeyPem: s.system.publicKeyPem, signInUrl: s.system.signInUrl,
         rosterUrl: s.system.rosterUrl ?? "", eventsUrl: s.system.eventsUrl ?? "" });
+      setSeparate(!followsBase(s.system));
     }
   }
 
@@ -142,29 +146,54 @@ function ConnectedSystem() {
       <form className="card stack" aria-labelledby="cs-about"
             onSubmit={(e) => { e.preventDefault(); run("save", "/api/v1/admin/connected-system", "PUT", form, "Saved."); }}>
         <h2 id="cs-about" className="adm-num-heading"><StepNumber n={2} />Tell IS Quiz about it</h2>
-        <FloatingInput id="cs-issuer" label="Issuer (iss in its tokens)" type="text" maxLength={200} required
-                       value={form.issuer} onChange={(e) => setForm({ ...form, issuer: e.target.value })} />
+        <div className="field">
+          <FloatingInput id="cs-issuer" label={separate ? "Issuer (iss in its tokens)" : "Your school system's base address"}
+                         type="text" inputMode="url" maxLength={200} required aria-describedby="cs-issuer-hint"
+                         autoCapitalize="off" autoCorrect="off" spellCheck={false} value={form.issuer}
+                         onChange={(e) => setForm(separate ? { ...form, issuer: e.target.value }
+                           : { ...form, ...addressesFromBase(e.target.value), issuer: e.target.value })} />
+          <p className="hint" id="cs-issuer-hint">
+            {separate ? "The issuer exactly as your school's system signs it."
+              : "Copy it from your school's system (its Issuer). The sign-in, roster and events addresses are built from it."}
+          </p>
+        </div>
         <div className="field">
           <FloatingTextarea id="cs-key" label="Its public key (PEM)" className="adm-mono" rows={6} required
                             spellCheck={false} value={form.publicKeyPem}
                             onChange={(e) => setForm({ ...form, publicKeyPem: e.target.value })} />
           <p className="hint">An RSA key of at least 2048 bits. Never paste a private key here.</p>
         </div>
-        <div className="form-grid">
-          <FloatingInput id="cs-signin" label="Where people sign in there" type="url" required value={form.signInUrl}
-                         onChange={(e) => setForm({ ...form, signInUrl: e.target.value })} />
-          <FloatingInput id="cs-roster" label="Roster address (optional)" type="url" value={form.rosterUrl}
-                         onChange={(e) => setForm({ ...form, rosterUrl: e.target.value })}
-                         autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-          <div className="field wide">
-            <p className="hint adm-hint-above" id="cs-events-hint">
-              Quiz tells your school&apos;s system here when a class game opens and ends, so it can let that class know.
-            </p>
-            <FloatingInput id="cs-events" label="Events address (optional)" type="url" value={form.eventsUrl}
-                           aria-describedby="cs-events-hint" onChange={(e) => setForm({ ...form, eventsUrl: e.target.value })}
+        <label className="row">
+          <input type="checkbox" checked={separate}
+                 onChange={(e) => {
+                   setSeparate(e.target.checked);
+                   if (!e.target.checked) setForm({ ...form, ...addressesFromBase(form.issuer), issuer: form.issuer });
+                 }} />
+          Set each address separately (for a system with its own paths)
+        </label>
+        {separate ? (
+          <div className="form-grid">
+            <FloatingInput id="cs-signin" label="Where people sign in there" type="url" required value={form.signInUrl}
+                           onChange={(e) => setForm({ ...form, signInUrl: e.target.value })} />
+            <FloatingInput id="cs-roster" label="Roster address (optional)" type="url" value={form.rosterUrl}
+                           onChange={(e) => setForm({ ...form, rosterUrl: e.target.value })}
                            autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+            <div className="field wide">
+              <p className="hint adm-hint-above" id="cs-events-hint">
+                Quiz tells your school&apos;s system here when a class game opens and ends, so it can let that class know.
+              </p>
+              <FloatingInput id="cs-events" label="Events address (optional)" type="url" value={form.eventsUrl}
+                             aria-describedby="cs-events-hint" onChange={(e) => setForm({ ...form, eventsUrl: e.target.value })}
+                             autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+            </div>
           </div>
-        </div>
+        ) : form.issuer.trim() !== "" && (
+          <dl className="detail-grid adm-details">
+            <dt>Where people sign in there</dt><dd className="adm-mono">{form.signInUrl}</dd>
+            <dt>Roster address</dt><dd className="adm-mono">{form.rosterUrl}</dd>
+            <dt>Events address</dt><dd className="adm-mono">{form.eventsUrl}</dd>
+          </dl>
+        )}
         <div className="row">
           <button className="btn btn-primary" type="submit" disabled={busy !== null}>{busy === "save" ? "Saving…" : "Save"}</button>
         </div>
