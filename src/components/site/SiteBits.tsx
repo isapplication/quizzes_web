@@ -1,6 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import {
+  Accessibility, ChartColumn, ListChecks, MonitorPlay, NotebookPen, Printer, School, Sparkles,
+} from "lucide-react";
 import { AnswerShape } from "@/components/AnswerShape";
+import { FEATURE_GROUPS, LIVE_MODES, QUESTION_TYPE_NAMES, type GroupIcon } from "@/lib/siteFeatures";
 
 /** Building blocks the three public pages share. Server components: no state, no effects. */
 
@@ -61,34 +65,77 @@ export function ReportShot({ full = false }: { full?: boolean }) {
   );
 }
 
-export const MODES = [
-  { name: "Classic", trains: "Recall under time", meta: "10–20 min", text: "Speed points and streaks. Faster right answers earn more; the leaderboard moves after every question." },
-  { name: "Team", trains: "Talking it through", meta: "2–6 teams", text: "Players are placed in teams as they join, or two to a device. A team's score is the average, so no one can carry it alone." },
-  { name: "Accuracy", trains: "Careful thinking", meta: "Untimed", text: "No speed points. A right answer earns the same however long it took; partly right earns its share." },
-  { name: "Lecture", trains: "Checking understanding", meta: "No scores", text: "Questions between slides with no leaderboard or podium. Answers still reach the report." },
-  { name: "Unplugged", trains: "Discussion", meta: "No phones", text: "The class talks; the teacher taps the class's answer on the big screen." },
-  { name: "Build Together", trains: "Contributing", meta: "One class goal", text: "Each right answer adds a block to the team's building on a shared skyline. The class chases one goal line: Easy, Normal or Hard.", hot: true },
-];
+/** The modes, from the one list the whole site counts from (lib/siteFeatures.ts). */
+export const MODES = LIVE_MODES;
 
 export function ModeGrid() {
   return (
     <div className="modes">
-      {MODES.map((m) => (
-        <div key={m.name} className={"mode" + (m.hot ? " hot" : "")}>
+      {LIVE_MODES.map((m) => (
+        <article key={m.mode} className={"mode" + (m.hot ? " hot" : "")}>
           <h3>{m.name}</h3>
           <div className="meta"><span>{m.trains}</span><span>{m.meta}</span></div>
           <p>{m.text}</p>
-        </div>
+        </article>
       ))}
     </div>
   );
 }
 
-export const TYPES = ["Quiz", "True or false", "Multi-select", "Type the answer", "Slider", "Puzzle (put in order)", "Match the pairs", "Flashcards",
-  "Poll", "Word cloud", "Open-ended", "Brainstorm", "Scale", "Categorise", "Pin on a picture", "Drop a pin", "Slides with video"];
+/** One name per server question type, so the site can never show a count the code disagrees with. */
+export const TYPES = QUESTION_TYPE_NAMES;
 
 export function TypeChip({ name, i }: { name: string; i: number }) {
   return <>{i < 4 && <AnswerShape index={i} size={16} />}{name}</>;
+}
+
+/**
+ * Every question type as a still grid. It replaces a 40-second scrolling marquee, which showed only a few at a
+ * time, said nothing in a screenshot and sat still on a projector where a visitor could not hover to pause it.
+ */
+export function TypeGrid() {
+  return (
+    <ul className="typegrid" aria-label={QUESTION_TYPE_NAMES.length + " question types"}>
+      {QUESTION_TYPE_NAMES.map((t, i) => (
+        <li key={t}><TypeChip name={t} i={i} /></li>
+      ))}
+    </ul>
+  );
+}
+
+/** Each group's mark. Inline SVG at currentColor: an emoji would depend on a font the visitor may not have. */
+const GROUP_ICONS: Record<GroupIcon, typeof MonitorPlay> = {
+  live: MonitorPlay,
+  practise: NotebookPen,
+  ask: ListChecks,
+  make: Sparkles,
+  paper: Printer,
+  reports: ChartColumn,
+  included: Accessibility,
+  school: School,
+};
+
+/**
+ * The whole product in eight cards, grouped the way a head teacher reads rather than the way the code is laid
+ * out. Each card is an <article> with its own heading, so the page reads as a list of capabilities to a screen
+ * reader; the grid shares row tracks through subgrid, so titles and lists line up across a row.
+ */
+export function FeatureGroups() {
+  return (
+    <div className="groups">
+      {FEATURE_GROUPS.map((g) => {
+        const Icon = GROUP_ICONS[g.icon];
+        return (
+          <article key={g.id} className="group" id={"group-" + g.id}>
+            <span className="group-ico" aria-hidden="true"><Icon strokeWidth={1.75} /></span>
+            <h3>{g.title}</h3>
+            <p>{g.line}</p>
+            <ul>{g.items.map((item) => <li key={item}>{item}</li>)}</ul>
+          </article>
+        );
+      })}
+    </div>
+  );
 }
 
 export const LOOKS = [

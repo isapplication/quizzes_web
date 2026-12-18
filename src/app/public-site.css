@@ -6,12 +6,14 @@
  */
 @keyframes ps-pop { from { opacity: 0; translate: 0 10px; } }
 @keyframes ps-fall { from { translate: 0 -40px; rotate: 0deg; opacity: 1; } to { translate: 0 320px; rotate: 420deg; opacity: 0; } }
-@keyframes ps-slide { to { translate: -50% 0; } }
 
 .ps {
   --blue: var(--pc); --blue-deep: var(--fc); --navy: var(--sc); --green: var(--tc); --gold: var(--warning); --coral: var(--danger);
   --paper: var(--card); --tint: color-mix(in oklab, var(--pc) 6%, var(--card)); --tint-2: color-mix(in oklab, var(--pc) 13%, var(--card));
   --line: color-mix(in oklab, var(--sc) 14%, var(--card)); --white: #ffffff;
+  /* Badges, pills and tags carry black bold text on whatever colour they sit on (house rule), so the
+     pill's own background is always a light one. The keyword, not a hex, and in one place. */
+  --pill-ink: black;
   --display: var(--font-display, var(--font)); --r: 14px; --r-lg: 22px; --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 16px 40px -16px color-mix(in oklab, var(--sc) 25%, transparent);
   background: var(--paper); color: var(--ink); overflow-x: clip; min-height: 100vh; display: flex; flex-direction: column;
@@ -84,30 +86,66 @@
   }
   @media (max-width: 560px) { .demo { grid-template-columns: 1fr; } .phone { max-width: 220px; margin-inline: auto; } .joined { display: none; } }
 
-  /* ---- proof strip ---- */
+  /* ---- proof strip ----
+     A description list: each figure is the term and its line the description. Tracks come from the space
+     available (auto-fit), not a fixed count, so the five never leave a lone item stranded in a half-empty
+     row; the column gap keeps neighbouring lines from touching, which they did at two columns when only
+     the (then removed) padding separated them. */
   .proof { border-bottom: 1px solid var(--line); }
-  .proof .wrap { display: grid; grid-template-columns: repeat(5, 1fr); }
-  .proof div { padding: 26px 18px; border-inline-start: 1px solid var(--line); }
-  .proof div:first-child { border: 0; padding-inline-start: 0; }
-  .proof b { display: block; font-family: var(--display); font-size: 32px; font-weight: 800; color: var(--navy); line-height: 1; letter-spacing: -0.03em; }
-  .proof span { font-size: 14px; color: var(--muted); }
-  @media (max-width: 900px) { .proof .wrap { grid-template-columns: 1fr 1fr; } .proof div { border: 0; padding: 18px 0; } }
+  .proof .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 28px; margin-block: 0; }
+  .proof div { padding: 26px 0 26px 24px; border-inline-start: 1px solid var(--line); }
+  .proof dt { font-family: var(--display); font-size: clamp(26px, 2.4vw, 32px); font-weight: 800; color: var(--navy); line-height: 1; letter-spacing: -0.03em; }
+  .proof dd { margin: 6px 0 0; font-size: 14px; color: var(--muted); text-wrap: pretty; }
+  @media (min-width: 901px) { .proof div:first-child { border: 0; padding-inline-start: 0; } }
+  @media (max-width: 900px) { .proof div { border: 0; padding: 16px 0; } }
 
-  /* ---- sections ---- */
-  section { padding: 80px 0; }
+  /* ---- sections ----
+     Rhythm carries the hierarchy: the argument sections breathe, and the reference ones (the mode cards,
+     the type chips, the grade looks) sit tighter so a reader can tell a claim from a list at a glance. */
+  section { padding-block: clamp(56px, 7vw, 88px); }
+  section:is(#modes, #types, #looks, #trust) { padding-block: clamp(44px, 5vw, 64px); }
   section.tinted { background: var(--tint); }
   .sec-head { max-width: 64ch; margin-bottom: 40px; }
+  section:is(#modes, #types, #looks, #trust) .sec-head { margin-bottom: 28px; }
   .eyebrow { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue-deep); margin-bottom: 12px; }
   .sec-head p { color: var(--muted); font-size: 18px; margin-top: 14px; }
   .center { text-align: center; margin-inline: auto; }
 
-  .who { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .who a { display: grid; gap: 10px; align-content: start; padding: 28px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--card); color: inherit; text-decoration: none; transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
-  .who a:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-  .who .ico { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; background: var(--white); box-shadow: 0 10px 28px rgba(0,0,0,.13), 0 2px 6px rgba(0,0,0,.07), inset 0 1px 0 rgba(255,255,255,.9); font-size: 30px; line-height: 1; }
-  .who p { color: var(--muted); font-size: 15px; }
-  .who .go { margin-top: 8px; font-weight: 700; color: var(--blue-deep); }
-  @media (max-width: 860px) { .who { grid-template-columns: 1fr; } }
+  /* ---- who it's for: three doors ----
+     The mark is an inline SVG at currentColor, not an emoji: the site's font stack carries no emoji family,
+     so the glyph fell back to nothing and the card showed an empty white box on the projector.
+     Only the heading is a link; ::after stretches its hit area over the whole card, and the card draws the
+     focus ring so keyboard users see the whole target rather than three words of it. */
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .door { position: relative; display: grid; gap: 10px; align-content: start; padding: 28px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--card); transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
+  .door h3 { margin: 0; }
+  .door .card-link { color: inherit; text-decoration: none; }
+  .door .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .door .card-link:focus-visible { outline: none; }
+  .door:has(.card-link:focus-visible) { outline: 2px solid var(--ring); outline-offset: 3px; }
+  .door:has(.card-link:hover) { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .door .ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--tint-2); color: var(--blue-deep); }
+  .door .ico svg { width: 28px; height: 28px; display: block; }
+  .door p { color: var(--muted); font-size: 15px; text-wrap: pretty; }
+  .door .go { margin-top: 8px; font-weight: 700; color: var(--blue-deep); }
+  @media (prefers-reduced-motion: reduce) { .door, .door:has(.card-link:hover) { transform: none; transition: none; } }
+
+  /* ---- the eight groups ----
+     Each card spans four shared row tracks and takes them as a subgrid, so the mark, the title, the
+     sentence and the list line up across a row however long any one title runs. */
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); grid-template-rows: auto; gap: 18px; }
+  .group {
+    grid-row: span 4;
+    display: grid; grid-template-rows: auto auto auto 1fr; grid-template-rows: subgrid; row-gap: 10px; align-content: start;
+    padding: 26px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--card);
+  }
+  .group-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--tint-2); color: var(--blue-deep); }
+  .group-ico svg { width: 24px; height: 24px; display: block; }
+  .group h3 { font-size: 19px; }
+  .group > p { color: var(--muted); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+  .group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; align-content: start; }
+  .group li { position: relative; padding-inline-start: 20px; font-size: 14px; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+  .group li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.52em; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 
   .frow { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding: 36px 0; }
   .frow.flip > :first-child { order: 2; }
@@ -125,8 +163,8 @@
   .win-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--tint); }
   .win-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
   .win-body { padding: 16px; display: grid; gap: 10px; font-size: 14px; overflow-x: auto; min-width: 0; }
-  .pchip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--tint); border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--navy); }
-  .pchip.on { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  .pchip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--tint); border: 1px solid var(--line); font-size: 13px; font-weight: 800; color: var(--pill-ink); }
+  .pchip.on { background: var(--gold); color: var(--pill-ink); border-color: transparent; }
   .pchips { display: flex; flex-wrap: wrap; gap: 8px; }
   .line { display: flex; align-items: center; gap: 10px; }
   .line > span:first-child { width: 150px; flex: none; }
@@ -147,26 +185,39 @@
   .plot.pool i { background: color-mix(in oklab, var(--blue) 50%, var(--white)); border-radius: 50%; height: 20px; }
   .plot small { background: rgb(255 255 255 / 0.85); padding: 2px 6px; border-radius: 999px; }
 
-  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
   .mode { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; display: grid; gap: 8px; align-content: start; }
   .mode .meta { display: flex; flex-wrap: wrap; gap: 6px; }
-  .mode .meta span { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--tint); color: var(--navy); }
+  .mode .meta span { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--tint-2); color: var(--pill-ink); }
   .mode p { color: var(--muted); font-size: 15px; }
   .mode.hot { background: var(--navy); color: var(--white); border-color: transparent; }
   .mode.hot h3 { color: var(--white); }
   .mode.hot p { color: rgb(255 255 255 / 0.8); }
-  .mode.hot .meta span { background: rgb(255 255 255 / 0.14); color: var(--white); }
+  /* On the dark card the pill keeps its black bold text, so it takes a light background of its own. */
+  .mode.hot .meta span { background: var(--white); color: var(--pill-ink); }
   @media (max-width: 900px) { .modes { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .modes { grid-template-columns: 1fr; } }
 
-  .marquee { overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 8% 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8% 92%, transparent); }
-  .marquee ul { display: flex; gap: 10px; list-style: none; padding: 0; margin: 0; width: max-content; }
-  .marquee li { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 15px; white-space: nowrap; }
-  @media (prefers-reduced-motion: no-preference) { .marquee ul { animation: ps-slide 40s linear infinite; } .marquee:hover ul { animation-play-state: paused; } }
-  @media (prefers-reduced-motion: reduce) { .marquee { -webkit-mask: none; mask: none; } .marquee ul { flex-wrap: wrap; width: auto; padding-inline: 20px; } .marquee li.dup { display: none; } }
+  /* ---- question types ----
+     A still grid, not the scrolling marquee this replaces: that showed a few types at a time, left a
+     screenshot or a projector showing an arbitrary slice, and needed a hover a visitor in a hall cannot
+     give. Every type is on screen at once and the whole list survives a photograph of the slide.
+     flex-wrap: balance evens out the last row where supported and falls back to wrap elsewhere. */
+  .typegrid { display: flex; flex-wrap: wrap; flex-wrap: balance; gap: 10px; list-style: none; padding: 0; margin: 0; }
+  .typegrid li {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line); color: var(--pill-ink);
+    font-weight: 800; font-size: 15px;
+  }
+  .typegrid svg { flex: none; }
+
+  /* A line of qualifying detail under a grid of cards or chips. */
+  .after-grid { margin-top: 20px; font-size: 15px; max-width: 80ch; text-wrap: pretty; }
 
   .looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .look { border-radius: var(--r-lg); padding: 20px; min-height: 180px; display: grid; align-content: end; gap: 4px; color: var(--white); position: relative; overflow: hidden; }
+  /* The grade sits in the top corner, so the card keeps room for it: a long name wrapping to three lines
+     used to run up underneath the label in a narrow column. */
+  .look { border-radius: var(--r-lg); padding: 42px 20px 20px; min-height: 180px; display: grid; align-content: end; gap: 4px; color: var(--white); position: relative; overflow: hidden; }
   .look b { font-family: var(--display); font-size: 22px; }
   .look span { font-size: 13px; opacity: 0.92; }
   .look small { position: absolute; top: 14px; left: 16px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
