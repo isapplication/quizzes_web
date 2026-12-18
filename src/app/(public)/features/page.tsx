@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AiShot, Band, Looks, ModeGrid, OasisShot, ReportShot, TYPES, TypeChip } from "@/components/site/SiteBits";
+import { LIVE_MODES, QUESTION_TYPE_NAMES } from "@/lib/siteFeatures";
 
 export const metadata: Metadata = {
   title: "Features",
-  description: "Six ways to host a live game, sixteen question types, AI that drafts but never publishes, homework that grows an oasis, and reports a teacher can act on.",
+  description: LIVE_MODES.length + " ways to host a live game, " + QUESTION_TYPE_NAMES.length + " question types, AI that drafts but never publishes, homework that grows an oasis, and reports a teacher can act on.",
 };
 
 /** Everything the product does, in the same system as the home page. */
@@ -16,7 +17,7 @@ export default function Features() {
           <div>
             <p className="kicker"><i />Features</p>
             <h1>Everything a class needs to <em>play and learn</em></h1>
-            <p className="lead">Six ways to host, sixteen question types, AI that drafts but never publishes, homework that grows an oasis, reports a teacher can act on. All of it in a school&apos;s own colours.</p>
+            <p className="lead">{LIVE_MODES.length} ways to host, {QUESTION_TYPE_NAMES.length} question types, AI that drafts but never publishes, homework that grows an oasis, reports a teacher can act on. All of it in a school&apos;s own colours.</p>
             <div className="cta"><Link className="btn btn-gold btn-big" href="/sign-up/teacher">Sign up free</Link><Link className="btn btn-ghost btn-big" href="#modes">Game modes</Link></div>
           </div>
           <Looks />
@@ -25,7 +26,7 @@ export default function Features() {
 
       <section id="modes">
         <div className="wrap">
-          <div className="sec-head"><span className="eyebrow">Live modes</span><h2>Six ways to host a live game</h2><p>Pick the mode when you host. Every card says what it trains, its ideal time and who plays.</p></div>
+          <div className="sec-head"><span className="eyebrow">Live modes</span><h2>{LIVE_MODES.length} ways to host a live game</h2><p>Pick the mode when you host. Every card says what it trains, its ideal time and who plays.</p></div>
           <ModeGrid />
           <div className="badges" style={{ marginTop: 20 }}>
             <div className="badge"><div><b>Confidence bets</b><span>150, 300 or 500 points on an answer you&apos;re sure of.</span></div></div>
@@ -38,7 +39,7 @@ export default function Features() {
 
       <section className="tinted" id="types">
         <div className="wrap">
-          <div className="sec-head"><span className="eyebrow">Question types</span><h2>Sixteen ways to ask, every one scored on the server</h2><p>Phones never receive the right answer before a question closes. Each answer carries a shape as well as a colour.</p></div>
+          <div className="sec-head"><span className="eyebrow">Question types</span><h2>{QUESTION_TYPE_NAMES.length} ways to ask, every one scored on the server</h2><p>Phones never receive the right answer before a question closes. Each answer carries a shape as well as a colour.</p></div>
           <div className="pchips" style={{ gap: 10 }}>
             {TYPES.map((t, i) => <span key={t} className="pchip" style={{ minHeight: 40, fontSize: 14 }}><TypeChip name={t} i={i} /></span>)}
           </div>
