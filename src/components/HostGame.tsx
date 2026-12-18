@@ -62,6 +62,9 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   // Consent belongs to a student, and a guest with a PIN is nobody, so these games only take signed-in students.
   const combat = COMBAT_MODES.includes(mode);
   const brawling = mode === "MONSTER_BRAWL";
+  // Strike and Shield (C5) is a Combat game, so it sits behind the same switch and the same consent. It is a team
+  // game, and a pick follows each right answer as in the collect-and-take games.
+  const striking = mode === "STRIKE_SHIELD";
   // The collect-and-take games (C3): their own school switch and their own consent, and signed-in students only for the
   // same reason. A pick follows each fully right answer, so the right answer can't be kept back in them.
   const taking = TAKE_MODES.includes(mode);
@@ -69,7 +72,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   // Each round the game deals a Trickster card, and a guess names a dinosaur, never a classmate.
   const hunting = DEDUCTION_MODES.includes(mode);
   // A pick follows each fully right answer in these games, so the right answer is always shown.
-  const picking = taking || hunting;
+  const picking = taking || hunting || striking;
   // Any kind of consent-gated game.
   const gated = combat || taking || hunting;
   const [monster, setMonster] = useState<MonsterKind>("BLOB");
@@ -82,7 +85,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const [places, setPlaces] = useState<"GRADE" | "SHOW" | "HIDE">("GRADE");
   const [teams, setTeams] = useState(2);
   // Team and Build Together share the team settings; Build Together adds the class goal (build-together-plan.md B6).
-  const teamMode = mode === "TEAM" || mode === "BUILD" || mode === "RELAY" || mode === "LASER_TAG";
+  const teamMode = mode === "TEAM" || mode === "BUILD" || mode === "RELAY" || mode === "LASER_TAG" || striking;
   const relay = mode === "RELAY";
   const building = mode === "BUILD";
   const exploring = mode === "EXPLORE";

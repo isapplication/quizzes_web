@@ -60,10 +60,12 @@ import {
   applyPicks, classAnnouncement, classOutcome, classStatus, type ClassTake, parseClassTake, picksText, takeLobbyLine, type TakeUnit,
 } from "@/lib/take";
 import { HuntRail, HuntSite } from "@/components/live/HuntSite";
+import { StrikeWalls } from "@/components/live/StrikeWalls";
 import {
   applyHuntPicks, applyHuntReveal, type ClassHunt, hostNextLabel, huntLobbyLine, huntOutcome, huntPicksText, type HuntUnit,
   parseClassHunt, siteAnnouncement, siteButtonLabel, siteStatus,
 } from "@/lib/hunt";
+import { applyStrikePicks, type ClassStrike, parseClassStrike } from "@/lib/strike";
 
 interface Hosted {
   gameId: string;
@@ -236,6 +238,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   // Fossil Hunt (C4): the dig site by dinosaur name, the picks made, and the round's reveal. The server's field for this
   // screen holds no player and no student's name, so this screen can never say which student is which dinosaur.
   const [hunt, setHunt] = useState<ClassHunt | null>(null);
+  // Strike and Shield (C5): every team's wall and this question's picks. The server's field for this screen holds
+  // teams and numbers and no player, so this screen can never say who struck.
+  const [strike, setStrike] = useState<ClassStrike | null>(null);
   // Where this game ends (0: with its questions) and the settings the lobby lists.
   const [pacing, setPacing] = useState<Pacing>(NO_PACING);
   const [endsAt, setEndsAt] = useState(0);
@@ -302,6 +307,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         setCombat(parseCombat(m.combat));
         setTake(parseClassTake(m.take));
         setHunt(parseClassHunt(m.hunt));
+        setStrike(parseClassStrike(m.strike));
         setPacing({ endAfterMinutes: Number(m.endAfterMinutes ?? 0), scoreGoal: Number(m.scoreGoal ?? 0),
           lateJoin: m.lateJoin !== false, showCorrect: m.showCorrect !== false,
           wrongPenaltySeconds: Number(m.wrongPenaltySeconds ?? 0), mastery: m.mastery === true });
@@ -362,6 +368,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         if (m.combat) setCombat(parseCombat(m.combat));
         if (m.take) setTake(parseClassTake(m.take));
         if (m.hunt) setHunt(parseClassHunt(m.hunt));
+        if (m.strike) setStrike(parseClassStrike(m.strike));
         setPlayers((m.players as Player[]) ?? []);
         setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
         break;
@@ -428,6 +435,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         if (m.combat) setCombat(parseCombat(m.combat));
         if (m.take) setTake(parseClassTake(m.take));
         if (m.hunt) setHunt(parseClassHunt(m.hunt));
+        if (m.strike) setStrike(parseClassStrike(m.strike));
         setClosed(m as unknown as Closed);
         setShowBoard(false);
         setView("results");
@@ -437,6 +445,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         setTake((t) => applyPicks(t, m as Record<string, unknown>));
         // Fossil Hunt (C4.6): the counts while picks are out, and the dig site once, when every pick is in.
         setHunt((h) => applyHuntPicks(h, m as Record<string, unknown>));
+        // Strike and Shield (C5.3): the counts while picks are out, and every wall once, when the last pick is in.
+        setStrike((st) => applyStrikePicks(st, m as Record<string, unknown>));
         // The board comes once, with the round's last pick, so the places agree with the class's total and no
         // place moves with one student's pick.
         if (Array.isArray(m.leaderboard)) {
@@ -469,6 +479,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         if (m.combat) setCombat(parseCombat(m.combat));
         if (m.take) setTake(parseClassTake(m.take));
         if (m.hunt) setHunt(parseClassHunt(m.hunt));
+        if (m.strike) setStrike(parseClassStrike(m.strike));
         setPodium({ top: (m.top as Ranked[]) ?? [], leaderboard: (m.leaderboard as Ranked[]) ?? [], teams: (m.teams as TeamStanding[]) ?? undefined,
           ranked: m.ranked !== false, summary: m.summary as SummaryRow[] | undefined, bestPlayers: m.bestPlayers as BestPlayer[] | undefined,
           titles: m.titles as PodiumTitles | undefined });
@@ -739,6 +750,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             {tag && <LaserTag tag={tag} band={band} variant="lobby" />}
             {take && <TakeBoard take={take} band={band} variant="lobby" />}
             {hunt && <HuntSite hunt={hunt} band={band} variant="lobby" />}
+            {strike && <StrikeWalls strike={strike} band={band} variant="lobby" />}
             {teamMode && !building && teamCount > 0 && (
               <div className="gl-row center">
                 {Array.from({ length: teamCount }, (_, i) => i + 1).map((t) => (
@@ -942,6 +954,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                 <HuntSite hunt={hunt} band={band} />
               </>
             )}
+            {/* Strike and Shield (C5.3): the walls, which moved once, when every pick of this question was in. */}
+            {strike && <StrikeWalls strike={strike} band={band} />}
             {closed.teams && closed.teams.length > 0 && <TeamStandings teams={closed.teams} title="Teams" />}
             {/* Fossil Hunt shows no named board inside a round: it comes with the reveal, and only then (C4.3). */}
             {(!hunt || (hunt.revealed && closed.leaderboard.length > 0)) && (
@@ -1010,6 +1024,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                 <HuntSite hunt={hunt} band={band} variant="final" />
               </>
             )}
+            {strike && <StrikeWalls strike={strike} band={band} variant="final" />}
             {podium.summary && podium.summary.length > 0 && <ClassSnapshot rows={podium.summary} />}
             {podium.teams && podium.teams.length > 0 && (
               <div style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}>

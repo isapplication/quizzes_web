@@ -1162,3 +1162,56 @@
   .hunt-opt { padding: 0.5em 0.25em; }
   .hunt-opt-text { font-size: 0.78em; }
 }
+
+/* Strike and Shield (consent-gated-games-plan.md C5): the phone's two-button pick, and the classroom screen's walls.
+   Theme variables only, so a school's own colours apply. A block and a shield differ in shape and in words as well as
+   in colour, and a gap is drawn as an outline, so colour is never the only cue. */
+.strike-pick { display: grid; justify-items: center; gap: 0.6rem; width: min(100%, 560px); margin: 0 auto; }
+.strike-pick-title { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(20px, 5vw, 28px); text-align: center; }
+.strike-pick-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; width: 100%; }
+.strike-opt { display: grid; justify-items: center; align-content: start; gap: 0.25em; min-width: 0; padding: 0.6em 0.4em; font: inherit; text-align: center; cursor: pointer;
+  background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); box-shadow: 0 var(--depth) 0 var(--card-edge); }
+.strike-opt:not(:disabled):hover { border-color: var(--g1, var(--pc)); }
+.strike-opt:not(:disabled):active { translate: 0 2px; box-shadow: none; }
+.strike-opt:focus-visible { outline: 4px solid var(--stage-ink); outline-offset: 3px; }
+.strike-opt:disabled { cursor: default; }
+.strike-opt:disabled:not(.is-mine) { opacity: 0.7; }
+.strike-opt.is-mine { border-color: var(--g1, var(--pc)); border-style: double; border-width: 6px; }
+.strike-opt-label { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.05em; overflow-wrap: anywhere; }
+.strike-opt-text { font-size: 0.85em; overflow-wrap: anywhere; }
+.strike-opt-mine { font-size: 0.8em; font-weight: 700; padding: 0.05em 0.6em; border-radius: 999px; color: var(--g-ink); background: color-mix(in oklab, var(--g-white) 88%, transparent); border: 1px solid var(--g-ink); }
+.strike-art { width: min(100%, 84px); height: auto; aspect-ratio: 1; overflow: visible; color: var(--g1, var(--pc)); }
+.strike-block, .strike-shield { fill: currentColor; }
+.strike-shine { fill: var(--g-white); opacity: 0.85; }
+.strike-lines { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; opacity: 0.6; }
+.strike-pick-gave { margin: 0; text-align: center; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(18px, 4.6vw, 24px);
+  color: var(--g-ink); background: color-mix(in oklab, var(--g-white) 88%, transparent); padding: 0.2em 0.9em; border-radius: 999px; }
+.strike-pick-note { margin: 0; text-align: center; font-size: 0.9em; overflow-wrap: anywhere; }
+.strike-own { display: grid; justify-items: center; gap: 0.3rem; width: 100%; }
+.strike-own-text { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; overflow-wrap: anywhere; }
+.strike-own-row, .strike-wall-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2em; }
+/* A block is solid, a gap is an outline, a shield is a rounded outline with a fill: three shapes, not three colours. */
+.strike-cell { width: 1.1em; height: 0.75em; border-radius: 2px; background: var(--g1, var(--pc)); border: 2px solid var(--g1, var(--pc)); }
+.strike-cell.is-gone { background: none; opacity: 0.45; }
+.strike-cell.is-shield { border-radius: 0.55em 0.55em 0.3em 0.3em; background: color-mix(in oklab, var(--g1, var(--pc)) 40%, var(--g-white)); }
+
+.strike-walls { display: grid; justify-items: center; gap: 0.7rem; width: 100%; min-width: 0; }
+.strike-walls-title { margin: 0; text-align: center; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(20px, 2.4cqi, 48px); }
+.strike-emblem { font-size: 1em; line-height: 1; }
+.strike-wall-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; width: min(100%, 60em); }
+.strike-wall { display: grid; gap: 0.3rem; min-width: 0; padding: 0.5em 0.9em; background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); }
+.strike-wall-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.1em 0.7em; font-size: clamp(16px, 1.5cqi, 30px); }
+.strike-wall-name { font-family: var(--font-display); font-weight: var(--display-weight); overflow-wrap: anywhere; }
+.strike-wall-count { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.strike-walls .strike-cell { width: clamp(14px, 1.4cqi, 30px); height: clamp(10px, 1cqi, 22px); }
+.strike-walls-note { margin: 0; text-align: center; font-weight: 600; font-size: clamp(15px, 1.4cqi, 28px); overflow-wrap: anywhere;
+  color: var(--g-ink); background: color-mix(in oklab, var(--g-white) 88%, transparent); padding: 0.2em 0.9em; border-radius: 1em; }
+/* Grades 9-12 draw cards with no fill and no edge, so a button and a wall get a plain rule to stay a visible shape. */
+.strike-pick[data-band="h912"] .strike-opt { border-radius: 4px; border-color: var(--stage-ink); border-width: 2px; }
+.strike-pick[data-band="h912"] .strike-opt.is-mine { border-width: 6px; }
+.strike-walls[data-band="h912"] .strike-wall { border: 2px solid var(--line); border-radius: 4px; }
+@media (max-width: 380px) {
+  .strike-pick-row { gap: 0.3rem; }
+  .strike-opt { padding: 0.5em 0.25em; }
+  .strike-opt-text { font-size: 0.78em; }
+}

@@ -221,10 +221,14 @@ export function TeamBadge({ team, name, big = false }: { team: number; name?: st
 export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
 export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY" | "EXPLORE"
-  | "MONSTER_BRAWL" | "LASER_TAG" | "CHEST_QUEST" | "CODE_BREAKER" | "GEM_RUSH" | "FOSSIL_HUNT";
+  | "MONSTER_BRAWL" | "LASER_TAG" | "CHEST_QUEST" | "CODE_BREAKER" | "GEM_RUSH" | "FOSSIL_HUNT" | "STRIKE_SHIELD";
 
-/** The two Combat games, which a school switches on and each student consents to (consent-gated-games-plan.md C2). */
-export const COMBAT_MODES: GameModeValue[] = ["MONSTER_BRAWL", "LASER_TAG"];
+/**
+ * The Combat games, which a school switches on and each student consents to (consent-gated-games-plan.md C2 and C5).
+ * Strike and Shield (C5) is one of them: the school's one Combat switch and the student's one Combat consent cover
+ * it, so no second yes is asked of a family.
+ */
+export const COMBAT_MODES: GameModeValue[] = ["MONSTER_BRAWL", "LASER_TAG", "STRIKE_SHIELD"];
 
 /**
  * The three collect-and-take games (consent-gated-games-plan.md C3), behind their own school switch and their own
@@ -321,6 +325,14 @@ export const GAME_MODES: { value: GameModeValue; label: string; trains: string; 
     players: "1–200 players",
     text: "After every right answer a player chooses: collect gems, put up a shield, or take a little from the whole "
       + "class. No player is ever named as giving or taking. "
+      + "Your school switches these games on, and each student says yes before they join.",
+  },
+  {
+    value: "STRIKE_SHIELD", label: "Strike and Shield", trains: "Quick recall, and a choice under a clock",
+    time: "10\u201320 min", players: "2\u20136 teams, 4\u2013200 players",
+    text: "Every team stands behind a wall of blocks. A right answer earns one pick: strike, which takes a block off "
+      + "every other team's wall at once, or shield your own. No player is ever aimed at, a knocked-down wall goes "
+      + "straight back up, and no strike touches anybody's score. "
       + "Your school switches these games on, and each student says yes before they join.",
   },
   {

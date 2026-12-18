@@ -171,6 +171,18 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
       + "No student is ever named as giving or taking.",
     tip: "Talk about the choice afterwards: when was a shield worth more than the gems?",
   },
+  STRIKE_SHIELD: {
+    teacher: [
+      "Choose Strike and Shield and how many teams. Your school must have Combat games on, and each student must have said yes.",
+      JOIN + " Only signed-in students can join, each on their own device.",
+      "Press Start game. Each question runs on a timer. After it, every student who was right picks: strike, or shield their own wall.",
+      "The walls move once, when every pick of the question is in, so no wall moves with one student's tap. A wall that falls goes straight back up, full.",
+    ],
+    students: "Every team starts behind a wall of 10 blocks. A right answer earns one pick: Strike takes a block off every other team's "
+      + "wall at once, or Shield puts a shield on your own. Nobody chooses a target, and no strike touches anybody's score.",
+    tip: "Ask a team to say, before the picks, whether they are striking or holding the wall: the choice is the lesson, and it is a team's "
+      + "to make, not one student's.",
+  },
   FOSSIL_HUNT: {
     teacher: [
       "Choose Fossil Hunt. Your school must have Deduction games on, and each student must have said yes.",
@@ -341,6 +353,16 @@ const SCENE_CHANGES: Partial<Record<ModeChoice, Partial<Record<SceneKind, Partia
       student: "If they were right, chooses: collect gems, a shield, or a take from the whole class." },
     end: { teacher: "The class's gems show, then a podium by gems. No taker and no giver is ever named.",
       student: "Sees the gems they finished with and their own place." },
+  },
+  STRIKE_SHIELD: {
+    join: { teacher: "Your screen shows the Game PIN and every team's wall, full. Only signed-in students can join.",
+      student: "Signs in, types the Game PIN and joins a team. Their team's wall starts at 10 blocks." },
+    question: { teacher: "The question plays on a timer, with the walls above it.",
+      student: "Answers on their own device, as in any game." },
+    result: { teacher: "Students who were right each strike or shield. The walls move once, when every pick is in, and your screen shows teams, never students.",
+      student: "If they were right, strikes every other team's wall at once or shields their own. A wrong answer loses nothing." },
+    end: { teacher: "The game ends with a podium by points, with the walls each team knocked down beside the teams.",
+      student: "Sees how their team's wall ended and their own place. No strike ever changed a score." },
   },
   FOSSIL_HUNT: {
     join: { teacher: "Your screen shows the Game PIN. Only signed-in students can join.",

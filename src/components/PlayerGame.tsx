@@ -54,10 +54,14 @@ import {
   type PlayerTake, shieldText, takeLobbyLine,
 } from "@/lib/take";
 import { HuntPick, type HuntSent } from "@/components/live/HuntPick";
+import { StrikePick } from "@/components/live/StrikePick";
 import {
   ackText, afterHuntPick, afterHuntReveal, finalRevealLine, type HuntAck, huntFor, huntHoldingText, huntLobbyLine, type HuntReveal,
   isHuntKind, parseHuntAck, parsePlayerHunt, parseReveal, pickRefused, type PlayerHunt, YOU_ARE,
 } from "@/lib/hunt";
+import {
+  afterStrikePick, parsePlayerStrike, parseStrikeAck, type PlayerStrike, type StrikeAck, strikeGave,
+} from "@/lib/strike";
 
 interface Question {
   index: number;
@@ -296,6 +300,13 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [huntReveal, setHuntReveal] = useState<HuntReveal | null>(null);
   // Whether this device is in a Fossil Hunt, for the message handler: a refused pick has no kind to tell the games apart.
   const hunting = useRef(false);
+  // Strike and Shield (C5): this player's own team, its wall and every team's wall, as the game server last said. The
+  // pick they pressed and are waiting to hear about, and the server's answer to it (or to one that opened itself).
+  const [strike, setStrike] = useState<PlayerStrike | null>(null);
+  const [strikeSent, setStrikeSent] = useState<{ index: number; choice: number } | null>(null);
+  const [strikeAck, setStrikeAck] = useState<StrikeAck | null>(null);
+  // Whether this device is in a Strike and Shield, for the message handler, as `hunting` is for Fossil Hunt.
+  const striking = useRef(false);
   // The right answer of the question that just closed, so a wrong answer can show it.
   const [closedKey, setClosedKey] = useState<ClosedKey | null>(null);
   // Confidence: the answer is in and the boost not chosen yet (null: no choice to make); the boost once chosen.
@@ -389,6 +400,14 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       }
       pickOffered.current = t?.pick ?? null;
     };
+    // Strike and Shield (C5): this player's own `strike` field, which carries every team's wall and this player's
+    // own pick. A new one starts the pick afresh from what the server says.
+    const strikeIn = (raw: unknown) => {
+      const st = parsePlayerStrike(raw);
+      striking.current = st !== null;
+      setStrike(st);
+      setStrikeSent(null);
+    };
     // Fossil Hunt (C4): this player's own `hunt` field. A new one starts the pick afresh from what the server says.
     const huntIn = (raw: unknown) => {
       const h = parsePlayerHunt(raw);
@@ -419,6 +438,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setPickSent(null);
         setPickAck(null);
         huntIn(m.hunt);
+        strikeIn(m.strike);
+        setStrikeAck(null);
         setHuntAck(null);
         setHuntReveal(null);
         setHideTimer(m.hideTimer === true);
@@ -464,6 +485,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       case "question":
         if (m.take !== undefined) tookIn(m.take, true);
         if (m.hunt !== undefined) huntIn(m.hunt);
+        if (m.strike !== undefined) {
+          strikeIn(m.strike);
+          setStrikeAck((a) => (a && a.auto ? a : null));
+        }
         // The class moved on: the reveal and a pressed pick's answer leave the screen. A pick that opened itself stays
         // for one line above the question, so a slow student sees what it gave.
         setHuntReveal(null);
@@ -471,6 +496,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setHuntGuessing(false);
         setHuntAck((a) => (a && a.auto ? a : null));
         opened(m as unknown as Question);
+        break;
+      case "strike":
+        // Strike and Shield (C5.3): the walls moved, now that every pick of the question was in. This device learns
+        // what its own pick did and how every team's wall stands; no player is named in it.
+        strikeIn(m.strike);
         break;
       case "hunt":
         // Fossil Hunt (C4.6): a round was dealt. This device learns its own dinosaur name and its own card, and
@@ -571,6 +601,19 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         else if (m.message) setMessage(String(m.message));
         break;
       case "pickAck": {
+        if (striking.current || m.kind === "STRIKE" || m.kind === "SHIELD") {
+          // Strike and Shield (C5.4): the same message. No amount is in it: the walls move when every pick is in.
+          const a = parseStrikeAck(m as Record<string, unknown>);
+          if (a.accepted && a.kind) {
+            setStrike((st) => (st ? afterStrikePick(st, a) : st));
+            setStrikeAck(a);
+            setStrikeSent(null);
+          } else {
+            setStrikeSent(null);
+            setMessage(a.message ?? strikeGave(a));
+          }
+          break;
+        }
         if (hunting.current || isHuntKind(m.kind)) {
           // Fossil Hunt (C4.6): the same message, with this game's kinds.
           const a = parseHuntAck(m as Record<string, unknown>);
@@ -624,6 +667,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           setPickSent(null);
           setPickAck(null);
         }
+        if (m.strike !== undefined) {
+          strikeIn(m.strike);
+          setStrikeAck(null);
+        }
         if (m.hunt !== undefined) {
           huntIn(m.hunt);
           setHuntAck(null);
@@ -636,6 +683,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       }
       case "final":
         if (m.take !== undefined) tookIn(m.take, true);
+        if (m.strike !== undefined) {
+          strikeIn(m.strike);
+          setStrikeAck((a) => (a && a.auto ? a : null));
+        }
         if (m.hunt !== undefined) {
           huntIn(m.hunt);
           setHuntAck((a) => (a && a.auto ? a : null));
@@ -756,6 +807,18 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   }
 
   /**
+   * Strike and Shield (C5.4): sends this player's pick. 0 strikes every other team's wall; 1 shields their own. No
+   * target goes with it, because there is none to choose.
+   */
+  function chooseStrikePick(choice: number) {
+    if (plain || !strike || strike.pick === null || strikeSent !== null || strikeAck?.index === strike.pick) return;
+    sound("tap");
+    setMessage(null);
+    setStrikeSent({ index: strike.pick, choice });
+    live.current?.send({ type: "pick", index: strike.pick, choice });
+  }
+
+  /**
    * Fossil Hunt (C4.2): sends this player's pick. 0 is a dig; 1 is a digger's guess, with the key of the dinosaur it
    * names, or a Trickster's dig and paint. The server's answer says what it did.
    */
@@ -776,6 +839,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     if ((view === "result" || view === "lobby") && !plain && take && take.pick !== null && pickSent === null && pickAck === null
         && n >= 1 && n <= 3) {
       choosePick(n - 1);
+      return true;
+    }
+    // Strike and Shield's waiting pick (C5.4): 1 strikes, 2 shields.
+    if ((view === "result" || view === "lobby") && !plain && strike && strike.pick !== null && strikeSent === null
+        && strikeAck?.index !== strike.pick && (n === 1 || n === 2)) {
+      chooseStrikePick(n - 1);
       return true;
     }
     // Fossil Hunt's waiting pick (C4.2): 1 digs; 2 is a Trickster's dig and paint, or opens a digger's list of
@@ -827,6 +896,14 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   // and the ordinary quiz, never a dinosaur name, a card or the reveal, and no word about why.
   const shownHunt: PlayerHunt | null = huntFor(plain, hunt);
   // What a player holds in either kind of game, in place of points; null in every other mode.
+  // Strike and Shield (C5). A plain-look device is sent no `strike` at all, and this guard keeps it that way.
+  const shownStrike: PlayerStrike | null = plain ? null : strike;
+  const strikeIndex = shownStrike ? shownStrike.pick ?? strikeAck?.index ?? null : null;
+  const strikePanel = shownStrike && strikeIndex !== null && (
+    <StrikePick strike={shownStrike} band={band}
+                sent={strikeSent && strikeSent.index === strikeIndex ? strikeSent.choice : null}
+                ack={strikeAck && strikeAck.index === strikeIndex ? strikeAck : null} onPick={chooseStrikePick} />
+  );
   const holding: string | null = shownTake ? holdingText(shownTake) : shownHunt ? huntHoldingText(shownHunt) : null;
   // A pick that opened itself as the class moved on (C4.2), said once above the next question and at the end.
   const huntOpened = shownHunt && huntAck?.auto ? ackText(huntAck) : null;
@@ -918,6 +995,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {pickPanel}
             {shownHunt && <p className="gl-card gl-boost-rule">{huntLobbyLine()}</p>}
             {huntPanel}
+            {/* Rejoined after a question closed, with a strike or a shield still to pick (C5.4). */}
+            {strikePanel}
           </div>
         )}
         {view === "intro" && intro && <IntroCountdown intro={intro} serverNow={serverNow} tick={() => sound("tick")} />}
@@ -1175,6 +1254,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             )}
             {pickIndex === result.index && pickPanel}
             {huntPanel}
+            {strikeIndex === result.index && strikePanel}
             {key?.solution && (
               <details className="gl-card steps">
                 <summary>Show the steps</summary>
