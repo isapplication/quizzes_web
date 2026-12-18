@@ -61,9 +61,42 @@ function NewQuiz() {
             {busy ? "Creating…" : "Create and add questions"}
           </button>
           <Link className="btn btn-light" href="/teacher/quiz/import">Import a PowerPoint deck</Link>
+          <Link className="btn btn-light" href="/teacher/quiz/import-sheet">Import from a spreadsheet</Link>
         </div>
       </form>
-          <Link className="btn btn-light" href="/teacher/quiz/import-sheet">Import from a spreadsheet</Link>
+    </div>
+  );
+}
+
+/**
+ * A reminder of the teacher's courses in the chosen grade, with the brief of each of the school's own courses, so they
+ * know which course the quiz is for before they write it. Only a hint: when it cannot load, the form works without it.
+ */
+function CoursesNote({ grade }: { grade: number }) {
+  const [mine, setMine] = useState<MyCourses | null>(null);
+  useEffect(() => {
+    api<MyCourses>("/api/v1/courses/mine").then(setMine).catch(() => setMine(null));
+  }, []);
+  const g = mine?.grades.find((x) => x.grade === grade);
+  const names = g?.courses.filter((c) => c.chosen).map((c) => c.name) ?? [];
+  const own = g?.own ?? [];
+  if (names.length === 0 && own.length === 0) return null;
+  return (
+    <div className="course-own">
+      <h3>Your courses in {gradeLabel(grade)}</h3>
+      {names.length > 0 && <p className="muted" style={{ margin: 0 }}>{names.join(", ")}</p>}
+      {own.length > 0 && (
+        <ul className="sc-own" style={{ marginTop: 8 }}>
+          {own.map((o) => (
+            <li key={o.name}>
+              <div>
+                <strong>{o.name}</strong> <span className="chip sc-chip">{o.subjectArea}</span>
+                {o.brief && <p>{o.brief}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -204,6 +204,7 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
           )}
         </fieldset>
       ))}
+
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {mine && onGrades && (
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
@@ -227,4 +228,3 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
     </section>
   );
 }
-
