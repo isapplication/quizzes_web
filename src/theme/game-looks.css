@@ -1091,3 +1091,74 @@
   .take-pick.is-done .take-opt.is-mine .take-art { animation: take-pop 0.35s ease-out; }
 }
 @keyframes take-pop { from { transform: scale(0.8); } 60% { transform: scale(1.08); } }
+
+/* Fossil Hunt (consent-gated-games-plan.md C4): a student's card, pick and guess, and the class's dig site and reveal.
+   Theme variables only. Every choice is a real button named in words, so the pictures are decoration and colour is
+   never the only cue. The dig site lists dinosaur names and numbers and holds no student's name at all, and no pile is
+   marked out from the others: reading the clue is the class's job. */
+.hunt-pick { display: grid; justify-items: center; gap: 0.6rem; width: min(100%, 560px); min-width: 0; margin: 0 auto; }
+.hunt-you { margin: 0; text-align: center; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(20px, 5vw, 28px); overflow-wrap: anywhere; }
+.hunt-pick-title { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(18px, 4.6vw, 24px); text-align: center; overflow-wrap: anywhere; }
+.hunt-pick-title:focus-visible { outline: 4px solid var(--stage-ink); outline-offset: 3px; }
+.hunt-role, .hunt-note { margin: 0; text-align: center; font-size: 15px; overflow-wrap: anywhere; justify-self: center;
+  color: var(--g-ink); background: color-mix(in oklab, var(--g-white) 88%, transparent); padding: 0.2em 0.9em; border-radius: 1em; }
+.hunt-role { font-weight: 700; }
+.hunt-pick-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; width: 100%; }
+.hunt-opt, .hunt-dino, .hunt-back { min-width: 0; min-height: 44px; font: inherit; cursor: pointer;
+  background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); box-shadow: 0 var(--depth) 0 var(--card-edge); }
+.hunt-opt { display: grid; justify-items: center; align-content: start; gap: 0.25em; padding: 0.7em 0.5em; text-align: center; }
+.hunt-dino { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.15em 0.8em; width: 100%; padding: 0.6em 0.8em; text-align: start; }
+.hunt-back { padding: 0.45em 1.1em; font-weight: 700; }
+.hunt-opt:not(:disabled):hover, .hunt-dino:not(:disabled):hover, .hunt-back:not(:disabled):hover { border-color: var(--g1, var(--pc)); }
+.hunt-opt:not(:disabled):active, .hunt-dino:not(:disabled):active, .hunt-back:not(:disabled):active { translate: 0 2px; box-shadow: none; }
+.hunt-opt:focus-visible, .hunt-dino:focus-visible, .hunt-back:focus-visible { outline: 4px solid var(--stage-ink); outline-offset: 3px; }
+.hunt-opt:disabled, .hunt-dino:disabled, .hunt-back:disabled { cursor: default; }
+.hunt-opt:disabled:not(.is-mine), .hunt-dino:disabled:not(.is-mine), .hunt-back:disabled { opacity: 0.7; }
+.hunt-opt.is-mine, .hunt-dino.is-mine { border-color: var(--g1, var(--pc)); border-style: double; border-width: 6px; }
+.hunt-opt-art { font-size: 2em; line-height: 1; }
+.hunt-opt-label, .hunt-dino-name { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.05em; overflow-wrap: anywhere; }
+.hunt-opt-text, .hunt-dino-nums { font-size: 0.85em; overflow-wrap: anywhere; }
+.hunt-opt-mine, .hunt-tag { font-size: 0.8em; font-weight: 700; padding: 0.05em 0.6em; border-radius: 999px; color: var(--g-ink); background: color-mix(in oklab, var(--g-white) 88%, transparent); border: 1px solid var(--g-ink); }
+.hunt-guess { display: grid; justify-items: center; gap: 0.5rem; width: 100%; min-width: 0; }
+.hunt-guess-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; width: 100%; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13em), 1fr)); }
+.hunt-guess-list li { min-width: 0; }
+.hunt-live { display: grid; justify-items: center; gap: 0.4rem; width: 100%; min-width: 0; }
+.hunt-gave { margin: 0; text-align: center; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(18px, 4.6vw, 24px); overflow-wrap: anywhere;
+  color: var(--g-ink); background: color-mix(in oklab, var(--g-white) 88%, transparent); padding: 0.2em 0.9em; border-radius: 1em; }
+.hunt-reveal { display: grid; justify-items: center; gap: 0.35rem; width: 100%; min-width: 0; padding: 0.8em 1em; text-align: center;
+  background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); }
+.hunt-reveal-title { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(20px, 5vw, 30px); overflow-wrap: anywhere; }
+.hunt-reveal-line { margin: 0; overflow-wrap: anywhere; }
+.hunt-reveal .hunt-gave { background: none; color: inherit; padding: 0; }
+
+.hunt-site { display: grid; justify-items: center; gap: 0.8rem; width: 100%; min-width: 0; }
+.hunt-site-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 1.4rem; }
+.hunt-emblem { font-size: clamp(48px, 7cqi, 120px); line-height: 1; }
+.hunt-facts { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.hunt-fact { display: grid; gap: 0.1em; min-width: 9em; padding: 0.5em 1em; text-align: center; background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); }
+.hunt-fact dt { font-size: clamp(14px, 1.2cqi, 24px); font-weight: 600; }
+.hunt-fact dd { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(22px, 2.6cqi, 54px); font-variant-numeric: tabular-nums; }
+.hunt-status { text-align: center; margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(20px, 2.2cqi, 46px); overflow-wrap: anywhere; }
+.hunt-reveal-class { width: min(100%, 60em); }
+.hunt-reveal-class .hunt-reveal-title { font-size: clamp(24px, 3cqi, 64px); }
+.hunt-reveal-class .hunt-reveal-line { font-size: clamp(16px, 1.6cqi, 34px); }
+.hunt-wait { margin: 0; text-align: center; font-weight: 600; font-size: clamp(15px, 1.4cqi, 28px); overflow-wrap: anywhere;
+  color: var(--g-ink); background: color-mix(in oklab, var(--g-white) 88%, transparent); padding: 0.2em 0.9em; border-radius: 1em; }
+.hunt-dig { display: grid; gap: 0.5rem; width: 100%; min-width: 0; }
+.hunt-dig-title { margin: 0; text-align: center; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(20px, 2cqi, 42px); }
+.hunt-hint { margin: 0; text-align: center; font-size: clamp(15px, 1.3cqi, 26px); }
+.hunt-dig-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15em), 1fr)); font-size: clamp(16px, 1.5cqi, 30px); }
+.hunt-dig-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1em 0.7em; min-width: 0; padding: 0.45em 0.8em; background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); }
+.hunt-dig-row .hunt-dino-name { flex: 1 1 8em; }
+.hunt-dino-pile { font-weight: 700; font-variant-numeric: tabular-nums; }
+.hunt-rail { display: flex; align-items: center; gap: 0.6em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hunt-rail-n { color: var(--g-ink); background: color-mix(in oklab, var(--g-white) 88%, transparent); padding: 0.05em 0.7em; border-radius: 999px; }
+/* Grades 9-12 draw cards with no fill and no edge, so a button, a figure and a row get a plain rule to stay a visible shape. */
+.hunt-pick[data-band="h912"] :is(.hunt-opt, .hunt-dino, .hunt-back) { border-radius: 4px; border-color: var(--stage-ink); border-width: 2px; }
+.hunt-pick[data-band="h912"] :is(.hunt-opt, .hunt-dino).is-mine { border-width: 6px; }
+.hunt-pick[data-band="h912"] .hunt-reveal, .hunt-site[data-band="h912"] :is(.hunt-fact, .hunt-dig-row, .hunt-reveal) { border: 2px solid var(--line); border-radius: 4px; }
+@media (max-width: 380px) {
+  .hunt-pick-row { gap: 0.3rem; }
+  .hunt-opt { padding: 0.5em 0.25em; }
+  .hunt-opt-text { font-size: 0.78em; }
+}

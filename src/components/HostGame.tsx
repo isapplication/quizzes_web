@@ -5,7 +5,9 @@ import { FloatingSelect } from "@/components/ui/FloatingField";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { isIndependent, useMe } from "@/lib/me";
-import { COMBAT_MODES, CONFIDENCE_MODES, GAME_MODES, type GameModeValue, TAKE_MODES, TEAM_TALK_SECONDS } from "@/components/Stage";
+import {
+  COMBAT_MODES, CONFIDENCE_MODES, DEDUCTION_MODES, GAME_MODES, type GameModeValue, TAKE_MODES, TEAM_TALK_SECONDS,
+} from "@/components/Stage";
 import { CONFIDENCE_PRESET, type ModeChoice } from "@/lib/confidencePreset";
 import { PRESENTATION_PRESET, serverMode } from "@/lib/presentationPreset";
 import { lookChoices } from "@/lib/gameLook";
@@ -63,8 +65,13 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   // The collect-and-take games (C3): their own school switch and their own consent, and signed-in students only for the
   // same reason. A pick follows each fully right answer, so the right answer can't be kept back in them.
   const taking = TAKE_MODES.includes(mode);
-  // Either kind of consent-gated game.
-  const gated = combat || taking;
+  // Fossil Hunt (C4): its own school switch and its own consent again, and the same rules as the collect-and-take games.
+  // Each round the game deals a Trickster card, and a guess names a dinosaur, never a classmate.
+  const hunting = DEDUCTION_MODES.includes(mode);
+  // A pick follows each fully right answer in these games, so the right answer is always shown.
+  const picking = taking || hunting;
+  // Any kind of consent-gated game.
+  const gated = combat || taking || hunting;
   const [monster, setMonster] = useState<MonsterKind>("BLOB");
   const [toughness, setToughness] = useState<ToughnessLevel>("NORMAL");
   // Classic and Team have a countdown, so the teacher picks how speed counts (wave 1, F4a). Thinking time is the default.
@@ -149,7 +156,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           // Build Together has the class goal in place of a score goal (B13).
           endAfterMinutes: orOff(endMinutes), scoreGoal: building ? null : orOff(scoreGoal), mastery,
           // Nobody joins an Unplugged game on a device, so its player settings are left as they are.
-          lateJoin: unplugged ? null : lateJoin, showCorrect: unplugged ? null : taking || showCorrect,
+          lateJoin: unplugged ? null : lateJoin, showCorrect: unplugged ? null : picking || showCorrect,
           wrongPenaltySeconds: unplugged ? null : wrongPenalty,
           bannedCharacters: unplugged || banned.length === 0 ? null : banned,
           scoring: timedMode ? scoring : null,
@@ -219,6 +226,16 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             student to have said yes to them. Only signed-in students can join, because a consent belongs to a student.
             A take collects a little from the whole class at once and never names anyone. A student without a yes still
             plays every question: their own device shows the ordinary quiz, nothing is ever collected from them, and the
+            class is never told whose device it is.
+          </p>
+        )}
+        {hunting && (
+          <p className="muted" role="note">
+            Fossil Hunt needs your school to have switched Deduction games on, and each student to have said yes to
+            them. Only signed-in students can join, because a consent belongs to a student. Each round the game deals
+            one or a few students a Trickster card, and the others may guess which dinosaur name holds it: nobody
+            guesses or names a classmate, and guesses stay secret until the round ends. A student without a yes still
+            plays every question: their own device shows the ordinary quiz, they are never dealt the card, and the
             class is never told whose device it is.
           </p>
         )}
@@ -421,9 +438,9 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             <span>Let players join after the game starts <span className="muted">(off: only those in the lobby play{shared ? "; teams sharing a device never join late" : ""})</span></span>
           </label>
           <label className="check">
-            <input type="checkbox" checked={taking || showCorrect} disabled={taking} onChange={(e) => setShowCorrect(e.target.checked)} />
+            <input type="checkbox" checked={picking || showCorrect} disabled={picking} onChange={(e) => setShowCorrect(e.target.checked)} />
             <span>Tell players if they were right <span className="muted">
-              {taking ? "(always on in this game: a pick follows each right answer, so it would give the answer away)"
+              {picking ? "(always on in this game: a pick follows each right answer, so it would give the answer away)"
                 : "(off: their phone says the answer is in, and only your screen shows the right one)"}
             </span></span>
           </label>
@@ -467,6 +484,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             <span>Anyone with the PIN <span className="muted">
               {combat ? "(not for Monster Brawl or Laser Tag: a consent belongs to a signed-in student)"
                 : taking ? "(not for Chest Quest, Code Breaker or Gem Rush: a consent belongs to a signed-in student)"
+                : hunting ? "(not for Fossil Hunt: a consent belongs to a signed-in student)"
                 : "(players choose a nickname, no account needed)"}
             </span></span>
           </label>

@@ -33,8 +33,8 @@ interface StudentConsent {
  * parent told them, or what a student old enough to decide said; either can be taken back here at any time, and taking
  * it back never deletes the record that it was there.
  *
- * A yes belongs to one kind of game: a yes for the Combat games is not a yes for the collect-and-take games, so the
- * list is loaded again whenever the kind changes.
+ * A yes belongs to one kind of game: a yes for the Combat games is not a yes for the collect-and-take games or for the
+ * deduction games, so the list is loaded again whenever the kind changes.
  *
  * Nothing on this page changes a student's points, their report or what their classmates see. A student with no yes
  * plays every question of the game; only their own device looks different, and only their own device is told.
@@ -118,7 +118,7 @@ function GameConsent() {
         </select>
       </div>
       <p id="consent-category-about" className="muted">
-        {info.label}: {gamesList(info)}. {info.withYes} {info.withoutYes}
+        {info.label}: {gamesList(info)}. {info.covers && <>{info.covers} </>}{info.withYes} {info.withoutYes}
       </p>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {!students && !error && <LoadingState rows={4} label="Loading the class" />}

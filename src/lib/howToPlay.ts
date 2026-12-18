@@ -171,6 +171,17 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
       + "No student is ever named as giving or taking.",
     tip: "Talk about the choice afterwards: when was a shield worth more than the gems?",
   },
+  FOSSIL_HUNT: {
+    teacher: [
+      "Choose Fossil Hunt. Your school must have Deduction games on, and each student must have said yes.",
+      JOIN + " Only signed-in students can join.",
+      "Press Start game. Each question runs on a timer. After it, your screen shows the dig site: every dinosaur name, its digs and its pile.",
+      "A round is about three questions. At its end press Reveal the Trickster: the screen names the dinosaur, then shows the leaderboard.",
+    ],
+    students: "Each round the game gives every student a dinosaur name and deals one or a few a Trickster card. A right answer is a dig "
+      + "for fossils, or a secret guess at which dinosaur holds the card. A guess names a dinosaur, never a classmate.",
+    tip: "The clue is in the numbers: an ordinary dig is never more than 30 fossils, so ask the class which pile looks too big for its digs.",
+  },
   PRESENTATION: {
     teacher: [
       JOIN,
@@ -330,6 +341,16 @@ const SCENE_CHANGES: Partial<Record<ModeChoice, Partial<Record<SceneKind, Partia
       student: "If they were right, chooses: collect gems, a shield, or a take from the whole class." },
     end: { teacher: "The class's gems show, then a podium by gems. No taker and no giver is ever named.",
       student: "Sees the gems they finished with and their own place." },
+  },
+  FOSSIL_HUNT: {
+    join: { teacher: "Your screen shows the Game PIN. Only signed-in students can join.",
+      student: "Signs in, types the Game PIN and joins. Starts with no fossils." },
+    question: { teacher: "The question plays on a timer, with the class's fossils above it.",
+      student: "Answers on their own device, as in any game. Their device shows their dinosaur name for the round." },
+    result: { teacher: "Students who were right each dig or guess. Your screen shows the dig site by dinosaur name, never by student.",
+      student: "If they were right, digs for fossils or guesses which dinosaur holds the Trickster card. A wrong answer loses nothing." },
+    end: { teacher: "Each round ends with a reveal of the Trickster's dinosaur. The game ends with a podium by fossils.",
+      student: "Sees how their own guess came out, the fossils they finished with and their own place." },
   },
   PRESENTATION: {
     question: { title: "A slide, then a check-in", teacher: "Talk through your slides. At a check-in question, wait for answers, then press Close question.",

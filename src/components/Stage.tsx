@@ -221,7 +221,7 @@ export function TeamBadge({ team, name, big = false }: { team: number; name?: st
 export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
 export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY" | "EXPLORE"
-  | "MONSTER_BRAWL" | "LASER_TAG" | "CHEST_QUEST" | "CODE_BREAKER" | "GEM_RUSH";
+  | "MONSTER_BRAWL" | "LASER_TAG" | "CHEST_QUEST" | "CODE_BREAKER" | "GEM_RUSH" | "FOSSIL_HUNT";
 
 /** The two Combat games, which a school switches on and each student consents to (consent-gated-games-plan.md C2). */
 export const COMBAT_MODES: GameModeValue[] = ["MONSTER_BRAWL", "LASER_TAG"];
@@ -231,6 +231,12 @@ export const COMBAT_MODES: GameModeValue[] = ["MONSTER_BRAWL", "LASER_TAG"];
  * consent. A student holds gold, credits or gems; a take is never aimed at a classmate and never names one.
  */
 export const TAKE_MODES: GameModeValue[] = ["CHEST_QUEST", "CODE_BREAKER", "GEM_RUSH"];
+
+/**
+ * The deduction games (consent-gated-games-plan.md C4), behind their own school switch and their own consent. Each
+ * round the game deals a "Trickster" card; a guess names a dinosaur, never a classmate.
+ */
+export const DEDUCTION_MODES: GameModeValue[] = ["FOSSIL_HUNT"];
 
 /**
  * The game modes a teacher can host (wave2-contract.md, build-together-plan.md B16). Each card says what the mode
@@ -315,6 +321,14 @@ export const GAME_MODES: { value: GameModeValue; label: string; trains: string; 
     players: "1–200 players",
     text: "After every right answer a player chooses: collect gems, put up a shield, or take a little from the whole "
       + "class. No player is ever named as giving or taking. "
+      + "Your school switches these games on, and each student says yes before they join.",
+  },
+  {
+    value: "FOSSIL_HUNT", label: "Fossil Hunt", trains: "Quick recall, and reasoning from a clue", time: "10–20 min",
+    players: "1–200 players",
+    text: "Every right answer is a dig for fossils. Each round the game gives every player a dinosaur name and deals "
+      + "one or a few of them a Trickster card; the class reads the dig site and guesses which dinosaur holds it. "
+      + "A guess names a dinosaur, never a classmate, and stays secret until the round ends. "
       + "Your school switches these games on, and each student says yes before they join.",
   },
 ];

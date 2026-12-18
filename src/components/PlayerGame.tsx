@@ -53,6 +53,11 @@ import {
   afterPick, givenLine, holdingText, type LastPick, openedItself, parsePickAck, parsePlayerTake, type PickAck,
   type PlayerTake, shieldText, takeLobbyLine,
 } from "@/lib/take";
+import { HuntPick, type HuntSent } from "@/components/live/HuntPick";
+import {
+  ackText, afterHuntPick, afterHuntReveal, finalRevealLine, type HuntAck, huntFor, huntHoldingText, huntLobbyLine, type HuntReveal,
+  isHuntKind, parseHuntAck, parsePlayerHunt, parseReveal, pickRefused, type PlayerHunt, YOU_ARE,
+} from "@/lib/hunt";
 
 interface Question {
   index: number;
@@ -172,6 +177,8 @@ interface Result {
   combat?: unknown;
   /** A collect-and-take game: what this player holds, and a pick if they were fully right (C3). Never on a plain device. */
   take?: unknown;
+  /** Fossil Hunt: this player's dinosaur name, card, holding and a pick if they were fully right (C4). Never on a plain device. */
+  hunt?: unknown;
 }
 
 /** The key of the question that just closed (Wave 1b "closed" message). */
@@ -211,6 +218,8 @@ interface Final {
   combat?: unknown;
   /** A collect-and-take game: what this player finished holding (C3). */
   take?: unknown;
+  /** Fossil Hunt: what this player finished holding, with the last round's reveal when the game ended inside one (C4). */
+  hunt?: unknown;
 }
 
 type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world";
@@ -277,6 +286,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   // The pick last offered to this device and the one last pressed on it, for the message handler.
   const pickOffered = useRef<number | null>(null);
   const pickPressed = useRef<number | null>(null);
+  // Fossil Hunt (C4): this player's own dinosaur name, card and holding, as the game server last said. The pick they
+  // pressed and are waiting to hear about; the server's answer to it (or to one that opened itself); whether the list
+  // of dinosaurs is open; and the round's reveal, which says how this player's own guess came out and nobody else's.
+  const [hunt, setHunt] = useState<PlayerHunt | null>(null);
+  const [huntSent, setHuntSent] = useState<(HuntSent & { index: number }) | null>(null);
+  const [huntAck, setHuntAck] = useState<HuntAck | null>(null);
+  const [huntGuessing, setHuntGuessing] = useState(false);
+  const [huntReveal, setHuntReveal] = useState<HuntReveal | null>(null);
+  // Whether this device is in a Fossil Hunt, for the message handler: a refused pick has no kind to tell the games apart.
+  const hunting = useRef(false);
   // The right answer of the question that just closed, so a wrong answer can show it.
   const [closedKey, setClosedKey] = useState<ClosedKey | null>(null);
   // Confidence: the answer is in and the boost not chosen yet (null: no choice to make); the boost once chosen.
@@ -370,6 +389,14 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       }
       pickOffered.current = t?.pick ?? null;
     };
+    // Fossil Hunt (C4): this player's own `hunt` field. A new one starts the pick afresh from what the server says.
+    const huntIn = (raw: unknown) => {
+      const h = parsePlayerHunt(raw);
+      hunting.current = h !== null;
+      setHunt(h);
+      setHuntSent(null);
+      setHuntGuessing(false);
+    };
     switch (m.type) {
       case "joined":
         if (m.name) setShownName(String(m.name));
@@ -391,6 +418,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         // A rejoin starts the pick afresh from what the server says is waiting: nothing pressed, nothing answered.
         setPickSent(null);
         setPickAck(null);
+        huntIn(m.hunt);
+        setHuntAck(null);
+        setHuntReveal(null);
         setHideTimer(m.hideTimer === true);
         setReaction(typeof m.reaction === "number" ? m.reaction : null);
         if (m.votes && !(m.votes as VoteRound).voted) {
@@ -433,8 +463,31 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         break;
       case "question":
         if (m.take !== undefined) tookIn(m.take, true);
+        if (m.hunt !== undefined) huntIn(m.hunt);
+        // The class moved on: the reveal and a pressed pick's answer leave the screen. A pick that opened itself stays
+        // for one line above the question, so a slow student sees what it gave.
+        setHuntReveal(null);
+        setHuntSent(null);
+        setHuntGuessing(false);
+        setHuntAck((a) => (a && a.auto ? a : null));
         opened(m as unknown as Question);
         break;
+      case "hunt":
+        // Fossil Hunt (C4.6): a round was dealt. This device learns its own dinosaur name and its own card, and
+        // nobody else's.
+        huntIn(m.hunt);
+        break;
+      case "reveal": {
+        // Fossil Hunt (C4.6): the round's reveal. It names the Trickster's dinosaur, and says how this player's own
+        // guess came out. A plain-look device is sent none, and would draw none (the `plain` guard below).
+        const r = parseReveal(m);
+        if (!r) break;
+        setHuntReveal(r);
+        setHunt((h) => (h ? afterHuntReveal(h, r) : h));
+        setHuntSent(null);
+        setHuntGuessing(false);
+        break;
+      }
       case "adjusted": {
         const at = Number(m.index);
         const patch = adjustedPatch(m as Record<string, unknown>);
@@ -518,6 +571,21 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         else if (m.message) setMessage(String(m.message));
         break;
       case "pickAck": {
+        if (hunting.current || isHuntKind(m.kind)) {
+          // Fossil Hunt (C4.6): the same message, with this game's kinds.
+          const a = parseHuntAck(m as Record<string, unknown>);
+          if (a.accepted && a.kind) {
+            setHunt((h) => (h ? afterHuntPick(h, a) : h));
+            setHuntAck(a);
+            setHuntSent(null);
+            setHuntGuessing(false);
+          } else {
+            // Refused: the buttons come back, and the server's reason is shown as it wrote it.
+            setHuntSent(null);
+            setMessage(pickRefused(a));
+          }
+          break;
+        }
         const ack = parsePickAck(m as Record<string, unknown>);
         if (ack.accepted && ack.kind) {
           setTake((t) => (t ? afterPick(t, ack) : t));
@@ -556,6 +624,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           setPickSent(null);
           setPickAck(null);
         }
+        if (m.hunt !== undefined) {
+          huntIn(m.hunt);
+          setHuntAck(null);
+          setHuntReveal(null);
+        }
         setResult(m as unknown as Result);
         setMessage(null);
         setView("result");
@@ -563,6 +636,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       }
       case "final":
         if (m.take !== undefined) tookIn(m.take, true);
+        if (m.hunt !== undefined) {
+          huntIn(m.hunt);
+          setHuntAck((a) => (a && a.auto ? a : null));
+        }
         setFinal(m as unknown as Final);
         setScore(Number(m.score ?? 0));
         setView("final");
@@ -678,6 +755,20 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     live.current?.send({ type: "pick", index: take.pick, choice });
   }
 
+  /**
+   * Fossil Hunt (C4.2): sends this player's pick. 0 is a dig; 1 is a digger's guess, with the key of the dinosaur it
+   * names, or a Trickster's dig and paint. The server's answer says what it did.
+   */
+  function chooseHuntPick(choice: number, target?: string) {
+    if (plain || !hunt || hunt.pick === null || huntSent !== null || huntAck?.index === hunt.pick || huntReveal) return;
+    sound("tap");
+    setMessage(null);
+    setHuntSent({ index: hunt.pick, choice, target: target ?? null });
+    // The key goes back as the whole number the server sent, not as text.
+    live.current?.send(target === undefined ? { type: "pick", index: hunt.pick, choice }
+      : { type: "pick", index: hunt.pick, choice, target: Number(target) });
+  }
+
   // Keyboard-only play (Part item A1): a number key answers a one-pick question (1 is the first answer) and, while a
   // Confidence boost is offered, picks it (0 is "No boost"). Typing in a field is never taken over (lib/numberKeys).
   useNumberKeys((n) => {
@@ -685,6 +776,15 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     if ((view === "result" || view === "lobby") && !plain && take && take.pick !== null && pickSent === null && pickAck === null
         && n >= 1 && n <= 3) {
       choosePick(n - 1);
+      return true;
+    }
+    // Fossil Hunt's waiting pick (C4.2): 1 digs; 2 is a Trickster's dig and paint, or opens a digger's list of
+    // dinosaurs, as pressing the button would. Inside the list the names are buttons, reached with Tab.
+    if ((view === "result" || view === "lobby") && !plain && hunt && hunt.pick !== null && huntSent === null
+        && huntAck?.index !== hunt.pick && !huntReveal && !huntGuessing && (n === 1 || n === 2)) {
+      if (n === 2 && hunt.card === null) return false;
+      if (n === 2 && hunt.card === "DIGGER") setHuntGuessing(true);
+      else chooseHuntPick(n - 1);
       return true;
     }
     if (!question) return false;
@@ -723,6 +823,20 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               sent={pickSent && pickSent.index === pickIndex ? pickSent.choice : null}
               ack={pickAck && pickAck.index === pickIndex ? pickAck : null} onPick={choosePick} />
   );
+  // Fossil Hunt (C4). A plain-look device is sent no `hunt` at all, and this guard keeps it that way: it shows points
+  // and the ordinary quiz, never a dinosaur name, a card or the reveal, and no word about why.
+  const shownHunt: PlayerHunt | null = huntFor(plain, hunt);
+  // What a player holds in either kind of game, in place of points; null in every other mode.
+  const holding: string | null = shownTake ? holdingText(shownTake) : shownHunt ? huntHoldingText(shownHunt) : null;
+  // A pick that opened itself as the class moved on (C4.2), said once above the next question and at the end.
+  const huntOpened = shownHunt && huntAck?.auto ? ackText(huntAck) : null;
+  const huntPanel = shownHunt && (
+    <HuntPick hunt={shownHunt} band={band} guessing={huntGuessing} reveal={huntReveal}
+              sent={huntSent && huntSent.index === shownHunt.pick ? huntSent : null}
+              ack={huntAck && shownHunt.pick === null ? huntAck : null}
+              onPick={chooseHuntPick} onGuessing={setHuntGuessing} />
+  );
+  const huntFinal = shownHunt?.reveal ?? huntReveal;
   const myBadge = finalBuild?.teams.find((t) => t.team === team);
   const pick = question ? pickFor(question) : "one";
   const outcome = result ? outcomeOf(result) : null;
@@ -738,7 +852,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         <span className="gl-spacer" />
         {!compact && <span className="gl-who">{shownName}</span>}
         {team > 0 && <TeamBadge team={team} name={teamName} />}
-        {ranked && !shownTake && <span className="gl-pill">{score.toLocaleString()} pts</span>}
+        {ranked && !holding && <span className="gl-pill">{score.toLocaleString()} pts</span>}
+        {shownHunt && <span className="gl-pill hunt-hold">{huntHoldingText(shownHunt)}</span>}
         {shownTake && <span className="gl-pill take-hold">{holdingText(shownTake)}</span>}
         {shownTake && shieldText(shownTake) && (
           <span className="gl-pill take-shield"><span aria-hidden="true">🛡</span><span className="take-shield-words"> {shieldText(shownTake)}</span></span>
@@ -801,6 +916,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {shownTake && !pickPanel && <p className="gl-card gl-boost-rule">{takeLobbyLine(shownTake.game)}</p>}
             {/* Rejoined after a question closed, with a pick still waiting (C3.4). */}
             {pickPanel}
+            {shownHunt && <p className="gl-card gl-boost-rule">{huntLobbyLine()}</p>}
+            {huntPanel}
           </div>
         )}
         {view === "intro" && intro && <IntroCountdown intro={intro} serverNow={serverNow} tick={() => sound("tick")} />}
@@ -816,6 +933,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <p className="take-note" role="status">{openedItself(shownTake.game, selfOpened, shownTake.unit)}</p>
             )}
             {given && !compact && <p className="take-note" role="status">{given}</p>}
+            {/* Fossil Hunt: the dinosaur name only. The card stays off the question screen, which a neighbour can see. */}
+            {shownHunt?.name && !compact && <p className="hunt-note">{YOU_ARE} <b>{shownHunt.name}</b></p>}
+            {huntOpened && !compact && <p className="hunt-note" role="status">{huntOpened}</p>}
             {talking && question.talkEndsAt && (
               <TalkUntil until={question.talkEndsAt} serverNow={serverNow} onDone={() => setTalking(false)} />
             )}
@@ -1006,7 +1126,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 <div className="gl-sub">Too quick to count: read the question before you answer.</div>
               )}
               {stars && outcome === "correct" && !result.tooFast && <div className="pts">⭐ You earned a star!</div>}
-              {(outcome === "correct" || outcome === "partial") && result.ranked !== false && !shownTake && (
+              {(outcome === "correct" || outcome === "partial") && result.ranked !== false && !holding && (
                 <>
                   <div className="pts">+{result.points.toLocaleString()} points</div>
                   {result.streakBonus > 0 && <div>🔥 Streak {result.streak} · +{result.streakBonus} bonus</div>}
@@ -1031,10 +1151,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 </div>
               )}
               {result.ranked !== false && result.rankShown !== false && (
-                <div className="gl-sub">You are {ordinal(result.rank)} of {result.players} · {shownTake ? holdingText(shownTake) : result.score.toLocaleString() + " points"}</div>
+                <div className="gl-sub">You are {ordinal(result.rank)} of {result.players} · {holding ?? result.score.toLocaleString() + " points"}</div>
               )}
               {result.ranked !== false && result.rankShown === false && (
-                <div className="gl-sub">{shownTake ? holdingText(shownTake) : result.score.toLocaleString() + " points"} · keep going!</div>
+                <div className="gl-sub">{holding ?? result.score.toLocaleString() + " points"} · keep going!</div>
               )}
               {given && <div className="gl-sub take-note">{given}</div>}
               {result.team && result.teamRank && (
@@ -1054,6 +1174,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <LaserTag tag={resultCombat} band={band} variant="mine" team={team} lit />
             )}
             {pickIndex === result.index && pickPanel}
+            {huntPanel}
             {key?.solution && (
               <details className="gl-card steps">
                 <summary>Show the steps</summary>
@@ -1088,12 +1209,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             ) : final.rankShown === false ? (
               <>
                 <div className="gl-big">{final.correct} of {final.questions} right</div>
-                <div className="gl-sub">{shownTake ? holdingText(shownTake) : final.score.toLocaleString() + " points"}</div>
+                <div className="gl-sub">{holding ?? final.score.toLocaleString() + " points"}</div>
               </>
             ) : (
               <>
                 <div className="gl-place">{ordinal(final.rank)}</div>
-                <div className="gl-sub">of {final.players} · {shownTake ? holdingText(shownTake) : final.score.toLocaleString() + " points"} · {final.correct} of {final.questions} correct</div>
+                <div className="gl-sub">of {final.players} · {holding ?? final.score.toLocaleString() + " points"} · {final.correct} of {final.questions} correct</div>
                 {final.rank <= 3 && band !== "h912" && <span className="gl-pill">🏅 On the podium!</span>}
               </>
             )}
@@ -1114,6 +1235,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {shownTake && selfOpened && (
               <p className="take-note" role="status">{openedItself(shownTake.game, selfOpened, shownTake.unit)}</p>
             )}
+            {/* Fossil Hunt: a game that ended inside a round says how that round came out, in one line (C4.6). */}
+            {shownHunt && huntFinal && <p className="hunt-note" role="status">{finalRevealLine(huntFinal)}</p>}
+            {huntOpened && <p className="hunt-note" role="status">{huntOpened}</p>}
             {backUrl && <a className="gl-btn gl-btn-big" href={backUrl}>Back to my dashboard</a>}
           </div>
         )}

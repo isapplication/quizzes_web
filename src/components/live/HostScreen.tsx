@@ -59,6 +59,11 @@ import { TakeBoard, TakeRail } from "@/components/live/TakeBoard";
 import {
   applyPicks, classAnnouncement, classOutcome, classStatus, type ClassTake, parseClassTake, picksText, takeLobbyLine, type TakeUnit,
 } from "@/lib/take";
+import { HuntRail, HuntSite } from "@/components/live/HuntSite";
+import {
+  applyHuntPicks, applyHuntReveal, type ClassHunt, hostNextLabel, huntLobbyLine, huntOutcome, huntPicksText, type HuntUnit,
+  parseClassHunt, siteAnnouncement, siteButtonLabel, siteStatus,
+} from "@/lib/hunt";
 
 interface Hosted {
   gameId: string;
@@ -228,6 +233,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   // The collect-and-take games (C3): what the class holds, the picks made, what the round's takes moved. Totals only:
   // the server's field for this screen holds no player, so this screen can never show whose take it was.
   const [take, setTake] = useState<ClassTake | null>(null);
+  // Fossil Hunt (C4): the dig site by dinosaur name, the picks made, and the round's reveal. The server's field for this
+  // screen holds no player and no student's name, so this screen can never say which student is which dinosaur.
+  const [hunt, setHunt] = useState<ClassHunt | null>(null);
   // Where this game ends (0: with its questions) and the settings the lobby lists.
   const [pacing, setPacing] = useState<Pacing>(NO_PACING);
   const [endsAt, setEndsAt] = useState(0);
@@ -293,6 +301,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         setBuild(parseBuild(m.build));
         setCombat(parseCombat(m.combat));
         setTake(parseClassTake(m.take));
+        setHunt(parseClassHunt(m.hunt));
         setPacing({ endAfterMinutes: Number(m.endAfterMinutes ?? 0), scoreGoal: Number(m.scoreGoal ?? 0),
           lateJoin: m.lateJoin !== false, showCorrect: m.showCorrect !== false,
           wrongPenaltySeconds: Number(m.wrongPenaltySeconds ?? 0), mastery: m.mastery === true });
@@ -352,6 +361,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         if (m.build) setBuild(parseBuild(m.build));
         if (m.combat) setCombat(parseCombat(m.combat));
         if (m.take) setTake(parseClassTake(m.take));
+        if (m.hunt) setHunt(parseClassHunt(m.hunt));
         setPlayers((m.players as Player[]) ?? []);
         setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
         break;
@@ -417,6 +427,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         if (m.build) setBuild(parseBuild(m.build));
         if (m.combat) setCombat(parseCombat(m.combat));
         if (m.take) setTake(parseClassTake(m.take));
+        if (m.hunt) setHunt(parseClassHunt(m.hunt));
         setClosed(m as unknown as Closed);
         setShowBoard(false);
         setView("results");
@@ -424,6 +435,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       case "picks":
         // A pick came in (C3.5): the count moves, and says how many, never whose.
         setTake((t) => applyPicks(t, m as Record<string, unknown>));
+        // Fossil Hunt (C4.6): the counts while picks are out, and the dig site once, when every pick is in.
+        setHunt((h) => applyHuntPicks(h, m as Record<string, unknown>));
         // The board comes once, with the round's last pick, so the places agree with the class's total and no
         // place moves with one student's pick.
         if (Array.isArray(m.leaderboard)) {
@@ -431,6 +444,16 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           setClosed((c) => (c && c.index === Number(m.index) ? { ...c, leaderboard: rows } : c));
         }
         break;
+      case "reveal": {
+        // Fossil Hunt (C4.6): the round's reveal. It names a dinosaur and never a student; the named board comes
+        // with it, since inside a round there is none.
+        setHunt((h) => applyHuntReveal(h, m as Record<string, unknown>));
+        if (Array.isArray(m.leaderboard)) {
+          const rows = m.leaderboard as Ranked[];
+          setClosed((c) => (c ? { ...c, leaderboard: rows } : c));
+        }
+        break;
+      }
       case "ideas":
         setIdeas(m as unknown as IdeasState);
         break;
@@ -445,6 +468,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         if (m.build) setBuild(parseBuild(m.build));
         if (m.combat) setCombat(parseCombat(m.combat));
         if (m.take) setTake(parseClassTake(m.take));
+        if (m.hunt) setHunt(parseClassHunt(m.hunt));
         setPodium({ top: (m.top as Ranked[]) ?? [], leaderboard: (m.leaderboard as Ranked[]) ?? [], teams: (m.teams as TeamStanding[]) ?? undefined,
           ranked: m.ranked !== false, summary: m.summary as SummaryRow[] | undefined, bestPlayers: m.bestPlayers as BestPlayer[] | undefined,
           titles: m.titles as PodiumTitles | undefined });
@@ -692,6 +716,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             </div>
             <p style={{ textAlign: "center", margin: 0 }}>
               {building && build ? lobbyLine(build) : combat ? combatLobbyLine(combat) : take ? takeLobbyLine(take.game)
+                : hunt ? huntLobbyLine()
                 : <>{GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"} game</>}
               {teamMode && teamDevices !== "SHARED" && <> · {teamCount} teams, filled as players join</>}
               {teamMode && teamDevices === "SHARED" && <> · {teamCount} teams, one device each</>}
@@ -713,6 +738,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             {brawl && <MonsterBrawl brawl={brawl} band={band} variant="lobby" />}
             {tag && <LaserTag tag={tag} band={band} variant="lobby" />}
             {take && <TakeBoard take={take} band={band} variant="lobby" />}
+            {hunt && <HuntSite hunt={hunt} band={band} variant="lobby" />}
             {teamMode && !building && teamCount > 0 && (
               <div className="gl-row center">
                 {Array.from({ length: teamCount }, (_, i) => i + 1).map((t) => (
@@ -782,6 +808,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             {building && build && <BuildRail build={build} />}
             {brawl && <EnergyBar brawl={brawl} />}
             {take && <TakeRail take={take} />}
+            {hunt && <HuntRail hunt={hunt} />}
             <div className="gl-row">
               <span className="gl-pill">Question {question.index + 1} of {question.total}</span>
               {question.repeat && <span className="gl-pill">Again · the class got this one wrong</span>}
@@ -833,12 +860,15 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             <div className="gl-row">
               <span className="gl-pill">Question {closed.index + 1} of {question.total}</span>
               {take && <span className="gl-pill">{picksText(take)}</span>}
+              {hunt && <span className="gl-pill">{huntPicksText(hunt)}</span>}
               <EndsIn endsAt={endsAt} serverNow={serverNow} />
               <span className="gl-spacer" />
-              {/* Build Together: the answers first, then the skyline with the new blocks (polls add none: straight on). */}
+              {/* Build Together: the answers first, then the skyline with the new blocks (polls add none: straight on).
+                  Fossil Hunt: the answers first, then the dig site, which stands in for the board inside a round (C4.3). */}
               <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={NEXT_KEY_HINT}
-                      onClick={() => (closed.leaderboard.length > 0 || (building && build?.scored) ? setShowBoard(true) : send("next"))}>
-                {closed.leaderboard.length > 0 ? (band === "m68" ? "High scores" : "Leaderboard")
+                      onClick={() => (hunt || closed.leaderboard.length > 0 || (building && build?.scored) ? setShowBoard(true) : send("next"))}>
+                {hunt ? siteButtonLabel(hunt)
+                  : closed.leaderboard.length > 0 ? (band === "m68" ? "High scores" : "Leaderboard")
                   : building && build?.scored ? "See the skyline" : lastQuestion ? finishLabel(ranked, mode) : "Next question"}
               </button>
             </div>
@@ -878,8 +908,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             <div className="gl-row">
               <span className="gl-pill">After question {closed.index + 1} of {question.total}</span>
               <span className="gl-spacer" />
+              {/* Fossil Hunt: while the round's last picks are out this press asks for the reveal. It sends the same
+                  "next": the server answers it with the reveal and stays on the question (C4.6). */}
               <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={NEXT_KEY_HINT} onClick={() => send("next")}>
-                {lastQuestion ? finishLabel(ranked, mode) : "Next question"}
+                {hostNextLabel(hunt, lastQuestion ? finishLabel(ranked, mode) : "Next question")}
               </button>
             </div>
             {brawl && (
@@ -903,9 +935,21 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                 <TakeBoard take={take} band={band} />
               </>
             )}
+            {hunt && (
+              <>
+                <p className="hunt-status" aria-hidden="true">{siteStatus(hunt)}</p>
+                <p className="sr-only" role="status">{siteAnnouncement(hunt)}</p>
+                <HuntSite hunt={hunt} band={band} />
+              </>
+            )}
             {closed.teams && closed.teams.length > 0 && <TeamStandings teams={closed.teams} title="Teams" />}
-            <h2 className="gl-title">{closed.teams && closed.teams.length > 0 ? "Top players" : words.leaderboard}</h2>
-            <Board rows={closed.leaderboard} nameOf={nameOf} unit={take?.unit} />
+            {/* Fossil Hunt shows no named board inside a round: it comes with the reveal, and only then (C4.3). */}
+            {(!hunt || (hunt.revealed && closed.leaderboard.length > 0)) && (
+              <>
+                <h2 className="gl-title">{closed.teams && closed.teams.length > 0 ? "Top players" : words.leaderboard}</h2>
+                <Board rows={closed.leaderboard} nameOf={nameOf} unit={take?.unit ?? hunt?.unit} />
+              </>
+            )}
           </>
         )}
 
@@ -959,6 +1003,13 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                 <TakeBoard take={take} band={band} variant="final" />
               </>
             )}
+            {/* Fossil Hunt ends on what the class holds, and on the last round's reveal when the game stopped on one (C4). */}
+            {hunt && (
+              <>
+                <p className="hunt-status" role="status">{huntOutcome(hunt)}</p>
+                <HuntSite hunt={hunt} band={band} variant="final" />
+              </>
+            )}
             {podium.summary && podium.summary.length > 0 && <ClassSnapshot rows={podium.summary} />}
             {podium.teams && podium.teams.length > 0 && (
               <div style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}>
@@ -981,7 +1032,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                 )}
               </div>
             )}
-            <Podium top={podium.top} grade={look} band={band} nameOf={nameOf} unit={take?.unit} />
+            <Podium top={podium.top} grade={look} band={band} nameOf={nameOf} unit={take?.unit ?? hunt?.unit} />
             {podium.titles && (podium.titles.fastest || podium.titles.mostImproved) && (
               <ul className="gl-row center podium-titles" aria-label="Other podium titles">
                 {podium.titles.fastest && <li className="chip chip-ok">⚡ Fastest: {hideNames ? "a player" : podium.titles.fastest.name}</li>}
@@ -991,7 +1042,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             <div className="gl-row center">
               {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
             </div>
-            {podium.leaderboard.length > 3 && <Board rows={podium.leaderboard} nameOf={nameOf} unit={take?.unit} />}
+            {podium.leaderboard.length > 3 && <Board rows={podium.leaderboard} nameOf={nameOf} unit={take?.unit ?? hunt?.unit} />}
           </>
         )}
       </main>
@@ -1027,8 +1078,8 @@ function EndsIn({ endsAt, serverNow }: { endsAt: number; serverNow: () => number
   return <span className="gl-pill">Game ends in {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>;
 }
 
-/** {@code unit}: what the number counts in a collect-and-take game (gold, credits, gems); points when there is none. */
-function Board({ rows, nameOf, unit }: { rows: Ranked[]; nameOf: (id: string, name: string) => string; unit?: TakeUnit }) {
+/** {@code unit}: what the number counts in a collect-and-take game (gold, credits, gems) or in Fossil Hunt (fossils); points when there is none. */
+function Board({ rows, nameOf, unit }: { rows: Ranked[]; nameOf: (id: string, name: string) => string; unit?: TakeUnit | HuntUnit }) {
   return (
     <ol className="gl-board gl-in">
       {rows.map((r, i) => (
@@ -1044,7 +1095,7 @@ function Board({ rows, nameOf, unit }: { rows: Ranked[]; nameOf: (id: string, na
 
 /** First place in the middle, second on the left, third on the right; each block says its place in words too. */
 function Podium({ top, grade, band, nameOf, unit }: {
-  top: Ranked[]; grade: number | null; band: Band; nameOf: (id: string, name: string) => string; unit?: TakeUnit;
+  top: Ranked[]; grade: number | null; band: Band; nameOf: (id: string, name: string) => string; unit?: TakeUnit | HuntUnit;
 }) {
   const places = ["First", "Second", "Third"];
   return (
