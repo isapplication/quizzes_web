@@ -61,6 +61,7 @@ function NewQuiz() {
           <Link className="btn btn-light" href="/teacher/quiz/import">Import a PowerPoint deck</Link>
         </div>
       </form>
+          <Link className="btn btn-light" href="/teacher/quiz/import-sheet">Import from a spreadsheet</Link>
     </div>
   );
 }
