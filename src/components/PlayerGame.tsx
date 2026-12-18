@@ -48,6 +48,11 @@ import WorldGame from "./WorldGame";
 import { MonsterBrawl } from "@/components/live/MonsterBrawl";
 import { LaserTag } from "@/components/live/LaserTag";
 import { brawlOutcome, brawlPlayerText, type CombatState, parseCombat, tagPlayerText } from "@/lib/combat";
+import { TakePick } from "@/components/live/TakePick";
+import {
+  afterPick, givenLine, holdingText, type LastPick, openedItself, parsePickAck, parsePlayerTake, type PickAck,
+  type PlayerTake, shieldText, takeLobbyLine,
+} from "@/lib/take";
 
 interface Question {
   index: number;
@@ -165,6 +170,8 @@ interface Result {
   build?: unknown;
   /** A Combat game: the monster's energy or the team targets after this question (C2). No player is named in it. */
   combat?: unknown;
+  /** A collect-and-take game: what this player holds, and a pick if they were fully right (C3). Never on a plain device. */
+  take?: unknown;
 }
 
 /** The key of the question that just closed (Wave 1b "closed" message). */
@@ -202,6 +209,8 @@ interface Final {
   build?: unknown;
   /** A Combat game: how the class or the teams finished (C2). */
   combat?: unknown;
+  /** A collect-and-take game: what this player finished holding (C3). */
+  take?: unknown;
 }
 
 type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world";
@@ -259,6 +268,15 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   // the student has no consent, so their phone plays the ordinary quiz and nobody else is told.
   const [combat, setCombat] = useState<CombatState | null>(null);
   const [plain, setPlain] = useState(false);
+  // A collect-and-take game (C3): what this player holds, as the game server last said. The pick they pressed and are
+  // waiting to hear about; the server's answer to it; and a pick they left, which opened itself when the class moved on.
+  const [take, setTake] = useState<PlayerTake | null>(null);
+  const [pickSent, setPickSent] = useState<{ index: number; choice: number } | null>(null);
+  const [pickAck, setPickAck] = useState<PickAck | null>(null);
+  const [selfOpened, setSelfOpened] = useState<LastPick | null>(null);
+  // The pick last offered to this device and the one last pressed on it, for the message handler.
+  const pickOffered = useRef<number | null>(null);
+  const pickPressed = useRef<number | null>(null);
   // The right answer of the question that just closed, so a wrong answer can show it.
   const [closedKey, setClosedKey] = useState<ClosedKey | null>(null);
   // Confidence: the answer is in and the boost not chosen yet (null: no choice to make); the boost once chosen.
@@ -339,6 +357,19 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       setReaction(null);
       setView(pickFor(q) === "none" ? "slide" : "question");
     };
+    // A collect-and-take game (C3): this player's own `take` field. A pick that was offered here and never pressed has
+    // opened itself by the time the next message says what it gave (C3.4), so the device says so, once.
+    const tookIn = (raw: unknown, movedOn: boolean) => {
+      const t = parsePlayerTake(raw);
+      setTake(t);
+      if (movedOn) {
+        const left = t?.last && pickOffered.current === t.last.index && pickPressed.current !== t.last.index ? t.last : null;
+        setSelfOpened(left);
+        setPickSent(null);
+        setPickAck(null);
+      }
+      pickOffered.current = t?.pick ?? null;
+    };
     switch (m.type) {
       case "joined":
         if (m.name) setShownName(String(m.name));
@@ -356,6 +387,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setReadAloudOn(m.readAloud === true);
         setCombat(parseCombat(m.combat));
         setPlain(m.plain === true);
+        tookIn(m.take, false);
+        // A rejoin starts the pick afresh from what the server says is waiting: nothing pressed, nothing answered.
+        setPickSent(null);
+        setPickAck(null);
         setHideTimer(m.hideTimer === true);
         setReaction(typeof m.reaction === "number" ? m.reaction : null);
         if (m.votes && !(m.votes as VoteRound).voted) {
@@ -397,6 +432,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setView("intro");
         break;
       case "question":
+        if (m.take !== undefined) tookIn(m.take, true);
         opened(m as unknown as Question);
         break;
       case "adjusted": {
@@ -481,6 +517,25 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         if (m.accepted === true) powerUpTook(m as Record<string, unknown>);
         else if (m.message) setMessage(String(m.message));
         break;
+      case "pickAck": {
+        const ack = parsePickAck(m as Record<string, unknown>);
+        if (ack.accepted && ack.kind) {
+          setTake((t) => (t ? afterPick(t, ack) : t));
+          if (m.auto === true) {
+            // C3.4: nobody pressed it, so it opened itself as the class moved on. The device says so, once; the pick
+            // stays "offered and not pressed", so the last message of the game can say it too.
+            setSelfOpened({ index: ack.index, kind: ack.kind, gained: ack.gained });
+          } else {
+            setPickAck(ack);
+            pickOffered.current = null;
+          }
+        } else {
+          // Refused (the class had moved on, or it was sent twice): the buttons come back and the reason is shown.
+          setPickSent(null);
+          setMessage(ack.message ?? "That pick didn't go through. Try it once more.");
+        }
+        break;
+      }
       case "boostAck":
         if (m.accepted === true) {
           setBoost(Number(m.boost));
@@ -495,12 +550,19 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         // Nobody answers a slide: if a result comes for one, there is nothing to show.
         const q = shownQuestion.current;
         if (q && q.index === Number(m.index) && pickFor(q) === "none") break;
+        if (m.take !== undefined) {
+          tookIn(m.take, false);
+          setSelfOpened(null);
+          setPickSent(null);
+          setPickAck(null);
+        }
         setResult(m as unknown as Result);
         setMessage(null);
         setView("result");
         break;
       }
       case "final":
+        if (m.take !== undefined) tookIn(m.take, true);
         setFinal(m as unknown as Final);
         setScore(Number(m.score ?? 0));
         setView("final");
@@ -606,9 +668,25 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     live.current?.send({ type: "boost", index: question.index, boost: value });
   }
 
+  /** A collect-and-take game (C3.4): sends this player's pick, one of three. The server's answer says what it gave. */
+  function choosePick(choice: number) {
+    if (plain || !take || take.pick === null || pickSent !== null || pickAck !== null) return;
+    sound("tap");
+    setMessage(null);
+    pickPressed.current = take.pick;
+    setPickSent({ index: take.pick, choice });
+    live.current?.send({ type: "pick", index: take.pick, choice });
+  }
+
   // Keyboard-only play (Part item A1): a number key answers a one-pick question (1 is the first answer) and, while a
   // Confidence boost is offered, picks it (0 is "No boost"). Typing in a field is never taken over (lib/numberKeys).
   useNumberKeys((n) => {
+    // A waiting pick (C3.4): 1, 2 or 3 makes it, as pressing its button would.
+    if ((view === "result" || view === "lobby") && !plain && take && take.pick !== null && pickSent === null && pickAck === null
+        && n >= 1 && n <= 3) {
+      choosePick(n - 1);
+      return true;
+    }
     if (!question) return false;
     if (view === "answered" && boostPending && question.boosts && question.boosts.length > 0) {
       if (n === 0) chooseBoost(0);
@@ -634,6 +712,17 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     : (result ? parseCombat(result.combat) : null) ?? (final ? parseCombat(final.combat) : null) ?? combat;
   const resultCombat: CombatState | null = plain || !result ? null : parseCombat(result.combat);
   const finalCombat: CombatState | null = plain || !final ? null : parseCombat(final.combat);
+  // A collect-and-take game (C3). A plain-look device is sent no `take` at all, and this guard keeps it that way: it
+  // shows points, never the game, and no word about why.
+  const shownTake: PlayerTake | null = plain ? null : take;
+  const given = shownTake ? givenLine(shownTake) : null;
+  // The pick on screen: one that is waiting, or the one just answered. It follows the question that just closed.
+  const pickIndex = shownTake ? shownTake.pick ?? pickAck?.index ?? null : null;
+  const pickPanel = shownTake && pickIndex !== null && (
+    <TakePick game={shownTake.game} unit={shownTake.unit} band={band}
+              sent={pickSent && pickSent.index === pickIndex ? pickSent.choice : null}
+              ack={pickAck && pickAck.index === pickIndex ? pickAck : null} onPick={choosePick} />
+  );
   const myBadge = finalBuild?.teams.find((t) => t.team === team);
   const pick = question ? pickFor(question) : "one";
   const outcome = result ? outcomeOf(result) : null;
@@ -649,7 +738,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         <span className="gl-spacer" />
         {!compact && <span className="gl-who">{shownName}</span>}
         {team > 0 && <TeamBadge team={team} name={teamName} />}
-        {ranked && <span className="gl-pill">{score.toLocaleString()} pts</span>}
+        {ranked && !shownTake && <span className="gl-pill">{score.toLocaleString()} pts</span>}
+        {shownTake && <span className="gl-pill take-hold">{holdingText(shownTake)}</span>}
+        {shownTake && shieldText(shownTake) && (
+          <span className="gl-pill take-shield"><span aria-hidden="true">🛡</span><span className="take-shield-words"> {shieldText(shownTake)}</span></span>
+        )}
         {status === "reconnecting" && <span className="gl-pill" role="status">{t("reconnecting")}</span>}
         {!compact && view !== "final" && (
           <PlayerQuestions qa={qa} ack={qaAck} onAsk={(text) => live.current?.send({ type: "ask", text })}
@@ -705,6 +798,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {shownCombat?.game === "LASER_TAG" && team > 0 && (
               <LaserTag tag={shownCombat} band={band} variant="mine" team={team} />
             )}
+            {shownTake && !pickPanel && <p className="gl-card gl-boost-rule">{takeLobbyLine(shownTake.game)}</p>}
+            {/* Rejoined after a question closed, with a pick still waiting (C3.4). */}
+            {pickPanel}
           </div>
         )}
         {view === "intro" && intro && <IntroCountdown intro={intro} serverNow={serverNow} tick={() => sound("tick")} />}
@@ -716,6 +812,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 <GameTimer band={band} openedAt={question.talkEndsAt ?? question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
               )}
             </div>
+            {shownTake && selfOpened && !compact && (
+              <p className="take-note" role="status">{openedItself(shownTake.game, selfOpened, shownTake.unit)}</p>
+            )}
+            {given && !compact && <p className="take-note" role="status">{given}</p>}
             {talking && question.talkEndsAt && (
               <TalkUntil until={question.talkEndsAt} serverNow={serverNow} onDone={() => setTalking(false)} />
             )}
@@ -906,7 +1006,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 <div className="gl-sub">Too quick to count: read the question before you answer.</div>
               )}
               {stars && outcome === "correct" && !result.tooFast && <div className="pts">⭐ You earned a star!</div>}
-              {(outcome === "correct" || outcome === "partial") && result.ranked !== false && (
+              {(outcome === "correct" || outcome === "partial") && result.ranked !== false && !shownTake && (
                 <>
                   <div className="pts">+{result.points.toLocaleString()} points</div>
                   {result.streakBonus > 0 && <div>🔥 Streak {result.streak} · +{result.streakBonus} bonus</div>}
@@ -931,11 +1031,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 </div>
               )}
               {result.ranked !== false && result.rankShown !== false && (
-                <div className="gl-sub">You are {ordinal(result.rank)} of {result.players} · {result.score.toLocaleString()} points</div>
+                <div className="gl-sub">You are {ordinal(result.rank)} of {result.players} · {shownTake ? holdingText(shownTake) : result.score.toLocaleString() + " points"}</div>
               )}
               {result.ranked !== false && result.rankShown === false && (
-                <div className="gl-sub">{result.score.toLocaleString()} points · keep going!</div>
+                <div className="gl-sub">{shownTake ? holdingText(shownTake) : result.score.toLocaleString() + " points"} · keep going!</div>
               )}
+              {given && <div className="gl-sub take-note">{given}</div>}
               {result.team && result.teamRank && (
                 <div className="gl-sub"><TeamBadge team={result.team} name={result.teamName} /> is {ordinal(result.teamRank)} of {result.teams} teams</div>
               )}
@@ -952,6 +1053,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {resultCombat?.game === "LASER_TAG" && team > 0 && (
               <LaserTag tag={resultCombat} band={band} variant="mine" team={team} lit />
             )}
+            {pickIndex === result.index && pickPanel}
             {key?.solution && (
               <details className="gl-card steps">
                 <summary>Show the steps</summary>
@@ -986,12 +1088,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             ) : final.rankShown === false ? (
               <>
                 <div className="gl-big">{final.correct} of {final.questions} right</div>
-                <div className="gl-sub">{final.score.toLocaleString()} points</div>
+                <div className="gl-sub">{shownTake ? holdingText(shownTake) : final.score.toLocaleString() + " points"}</div>
               </>
             ) : (
               <>
                 <div className="gl-place">{ordinal(final.rank)}</div>
-                <div className="gl-sub">of {final.players} · {final.score.toLocaleString()} points · {final.correct} of {final.questions} correct</div>
+                <div className="gl-sub">of {final.players} · {shownTake ? holdingText(shownTake) : final.score.toLocaleString() + " points"} · {final.correct} of {final.questions} correct</div>
                 {final.rank <= 3 && band !== "h912" && <span className="gl-pill">🏅 On the podium!</span>}
               </>
             )}
@@ -1008,6 +1110,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             )}
             {finalCombat?.game === "LASER_TAG" && team > 0 && (
               <LaserTag tag={finalCombat} band={band} variant="mine" team={team} />
+            )}
+            {shownTake && selfOpened && (
+              <p className="take-note" role="status">{openedItself(shownTake.game, selfOpened, shownTake.unit)}</p>
             )}
             {backUrl && <a className="gl-btn gl-btn-big" href={backUrl}>Back to my dashboard</a>}
           </div>

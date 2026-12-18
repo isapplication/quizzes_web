@@ -55,6 +55,10 @@ import {
   brawlAnnouncement, brawlOutcome, brawlStatus, type CombatState, combatLobbyLine, litCueTimes, parseCombat, tagAnnouncement,
   tagOutcome, tagStatus,
 } from "@/lib/combat";
+import { TakeBoard, TakeRail } from "@/components/live/TakeBoard";
+import {
+  applyPicks, classAnnouncement, classOutcome, classStatus, type ClassTake, parseClassTake, picksText, takeLobbyLine, type TakeUnit,
+} from "@/lib/take";
 
 interface Hosted {
   gameId: string;
@@ -221,6 +225,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const [build, setBuild] = useState<BuildState | null>(null);
   // The Combat games (consent-gated-games-plan.md C2): the monster's energy, or every team's targets. No player is in it.
   const [combat, setCombat] = useState<CombatState | null>(null);
+  // The collect-and-take games (C3): what the class holds, the picks made, what the round's takes moved. Totals only:
+  // the server's field for this screen holds no player, so this screen can never show whose take it was.
+  const [take, setTake] = useState<ClassTake | null>(null);
   // Where this game ends (0: with its questions) and the settings the lobby lists.
   const [pacing, setPacing] = useState<Pacing>(NO_PACING);
   const [endsAt, setEndsAt] = useState(0);
@@ -285,6 +292,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         setTeamTalk(Number(m.teamTalkSeconds ?? 0));
         setBuild(parseBuild(m.build));
         setCombat(parseCombat(m.combat));
+        setTake(parseClassTake(m.take));
         setPacing({ endAfterMinutes: Number(m.endAfterMinutes ?? 0), scoreGoal: Number(m.scoreGoal ?? 0),
           lateJoin: m.lateJoin !== false, showCorrect: m.showCorrect !== false,
           wrongPenaltySeconds: Number(m.wrongPenaltySeconds ?? 0), mastery: m.mastery === true });
@@ -343,6 +351,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       case "lobby":
         if (m.build) setBuild(parseBuild(m.build));
         if (m.combat) setCombat(parseCombat(m.combat));
+        if (m.take) setTake(parseClassTake(m.take));
         setPlayers((m.players as Player[]) ?? []);
         setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
         break;
@@ -407,9 +416,20 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         if (m.qtype === "SLIDE") break;
         if (m.build) setBuild(parseBuild(m.build));
         if (m.combat) setCombat(parseCombat(m.combat));
+        if (m.take) setTake(parseClassTake(m.take));
         setClosed(m as unknown as Closed);
         setShowBoard(false);
         setView("results");
+        break;
+      case "picks":
+        // A pick came in (C3.5): the count moves, and says how many, never whose.
+        setTake((t) => applyPicks(t, m as Record<string, unknown>));
+        // The board comes once, with the round's last pick, so the places agree with the class's total and no
+        // place moves with one student's pick.
+        if (Array.isArray(m.leaderboard)) {
+          const rows = m.leaderboard as Ranked[];
+          setClosed((c) => (c && c.index === Number(m.index) ? { ...c, leaderboard: rows } : c));
+        }
         break;
       case "ideas":
         setIdeas(m as unknown as IdeasState);
@@ -424,6 +444,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       case "podium":
         if (m.build) setBuild(parseBuild(m.build));
         if (m.combat) setCombat(parseCombat(m.combat));
+        if (m.take) setTake(parseClassTake(m.take));
         setPodium({ top: (m.top as Ranked[]) ?? [], leaderboard: (m.leaderboard as Ranked[]) ?? [], teams: (m.teams as TeamStanding[]) ?? undefined,
           ranked: m.ranked !== false, summary: m.summary as SummaryRow[] | undefined, bestPlayers: m.bestPlayers as BestPlayer[] | undefined,
           titles: m.titles as PodiumTitles | undefined });
@@ -670,7 +691,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               <Buddy grade={look} className="gl-buddy-lobby" />
             </div>
             <p style={{ textAlign: "center", margin: 0 }}>
-              {building && build ? lobbyLine(build) : combat ? combatLobbyLine(combat)
+              {building && build ? lobbyLine(build) : combat ? combatLobbyLine(combat) : take ? takeLobbyLine(take.game)
                 : <>{GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"} game</>}
               {teamMode && teamDevices !== "SHARED" && <> · {teamCount} teams, filled as players join</>}
               {teamMode && teamDevices === "SHARED" && <> · {teamCount} teams, one device each</>}
@@ -691,6 +712,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             {building && build && <Skyline build={build} band={band} variant="lobby" />}
             {brawl && <MonsterBrawl brawl={brawl} band={band} variant="lobby" />}
             {tag && <LaserTag tag={tag} band={band} variant="lobby" />}
+            {take && <TakeBoard take={take} band={band} variant="lobby" />}
             {teamMode && !building && teamCount > 0 && (
               <div className="gl-row center">
                 {Array.from({ length: teamCount }, (_, i) => i + 1).map((t) => (
@@ -759,6 +781,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           <>
             {building && build && <BuildRail build={build} />}
             {brawl && <EnergyBar brawl={brawl} />}
+            {take && <TakeRail take={take} />}
             <div className="gl-row">
               <span className="gl-pill">Question {question.index + 1} of {question.total}</span>
               {question.repeat && <span className="gl-pill">Again · the class got this one wrong</span>}
@@ -809,6 +832,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           <>
             <div className="gl-row">
               <span className="gl-pill">Question {closed.index + 1} of {question.total}</span>
+              {take && <span className="gl-pill">{picksText(take)}</span>}
               <EndsIn endsAt={endsAt} serverNow={serverNow} />
               <span className="gl-spacer" />
               {/* Build Together: the answers first, then the skyline with the new blocks (polls add none: straight on). */}
@@ -872,9 +896,16 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                 <LaserTag tag={tag} band={band} lit />
               </>
             )}
+            {take && (
+              <>
+                <p className="take-status" aria-hidden="true">{classStatus(take)}</p>
+                <p className="sr-only" role="status">{classAnnouncement(take)}</p>
+                <TakeBoard take={take} band={band} />
+              </>
+            )}
             {closed.teams && closed.teams.length > 0 && <TeamStandings teams={closed.teams} title="Teams" />}
             <h2 className="gl-title">{closed.teams && closed.teams.length > 0 ? "Top players" : words.leaderboard}</h2>
-            <Board rows={closed.leaderboard} nameOf={nameOf} />
+            <Board rows={closed.leaderboard} nameOf={nameOf} unit={take?.unit} />
           </>
         )}
 
@@ -921,6 +952,13 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                 <LaserTag tag={tag} band={band} />
               </>
             )}
+            {/* A collect-and-take game ends on what the class holds between them: no taker, no giver (C3). */}
+            {take && (
+              <>
+                <p className="take-status" role="status">{classOutcome(take)}</p>
+                <TakeBoard take={take} band={band} variant="final" />
+              </>
+            )}
             {podium.summary && podium.summary.length > 0 && <ClassSnapshot rows={podium.summary} />}
             {podium.teams && podium.teams.length > 0 && (
               <div style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}>
@@ -943,7 +981,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                 )}
               </div>
             )}
-            <Podium top={podium.top} grade={look} band={band} nameOf={nameOf} />
+            <Podium top={podium.top} grade={look} band={band} nameOf={nameOf} unit={take?.unit} />
             {podium.titles && (podium.titles.fastest || podium.titles.mostImproved) && (
               <ul className="gl-row center podium-titles" aria-label="Other podium titles">
                 {podium.titles.fastest && <li className="chip chip-ok">⚡ Fastest: {hideNames ? "a player" : podium.titles.fastest.name}</li>}
@@ -953,7 +991,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             <div className="gl-row center">
               {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
             </div>
-            {podium.leaderboard.length > 3 && <Board rows={podium.leaderboard} nameOf={nameOf} />}
+            {podium.leaderboard.length > 3 && <Board rows={podium.leaderboard} nameOf={nameOf} unit={take?.unit} />}
           </>
         )}
       </main>
@@ -989,14 +1027,15 @@ function EndsIn({ endsAt, serverNow }: { endsAt: number; serverNow: () => number
   return <span className="gl-pill">Game ends in {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>;
 }
 
-function Board({ rows, nameOf }: { rows: Ranked[]; nameOf: (id: string, name: string) => string }) {
+/** {@code unit}: what the number counts in a collect-and-take game (gold, credits, gems); points when there is none. */
+function Board({ rows, nameOf, unit }: { rows: Ranked[]; nameOf: (id: string, name: string) => string; unit?: TakeUnit }) {
   return (
     <ol className="gl-board gl-in">
       {rows.map((r, i) => (
         <li key={r.id} style={{ "--i": Math.min(i, 10) } as CSSProperties}>
           <span className="rk gl-on">{r.rank}</span>
           <span className="nm">{isCharacter(r.character) && <CharacterAvatar character={r.character} item={r.item} size={36} className="gl-char-row" />}{nameOf(r.id, r.name)}</span>
-          <span className="sc">{r.score.toLocaleString()}</span>
+          <span className="sc">{r.score.toLocaleString()}{unit && <span className="sc-unit"> {unit}</span>}</span>
         </li>
       ))}
     </ol>
@@ -1004,7 +1043,9 @@ function Board({ rows, nameOf }: { rows: Ranked[]; nameOf: (id: string, name: st
 }
 
 /** First place in the middle, second on the left, third on the right; each block says its place in words too. */
-function Podium({ top, grade, band, nameOf }: { top: Ranked[]; grade: number | null; band: Band; nameOf: (id: string, name: string) => string }) {
+function Podium({ top, grade, band, nameOf, unit }: {
+  top: Ranked[]; grade: number | null; band: Band; nameOf: (id: string, name: string) => string; unit?: TakeUnit;
+}) {
   const places = ["First", "Second", "Third"];
   return (
     <div className="gl-podium gl-in">
@@ -1013,7 +1054,7 @@ function Podium({ top, grade, band, nameOf }: { top: Ranked[]; grade: number | n
           {isCharacter(top[i].character) ? <CharacterAvatar character={top[i].character} item={top[i].item} size={96} className="gl-char-podium" />
             : i === 0 && band === "k2" && <Buddy grade={grade} mood="happy" />}
           <div className="who">{nameOf(top[i].id, top[i].name)}</div>
-          <div className="pts">{top[i].score.toLocaleString()} points</div>
+          <div className="pts">{top[i].score.toLocaleString()} {unit ?? "points"}</div>
           <div className="block gl-on-large" aria-label={places[i] + " place"}>{top[i].rank}</div>
         </div>
       ))}

@@ -5,7 +5,7 @@ import { FloatingSelect } from "@/components/ui/FloatingField";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { isIndependent, useMe } from "@/lib/me";
-import { COMBAT_MODES, CONFIDENCE_MODES, GAME_MODES, type GameModeValue, TEAM_TALK_SECONDS } from "@/components/Stage";
+import { COMBAT_MODES, CONFIDENCE_MODES, GAME_MODES, type GameModeValue, TAKE_MODES, TEAM_TALK_SECONDS } from "@/components/Stage";
 import { CONFIDENCE_PRESET, type ModeChoice } from "@/lib/confidencePreset";
 import { PRESENTATION_PRESET, serverMode } from "@/lib/presentationPreset";
 import { lookChoices } from "@/lib/gameLook";
@@ -60,10 +60,15 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   // Consent belongs to a student, and a guest with a PIN is nobody, so these games only take signed-in students.
   const combat = COMBAT_MODES.includes(mode);
   const brawling = mode === "MONSTER_BRAWL";
+  // The collect-and-take games (C3): their own school switch and their own consent, and signed-in students only for the
+  // same reason. A pick follows each fully right answer, so the right answer can't be kept back in them.
+  const taking = TAKE_MODES.includes(mode);
+  // Either kind of consent-gated game.
+  const gated = combat || taking;
   const [monster, setMonster] = useState<MonsterKind>("BLOB");
   const [toughness, setToughness] = useState<ToughnessLevel>("NORMAL");
   // Classic and Team have a countdown, so the teacher picks how speed counts (wave 1, F4a). Thinking time is the default.
-  const timedMode = mode === "CLASSIC" || mode === "TEAM" || mode === "RELAY" || combat;
+  const timedMode = mode === "CLASSIC" || mode === "TEAM" || mode === "RELAY" || gated;
   const [scoring, setScoring] = useState<"THINKING" | "SPEED">("THINKING");
   // Grade-fit (wave 1, F4c): places on the leaderboard and podium follow the game look's grade unless the teacher picks.
   const canRank = mode !== "LECTURE" && mode !== "BUILD";
@@ -116,11 +121,11 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   // A shared team device plays as a guest, and a guest has no consent of their own, so Combat never shares a device.
   const shared = teamMode && !relay && !combat && teamDevices === "SHARED";
 
-  // Picking a Combat game turns "only signed-in students" on: the API refuses to host one for guests, and the student
-  // seeing that refusal would be the teacher, in front of the class.
+  // Picking a consent-gated game turns "only signed-in students" on: the API refuses to host one for guests, and the
+  // one seeing that refusal would be the teacher, in front of the class.
   useEffect(() => {
-    if (combat) setSignedInOnly(true);
-  }, [combat]);
+    if (gated) setSignedInOnly(true);
+  }, [gated]);
 
   // test: the same game, opened on the self-test page where the teacher plays as a few named test students first.
   async function host(test = false) {
@@ -144,7 +149,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           // Build Together has the class goal in place of a score goal (B13).
           endAfterMinutes: orOff(endMinutes), scoreGoal: building ? null : orOff(scoreGoal), mastery,
           // Nobody joins an Unplugged game on a device, so its player settings are left as they are.
-          lateJoin: unplugged ? null : lateJoin, showCorrect: unplugged ? null : showCorrect,
+          lateJoin: unplugged ? null : lateJoin, showCorrect: unplugged ? null : taking || showCorrect,
           wrongPenaltySeconds: unplugged ? null : wrongPenalty,
           bannedCharacters: unplugged || banned.length === 0 ? null : banned,
           scoring: timedMode ? scoring : null,
@@ -206,6 +211,15 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             yes. Only signed-in students can join, because a consent belongs to a student. A student without one still
             plays every question and scores as usual: their own device shows the ordinary quiz, and the class is never
             told whose device it is.
+          </p>
+        )}
+        {taking && (
+          <p className="muted" role="note">
+            Chest Quest, Code Breaker and Gem Rush need your school to have switched Collect-and-take games on, and each
+            student to have said yes to them. Only signed-in students can join, because a consent belongs to a student.
+            A take collects a little from the whole class at once and never names anyone. A student without a yes still
+            plays every question: their own device shows the ordinary quiz, nothing is ever collected from them, and the
+            class is never told whose device it is.
           </p>
         )}
         {brawling && (
@@ -407,8 +421,11 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             <span>Let players join after the game starts <span className="muted">(off: only those in the lobby play{shared ? "; teams sharing a device never join late" : ""})</span></span>
           </label>
           <label className="check">
-            <input type="checkbox" checked={showCorrect} onChange={(e) => setShowCorrect(e.target.checked)} />
-            <span>Tell players if they were right <span className="muted">(off: their phone says the answer is in, and only your screen shows the right one)</span></span>
+            <input type="checkbox" checked={taking || showCorrect} disabled={taking} onChange={(e) => setShowCorrect(e.target.checked)} />
+            <span>Tell players if they were right <span className="muted">
+              {taking ? "(always on in this game: a pick follows each right answer, so it would give the answer away)"
+                : "(off: their phone says the answer is in, and only your screen shows the right one)"}
+            </span></span>
           </label>
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             <label htmlFor="wrong-penalty">Pause after a wrong answer</label>
@@ -446,9 +463,10 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
           <legend style={{ fontWeight: 600, marginBottom: 6 }}>Who can join?</legend>
           <label className="check">
-            <input type="radio" name="who" checked={!signedInOnly} disabled={combat} onChange={() => setSignedInOnly(false)} />
+            <input type="radio" name="who" checked={!signedInOnly} disabled={gated} onChange={() => setSignedInOnly(false)} />
             <span>Anyone with the PIN <span className="muted">
               {combat ? "(not for Monster Brawl or Laser Tag: a consent belongs to a signed-in student)"
+                : taking ? "(not for Chest Quest, Code Breaker or Gem Rush: a consent belongs to a signed-in student)"
                 : "(players choose a nickname, no account needed)"}
             </span></span>
           </label>

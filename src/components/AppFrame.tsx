@@ -97,7 +97,7 @@ function navGroups(me: Me): { label: string; items: NavItem[] }[] {
     { href: "/teacher/student-questions", label: "Student questions", icon: MessageCircleQuestion },
     { href: "/teacher/pictures", label: "Pictures", icon: ImageIcon },
     { href: "/teacher/how-to-play", label: "Ways to play", icon: Gamepad2 },
-    { href: "/teacher/game-consent", label: "Combat games", icon: Target },
+    { href: "/teacher/game-consent", label: "Consent games", icon: Target },
   ];
   const schoolItems: NavItem[] = [];
   if (admin && school) schoolItems.push({ href: "/admin/setup", label: "Get started", icon: Rocket });
@@ -110,7 +110,7 @@ function navGroups(me: Me): { label: string; items: NavItem[] }[] {
       { href: "/admin/standards", label: "Standards", icon: ListChecks },
       { href: "/admin/challenges", label: "Monthly challenges", icon: CalendarDays },
       { href: "/admin/arcade-games", label: "Arcade games", icon: Gamepad2 },
-      { href: "/admin/combat-games", label: "Combat games", icon: Target },
+      { href: "/admin/consent-games", label: "Consent games", icon: Target },
       { href: "/admin/privacy", label: "Privacy", icon: Lock },
       { href: "/admin/ai-use", label: "AI use", icon: Gauge },
       { href: "/admin/ai", label: "AI settings", icon: KeyRound },

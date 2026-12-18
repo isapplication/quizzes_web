@@ -221,10 +221,16 @@ export function TeamBadge({ team, name, big = false }: { team: number; name?: st
 export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
 export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY" | "EXPLORE"
-  | "MONSTER_BRAWL" | "LASER_TAG";
+  | "MONSTER_BRAWL" | "LASER_TAG" | "CHEST_QUEST" | "CODE_BREAKER" | "GEM_RUSH";
 
 /** The two Combat games, which a school switches on and each student consents to (consent-gated-games-plan.md C2). */
 export const COMBAT_MODES: GameModeValue[] = ["MONSTER_BRAWL", "LASER_TAG"];
+
+/**
+ * The three collect-and-take games (consent-gated-games-plan.md C3), behind their own school switch and their own
+ * consent. A student holds gold, credits or gems; a take is never aimed at a classmate and never names one.
+ */
+export const TAKE_MODES: GameModeValue[] = ["CHEST_QUEST", "CODE_BREAKER", "GEM_RUSH"];
 
 /**
  * The game modes a teacher can host (wave2-contract.md, build-together-plan.md B16). Each card says what the mode
@@ -289,6 +295,27 @@ export const GAME_MODES: { value: GameModeValue; label: string; trains: string; 
     players: "2–6 teams, 4–200 players",
     text: "Teams light targets on their own board with right answers. Nobody is tagged and nobody is out, so no student "
       + "is held up to the class. Your school switches these games on, and each student says yes before they join.",
+  },
+  {
+    value: "CHEST_QUEST", label: "Chest Quest", trains: "Quick recall, with a little luck", time: "10–20 min",
+    players: "1–200 players",
+    text: "Every right answer opens one of three chests of gold. A chest can be a take, which collects a little from "
+      + "the whole class at once and never names anyone. A wrong answer loses nothing. "
+      + "Your school switches these games on, and each student says yes before they join.",
+  },
+  {
+    value: "CODE_BREAKER", label: "Code Breaker", trains: "Quick recall, with a guess", time: "10–20 min",
+    players: "1–200 players",
+    text: "Every right answer earns credits and one guess at a three-button code. The right code is a take, shared out "
+      + "across the whole class, and a wrong guess costs nothing. "
+      + "Your school switches these games on, and each student says yes before they join.",
+  },
+  {
+    value: "GEM_RUSH", label: "Gem Rush", trains: "Quick recall, and a choice", time: "10–20 min",
+    players: "1–200 players",
+    text: "After every right answer a player chooses: collect gems, put up a shield, or take a little from the whole "
+      + "class. No player is ever named as giving or taking. "
+      + "Your school switches these games on, and each student says yes before they join.",
   },
 ];
 

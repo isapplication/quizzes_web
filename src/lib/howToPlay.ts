@@ -138,6 +138,39 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
       + "so no student is ever shown to the class as the one who missed.",
     tip: "Targets already lit stay lit, so a team that has a bad round never loses ground.",
   },
+  CHEST_QUEST: {
+    teacher: [
+      "Choose Chest Quest. Your school must have Collect-and-take games on, and each student must have said yes.",
+      JOIN + " Only signed-in students can join.",
+      "Press Start game. Each question runs on a timer, as in a Classic game.",
+      "After each question, students who were right open a chest. Your screen counts the picks and shows the class's gold.",
+    ],
+    students: "A right answer opens one of three chests: gold, a double, or a take. A take collects a little from the whole class at once, "
+      + "so no student is ever picked out, and nobody is told who took or who gave.",
+    tip: "Give the class a few seconds after each question to open their chests. One left unopened opens itself, so nobody loses out.",
+  },
+  CODE_BREAKER: {
+    teacher: [
+      "Choose Code Breaker. Your school must have Collect-and-take games on, and each student must have said yes.",
+      JOIN + " Only signed-in students can join.",
+      "Press Start game. Each question runs on a timer, as in a Classic game.",
+      "After each question, students who were right guess the code. Your screen counts the guesses and shows the class's credits.",
+    ],
+    students: "A right answer earns credits and one guess at a three-button code. The right code is a take, shared out across the whole class. "
+      + "A wrong guess costs nothing.",
+    tip: "The guess is luck and the credits are not: a student who keeps answering right always ends up ahead.",
+  },
+  GEM_RUSH: {
+    teacher: [
+      "Choose Gem Rush. Your school must have Collect-and-take games on, and each student must have said yes.",
+      JOIN + " Only signed-in students can join.",
+      "Press Start game. Each question runs on a timer, as in a Classic game.",
+      "After each question, students who were right choose: collect, shield or take. Your screen counts the choices and shows the class's gems.",
+    ],
+    students: "A right answer is a choice: collect gems, put up a shield so the next take passes you by, or take a little from the whole class. "
+      + "No student is ever named as giving or taking.",
+    tip: "Talk about the choice afterwards: when was a shield worth more than the gems?",
+  },
   PRESENTATION: {
     teacher: [
       JOIN,
@@ -267,6 +300,36 @@ const SCENE_CHANGES: Partial<Record<ModeChoice, Partial<Record<SceneKind, Partia
       student: "Sees their own result and the targets their team lit. Nobody is named as having missed." },
     end: { teacher: "The finished boards show, then the podium. Targets already lit are never taken away.",
       student: "Sees their team's targets and their own place." },
+  },
+  CHEST_QUEST: {
+    join: { teacher: "Your screen shows the Game PIN. Only signed-in students can join.",
+      student: "Signs in, types the Game PIN and joins. Starts with no gold." },
+    question: { teacher: "The question plays on a timer, with the class's gold above it.",
+      student: "Answers on their own device, as in any game." },
+    result: { teacher: "Students who were right each open a chest. You see how many picks are in, and what the takes moved.",
+      student: "If they were right, picks one of three chests and sees what it held. A wrong answer loses nothing." },
+    end: { teacher: "The class's gold shows, then a podium by gold. No taker and no giver is ever named.",
+      student: "Sees the gold they finished with and their own place." },
+  },
+  CODE_BREAKER: {
+    join: { teacher: "Your screen shows the Game PIN. Only signed-in students can join.",
+      student: "Signs in, types the Game PIN and joins. Starts with no credits." },
+    question: { teacher: "The question plays on a timer, with the class's credits above it.",
+      student: "Answers on their own device, as in any game." },
+    result: { teacher: "Students who were right each guess the code. You see how many guesses are in, and what the takes moved.",
+      student: "If they were right, earns credits and guesses one of three codes. A wrong guess costs nothing." },
+    end: { teacher: "The class's credits show, then a podium by credits. No taker and no giver is ever named.",
+      student: "Sees the credits they finished with and their own place." },
+  },
+  GEM_RUSH: {
+    join: { teacher: "Your screen shows the Game PIN. Only signed-in students can join.",
+      student: "Signs in, types the Game PIN and joins. Starts with no gems." },
+    question: { teacher: "The question plays on a timer, with the class's gems above it.",
+      student: "Answers on their own device, as in any game." },
+    result: { teacher: "Students who were right each choose. You see how many choices are in, and what the takes moved.",
+      student: "If they were right, chooses: collect gems, a shield, or a take from the whole class." },
+    end: { teacher: "The class's gems show, then a podium by gems. No taker and no giver is ever named.",
+      student: "Sees the gems they finished with and their own place." },
   },
   PRESENTATION: {
     question: { title: "A slide, then a check-in", teacher: "Talk through your slides. At a check-in question, wait for answers, then press Close question.",

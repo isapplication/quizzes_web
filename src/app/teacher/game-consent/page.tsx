@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
+import { CONSENT_CATEGORIES, type ConsentCategory, consentCategory, gamesList } from "@/lib/consentGames";
 import { useMe } from "@/lib/me";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 
@@ -28,16 +29,20 @@ interface StudentConsent {
 }
 
 /**
- * Recording a student's yes for the Combat games (consent-gated-games-plan.md C1.2). A teacher records what a parent
- * told them, or what a student old enough to decide said; either can be taken back here at any time, and taking it
- * back never deletes the record that it was there.
+ * Recording a student's yes for one kind of consent game (consent-gated-games-plan.md C1.2). A teacher records what a
+ * parent told them, or what a student old enough to decide said; either can be taken back here at any time, and taking
+ * it back never deletes the record that it was there.
  *
- * Nothing on this page changes a student's score, their place or what their classmates see. A student with no yes
- * plays every question of a Combat game and scores exactly as the rest of the class does; only their own device looks
- * different, and only their own device is told.
+ * A yes belongs to one kind of game: a yes for the Combat games is not a yes for the collect-and-take games, so the
+ * list is loaded again whenever the kind changes.
+ *
+ * Nothing on this page changes a student's points, their report or what their classmates see. A student with no yes
+ * plays every question of the game; only their own device looks different, and only their own device is told.
  */
 function GameConsent() {
   const me = useMe();
+  const [category, setCategory] = useState<ConsentCategory>(CONSENT_CATEGORIES[0].value);
+  const info = consentCategory(category);
   const [classCode, setClassCode] = useState("");
   const [students, setStudents] = useState<StudentConsent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,12 +56,13 @@ function GameConsent() {
     setStudents(null);
     setError(null);
     try {
-      setStudents(await api<StudentConsent[]>("/api/v1/game-consent/COMBAT/classes/" + encodeURIComponent(code)));
+      setStudents(await api<StudentConsent[]>("/api/v1/game-consent/" + category + "/classes/" + encodeURIComponent(code)));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quiz could not load this class.");
     }
-  }, []);
+  }, [category]);
 
+  // The class or the kind of game changed: a yes is per kind, so the list is read again.
   useEffect(() => {
     if (classCode) void load(classCode);
   }, [classCode, load]);
@@ -65,7 +71,7 @@ function GameConsent() {
     setBusy(s.userId);
     setError(null);
     try {
-      await api("/api/v1/game-consent/COMBAT/students/" + encodeURIComponent(s.userId), { method: "PUT", body: { source } });
+      await api("/api/v1/game-consent/" + category + "/students/" + encodeURIComponent(s.userId), { method: "PUT", body: { source } });
       await load(classCode);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quiz could not record that.");
@@ -75,11 +81,11 @@ function GameConsent() {
   }
 
   async function revoke(s: StudentConsent) {
-    if (!window.confirm(`Take back the yes for ${s.name}? They will still play every question and score as usual.`)) return;
+    if (!window.confirm(`Take back the yes for ${s.name} for ${info.label}? They will still play every question.`)) return;
     setBusy(s.userId);
     setError(null);
     try {
-      await api("/api/v1/game-consent/COMBAT/students/" + encodeURIComponent(s.userId), { method: "DELETE" });
+      await api("/api/v1/game-consent/" + category + "/students/" + encodeURIComponent(s.userId), { method: "DELETE" });
       await load(classCode);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quiz could not take that back.");
@@ -89,24 +95,31 @@ function GameConsent() {
   }
 
   if (me.classes.length === 0) {
-    return <EmptyState title="No classes yet">Combat game consents are recorded class by class, and you have no class yet.</EmptyState>;
+    return <EmptyState title="No classes yet">A yes for a consent game is recorded class by class, and you have no class yet.</EmptyState>;
   }
 
   return (
     <div className="stack">
-      <PageHeader title="Combat games: who has said yes"
-                  description="Monster Brawl and Laser Tag. A student sees the monster or the targets only once someone has said yes." />
+      <PageHeader title="Consent games: who has said yes"
+                  description="Games a student sees only once someone has said yes for them. A yes is for one kind of game." />
       <p className="muted">
         Record a yes here when a parent tells you, or when a student old enough to decide for themselves says so. A yes
-        can be taken back at any time, by you or by them. A student with no yes still plays every question of the game
-        and scores as usual: their own device shows the ordinary quiz, and nobody else is told.
+        can be taken back at any time, by you or by them, and a yes for one kind of game is not a yes for another.
       </p>
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <label htmlFor="consent-category" style={{ fontWeight: 600 }}>Kind of game</label>
+        <select id="consent-category" value={category} aria-describedby="consent-category-about"
+                onChange={(e) => setCategory(consentCategory(e.target.value).value)}>
+          {CONSENT_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+        </select>
         <label htmlFor="consent-class" style={{ fontWeight: 600 }}>Class</label>
         <select id="consent-class" value={classCode} onChange={(e) => setClassCode(e.target.value)}>
           {me.classes.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
       </div>
+      <p id="consent-category-about" className="muted">
+        {info.label}: {gamesList(info)}. {info.withYes} {info.withoutYes}
+      </p>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {!students && !error && <LoadingState rows={4} label="Loading the class" />}
       {students && students.length === 0 && <EmptyState title="No students yet">This class has no students yet.</EmptyState>}
@@ -124,7 +137,7 @@ function GameConsent() {
                     {s.recordedAt && <> on {new Date(s.recordedAt).toLocaleDateString()}</>}
                   </span>
                   <button type="button" className="btn btn-light" disabled={busy === s.userId} onClick={() => revoke(s)}
-                          aria-label={"Take back the yes for " + s.name}>
+                          aria-label={"Take back the yes for " + s.name + " for " + info.label}>
                     Take it back
                   </button>
                 </>
@@ -132,12 +145,12 @@ function GameConsent() {
                 <>
                   <span className="muted">Not yet</span>
                   <button type="button" className="btn btn-secondary" disabled={busy === s.userId}
-                          onClick={() => record(s, "PARENT")} aria-label={"A parent said yes for " + s.name}>
+                          onClick={() => record(s, "PARENT")} aria-label={"A parent said yes for " + s.name + " for " + info.label}>
                     A parent said yes
                   </button>
                   {s.selfConsentAllowed && (
                     <button type="button" className="btn btn-secondary" disabled={busy === s.userId}
-                            onClick={() => record(s, "SELF")} aria-label={s.name + " said yes for themselves"}>
+                            onClick={() => record(s, "SELF")} aria-label={s.name + " said yes for themselves for " + info.label}>
                       The student said yes
                     </button>
                   )}
