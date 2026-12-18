@@ -1,0 +1,152 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { AppFrame } from "@/components/AppFrame";
+import { api, ApiError } from "@/lib/api";
+import { useMe } from "@/lib/me";
+import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
+
+export default function GameConsentPage() {
+  return (
+    <AppFrame>
+      <GameConsent />
+    </AppFrame>
+  );
+}
+
+/** One student of the class, with whether someone has said yes for them (consent-gated-games-plan.md C1.2). */
+interface StudentConsent {
+  userId: string;
+  name: string;
+  grade: number | null;
+  consented: boolean;
+  /** "PARENT" or "SELF"; absent when nobody has said yes. */
+  source: string | null;
+  recordedAt: string | null;
+  /** Whether this student's grade reaches the school's self-consent grade. */
+  selfConsentAllowed: boolean;
+}
+
+/**
+ * Recording a student's yes for the Combat games (consent-gated-games-plan.md C1.2). A teacher records what a parent
+ * told them, or what a student old enough to decide said; either can be taken back here at any time, and taking it
+ * back never deletes the record that it was there.
+ *
+ * Nothing on this page changes a student's score, their place or what their classmates see. A student with no yes
+ * plays every question of a Combat game and scores exactly as the rest of the class does; only their own device looks
+ * different, and only their own device is told.
+ */
+function GameConsent() {
+  const me = useMe();
+  const [classCode, setClassCode] = useState("");
+  const [students, setStudents] = useState<StudentConsent[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (me.classes.length > 0) setClassCode((c) => c || me.classes[0]);
+  }, [me.classes]);
+
+  const load = useCallback(async (code: string) => {
+    setStudents(null);
+    setError(null);
+    try {
+      setStudents(await api<StudentConsent[]>("/api/v1/game-consent/COMBAT/classes/" + encodeURIComponent(code)));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quiz could not load this class.");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (classCode) void load(classCode);
+  }, [classCode, load]);
+
+  async function record(s: StudentConsent, source: "PARENT" | "SELF") {
+    setBusy(s.userId);
+    setError(null);
+    try {
+      await api("/api/v1/game-consent/COMBAT/students/" + encodeURIComponent(s.userId), { method: "PUT", body: { source } });
+      await load(classCode);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quiz could not record that.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function revoke(s: StudentConsent) {
+    if (!window.confirm(`Take back the yes for ${s.name}? They will still play every question and score as usual.`)) return;
+    setBusy(s.userId);
+    setError(null);
+    try {
+      await api("/api/v1/game-consent/COMBAT/students/" + encodeURIComponent(s.userId), { method: "DELETE" });
+      await load(classCode);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Quiz could not take that back.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (me.classes.length === 0) {
+    return <EmptyState title="No classes yet">Combat game consents are recorded class by class, and you have no class yet.</EmptyState>;
+  }
+
+  return (
+    <div className="stack">
+      <PageHeader title="Combat games: who has said yes"
+                  description="Monster Brawl and Laser Tag. A student sees the monster or the targets only once someone has said yes." />
+      <p className="muted">
+        Record a yes here when a parent tells you, or when a student old enough to decide for themselves says so. A yes
+        can be taken back at any time, by you or by them. A student with no yes still plays every question of the game
+        and scores as usual: their own device shows the ordinary quiz, and nobody else is told.
+      </p>
+      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <label htmlFor="consent-class" style={{ fontWeight: 600 }}>Class</label>
+        <select id="consent-class" value={classCode} onChange={(e) => setClassCode(e.target.value)}>
+          {me.classes.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+      </div>
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {!students && !error && <LoadingState rows={4} label="Loading the class" />}
+      {students && students.length === 0 && <EmptyState title="No students yet">This class has no students yet.</EmptyState>}
+      {students && students.length > 0 && (
+        <ul className="card stack" style={{ listStyle: "none", margin: 0, padding: "12px 16px", gap: 10 }}>
+          {students.map((s) => (
+            <li key={s.userId} className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <span style={{ fontWeight: 600 }}>{s.name}</span>
+              <span className="muted">{s.grade === null ? "No grade" : s.grade === 0 ? "Kindergarten" : "Grade " + s.grade}</span>
+              <span className="spacer" style={{ flex: 1 }} />
+              {s.consented ? (
+                <>
+                  <span className="muted" role="status">
+                    Yes, from {s.source === "SELF" ? "the student" : "a parent"}
+                    {s.recordedAt && <> on {new Date(s.recordedAt).toLocaleDateString()}</>}
+                  </span>
+                  <button type="button" className="btn btn-light" disabled={busy === s.userId} onClick={() => revoke(s)}
+                          aria-label={"Take back the yes for " + s.name}>
+                    Take it back
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="muted">Not yet</span>
+                  <button type="button" className="btn btn-secondary" disabled={busy === s.userId}
+                          onClick={() => record(s, "PARENT")} aria-label={"A parent said yes for " + s.name}>
+                    A parent said yes
+                  </button>
+                  {s.selfConsentAllowed && (
+                    <button type="button" className="btn btn-secondary" disabled={busy === s.userId}
+                            onClick={() => record(s, "SELF")} aria-label={s.name + " said yes for themselves"}>
+                      The student said yes
+                    </button>
+                  )}
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

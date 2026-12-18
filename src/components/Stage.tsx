@@ -220,7 +220,11 @@ export function TeamBadge({ team, name, big = false }: { team: number; name?: st
 /** The team-talk pauses a teacher can choose (seconds; 0 is none). */
 export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
-export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY" | "EXPLORE";
+export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY" | "EXPLORE"
+  | "MONSTER_BRAWL" | "LASER_TAG";
+
+/** The two Combat games, which a school switches on and each student consents to (consent-gated-games-plan.md C2). */
+export const COMBAT_MODES: GameModeValue[] = ["MONSTER_BRAWL", "LASER_TAG"];
 
 /**
  * The game modes a teacher can host (wave2-contract.md, build-together-plan.md B16). Each card says what the mode
@@ -273,6 +277,18 @@ export const GAME_MODES: { value: GameModeValue; label: string; trains: string; 
     value: "EXPLORE", label: "2D World", trains: "Active recall on the move", time: "10–20 min", players: "1–200 players",
     text: "Players move an avatar through a tile-based map. Locked doors trigger a question for the whole class — "
       + "answer correctly and the door opens. First player to reach the exit ends the game. No timer, ranked.",
+  },
+  {
+    value: "MONSTER_BRAWL", label: "Monster Brawl", trains: "Quick recall, as one class", time: "10–20 min",
+    players: "1–200 players",
+    text: "The whole class takes on one cartoon monster the game makes up: right answers take its energy down, and "
+      + "nobody plays against a classmate. Your school switches these games on, and each student says yes before they join.",
+  },
+  {
+    value: "LASER_TAG", label: "Laser Tag", trains: "Teamwork under a clock", time: "10–20 min",
+    players: "2–6 teams, 4–200 players",
+    text: "Teams light targets on their own board with right answers. Nobody is tagged and nobody is out, so no student "
+      + "is held up to the class. Your school switches these games on, and each student says yes before they join.",
   },
 ];
 

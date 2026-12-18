@@ -6,9 +6,9 @@ import { PRESENTATION_PRESET } from "../../lib/presentationPreset";
 
 describe("how to play", () => {
   it("has a complete note for every way a teacher can host a game", () => {
-    // The eight modes of GameModeValue (Stage.tsx), and the two presets a teacher can also pick.
+    // The ten modes of GameModeValue (Stage.tsx), and the two presets a teacher can also pick.
     const choices = ["CLASSIC", "TEAM", "ACCURACY", "LECTURE", "UNPLUGGED", "BUILD", "RELAY", "EXPLORE",
-      CONFIDENCE_PRESET.value, PRESENTATION_PRESET.value] as const;
+      "MONSTER_BRAWL", "LASER_TAG", CONFIDENCE_PRESET.value, PRESENTATION_PRESET.value] as const;
     expect(Object.keys(HOW_TO_PLAY).sort()).toEqual([...choices].sort());
     for (const choice of choices) {
       const how = HOW_TO_PLAY[choice];

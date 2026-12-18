@@ -5,7 +5,7 @@ import { FloatingSelect } from "@/components/ui/FloatingField";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { isIndependent, useMe } from "@/lib/me";
-import { CONFIDENCE_MODES, GAME_MODES, type GameModeValue, TEAM_TALK_SECONDS } from "@/components/Stage";
+import { COMBAT_MODES, CONFIDENCE_MODES, GAME_MODES, type GameModeValue, TEAM_TALK_SECONDS } from "@/components/Stage";
 import { CONFIDENCE_PRESET, type ModeChoice } from "@/lib/confidencePreset";
 import { PRESENTATION_PRESET, serverMode } from "@/lib/presentationPreset";
 import { lookChoices } from "@/lib/gameLook";
@@ -15,6 +15,7 @@ import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { SPARK, isSpark } from "@/lib/spark";
 import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
+import { MONSTERS, type MonsterKind, TOUGHNESS, type ToughnessLevel } from "@/lib/combat";
 import { Clock, Users } from "lucide-react";
 import { HowToPlay } from "@/components/HowToPlay";
 import { demoScenes, HOW_TO_PLAY } from "@/lib/howToPlay";
@@ -55,15 +56,21 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const [powerUps, setPowerUps] = useState(false);
   const unplugged = mode === "UNPLUGGED";
   const canBoost = CONFIDENCE_MODES.includes(mode);
+  // The Combat games (consent-gated-games-plan.md C2): the school switches them on, and each student says yes first.
+  // Consent belongs to a student, and a guest with a PIN is nobody, so these games only take signed-in students.
+  const combat = COMBAT_MODES.includes(mode);
+  const brawling = mode === "MONSTER_BRAWL";
+  const [monster, setMonster] = useState<MonsterKind>("BLOB");
+  const [toughness, setToughness] = useState<ToughnessLevel>("NORMAL");
   // Classic and Team have a countdown, so the teacher picks how speed counts (wave 1, F4a). Thinking time is the default.
-  const timedMode = mode === "CLASSIC" || mode === "TEAM" || mode === "RELAY";
+  const timedMode = mode === "CLASSIC" || mode === "TEAM" || mode === "RELAY" || combat;
   const [scoring, setScoring] = useState<"THINKING" | "SPEED">("THINKING");
   // Grade-fit (wave 1, F4c): places on the leaderboard and podium follow the game look's grade unless the teacher picks.
   const canRank = mode !== "LECTURE" && mode !== "BUILD";
   const [places, setPlaces] = useState<"GRADE" | "SHOW" | "HIDE">("GRADE");
   const [teams, setTeams] = useState(2);
   // Team and Build Together share the team settings; Build Together adds the class goal (build-together-plan.md B6).
-  const teamMode = mode === "TEAM" || mode === "BUILD" || mode === "RELAY";
+  const teamMode = mode === "TEAM" || mode === "BUILD" || mode === "RELAY" || mode === "LASER_TAG";
   const relay = mode === "RELAY";
   const building = mode === "BUILD";
   const exploring = mode === "EXPLORE";
@@ -106,7 +113,14 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
     api<string[]>("/api/v1/live/team-names").then(setBuiltInNames).catch(() => undefined);
   }, [teamMode, builtInNames.length]);
   const shownNames = Array.from({ length: teams }, (_, i) => teamNames[i] ?? builtInNames[i] ?? "");
-  const shared = teamMode && !relay && teamDevices === "SHARED";
+  // A shared team device plays as a guest, and a guest has no consent of their own, so Combat never shares a device.
+  const shared = teamMode && !relay && !combat && teamDevices === "SHARED";
+
+  // Picking a Combat game turns "only signed-in students" on: the API refuses to host one for guests, and the student
+  // seeing that refusal would be the teacher, in front of the class.
+  useEffect(() => {
+    if (combat) setSignedInOnly(true);
+  }, [combat]);
 
   // test: the same game, opened on the self-test page where the teacher plays as a few named test students first.
   async function host(test = false) {
@@ -118,12 +132,13 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         body: {
           ...target, requireSignIn: !unplugged && !shared && signedInOnly,
           classCode: !unplugged && !shared && signedInOnly ? classCode || null : null,
-          teamDevices: teamMode ? (relay ? "EACH" : teamDevices) : null, teamTalkSeconds: teamMode ? talk : null,
+          teamDevices: teamMode ? (relay || combat ? "EACH" : teamDevices) : null, teamTalkSeconds: teamMode ? talk : null,
           // Only names the teacher changed are sent; untouched teams keep the built-in names on the server.
           teamNames: teamMode && teamNames.some((n) => n !== undefined) ? shownNames : null,
           mode, teamCount: teamMode ? teams : null, lookGrade: look, skin: skin || null, shuffle,
           buildGoal: building ? buildGoal : null, buildTheme: building ? buildTheme : null,
           worldMap: exploring ? worldMap : null,
+          monster: brawling ? monster : null, toughness: brawling ? toughness : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           powerUps: canBoost && !confidenceGame && !confidence && powerUps,
           // Build Together has the class goal in place of a score goal (B13).
@@ -185,6 +200,38 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             <span className="muted">Players explore the map and answer questions at locked doors. First to the exit wins.</span>
           </fieldset>
         )}
+        {combat && (
+          <p className="muted" role="note">
+            Monster Brawl and Laser Tag need your school to have switched Combat games on, and each student to have said
+            yes. Only signed-in students can join, because a consent belongs to a student. A student without one still
+            plays every question and scores as usual: their own device shows the ordinary quiz, and the class is never
+            told whose device it is.
+          </p>
+        )}
+        {brawling && (
+          <fieldset className="stack build-goal" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+            <legend style={{ fontWeight: 600, marginBottom: 4 }}>The monster</legend>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              {MONSTERS.map((m) => (
+                <label key={m.value} className="check">
+                  <input type="radio" name="monster" value={m.value} checked={monster === m.value}
+                         onChange={() => setMonster(m.value)} />
+                  <span>{m.label} <span className="muted">({m.text})</span></span>
+                </label>
+              ))}
+            </div>
+            <FloatingSelect id="monster-toughness" label="How much energy it has" value={toughness}
+                            onChange={(e) => setToughness(e.target.value as ToughnessLevel)}>
+              {TOUGHNESS.map((t) => (
+                <option key={t.value} value={t.value}>{t.label} — {t.percent}% of what the class could take off</option>
+              ))}
+            </FloatingSelect>
+            <span className="muted">
+              The whole class works on the same monster. Wrong answers never give it energy back, and if the class runs
+              out of questions the monster simply walks away.
+            </span>
+          </fieldset>
+        )}
         {building && (
           <fieldset className="stack build-goal" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
             <legend style={{ fontWeight: 600, marginBottom: 4 }}>Class goal</legend>
@@ -223,7 +270,8 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
               <span id="team-talk-hint" className="muted">Each question shows first, then answers open.</span>
             </div>
             {relay && <p className="muted">Each player needs their own device: they hold different answers.</p>}
-            {!relay && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+            {combat && <p className="muted">Each player needs their own device: a consent belongs to one student.</p>}
+            {!relay && !combat && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
               <legend style={{ fontWeight: 600, marginBottom: 4 }}>Devices</legend>
               <label className="check">
                 <input type="radio" name="team-devices" checked={teamDevices === "EACH"} onChange={() => setTeamDevices("EACH")} />
@@ -398,8 +446,11 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
           <legend style={{ fontWeight: 600, marginBottom: 6 }}>Who can join?</legend>
           <label className="check">
-            <input type="radio" name="who" checked={!signedInOnly} onChange={() => setSignedInOnly(false)} />
-            <span>Anyone with the PIN <span className="muted">(players choose a nickname, no account needed)</span></span>
+            <input type="radio" name="who" checked={!signedInOnly} disabled={combat} onChange={() => setSignedInOnly(false)} />
+            <span>Anyone with the PIN <span className="muted">
+              {combat ? "(not for Monster Brawl or Laser Tag: a consent belongs to a signed-in student)"
+                : "(players choose a nickname, no account needed)"}
+            </span></span>
           </label>
           <label className="check">
             <input type="radio" name="who" checked={signedInOnly} onChange={() => setSignedInOnly(true)} />

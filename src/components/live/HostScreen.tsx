@@ -49,6 +49,12 @@ import { BuildRail, Skyline } from "@/components/live/Skyline";
 import { announcement, badgeText, blockCueTimes, type BuildState, goalOutcome, lobbyLine, parseBuild, statusLine }
   from "@/lib/build";
 import WorldHost from "@/components/WorldHost";
+import { EnergyBar, MonsterBrawl } from "@/components/live/MonsterBrawl";
+import { LaserTag, TagRail } from "@/components/live/LaserTag";
+import {
+  brawlAnnouncement, brawlOutcome, brawlStatus, type CombatState, combatLobbyLine, litCueTimes, parseCombat, tagAnnouncement,
+  tagOutcome, tagStatus,
+} from "@/lib/combat";
 
 interface Hosted {
   gameId: string;
@@ -213,6 +219,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const [teamCount, setTeamCount] = useState(0);
   // Build Together (build-together-plan.md): every team's blocks and the class goal, as the game server last sent them.
   const [build, setBuild] = useState<BuildState | null>(null);
+  // The Combat games (consent-gated-games-plan.md C2): the monster's energy, or every team's targets. No player is in it.
+  const [combat, setCombat] = useState<CombatState | null>(null);
   // Where this game ends (0: with its questions) and the settings the lobby lists.
   const [pacing, setPacing] = useState<Pacing>(NO_PACING);
   const [endsAt, setEndsAt] = useState(0);
@@ -276,6 +284,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         setTeamDevices(String(m.teamDevices ?? "EACH"));
         setTeamTalk(Number(m.teamTalkSeconds ?? 0));
         setBuild(parseBuild(m.build));
+        setCombat(parseCombat(m.combat));
         setPacing({ endAfterMinutes: Number(m.endAfterMinutes ?? 0), scoreGoal: Number(m.scoreGoal ?? 0),
           lateJoin: m.lateJoin !== false, showCorrect: m.showCorrect !== false,
           wrongPenaltySeconds: Number(m.wrongPenaltySeconds ?? 0), mastery: m.mastery === true });
@@ -333,6 +342,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       }
       case "lobby":
         if (m.build) setBuild(parseBuild(m.build));
+        if (m.combat) setCombat(parseCombat(m.combat));
         setPlayers((m.players as Player[]) ?? []);
         setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
         break;
@@ -396,6 +406,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         // A slide has no results: the server moves straight on to the next question.
         if (m.qtype === "SLIDE") break;
         if (m.build) setBuild(parseBuild(m.build));
+        if (m.combat) setCombat(parseCombat(m.combat));
         setClosed(m as unknown as Closed);
         setShowBoard(false);
         setView("results");
@@ -412,6 +423,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         break;
       case "podium":
         if (m.build) setBuild(parseBuild(m.build));
+        if (m.combat) setCombat(parseCombat(m.combat));
         setPodium({ top: (m.top as Ranked[]) ?? [], leaderboard: (m.leaderboard as Ranked[]) ?? [], teams: (m.teams as TeamStanding[]) ?? undefined,
           ranked: m.ranked !== false, summary: m.summary as SummaryRow[] | undefined, bestPlayers: m.bestPlayers as BestPlayer[] | undefined,
           titles: m.titles as PodiumTitles | undefined });
@@ -543,6 +555,17 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     return () => timers.forEach(clearTimeout);
   }, [onSkyline, build, sound]);
 
+  // The Combat games (C2): the monster, or every team's targets. Both ride above the leaderboard rather than replacing
+  // it, because unlike Build Together these games are ranked.
+  const brawl = combat?.game === "MONSTER_BRAWL" ? combat : null;
+  const tag = combat?.game === "LASER_TAG" ? combat : null;
+  const onTargets = view === "results" && showBoard && !!tag;
+  useEffect(() => {
+    if (!onTargets || !tag) return;
+    const timers = litCueTimes(tag).map((at) => setTimeout(() => sound("block"), at));
+    return () => timers.forEach(clearTimeout);
+  }, [onTargets, tag, sound]);
+
   const joinUrl = typeof window === "undefined" ? "" : window.location.host + "/play";
   const lastQuestion = closed?.last ?? false;
 
@@ -647,7 +670,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               <Buddy grade={look} className="gl-buddy-lobby" />
             </div>
             <p style={{ textAlign: "center", margin: 0 }}>
-              {building && build ? lobbyLine(build) : <>{GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"} game</>}
+              {building && build ? lobbyLine(build) : combat ? combatLobbyLine(combat)
+                : <>{GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"} game</>}
               {teamMode && teamDevices !== "SHARED" && <> · {teamCount} teams, filled as players join</>}
               {teamMode && teamDevices === "SHARED" && <> · {teamCount} teams, one device each</>}
               {teamMode && teamTalk > 0 && <> · {teamTalk} seconds of team talk per question</>}
@@ -665,6 +689,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             <HowToPlay game={confidence && mode === "CLASSIC" ? "Confidence" : GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"}
                        how={howToPlayGame(mode, confidence)} scenes={demoScenesOfGame(mode, confidence)} folded />
             {building && build && <Skyline build={build} band={band} variant="lobby" />}
+            {brawl && <MonsterBrawl brawl={brawl} band={band} variant="lobby" />}
+            {tag && <LaserTag tag={tag} band={band} variant="lobby" />}
             {teamMode && !building && teamCount > 0 && (
               <div className="gl-row center">
                 {Array.from({ length: teamCount }, (_, i) => i + 1).map((t) => (
@@ -732,6 +758,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         {view === "question" && question && pickFor(question) !== "none" && (
           <>
             {building && build && <BuildRail build={build} />}
+            {brawl && <EnergyBar brawl={brawl} />}
             <div className="gl-row">
               <span className="gl-pill">Question {question.index + 1} of {question.total}</span>
               {question.repeat && <span className="gl-pill">Again · the class got this one wrong</span>}
@@ -831,6 +858,20 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                 {lastQuestion ? finishLabel(ranked, mode) : "Next question"}
               </button>
             </div>
+            {brawl && (
+              <>
+                <p className="brawl-status" aria-hidden="true">{brawlStatus(brawl)}</p>
+                <p className="sr-only" role="status">{brawlAnnouncement(brawl)}</p>
+                <MonsterBrawl brawl={brawl} band={band} lit />
+              </>
+            )}
+            {tag && (
+              <>
+                <p className="tag-status" aria-hidden="true">{tagStatus(tag)}</p>
+                <p className="sr-only" role="status">{tagAnnouncement(tag)}</p>
+                <LaserTag tag={tag} band={band} lit />
+              </>
+            )}
             {closed.teams && closed.teams.length > 0 && <TeamStandings teams={closed.teams} title="Teams" />}
             <h2 className="gl-title">{closed.teams && closed.teams.length > 0 ? "Top players" : words.leaderboard}</h2>
             <Board rows={closed.leaderboard} nameOf={nameOf} />
@@ -867,6 +908,19 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           <>
             {!quiet && <Confetti band={band} />}
             <h1 className="gl-title">{!playersJoin ? "The class finished!" : words.podium}</h1>
+            {/* The Combat games end on what the class or the teams did together, above the places (C2). */}
+            {brawl && (
+              <>
+                <p className="brawl-outcome" role="status">{brawlOutcome(brawl)}</p>
+                <MonsterBrawl brawl={brawl} band={band} />
+              </>
+            )}
+            {tag && (
+              <>
+                <p className="tag-status" role="status">{tagOutcome(tag)}</p>
+                <LaserTag tag={tag} band={band} />
+              </>
+            )}
             {podium.summary && podium.summary.length > 0 && <ClassSnapshot rows={podium.summary} />}
             {podium.teams && podium.teams.length > 0 && (
               <div style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}>

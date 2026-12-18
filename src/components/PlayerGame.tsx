@@ -45,6 +45,9 @@ import { type Key, translate } from "@/lib/i18n";
 import { Skyline } from "@/components/live/Skyline";
 import { badgeText, type BuildState, goalOutcome, parseBuild, progressText, teamAddedText } from "@/lib/build";
 import WorldGame from "./WorldGame";
+import { MonsterBrawl } from "@/components/live/MonsterBrawl";
+import { LaserTag } from "@/components/live/LaserTag";
+import { brawlOutcome, brawlPlayerText, type CombatState, parseCombat, tagPlayerText } from "@/lib/combat";
 
 interface Question {
   index: number;
@@ -160,6 +163,8 @@ interface Result {
   rankShown?: boolean;
   /** Build Together: the class's buildings after this question (absent when the teacher keeps correctness back). */
   build?: unknown;
+  /** A Combat game: the monster's energy or the team targets after this question (C2). No player is named in it. */
+  combat?: unknown;
 }
 
 /** The key of the question that just closed (Wave 1b "closed" message). */
@@ -195,6 +200,8 @@ interface Final {
   rankShown?: boolean;
   /** Build Together: the finished skyline, the class outcome and each team's badge. */
   build?: unknown;
+  /** A Combat game: how the class or the teams finished (C2). */
+  combat?: unknown;
 }
 
 type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world";
@@ -248,6 +255,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [sent, setSent] = useState<Sent | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [final, setFinal] = useState<Final | null>(null);
+  // A Combat game (C2): the monster or the team targets, as the game server last sent them. `plain` is this one device:
+  // the student has no consent, so their phone plays the ordinary quiz and nobody else is told.
+  const [combat, setCombat] = useState<CombatState | null>(null);
+  const [plain, setPlain] = useState(false);
   // The right answer of the question that just closed, so a wrong answer can show it.
   const [closedKey, setClosedKey] = useState<ClosedKey | null>(null);
   // Confidence: the answer is in and the boost not chosen yet (null: no choice to make); the boost once chosen.
@@ -343,6 +354,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setPowerUpsOn(m.powerUps === true);
         setPowerUpsUsed(Array.isArray(m.powerUpsUsed) ? (m.powerUpsUsed as string[]) : []);
         setReadAloudOn(m.readAloud === true);
+        setCombat(parseCombat(m.combat));
+        setPlain(m.plain === true);
         setHideTimer(m.hideTimer === true);
         setReaction(typeof m.reaction === "number" ? m.reaction : null);
         if (m.votes && !(m.votes as VoteRound).voted) {
@@ -614,6 +627,13 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   // Build Together (build-together-plan.md): the team's building on the result and at the end.
   const resultBuild: BuildState | null = result ? parseBuild(result.build) : null;
   const finalBuild: BuildState | null = final ? parseBuild(final.build) : null;
+  // A Combat game (C2). A device playing plain shows none of it: not the monster, not the targets, not a word about
+  // why. The student answers every question and scores exactly as the rest of the class does. The game server already
+  // leaves `combat` out of that device's own messages, so this guard is what keeps the shared broadcast out too.
+  const shownCombat: CombatState | null = plain ? null
+    : (result ? parseCombat(result.combat) : null) ?? (final ? parseCombat(final.combat) : null) ?? combat;
+  const resultCombat: CombatState | null = plain || !result ? null : parseCombat(result.combat);
+  const finalCombat: CombatState | null = plain || !final ? null : parseCombat(final.combat);
   const myBadge = finalBuild?.teams.find((t) => t.team === team);
   const pick = question ? pickFor(question) : "one";
   const outcome = result ? outcomeOf(result) : null;
@@ -680,6 +700,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <p className="gl-card gl-boost-rule">
                 {t("confidenceRule")}
               </p>
+            )}
+            {shownCombat?.game === "MONSTER_BRAWL" && <MonsterBrawl brawl={shownCombat} band={band} variant="mine" />}
+            {shownCombat?.game === "LASER_TAG" && team > 0 && (
+              <LaserTag tag={shownCombat} band={band} variant="mine" team={team} />
             )}
           </div>
         )}
@@ -916,8 +940,18 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 <div className="gl-sub"><TeamBadge team={result.team} name={result.teamName} /> is {ordinal(result.teamRank)} of {result.teams} teams</div>
               )}
               {resultBuild && <div className="gl-sub">Class: {progressText(resultBuild)} blocks</div>}
+              {resultCombat?.game === "MONSTER_BRAWL" && brawlPlayerText(resultCombat) && (
+                <div className="pts">{brawlPlayerText(resultCombat)}</div>
+              )}
+              {resultCombat?.game === "LASER_TAG" && tagPlayerText(resultCombat, team) && (
+                <div className="pts">{tagPlayerText(resultCombat, team)}</div>
+              )}
             </div>
             {resultBuild && team > 0 && <Skyline build={resultBuild} band={band} variant="mine" team={team} lit />}
+            {resultCombat?.game === "MONSTER_BRAWL" && <MonsterBrawl brawl={resultCombat} band={band} variant="mine" lit />}
+            {resultCombat?.game === "LASER_TAG" && team > 0 && (
+              <LaserTag tag={resultCombat} band={band} variant="mine" team={team} lit />
+            )}
             {key?.solution && (
               <details className="gl-card steps">
                 <summary>Show the steps</summary>
@@ -965,6 +999,15 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <div className="gl-sub">
                 <TeamBadge team={final.team} name={final.teamName} /> finished {ordinal(final.teamRank)} of {final.teams} teams{final.teamRank === 1 ? " 🏆" : ""}
               </div>
+            )}
+            {finalCombat?.game === "MONSTER_BRAWL" && (
+              <>
+                <p className="brawl-outcome" role="status">{brawlOutcome(finalCombat)}</p>
+                <MonsterBrawl brawl={finalCombat} band={band} variant="mine" />
+              </>
+            )}
+            {finalCombat?.game === "LASER_TAG" && team > 0 && (
+              <LaserTag tag={finalCombat} band={band} variant="mine" team={team} />
             )}
             {backUrl && <a className="gl-btn gl-btn-big" href={backUrl}>Back to my dashboard</a>}
           </div>

@@ -959,3 +959,72 @@
     var(--ruler-dim) calc(var(--ruler-y) + var(--ruler-band) / 2), var(--ruler-dim) 100%);
 }
 @media (forced-colors: active) { .line-ruler { display: none; } }
+
+/* ---------- The Combat games (consent-gated-games-plan.md C2, MonsterBrawl.tsx and LaserTag.tsx) ----------
+ * Monster Brawl draws one monster for the whole class: a round cartoon in flat colour, with a face made of two dots
+ * and a curve. There is nothing sharp, nothing red and nothing that bleeds; when its energy runs out it closes its
+ * eyes and naps. Laser Tag draws one board of lamps per team in the team's colour (--team-bg, as the skyline does),
+ * and never a player. Colour is never the only cue: both carry their numbers in words beside the picture. */
+.brawl { display: grid; justify-items: center; gap: 0.6rem; width: 100%; }
+.brawl-host { --art: clamp(140px, 22cqi, 340px); }
+.brawl-lobby { --art: clamp(100px, 14cqi, 220px); }
+.brawl-mine { --art: min(34dvh, 180px); }
+.brawl-fig { margin: 0; display: grid; justify-items: center; gap: 0.3em; color: var(--g1, var(--pc)); }
+.brawl-art { width: var(--art); height: var(--art); overflow: visible; }
+.brawl-body { fill: currentColor; }
+.brawl-leaf { fill: color-mix(in oklab, currentColor 60%, var(--g2, var(--g-white))); }
+.brawl-white { fill: var(--g-white); }
+.brawl-ink-fill { fill: var(--g-ink); }
+.brawl-ink { fill: none; stroke: var(--g-ink); stroke-width: 3.5; stroke-linecap: round; }
+.brawl-zzz { fill: var(--g-ink); font-family: var(--font-display); font-size: 20px; opacity: 0.7; }
+/* The name sits on its own light pill in ink: the band's background scene can run behind it, and the name must read. */
+.brawl-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.2em 0.6em; font-weight: 700;
+  color: var(--g-ink); background: color-mix(in oklab, var(--g-white) 88%, transparent); padding: 0.1em 0.7em; border-radius: 999px; }
+.brawl-name { font-family: var(--font-display); font-weight: var(--display-weight); }
+.brawl-hit { font-family: var(--font-display); font-size: 1.15em; }
+.brawl-status { text-align: center; margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(20px, 2.2cqi, 46px); }
+.gl-player .brawl-status { font-size: 18px; }
+.brawl-outcome { text-align: center; margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(22px, 2.6cqi, 54px); }
+.gl[data-band="m68"] .brawl-outcome { color: var(--g2); }
+/* The energy bar: the same shape as the Build Together rail, so one classroom screen reads as one thing. */
+.brawl-rail { display: flex; align-items: center; gap: 0.6em; width: min(100%, 720px); font-weight: 700; font-variant-numeric: tabular-nums; }
+.brawl-rail-label { flex: none; }
+.brawl-rail-bar { flex: 1; height: 0.8em; min-width: 60px; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
+.brawl-rail-bar > span { display: block; height: 100%; background: var(--g1, var(--pc)); }
+.brawl-rail-n { flex: none; }
+.brawl-fig.is-beaten { opacity: 0.85; }
+
+.tag { width: 100%; }
+.tag-host { --board-h: clamp(140px, 24cqi, 420px); }
+.tag-lobby { --board-h: clamp(80px, 12cqi, 180px); }
+.tag-mine { --board-h: min(34dvh, 200px); max-width: 280px; margin: 0 auto; }
+.tag-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--teams), minmax(0, 1fr)); gap: 0.5rem; align-items: end; }
+.tag-slot, .tag-fig { min-width: 0; display: grid; }
+.tag-fig { margin: 0; }
+.tag-board { height: var(--board-h); display: flex; align-items: flex-end; color: var(--team-bg); }
+.tag-lamps { width: 100%; height: var(--h); min-height: 0.8em; display: flex; flex-direction: column-reverse; flex-wrap: wrap-reverse; align-content: flex-start; gap: 3px; }
+.tag-lamp { flex: 1 1 0; min-height: 4px; width: 100%; border-radius: 999px; background: var(--team-bg); }
+.tag-lamp.is-new { background: color-mix(in oklab, var(--team-bg) 70%, var(--g-white)); outline: 2px solid var(--stage-ink); outline-offset: -2px; }
+.tag-lamp.is-empty { background: transparent; border: 2px dashed var(--line); }
+.tag-cap { padding-top: 0.4em; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.2em 0.5em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tag-cap .team-badge { max-width: 100%; overflow-wrap: anywhere; }
+.gl-host .tag-cap .team-badge { font-size: 0.85em; padding: 0.2em 0.7em; border-radius: 999px; }
+.tag-added { font-family: var(--font-display); font-size: 1.15em; }
+/* As the monster's name: the count sits on a light pill in ink, so the band's background scene never runs through it. */
+.tag-total { color: var(--g-ink); background: color-mix(in oklab, var(--g-white) 88%, transparent); padding: 0.05em 0.6em; border-radius: 999px; }
+.tag-status { text-align: center; margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(20px, 2.2cqi, 46px); }
+.gl-player .tag-status { font-size: 18px; }
+.tag-rail { display: flex; align-items: center; gap: 0.6em; width: min(100%, 720px); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tag-rail-bar { flex: 1; height: 0.8em; min-width: 60px; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
+.tag-rail-bar > span { display: block; height: 100%; background: var(--team-bg, var(--pc)); }
+/* K-2 and 3-5 want softer, rounder shapes; 9-12 wants flat and square. The engine above never changes. */
+.brawl[data-band="k2"] .brawl-art, .brawl[data-band="e35"] .brawl-art { filter: drop-shadow(0 6px 0 color-mix(in oklab, var(--g1, var(--pc)) 40%, var(--g-ink))); }
+.tag[data-band="h912"] .tag-lamp { border-radius: 2px; }
+.tag[data-band="k2"] .tag-lamp { border-radius: 0.3em; box-shadow: inset 0 -0.18em 0 color-mix(in oklab, var(--team-bg) 70%, var(--g-ink)); }
+@media (prefers-reduced-motion: no-preference) {
+  /* New energy and new lamps arrive one team after another; nothing moves for a reader who asked for stillness. */
+  .brawl-fig.is-hit .brawl-art { animation: brawl-wobble 0.5s ease-in-out; }
+  .tag-lamp.is-new { animation: tag-light 0.4s ease-out backwards; animation-delay: calc(var(--t, 0) * 0.12s + var(--k, 0) * 0.04s); }
+}
+@keyframes brawl-wobble { 25% { transform: translateX(-3%) rotate(-3deg); } 75% { transform: translateX(3%) rotate(3deg); } }
+@keyframes tag-light { from { opacity: 0; transform: scaleX(0.3); } }

@@ -116,6 +116,28 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
     students: "Students move their avatar through the map and answer the question at each locked door. The first player to reach the exit ends the game.",
     tip: "There is no timer, so let the class enjoy exploring between questions.",
   },
+  MONSTER_BRAWL: {
+    teacher: [
+      "Choose a monster and how much energy it has. Your school must have Combat games on, and each student must have said yes.",
+      JOIN + " Only signed-in students can join.",
+      "Press Start game. Each question runs on a timer, as in a Classic game.",
+      "Watch the monster's energy drop after every question until the class beats it.",
+    ],
+    students: "The whole class works on one monster the game made up. Right answers take its energy down and score points as usual. "
+      + "Nobody plays against a classmate, and a wrong answer never gives the monster energy back.",
+    tip: "A student with no consent still plays every question and scores the same: their own device shows the ordinary quiz, and the class is never told whose.",
+  },
+  LASER_TAG: {
+    teacher: [
+      "Choose how many teams. Your school must have Combat games on, and each student must have said yes.",
+      JOIN + " Only signed-in students can join, each on their own device.",
+      "Press Start game. Each question runs on a timer and lights targets for the teams that got it right.",
+      "Watch the boards fill after every question, then end on the targets and the places.",
+    ],
+    students: "Each team lights targets on its own board with right answers. Nobody is tagged and nobody is out, "
+      + "so no student is ever shown to the class as the one who missed.",
+    tip: "Targets already lit stay lit, so a team that has a bad round never loses ground.",
+  },
   PRESENTATION: {
     teacher: [
       JOIN,
@@ -225,6 +247,26 @@ const SCENE_CHANGES: Partial<Record<ModeChoice, Partial<Record<SceneKind, Partia
       student: "Walks their avatar around the map. At a locked door, answers the question with the class." },
     result: { teacher: "A right class answer opens the door, and everyone walks on.", student: "Sees the door open and keeps exploring." },
     end: { teacher: "The first player to reach the exit ends the game. A ranking shows.", student: "Sees their place when someone reaches the exit." },
+  },
+  MONSTER_BRAWL: {
+    join: { teacher: "Your screen shows the Game PIN and the monster waiting. Only signed-in students can join.",
+      student: "Signs in, types the Game PIN and joins. Sees the monster on their own device." },
+    question: { teacher: "The question plays on a timer, with the monster's energy bar above it.",
+      student: "Answers on their own device, as in any game." },
+    result: { teacher: "Right answers take energy off the monster. You see how much the class took this round.",
+      student: "Sees whether they were right, their points, and the energy the class took off together." },
+    end: { teacher: "The monster runs out of energy and sits down. A podium of the top players follows.",
+      student: "Sees whether the class beat the monster, then their own place." },
+  },
+  LASER_TAG: {
+    join: { teacher: "Your screen shows the Game PIN and an empty board per team. Teams fill as students join.",
+      student: "Signs in, types the Game PIN and joins a team. Everyone needs their own device." },
+    question: { teacher: "The question plays on a timer. Each team's targets sit beside it.",
+      student: "Talks it over with the team, then answers on their own device." },
+    result: { teacher: "Right answers light each team's targets. You see the boards fill, then the leaderboard.",
+      student: "Sees their own result and the targets their team lit. Nobody is named as having missed." },
+    end: { teacher: "The finished boards show, then the podium. Targets already lit are never taken away.",
+      student: "Sees their team's targets and their own place." },
   },
   PRESENTATION: {
     question: { title: "A slide, then a check-in", teacher: "Talk through your slides. At a check-in question, wait for answers, then press Close question.",
