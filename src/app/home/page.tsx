@@ -27,6 +27,7 @@ import { LevelCard } from "@/components/LevelCard";
 import { StreakBadge } from "@/components/StreakBadge";
 import { MyAnswerReview } from "@/components/MyAnswerReview";
 import { CoursePicker } from "@/components/CoursePicker";
+import { asksGrades } from "@/lib/courses";
 import { StarterShelf } from "@/components/StarterShelf";
 import { TemplateSelector } from "@/components/TemplateSelector";
 import { normalizePin } from "@/lib/pin";
@@ -98,6 +99,8 @@ function TeacherHome() {
   const tab: Tab = asked && TABS.some((t) => t.id === asked) ? asked : "quizzes";
   const [grades, setGrades] = useState<number[]>(me.school.grades);
   const [changing, setChanging] = useState(false);
+  // The teacher's own grades once chosen; until then every grade of the workspace.
+  const [teach, setTeach] = useState<number[]>(me.teachGrades ?? []);
   const [showTemplates, setShowTemplates] = useState(false);
   const canPick = isIndependent(me) || isSchoolAdmin(me);
   const firstVisit = canPick && grades.length === 0;
@@ -124,12 +127,12 @@ function TeacherHome() {
         <FirstVisit school={!isIndependent(me)} current={grades} changing={changing}
                     onDone={(g) => { setGrades(g); setChanging(false); }} onCancel={() => setChanging(false)} />
       )}
-      {grades.length > 0 && !changing && <CourseStep />}
+      {grades.length > 0 && !changing && <CourseStep onTeach={setTeach} />}
       {isSchoolAdmin(me) && !isIndependent(me) && <Checklist key={grades.join(",")} />}
       <LinkAccountOffer />
       <JoinSuggestion />
       {grades.length > 0 && !changing && (
-        <StarterShelf grades={grades} firstGrade={me.grade}
+        <StarterShelf grades={teach.length > 0 ? teach.filter((g) => grades.includes(g)) : grades} firstGrade={me.grade}
                       onChangeGrades={isSchoolAdmin(me) && !isIndependent(me) ? () => setChanging(true) : undefined} />
       )}
 
@@ -220,10 +223,12 @@ function FirstVisit({ school, current, changing, onDone, onCancel }: {
 }
 
 /**
- * The step after grades: confirm the courses you teach. It shows until you have confirmed once, and for someone who
+ * What you teach: a school teacher's grades, then the courses. It shows until you have confirmed once (and once more
+ * for a school teacher who confirmed courses before grades were asked), and for someone who
  * signed up before courses existed it says their grades' courses are already selected, so one click keeps them.
  */
-function CourseStep() {
+function CourseStep({ onTeach }: { onTeach: (grades: number[]) => void }) {
+  const me = useMe();
   const [state, setState] = useState<"loading" | "ask" | "done">("loading");
   const [existing, setExisting] = useState(false);
   if (state === "done") return null;
@@ -235,8 +240,9 @@ function CourseStep() {
           ? "We selected every course of your grades for you. Untick the ones you don't teach, then confirm. The library will show these first."
           : "We ticked the usual courses for each grade. Change them if you like, then continue. The library will show these first."}
         buttonLabel={existing ? "Looks right, keep these" : "Looks right, continue"}
-        onLoaded={(m) => { setExisting(m.chosen > 0); setState(m.reviewed ? "done" : "ask"); }}
-        onSaved={() => setState("done")} />
+        onLoaded={(m) => { setExisting(m.chosen > 0); const gradesDue = asksGrades(m, isIndependent(me)) && m.teachGrades.length === 0;
+                         setState(m.reviewed && !gradesDue ? "done" : "ask"); }}
+        onSaved={(m) => { onTeach(m.teachGrades); setState("done"); }} />
     </div>
   );
 }

@@ -56,6 +56,8 @@ export interface Me {
   account: { email: string; verified: boolean; workspaces: number } | null;
   /** The server sends emails. False: they are only stored (Communication), so screens never say "we emailed". */
   mailOn: boolean;
+  /** The grades this person said they teach, from the workspace's grades; empty until they have chosen. */
+  teachGrades: number[];
 }
 
 /** A platform console session: it belongs to no school and opens only the console. */
@@ -154,7 +156,7 @@ export function GuestMeProvider({ children }: { children: React.ReactNode }) {
     userId: null, name: "Guest host", role: "TEACHER", roles: [], grade: null, classes: [],
     locale: typeof navigator === "undefined" ? "en" : navigator.language || "en",
     school: { id: null, name: "", theme: {}, status: "ACTIVE", code: null, kind: "INDEPENDENT", brand: null, signInMethods: [], grades: [], arcadeGames: ["OASIS", "PEARL_DIVE"] },
-    schoolSystemUrl: null, devTools: false, platformTeam: false, signedInWith: "GUEST", account: null, mailOn: false,
+    schoolSystemUrl: null, devTools: false, platformTeam: false, signedInWith: "GUEST", account: null, mailOn: false, teachGrades: [],
   };
   return <MeContext.Provider value={me}>{children}</MeContext.Provider>;
 }

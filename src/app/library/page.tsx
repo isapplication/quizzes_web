@@ -32,8 +32,8 @@ function Library() {
   const router = useRouter();
   const params = useSearchParams();
   const fromUrl = params.get("grade");
-  // No grade in the address: the workspace's first grade. "grade=" (empty) is "All grades".
-  const grade = fromUrl ?? String(me.school.grades[0] ?? "");
+  // No grade in the address: the teacher's first grade, else the workspace's. "grade=" (empty) is "All grades".
+  const grade = fromUrl ?? String(me.teachGrades?.[0] ?? me.school.grades[0] ?? "");
   const subject = params.get("subject") ?? "";
   const course = params.get("course") ?? "";
   const q = params.get("q") ?? "";
