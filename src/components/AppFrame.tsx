@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CalendarDays, ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gamepad2, Gauge, House, Image as ImageIcon, Inbox, KeyRound, Library, ListChecks, Lock, Menu,
-  MessageCircleQuestion, Palette, Pencil, Play, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Users, X,
+  CalendarDays, ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Library, ListChecks, Lock, Menu,
+  FileSpreadsheet, MessageCircleQuestion, Palette, Pencil, Play, Plug, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Users, X,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -100,6 +100,8 @@ function navGroups(me: Me): { label: string; items: NavItem[] }[] {
   const schoolItems: NavItem[] = [];
   if (admin && school) schoolItems.push({ href: "/admin/setup", label: "Get started", icon: Rocket });
   if (admin && school) schoolItems.push({ href: "/admin/people", label: "People", icon: Users });
+  if (admin || !school) schoolItems.push({ href: "/admin/courses", label: "Grades and courses", icon: GraduationCap });
+  if (admin && school) schoolItems.push({ href: "/admin/connected-system", label: "Your school's system", icon: Plug });
   if (admin) {
     schoolItems.push(
       { href: "/admin/reports", label: "School reports", icon: ChartLine },
@@ -145,6 +147,7 @@ function SideNav({ unread, where, onNavigate }: { unread: number; where: "sideba
           <PanelLink href="/teacher/quiz/new" icon={Pencil} onNavigate={onNavigate}>A quiz from scratch</PanelLink>
           <PanelLink href="/teacher/studio" icon={Sparkles} onNavigate={onNavigate}>Draft with AI Studio</PanelLink>
           <PanelLink href="/teacher/quiz/import" icon={Presentation} onNavigate={onNavigate}>Import a slide deck</PanelLink>
+          <PanelLink href="/teacher/quiz/import-sheet" icon={FileSpreadsheet} onNavigate={onNavigate}>Import questions from a spreadsheet</PanelLink>
           <hr />
           <PanelLink href="/library" icon={Library} onNavigate={onNavigate}>Copy from the library</PanelLink>
         </nav>
