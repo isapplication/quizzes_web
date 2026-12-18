@@ -1,3 +1,11 @@
+/*
+ * Building a new game mode or quiz type? Its "how to play" belongs in the same piece of work, unasked:
+ *   1. a note in HOW_TO_PLAY below (the Record's type makes a missing one a compile error), and
+ *   2. its own moments in SCENE_CHANGES, so the picture demo shows that game and not a Classic one
+ *      (howToPlay.test.ts fails when a mode changes nothing).
+ * The new way of playing must also run in the teacher's self-test at /teacher/host/<pin>/test, so it can be
+ * tried before a class sees it, and show up on "Every way to play" (/teacher/how-to-play).
+ */
 // A relative import: the unit tests run without the "@/" alias, and this one is needed at run time.
 import { wordsOf, type Game } from "./arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";

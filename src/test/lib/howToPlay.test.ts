@@ -51,4 +51,15 @@ describe("the demo of a game", () => {
     expect(demoScenes("TEAM")[0].teacher).toBe(demoScenes("CLASSIC")[0].teacher);
     expect(arcadeScenes("PEARL_DIVE", 5)[2].student).toContain("every 5 questions");
   });
+
+  it("gives every mode but Classic its own moments, so a new mode can't show a Classic demo", async () => {
+    const { demoScenes, HOW_TO_PLAY: notes } = await import("../../lib/howToPlay");
+    const classic = demoScenes("CLASSIC");
+    for (const choice of (Object.keys(notes) as (keyof typeof notes)[]).filter((c) => c !== "CLASSIC")) {
+      const scenes = demoScenes(choice);
+      const same = scenes.every((s, i) => s.teacher === classic[i].teacher && s.student === classic[i].student
+        && s.title === classic[i].title);
+      expect(same, choice + " has no moments of its own: add it to SCENE_CHANGES").toBe(false);
+    }
+  });
 });

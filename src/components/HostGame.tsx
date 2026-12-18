@@ -20,7 +20,7 @@ import { HowToPlay } from "@/components/HowToPlay";
 import { demoScenes, HOW_TO_PLAY } from "@/lib/howToPlay";
 
 /** Every way to play, in the order the cards show: Classic, its Confidence preset, the other modes, Presentation. */
-const MODE_CHOICES = [GAME_MODES[0], CONFIDENCE_PRESET, ...GAME_MODES.slice(1), PRESENTATION_PRESET];
+export const MODE_CHOICES = [GAME_MODES[0], CONFIDENCE_PRESET, ...GAME_MODES.slice(1), PRESENTATION_PRESET];
 
 /** How long a wrong answer can hold a player back on the next question. */
 const WRONG_PENALTY_SECONDS = [0, 3, 5, 10];

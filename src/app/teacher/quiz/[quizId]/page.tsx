@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Languages, Pencil, Play, Printer, Send } from "lucide-react";
+import { Check, CircleHelp, Copy, Languages, Pencil, Play, Printer, Send } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -150,6 +150,7 @@ function Quiz() {
               <Send aria-hidden="true" />{makingPracticeLink ? "Making the link…" : "Practice link (no score, no report)"}
             </button>
             <a href="#rewrite"><Languages aria-hidden="true" />Rewrite with AI</a>
+            <Link href="/teacher/how-to-play"><CircleHelp aria-hidden="true" />Every way to play</Link>
             <Link href={"/teacher/quiz/" + quizId + "/worksheet"}><Printer aria-hidden="true" />Print a worksheet</Link>
             {owner && q.source !== "BANK" && (
               <button type="button" onClick={toggleShared} disabled={sharing}>

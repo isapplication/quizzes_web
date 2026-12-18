@@ -5,10 +5,12 @@ import { FloatingTextarea } from "@/components/ui/FloatingField";
 import { useRouter } from "next/navigation";
 import { Copy, Eye, ListChecks, Play, Send } from "lucide-react";
 import { useRef, useState } from "react";
+import { HowItPlays } from "@/components/HowToPlay";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { SubjectCover } from "@/components/ui/SubjectCover";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
+import { HOW_TO_PLAY } from "@/lib/howToPlay";
 import { FORMAT_LABEL, LibraryCard, originLabel, partsLabel, REPORT_REASONS } from "@/lib/library";
 
 /**
@@ -72,6 +74,8 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
         <button type="button" className="btn btn-primary btn-sm" onClick={() => host()} disabled={busy !== null}>
           <Play aria-hidden="true" />{busy === "host" ? "Starting…" : "Host"}<span className="sr-only"> {quiz.title}</span>
         </button>
+        {/* Host here starts a Classic game (no mode is picked on a card), so the card shows how a Classic game runs. */}
+        <HowItPlays game="Classic" how={HOW_TO_PLAY.CLASSIC} of={quiz.title} />
         <MoreMenu label={"More for " + quiz.title}>
           <Link href={"/library/" + quiz.libraryQuizId}><Eye aria-hidden="true" />Preview</Link>
           <button type="button" onClick={() => host(true)} disabled={busy !== null}>

@@ -155,3 +155,28 @@ function Mock({ kind, side }: { kind: SceneKind; side: "teacher" | "student" }) 
     </div>
   );
 }
+
+/**
+ * "How it plays" beside a Host or Assign button: a small button that opens the game's own note in a dialog, so a
+ * teacher reads how that game runs before the PIN or the link exists. The note is the same {@link HowToPlay}; nothing
+ * is written twice. No picture demo here: it opens its own dialog, and every note has one on "Every way to play".
+ */
+export function HowItPlays({ game, how, label = "How it plays", of }: { game: string; how: HowTo; label?: string; of?: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button type="button" className="btn btn-ghost btn-sm how-open" onClick={() => ref.current?.showModal()}>
+        <CircleHelp size={16} aria-hidden="true" />{label}{of && <span className="sr-only"> for {of}</span>}
+      </button>
+      <dialog ref={ref} className="dialog how-dialog" aria-label={"How to play " + game}>
+        <div className="dialog-body">
+          <HowToPlay game={game} how={how} />
+        </div>
+        <div className="dialog-actions">
+          <a className="btn btn-light" href="/teacher/how-to-play">Every way to play</a>
+          <button type="button" className="btn btn-primary" onClick={() => ref.current?.close()}>Close</button>
+        </div>
+      </dialog>
+    </>
+  );
+}

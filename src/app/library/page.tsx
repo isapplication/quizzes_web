@@ -14,7 +14,7 @@ import Link from "next/link";
 import { useMe } from "@/lib/me";
 import { GRADES } from "@/lib/school";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
-import { Search, SearchX, SlidersHorizontal } from "lucide-react";
+import { CircleHelp, Search, SearchX, SlidersHorizontal } from "lucide-react";
 
 export default function LibraryRoute() {
   return (
@@ -112,7 +112,8 @@ function Library() {
   return (
     <div className="stack">
       <PageHeader title="Library"
-                  description="Ready-made quizzes and activities for every grade, matched to state standards. Host a quiz as it is, or edit your own copy." />
+                  description="Ready-made quizzes and activities for every grade, matched to state standards. Host a quiz as it is, or edit your own copy."
+                  action={<Link className="btn btn-light" href="/teacher/how-to-play"><CircleHelp aria-hidden="true" />Every way to play</Link>} />
       <form className="library-filters" role="search" onSubmit={(e) => { e.preventDefault(); set({ q: search.trim() }); }}>
         <div className="library-search-row">
           <div className="library-search">

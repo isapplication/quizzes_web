@@ -111,6 +111,10 @@ export function AssignBox({ target }: { target: HostTarget }) {
           <button type="button" className="btn btn-primary" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
         </div>
         <ShareLinks link={made.link} />
+        {/* The link exists now: how the game students are about to open runs, beside the link itself. */}
+        {made.game && made.game !== "NONE"
+          && <HowToPlay game={GAME_WORDS[made.game].title} how={arcadeHowTo(made.game, made.breakEvery ?? 3)}
+                       scenes={arcadeScenes(made.game, made.breakEvery ?? 3)} folded />}
         {extras.length > 0 && (
           <p style={{ margin: 0 }}>Also made for {extras.map((x, i) => (
             <span key={x.assignmentId}>{i > 0 && ", "}<Link href={"/teacher/assignments/" + x.assignmentId}>class {x.classCode}</Link></span>

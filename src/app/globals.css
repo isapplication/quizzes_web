@@ -1005,6 +1005,11 @@ dialog.dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll
 }
 .how-part .how-tip { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 10px; padding: 8px 10px; border-radius: var(--radius); background: var(--plc); }
 .how-tip svg { margin-top: 3px; color: var(--pc); }
+/* "How it plays" on a quiz card (HowItPlays): the same note in a dialog, before the game exists. */
+.how-open { display: inline-flex; align-items: center; gap: 6px; }
+dialog.dialog.how-dialog { inline-size: min(680px, calc(100vw - 32px)); }
+dialog.dialog.how-dialog .how { border: 0; padding: 0; }
+
 /* "See how it plays" demo (HowToDemo): the teacher's screen beside a student's device, one moment at a time. */
 .how-demo-open { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; }
 dialog.dialog.how-demo { inline-size: min(880px, calc(100vw - 32px)); }

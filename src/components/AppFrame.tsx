@@ -96,6 +96,7 @@ function navGroups(me: Me): { label: string; items: NavItem[] }[] {
     { href: "/teacher/reports", label: "Reports", icon: ChartColumn, match: ["/teacher/reports"] },
     { href: "/teacher/student-questions", label: "Student questions", icon: MessageCircleQuestion },
     { href: "/teacher/pictures", label: "Pictures", icon: ImageIcon },
+    { href: "/teacher/how-to-play", label: "Ways to play", icon: Gamepad2 },
   ];
   const schoolItems: NavItem[] = [];
   if (admin && school) schoolItems.push({ href: "/admin/setup", label: "Get started", icon: Rocket });

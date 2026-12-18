@@ -19,6 +19,8 @@ import { RecordingView } from "@/components/RecordingView";
 import { missingText } from "@/lib/recordingRequired";
 import { ScheduleBox } from "@/components/ScheduleBox";
 import { reportText, wordsOf } from "@/lib/arcade";
+import { HowToPlay } from "@/components/HowToPlay";
+import { arcadeHowTo, arcadeScenes } from "@/lib/howToPlay";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { ReportActions } from "@/components/ReportActions";
 import { hardQuestions } from "@/lib/reports";
@@ -156,6 +158,10 @@ function Results() {
         <button type="button" className="btn btn-light" onClick={() => copy(a.link)}>{copied ? "Copied" : "Copy link"}</button>
       </div>
       {a.open && <ShareLinks link={a.link} />}
+      {/* Beside the link itself: how the game the students open actually runs. */}
+      {a.game && a.game !== "NONE"
+        && <HowToPlay game={wordsOf(a.game).title} how={arcadeHowTo(a.game, a.breakEvery ?? 3)}
+                      scenes={arcadeScenes(a.game, a.breakEvery ?? 3)} folded />}
       {me.classes.length > 0 && (
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <label htmlFor="duplicate-class">Duplicate to another class</label>
