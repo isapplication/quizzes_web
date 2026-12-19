@@ -1,0 +1,74 @@
+/*
+ * Seasonal site theme: additive decorative layer, on top of the school's own Brand colours (theme/tokens.css)
+ * and, on live game screens, the per-grade game look (theme/game-looks.css). Product sets no --season-* variables
+ * and data-site-theme="product", so nothing in this file paints unless a season is active.
+ */
+
+.season-decor {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A subtle palette shift on the chrome's own top bars, gated so Product is untouched. */
+html[data-site-theme="christmas"] .site-header,
+html[data-site-theme="halloween"] .site-header,
+html[data-site-theme="christmas"] .plain-bar,
+html[data-site-theme="halloween"] .plain-bar {
+  border-bottom: 3px solid var(--season-1);
+  background-image: linear-gradient(90deg, color-mix(in oklab, var(--season-1) 8%, transparent),
+    color-mix(in oklab, var(--season-2) 8%, transparent));
+}
+html[data-site-theme="christmas"] .app-sidebar,
+html[data-site-theme="halloween"] .app-sidebar {
+  border-inline-end: 3px solid var(--season-1);
+}
+
+.snowflake {
+  position: absolute;
+  top: -8%;
+  left: calc(var(--i) * 7.1%);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--season-glow, #ffffff);
+  text-shadow: 0 0 4px color-mix(in oklab, var(--season-2, #1f8a4c) 40%, transparent);
+  opacity: 0.85;
+  animation: season-snow-fall calc(10s + (var(--i) * 1.4s)) linear calc(var(--i) * -0.9s) infinite;
+}
+@keyframes season-snow-fall {
+  from { transform: translateY(-10vh) translateX(0) rotate(0deg); }
+  to   { transform: translateY(110vh) translateX(18px) rotate(45deg); }
+}
+
+.season-bat {
+  position: absolute;
+  top: calc(6% + (var(--i) * 9%));
+  left: -8%;
+  font-size: 20px;
+  opacity: 0.8;
+  animation: season-bat-fly calc(16s + (var(--i) * 2s)) linear calc(var(--i) * -2.4s) infinite;
+}
+@keyframes season-bat-fly {
+  from { transform: translateX(0) translateY(0); }
+  50%  { transform: translateX(55vw) translateY(-14px); }
+  to   { transform: translateX(118vw) translateY(0); }
+}
+
+.season-pumpkin {
+  position: absolute;
+  bottom: -4%;
+  left: calc(8% + (var(--i) * 22%));
+  font-size: 22px;
+  opacity: 0.9;
+  animation: season-pumpkin-bob calc(4s + (var(--i) * 0.6s)) ease-in-out calc(var(--i) * -0.5s) infinite;
+}
+@keyframes season-pumpkin-bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-10px) rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake, .season-bat, .season-pumpkin { animation: none; }
+}

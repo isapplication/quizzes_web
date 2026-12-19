@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { headers } from "next/headers";
+import { ThemeProvider } from "@/theme/ThemeProvider";
 import "./globals.css";
 
 // The app's one typeface, self-hosted by next/font (no layout shift, no request to Google at run time).
@@ -28,7 +29,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await headers();
   return (
     <html lang="en" className={sans.variable}>
-      <body>{children}</body>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

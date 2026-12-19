@@ -15,6 +15,7 @@ import { isConsoleSession, isIndependent, isSchoolAdmin, isStaff, Me, MeProvider
 import { closePopoverOf, placeNextTo } from "@/lib/popover";
 import { Toaster } from "@/components/ui/Toast";
 import { announceSignedOutEverywhere, clearTabKey, signInAsSomeoneElse } from "@/lib/tab";
+import { SeasonalDecor } from "@/components/theme/SeasonalDecor";
 
 /**
  * The frame of every signed-in page. Teachers and admins get a sidebar (an icon rail on tablets, a drawer on phones);
@@ -44,6 +45,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
   if (isConsoleSession(me) || !isStaff(me)) {
     return (
       <div className="app-plain">
+        <SeasonalDecor />
         <a className="skip-link" href="#main">Skip to content</a>
         {isConsoleSession(me) ? <ConsoleTopBar /> : <PlainTopBar unread={unread} />}
         <ConfirmEmailBanner />
@@ -56,6 +58,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
 
   return (
     <div className="app-shell">
+      <SeasonalDecor />
       <a className="skip-link" href="#main">Skip to content</a>
       <aside className="app-sidebar">
         <SideNav unread={unread} where="sidebar" />

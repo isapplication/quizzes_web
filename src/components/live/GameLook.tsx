@@ -1,7 +1,11 @@
+"use client";
+
 import { Andika, Fredoka, Inter, Lexend, Space_Grotesk } from "next/font/google";
 import type { CSSProperties, ReactNode } from "react";
 import { lookBand, lookGrade } from "@/lib/gameLook";
 import type { Skin } from "@/lib/gameSkin";
+import { useSiteTheme } from "@/theme/ThemeProvider";
+import { GameSeasonAccent } from "./GameSeasonAccent";
 import { Scene } from "./LookArt";
 import "@/theme/game-looks.css";
 
@@ -33,12 +37,14 @@ export function GameLook({ grade, kind, className = "", background = null, skin 
 }) {
   const g = lookGrade(grade);
   const own = kind !== "compact" && background && !quiet;
+  const theme = useSiteTheme();
   return (
     <div className={`gl gl-${kind} ${FONTS} ${className}${own ? " has-background" : ""}`} data-band={lookBand(g)} data-grade={g} data-skin={skin ?? undefined}
-         data-quiet={quiet || undefined}
+         data-quiet={quiet || undefined} data-site-theme={theme.id}
          style={own ? ({ "--gl-background": `url("${background}")` } as CSSProperties) : undefined}>
       {kind !== "compact" && !own && !quiet && <Scene grade={g} tall={kind === "player"} />}
       {own && <div className="gl-school-background" aria-hidden="true" />}
+      {kind !== "compact" && !quiet && <GameSeasonAccent decoration={theme.decoration} />}
       {children}
     </div>
   );

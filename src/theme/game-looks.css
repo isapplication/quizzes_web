@@ -74,6 +74,23 @@
 .gl[data-grade="11"] { --g1: color-mix(in oklab, var(--sc) 16%, transparent); }
 .gl[data-grade="12"] { --g1: color-mix(in oklab, var(--sc) 10%, transparent); --g2: #c9a227; }
 
+/*
+ * Site theme (theme/ThemeProvider.tsx, theme/seasonal.css): a seasonal accent composed on top of the grade's own
+ * look, never replacing it. Product sets no --season-* variables and matches no selector below, so a game screen
+ * looks exactly as it does today until a season is active. Gated on [data-site-theme] so this is additive only.
+ */
+.gl[data-site-theme="christmas"] {
+  --g1: color-mix(in oklab, var(--g1) 80%, var(--season-1, transparent) 20%);
+  --g2: color-mix(in oklab, var(--g2) 80%, var(--season-2, transparent) 20%);
+}
+.gl[data-site-theme="halloween"] {
+  --g1: color-mix(in oklab, var(--g1) 80%, var(--season-1, transparent) 20%);
+  --g2: color-mix(in oklab, var(--g2) 80%, var(--season-2, transparent) 20%);
+}
+.gl[data-site-theme="christmas"] .gl-bar, .gl[data-site-theme="halloween"] .gl-bar {
+  border-bottom: 2px solid color-mix(in oklab, var(--season-1) 60%, transparent);
+}
+
 /* ---------- The screen ---------- */
 .gl {
   /* clip, not hidden: a hidden box can still be scrolled sideways (falling confetti did that on phones). */
@@ -97,6 +114,39 @@
 .gl-scene-high { mask-image: linear-gradient(#000 35%, transparent 50%); }
 .gl-cloud { fill: var(--g-white); opacity: 0.85; }
 .gl-glow { filter: drop-shadow(0 0 10px currentColor); }
+
+/* Seasonal accent (GameSeasonAccent.tsx): paints over the scene art, still behind every real control (z-index -1). */
+.gl-season { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.gl-snowflake {
+  position: absolute; top: -8%; left: calc(var(--i) * 12%); font-size: 14px; line-height: 1; opacity: 0.6;
+  color: var(--season-glow, #ffffff);
+  text-shadow: 0 0 4px color-mix(in oklab, var(--season-2, #1f8a4c) 40%, transparent);
+  animation: gl-season-snow calc(9s + (var(--i) * 1.3s)) linear calc(var(--i) * -0.8s) infinite;
+}
+@keyframes gl-season-snow {
+  from { transform: translateY(-10vh) translateX(0) rotate(0deg); }
+  to   { transform: translateY(110vh) translateX(14px) rotate(40deg); }
+}
+.gl-bat {
+  position: absolute; top: calc(8% + (var(--i) * 14%)); left: -8%; font-size: 18px; opacity: 0.55;
+  animation: gl-season-bat calc(15s + (var(--i) * 2.2s)) linear calc(var(--i) * -2.6s) infinite;
+}
+@keyframes gl-season-bat {
+  from { transform: translateX(0) translateY(0); }
+  50%  { transform: translateX(55vw) translateY(-12px); }
+  to   { transform: translateX(118vw) translateY(0); }
+}
+.gl-pumpkin {
+  position: absolute; bottom: -4%; left: calc(14% + (var(--i) * 32%)); font-size: 20px; opacity: 0.6;
+  animation: gl-season-pumpkin calc(4.2s + (var(--i) * 0.6s)) ease-in-out calc(var(--i) * -0.5s) infinite;
+}
+@keyframes gl-season-pumpkin {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-9px) rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-snowflake, .gl-bat, .gl-pumpkin { animation: none; }
+}
 .gl[data-grade="8"] .gl-scene::after {
   content: ""; position: absolute; left: -50%; right: -50%; bottom: 0; height: 42%;
   background-image: linear-gradient(color-mix(in oklab, var(--g1) 55%, transparent) 2px, transparent 2px),
@@ -354,7 +404,7 @@
 .gl-alert { width: 100%; padding: 10px 14px; border-radius: 10px; background: var(--card); color: var(--ink); border: 2px solid var(--warning); text-align: left; }
 .gl-alert.danger { border-color: var(--danger); }
 .gl-wordmark { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 34px; }
-.gl-compact .gl-buddy, .gl-compact .gl-scene { display: none; }
+.gl-compact .gl-buddy, .gl-compact .gl-scene, .gl-compact .gl-season { display: none; }
 .gl-compact .gl-big { font-size: 16px; }
 .gl-compact .gl-place, .gl-compact .gl-intro .n { font-size: 32px; }
 .gl-compact .gl-result { padding: 8px; }

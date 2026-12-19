@@ -9,6 +9,7 @@ import { EmailTemplates } from "@/components/EmailTemplates";
 import { PlatformPeople } from "@/components/PlatformPeople";
 import { LibraryConsole } from "@/components/LibraryConsole";
 import { LocationSettings } from "@/components/LocationSettings";
+import { ThemeSettings } from "@/components/ThemeSettings";
 import { LtiApprovals } from "@/components/LtiApprovals";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
@@ -152,7 +153,12 @@ function PlatformConsole() {
             : <EmailTemplates onError={setError} onNotice={setNotice} />}
         </>
       )}
-      {tab === "settings" && <LocationSettings onError={setError} onNotice={setNotice} />}
+      {tab === "settings" && (
+        <>
+          <ThemeSettings onError={setError} onNotice={setNotice} />
+          <LocationSettings onError={setError} onNotice={setNotice} />
+        </>
+      )}
     </div>
   );
 }

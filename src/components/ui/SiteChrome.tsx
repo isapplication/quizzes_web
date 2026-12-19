@@ -5,12 +5,14 @@ import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Logo } from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
+import { SeasonalDecor } from "@/components/theme/SeasonalDecor";
 
 /** The public header: logo, product links, Sign in and Sign up; folds into a menu on phones. */
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="site-header">
+      <SeasonalDecor />
       <div className="site-header-in">
         <Link href="/" className="site-logo" aria-label={BRAND.name + " home"}>
           <Logo size={34} />
