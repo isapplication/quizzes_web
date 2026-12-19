@@ -1,61 +1,90 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { LOCALES } from "@/lib/i18n";
+import { ARCADE_GAMES } from "@/lib/arcade";
+
+/**
+ * What is not built yet.
+ *
+ * Everything on this page must be genuinely unbuilt. An earlier version listed seventeen things that
+ * already ship — graphing, audio and video answers, the discussion board, multi-part questions, reading
+ * passages, spaced repetition, learn paths, flashcards, mastery views, per-student reports, power-ups,
+ * mini-games, XP and levels, the class world, paper mode and the Arabic interface — which undersells the
+ * product to the schools reading it. Before adding an item, check src/lib for a module that already does
+ * it; if one exists, the item belongs on /features, not here.
+ */
 
 export const metadata: Metadata = {
   title: "Roadmap",
-  description: "What IS Quiz is building next: question types, game features, school tools, and long-term plans, organised by priority.",
+  description: "What IS Quiz is building next: question types, game features, school tools and longer-term plans, in the order we expect to reach them.",
 };
 
 type Item = { title: string; text: string };
 
-const TIER_2_QTYPES: Item[] = [
-  { title: "Graphing", text: "Plot points or lines on a grid. Required for maths and science assessments." },
-  { title: "Audio response", text: "Students record a spoken answer. Needed for language classes and oral assessments." },
-  { title: "Video response", text: "Students record a video answer. Used for presentations and speaking practice." },
-  { title: "Discussion board", text: "Threaded discussion on a question. Useful for deeper classroom dialogue." },
-  { title: "Multi-part questions", text: "A single question with sub-parts (a, b, c). Common in formal assessments." },
-  { title: "Match grid", text: "A matrix where students match rows to columns. Used for classification tasks." },
+/** Teacher asks: the gaps teachers run into that nothing in the product covers yet. */
+const TIER_2: Item[] = [
+  {
+    title: "Match grid",
+    text: "A matrix where students match rows to columns in one go. Categorise handles sorting into groups today, but not a full grid.",
+  },
+  {
+    title: "Interactive video",
+    text: "Questions inside a video that pauses at each checkpoint. A slide can carry a video today, but it plays straight through.",
+  },
+  {
+    title: "A quiz library shared across the school",
+    text: "Teachers publish quizzes to their colleagues and search them by grade, subject and standard. Today the ready library is the same for every school.",
+  },
+  {
+    title: "Grade sync with Google Classroom and Canvas",
+    text: "Scores pushed straight into those gradebooks. Results already reach an LMS through LTI 1.3 and the outbox; these two need their own connection.",
+  },
 ];
 
-const TIER_2_CONTENT: Item[] = [
-  { title: "Spaced repetition", text: "Automatic review schedule. Questions the student got wrong come back at increasing intervals." },
-  { title: "Courses / learning paths", text: "Group quizzes into a sequence. Students complete them in order, with prerequisites." },
-  { title: "Reading passages", text: "Attach a passage to a group of questions. The passage stays on screen while the student answers." },
-  { title: "Interactive video", text: "Embed questions inside a video. The video pauses at checkpoints for students to answer." },
-  { title: "Flashcards", text: "Flip-card study mode. Students review terms and definitions before a quiz." },
-  { title: "Study / mastery mode", text: "Self-paced practice that adapts difficulty. Questions get harder as the student improves." },
-];
-
-const TIER_2_REPORTS: Item[] = [
-  { title: "Student reports", text: "Per-student view: strengths, gaps, improvement over time. For parent conferences." },
-  { title: "Google Classroom / Canvas grade sync", text: "Push scores directly to Google Classroom or Canvas gradebook." },
-  { title: "Shared quiz library", text: "Teachers share quizzes within a school or district. Search by grade, subject, standard." },
-];
-
+/** Game engine: more of what already works, rather than new machinery. */
 const TIER_3: Item[] = [
-  { title: "Power-ups", text: "Earned abilities like extra time, 50/50, freeze opponent, shield. Used in live games to add strategy." },
-  { title: "Mini-games", text: "Short bonus rounds between questions: quick-tap, memory match, word scramble." },
-  { title: "Seasonal events", text: "Time-limited game themes tied to holidays and school events. Special rewards and leaderboards." },
-  { title: "XP, levels and badges", text: "Persistent progress: students earn XP from games, level up, and unlock cosmetic rewards." },
-  { title: "Class world", text: "A shared space that grows as the class plays. The class builds it together." },
-  { title: "Paper Mode", text: "Generate a printable quiz with answer sheet. For schools with limited devices." },
-  { title: "More arcade games", text: "New solo game themes for the Arcade engine: tower defence, runner, puzzle." },
-  { title: "More collaboration themes", text: "New themes for Build Together: space station, garden, aquarium." },
+  {
+    title: "Holiday and end-of-term events",
+    text: "Challenges timed to the school calendar, with their own rewards. The monthly challenge and its picture themes are built; tying them to dates is not.",
+  },
+  {
+    title: "More arcade games",
+    text: `Tower defence, a runner, a puzzle. ${ARCADE_GAMES.length} themes run on the Arcade engine today: Oasis, Pearl dive and Caravan.`,
+  },
+  {
+    title: "More to build together",
+    text: "New goals for Build Together beyond the skyline, vault, climb, market and tower a class can already choose.",
+  },
 ];
 
+/** The world: reaching schools the product cannot serve yet. */
 const TIER_4: Item[] = [
-  { title: "Arabic interface", text: "Full right-to-left Arabic interface. A planned differentiator for Gulf schools." },
-  { title: "More interface languages", text: "Hindi, Spanish, French, and more. Starting with the most-requested." },
-  { title: "Desktop and mobile apps", text: "Native apps for iOS, Android, and desktop. Faster loading, push notifications, offline play." },
-  { title: "SCORM / xAPI export", text: "Package quizzes for LMS platforms that use SCORM or xAPI." },
-  { title: "District-level admin", text: "Multi-school dashboards, shared content libraries, district-wide reports and policies." },
-  { title: "Public content marketplace", text: "Teachers share and discover quizzes across schools. Ratings, reviews, and standards alignment." },
+  {
+    title: "More interface languages",
+    text: `French, Urdu, Portuguese and more. ${LOCALES.length} ship today — ${LOCALES.map((l) => l.name).join(", ")} — with right-to-left already handled.`,
+  },
+  {
+    title: "Desktop and mobile apps",
+    text: "Native apps for iOS, Android and desktop: faster loading, push notifications and play that survives a dropped connection.",
+  },
+  {
+    title: "SCORM and xAPI export",
+    text: "Package a quiz for an LMS that takes SCORM or xAPI, for schools whose platform speaks neither LTI nor our API.",
+  },
+  {
+    title: "District-level admin",
+    text: "One dashboard across several schools, with shared content, district-wide reports and policies set once.",
+  },
+  {
+    title: "A public content marketplace",
+    text: "Teachers share and find quizzes across schools, with ratings, reviews and standards alignment.",
+  },
 ];
 
 function CardGrid({ items }: { items: Item[] }) {
   return (
     <div className="cards">{items.map((item) => (
-      <div key={item.title} className="card"><span className="pill pill-sm">Coming soon</span><h3>{item.title}</h3><p>{item.text}</p></div>
+      <div key={item.title} className="card"><span className="pill pill-sm">Not built yet</span><h3>{item.title}</h3><p>{item.text}</p></div>
     ))}</div>
   );
 }
@@ -67,35 +96,45 @@ export default function Roadmap() {
         <div className="wrap">
           <p className="kicker"><i />Roadmap</p>
           <h1>What&apos;s <em>coming next</em></h1>
-          <p className="lead">Everything we plan to build, organised by priority. Use this list to tell us what matters most to your school.</p>
+          <p className="lead">
+            The things IS Quiz does not do yet, in the order we expect to reach them. Tell us which of them
+            your school needs and we will move it up.
+          </p>
+          <p className="fine">
+            Everything already built is on the <Link href="/features">features page</Link> — and all of it is free.
+          </p>
         </div>
       </div>
 
       <section>
         <div className="wrap">
-          <div className="sec-head"><span className="eyebrow">Tier 2 — Teacher asks</span><h2>High-impact features teachers ask for</h2><p>These are the most-requested features from teachers. They close the biggest gaps with Kahoot and Wayground.</p></div>
-
-          <h3 style={{ marginTop: 24 }}>Question types</h3>
-          <CardGrid items={TIER_2_QTYPES} />
-
-          <h3 style={{ marginTop: 32 }}>Content and assignments</h3>
-          <CardGrid items={TIER_2_CONTENT} />
-
-          <h3 style={{ marginTop: 32 }}>Reports and admin</h3>
-          <CardGrid items={TIER_2_REPORTS} />
+          <div className="sec-head">
+            <span className="eyebrow">Teacher asks</span>
+            <h2>The gaps teachers run into</h2>
+            <p>Four things teachers ask for that nothing in the product covers yet.</p>
+          </div>
+          <CardGrid items={TIER_2} />
         </div>
       </section>
 
       <section className="tinted">
         <div className="wrap">
-          <div className="sec-head"><span className="eyebrow">Tier 3 — Game engine</span><h2>Making the game engine deeper</h2><p>These features make IS Quiz more engaging for students and give teachers more tools to motivate.</p></div>
+          <div className="sec-head">
+            <span className="eyebrow">Game engine</span>
+            <h2>More of what already works</h2>
+            <p>The engine behind the arcade, the class challenge and Build Together is built; these add to it.</p>
+          </div>
           <CardGrid items={TIER_3} />
         </div>
       </section>
 
       <section>
         <div className="wrap">
-          <div className="sec-head"><span className="eyebrow">Tier 4 — The world</span><h2>Reaching every classroom</h2><p>Longer-term projects that bring IS Quiz to more schools and more languages.</p></div>
+          <div className="sec-head">
+            <span className="eyebrow">The world</span>
+            <h2>Reaching every classroom</h2>
+            <p>Longer-term work that brings IS Quiz to schools and languages it cannot serve today.</p>
+          </div>
           <CardGrid items={TIER_4} />
         </div>
       </section>

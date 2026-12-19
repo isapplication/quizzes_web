@@ -147,6 +147,20 @@
   .group li { position: relative; padding-inline-start: 20px; font-size: 14px; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
   .group li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.52em; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 
+  /* The roadmap, games and compare pages share these cards; nothing styled them before. Columns follow the
+     space the list has (auto-fit) rather than a fixed count, and each card takes three shared row tracks as a
+     subgrid, so the badge, the title and the text line up across a row however long one title runs. The
+     plain grid-template-rows before it is the same-cascade fallback for browsers without subgrid. */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); grid-template-rows: auto; gap: 16px; }
+  .cards .card {
+    grid-row: span 3;
+    display: grid; grid-template-rows: auto auto 1fr; grid-template-rows: subgrid; row-gap: 8px; align-content: start;
+    padding: 22px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--card);
+  }
+  .cards .card .pill { justify-self: start; }
+  .cards .card h3 { font-size: 18px; }
+  .cards .card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0; text-wrap: pretty; }
+
   .frow { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding: 36px 0; }
   .frow.flip > :first-child { order: 2; }
   .frow .eyebrow { color: var(--green); }
