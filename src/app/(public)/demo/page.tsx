@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type ReactElement } from "react";
 import Link from "next/link";
 import { LOOKS } from "@/components/site/SiteBits";
 
@@ -119,7 +119,7 @@ function DemoFlow() {
 
 /* ── grade picker ── */
 
-const BAND_INFO: Record<string, { label: string; desc: string; tagline: string; icon: JSX.Element }> = {
+const BAND_INFO: Record<string, { label: string; desc: string; tagline: string; icon: ReactElement }> = {
   k2: {
     label: "K\u20132", desc: "Early learners", tagline: "Fun pictures & stories",
     icon: <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="16" cy="13" r="6" fill="currentColor" opacity=".25"/><path d="M16 7a6 6 0 0 0-6 6c0 4 6 11 6 11s6-7 6-11a6 6 0 0 0-6-6Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/><circle cx="16" cy="13" r="2" fill="currentColor"/></svg>,

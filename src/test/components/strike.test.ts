@@ -92,7 +92,7 @@ describe("what the words say, and what they never say", () => {
 describe("the screens", () => {
   it("offers two buttons and no target at all", () => {
     const html = renderToStaticMarkup(createElement(StrikePick, {
-      strike: player(), band: "m35" as const, sent: null, ack: null, onPick: () => {},
+      strike: player(), band: "e35" as const, sent: null, ack: null, onPick: () => {},
     }));
     expect(html).toContain("Strike");
     expect(html).toContain("Shield");
@@ -103,7 +103,7 @@ describe("the screens", () => {
   });
 
   it("shows every team's wall on the classroom screen and no player", () => {
-    const html = renderToStaticMarkup(createElement(StrikeWalls, { strike: klass(), band: "m35" as const }));
+    const html = renderToStaticMarkup(createElement(StrikeWalls, { strike: klass(), band: "e35" as const }));
     expect(html).toContain("Red");
     expect(html).toContain("Blue");
     expect(html).toContain("7 of 10 blocks");
@@ -116,7 +116,7 @@ describe("the screens", () => {
   it("says the walls start full in the lobby and nothing about a team being out", () => {
     const html = renderToStaticMarkup(createElement(StrikeWalls, {
       strike: klass({ walls: [{ team: 1, name: "Red", wall: 10, of: 10, shields: 0, walls: 0 }] }),
-      band: "m35" as const, variant: "lobby" as const,
+      band: "e35" as const, variant: "lobby" as const,
     }));
     expect(html).toContain("Every team starts behind a wall of 10 blocks.");
     expect(html).not.toMatch(/out|eliminated|beaten|loser/i);
