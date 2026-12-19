@@ -21,6 +21,9 @@ export function SiteHeader() {
         </button>
         <nav id="site-nav" aria-label="Main" className={open ? "site-nav open" : "site-nav"}>
           <Link href="/features">Features</Link>
+          <Link href="/games">Games</Link>
+          <Link href="/compare">Compare</Link>
+          <Link href="/demo">Try demo</Link>
           <Link href="/schools">For schools</Link>
           <Link href="/help">Help</Link>
           <Link href="/play">Enter PIN</Link>
@@ -44,6 +47,9 @@ export function SiteFooter() {
         <nav aria-label="Product" className="site-footer-col">
           <strong>Product</strong>
           <Link href="/features">Features</Link>
+          <Link href="/games">Games</Link>
+          <Link href="/compare">Compare</Link>
+          <Link href="/demo">Try demo</Link>
           <Link href="/schools">For schools</Link>
           <Link href="/sign-up/teacher">Sign up as a teacher</Link>
           <Link href="/sign-up/school">Sign up your school</Link>
