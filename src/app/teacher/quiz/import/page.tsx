@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
-import { ApiError } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { DECK, SUBJECTS, deckProblem, importSlides } from "@/lib/content";
+import type { MyCourses } from "@/lib/courses";
 import { GRADES } from "@/lib/school";
 import { PageHeader } from "@/components/ui/States";
 import { FileUp } from "lucide-react";
@@ -28,10 +29,30 @@ export default function ImportSlidesPage() {
 function ImportSlides() {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
-  const [subject, setSubject] = useState<string>("Other");
   const [grade, setGrade] = useState(5);
+  const [courseId, setCourseId] = useState("");
+  const [subject, setSubject] = useState<string>("Other");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mine, setMine] = useState<MyCourses | null>(null);
+
+  useEffect(() => {
+    api<MyCourses>("/api/v1/courses/mine").then(setMine).catch(() => setMine(null));
+  }, []);
+
+  const courses = mine?.grades.find((x) => x.grade === grade)?.courses.filter((c) => c.chosen) ?? [];
+
+  function pickGrade(g: number) {
+    setGrade(g);
+    setCourseId("");
+    setSubject("Other");
+  }
+
+  function pickCourse(id: string) {
+    setCourseId(id);
+    const c = courses.find((x) => x.courseId === id);
+    setSubject(c?.subjectArea ?? "Other");
+  }
 
   function choose(chosen: File | undefined | null) {
     // A new choice clears the last complaint: nothing is said until there is something to say about this file.
@@ -82,14 +103,19 @@ function ImportSlides() {
             (in Google Slides: File, Download, Microsoft PowerPoint).
           </p>
         </div>
-        <div className="form-grid">
+        <FloatingSelect id="is-grade" label="Grade" value={grade} onChange={(e) => pickGrade(Number(e.target.value))}>
+          {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
+        </FloatingSelect>
+        {courses.length > 0 ? (
+          <FloatingSelect id="is-course" label="Course" value={courseId} onChange={(e) => pickCourse(e.target.value)}>
+            <option value="">Choose a course</option>
+            {courses.map((c) => <option key={c.courseId} value={c.courseId}>{c.name}</option>)}
+          </FloatingSelect>
+        ) : (
           <FloatingSelect id="is-subject" label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
             {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
           </FloatingSelect>
-          <FloatingSelect id="is-grade" label="Grade" value={grade} onChange={(e) => setGrade(Number(e.target.value))}>
-            {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
-          </FloatingSelect>
-        </div>
+        )}
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
         <p className="hint" role="status">
           {busy

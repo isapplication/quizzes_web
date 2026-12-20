@@ -12,6 +12,7 @@ import {
   type SourceKind, sourceProblem, startBody, type StartSettings, toPublish, WRITABLE,
 } from "@/lib/aiStudio";
 import { gradeLabel } from "@/lib/content";
+import type { MyCourses } from "@/lib/courses";
 import { HANDOFF_KEY } from "@/lib/rewriteQuiz";
 import { parsePageHandoff } from "@/lib/pageHandoff";
 import { useMe } from "@/lib/me";
@@ -74,7 +75,9 @@ function Studio() {
   const [wikipedia, setWikipedia] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [grade, setGrade] = useState(8);
+  const [courseId, setCourseId] = useState("");
   const [subject, setSubject] = useState("Science");
+  const [myCourses, setMyCourses] = useState<MyCourses | null>(null);
   const [count, setCount] = useState(10);
   const [classCode, setClassCode] = useState("");
   const [types, setTypes] = useState<QType[]>(DEFAULT_TYPES);
@@ -90,7 +93,22 @@ function Studio() {
 
   useEffect(() => {
     api<AiStatus>("/api/v1/ai/status").then(setStatus).catch((e: Error) => setError(e.message));
+    api<MyCourses>("/api/v1/courses/mine").then(setMyCourses).catch(() => setMyCourses(null));
   }, []);
+
+  const gradeCourses = myCourses?.grades.find((x) => x.grade === grade)?.courses.filter((c) => c.chosen) ?? [];
+
+  function pickGrade(g: number) {
+    setGrade(g);
+    setCourseId("");
+    setSubject("Science");
+  }
+
+  function pickCourse(cid: string) {
+    setCourseId(cid);
+    const c = gradeCourses.find((x) => x.courseId === cid);
+    setSubject(c?.subjectArea ?? "Science");
+  }
 
   // A run started elsewhere ("Re-teach with AI" on a report) opens here for review: ?run=<id>.
   const startedRun = params.get("run");
@@ -347,13 +365,25 @@ function Studio() {
 
         <div className="row" style={{ flexWrap: "wrap" }}>
           <label htmlFor={id + "-grade"}>Grade</label>
-          <select id={id + "-grade"} value={grade} onChange={(e) => setGrade(Number(e.target.value))}>
+          <select id={id + "-grade"} value={grade} onChange={(e) => pickGrade(Number(e.target.value))}>
             {Array.from({ length: 13 }, (_, g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
           </select>
-          <label htmlFor={id + "-subject"}>Subject</label>
-          <select id={id + "-subject"} value={subject} onChange={(e) => setSubject(e.target.value)}>
-            {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
-          </select>
+          {gradeCourses.length > 0 ? (
+            <>
+              <label htmlFor={id + "-course"}>Course</label>
+              <select id={id + "-course"} value={courseId} onChange={(e) => pickCourse(e.target.value)}>
+                <option value="">Choose a course</option>
+                {gradeCourses.map((c) => <option key={c.courseId} value={c.courseId}>{c.name}</option>)}
+              </select>
+            </>
+          ) : (
+            <>
+              <label htmlFor={id + "-subject"}>Subject</label>
+              <select id={id + "-subject"} value={subject} onChange={(e) => setSubject(e.target.value)}>
+                {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+              </select>
+            </>
+          )}
           <label htmlFor={id + "-count"}>{kind === "LESSON" ? "Slides and questions" : "Questions"}</label>
           <select id={id + "-count"} value={count} onChange={(e) => setCount(Number(e.target.value))}>
             {COUNTS.map((c) => <option key={c} value={c}>{c}</option>)}

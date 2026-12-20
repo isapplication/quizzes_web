@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { PageHeader } from "@/components/ui/States";
-import { ApiError } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { SUBJECTS } from "@/lib/content";
+import type { MyCourses } from "@/lib/courses";
 import { useMe } from "@/lib/me";
 import { GRADES } from "@/lib/school";
 import {
@@ -33,11 +34,31 @@ function ImportSheet() {
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<SheetResult | null>(null);
   const [title, setTitle] = useState("");
-  const [subject, setSubject] = useState<string>("Other");
   const [grade, setGrade] = useState<number>(me.teachGrades?.[0] ?? me.grade ?? me.school.grades[0] ?? 5);
+  const [courseId, setCourseId] = useState("");
+  const [subject, setSubject] = useState<string>("Other");
   const [busy, setBusy] = useState<"check" | "import" | "template" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  const [mine, setMine] = useState<MyCourses | null>(null);
+
+  useEffect(() => {
+    api<MyCourses>("/api/v1/courses/mine").then(setMine).catch(() => setMine(null));
+  }, []);
+
+  const courses = mine?.grades.find((x) => x.grade === grade)?.courses.filter((c) => c.chosen) ?? [];
+
+  function pickGrade(g: number) {
+    setGrade(g);
+    setCourseId("");
+    setSubject("Other");
+  }
+
+  function pickCourse(id: string) {
+    setCourseId(id);
+    const c = courses.find((x) => x.courseId === id);
+    setSubject(c?.subjectArea ?? "Other");
+  }
 
   // The check's answer appears below the form: take the keyboard and screen reader to it.
   useEffect(() => {
@@ -192,14 +213,19 @@ function ImportSheet() {
             <form className="stack" onSubmit={(e) => { e.preventDefault(); void send(); }}>
               <FloatingInput id="sheet-title" label="Quiz title" type="text" required maxLength={120} value={title}
                              onChange={(e) => setTitle(e.target.value)} />
-              <div className="form-grid">
+              <FloatingSelect id="sheet-grade" label="Grade" value={grade} onChange={(e) => pickGrade(Number(e.target.value))}>
+                {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
+              </FloatingSelect>
+              {courses.length > 0 ? (
+                <FloatingSelect id="sheet-course" label="Course" value={courseId} onChange={(e) => pickCourse(e.target.value)}>
+                  <option value="">Choose a course</option>
+                  {courses.map((c) => <option key={c.courseId} value={c.courseId}>{c.name}</option>)}
+                </FloatingSelect>
+              ) : (
                 <FloatingSelect id="sheet-subject" label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
                   {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
                 </FloatingSelect>
-                <FloatingSelect id="sheet-grade" label="Grade" value={grade} onChange={(e) => setGrade(Number(e.target.value))}>
-                  {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
-                </FloatingSelect>
-              </div>
+              )}
               {error && <div className="alert alert-danger" role="alert">{error}</div>}
               <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                 <button className="btn btn-primary" type="submit" disabled={busy === "import"}>
