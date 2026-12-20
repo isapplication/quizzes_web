@@ -18,7 +18,7 @@ import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { SPARK, isSpark } from "@/lib/spark";
 import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
 import { MONSTERS, type MonsterKind, TOUGHNESS, type ToughnessLevel } from "@/lib/combat";
-import { Clock, Users } from "lucide-react";
+import { Clock, Copy, Check, Users } from "lucide-react";
 import { HowToPlay } from "@/components/HowToPlay";
 import { demoScenes, HOW_TO_PLAY } from "@/lib/howToPlay";
 
@@ -520,8 +520,23 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             Test it yourself first
           </button>
         )}
+        <CopyQuizUrl target={target} />
       </div>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
     </div>
+  );
+}
+
+function CopyQuizUrl({ target }: { target: HostTarget }) {
+  const [copied, setCopied] = useState(false);
+  const path = "libraryQuizId" in target ? `/library/${target.libraryQuizId}` : `/teacher/quiz/${target.quizId}`;
+  async function copy() {
+    const url = `${window.location.origin}${path}`;
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* */ }
+  }
+  return (
+    <button className="btn btn-outline" type="button" onClick={copy} title="Copy the URL to this quiz">
+      {copied ? <><Check size={16} /> Copied!</> : <><Copy size={16} /> Copy quiz URL</>}
+    </button>
   );
 }
