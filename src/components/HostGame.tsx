@@ -529,14 +529,21 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
 
 function CopyQuizUrl({ target }: { target: HostTarget }) {
   const [copied, setCopied] = useState(false);
-  const path = "libraryQuizId" in target ? `/library/${target.libraryQuizId}` : `/teacher/quiz/${target.quizId}`;
+  const [loading, setLoading] = useState(false);
   async function copy() {
-    const url = `${window.location.origin}${path}`;
-    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* */ }
+    setLoading(true);
+    try {
+      const body = "libraryQuizId" in target ? { libraryQuizId: target.libraryQuizId } : { quizId: target.quizId };
+      const made = await api<{ link: string }>("/api/v1/assignments/practice-link", { method: "POST", body });
+      await navigator.clipboard.writeText(made.link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    } catch { /* */ }
+    setLoading(false);
   }
   return (
-    <button className="btn btn-secondary" type="button" onClick={copy} title="Copy the URL to this quiz" style={{ gap: 6 }}>
-      {copied ? <><Check size={16} /> Copied!</> : <><Copy size={16} /> Copy quiz URL</>}
+    <button className="btn btn-secondary" type="button" onClick={copy} disabled={loading} title="Create a practice link and copy it" style={{ gap: 6 }}>
+      {copied ? <><Check size={16} /> Copied!</> : <><Copy size={16} /> {loading ? "Creating…" : "Copy quiz URL"}</>}
     </button>
   );
 }
