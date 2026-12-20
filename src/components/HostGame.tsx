@@ -535,7 +535,7 @@ function CopyQuizUrl({ target }: { target: HostTarget }) {
     try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* */ }
   }
   return (
-    <button className="btn btn-outline" type="button" onClick={copy} title="Copy the URL to this quiz">
+    <button className="btn btn-secondary" type="button" onClick={copy} title="Copy the URL to this quiz" style={{ gap: 6 }}>
       {copied ? <><Check size={16} /> Copied!</> : <><Copy size={16} /> Copy quiz URL</>}
     </button>
   );
