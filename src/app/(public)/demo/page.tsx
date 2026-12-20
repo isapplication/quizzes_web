@@ -145,13 +145,15 @@ function GradePicker({ grades, onPick }: { grades: DemoGrade[]; onPick: (g: numb
   }).filter(g => g.grades.length > 0);
 
   return (
-    <section className="demo-section room">
-      <div className="wrap">
-        <div className="sec-head" style={{ textAlign: "center", marginBottom: "3rem" }}>
+    <section className="demo-pick">
+      <div className="demo-hero">
+        <div className="demo-hero-inner">
           <span className="eyebrow">Try it now</span>
           <h1>Pick your grade</h1>
           <p className="lead">Play a real quiz — no sign-up needed.</p>
         </div>
+      </div>
+      <div className="wrap demo-body">
         <div className="demo-grades">
           {grouped.map(g => {
             const info = BAND_INFO[g.band];
@@ -187,13 +189,16 @@ function CoursePicker({ courses, grade, onPick, onBack }: {
   courses.forEach(c => byArea.set(c.subjectArea, [...(byArea.get(c.subjectArea) ?? []), c]));
 
   return (
-    <section className="demo-section room">
-      <div className="wrap">
-        <div className="sec-head" style={{ textAlign: "center", marginBottom: "2rem" }}>
+    <section className={"demo-pick " + bandOf(grade)}>
+      <div className="demo-hero">
+        <div className="demo-hero-inner">
           <span className="eyebrow">{grade === 0 ? "Kindergarten" : "Grade " + grade}</span>
           <h1>Pick a course</h1>
           <p className="lead">Choose a subject to play a sample quiz.</p>
+          <button className="btn demo-back" onClick={onBack}>{"\u2190"} Back to grades</button>
         </div>
+      </div>
+      <div className="wrap demo-body">
         <div className="demo-courses">
           {[...byArea.entries()].map(([area, items]) => (
             <div key={area} className="demo-area">
@@ -208,9 +213,6 @@ function CoursePicker({ courses, grade, onPick, onBack }: {
               </div>
             </div>
           ))}
-        </div>
-        <div style={{ textAlign: "center", marginTop: "2rem" }}>
-          <button className="btn btn-ghost" onClick={onBack}>{"\u2190"} Back to grades</button>
         </div>
       </div>
     </section>
@@ -260,14 +262,18 @@ function QuizPlayer({ quiz, band, onFinish }: { quiz: DemoQuiz; band: string; on
   const shapes = ["\u25B2", "\u25C6", "\u25CF", "\u25A0", "\u2B1F", "\u2605"];
 
   return (
-    <section className={"room demo-play " + band}>
-      <div className="wrap">
-        <div className="demo-hud">
-          <span className="demo-progress">{qi + 1} / {quiz.questionCount}</span>
-          <span className="demo-title">{quiz.title}</span>
-          <span className="demo-timer">{timeLeft}s</span>
+    <section className={"demo-pick demo-quiz " + band}>
+      <div className="demo-hero">
+        <div className="demo-hero-inner">
+          <div className="demo-hud">
+            <span className="demo-progress">{qi + 1} / {quiz.questionCount}</span>
+            <span className="demo-title">{quiz.title}</span>
+            <span className="demo-timer">{timeLeft}s</span>
+          </div>
+          <div className="demo-question"><h2>{q.text}</h2></div>
         </div>
-        <div className="demo-question"><h2>{q.text}</h2></div>
+      </div>
+      <div className="wrap demo-body">
         <div className="demo-choices">
           {q.choices.map((c, i) => {
             let cls = "demo-choice";

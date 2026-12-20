@@ -1,5 +1,6 @@
 import { Bricolage_Grotesque } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/ui/SiteChrome";
+import { SeasonalDecor } from "@/components/theme/SeasonalDecor";
 import "../public-site.css";
 
 // The public site's display face, self-hosted by next/font; the body stays Plus Jakarta Sans (app/layout.tsx).
@@ -14,6 +15,7 @@ const display = Bricolage_Grotesque({
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={"ps " + display.variable}>
+      <SeasonalDecor />
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />

@@ -12,7 +12,6 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="site-header">
-      <SeasonalDecor />
       <div className="site-header-in">
         <Link href="/" className="site-logo" aria-label={BRAND.name + " home"}>
           <Logo size={34} />
@@ -53,6 +52,9 @@ export function SiteFooter() {
           <Link href="/compare">Compare</Link>
           <Link href="/demo">Try demo</Link>
           <Link href="/schools">For schools</Link>
+        </nav>
+        <nav aria-label="Get started" className="site-footer-col">
+          <strong>Get started</strong>
           <Link href="/sign-up/teacher">Sign up as a teacher</Link>
           <Link href="/sign-up/school">Sign up your school</Link>
           <Link href="/sign-in">Sign in</Link>
@@ -67,13 +69,6 @@ export function SiteFooter() {
       </div>
       <div className="site-footer-bottom">
         <span>© {BRAND.year} {BRAND.name}. All rights reserved.</span>
-        <span>
-          Location data:{" "}
-          <a href="https://github.com/dr5hn/countries-states-cities-database" target="_blank" rel="noopener">
-            countries-states-cities-database
-          </a>{" "}
-          (ODbL)
-        </span>
       </div>
     </footer>
   );
@@ -83,6 +78,7 @@ export function SiteFooter() {
 export function PublicShell({ children, narrow = false }: { children: React.ReactNode; narrow?: boolean }) {
   return (
     <div className="site">
+      <SeasonalDecor />
       <SiteHeader />
       <main className={narrow ? "site-main narrow" : "site-main"}>{children}</main>
       <SiteFooter />
