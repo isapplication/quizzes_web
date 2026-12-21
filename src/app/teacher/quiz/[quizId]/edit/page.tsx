@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { closePopoverOf } from "@/lib/popover";
 import { QuestionForm } from "@/components/QuestionForm";
+import { QuestionGuide } from "@/components/QuestionHelp";
 import { QuizVersionHistory } from "@/components/QuizVersionHistory";
 import { GRADES } from "@/lib/school";
 import { LoadingState } from "@/components/ui/States";
@@ -478,6 +479,7 @@ function AddQuestion({ onAdd }: { onAdd: (t: QType) => void }) {
       <button type="button" className="btn btn-block" popoverTarget="add-question-types">
         <LayoutGrid aria-hidden="true" />Other question types
       </button>
+      <QuestionGuide />
       <div id="add-question-types" popover="auto" className="popover-panel add-types" aria-label="Question types">
         {QTYPE_GROUPS.map((g) => (
           <div key={g.label} role="group" aria-label={g.label} className="add-types-group">

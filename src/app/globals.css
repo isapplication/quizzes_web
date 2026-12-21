@@ -2617,3 +2617,20 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 /* Date presets never push a phone-width page sideways: tighter buttons, and the group scrolls inside itself. */
 .report-filters .date-presets { max-inline-size: 100%; overflow-x: auto; }
 @media (max-width: 520px) { .report-filters .date-presets .btn { padding-inline: var(--space-2); } }
+
+/* Question-type help: a closed panel under the type picker, and a guide panel listing every type. */
+.qhelp { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.qhelp > summary { cursor: pointer; padding: var(--space-2) var(--space-3); font-weight: 600; display: flex; align-items: center; gap: var(--space-2); list-style: none; min-block-size: var(--control-h); }
+.qhelp > summary::-webkit-details-marker { display: none; }
+.qhelp > summary svg { inline-size: 18px; block-size: 18px; flex: none; }
+.qhelp-body { padding: 0 var(--space-4) var(--space-4); line-height: 1.6; }
+.qhelp-body h4 { margin: var(--space-3) 0 var(--space-1); font-size: var(--text-sm); color: var(--muted); font-weight: 600; }
+.qhelp-body ol, .qhelp-body ul { margin: 0; padding-inline-start: 1.25rem; }
+.qhelp-body ol { list-style: decimal; }
+.qhelp-body ul { list-style: disc; }
+.qhelp-example { background: var(--surface-sunken); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); margin: 0; }
+.qguide-open { margin-block-start: var(--space-2); }
+.qguide { inline-size: min(440px, 100vw); margin: 0; inset-block: 0; inset-inline: auto 0; block-size: 100dvh; max-block-size: none; border-radius: 0; align-content: start; overflow-y: auto; padding: var(--space-4); gap: var(--space-2); }
+.qguide:popover-open { display: grid; }
+.qguide h3 { margin: 0 0 var(--space-2); }
+.qguide-score { margin-inline-start: auto; font-weight: 400; font-size: var(--text-sm); }

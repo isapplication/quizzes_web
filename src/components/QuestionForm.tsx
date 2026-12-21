@@ -1,6 +1,7 @@
 "use client";
 
 import { DragWordsFields } from "@/components/DragWords";
+import { QuestionHelp } from "@/components/QuestionHelp";
 import { HotTextFields } from "@/components/HotText";
 import { useId, useState } from "react";
 import { FloatingInput, FloatingSelect, FloatingTextarea } from "@/components/ui/FloatingField";
@@ -83,6 +84,7 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
           {(types ?? QTYPES).map((t) => <option key={t} value={t}>{QTYPE_LABEL[t]}</option>)}
         </FloatingSelect>
         <p className="hint" id={id + "-type-hint"}>{QTYPE_HINT[q.type]} Changing the type keeps the text{q.choices.length ? " and, between choice types, the answers" : ""}.</p>
+        <QuestionHelp type={q.type} />
       </div>
 
       {slide && (
