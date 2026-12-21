@@ -6,6 +6,7 @@ import { AiCeilings } from "@/components/AiCeilings";
 import { AiConsole } from "@/components/AiConsole";
 import { EmailConsole } from "@/components/EmailConsole";
 import { EmailTemplates } from "@/components/EmailTemplates";
+import { IntegrationsConsole } from "@/components/IntegrationsConsole";
 import { PlatformPeople } from "@/components/PlatformPeople";
 import { LibraryConsole } from "@/components/LibraryConsole";
 import { LocationSettings } from "@/components/LocationSettings";
@@ -39,7 +40,7 @@ interface SignUpDay {
   schools: number;
 }
 
-type Tab = "workspaces" | "people" | "sign-ups" | "lms" | "library" | "ai" | "emails" | "settings";
+type Tab = "workspaces" | "people" | "sign-ups" | "lms" | "library" | "ai" | "emails" | "integrations" | "settings";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "workspaces", label: "Schools and teachers" },
@@ -49,6 +50,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "library", label: "Library" },
   { id: "ai", label: "AI use" },
   { id: "emails", label: "Emails" },
+  { id: "integrations", label: "Integrations" },
   { id: "settings", label: "Settings" },
 ];
 
@@ -153,6 +155,7 @@ function PlatformConsole() {
             : <EmailTemplates onError={setError} onNotice={setNotice} />}
         </>
       )}
+      {tab === "integrations" && <IntegrationsConsole onError={setError} onNotice={setNotice} />}
       {tab === "settings" && (
         <>
           <ThemeSettings onError={setError} onNotice={setNotice} />

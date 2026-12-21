@@ -136,6 +136,14 @@ input[type=text], input[type=url], input[type=number], input[type=date], input[t
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 textarea { width: 100%; line-height: 1.5; }
+/* Every single-choice select draws the same chevron as FloatingSelect instead of the browser's own arrow. */
+select:where(:not([multiple]):not([size])) {
+  appearance: none; cursor: pointer; padding-inline-end: 34px; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7686' stroke-width='2'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+[dir="rtl"] select:where(:not([multiple]):not([size])) { background-position: left 12px center; }
+:root { --ffield-h: 52px; }
 :is(input, select, textarea):focus-visible { outline: none; border-color: var(--pc-ink); box-shadow: 0 0 0 3px color-mix(in oklab, var(--pc) 30%, transparent); }
 :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--danger); }
 input[type=checkbox], input[type=radio], input[type=range], progress { accent-color: var(--pc); }
@@ -148,6 +156,9 @@ label { display: block; font-weight: 600; font-size: var(--text-sm); }
 .ffield input, .ffield textarea, .ffield select {
   width: 100%; min-height: 48px; padding: 22px var(--space-3) 8px; font-size: var(--text-sm);
 }
+/* One height for every floating control: a native date input is taller than a select unless both are fixed. */
+.ffield input, .ffield select { block-size: var(--ffield-h); min-block-size: var(--ffield-h); }
+.ffield select { cursor: pointer; text-overflow: ellipsis; background-image: none; }
 .ffield.ffield-icon input, .ffield.ffield-icon select { padding-inline-start: 42px; }
 .ffield select { appearance: none; padding-inline-end: 34px; }
 .ffield textarea { padding-top: 24px; }
@@ -1412,8 +1423,14 @@ button.hand-in-row:hover { background: color-mix(in oklab, var(--on-dark) 18%, t
 
 /* Reports over time (wave 3, 3b) */
 .report-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
-.report-filters .field { min-width: 140px; }
-.report-filters select, .report-filters input[type=date] { min-block-size: 40px; }
+.report-filters .field, .report-filters .ffield { min-width: 140px; }
+.report-filters .ffield:has(select) { min-width: 120px; }
+/* Presets read as one segmented control at the standard button height, centred against the taller floating fields. */
+.date-presets { display: flex; align-items: stretch; block-size: var(--control-h); align-self: center; }
+.report-filters .date-presets .btn { min-block-size: var(--control-h); padding-inline: var(--space-4); font-size: var(--text-sm); border-radius: 0; margin-inline-start: -1px; }
+.report-filters .date-presets .btn:first-child { border-start-start-radius: var(--radius-sm); border-end-start-radius: var(--radius-sm); margin-inline-start: 0; }
+.report-filters .date-presets .btn:last-child { border-start-end-radius: var(--radius-sm); border-end-end-radius: var(--radius-sm); }
+.report-filters .date-presets .btn-primary { position: relative; z-index: 1; }
 .trend { display: block; max-inline-size: 100%; block-size: auto; }
 .trend-line { fill: none; stroke: var(--pc); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .trend-line-help { stroke: var(--border); stroke-width: 1; }
@@ -2593,3 +2610,10 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 /* Platform console → Settings → Customise Christmas: one full-width row per option. */
 .theme-custom { border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
 .theme-custom .switch-row { display: flex; align-items: flex-start; width: 100%; }
+
+/* Platform console Integrations tab: summary tiles that fit a phone. */
+.int-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+
+/* Date presets never push a phone-width page sideways: tighter buttons, and the group scrolls inside itself. */
+.report-filters .date-presets { max-inline-size: 100%; overflow-x: auto; }
+@media (max-width: 520px) { .report-filters .date-presets .btn { padding-inline: var(--space-2); } }

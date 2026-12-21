@@ -14,7 +14,7 @@ import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError, downloadFile } from "@/lib/api";
 import { isSchoolAdmin, useMe } from "@/lib/me";
 import {
-  ClassReport, classReteachPaths, countOf, defaultRange, percentTone, QuestionAccuracy, rangeQuery, SchoolReport, sourceLink, StudentRow, withQuery,
+  ClassReport, classReteachPaths, countOf, DATE_PRESETS, DatePreset, defaultRange, percentTone, presetRange, QuestionAccuracy, rangeQuery, SchoolReport, sourceLink, StudentRow, withQuery,
 } from "@/lib/reports";
 import { QTYPE_LABEL, type QType } from "@/lib/questionTypes";
 import { ChartColumn, Play } from "lucide-react";
@@ -48,6 +48,24 @@ function Reports() {
   const [report, setReport] = useState<ClassReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<TabId>("students");
+
+  const [customOpen, setCustomOpen] = useState(false);
+
+  function activePreset(): DatePreset {
+    if (customOpen) return "custom";
+    for (const p of DATE_PRESETS) {
+      if (p.value === "custom") continue;
+      const r = presetRange(p.value);
+      if (r && r.from === from && r.to === to) return p.value;
+    }
+    return "custom";
+  }
+
+  function pickPreset(p: DatePreset) {
+    const r = presetRange(p);
+    setCustomOpen(p === "custom");
+    if (r) set(r);
+  }
 
   // A school admin can open any class of the school: the school report lists them.
   useEffect(() => {
@@ -109,10 +127,19 @@ function Reports() {
         <FloatingSelect id="rep-class" label="Class" value={chosen} onChange={(e) => set({ class: e.target.value })}>
           {classes.map((c) => <option key={c} value={c}>{c}</option>)}
         </FloatingSelect>
-        <FloatingInput id="rep-from" label="From" type="date" floated value={from} max={to}
-                       onChange={(e) => e.target.value && set({ from: e.target.value })} />
-        <FloatingInput id="rep-to" label="To" type="date" floated value={to} min={from}
-                       onChange={(e) => e.target.value && set({ to: e.target.value })} />
+        <div className="date-presets">
+          {DATE_PRESETS.map((p) => (
+            <button key={p.value} type="button"
+                    className={"btn btn-sm" + (activePreset() === p.value ? " btn-primary" : " btn-light")}
+                    onClick={() => pickPreset(p.value)}>{p.label}</button>
+          ))}
+        </div>
+        {activePreset() === "custom" && <>
+          <FloatingInput id="rep-from" label="From" type="date" floated value={from} max={to}
+                         onChange={(e) => e.target.value && set({ from: e.target.value })} />
+          <FloatingInput id="rep-to" label="To" type="date" floated value={to} min={from}
+                         onChange={(e) => e.target.value && set({ to: e.target.value })} />
+        </>}
       </form>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {!report && !error && <LoadingState rows={5} label="Loading the class report" />}

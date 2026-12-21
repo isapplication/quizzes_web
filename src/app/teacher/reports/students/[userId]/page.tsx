@@ -14,7 +14,7 @@ import { LevelCard } from "@/components/LevelCard";
 import { AdjustmentsCard } from "@/components/AdjustmentsCard";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
-import { defaultRange, percentTone, rangeQuery, sourceLink, StudentReport, withQuery } from "@/lib/reports";
+import { DATE_PRESETS, DatePreset, defaultRange, percentTone, presetRange, rangeQuery, sourceLink, StudentReport, withQuery } from "@/lib/reports";
 
 export default function StudentTimelineRoute() {
   return (
@@ -48,6 +48,24 @@ function StudentTimeline() {
     router.replace("/teacher/reports/students/" + userId + "?" + new URLSearchParams({ from, to, ...next }).toString(), { scroll: false });
   }
 
+  const [customOpen, setCustomOpen] = useState(false);
+
+  function activePreset(): DatePreset {
+    if (customOpen) return "custom";
+    for (const p of DATE_PRESETS) {
+      if (p.value === "custom") continue;
+      const r = presetRange(p.value);
+      if (r && r.from === from && r.to === to) return p.value;
+    }
+    return "custom";
+  }
+
+  function pickPreset(p: DatePreset) {
+    const r = presetRange(p);
+    setCustomOpen(p === "custom");
+    if (r) set(r);
+  }
+
   if (error && !report) {
     return (
       <div className="stack">
@@ -64,10 +82,19 @@ function StudentTimeline() {
                   description={<>{report.grade !== null && <>{gradeLabel(report.grade)} · </>}Games and assignments your classes did</>}
                   action={<Link className="btn btn-light" href="/teacher/reports">All class reports</Link>} />
       <form className="report-filters" onSubmit={(e) => e.preventDefault()}>
-        <FloatingInput id="st-from" label="From" type="date" floated value={from} max={to}
-                       onChange={(e) => e.target.value && set({ from: e.target.value })} />
-        <FloatingInput id="st-to" label="To" type="date" floated value={to} min={from}
-                       onChange={(e) => e.target.value && set({ to: e.target.value })} />
+        <div className="date-presets">
+          {DATE_PRESETS.map((p) => (
+            <button key={p.value} type="button"
+                    className={"btn btn-sm" + (activePreset() === p.value ? " btn-primary" : " btn-light")}
+                    onClick={() => pickPreset(p.value)}>{p.label}</button>
+          ))}
+        </div>
+        {activePreset() === "custom" && <>
+          <FloatingInput id="st-from" label="From" type="date" floated value={from} max={to}
+                         onChange={(e) => e.target.value && set({ from: e.target.value })} />
+          <FloatingInput id="st-to" label="To" type="date" floated value={to} min={from}
+                         onChange={(e) => e.target.value && set({ to: e.target.value })} />
+        </>}
       </form>
       <LevelCard url={"/api/v1/reports/students/" + userId + "/level"} title={report.name + "'s level"} />
       <AdjustmentsCard studentId={userId} name={report.name} />

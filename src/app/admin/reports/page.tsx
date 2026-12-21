@@ -11,7 +11,7 @@ import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError, downloadFile } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
 import { isSchoolAdmin, useMe } from "@/lib/me";
-import { defaultRange, NEEDS_HELP_BELOW, percentTone, rangeQuery, SchoolReport, withQuery } from "@/lib/reports";
+import { DATE_PRESETS, DatePreset, defaultRange, NEEDS_HELP_BELOW, percentTone, presetRange, rangeQuery, SchoolReport, withQuery } from "@/lib/reports";
 
 export default function SchoolReportsRoute() {
   return (
@@ -78,6 +78,24 @@ function SchoolReports() {
     router.replace("/admin/reports?" + new URLSearchParams({ from, to, ...next }).toString(), { scroll: false });
   }
 
+  const [customOpen, setCustomOpen] = useState(false);
+
+  function activePreset(): DatePreset {
+    if (customOpen) return "custom";
+    for (const p of DATE_PRESETS) {
+      if (p.value === "custom") continue;
+      const r = presetRange(p.value);
+      if (r && r.from === from && r.to === to) return p.value;
+    }
+    return "custom";
+  }
+
+  function pickPreset(p: DatePreset) {
+    const r = presetRange(p);
+    setCustomOpen(p === "custom");
+    if (r) set(r);
+  }
+
   async function download(kind: "csv" | "xlsx") {
     try {
       await downloadFile(withQuery("/api/v1/reports/school/report." + kind, query), "School report." + kind);
@@ -99,10 +117,19 @@ function SchoolReports() {
                     <button type="button" className="btn btn-light" onClick={() => download("xlsx")}><Download aria-hidden="true" />Download Excel</button>
                   </div>} />
       <form className="report-filters" aria-label="Dates" onSubmit={(e) => e.preventDefault()}>
-        <FloatingInput id="sc-from" label="From" type="date" floated value={from} max={to}
-                       onChange={(e) => e.target.value && set({ from: e.target.value })} />
-        <FloatingInput id="sc-to" label="To" type="date" floated value={to} min={from}
-                       onChange={(e) => e.target.value && set({ to: e.target.value })} />
+        <div className="date-presets">
+          {DATE_PRESETS.map((p) => (
+            <button key={p.value} type="button"
+                    className={"btn btn-sm" + (activePreset() === p.value ? " btn-primary" : " btn-light")}
+                    onClick={() => pickPreset(p.value)}>{p.label}</button>
+          ))}
+        </div>
+        {activePreset() === "custom" && <>
+          <FloatingInput id="sc-from" label="From" type="date" floated value={from} max={to}
+                         onChange={(e) => e.target.value && set({ from: e.target.value })} />
+          <FloatingInput id="sc-to" label="To" type="date" floated value={to} min={from}
+                         onChange={(e) => e.target.value && set({ to: e.target.value })} />
+        </>}
       </form>
       <SchoolTabs tab={tab} setTab={setTab} />
       {tab === "usage" && <div id="sc-panel" role="tabpanel" aria-labelledby="sc-tab-usage"><UsagePanel from={from} to={to} /></div>}

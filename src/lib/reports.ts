@@ -130,6 +130,26 @@ export function defaultRange(today: Date = new Date()): { from: string; to: stri
   return { from: isoDay(from), to: isoDay(today) };
 }
 
+export type DatePreset = "today" | "yesterday" | "week" | "month" | "custom";
+export const DATE_PRESETS: { value: DatePreset; label: string }[] = [
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+  { value: "week", label: "Week" },
+  { value: "month", label: "Month" },
+  { value: "custom", label: "Custom" },
+];
+
+export function presetRange(preset: DatePreset, today: Date = new Date()): { from: string; to: string } | null {
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  switch (preset) {
+    case "today": return { from: isoDay(t), to: isoDay(t) };
+    case "yesterday": { const y = new Date(t); y.setDate(y.getDate() - 1); return { from: isoDay(y), to: isoDay(y) }; }
+    case "week": { const w = new Date(t); w.setDate(w.getDate() - 6); return { from: isoDay(w), to: isoDay(t) }; }
+    case "month": { const m = new Date(t); m.setDate(m.getDate() - 29); return { from: isoDay(m), to: isoDay(t) }; }
+    case "custom": return null;
+  }
+}
+
 /** {@code from=…&to=…} for the API, leaving out a day that is not a date. */
 export function rangeQuery(range: { from?: string; to?: string }): string {
   const u = new URLSearchParams();
