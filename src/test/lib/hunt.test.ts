@@ -423,7 +423,7 @@ describe("Fossil Hunt: what the screens say", () => {
 
 describe("the Deduction games' consent", () => {
   it("is a category of its own, with its own switch and its own yes", () => {
-    expect(CONSENT_CATEGORIES.map((c) => c.value)).toEqual(["COMBAT", "TAKE", "DEDUCTION"]);
+    expect(CONSENT_CATEGORIES.map((c) => c.value)).toEqual(["COMBAT", "TAKE", "DEDUCTION", "RANDOM_REWARD", "PROFILE"]);
     const c = consentCategory("DEDUCTION");
     expect(c.label).toBe("Deduction games");
     expect(gamesList(c)).toBe("Fossil Hunt and Trust No One");

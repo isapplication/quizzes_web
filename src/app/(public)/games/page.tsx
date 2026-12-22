@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ModeGrid } from "@/components/site/SiteBits";
 import { LIVE_MODES } from "@/lib/siteFeatures";
+import { FEATURE_HELP } from "@/lib/howToPlay";
 
 export const metadata: Metadata = {
   title: "Games",
@@ -62,12 +63,25 @@ export default function Games() {
           <div style={{ marginTop: 32 }}>
             <div className="sec-head"><h3>How consent works</h3></div>
             <ol className="steps-list">
-              <li><strong>School enables the category</strong> — a school admin turns on Combat, Take or Deduction in the school settings. Off by default.</li>
+              <li><strong>School enables the category</strong> — a school admin turns on Combat, Take, Deduction, Prize packs or Student profiles in the school settings. Off by default.</li>
               <li><strong>Staff record consent</strong> — the school asks for a parent&apos;s permission in its usual way, and a teacher or school admin records it for each student. From a grade the school chooses, students can agree for themselves, and staff record that too.</li>
               <li><strong>No one is left out</strong> — a student without consent still plays the same questions for the same points, with the ordinary quiz look on their own device. The class is not told.</li>
               <li><strong>Can be withdrawn any time</strong> — a parent or student can ask the school, and a teacher or school admin removes the consent. It applies from the student&apos;s next game.</li>
             </ol>
           </div>
+        </div>
+      </section>
+
+      <section id="rewards">
+        <div className="wrap">
+          <div className="sec-head"><span className="eyebrow">Rewards and profiles</span><h2>Free, earned by playing</h2><p>Always free and cosmetic only. A school switches each one on, and each student needs a yes on file.</p></div>
+          <div className="cards">{FEATURE_HELP.map((f) => (
+            <div key={f.category} className="card">
+              <h3>{f.title}</h3>
+              <p>{f.summary}</p>
+              <ul>{f.points.map((p) => <li key={p}>{p}</li>)}</ul>
+            </div>
+          ))}</div>
         </div>
       </section>
 

@@ -429,3 +429,45 @@ export function demoScenesOfGame(mode: string, confidence: boolean): Scene[] {
   if (confidence && mode === "CLASSIC") return demoScenes("CONFIDENCE");
   return demoScenes(mode in HOW_TO_PLAY ? (mode as ModeChoice) : "CLASSIC");
 }
+
+/**
+ * Help for the two features behind the RANDOM_REWARD and PROFILE consent categories
+ * (quiz-docs/docs/consent-gated-games-items-6-8-plan.md). They are not game modes, so they sit beside HOW_TO_PLAY,
+ * not inside it; the teacher's "Every way to play" page and the public games page both show them.
+ */
+export interface FeatureHelp {
+  /** The consent category that gates it. */
+  category: "RANDOM_REWARD" | "PROFILE";
+  title: string;
+  /** What it is, in two plain, kind sentences. */
+  summary: string;
+  /** Short lines: what is always true of it. */
+  points: string[];
+}
+
+export const FEATURE_HELP: FeatureHelp[] = [
+  {
+    category: "RANDOM_REWARD",
+    title: "Prize packs and the prize wheel",
+    summary: "After a live game a student has finished, they may get a free prize pack or a spin of the prize wheel. "
+      + "It holds one cosmetic item to wear, like a badge or a frame.",
+    points: [
+      "Always free: packs and spins are earned by playing, and are never bought or sold.",
+      "Cosmetic only: an item changes how a student looks, never their points, time or grades.",
+      "Opened privately on the student's own device, so the class is never told who got what.",
+      "A school switches it on, and each student needs a yes on file. Without one, the student plays as usual.",
+    ],
+  },
+  {
+    category: "PROFILE",
+    title: "Student profiles",
+    summary: "A profile is a small page a student can choose to share with their own school: their character, what "
+      + "they wear, their badges and a tagline picked from a short list.",
+    points: [
+      "Shared only inside the school, never on the open internet or in a search engine.",
+      "Hidden until the student chooses to share it.",
+      "Never shows scores, rank against classmates, contact details or anything about other students.",
+      "A school switches it on, and each student needs a yes on file.",
+    ],
+  },
+];
