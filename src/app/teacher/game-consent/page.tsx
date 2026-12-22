@@ -113,8 +113,10 @@ function GameConsent() {
       <PageHeader title="Consent games: who has said yes"
                   description="Games a student sees only once someone has said yes for them. A yes is for one kind of game." />
       <p className="muted">
-        Record a yes here when a parent tells you, or when a student old enough to decide for themselves says so. A yes
-        can be taken back at any time, by you or by them, and a yes for one kind of game is not a yes for another.
+        Record a yes here when a parent tells you, or when a student old enough to decide for themselves says so. Those
+        students can also say yes themselves, under My yes or no on their home page. A yes can be taken back at any time,
+        by you or by the student. If you take it back, only staff can put it back. A yes for one kind of game is not a
+        yes for another.
       </p>
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <label htmlFor="consent-category" style={{ fontWeight: 600 }}>Kind of game</label>

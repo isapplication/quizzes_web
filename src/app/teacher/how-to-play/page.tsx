@@ -13,7 +13,7 @@ import { api, ApiError } from "@/lib/api";
 import { allowedGames, GAME_WORDS } from "@/lib/arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, demoScenes, FEATURE_HELP, HOW_TO_PLAY } from "@/lib/howToPlay";
+import { arcadeHowTo, arcadeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY } from "@/lib/howToPlay";
 import { useMe } from "@/lib/me";
 import { serverMode } from "@/lib/presentationPreset";
 
@@ -159,7 +159,7 @@ function WaysToPlay() {
       <p className="muted" style={{ margin: 0 }}>
         These are not games to host. A school switches each one on in its settings, and each student needs a yes on file.
       </p>
-      {FEATURE_HELP.map((f) => (
+      {[...FEATURE_HELP, CHOICE_HELP].map((f) => (
         <section key={f.category} className="card stack con-stack-sm" aria-labelledby={"feature-" + f.category}>
           <h3 id={"feature-" + f.category} style={{ margin: 0 }}>{f.title}</h3>
           <p style={{ margin: 0 }}>{f.summary}</p>

@@ -479,3 +479,18 @@ export const FEATURE_HELP: FeatureHelp[] = [
     ],
   },
 ];
+
+/** Help for the student's own yes or no (/choices), which every consent category shares; on the teacher's page only. */
+export const CHOICE_HELP = {
+  category: "CHOICES",
+  title: "Students say yes or no themselves",
+  summary: "On their home page, under My yes or no, students see each kind of consent game or extra your school has on for "
+    + "their grade, and choose.",
+  points: [
+    "From the grade your school chooses, a student can say yes themselves. Younger students are told that a parent says "
+      + "yes, and a teacher records it.",
+    "Any student can take a yes back at any time, a parent's included.",
+    "If staff take a yes back, only staff can put it back.",
+    "Doing nothing means no. The student still plays every question, and the class is never told.",
+  ],
+};

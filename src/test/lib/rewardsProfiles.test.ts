@@ -48,7 +48,7 @@ describe("help for prize packs and student profiles", () => {
   });
 
   it("is shown on the teacher's help page and the public games page", () => {
-    expect(readFileSync("src/app/teacher/how-to-play/page.tsx", "utf8")).toContain("FEATURE_HELP.map");
+    expect(readFileSync("src/app/teacher/how-to-play/page.tsx", "utf8")).toContain("[...FEATURE_HELP, CHOICE_HELP].map");
     expect(readFileSync("src/app/(public)/games/page.tsx", "utf8")).toContain("FEATURE_HELP.map");
   });
 });

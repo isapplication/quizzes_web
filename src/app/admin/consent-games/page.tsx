@@ -120,7 +120,7 @@ function CategoryCard({ category, schoolName }: { category: ConsentCategoryInfo;
               {GRADES.map((g) => <option key={g} value={g}>{gradeWord(g)}</option>)}
               <option value={13}>Never: a parent always says yes</option>
             </select>
-            <span id={id + "-self-grade-hint"} className="muted">Below this grade a parent says yes, and a teacher records it.</span>
+            <span id={id + "-self-grade-hint"} className="muted">From this grade students choose on their own home page. Below it a parent says yes, and a teacher records it.</span>
           </div>
           {saved && <p className="muted" role="status">Saved.</p>}
         </>

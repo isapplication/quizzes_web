@@ -18,6 +18,7 @@ import { LearnPath } from "@/components/LearnPath";
 import { AvatarRequests } from "@/components/AvatarRequests";
 import { MyAvatar } from "@/components/MyAvatar";
 import { MyPrizes } from "@/components/Prizes";
+import { ChoicesCard } from "@/components/ChoicesCard";
 import { ProfileShelf } from "@/components/ProfileShelf";
 import { ClassLeagueCard } from "@/components/ClassLeagueCard";
 import { ClassWorldCard } from "@/components/ClassWorldCard";
@@ -828,6 +829,7 @@ function StudentHome() {
       <MyPrizes t={t} onOpened={() => setPrizesOpened((n) => n + 1)} />
       <MyAvatar heading={t("myAvatar")} refresh={prizesOpened} t={t} />
       <ProfileShelf t={t} />
+      <ChoicesCard t={t} />
       <SoloArcade heading={t("practiseOwn")} />
       <MySkills t={t} />
 

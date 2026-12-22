@@ -52,7 +52,7 @@ export default function Games() {
 
       <section className="tinted" id="consent">
         <div className="wrap">
-          <div className="sec-head"><span className="eyebrow">Consent-gated games</span><h2>Games behind a school switch</h2><p>Combat, take-from-others, and social-deduction games are behind a two-layer gate: the school turns on the category, then school staff record consent for each student.</p></div>
+          <div className="sec-head"><span className="eyebrow">Consent-gated games</span><h2>Games behind a school switch</h2><p>Combat, take-from-others, and social-deduction games are behind a two-layer gate: the school turns on the category, then each student needs a yes: from a parent, or from the student once they are old enough at that school.</p></div>
           <div className="cards">{CONSENT_GAMES.map((g) => (
             <div key={g.name} className="card">
               <span className="pill pill-sm">{g.cat}</span>
@@ -64,9 +64,9 @@ export default function Games() {
             <div className="sec-head"><h3>How consent works</h3></div>
             <ol className="steps-list">
               <li><strong>School enables the category</strong> — a school admin turns on Combat, Take, Deduction, Prize packs or Student profiles in the school settings. Off by default.</li>
-              <li><strong>Staff record consent</strong> — the school asks for a parent&apos;s permission in its usual way, and a teacher or school admin records it for each student. From a grade the school chooses, students can agree for themselves, and staff record that too.</li>
+              <li><strong>Each student needs a yes</strong> — the school asks for a parent&apos;s permission in its usual way, and a teacher or school admin records it for each student. From a grade the school chooses, students can say yes themselves on their home page.</li>
               <li><strong>No one is left out</strong> — a student without consent still plays the same questions for the same points, with the ordinary quiz look on their own device. The class is not told.</li>
-              <li><strong>Can be withdrawn any time</strong> — a parent or student can ask the school, and a teacher or school admin removes the consent. It applies from the student&apos;s next game.</li>
+              <li><strong>Can be withdrawn any time</strong> — a student takes their yes back on their home page, or a parent asks the school and a teacher or school admin removes it. It applies from the student&apos;s next game.</li>
             </ol>
           </div>
         </div>
