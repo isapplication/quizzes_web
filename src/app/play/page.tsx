@@ -13,6 +13,7 @@ import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { GameLook } from "@/components/live/GameLook";
 import { Buddy } from "@/components/live/LookArt";
 import { JoinHero } from "@/components/live/GameBits";
+import { identityOf, recallGame, rememberGame, type Seat } from "@/lib/playResume";
 import { unlockGameSound } from "@/lib/gameSound";
 import { suggestNickname } from "@/lib/nicknames";
 import { PatternPad } from "@/components/live/JoinExtras";
@@ -35,6 +36,8 @@ interface Joined {
   lookGrade: number | null;
   /** The player's built-in character (0 to 23); null or missing for none. */
   character?: number | null;
+  /** Whose seat this is in this tab (a user id or "guest"); never a name. Added when the seat is remembered. */
+  who?: string;
 }
 
 /** What the Quiz API says after the PIN: whose game it is and how this person can join it. */
@@ -61,22 +64,32 @@ interface JoinInfo {
 const MAX_MEMBERS = 5;
 
 /** A refreshed tab goes back into its game (the ticket lasts the lesson); one game per tab. */
-const SAVED = "quiz.play";
 
-function saved(pin: string): Joined | null {
+/** This tab's remembered game for the address: the PIN in it, or on a bare /play the one this tab last joined. */
+function saved(pin: string | null, who: string | null): Joined | null {
   try {
-    const raw = window.sessionStorage.getItem(SAVED);
-    const j = raw ? (JSON.parse(raw) as Joined) : null;
-    return j && j.pin === pin ? j : null;
+    return recallGame<Joined & Seat>(window.sessionStorage, pin, who);
   } catch {
     return null;
   }
 }
 
-function save(j: Joined | null) {
+/**
+ * Who this tab is: the signed-in user's id, "guest" when nobody is signed in, or null when /me cannot be reached. A seat
+ * is only restored for the identity it was saved under, so the next student on a shared device never lands in it.
+ */
+async function currentIdentity(): Promise<string | null> {
   try {
-    if (j) window.sessionStorage.setItem(SAVED, JSON.stringify(j));
-    else window.sessionStorage.removeItem(SAVED);
+    const me = await api<{ userId: string | null }>("/api/v1/me");
+    return identityOf(me.userId, true);
+  } catch (e) {
+    return e instanceof ApiError && (e.status === 401 || e.status === 403) ? identityOf(null, false) : null;
+  }
+}
+
+function save(j: Joined) {
+  try {
+    rememberGame(window.sessionStorage, j);
   } catch {
     // Storage blocked: a refresh asks for the PIN again.
   }
@@ -127,7 +140,7 @@ function Play() {
       setError(t("pinProblem"));
       return;
     }
-    const back = saved(clean);
+    const back = saved(clean, await currentIdentity());
     if (back) {
       setJoined(back);
       return;
@@ -178,8 +191,10 @@ function Play() {
           detailsToken: linkToken },
       });
       if (info.teamDevices !== "SHARED" && detailsBody(prompt, typed)) storeDetails(typed);
-      save(j);
-      setJoined(j);
+      const who = await currentIdentity();
+      const seat = who ? { ...j, who } : j;
+      save(seat);
+      setJoined(seat);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not join you to the game. Please try again.");
       // A wrong pattern: start again from an empty pad (the screen may also show a new one by now).
@@ -193,6 +208,13 @@ function Play() {
     setCharacter(loadCharacter());
     const p = params.get("pin");
     if (p) lookUp(p);
+    else {
+      // A bare /play after typing the PIN on this page: back into this tab's own game, unless it was left or has finished.
+      currentIdentity().then((who) => {
+        const back = saved(null, who);
+        if (back) setJoined(back);
+      });
+    }
     // Someone who came from their school's own system goes back to their dashboard there at the end.
     api<{ schoolSystemUrl: string | null }>("/api/v1/me").then((m) => setBackUrl(m.schoolSystemUrl)).catch(() => undefined);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -213,7 +235,8 @@ function Play() {
   if (joined) {
     return <PlayerGame url={joined.cometdUrl} pin={joined.pin} ticket={joined.ticket} name={joined.name}
                        quizTitle={joined.quizTitle} brand={joined.brand} lookGrade={joined.lookGrade} character={joined.character ?? null}
-                       backUrl={joined.guest ? null : backUrl} t={t} />;
+                       backUrl={joined.guest ? null : backUrl} t={t}
+                       onRejected={(message) => { setJoined(null); setInfo(null); setError(message); }} />;
   }
 
   return (

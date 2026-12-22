@@ -54,6 +54,7 @@ import {
   type PlayerTake, shieldText, takeLobbyLine,
 } from "@/lib/take";
 import { HuntPick, type HuntSent } from "@/components/live/HuntPick";
+import { forgetGame, markFinished, resumeAfterJoin } from "@/lib/playResume";
 import { CrewHints, CrewPhone, type CrewVoteSent, ShareHint } from "@/components/live/CrewPhone";
 import { StrikePick } from "@/components/live/StrikePick";
 import {
@@ -243,7 +244,7 @@ type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "
  * after the question closes the server says whether the answer was right and how many points it earned.
  */
 export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade = null, compact = false, backUrl = null,
-                            character = null, t = (key, vars) => translate("en", key, vars) }: {
+                            character = null, onRejected, t = (key, vars) => translate("en", key, vars) }: {
   url: string;
   pin: string;
   ticket: string;
@@ -258,6 +259,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   backUrl?: string | null;
   /** The player's built-in character (0 to 23) from the join page; the game server confirms it. Null for none. */
   character?: number | null;
+  /** Called when the game server refuses this seat (the game ended or expired): the page can offer the join page again. */
+  onRejected?: (message: string) => void;
   /**
    * Part run P23 phase 3: the student's own language for this screen's shared chrome (header, lobby). Defaults to
    * English; question text, the teacher's words and most question-type screens stay as written (later phases).
@@ -265,12 +268,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   t?: (key: Key, vars?: Record<string, string>) => string;
 }) {
   useOwnerBrand(brand);
+  const rejected = useRef(onRejected);
+  rejected.current = onRejected;
   const [myCharacter, setMyCharacter] = useState<number | null>(isCharacter(character) ? character : null);
   // Part run P15: the earned item the game server read from the ticket; drawn with the character.
   const [myItem, setMyItem] = useState<string | null>(null);
   // The game server may add a number to a guest's nickname to keep names different ("Sam 2").
   const [shownName, setShownName] = useState(name);
   const [view, setView] = useState<View>("connecting");
+  // The game has started (a refreshed or late-joining phone): the lobby's "game starts soon" text is for before that.
+  const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<LiveStatus>("connecting");
   const [message, setMessage] = useState<string | null>(null);
   // Class questions (gap run row 9): the lists this player sees, and the answer to their last question or vote.
@@ -447,7 +454,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       setCrewReveal(c ? c.reveal : null);
     };
     switch (m.type) {
-      case "joined":
+      case "joined": {
+        const resume = resumeAfterJoin(m as Record<string, unknown>);
+        setRunning(resume.running);
         if (m.name) setShownName(String(m.name));
         if (isCharacter(m.character)) setMyCharacter(m.character);
         setMyItem(typeof m.item === "string" ? m.item : null);
@@ -497,23 +506,33 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           setWorldPositions((ws.positions ?? {}) as Record<string, [number, number]>);
           setWorldOpenDoors(Array.isArray(ws.openDoors) ? (ws.openDoors as string[]) : []);
           setView("world");
+        } else if (resume.view === "result") {
+          // Between questions: the question just closed, its answer and this player's result, as the game server kept them.
+          const cq = m.closedQuestion as unknown as Question;
+          setQuestion(cq);
+          shownQuestion.current = cq;
+          onMessage(m.closed as LiveMessage);
+          onMessage(m.result as LiveMessage);
         } else {
-          setView(m.phase === "PODIUM" ? "final" : "lobby");
+          setView(resume.view === "final" ? "final" : "lobby");
         }
         if (m.userId || m.playerId) myUserId.current = String(m.userId ?? m.playerId);
         break;
+      }
       case "team":
         // The teacher moved this player to another team in the lobby.
         setTeam(Number(m.team ?? 0));
         setTeamName((m.teamName as string) ?? null);
         break;
       case "intro":
+        setRunning(true);
         setIntro({ index: Number(m.index), total: Number(m.total),
           startsAt: m.startsAt != null ? Number(m.startsAt) : null, clip: m.clip === true });
         setResult(null);
         setView("intro");
         break;
       case "question":
+        setRunning(true);
         if (m.take !== undefined) tookIn(m.take, true);
         if (m.hunt !== undefined) huntIn(m.hunt);
         if (m.strike !== undefined) {
@@ -775,6 +794,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         }
         if (m.crew !== undefined) crewIn(m.crew);
         setFinal(m as unknown as Final);
+        // The game is over: this tab still shows its podium on a refresh, but a bare /play no longer returns here.
+        if (!compact) markFinished(window.sessionStorage);
         setScore(Number(m.score ?? 0));
         setView("final");
         break;
@@ -790,6 +811,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       case "error":
         setMessage(String(m.message));
         if (m.code === "join_refused" || m.code === "no_game") {
+          // A refused rejoin (the game ended, expired or no longer knows this seat): forget it and offer the join page.
+          if (!compact) forgetGame(window.sessionStorage);
+          rejected.current?.(String(m.message));
           setView("out");
           live.current?.close();
         }
@@ -812,7 +836,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setWorldEnded({ winnerId: String(m.winnerId ?? ""), winnerName: String(m.winnerName ?? "") });
         break;
     }
-  }, [powerUpTook]);
+  }, [powerUpTook, compact]);
 
   useEffect(() => {
     let connection: LiveConnection | null = null;
@@ -1062,7 +1086,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {!compact && <SoundToggle muted={muted} onToggle={toggle} compact />}
         {!compact && (
           <a className="gl-quiet" href="/home"
-             onClick={(e) => { if (!window.confirm(t("leaveConfirm"))) e.preventDefault(); }}>
+             onClick={(e) => { if (!window.confirm(t("leaveConfirm"))) e.preventDefault(); else forgetGame(window.sessionStorage); }}>
             {t("leaveGame")}
           </a>
         )}
@@ -1093,7 +1117,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {team > 0 && <TeamBadge team={team} name={teamName} big />}
             <div className="gl-card gl-waiting">
               <span className="gl-waiting-title">{title}</span>
-              <span>{t("lookForName")}<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
+              <span>{running ? t("nextComingUp") : t("lookForName")}<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
             </div>
             {powerUpsOn && (
               <p className="gl-card gl-boost-rule">
