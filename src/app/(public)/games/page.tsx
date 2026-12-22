@@ -9,14 +9,15 @@ export const metadata: Metadata = {
   description: LIVE_MODES.length + " live game modes for every classroom. Classic speed rounds, team play, accuracy tests, collaborative building, and consent-gated games for older students.",
 };
 
+/** What each game really does, in short: the teacher's help (HOW_TO_PLAY) is the long form. No game targets a classmate. */
 const CONSENT_GAMES = [
-  { name: "Monster Brawl", cat: "COMBAT", text: "Each right answer charges an attack. Pick a rival to strike. Last monster standing wins." },
-  { name: "Laser Tag", cat: "COMBAT", text: "Charge a laser with correct answers and aim at opponents. Shields regenerate over time." },
-  { name: "Strike & Shield", cat: "COMBAT", text: "Two teams. Right answers build your wall or strike theirs. The team with blocks left wins." },
-  { name: "Chest Quest", cat: "TAKE", text: "Find and collect chests on the board. Right answers let you grab — or steal from a rival." },
-  { name: "Code Breaker", cat: "TAKE", text: "Crack a code with correct answers. Race others to the vault, or steal their progress." },
-  { name: "Gem Rush", cat: "TAKE", text: "Mine gems with right answers. Guard your stash or raid someone else's." },
-  { name: "Fossil Hunt", cat: "DEDUCTION", text: "Dig for fossils. Right answers reveal clues. Deduce which grid cell hides the prize." },
+  { name: "Monster Brawl", cat: "COMBAT", text: "The whole class works on one cartoon monster. Every right answer takes its energy down. Empty the bar and the class wins." },
+  { name: "Laser Tag", cat: "COMBAT", text: "Teams light up targets on their own board with right answers. Lit targets stay lit, and nobody is tagged or out." },
+  { name: "Strike and Shield", cat: "COMBAT", text: "Two to six teams, each behind a wall of blocks. A right answer earns a pick: strike every other wall at once, or shield your own. A wall that falls goes straight back up." },
+  { name: "Chest Quest", cat: "TAKE", text: "A right answer opens one of three chests: gold, a double, or a take. A take collects a little from the whole class, never from one student." },
+  { name: "Code Breaker", cat: "TAKE", text: "A right answer earns credits and one guess at a code. Crack it for a take shared across the whole class. A wrong guess costs nothing." },
+  { name: "Gem Rush", cat: "TAKE", text: "A right answer is a choice: collect gems, put up a shield, or take a little from the whole class. Nobody is told who took." },
+  { name: "Fossil Hunt", cat: "DEDUCTION", text: "Everyone plays under a dinosaur name. Dig for fossils with right answers, and work out which dinosaur holds the Trickster card. A guess names a dinosaur, never a classmate." },
   { name: "Trust No One", cat: "DEDUCTION", text: "Play in a small crew under an alias. Share hints, then vote on which alias holds the Decoy card. A vote names an alias, never a classmate." },
 ];
 
@@ -52,7 +53,7 @@ export default function Games() {
 
       <section className="tinted" id="consent">
         <div className="wrap">
-          <div className="sec-head"><span className="eyebrow">Consent-gated games</span><h2>Games behind a school switch</h2><p>Combat, take-from-others, and social-deduction games are behind a two-layer gate: the school turns on the category, then each student needs a yes: from a parent, or from the student once they are old enough at that school.</p></div>
+          <div className="sec-head"><span className="eyebrow">Consent-gated games</span><h2>Games behind a school switch</h2><p>Combat, collect-and-take, and deduction games are behind a two-layer gate: the school turns on the category, then each student needs a yes: from a parent, or from the student once they are old enough at that school.</p></div>
           <div className="cards">{CONSENT_GAMES.map((g) => (
             <div key={g.name} className="card">
               <span className="pill pill-sm">{g.cat}</span>

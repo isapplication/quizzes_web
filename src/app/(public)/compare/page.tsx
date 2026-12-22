@@ -42,7 +42,7 @@ const SECTIONS: Section[] = [
       { feature: "Lecture / present", us: "Yes", kahoot: "Yes", blooket: "No", wayground: "Yes" },
       { feature: "Unplugged (no devices)", us: "Yes", kahoot: "Yes", blooket: "No", wayground: "No" },
       { feature: "Combat games", us: "3", kahoot: "No", blooket: "2", wayground: "1" },
-      { feature: "Take / steal games", us: "3", kahoot: "No", blooket: "3+", wayground: "No" },
+      { feature: "Collect-and-take games", us: "3", kahoot: "No", blooket: "3+", wayground: "No" },
       { feature: "Collaborative build", us: "Yes", kahoot: "5", blooket: "No", wayground: "No" },
       { feature: "Solo arcade", us: "Yes", kahoot: "No", blooket: "26", wayground: "No" },
       { feature: "Consent gate", us: "Yes", kahoot: "No", blooket: "No", wayground: "No" },
