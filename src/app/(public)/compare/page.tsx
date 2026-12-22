@@ -86,13 +86,13 @@ const SECTIONS: Section[] = [
   },
 ];
 
-const THEY_LEAD = [
-  { title: "Game mode count", text: "Blooket has 26 modes, Kahoot 17. We have " + LIVE_MODES.length + " and are building more." },
-  { title: "Shared class world", text: "Kahoot has Kahootopia — islands that grow as a class plays. On our roadmap." },
-  { title: "XP, levels and avatar items", text: "Blooket and Gimkit have deep avatar economies. We have the data model seeded but no UI yet." },
-  { title: "Desktop and mobile apps", text: "Kahoot and Wayground have native apps. We are web-only today." },
-  { title: "Interface languages", text: "Kahoot has 55+ languages. We support English, Arabic, Spanish and Hindi so far." },
-  { title: "Seasonal events", text: "Blooket and Kahoot run seasonal events. We plan events on a Gulf school calendar." },
+/** Where others are ahead. {@code planned}: it is on our roadmap page too, so the card may say so. */
+const THEY_LEAD: { title: string; text: string; planned: boolean }[] = [
+  { title: "Game mode count", text: "Blooket has 26 modes, Kahoot 17. We have " + LIVE_MODES.length + " and are building more.", planned: true },
+  { title: "Avatar collections", text: "Blooket and Gimkit have deep avatar economies. Ours is small on purpose: XP, levels and cosmetic items from free prize packs.", planned: false },
+  { title: "Desktop and mobile apps", text: "Kahoot and Wayground have native apps. We are web-only today.", planned: true },
+  { title: "Interface languages", text: "Kahoot has 55+ languages. We support English, Arabic, Spanish and Hindi so far.", planned: true },
+  { title: "Seasonal events", text: "Blooket and Kahoot run seasonal events. We have seasonal looks today, and plan events timed to the school calendar.", planned: true },
 ];
 
 function cls(val: string) {
@@ -156,7 +156,7 @@ export default function Compare() {
         <div className="wrap">
           <div className="sec-head"><span className="eyebrow">Honest look</span><h2>Where competitors lead today</h2><p>We believe in transparency. Here is where others are ahead — and what is on our roadmap.</p></div>
           <div className="cards">{THEY_LEAD.map((t) => (
-            <div key={t.title} className="card"><h3>{t.title}</h3><p>{t.text}</p><span className="pill pill-sm">On the roadmap</span></div>
+            <div key={t.title} className="card"><h3>{t.title}</h3><p>{t.text}</p>{t.planned && <span className="pill pill-sm">On the roadmap</span>}</div>
           ))}</div>
           <p style={{ textAlign: "center", marginTop: 32 }}><Link href="/roadmap" className="btn btn-outline">See the full roadmap →</Link></p>
         </div>

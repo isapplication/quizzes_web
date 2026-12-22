@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { LOCALES } from "@/lib/i18n";
-import { ARCADE_GAMES } from "@/lib/arcade";
+import { GAME_ROADMAP, type RoadmapItem } from "@/lib/roadmap";
 
 /**
  * What is not built yet.
@@ -19,10 +19,8 @@ export const metadata: Metadata = {
   description: "What IS Quiz is building next: question types, game features, school tools and longer-term plans, in the order we expect to reach them.",
 };
 
-type Item = { title: string; text: string };
-
 /** Teacher asks: the gaps teachers run into that nothing in the product covers yet. */
-const TIER_2: Item[] = [
+const TIER_2: RoadmapItem[] = [
   {
     title: "Match grid",
     text: "A matrix where students match rows to columns in one go. Categorise handles sorting into groups today, but not a full grid.",
@@ -41,24 +39,8 @@ const TIER_2: Item[] = [
   },
 ];
 
-/** Game engine: more of what already works, rather than new machinery. */
-const TIER_3: Item[] = [
-  {
-    title: "Holiday and end-of-term events",
-    text: "Challenges timed to the school calendar, with their own rewards. The monthly challenge and its picture themes are built; tying them to dates is not.",
-  },
-  {
-    title: "More arcade games",
-    text: `Tower defence, a runner, a puzzle. ${ARCADE_GAMES.length} themes run on the Arcade engine today: Oasis, Pearl dive and Caravan.`,
-  },
-  {
-    title: "More to build together",
-    text: "New goals for Build Together beyond the skyline, vault, climb, market and tower a class can already choose.",
-  },
-];
-
 /** The world: reaching schools the product cannot serve yet. */
-const TIER_4: Item[] = [
+const TIER_4: RoadmapItem[] = [
   {
     title: "More interface languages",
     text: `French, Urdu, Portuguese and more. ${LOCALES.length} ship today — ${LOCALES.map((l) => l.name).join(", ")} — with right-to-left already handled.`,
@@ -81,7 +63,7 @@ const TIER_4: Item[] = [
   },
 ];
 
-function CardGrid({ items }: { items: Item[] }) {
+function CardGrid({ items }: { items: RoadmapItem[] }) {
   return (
     <div className="cards">{items.map((item) => (
       <div key={item.title} className="card"><span className="pill pill-sm">Not built yet</span><h3>{item.title}</h3><p>{item.text}</p></div>
@@ -124,7 +106,7 @@ export default function Roadmap() {
             <h2>More of what already works</h2>
             <p>The engine behind the arcade, the class challenge and Build Together is built; these add to it.</p>
           </div>
-          <CardGrid items={TIER_3} />
+          <CardGrid items={GAME_ROADMAP} />
         </div>
       </section>
 

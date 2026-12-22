@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ModeGrid } from "@/components/site/SiteBits";
 import { LIVE_MODES } from "@/lib/siteFeatures";
 import { FEATURE_HELP } from "@/lib/howToPlay";
+import { GAME_ROADMAP } from "@/lib/roadmap";
 
 export const metadata: Metadata = {
   title: "Games",
@@ -19,15 +20,6 @@ const CONSENT_GAMES = [
   { name: "Gem Rush", cat: "TAKE", text: "A right answer is a choice: collect gems, put up a shield, or take a little from the whole class. Nobody is told who took." },
   { name: "Fossil Hunt", cat: "DEDUCTION", text: "Everyone plays under a dinosaur name. Dig for fossils with right answers, and work out which dinosaur holds the Trickster card. A guess names a dinosaur, never a classmate." },
   { name: "Trust No One", cat: "DEDUCTION", text: "Play in a small crew under an alias. Share hints, then vote on which alias holds the Decoy card. A vote names an alias, never a classmate." },
-];
-
-const COMING_SOON = [
-  "Power-ups (extra time, 50/50, freeze, shield)",
-  "Mini-games between questions",
-  "Seasonal events and limited-time themes",
-  "XP, levels and cosmetic rewards",
-  "More collaboration themes (space station, garden, aquarium)",
-  "More arcade solo games",
 ];
 
 export default function Games() {
@@ -89,8 +81,8 @@ export default function Games() {
       <section>
         <div className="wrap">
           <div className="sec-head"><span className="eyebrow">On the roadmap</span><h2>Coming soon</h2></div>
-          <div className="cards">{COMING_SOON.map((item) => (
-            <div key={item} className="card"><p>{item}</p></div>
+          <div className="cards">{GAME_ROADMAP.map((item) => (
+            <div key={item.title} className="card"><h3>{item.title}</h3><p>{item.text}</p></div>
           ))}</div>
           <p style={{ marginTop: 20 }}><Link href="/roadmap" className="btn btn-outline">See the full roadmap →</Link></p>
         </div>
