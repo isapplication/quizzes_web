@@ -8,7 +8,7 @@ import "@/theme/seasonal.css";
 /**
  * The chrome's decorative seasonal accent: a rich winter scene for Christmas (snow, Santa's sleigh, string lights,
  * trees, cabin, snowman), drifting bats and bobbing pumpkins for Halloween (playful, never scary) — nothing for
- * Product. Fixed, behind interaction (pointer-events none) and hidden from assistive tech; skips motion under
+ * Product. Fixed, behind the page's content (seasonal.css) and hidden from assistive tech; skips motion under
  * prefers-reduced-motion (seasonal.css).
  *
  * Mount once per chrome surface (SiteChrome's PublicShell/public layout, AppFrame) — never on a live game screen:
@@ -25,6 +25,7 @@ export function SeasonalDecor() {
         {theme.decoration === "snow" ? <WinterWonderland options={options} /> : <Spooky />}
       </div>
       {lights && <StringLights />}
+      {theme.decoration === "snow" && options.music && <SeasonalMusic />}
     </>
   );
 }
@@ -66,7 +67,6 @@ function WinterWonderland({ options }: { options: SiteThemeOptions }) {
           <span className="season-scene-el" style={{ right: "32%" }}><StockingArt size={28} /></span>
         </>
       )}
-      {options.music && <SeasonalMusic />}
     </>
   );
 }
