@@ -40,6 +40,7 @@ import { CalculatorButton } from "@/components/Calculator";
 import { questionSpeech, ReadAloudButton, useAutoRead } from "@/lib/readAloud";
 import type { ShownBrand } from "@/lib/me";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
+import { GamePrize } from "@/components/Prizes";
 import { isCharacter } from "@/lib/characters";
 import { type Key, translate } from "@/lib/i18n";
 import { Skyline } from "@/components/live/Skyline";
@@ -244,7 +245,7 @@ type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "
  * after the question closes the server says whether the answer was right and how many points it earned.
  */
 export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade = null, compact = false, backUrl = null,
-                            character = null, onRejected, t = (key, vars) => translate("en", key, vars) }: {
+                            character = null, onRejected, prizeGameId = null, t = (key, vars) => translate("en", key, vars) }: {
   url: string;
   pin: string;
   ticket: string;
@@ -259,6 +260,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   backUrl?: string | null;
   /** The player's built-in character (0 to 23) from the join page; the game server confirms it. Null for none. */
   character?: number | null;
+  /** A signed-in player's game: when it ends, their own screen asks the Quiz API for a prize from it. Null for a guest. */
+  prizeGameId?: string | null;
   /** Called when the game server refuses this seat (the game ended or expired): the page can offer the join page again. */
   onRejected?: (message: string) => void;
   /**
@@ -1480,6 +1483,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {huntOpened && <p className="hunt-note" role="status">{huntOpened}</p>}
             {/* Trust No One: a game that ended inside a round says how that round came out, in one line (C6.6). */}
             {shownCrew && crewFinal && <p className="hunt-note" role="status">{crewFinalLine(crewFinal)}</p>}
+            {prizeGameId && !compact && <GamePrize gameId={prizeGameId} t={t} />}
             {backUrl && <a className="gl-btn gl-btn-big" href={backUrl}>Back to my dashboard</a>}
           </div>
         )}

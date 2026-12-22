@@ -15,6 +15,16 @@ export default function GameConsentPage() {
   );
 }
 
+/** How many prizes the class has earned and opened: two counts, never who or what. */
+function PrizeCount({ classCode }: { classCode: string }) {
+  const [count, setCount] = useState<{ earned: number; opened: number } | null>(null);
+  useEffect(() => {
+    api<{ earned: number; opened: number }>("/api/v1/prizes/classes/" + encodeURIComponent(classCode)).then(setCount).catch(() => undefined);
+  }, [classCode]);
+  if (!count) return null;
+  return <p>Prizes in this class: <strong>{count.earned}</strong> earned, <strong>{count.opened}</strong> opened.</p>;
+}
+
 /** One student of the class, with whether someone has said yes for them (consent-gated-games-plan.md C1.2). */
 interface StudentConsent {
   userId: string;
@@ -120,6 +130,7 @@ function GameConsent() {
       <p id="consent-category-about" className="muted">
         {info.label}: {gamesList(info)}. {info.covers && <>{info.covers} </>}{info.withYes} {info.withoutYes}
       </p>
+      {category === "RANDOM_REWARD" && classCode && <PrizeCount key={classCode} classCode={classCode} />}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {!students && !error && <LoadingState rows={4} label="Loading the class" />}
       {students && students.length === 0 && <EmptyState title="No students yet">This class has no students yet.</EmptyState>}

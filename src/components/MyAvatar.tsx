@@ -5,14 +5,22 @@ import { api, ApiError, fetchBlobUrl } from "@/lib/api";
 import { Avatar, lockedText } from "@/lib/avatarItems";
 import { photoProblem, photoText, PhotoStatus } from "@/lib/avatarPhoto";
 import { CHARACTERS } from "@/lib/characters";
+import { type Key, translate } from "@/lib/i18n";
+import { cannotWear, prizeName } from "@/lib/prizeItems";
+import { PrizeArt } from "@/components/Prizes";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 
 /**
  * Gap 37: "My avatar" on a student's home: pick a character and wear one item earned by learning (level, skills mastered, goals
  * reached). Items are never bought. Locked items say how to earn them.
  */
-/** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
-export function MyAvatar({ heading = "My avatar" }: { heading?: string } = {}) {
+/**
+ * {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. {@code t}: for
+ * the items from prize packs. {@code refresh}: changes when the student has just opened a prize, so it can be worn at once.
+ */
+export function MyAvatar({ heading = "My avatar", refresh = 0, t = (key, vars) => translate("en", key, vars) }: {
+  heading?: string; refresh?: number; t?: (key: Key, vars?: Record<string, string>) => string;
+} = {}) {
   const id = useId();
   const [saved, setSaved] = useState<Avatar | null>(null);
   const [character, setCharacter] = useState(0);
@@ -26,6 +34,10 @@ export function MyAvatar({ heading = "My avatar" }: { heading?: string } = {}) {
     api<Avatar>("/api/v1/me/avatar").then((a) => { setSaved(a); setCharacter(a.character); setItem(a.item); })
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your avatar."));
   }, []);
+  // What is being chosen stays as it is; only the list of items is read again.
+  useEffect(() => {
+    if (refresh > 0) api<Avatar>("/api/v1/me/avatar").then(setSaved).catch(() => undefined);
+  }, [refresh]);
   // The student's own picture is shown (as a blob, with their own sign-in) once a teacher has approved it.
   useEffect(() => {
     if (status !== "APPROVED") { setPhoto(null); return; }
@@ -118,6 +130,24 @@ export function MyAvatar({ heading = "My avatar" }: { heading?: string } = {}) {
               </label>
             ))}
           </fieldset>
+          {/* The same choice as the list above (one item at a time), so the same radio group. */}
+          {saved.prizes && (
+            <fieldset className="practice-choices">
+              <legend>{t("prizeItems")}</legend>
+              <div className="prize-choices">
+                {saved.prizes.map((p) => (
+                  <label key={p.key} className="check">
+                    <input type="radio" name={id + "-i"} checked={item === p.key} onChange={() => { setItem(p.key); setNote(null); }} />
+                    <PrizeArt prizeKey={p.key} size={36} />
+                    <span>{prizeName(p, t)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <p role="status" className="prize-note">
+            {cannotWear(item, CHARACTERS[character].name) && t("prizeNoGlasses", { character: CHARACTERS[character].name })}
+          </p>
         </>
       )}
       {saved && (

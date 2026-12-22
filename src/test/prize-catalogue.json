@@ -1,0 +1,182 @@
+[
+ {
+  "code": "BEANIE",
+  "rarity": "COMMON",
+  "colours": [
+   "LEMON_YELLOW",
+   "OCEAN_BLUE",
+   "PLUM_PURPLE"
+  ]
+ },
+ {
+  "code": "SPORTS_CAP",
+  "rarity": "COMMON",
+  "colours": [
+   "MINT_GREEN",
+   "CORAL_RED",
+   "NAVY_BLUE"
+  ]
+ },
+ {
+  "code": "HEADBAND",
+  "rarity": "COMMON",
+  "colours": [
+   "SKY_BLUE",
+   "SUNSET_ORANGE",
+   "FOREST_GREEN"
+  ]
+ },
+ {
+  "code": "PARTY_HAT",
+  "rarity": "COMMON",
+  "colours": [
+   "LILAC",
+   "TEAL",
+   "COCOA_BROWN"
+  ]
+ },
+ {
+  "code": "ROUND_GLASSES",
+  "rarity": "COMMON",
+  "colours": [
+   "LEMON_YELLOW",
+   "OCEAN_BLUE",
+   "PLUM_PURPLE"
+  ]
+ },
+ {
+  "code": "MEDAL",
+  "rarity": "COMMON",
+  "colours": [
+   "MINT_GREEN",
+   "CORAL_RED",
+   "NAVY_BLUE"
+  ]
+ },
+ {
+  "code": "FLOWER",
+  "rarity": "COMMON",
+  "colours": [
+   "SKY_BLUE",
+   "SUNSET_ORANGE",
+   "FOREST_GREEN"
+  ]
+ },
+ {
+  "code": "BOOK",
+  "rarity": "COMMON",
+  "colours": [
+   "LILAC",
+   "TEAL",
+   "COCOA_BROWN"
+  ]
+ },
+ {
+  "code": "STAR_GLASSES",
+  "rarity": "UNCOMMON",
+  "colours": [
+   "LEMON_YELLOW",
+   "OCEAN_BLUE",
+   "PLUM_PURPLE"
+  ]
+ },
+ {
+  "code": "RIBBON_ROSETTE",
+  "rarity": "UNCOMMON",
+  "colours": [
+   "MINT_GREEN",
+   "CORAL_RED",
+   "NAVY_BLUE"
+  ]
+ },
+ {
+  "code": "BALLOONS",
+  "rarity": "UNCOMMON",
+  "colours": [
+   "SKY_BLUE",
+   "SUNSET_ORANGE",
+   "FOREST_GREEN"
+  ]
+ },
+ {
+  "code": "PENCIL",
+  "rarity": "UNCOMMON",
+  "colours": [
+   "LILAC",
+   "TEAL",
+   "COCOA_BROWN"
+  ]
+ },
+ {
+  "code": "PAINTBRUSH",
+  "rarity": "UNCOMMON",
+  "colours": [
+   "LEMON_YELLOW",
+   "OCEAN_BLUE",
+   "PLUM_PURPLE"
+  ]
+ },
+ {
+  "code": "HEADPHONES",
+  "rarity": "UNCOMMON",
+  "colours": [
+   "MINT_GREEN",
+   "CORAL_RED",
+   "NAVY_BLUE"
+  ]
+ },
+ {
+  "code": "SUN_PIN",
+  "rarity": "UNCOMMON",
+  "colours": [
+   "LEMON_YELLOW",
+   "SUNSET_ORANGE",
+   "BRICK_RED"
+  ]
+ },
+ {
+  "code": "PAPER_PLANE",
+  "rarity": "UNCOMMON",
+  "colours": [
+   "LILAC",
+   "TEAL",
+   "COCOA_BROWN"
+  ]
+ },
+ {
+  "code": "LITTLE_WINGS",
+  "rarity": "RARE",
+  "colours": [
+   "LEMON_YELLOW",
+   "OCEAN_BLUE",
+   "PLUM_PURPLE"
+  ]
+ },
+ {
+  "code": "LITTLE_ROBOT",
+  "rarity": "RARE",
+  "colours": [
+   "MINT_GREEN",
+   "CORAL_RED",
+   "NAVY_BLUE"
+  ]
+ },
+ {
+  "code": "TELESCOPE",
+  "rarity": "RARE",
+  "colours": [
+   "SKY_BLUE",
+   "SUNSET_ORANGE",
+   "FOREST_GREEN"
+  ]
+ },
+ {
+  "code": "SMALL_CLOUD",
+  "rarity": "RARE",
+  "colours": [
+   "LILAC",
+   "TEAL",
+   "COCOA_BROWN"
+  ]
+ }
+]

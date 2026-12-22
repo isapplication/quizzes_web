@@ -17,6 +17,7 @@ import { MyCourses, TeacherCourses } from "@/components/Courses";
 import { LearnPath } from "@/components/LearnPath";
 import { AvatarRequests } from "@/components/AvatarRequests";
 import { MyAvatar } from "@/components/MyAvatar";
+import { MyPrizes } from "@/components/Prizes";
 import { ClassLeagueCard } from "@/components/ClassLeagueCard";
 import { ClassWorldCard } from "@/components/ClassWorldCard";
 import { MyChallenge } from "@/components/MyChallenge";
@@ -773,6 +774,7 @@ function StudentHome() {
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<MyResult[] | null>(null);
+  const [prizesOpened, setPrizesOpened] = useState(0);
   // Part run P23: the student's language for their own part of the home; the menu around it stays as it is.
   const { locale, setLocale, t } = useLocale({ applyToPage: false });
 
@@ -822,7 +824,8 @@ function StudentHome() {
       <ClassWorldCard singular={t("classWorld")} plural={t("classWorlds")} />
       <LearnPath heading={t("learnPath")} />
       <MyGoals heading={t("myGoals")} />
-      <MyAvatar heading={t("myAvatar")} />
+      <MyPrizes t={t} onOpened={() => setPrizesOpened((n) => n + 1)} />
+      <MyAvatar heading={t("myAvatar")} refresh={prizesOpened} t={t} />
       <SoloArcade heading={t("practiseOwn")} />
       <MySkills t={t} />
 

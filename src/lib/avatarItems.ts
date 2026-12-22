@@ -4,9 +4,12 @@
  * The keys here must match the API's list (`AvatarItems`).
  */
 import type { Piece } from "./characters";
+import type { Prize } from "./prizes";
 
 export interface ItemView { key: string; name: string; how: string; unlocked: boolean }
-export interface Avatar { character: number; item: string | null; items: ItemView[]; photo?: string | null }
+export interface Avatar { character: number; item: string | null; items: ItemView[]; photo?: string | null;
+  /** The prize pack items owned, wearable like the earned ones; absent for a student with none to see. */
+  prizes?: Prize[] }
 
 const path = (d: string, fill?: Piece["fill"], outline = true): Piece =>
   ({ tag: "path", attrs: { d }, fill, stroke: outline ? "ink" : undefined });
@@ -24,7 +27,7 @@ export const ITEM_ART: Record<string, Piece[]> = {
 
 /** The pieces to draw for an item key; nothing for none or an unknown key. */
 export function itemPieces(key: string | null | undefined): Piece[] {
-  return key ? ITEM_ART[key] ?? [] : [];
+  return key && Object.hasOwn(ITEM_ART, key) ? ITEM_ART[key] : [];
 }
 
 export function lockedText(i: ItemView): string {

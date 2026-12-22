@@ -152,6 +152,13 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
     if (gated) setSignedInOnly(true);
   }, [gated]);
 
+  // The wheel switch is offered only in a school that has prizes on; without an answer it is not offered, and stays on.
+  const [prizesOn, setPrizesOn] = useState(false);
+  const [wheel, setWheel] = useState(true);
+  useEffect(() => {
+    api<{ on: boolean }>("/api/v1/prizes/school").then((r) => setPrizesOn(r.on)).catch(() => undefined);
+  }, []);
+
   // test: the same game, opened on the self-test page where the teacher plays as a few named test students first.
   async function host(test = false) {
     setStarting(true);
@@ -182,6 +189,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             : { grade: linkGrade === "" ? null : Number(linkGrade), course: linkCourse.trim() || null, requireLink },
           askDetails: unplugged || shared || !(askGrade || askCourse || askKey) ? null
             : { grade: askGrade, course: askCourse, key: askKey ? keyLabel.trim() || "Roll number" : null },
+          prizeWheel: prizesOn && !unplugged && !shared ? wheel : null,
           scoring: timedMode ? scoring : null,
           ranked: !canRank || places === "GRADE" ? null : places === "SHOW",
         },
@@ -478,6 +486,13 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
                 : "(off: their phone says the answer is in, and only your screen shows the right one)"}
             </span></span>
           </label>
+          {prizesOn && !shared && (
+            <label className="check">
+              <input type="checkbox" checked={wheel} onChange={(e) => setWheel(e.target.checked)} />
+              <span>Prize wheel at the end <span className="muted">(signed-in students with a yes on file spin on their own
+                device; off: they open a pack instead, with the same chances)</span></span>
+            </label>
+          )}
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             <label htmlFor="wrong-penalty">Pause after a wrong answer</label>
             <select id="wrong-penalty" value={wrongPenalty} onChange={(e) => setWrongPenalty(Number(e.target.value))}

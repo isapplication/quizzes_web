@@ -2634,3 +2634,30 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .qguide:popover-open { display: grid; }
 .qguide h3 { margin: 0 0 var(--space-2); }
 .qguide-score { margin-inline-start: auto; font-weight: 400; font-size: var(--text-sm); }
+
+/* Prize packs and the prize wheel (components/Prizes.tsx): theme colours only; a sign on each slice says what its colour does. */
+.prize-card { color: var(--text); background: var(--surface); min-inline-size: 0; max-inline-size: 100%; }
+.prize-card summary { color: var(--text); }
+.prize { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+.prize p { margin: 0; overflow-wrap: anywhere; }
+.prize svg { max-inline-size: 100%; block-size: auto; }
+.prize-got { font-size: var(--text-lg); font-weight: 700; }
+.prize-got:focus-visible { outline: 3px solid var(--pc); outline-offset: 4px; }
+.prize-odds-title { margin: 0 0 var(--space-1); font-size: var(--text-sm); }
+.prize-odds, .prize-owned { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-4); }
+.prize-owned, .prize-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: var(--space-2); }
+.prize-owned { padding-block-start: var(--space-2); }
+.prize-owned li { display: flex; align-items: center; gap: var(--space-2); }
+.prize-art { flex: none; }
+.prize-note:empty { display: none; }
+.prize-pack { fill: color-mix(in oklab, var(--pc) 22%, var(--surface)); stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; }
+.prize-pack path { fill: none; }
+.prize-slice { stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.prize-slice text { fill: var(--text); stroke: none; font-size: 20px; }
+.prize-common { fill: var(--surface); }
+.prize-uncommon { fill: color-mix(in oklab, var(--pc) 22%, var(--surface)); }
+.prize-rare { fill: color-mix(in oklab, var(--sc) 30%, var(--surface)); }
+.prize-pointer { fill: var(--text); }
+.prize-wheel-face { transform-origin: 100px 100px; }
+/* One steady turn that slows to its stop (SPIN_MS in the component); without motion the wheel is shown where it stops. */
+@media (prefers-reduced-motion: no-preference) { .prize-wheel-face { transition: rotate 3.4s cubic-bezier(0.2, 0.7, 0.2, 1); } }

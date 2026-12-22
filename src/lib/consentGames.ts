@@ -72,7 +72,7 @@ export const CONSENT_CATEGORIES: ConsentCategoryInfo[] = [
     label: "Prize packs and the prize wheel",
     games: ["Prize packs", "the prize wheel"],
     about: "After a live game a student has finished, they may get a free prize pack or a spin of the prize wheel. It "
-      + "holds one cosmetic item to wear, such as a badge or a frame. Packs and spins are earned by playing, never "
+      + "holds one cosmetic item to wear, such as a hat or a badge. Packs and spins are earned by playing, never "
       + "bought, never sold or traded, and they never hold points, time or anything that helps in a game. A student "
       + "opens theirs privately, and the class is never told who got what.",
     withYes: "A student sees their prize pack or wheel only once someone has said yes for them.",

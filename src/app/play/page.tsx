@@ -236,6 +236,7 @@ function Play() {
     return <PlayerGame url={joined.cometdUrl} pin={joined.pin} ticket={joined.ticket} name={joined.name}
                        quizTitle={joined.quizTitle} brand={joined.brand} lookGrade={joined.lookGrade} character={joined.character ?? null}
                        backUrl={joined.guest ? null : backUrl} t={t}
+                       prizeGameId={joined.guest ? null : joined.gameId}
                        onRejected={(message) => { setJoined(null); setInfo(null); setError(message); }} />;
   }
 

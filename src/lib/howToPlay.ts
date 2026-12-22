@@ -450,11 +450,15 @@ export const FEATURE_HELP: FeatureHelp[] = [
     category: "RANDOM_REWARD",
     title: "Prize packs and the prize wheel",
     summary: "After a live game a student has finished, they may get a free prize pack or a spin of the prize wheel. "
-      + "It holds one cosmetic item to wear, like a badge or a frame.",
+      + "It holds one cosmetic item to wear, like a hat or a badge.",
     points: [
       "Always free: packs and spins are earned by playing, and are never bought or sold.",
       "Cosmetic only: an item changes how a student looks, never their points, time or grades.",
-      "Opened privately on the student's own device, so the class is never told who got what.",
+      "One for each live game a student finishes, whatever their score. They can open three a day, and the rest wait.",
+      "The chances are shown before opening, and it is always something the student does not have yet.",
+      "Opened privately on the student's own device, so the class is never told who got what. A student who chooses to wear "
+        + "an item is seen wearing it in the next game, like any item.",
+      "The host picks the wheel or a pack for each game: the prize and the chances are the same.",
       "A school switches it on, and each student needs a yes on file. Without one, the student plays as usual.",
     ],
   },
