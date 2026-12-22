@@ -71,11 +71,16 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const taking = TAKE_MODES.includes(mode);
   // Fossil Hunt (C4): its own school switch and its own consent again, and the same rules as the collect-and-take games.
   // Each round the game deals a Trickster card, and a guess names a dinosaur, never a classmate.
-  const hunting = DEDUCTION_MODES.includes(mode);
+  const hunting = mode === "FOSSIL_HUNT";
+  // Trust No One (C6): the same Deduction switch and consent as Fossil Hunt. Crews of 4 to 6 share hints and vote on an
+  // alias; the right answer is shown after each question, so a hint can be checked against it.
+  const crewing = mode === "TRUST_NO_ONE";
+  // Either Deduction game.
+  const deducing = DEDUCTION_MODES.includes(mode);
   // A pick follows each fully right answer in these games, so the right answer is always shown.
-  const picking = taking || hunting || striking;
+  const picking = taking || hunting || striking || crewing;
   // Any kind of consent-gated game.
-  const gated = combat || taking || hunting;
+  const gated = combat || taking || deducing;
   const [monster, setMonster] = useState<MonsterKind>("BLOB");
   const [toughness, setToughness] = useState<ToughnessLevel>("NORMAL");
   // Classic and Team have a countdown, so the teacher picks how speed counts (wave 1, F4a). Thinking time is the default.
@@ -255,6 +260,17 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             guesses or names a classmate, and guesses stay secret until the round ends. A student without a yes still
             plays every question: their own device shows the ordinary quiz, they are never dealt the card, and the
             class is never told whose device it is.
+          </p>
+        )}
+        {crewing && (
+          <p className="muted" role="note">
+            Trust No One needs your school to have switched Deduction games on, and each student to have said yes to
+            them. Only signed-in students can join, because a consent belongs to a student. Each round the game puts
+            players in crews of 4 to 6 under aliases and deals one player in each crew a Decoy card. Players can share
+            a hint, and at the end of the round vote on which alias holds the Decoy: nobody votes on or names a
+            classmate, and votes stay secret until the round ends. The right answer is always shown after a question,
+            so a hint can be checked. A student without a yes still plays every question: their own device shows the
+            ordinary quiz, they are never dealt the card, and the class is never told whose device it is.
           </p>
         )}
         {brawling && (
@@ -558,6 +574,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
               {combat ? "(not for Monster Brawl or Laser Tag: a consent belongs to a signed-in student)"
                 : taking ? "(not for Chest Quest, Code Breaker or Gem Rush: a consent belongs to a signed-in student)"
                 : hunting ? "(not for Fossil Hunt: a consent belongs to a signed-in student)"
+                : crewing ? "(not for Trust No One: a consent belongs to a signed-in student)"
                 : "(players choose a nickname, no account needed)"}
             </span></span>
           </label>

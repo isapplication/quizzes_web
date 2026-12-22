@@ -204,7 +204,7 @@ describe("the classroom screen of Fossil Hunt", () => {
     expect(hostNextLabel({ ...klass, ends: true, revealed: true, reveal: found }, "Show the podium")).toBe("Show the podium");
     // The host screen takes its label from that one place, and the press is the ordinary "next".
     const source = readFileSync("src/components/live/HostScreen.tsx", "utf8");
-    expect(source).toMatch(/onClick=\{\(\) => send\("next"\)\}>\s*\{hostNextLabel\(hunt, lastQuestion \? finishLabel\(ranked, mode\) : "Next question"\)\}/);
+    expect(source).toMatch(/onClick=\{\(\) => send\("next"\)\}>\s*\{crewNextLabel\(crew, hostNextLabel\(hunt, lastQuestion \? finishLabel\(ranked, mode\) : "Next question"\)\)\}/);
   });
 
   it("names the Trickster's dinosaur when it was found, and says its paint crumbled", () => {

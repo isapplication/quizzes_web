@@ -221,7 +221,7 @@ export function TeamBadge({ team, name, big = false }: { team: number; name?: st
 export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
 export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY" | "EXPLORE"
-  | "MONSTER_BRAWL" | "LASER_TAG" | "CHEST_QUEST" | "CODE_BREAKER" | "GEM_RUSH" | "FOSSIL_HUNT" | "STRIKE_SHIELD";
+  | "MONSTER_BRAWL" | "LASER_TAG" | "CHEST_QUEST" | "CODE_BREAKER" | "GEM_RUSH" | "FOSSIL_HUNT" | "STRIKE_SHIELD" | "TRUST_NO_ONE";
 
 /**
  * The Combat games, which a school switches on and each student consents to (consent-gated-games-plan.md C2 and C5).
@@ -237,10 +237,11 @@ export const COMBAT_MODES: GameModeValue[] = ["MONSTER_BRAWL", "LASER_TAG", "STR
 export const TAKE_MODES: GameModeValue[] = ["CHEST_QUEST", "CODE_BREAKER", "GEM_RUSH"];
 
 /**
- * The deduction games (consent-gated-games-plan.md C4), behind their own school switch and their own consent. Each
- * round the game deals a "Trickster" card; a guess names a dinosaur, never a classmate.
+ * The deduction games (consent-gated-games-plan.md C4, C6), behind their own school switch and their own consent. Each
+ * round the game deals a card: the "Trickster" in Fossil Hunt, the "Decoy" in Trust No One. A guess or a vote names a
+ * dinosaur or an alias, never a classmate.
  */
-export const DEDUCTION_MODES: GameModeValue[] = ["FOSSIL_HUNT"];
+export const DEDUCTION_MODES: GameModeValue[] = ["FOSSIL_HUNT", "TRUST_NO_ONE"];
 
 /**
  * The game modes a teacher can host (wave2-contract.md, build-together-plan.md B16). Each card says what the mode
@@ -341,6 +342,14 @@ export const GAME_MODES: { value: GameModeValue; label: string; trains: string; 
     text: "Every right answer is a dig for fossils. Each round the game gives every player a dinosaur name and deals "
       + "one or a few of them a Trickster card; the class reads the dig site and guesses which dinosaur holds it. "
       + "A guess names a dinosaur, never a classmate, and stays secret until the round ends. "
+      + "Your school switches these games on, and each student says yes before they join.",
+  },
+  {
+    value: "TRUST_NO_ONE", label: "Trust No One", trains: "Quick recall, and weighing a hint", time: "10\u201320 min",
+    players: "4\u2013200 players, in crews of 4 to 6",
+    text: "Each round the game puts every player in a small crew under an alias and deals one player in each crew a Decoy "
+      + "card. Players can share a hint with their crew, and at the end of the round vote on which alias holds the Decoy. "
+      + "A vote names an alias, never a classmate, stays secret until the reveal, and a wrong vote costs nothing. "
       + "Your school switches these games on, and each student says yes before they join.",
   },
 ];

@@ -34,7 +34,7 @@ interface StudentConsent {
  * it back never deletes the record that it was there.
  *
  * A yes belongs to one kind of game: a yes for the Combat games is not a yes for the collect-and-take games or for the
- * deduction games, so the list is loaded again whenever the kind changes.
+ * deduction games (Fossil Hunt and Trust No One), so the list is loaded again whenever the kind changes.
  *
  * Nothing on this page changes a student's points, their report or what their classmates see. A student with no yes
  * plays every question of the game; only their own device looks different, and only their own device is told.

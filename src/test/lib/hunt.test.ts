@@ -404,7 +404,8 @@ describe("Fossil Hunt: what the screens say", () => {
     expect(note).toContain("Only signed-in students can join");
     expect(note).not.toMatch(FORBIDDEN);
     // The same forced rules as the collect-and-take games: signed-in only, and the right answer always shown.
-    expect(form).toContain("const gated = combat || taking || hunting;");
+    // Trust No One shares the Deduction switch and the rules, so the gate reads the Deduction modes as a group.
+    expect(form).toContain("const gated = combat || taking || deducing;");
     expect(form).toContain("showCorrect: unplugged ? null : picking || showCorrect");
   });
 
@@ -425,7 +426,7 @@ describe("the Deduction games' consent", () => {
     expect(CONSENT_CATEGORIES.map((c) => c.value)).toEqual(["COMBAT", "TAKE", "DEDUCTION"]);
     const c = consentCategory("DEDUCTION");
     expect(c.label).toBe("Deduction games");
-    expect(gamesList(c)).toBe("Fossil Hunt");
+    expect(gamesList(c)).toBe("Fossil Hunt and Trust No One");
   });
 
   it("says in plain words what a yes covers", () => {
@@ -436,7 +437,7 @@ describe("the Deduction games' consent", () => {
     expect(c.covers).toContain("guesses stay secret until the round ends");
     expect(c.about).toContain(c.covers ?? "missing");
     expect(c.withoutYes).toContain("still plays every question");
-    expect(c.withoutYes).toContain("never dealt the Trickster card");
+    expect(c.withoutYes).toContain("never dealt the Trickster or Decoy card");
     expect(c.withoutYes).toContain("the class is never told");
   });
 });

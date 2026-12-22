@@ -1265,3 +1265,43 @@
   .strike-opt { padding: 0.5em 0.25em; }
   .strike-opt-text { font-size: 0.78em; }
 }
+
+/* Trust No One (consent-gated-games-plan.md C6): a student's alias, crew, hints and vote, and the class's crews and
+   reveal. It reuses the Fossil Hunt classes for buttons, notes and the reveal; these are the parts only it has. Theme
+   variables only. The player's own alias is marked in words ("you"), a hint is a line of words, and the crews are lists of
+   aliases that hold no student's name, so colour is never the only cue. */
+.crew-hints, .crew-list-wrap, .crew-share { display: grid; justify-items: center; gap: 0.4rem; width: 100%; min-width: 0; }
+.crew-hints-title { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(16px, 4.2vw, 20px); text-align: center; overflow-wrap: anywhere; }
+.crew-hint-list, .crew-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; width: 100%; }
+.crew-hint, .crew-alias { min-width: 0; padding: 0.3em 0.9em; overflow-wrap: anywhere; text-align: center;
+  background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); }
+.crew-hint { font-weight: 700; }
+.crew-alias.is-mine { border-style: double; border-width: 6px; border-color: var(--g1, var(--pc)); font-weight: 700; }
+.crew-share-btn { width: min(100%, 16em); }
+.crew-reveal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; width: 100%; }
+.crew-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15em), 1fr)); font-size: clamp(16px, 1.5cqi, 30px); }
+.crew-card { min-width: 0; padding: 0.45em 0.8em; background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); }
+.crew-card-title { margin: 0 0 0.2em; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1em; }
+.crew-card-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1em; }
+.crew-hints[data-band="h912"] .crew-hint, .crew-site[data-band="h912"] .crew-card, .crew-phone[data-band="h912"] .crew-alias:not(.is-mine) { border-width: 2px; }
+.crew-hints[data-band="h912"] .crew-hint, .crew-site[data-band="h912"] .crew-card { border-radius: 4px; border-color: var(--line); }
+.crew-phone[data-band="h912"] .crew-alias { border-radius: 4px; border-color: var(--stage-ink); }
+.crew-phone[data-band="h912"] .crew-alias.is-mine { border-width: 6px; }
+
+/* Trust No One on the classroom screen: the reveal and the crews sit in normal flow under the answers. The host's main
+   column is a flex column whose answer grid shrinks to fit (flex: 1, min-height: 0), so extra panels squeezed it to a strip
+   and drew over it. Here the panels never shrink and the answers keep a readable height; the column scrolls instead. */
+.gl-host .gl-main > :is(.crew-site, .hunt-status) { flex: none; min-width: 0; max-width: 100%; }
+.gl-host .gl-main:has(> .crew-site) :is(.gl-tiles, .answer-grid) { flex: none; min-height: min(22em, 40vh); }
+.gl-host .gl-main:has(> .crew-site) { overflow-x: hidden; }
+
+/* Trust No One keeps points in the bar and adds a trust pill beside them, so on a narrow phone the bar wraps rather than
+   squeezing the player's name down to an initial. */
+.gl-player .gl-bar:has(> .crew-hold) { flex-wrap: wrap; row-gap: 4px; }
+.gl-player .gl-bar:has(> .crew-hold) > .gl-who { min-width: 6em; flex-shrink: 0; }
+
+/* Trust No One's status line and crews heading sit on the page backdrop, whose decorative stripes share the text colour,
+   so each gets a card of its own: the card surface with its own on-surface text colour, in normal flow. */
+.crew-status, .crew-title { justify-self: center; max-width: 100%; box-sizing: border-box; padding: 0.25em 0.9em; overflow-wrap: anywhere;
+  background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); }
+.crew-site[data-band="h912"] .crew-title, .gl-main > .crew-status[data-band="h912"] { border: 2px solid var(--line); border-radius: 4px; }

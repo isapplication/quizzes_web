@@ -16,6 +16,7 @@ const CONSENT_GAMES = [
   { name: "Code Breaker", cat: "TAKE", text: "Crack a code with correct answers. Race others to the vault, or steal their progress." },
   { name: "Gem Rush", cat: "TAKE", text: "Mine gems with right answers. Guard your stash or raid someone else's." },
   { name: "Fossil Hunt", cat: "DEDUCTION", text: "Dig for fossils. Right answers reveal clues. Deduce which grid cell hides the prize." },
+  { name: "Trust No One", cat: "DEDUCTION", text: "Play in a small crew under an alias. Share hints, then vote on which alias holds the Decoy card. A vote names an alias, never a classmate." },
 ];
 
 const COMING_SOON = [

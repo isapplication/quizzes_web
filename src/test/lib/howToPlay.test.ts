@@ -8,7 +8,7 @@ describe("how to play", () => {
   it("has a complete note for every way a teacher can host a game", () => {
     // The fourteen modes of GameModeValue (Stage.tsx), and the two presets a teacher can also pick.
     const choices = ["CLASSIC", "TEAM", "ACCURACY", "LECTURE", "UNPLUGGED", "BUILD", "RELAY", "EXPLORE",
-      "MONSTER_BRAWL", "LASER_TAG", "STRIKE_SHIELD", "CHEST_QUEST", "CODE_BREAKER", "GEM_RUSH", "FOSSIL_HUNT",
+      "MONSTER_BRAWL", "LASER_TAG", "STRIKE_SHIELD", "CHEST_QUEST", "CODE_BREAKER", "GEM_RUSH", "FOSSIL_HUNT", "TRUST_NO_ONE",
       CONFIDENCE_PRESET.value,
       PRESENTATION_PRESET.value] as const;
     expect(Object.keys(HOW_TO_PLAY).sort()).toEqual([...choices].sort());

@@ -54,11 +54,17 @@ import {
   type PlayerTake, shieldText, takeLobbyLine,
 } from "@/lib/take";
 import { HuntPick, type HuntSent } from "@/components/live/HuntPick";
+import { CrewHints, CrewPhone, type CrewVoteSent, ShareHint } from "@/components/live/CrewPhone";
 import { StrikePick } from "@/components/live/StrikePick";
 import {
   ackText, afterHuntPick, afterHuntReveal, finalRevealLine, type HuntAck, huntFor, huntHoldingText, huntLobbyLine, type HuntReveal,
   isHuntKind, parseHuntAck, parsePlayerHunt, parseReveal, pickRefused, type PlayerHunt, YOU_ARE,
 } from "@/lib/hunt";
+import {
+  addHint, afterCrewReveal, afterHintAck, afterVoteAck, type CrewHint, crewFor, crewHoldingText, crewLobbyLine, type CrewReveal,
+  finalRevealLine as crewFinalLine, hintRefused, hintsFor, parseCrewHint, parseCrewHints, parseCrewReveal, parseHintAck,
+  parsePlayerCrew, parseVoteAck, type PlayerCrew, setHintsFor, voteRefused, YOU_ARE as CREW_YOU_ARE,
+} from "@/lib/crew";
 import {
   afterStrikePick, parsePlayerStrike, parseStrikeAck, type PlayerStrike, type StrikeAck, strikeGave,
 } from "@/lib/strike";
@@ -183,6 +189,8 @@ interface Result {
   take?: unknown;
   /** Fossil Hunt: this player's dinosaur name, card, holding and a pick if they were fully right (C4). Never on a plain device. */
   hunt?: unknown;
+  /** Trust No One: this player's alias, card, crew, trust and vote (C6). Never on a plain device. */
+  crew?: unknown;
 }
 
 /** The key of the question that just closed (Wave 1b "closed" message). */
@@ -224,6 +232,8 @@ interface Final {
   take?: unknown;
   /** Fossil Hunt: what this player finished holding, with the last round's reveal when the game ended inside one (C4). */
   hunt?: unknown;
+  /** Trust No One: what this player finished holding, with the last round's reveal when the game ended inside one (C6). */
+  crew?: unknown;
 }
 
 type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world";
@@ -300,6 +310,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [huntReveal, setHuntReveal] = useState<HuntReveal | null>(null);
   // Whether this device is in a Fossil Hunt, for the message handler: a refused pick has no kind to tell the games apart.
   const hunting = useRef(false);
+  // Trust No One (C6): this player's own alias, card, crew and trust, as the game server last said; the hints their crew
+  // shared (every question's, shown by index); the hint and the vote they pressed and are waiting to hear about; the
+  // option their own hint sent on the open question; and the round's reveal, which says how this player's own vote came
+  // out and nobody else's.
+  const [crew, setCrew] = useState<PlayerCrew | null>(null);
+  const [crewHints, setCrewHints] = useState<CrewHint[]>([]);
+  const [crewVoteSent, setCrewVoteSent] = useState<CrewVoteSent | null>(null);
+  const [hintPending, setHintPending] = useState<number | null>(null);
+  const [hintSentOption, setHintSentOption] = useState<{ index: number; option: number } | null>(null);
+  const [crewReveal, setCrewReveal] = useState<CrewReveal | null>(null);
   // Strike and Shield (C5): this player's own team, its wall and every team's wall, as the game server last said. The
   // pick they pressed and are waiting to hear about, and the server's answer to it (or to one that opened itself).
   const [strike, setStrike] = useState<PlayerStrike | null>(null);
@@ -416,6 +436,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       setHuntSent(null);
       setHuntGuessing(false);
     };
+    // Trust No One (C6): this player's own `crew` field. What it says replaces what was held, as the game server keeps it.
+    const crewIn = (raw: unknown) => {
+      const c = parsePlayerCrew(raw);
+      setCrew(c);
+      setCrewHints(c ? c.hints : []);
+      setCrewVoteSent(null);
+      setHintPending(null);
+      setHintSentOption(c?.hint && c.hint.sent !== null ? { index: c.hint.index, option: c.hint.sent } : null);
+      setCrewReveal(c ? c.reveal : null);
+    };
     switch (m.type) {
       case "joined":
         if (m.name) setShownName(String(m.name));
@@ -438,6 +468,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setPickSent(null);
         setPickAck(null);
         huntIn(m.hunt);
+        crewIn(m.crew);
         strikeIn(m.strike);
         setStrikeAck(null);
         setHuntAck(null);
@@ -495,6 +526,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setHuntSent(null);
         setHuntGuessing(false);
         setHuntAck((a) => (a && a.auto ? a : null));
+        // Trust No One: the last round's reveal leaves with the class moving on; a new question has no hint sent yet.
+        setCrewReveal(null);
+        setHintPending(null);
+        setCrewVoteSent(null);
         opened(m as unknown as Question);
         break;
       case "strike":
@@ -516,6 +551,52 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setHunt((h) => (h ? afterHuntReveal(h, r) : h));
         setHuntSent(null);
         setHuntGuessing(false);
+        break;
+      }
+      case "crew":
+        // Trust No One (C6.6): a round was dealt. This device learns its own alias, its own card and its own crew's
+        // aliases, and nobody else's.
+        crewIn(m.crew);
+        break;
+      case "crewHint": {
+        // A crewmate's hint, under their alias, on a question this player has not answered. Never a plain-look device's.
+        const h = parseCrewHint(m as Record<string, unknown>);
+        if (h) setCrewHints((all) => addHint(all, h));
+        break;
+      }
+      case "crewHints": {
+        // The question closed: the crew's whole list of hints, to every member.
+        const l = parseCrewHints(m as Record<string, unknown>);
+        if (l) setCrewHints((all) => setHintsFor(all, l.index, l.hints));
+        break;
+      }
+      case "hintAck": {
+        const a = parseHintAck(m as Record<string, unknown>);
+        setHintPending(null);
+        if (a.accepted && a.option !== null) {
+          setHintSentOption({ index: a.index, option: a.option });
+          setCrew((c) => (c ? afterHintAck(c, a) : c));
+        } else {
+          // Refused: the button comes back, and the server's reason is shown as it wrote it.
+          setMessage(hintRefused(a));
+        }
+        break;
+      }
+      case "voteAck": {
+        const a = parseVoteAck(m as Record<string, unknown>);
+        setCrewVoteSent(null);
+        if (a.accepted) setCrew((c) => (c ? afterVoteAck(c, a) : c));
+        else setMessage(voteRefused(a));
+        break;
+      }
+      case "crewReveal": {
+        // The round's reveal: this crew's Decoy alias and how many votes found it, and how this player's own vote came
+        // out. A plain-look device is sent none, and would draw none (the `plain` guard below).
+        const r = parseCrewReveal(m);
+        if (!r) break;
+        setCrewReveal(r);
+        setCrew((c) => (c ? afterCrewReveal(c, r) : c));
+        setCrewVoteSent(null);
         break;
       }
       case "adjusted": {
@@ -676,6 +757,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           setHuntAck(null);
           setHuntReveal(null);
         }
+        if (m.crew !== undefined) crewIn(m.crew);
         setResult(m as unknown as Result);
         setMessage(null);
         setView("result");
@@ -691,6 +773,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           huntIn(m.hunt);
           setHuntAck((a) => (a && a.auto ? a : null));
         }
+        if (m.crew !== undefined) crewIn(m.crew);
         setFinal(m as unknown as Final);
         setScore(Number(m.score ?? 0));
         setView("final");
@@ -832,6 +915,31 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       : { type: "pick", index: hunt.pick, choice, target: Number(target) });
   }
 
+  /**
+   * Trust No One (C6.2): sends this player's hint on the open question, after their own answer is locked. No option goes
+   * with it: the game picks it, and its answer says which one it sent.
+   */
+  function shareHint() {
+    if (plain || !crew || crew.key === null || !question || hintPending !== null) return;
+    if (hintSentOption?.index === question.index) return;
+    sound("tap");
+    setMessage(null);
+    setHintPending(question.index);
+    live.current?.send({ type: "hint", index: question.index });
+  }
+
+  /**
+   * Trust No One (C6.3): sends this player's vote, an alias in their own crew (the key goes back as the whole number the
+   * server sent), or null to skip. The last vote counts until the reveal.
+   */
+  function chooseCrewVote(target: string | null) {
+    if (plain || !crew || !crew.voting || crewVoteSent !== null || crewReveal) return;
+    sound("tap");
+    setMessage(null);
+    setCrewVoteSent({ key: target });
+    live.current?.send({ type: "vote", target: target === null ? null : Number(target) });
+  }
+
   // Keyboard-only play (Part item A1): a number key answers a one-pick question (1 is the first answer) and, while a
   // Confidence boost is offered, picks it (0 is "No boost"). Typing in a field is never taken over (lib/numberKeys).
   useNumberKeys((n) => {
@@ -914,6 +1022,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               onPick={chooseHuntPick} onGuessing={setHuntGuessing} />
   );
   const huntFinal = shownHunt?.reveal ?? huntReveal;
+  // Trust No One (C6). A plain-look device is sent no `crew` at all, and this guard keeps it that way: it shows the
+  // ordinary quiz, never an alias, a card, a hint or a vote, and no word about why. Its trust is not points, so the
+  // pill beside the points never replaces them.
+  const shownCrew: PlayerCrew | null = crewFor(plain, crew);
+  const hintsHere = (index: number | null): CrewHint[] => (shownCrew ? hintsFor(crewHints, index) : []);
+  const crewPanel = (index: number | null) => shownCrew && (
+    <CrewPhone crew={shownCrew} band={band} reveal={crewReveal} hints={hintsHere(index)}
+               sent={crewVoteSent} onVote={chooseCrewVote} />
+  );
+  const crewFinal = shownCrew?.reveal ?? crewReveal;
   const myBadge = finalBuild?.teams.find((t) => t.team === team);
   const pick = question ? pickFor(question) : "one";
   const outcome = result ? outcomeOf(result) : null;
@@ -931,6 +1049,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {team > 0 && <TeamBadge team={team} name={teamName} />}
         {ranked && !holding && <span className="gl-pill">{score.toLocaleString()} pts</span>}
         {shownHunt && <span className="gl-pill hunt-hold">{huntHoldingText(shownHunt)}</span>}
+        {shownCrew && <span className="gl-pill hunt-hold crew-hold">{crewHoldingText(shownCrew)}</span>}
         {shownTake && <span className="gl-pill take-hold">{holdingText(shownTake)}</span>}
         {shownTake && shieldText(shownTake) && (
           <span className="gl-pill take-shield"><span aria-hidden="true">🛡</span><span className="take-shield-words"> {shieldText(shownTake)}</span></span>
@@ -995,6 +1114,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {pickPanel}
             {shownHunt && <p className="gl-card gl-boost-rule">{huntLobbyLine()}</p>}
             {huntPanel}
+            {shownCrew && <p className="gl-card gl-boost-rule">{crewLobbyLine()}</p>}
+            {/* Rejoined during a round, or after its last question, with a vote still to make (C6.3). */}
+            {crewPanel(null)}
             {/* Rejoined after a question closed, with a strike or a shield still to pick (C5.4). */}
             {strikePanel}
           </div>
@@ -1015,6 +1137,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {/* Fossil Hunt: the dinosaur name only. The card stays off the question screen, which a neighbour can see. */}
             {shownHunt?.name && !compact && <p className="hunt-note">{YOU_ARE} <b>{shownHunt.name}</b></p>}
             {huntOpened && !compact && <p className="hunt-note" role="status">{huntOpened}</p>}
+            {/* Trust No One: the alias only, never the card (a neighbour can see this screen), and the hints that have come. */}
+            {shownCrew?.name && !compact && <p className="hunt-note">{CREW_YOU_ARE} <b>{shownCrew.name}</b></p>}
+            {!compact && <CrewHints hints={hintsHere(question.index)} band={band} />}
             {talking && question.talkEndsAt && (
               <TalkUntil until={question.talkEndsAt} serverNow={serverNow} onDone={() => setTalking(false)} />
             )}
@@ -1177,6 +1302,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               </fieldset>
             )}
             {boost !== null && boost > 0 && <div className="gl-pill" role="status">Boost: {boost} points at stake</div>}
+            {/* Trust No One: once the answer is locked a player may share one hint (C6.2); any that came are shown. */}
+            {shownCrew && question && (
+              <>
+                <CrewHints hints={hintsHere(question.index)} band={band} />
+                {shownCrew.key !== null && pickFor(question) === "one" && (
+                  <ShareHint sent={hintSentOption?.index === question.index ? hintSentOption.option : null}
+                             pending={hintPending === question.index} onShare={shareHint} />
+                )}
+              </>
+            )}
             {!boostPending && (
               <div className="gl-sub">Waiting for the others<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></div>
             )}
@@ -1254,6 +1389,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             )}
             {pickIndex === result.index && pickPanel}
             {huntPanel}
+            {crewPanel(result.index)}
             {strikeIndex === result.index && strikePanel}
             {key?.solution && (
               <details className="gl-card steps">
@@ -1318,6 +1454,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {/* Fossil Hunt: a game that ended inside a round says how that round came out, in one line (C4.6). */}
             {shownHunt && huntFinal && <p className="hunt-note" role="status">{finalRevealLine(huntFinal)}</p>}
             {huntOpened && <p className="hunt-note" role="status">{huntOpened}</p>}
+            {/* Trust No One: a game that ended inside a round says how that round came out, in one line (C6.6). */}
+            {shownCrew && crewFinal && <p className="hunt-note" role="status">{crewFinalLine(crewFinal)}</p>}
             {backUrl && <a className="gl-btn gl-btn-big" href={backUrl}>Back to my dashboard</a>}
           </div>
         )}

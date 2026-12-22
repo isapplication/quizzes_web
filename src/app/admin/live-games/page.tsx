@@ -163,7 +163,7 @@ function formatMode(mode: string): string {
   const modes: Record<string, string> = {
     CLASSIC: "Classic", TEAM: "Team", ACCURACY: "Accuracy", LECTURE: "Lecture",
     UNPLUGGED: "Unplugged", BUILD: "Build Together", BRAINSTORM: "Brainstorm",
-    MONSTER_BRAWL: "Monster Brawl", LASER_TAG: "Laser Tag", FOSSIL_HUNT: "Fossil Hunt",
+    MONSTER_BRAWL: "Monster Brawl", LASER_TAG: "Laser Tag", FOSSIL_HUNT: "Fossil Hunt", TRUST_NO_ONE: "Trust No One",
   };
   return modes[mode] ?? mode;
 }

@@ -194,6 +194,18 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
       + "for fossils, or a secret guess at which dinosaur holds the card. A guess names a dinosaur, never a classmate.",
     tip: "The clue is in the numbers: an ordinary dig is never more than 30 fossils, so ask the class which pile looks too big for its digs.",
   },
+  TRUST_NO_ONE: {
+    teacher: [
+      "Choose Trust No One. Your school must have Deduction games on, and each student must have said yes.",
+      JOIN + " Only signed-in students can join, and the right answer is always shown after each question.",
+      "Press Start game. Each round the game puts students in crews of 4 to 6 under aliases. Your screen lists each crew's aliases, never students.",
+      "A round is about three questions. At its end every student votes on an alias. Press Reveal the Decoy, or wait: the screen names each crew's Decoy alias and how many votes found it.",
+    ],
+    students: "Each round the game gives every student an alias and a small crew, and deals one student in each crew the Decoy card. After "
+      + "answering, share a hint with your crew: it is only a suggestion. At the end of the round vote on an alias, or skip. "
+      + "A vote names an alias, never a classmate, and a wrong vote costs nothing.",
+    tip: "Ask the class afterwards: which hint did you trust, and what made you check it against the answer?",
+  },
   PRESENTATION: {
     teacher: [
       JOIN,
@@ -373,6 +385,16 @@ const SCENE_CHANGES: Partial<Record<ModeChoice, Partial<Record<SceneKind, Partia
       student: "If they were right, digs for fossils or guesses which dinosaur holds the Trickster card. A wrong answer loses nothing." },
     end: { teacher: "Each round ends with a reveal of the Trickster's dinosaur. The game ends with a podium by fossils.",
       student: "Sees how their own guess came out, the fossils they finished with and their own place." },
+  },
+  TRUST_NO_ONE: {
+    join: { teacher: "Your screen shows the Game PIN. Only signed-in students can join.",
+      student: "Signs in, types the Game PIN and joins. Starts with no trust." },
+    question: { teacher: "The question plays on a timer, with the class's trust above it.",
+      student: "Answers on their own device, as in any game. They may see hints from crewmates under an alias, and share their own once they have answered." },
+    result: { teacher: "The answer is shown. Your screen lists each crew's aliases, never students. After a round's last question each student votes on an alias.",
+      student: "Sees the answer, the hints their crew shared, and at the end of a round a list of aliases to vote on, or skip. A wrong vote loses nothing." },
+    end: { teacher: "Each round ends with a reveal of each crew's Decoy alias and how many votes found it. The game ends with the ordinary podium by points.",
+      student: "Sees how their own vote came out, the trust they finished with and their own place." },
   },
   PRESENTATION: {
     question: { title: "A slide, then a check-in", teacher: "Talk through your slides. At a check-in question, wait for answers, then press Close question.",
