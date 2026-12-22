@@ -57,35 +57,42 @@
   --card-edge: transparent;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1); --dur: 320ms;
 }
-.gl[data-grade="0"] { --g1: #9ed87f; --g1-deep: color-mix(in oklab, #9ed87f 75%, #2f6b2f); --g2: #ffd45c; --g3: #ff8fb1; --g4: #9b6b43; --g5: #f3e3c8; }
-.gl[data-grade="1"] { --g1: #8fcf9a; --g2: #2f7d55; --g3: #f2803a; --g4: #fff3e4; --g5: #d9534f; --g6: #7a5233; }
-.gl[data-grade="2"] { --g1: #79d3e6; --g1-light: color-mix(in oklab, #79d3e6 80%, #ffffff); --g2: #f7dfa5; --g3: #6cc070; --g4: #2f8a57; --g5: #ffb547; --g6: #9a6b3f; }
-.gl[data-grade="3"] { --g1: #d9d4ff; --g1-deep: color-mix(in oklab, #d9d4ff 70%, #6c63ff); --g2: #ffcf5c; --g3: #ff7aa8; --g4: #6c63ff;
+/* A grade's look sets --g1-look and --g2-look; --g1 and --g2 are then read from them below. The names differ so a season
+   can mix its colour into the look without a property ever reading its own name (a custom property defined from itself is
+   a cycle and computes to nothing). Grades 9 to 11 set no --g2-look, so they have no --g2 and the fallbacks of
+   var(--g2, ...) apply, as they always did. */
+.gl { --g1: var(--g1-look); --g2: var(--g2-look); }
+.gl[data-grade="0"] { --g1-look: #9ed87f; --g1-deep: color-mix(in oklab, #9ed87f 75%, #2f6b2f); --g2-look: #ffd45c; --g3: #ff8fb1; --g4: #9b6b43; --g5: #f3e3c8; }
+.gl[data-grade="1"] { --g1-look: #8fcf9a; --g2-look: #2f7d55; --g3: #f2803a; --g4: #fff3e4; --g5: #d9534f; --g6: #7a5233; }
+.gl[data-grade="2"] { --g1-look: #79d3e6; --g1-light: color-mix(in oklab, #79d3e6 80%, #ffffff); --g2-look: #f7dfa5; --g3: #6cc070; --g4: #2f8a57; --g5: #ffb547; --g6: #9a6b3f; }
+.gl[data-grade="3"] { --g1-look: #d9d4ff; --g1-deep: color-mix(in oklab, #d9d4ff 70%, #6c63ff); --g2-look: #ffcf5c; --g3: #ff7aa8; --g4: #6c63ff;
   --stage-bg: linear-gradient(180deg, color-mix(in oklab, var(--pc) 10%, #d9d2ff), #f6f4ff 75%); }
-.gl[data-grade="4"] { --g1: #a9e7f2; --g2: #2fb3d3; --g3: #ff9a62; --g4: #3fb37f; --g5: #ffffff; --g6: #13324a;
+.gl[data-grade="4"] { --g1-look: #a9e7f2; --g2-look: #2fb3d3; --g3: #ff9a62; --g4: #3fb37f; --g5: #ffffff; --g6: #13324a;
   --stage-bg: linear-gradient(180deg, #e3f8fd, color-mix(in oklab, var(--pc) 8%, #a3e2ef)); }
-.gl[data-grade="5"] { --g1: #79c97c; --g1-deep: #3f8a43; --g2: #2e8b57; --g2-deep: #1d5c39; --g3: #ffc94d; --g4: #e85d75;
+.gl[data-grade="5"] { --g1-look: #79c97c; --g1-deep: #3f8a43; --g2-look: #2e8b57; --g2-deep: #1d5c39; --g3: #ffc94d; --g4: #e85d75;
   --stage-bg: linear-gradient(180deg, #eefae4, color-mix(in oklab, var(--pc) 5%, #c9ecb4)); }
-.gl[data-grade="6"] { --g1: #3aa0e0; --g2: #f5a623; --g3: #36b37e; --g4: #ef6c9b; }
-.gl[data-grade="7"] { --g1: #2f8fe0; --g2: #f2994a; --g3: #4cb8a8; --g4: #d16bd1; }
-.gl[data-grade="8"] { --g1: #2d6fd6; --g2: #e8b339; --g3: #3cb6b6; --g4: #e8744a; }
-.gl[data-grade="9"] { --g1: color-mix(in oklab, var(--pc) 22%, transparent); }
-.gl[data-grade="10"] { --g1: color-mix(in oklab, var(--pc) 14%, transparent); --stage-bg: color-mix(in oklab, var(--pc) 5%, #f8fbff); }
-.gl[data-grade="11"] { --g1: color-mix(in oklab, var(--sc) 16%, transparent); }
-.gl[data-grade="12"] { --g1: color-mix(in oklab, var(--sc) 10%, transparent); --g2: #c9a227; }
+.gl[data-grade="6"] { --g1-look: #3aa0e0; --g2-look: #f5a623; --g3: #36b37e; --g4: #ef6c9b; }
+.gl[data-grade="7"] { --g1-look: #2f8fe0; --g2-look: #f2994a; --g3: #4cb8a8; --g4: #d16bd1; }
+.gl[data-grade="8"] { --g1-look: #2d6fd6; --g2-look: #e8b339; --g3: #3cb6b6; --g4: #e8744a; }
+.gl[data-grade="9"] { --g1-look: color-mix(in oklab, var(--pc) 22%, transparent); }
+.gl[data-grade="10"] { --g1-look: color-mix(in oklab, var(--pc) 14%, transparent); --stage-bg: color-mix(in oklab, var(--pc) 5%, #f8fbff); }
+.gl[data-grade="11"] { --g1-look: color-mix(in oklab, var(--sc) 16%, transparent); }
+.gl[data-grade="12"] { --g1-look: color-mix(in oklab, var(--sc) 10%, transparent); --g2-look: #c9a227; }
 
 /*
  * Site theme (theme/ThemeProvider.tsx, theme/seasonal.css): a seasonal accent composed on top of the grade's own
  * look, never replacing it. Product sets no --season-* variables and matches no selector below, so a game screen
  * looks exactly as it does today until a season is active. Gated on [data-site-theme] so this is additive only.
  */
+/* Precedence: a season is mixed into the grade's look (--g1-look / --g2-look), and a teacher's chosen skin (SUNRISE, OCEAN,
+   ... further down) replaces --g1 and --g2 outright with a higher-specificity rule, so a skin wins over a season. */
 .gl[data-site-theme="christmas"] {
-  --g1: color-mix(in oklab, var(--g1) 80%, var(--season-1, transparent) 20%);
-  --g2: color-mix(in oklab, var(--g2) 80%, var(--season-2, transparent) 20%);
+  --g1: color-mix(in oklab, var(--g1-look) 80%, var(--season-1, transparent) 20%);
+  --g2: color-mix(in oklab, var(--g2-look) 80%, var(--season-2, transparent) 20%);
 }
 .gl[data-site-theme="halloween"] {
-  --g1: color-mix(in oklab, var(--g1) 80%, var(--season-1, transparent) 20%);
-  --g2: color-mix(in oklab, var(--g2) 80%, var(--season-2, transparent) 20%);
+  --g1: color-mix(in oklab, var(--g1-look) 80%, var(--season-1, transparent) 20%);
+  --g2: color-mix(in oklab, var(--g2-look) 80%, var(--season-2, transparent) 20%);
 }
 .gl[data-site-theme="christmas"] .gl-bar, .gl[data-site-theme="halloween"] .gl-bar {
   border-bottom: 2px solid color-mix(in oklab, var(--season-1) 60%, transparent);
@@ -1300,8 +1307,12 @@
 .gl-player .gl-bar:has(> .crew-hold) { flex-wrap: wrap; row-gap: 4px; }
 .gl-player .gl-bar:has(> .crew-hold) > .gl-who { min-width: 6em; flex-shrink: 0; }
 
-/* Trust No One's status line and crews heading sit on the page backdrop, whose decorative stripes share the text colour,
-   so each gets a card of its own: the card surface with its own on-surface text colour, in normal flow. */
-.crew-status, .crew-title { justify-self: center; max-width: 100%; box-sizing: border-box; padding: 0.25em 0.9em; overflow-wrap: anywhere;
+/* The status line and the heading over the dig site or the crews (Fossil Hunt and Trust No One) sit on the page backdrop,
+   whose decorative stripes share the text colour, so each gets a card of its own: the card surface with its own on-surface
+   text colour, in normal flow. One rule for both games. */
+/* Under .gl so it outranks ".gl h2 { color: inherit }" for the two headings. */
+.gl :is(.hunt-status, .hunt-dig-title, .crew-status, .crew-title) { justify-self: center; max-width: 100%; box-sizing: border-box;
+  padding: 0.25em 0.9em; overflow-wrap: anywhere;
   background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); }
-.crew-site[data-band="h912"] .crew-title, .gl-main > .crew-status[data-band="h912"] { border: 2px solid var(--line); border-radius: 4px; }
+/* Grades 9-12 draw cards with no fill and no edge, so these get a plain rule to stay a visible shape. */
+.gl[data-band="h912"] :is(.hunt-status, .hunt-dig-title, .crew-status, .crew-title) { border: 2px solid var(--line); border-radius: 4px; }
