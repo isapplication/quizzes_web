@@ -21,6 +21,14 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // A student's profile page is never public: no search engine lists it and no browser or proxy keeps it.
+      ...["/profile", "/profile/:path*"].map((source) => ({
+        source,
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      })),
     ];
   },
   async rewrites() {

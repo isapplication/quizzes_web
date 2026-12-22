@@ -47,6 +47,8 @@ export function middleware(request: NextRequest) {
   headers.set("Content-Security-Policy", policy);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);
+  // A student's profile page is never kept by a browser or a proxy.
+  if (/^\/profile(\/|$)/.test(path)) response.headers.set("Cache-Control", "no-store");
   return response;
 }
 

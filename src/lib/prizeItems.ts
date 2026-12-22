@@ -117,3 +117,9 @@ export function prizeName(p: Pick<Prize, "code" | "colour">, t: T): string {
   if (!item) return p.code;
   return t("prizeItem", { name: t(("prize_" + item.code) as Key), colour: t(("colour_" + SETS[item.set][p.colour - 1].code) as Key) });
 }
+
+/** The name of a worn item from its key ("TELESCOPE:2"); null for any other key. */
+export function prizeNameOfKey(key: string | null | undefined, t: T): string | null {
+  const found = find(key);
+  return found && prizeName({ code: found.item.code, colour: found.colour }, t);
+}

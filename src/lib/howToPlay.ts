@@ -465,12 +465,16 @@ export const FEATURE_HELP: FeatureHelp[] = [
   {
     category: "PROFILE",
     title: "Student profiles",
-    summary: "A profile is a small page a student can choose to share with their own school: their character, what "
-      + "they wear, their badges and a tagline picked from a short list.",
+    summary: "A profile is a small page a student can choose to share inside their school: their character, what "
+      + "they wear, the items they have earned, their day streak and a tagline picked from a short list.",
     points: [
       "Shared only inside the school, never on the open internet or in a search engine.",
-      "Hidden until the student chooses to share it.",
-      "Never shows scores, rank against classmates, contact details or anything about other students.",
+      "Hidden until the student chooses to share it. Then anyone signed in at the school can see it. Their teachers and the "
+        + "school's admins can always see it.",
+      "Never shows scores, rank against classmates, contact details, a photo or anything about other students.",
+      "A student finds theirs under My profile on their home page. A teacher opens one from the class roster or the "
+        + "student's report.",
+      "A teacher or school admin can hide a profile or take its tagline off, and the student is told.",
       "A school switches it on, and each student needs a yes on file.",
     ],
   },

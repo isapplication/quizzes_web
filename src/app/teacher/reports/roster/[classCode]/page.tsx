@@ -58,7 +58,7 @@ function RosterCard() {
             {s.character !== null ? <CharacterAvatar character={s.character} item={s.item} size={64} /> : (
               <span className="roster-initial" aria-hidden="true">{s.name.trim().charAt(0).toUpperCase()}</span>
             )}
-            <span className="roster-name">{s.name}</span>
+            <Link className="roster-name" href={"/profile/" + s.userId} prefetch={false}>{s.name}</Link>
           </div>
         ))}
       </div>

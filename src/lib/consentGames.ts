@@ -84,9 +84,9 @@ export const CONSENT_CATEGORIES: ConsentCategoryInfo[] = [
     label: "Student profiles",
     games: ["Student profiles"],
     about: "A profile is a small page a student can choose to share inside their school: their character, the item they "
-      + "wear, their badges and a tagline picked from a short list. It shows no scores, no rank against classmates and "
+      + "wear, the items they have earned, their day streak and a tagline picked from a short list. It shows no scores, no rank against classmates and "
       + "no contact details, and it is never on the open internet or in a search engine. It stays hidden until the "
-      + "student chooses to share it.",
+      + "student chooses to share it; then anyone signed in at the school can see it.",
     withYes: "A student can make and share a profile only once someone has said yes for them.",
     withoutYes: "A student without a yes still plays every question and has no profile to share; the class is "
       + "never told.",

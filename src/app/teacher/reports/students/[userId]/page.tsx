@@ -80,7 +80,10 @@ function StudentTimeline() {
     <div className="stack">
       <PageHeader crumbs={[{ href: "/teacher/reports", label: "Reports" }]} title={report.name}
                   description={<>{report.grade !== null && <>{gradeLabel(report.grade)} · </>}Games and assignments your classes did</>}
-                  action={<Link className="btn btn-light" href="/teacher/reports">All class reports</Link>} />
+                  action={<div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                    <Link className="btn btn-light" href={"/profile/" + userId} prefetch={false}>Profile</Link>
+                    <Link className="btn btn-light" href="/teacher/reports">All class reports</Link>
+                  </div>} />
       <form className="report-filters" onSubmit={(e) => e.preventDefault()}>
         <div className="date-presets">
           {DATE_PRESETS.map((p) => (

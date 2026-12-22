@@ -2330,6 +2330,18 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
   .roster-tile { break-inside: avoid; }
 }
 
+/* Student profiles: the card everyone sees, and the student's list of classmates who share theirs (roster tiles as links). */
+.profile-card { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.profile-card h2, .profile-card h3, .profile-card p { margin: 0; overflow-wrap: anywhere; }
+.profile-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.profile-choices { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.profile-choices legend { font-weight: 600; }
+.profile-choices .check, .profile-share { min-block-size: 44px; align-items: center; }
+.profile-choices .check input, .profile-share input { margin-top: 0; }
+.profile-classmates { list-style: none; margin: 0; padding: 0; }
+a.roster-tile { color: var(--text); }
+a.roster-tile:hover { border-color: var(--pc); }
+
 /* Fill in the blanks: the sentence with a text box in each gap, wrapping like text. */
 .blanks-sentence { font-size: 1.25rem; line-height: 2.4; margin: 0; overflow-wrap: anywhere; }
 .blanks-sentence .blank-input {
