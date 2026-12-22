@@ -230,7 +230,7 @@ describe("the consent games' categories", () => {
   it("has the categories the API knows, each with its own games", () => {
     // The third, DEDUCTION, is Fossil Hunt's (hunt.test.ts); the last two are the prize packs and profiles (rewardsProfiles.test.ts).
     expect(CONSENT_CATEGORIES.map((c) => c.value)).toEqual(["COMBAT", "TAKE", "DEDUCTION", "RANDOM_REWARD", "PROFILE"]);
-    expect(gamesList(consentCategory("COMBAT"))).toBe("Monster Brawl and Laser Tag");
+    expect(gamesList(consentCategory("COMBAT"))).toBe("Monster Brawl, Laser Tag, and Strike and Shield");
     expect(gamesList(consentCategory("TAKE"))).toBe("Chest Quest, Code Breaker and Gem Rush");
     expect(consentCategory("TAKE").label).toBe("Collect-and-take games");
   });

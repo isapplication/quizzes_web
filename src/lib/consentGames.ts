@@ -33,11 +33,12 @@ export const CONSENT_CATEGORIES: ConsentCategoryInfo[] = [
   {
     value: "COMBAT",
     label: "Combat games",
-    games: ["Monster Brawl", "Laser Tag"],
+    games: ["Monster Brawl", "Laser Tag", "Strike and Shield"],
     about: "In Monster Brawl the whole class works on one cartoon monster the game makes up; in Laser Tag teams light "
-      + "targets on their own boards. Neither game has a student play against a classmate, nobody is tagged or put out, "
-      + "and the pictures are flat cartoons: no weapons, no blood, no horror.",
-    withYes: "A student sees the monster or the targets only once someone has said yes for them.",
+      + "targets on their own boards; in Strike and Shield each team has a wall of blocks, and a right answer lets a student "
+      + "shield their own wall or strike every other team's wall at once. No student is ever picked as a target, nobody is "
+      + "tagged or put out, and the pictures are flat cartoons: no weapons, no blood, no horror.",
+    withYes: "A student sees the monster, the targets or the walls only once someone has said yes for them.",
     withoutYes: "A student without a yes still plays every question and scores as usual; their own device shows the "
       + "ordinary quiz, and the class is never told whose device it is.",
   },
@@ -98,8 +99,10 @@ export function consentCategory(value: unknown): ConsentCategoryInfo {
   return CONSENT_CATEGORIES.find((c) => c.value === value) ?? CONSENT_CATEGORIES[0];
 }
 
-/** "Monster Brawl and Laser Tag", "Chest Quest, Code Breaker and Gem Rush", "Fossil Hunt and Trust No One". */
+/** "Monster Brawl, Laser Tag, and Strike and Shield", "Chest Quest, Code Breaker and Gem Rush", "Fossil Hunt and Trust No One". */
 export function gamesList(c: ConsentCategoryInfo): string {
   if (c.games.length <= 1) return c.games.join("");
-  return c.games.slice(0, -1).join(", ") + " and " + c.games[c.games.length - 1];
+  const last = c.games[c.games.length - 1];
+  // A name with its own "and" (Strike and Shield) needs a comma before it, or the list reads as one game more.
+  return c.games.slice(0, -1).join(", ") + (last.includes(" and ") ? ", and " : " and ") + last;
 }

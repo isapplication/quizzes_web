@@ -245,7 +245,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         )}
         {combat && (
           <p className="muted" role="note">
-            Monster Brawl and Laser Tag need your school to have switched Combat games on, and each student to have said
+            Monster Brawl, Laser Tag, and Strike and Shield need your school to have switched Combat games on, and each student to have said
             yes. Only signed-in students can join, because a consent belongs to a student. A student without one still
             plays every question and scores as usual: their own device shows the ordinary quiz, and the class is never
             told whose device it is.
@@ -586,7 +586,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           <label className="check">
             <input type="radio" name="who" checked={!signedInOnly} disabled={gated} onChange={() => setSignedInOnly(false)} />
             <span>Anyone with the PIN <span className="muted">
-              {combat ? "(not for Monster Brawl or Laser Tag: a consent belongs to a signed-in student)"
+              {combat ? "(not for Monster Brawl, Laser Tag, or Strike and Shield: a consent belongs to a signed-in student)"
                 : taking ? "(not for Chest Quest, Code Breaker or Gem Rush: a consent belongs to a signed-in student)"
                 : hunting ? "(not for Fossil Hunt: a consent belongs to a signed-in student)"
                 : crewing ? "(not for Trust No One: a consent belongs to a signed-in student)"
