@@ -1311,8 +1311,8 @@
    whose decorative stripes share the text colour, so each gets a card of its own: the card surface with its own on-surface
    text colour, in normal flow. One rule for both games. */
 /* Under .gl so it outranks ".gl h2 { color: inherit }" for the two headings. */
-.gl :is(.hunt-status, .hunt-dig-title, .crew-status, .crew-title) { justify-self: center; max-width: 100%; box-sizing: border-box;
+.gl :is(.hunt-status, .hunt-dig-title, .hunt-hint, .crew-status, .crew-title) { justify-self: center; max-width: 100%; box-sizing: border-box;
   padding: 0.25em 0.9em; overflow-wrap: anywhere;
   background: var(--card-bg); color: var(--card-ink); border: 3px solid var(--card-edge); border-radius: var(--card-radius); }
 /* Grades 9-12 draw cards with no fill and no edge, so these get a plain rule to stay a visible shape. */
-.gl[data-band="h912"] :is(.hunt-status, .hunt-dig-title, .crew-status, .crew-title) { border: 2px solid var(--line); border-radius: 4px; }
+.gl[data-band="h912"] :is(.hunt-status, .hunt-dig-title, .hunt-hint, .crew-status, .crew-title) { border: 2px solid var(--line); border-radius: 4px; }

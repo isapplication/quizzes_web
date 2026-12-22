@@ -87,11 +87,11 @@ describe("the seasonal look in game-looks.css", () => {
 describe("the status line and heading of Fossil Hunt and Trust No One share one card rule", () => {
   const css = readFileSync(new URL("game-looks.css", dir), "utf8");
   it("backs both games' classes with the card surface and its own text colour", () => {
-    const m = css.match(/\.gl :is\(\.hunt-status, \.hunt-dig-title, \.crew-status, \.crew-title\) \{([^}]*)\}/);
+    const m = css.match(/\.gl :is\(\.hunt-status, \.hunt-dig-title, \.hunt-hint, \.crew-status, \.crew-title\) \{([^}]*)\}/);
     expect(m?.[1]).toMatch(/background: var\(--card-bg\)/);
     expect(m?.[1]).toMatch(/color: var\(--card-ink\)/);
     expect(m?.[1]).toMatch(/border: 3px solid var\(--card-edge\)/);
     expect(css).not.toMatch(/^\.crew-status, \.crew-title \{/m);
-    expect(css).toMatch(/\.gl\[data-band="h912"\] :is\(\.hunt-status, \.hunt-dig-title, \.crew-status, \.crew-title\)/);
+    expect(css).toMatch(/\.gl\[data-band="h912"\] :is\(\.hunt-status, \.hunt-dig-title, \.hunt-hint, \.crew-status, \.crew-title\)/);
   });
 });
