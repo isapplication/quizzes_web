@@ -18,6 +18,10 @@ import { suggestNickname } from "@/lib/nicknames";
 import { PatternPad } from "@/components/live/JoinExtras";
 import { CharacterPicker } from "@/components/live/CharacterPicker";
 import { loadCharacter, storeCharacter } from "@/lib/characters";
+import { JoinDetailsFields } from "@/components/live/JoinDetailsFields";
+import {
+  detailsBody, EMPTY_DETAILS, loadDetails, needsTyping, storeDetails, type JoinPrompt, type TypedDetails,
+} from "@/lib/joinDetails";
 
 interface Joined {
   gameId: string;
@@ -105,7 +109,13 @@ function Play() {
   const [members, setMembers] = useState<string[]>(["", ""]);
   // The character this device picked last time, so a student need not pick again.
   const [character, setCharacter] = useState<number | null>(null);
+  // What the teacher asked players for (grade, course, an extra key), what the school already knows, and what this
+  // player typed. All optional: a join never waits for them.
+  const [prompt, setPrompt] = useState<JoinPrompt | null>(null);
+  const [typed, setTyped] = useState<TypedDetails>(EMPTY_DETAILS);
   const autoJoined = useRef(false);
+  // From the school system's link: nothing for the student to type, so the boxes stay away and auto-join does not wait.
+  const linkToken = params.get("d");
   // The join page takes the hosting school's colours as soon as the PIN is known.
   useOwnerBrand(info?.brand);
 
@@ -125,7 +135,14 @@ function Play() {
     setBusy(true);
     setError(null);
     try {
-      setInfo(await api<JoinInfo>("/api/v1/live/join/" + clean));
+      // The details a game asks for come with the game; if they cannot be read the player simply joins without them.
+      const [found, asked] = await Promise.all([
+        api<JoinInfo>("/api/v1/live/join/" + clean),
+        api<JoinPrompt>("/api/v1/live/join/" + clean + "/details").catch(() => null),
+      ]);
+      setPrompt(asked);
+      setTyped(loadDetails());
+      setInfo(found);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not find that game. Please try again.");
     } finally {
@@ -155,8 +172,12 @@ function Play() {
       const j = await api<Joined>("/api/v1/live/join", {
         method: "POST", body: { pin: info.pin, nickname, pattern: info.roomCheck ? pattern : null, character,
           team: info.teamDevices === "SHARED" ? team : null,
-          members: info.teamDevices === "SHARED" ? members.map((m) => m.trim()).filter(Boolean) : null },
+          members: info.teamDevices === "SHARED" ? members.map((m) => m.trim()).filter(Boolean) : null,
+          details: info.teamDevices === "SHARED" ? null : detailsBody(prompt, typed),
+          // The encrypted grade/course/key a school system put in this student's link (?d=); the server reads it.
+          detailsToken: linkToken },
       });
+      if (info.teamDevices !== "SHARED" && detailsBody(prompt, typed)) storeDetails(typed);
       save(j);
       setJoined(j);
     } catch (e) {
@@ -178,7 +199,12 @@ function Play() {
 
   // ?auto=1 (the "Join" in a student's school system): a signed-in student of the game's school joins at once.
   useEffect(() => {
-    if (info?.joinAs === "SIGNED_IN" && params.get("auto") === "1" && !autoJoined.current) {
+    // It joins at once only when the game asks for nothing the student has yet to give; otherwise they see the optional
+    // boxes first (and can still join with all of them empty).
+    // From the school's link (?d=, with the PIN) the student is named by the school system: straight into the game.
+    const fromLink = !!linkToken && info?.joinAs === "GUEST" && info.teamDevices !== "SHARED";
+    if ((info?.joinAs === "SIGNED_IN" || fromLink) && params.get("auto") === "1" && !autoJoined.current
+        && (!!linkToken || !needsTyping(prompt))) {
       autoJoined.current = true;
       join();
     }
@@ -230,6 +256,7 @@ function Play() {
               {info.joinAs === "SIGNED_IN" && (
                 <div className="gl-card gl-join-card gl-form">
                   <p style={{ margin: 0 }}>{t("playingAs", { name: info.name ?? "" })}</p>
+                  {prompt && !linkToken && info.teamDevices !== "SHARED" && <JoinDetailsFields prompt={prompt} value={typed} onChange={setTyped} />}
                   <CharacterPicker value={character} onChange={pickCharacter} banned={banned} />
                   <button className="gl-btn gl-btn-big" type="button" disabled={busy} onClick={join} autoFocus>
                     {busy ? t("joining") : t("joinGame")}
@@ -283,15 +310,18 @@ function Play() {
                     <input id="nickname" type="text" autoComplete="nickname" value={nickname} maxLength={20} autoFocus
                            onChange={(e) => { setNickname(e.target.value); setError(null); }} placeholder="e.g. Sam"
                            aria-describedby="nickname-hint" />
-                    <span id="nickname-hint" className="hint">{t("nicknameHint")}</span>
+                    <span id="nickname-hint" className="hint">
+                      {linkToken ? "Not needed when you come from your school's link. Fill it in only if joining fails." : t("nicknameHint")}
+                    </span>
                     <button type="button" className="gl-quiet" onClick={() => { setNickname(suggestNickname()); setError(null); }}>
                       {t("suggestName")}
                     </button>
                   </div>
+                  {prompt && !linkToken && <JoinDetailsFields prompt={prompt} value={typed} onChange={setTyped} />}
                   <CharacterPicker value={character} onChange={pickCharacter} banned={banned} />
                   {info.roomCheck && <PatternPad value={pattern} onChange={(update) => { setPattern(update); setError(null); }} />}
                   <button className="gl-btn gl-btn-big" type="submit"
-                          disabled={busy || nickname.trim().length < 2 || (!!info.roomCheck && pattern.length < 4)}>
+                          disabled={busy || (!linkToken && nickname.trim().length < 2) || (!!info.roomCheck && pattern.length < 4)}>
                     {busy ? t("joining") : t("joinGame")}
                   </button>
                 </form>

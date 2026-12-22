@@ -21,6 +21,7 @@ import { MONSTERS, type MonsterKind, TOUGHNESS, type ToughnessLevel } from "@/li
 import { Clock, Copy, Check, Users } from "lucide-react";
 import { HowToPlay } from "@/components/HowToPlay";
 import { demoScenes, HOW_TO_PLAY } from "@/lib/howToPlay";
+import { GRADE_CHOICES } from "@/lib/joinDetails";
 
 /** Every way to play, in the order the cards show: Classic, its Confidence preset, the other modes, Presentation. */
 export const MODE_CHOICES = [GAME_MODES[0], CONFIDENCE_PRESET, ...GAME_MODES.slice(1), PRESENTATION_PRESET];
@@ -111,6 +112,15 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const [wrongPenalty, setWrongPenalty] = useState(0);
   const [mastery, setMastery] = useState(false);
   const [banned, setBanned] = useState<number[]>([]);
+  // What players may be asked for as they join (all optional for the player); off by default.
+  const [askGrade, setAskGrade] = useState(false);
+  const [askCourse, setAskCourse] = useState(false);
+  const [askKey, setAskKey] = useState(false);
+  const [keyLabel, setKeyLabel] = useState("Roll number");
+  // The game's own grade and course (every player gets them), and whether only the school's link may join.
+  const [linkGrade, setLinkGrade] = useState("");
+  const [linkCourse, setLinkCourse] = useState("");
+  const [requireLink, setRequireLink] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const skipped = total - playable;
@@ -162,6 +172,11 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           lateJoin: unplugged ? null : lateJoin, showCorrect: unplugged ? null : picking || showCorrect,
           wrongPenaltySeconds: unplugged ? null : wrongPenalty,
           bannedCharacters: unplugged || banned.length === 0 ? null : banned,
+          // A shared team device plays as its team, so it is not asked for personal details.
+          link: unplugged || shared || !(linkGrade || linkCourse.trim() || requireLink) ? null
+            : { grade: linkGrade === "" ? null : Number(linkGrade), course: linkCourse.trim() || null, requireLink },
+          askDetails: unplugged || shared || !(askGrade || askCourse || askKey) ? null
+            : { grade: askGrade, course: askCourse, key: askKey ? keyLabel.trim() || "Roll number" : null },
           scoring: timedMode ? scoring : null,
           ranked: !canRank || places === "GRADE" ? null : places === "SHOW",
         },
@@ -455,6 +470,61 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             </select>
             <span id="wrong-penalty-hint" className="muted">A player who was wrong waits this long before they can answer the next question.</span>
           </div>
+          {!shared && (
+            <details>
+              <summary>Grade, course and your school&apos;s link{(linkGrade || linkCourse.trim() || requireLink) && <> · on</>}</summary>
+              <fieldset className="stack" style={{ border: 0, padding: "8px 0 0", margin: 0, gap: 6 }}>
+                <legend className="muted" style={{ marginBottom: 4 }}>
+                  The grade and course are kept with this game, so every player&apos;s result shows them. A student who joins
+                  from your school&apos;s link is named by the school system, so they need no nickname.
+                </legend>
+                <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                  <label htmlFor="link-grade">Grade</label>
+                  <select id="link-grade" value={linkGrade} onChange={(e) => setLinkGrade(e.target.value)}>
+                    <option value="">Not set</option>
+                    {GRADE_CHOICES.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+                  </select>
+                  <label htmlFor="link-course">Course</label>
+                  <input id="link-course" type="text" maxLength={120} value={linkCourse} style={{ width: 200 }}
+                         placeholder="e.g. Maths" onChange={(e) => setLinkCourse(e.target.value)} />
+                </div>
+                <label className="check">
+                  <input type="checkbox" checked={requireLink} onChange={(e) => setRequireLink(e.target.checked)} />
+                  <span>Only students who come from your school&apos;s link can join (anyone else is told to use it)</span>
+                </label>
+              </fieldset>
+            </details>
+          )}
+          {!shared && (
+            <details>
+              <summary>Ask players for details{(askGrade || askCourse || askKey) && <> · on</>}</summary>
+              <fieldset className="stack" style={{ border: 0, padding: "8px 0 0", margin: 0, gap: 6 }}>
+                <legend className="muted" style={{ marginBottom: 4 }}>
+                  Optional for players: nobody is stopped from joining. Only you and your school admin see what they give,
+                  and you can filter the results by it. What your school already knows about a signed-in student is used and never asked again.
+                </legend>
+                <label className="check">
+                  <input type="checkbox" checked={askGrade} onChange={(e) => setAskGrade(e.target.checked)} />
+                  <span>Grade</span>
+                </label>
+                <label className="check">
+                  <input type="checkbox" checked={askCourse} onChange={(e) => setAskCourse(e.target.checked)} />
+                  <span>Course</span>
+                </label>
+                <label className="check">
+                  <input type="checkbox" checked={askKey} onChange={(e) => setAskKey(e.target.checked)} />
+                  <span>One more detail, such as a roll number or a section</span>
+                </label>
+                {askKey && (
+                  <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                    <label htmlFor="ask-key-label">What players see it called</label>
+                    <input id="ask-key-label" type="text" maxLength={30} value={keyLabel} style={{ width: 200 }}
+                           onChange={(e) => setKeyLabel(e.target.value)} />
+                  </div>
+                )}
+              </fieldset>
+            </details>
+          )}
           <details>
             <summary>Characters players can pick{banned.length > 0 && <> · {banned.length} taken out</>}</summary>
             <fieldset className="stack" style={{ border: 0, padding: "8px 0 0", margin: 0, gap: 6 }}>
