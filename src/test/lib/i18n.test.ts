@@ -1,18 +1,15 @@
 import { readFileSync } from "node:fs";
 import { FEATURE_GROUPS, STATS } from "../../lib/siteFeatures";
 import { describe, expect, it } from "vitest";
-import { dirOf, LOCALES, MESSAGES, missingKeys, parseLocale, translate } from "../../lib/i18n";
+import { dirOf, LOCALES, MESSAGES, missingKeys, parseLocale, SERVED, translate } from "../../lib/i18n";
 
 describe("interface languages", () => {
   it("has every message in every language", () => {
     for (const l of LOCALES) expect(missingKeys(l.code), l.name).toEqual([]);
   });
   it("reads a language from a stored or browser value", () => {
-    expect(parseLocale("es-MX")).toBe("es");
-    expect(parseLocale("AR")).toBe("ar");
-    expect(parseLocale("fr-CA")).toBe("fr");
-    expect(parseLocale("pt-BR")).toBe("pt");
-    expect(parseLocale("zh-CN")).toBe("zh");
+    expect(parseLocale("en-US")).toBe("en");
+    expect(parseLocale("EN")).toBe("en");
     expect(parseLocale("de")).toBeNull();
     expect(parseLocale(null)).toBeNull();
   });
@@ -92,15 +89,19 @@ describe("interface languages", () => {
     expect(hook).not.toContain("navigator");
   });
 
-  it("does not serve Hindi: no menu line, and a saved choice of it falls back", () => {
+  it("serves English only for now: no menu, and a saved choice of another language falls back", () => {
     expect(LOCALES.map((l) => l.code)).toEqual(["en", "fr", "zh", "pt", "es", "ar"]);
-    expect(parseLocale("hi")).toBeNull();
+    expect(SERVED.map((l) => l.code)).toEqual(["en"]);
+    expect(parseLocale("en-GB")).toBe("en");
+    for (const l of LOCALES) if (l.code !== "en") expect(parseLocale(l.code), l.code).toBeNull();
     expect(parseLocale("hi-IN")).toBeNull();
+    const page = readFileSync("src/components/LanguagePicker.tsx", "utf8");
+    expect(page).toContain("if (SERVED.length < 2) return null;");
   });
 
-  it("is not advertised in Hindi on the public site, which counts the languages from the list", () => {
-    expect(STATS.find((x) => x.t.startsWith("Languages"))?.n).toBe(String(LOCALES.length));
+  it("is not advertised in other languages on the public site while only English is served", () => {
+    expect(STATS.some((x) => x.t.startsWith("Languages"))).toBe(false);
     const site = JSON.stringify(FEATURE_GROUPS) + readFileSync("src/app/(public)/compare/page.tsx", "utf8");
-    expect(site).not.toMatch(/Hindi|हिन्दी/);
+    expect(site).not.toMatch(/Hindi|हिन्दी|Français|Español|العربية|right-to-left/);
   });
 });

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { LOCALES } from "@/lib/i18n";
 import { GAME_ROADMAP, type RoadmapItem } from "@/lib/roadmap";
 
 /**
@@ -43,7 +42,7 @@ const TIER_2: RoadmapItem[] = [
 const TIER_4: RoadmapItem[] = [
   {
     title: "More interface languages",
-    text: `Urdu and more. ${LOCALES.length} ship today — ${LOCALES.map((l) => l.name).join(", ")} — with right-to-left already handled.`,
+    text: "IS Quiz is in English today. French, Chinese, Portuguese, Spanish and Arabic come next, right-to-left included.",
   },
   {
     title: "Desktop and mobile apps",

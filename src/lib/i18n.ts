@@ -12,8 +12,8 @@ import { studentAr, studentEn, studentEs, studentHi } from "./i18nStudent";
 export type Locale = "en" | "fr" | "zh" | "pt" | "es" | "ar" | "hi";
 
 /**
- * The languages people can choose. Hindi ("hi") is written but not served (product owner, 2026-12-23), so it is not here:
- * no menu shows it, and a saved choice of it reads as none. Adding its line back turns it on.
+ * The languages that are written. Hindi ("hi") has words too but is left out for good (product owner, 2026-12-23).
+ * Being here does not show a language to anyone: {@link SERVED} does.
  */
 export const LOCALES: { code: Locale; name: string; dir: "ltr" | "rtl" }[] = [
   { code: "en", name: "English", dir: "ltr" },
@@ -23,6 +23,13 @@ export const LOCALES: { code: Locale; name: string; dir: "ltr" | "rtl" }[] = [
   { code: "es", name: "Español", dir: "ltr" },
   { code: "ar", name: "العربية", dir: "rtl" },
 ];
+
+/**
+ * The languages people get today: English only (product owner, 2026-12-23: launch first, languages later). With one language
+ * no menu shows, a saved choice of another reads as none, and the public site does not advertise languages.
+ * To turn the others on, make this {@code LOCALES}.
+ */
+export const SERVED: typeof LOCALES = LOCALES.filter((l) => l.code === "en");
 
 export const KEY = "qp:locale";
 
@@ -118,11 +125,11 @@ const hi: Record<Key, string> = {
 
 export const MESSAGES: Record<Locale, Record<Key, string>> = { en, fr, zh, pt, es, ar, hi };
 
-/** The locale a stored value names ("es-MX" is Spanish); null when it is none we have. */
+/** The locale a stored value names ("es-MX" is Spanish); null when it is none we serve. */
 export function parseLocale(raw: string | null | undefined): Locale | null {
   if (!raw) return null;
   const base = raw.toLowerCase().split(/[-_]/)[0];
-  return LOCALES.some((l) => l.code === base) ? (base as Locale) : null;
+  return SERVED.some((l) => l.code === base) ? (base as Locale) : null;
 }
 
 export function dirOf(locale: Locale): "ltr" | "rtl" {
