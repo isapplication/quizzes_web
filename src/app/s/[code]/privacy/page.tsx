@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { applyIcon, applyTheme, SchoolBrand } from "@/lib/me";
+import { useThemeSwitch } from "@/theme/ThemeProvider";
 import { PublicShell } from "@/components/ui/SiteChrome";
 import { LoadingState, StatusCard } from "@/components/ui/States";
 import { StageHead } from "@/components/ui/PublicStage";
@@ -16,6 +17,7 @@ export default function PublicPrivacy({ params }: { params: Promise<{ code: stri
   const { code } = use(params);
   const [page, setPage] = useState<PrivacyPage | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { forSchool } = useThemeSwitch();
 
   useEffect(() => {
     const base = "/api/v1/schools/by-code/" + encodeURIComponent(code);
@@ -23,10 +25,10 @@ export default function PublicPrivacy({ params }: { params: Promise<{ code: stri
       .then((p) => {
         setPage(p);
         // The school's colours are a nicety: the page shows without them.
-        api<SchoolLook>(base).then((s) => { applyTheme(s.theme ?? {}); applyIcon(s.brand?.iconUrl); }).catch(() => undefined);
+        api<SchoolLook>(base).then((s) => { applyTheme(s.theme ?? {}); applyIcon(s.brand?.iconUrl); forSchool(s.brand?.siteTheme); }).catch(() => undefined);
       })
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load this privacy page. Check your connection and try again."));
-  }, [code]);
+  }, [code, forSchool]);
 
   return (
     <PublicShell>

@@ -1,3 +1,4 @@
+import { LookScene } from "@/components/theme/LookScene";
 import { Podium } from "@/components/ui/Toys";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -27,6 +28,7 @@ export default function Games() {
   return (
     <>
       <div className="room">
+        <LookScene at="room" />
         <div className="wrap">
           <div>
             <p className="kicker"><i />Games</p>
@@ -91,6 +93,7 @@ export default function Games() {
       </section>
 
       <div className="room full">
+        <LookScene at="room" />
         <div className="wrap">
           <h1>Start a game <em>now</em></h1>
           <p className="lead">Every mode is free. Sign up, pick a quiz, and host in a minute.</p>

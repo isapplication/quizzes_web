@@ -3646,12 +3646,4 @@ export const words: Record<keyof typeof french, string> = {
   "IS Quiz could not load this request from your LMS.": "IS Quiz 无法加载来自你的 LMS 的此请求。",
   "Choose a quiz to add to the course.": "请选择要添加到课程的测验。",
   "IS Quiz could not add this quiz to the course.": "IS Quiz 无法将此测验添加到课程。",
-  "Join page look": "加入页面的外观",
-  "What students see when they join your live games. Your logo and colours are used in both. Someone who isn't signed in sees Side panel until they type the PIN.": "学生加入您的实时游戏时看到的页面。两种外观都使用您的徽标和颜色。未登录的人在输入 PIN 之前会看到“侧边面板”。",
-  "Side panel": "侧边面板",
-  "Clean and tidy. The form sits beside the characters.": "简洁整齐。表单在角色旁边。",
-  "Centre stage": "中央舞台",
-  "More playful. Good for younger students.": "更活泼。适合年龄较小的学生。",
-  "Save join page look": "保存加入页面的外观",
-  "Join page look saved. Students see it in your next game.": "加入页面的外观已保存。学生会在您的下一场游戏中看到。",
 };

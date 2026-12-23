@@ -11,7 +11,7 @@
   --page: color-mix(in oklab, var(--pc) 6%, var(--card));
   --solid: 0 4px 0 var(--edge), 0 5px 0 var(--edge-2), 0 16px 26px color-mix(in oklab, var(--j-wall) 13%, transparent);
   --solid-high: 0 7px 0 var(--edge), 0 8px 0 var(--edge-2), 0 24px 38px color-mix(in oklab, var(--j-wall) 22%, transparent);
-  --lit: color-mix(in oklab, var(--j-light) 86%, transparent);
+  --lit: color-mix(in oklab, var(--wall-ink) 86%, transparent);
   --wall: linear-gradient(170deg, var(--j-deep), var(--j-wall) 55%, var(--j-hi));
   --key: linear-gradient(var(--card), color-mix(in oklab, var(--pc) 7%, var(--card)));
   --carved: 0 3px 0 var(--j-deep), 0 9px 16px color-mix(in oklab, var(--j-dark) 40%, transparent);
@@ -21,30 +21,30 @@
 }
 
 /* ---------- The menu and the bars: a deep wall ---------- */
-.app-sidebar, .nav-drawer-sheet, .plain-bar, .phone-bar, .site-header { background: var(--wall); color: var(--j-light); border-color: transparent; }
-.app-sidebar, .nav-drawer-sheet { scrollbar-color: color-mix(in oklab, var(--j-light) 30%, transparent) transparent; }
-:is(.app-sidebar, .nav-drawer-sheet, .plain-bar, .phone-bar, .site-header) :focus-visible { outline-color: var(--j-light); }
+.app-sidebar, .nav-drawer-sheet, .plain-bar, .phone-bar, .site-header { background: var(--wall); color: var(--bar-ink); border-color: transparent; }
+.app-sidebar, .nav-drawer-sheet { scrollbar-color: color-mix(in oklab, var(--bar-ink) 30%, transparent) transparent; }
+:is(.app-sidebar, .nav-drawer-sheet, .plain-bar, .phone-bar, .site-header) :focus-visible { outline-color: var(--bar-ink); }
 :is(.app-sidebar, .nav-drawer-sheet, .plain-bar, .phone-bar) .popover-panel :focus-visible { outline-color: var(--ring); }
-.sidebar-school-name, .phone-bar-school, .user-menu-sidebar > .user-menu-button, .user-menu-bar > .user-menu-button { color: var(--j-light); }
-.sidebar-school-sub, .nav-label, .user-menu-button .user-menu-hint, .user-menu-chevron { color: color-mix(in oklab, var(--j-light) 74%, transparent); }
-.user-menu-button svg.user-menu-chevron { color: color-mix(in oklab, var(--j-light) 74%, transparent); }
-:is(.plain-bar, .phone-bar, .nav-drawer-sheet) > .btn-ghost, .plain-bar-actions > .btn-ghost { --btn-fg: var(--j-light); color: var(--j-light); }
-:is(.sidebar-school, .nav-item, .user-menu-button):hover { background: color-mix(in oklab, var(--j-light) 9%, transparent); }
+.sidebar-school-name, .phone-bar-school, .user-menu-sidebar > .user-menu-button, .user-menu-bar > .user-menu-button { color: var(--bar-ink); }
+.sidebar-school-sub, .nav-label, .user-menu-button .user-menu-hint, .user-menu-chevron { color: color-mix(in oklab, var(--bar-ink) 74%, transparent); }
+.user-menu-button svg.user-menu-chevron { color: color-mix(in oklab, var(--bar-ink) 74%, transparent); }
+:is(.plain-bar, .phone-bar, .nav-drawer-sheet) > .btn-ghost, .plain-bar-actions > .btn-ghost { --btn-fg: var(--bar-ink); color: var(--bar-ink); }
+:is(.sidebar-school, .nav-item, .user-menu-button):hover { background: color-mix(in oklab, var(--bar-ink) 9%, transparent); }
 .school-mark { background: linear-gradient(var(--j-light), color-mix(in oklab, var(--pc) 12%, var(--j-light))); color: var(--j-act); border-color: transparent; box-shadow: 0 4px 0 color-mix(in oklab, var(--pc) 45%, var(--j-deep)); }
-.nav-item { color: var(--j-light); border-radius: 11px; font-weight: 600; }
-.nav-item svg.lucide { color: color-mix(in oklab, var(--j-light) 80%, transparent); }
+.nav-item { color: var(--bar-ink); border-radius: 11px; font-weight: 600; }
+.nav-item svg.lucide { color: color-mix(in oklab, var(--bar-ink) 80%, transparent); }
 .nav-item[aria-current="page"] {
   background: linear-gradient(var(--j-light), color-mix(in oklab, var(--pc) 11%, var(--j-light))); color: var(--j-act); font-weight: 700;
   box-shadow: 0 4px 0 color-mix(in oklab, var(--pc) 45%, var(--j-deep)), 0 8px 14px color-mix(in oklab, var(--j-dark) 26%, transparent);
 }
 .nav-item[aria-current="page"] svg.lucide { color: var(--j-act); }
 .nav-item[aria-current="page"]::before { display: none; }
-.sidebar-foot, .app-sidebar .nav-group + .nav-group { border-color: color-mix(in oklab, var(--j-light) 20%, transparent); }
+.sidebar-foot, .app-sidebar .nav-group + .nav-group { border-color: color-mix(in oklab, var(--bar-ink) 20%, transparent); }
 .sidebar-create > .btn-primary { --btn-solid: var(--pc); color: var(--on-pc); }
 
 /* ---------- A page's heading: a small stage under one lamp ---------- */
 .page-header, .pub-stage {
-  position: relative; isolation: isolate; overflow: clip; color: var(--j-light);
+  position: relative; isolation: isolate; overflow: clip; color: var(--wall-ink);
   background: linear-gradient(170deg, var(--j-deep), var(--j-wall) 45%, var(--j-hi));
 }
 .page-header {
@@ -62,14 +62,14 @@
   mask-image: radial-gradient(380px 130px at calc(100% - 118px) 100%, #000, transparent);
 }
 .page-header-words { grid-column: 1; min-width: 0; }
-.page-header h1, .pub-stage h1 { color: var(--j-light); font-weight: 800; text-shadow: var(--carved); text-wrap: balance; overflow-wrap: anywhere; }
+.page-header h1, .pub-stage h1 { color: var(--wall-ink); font-weight: 800; text-shadow: var(--carved); text-wrap: balance; overflow-wrap: anywhere; }
 .page-header p, .page-header .muted, .page-header .breadcrumbs, .page-header-action > :not(.btn, .chip, button, a), .page-header-action .hint { color: var(--lit); }
 .page-header p { max-width: 62ch; }
-.page-header :is(.breadcrumbs, p) a, .page-header .breadcrumbs a:hover { color: var(--j-light); }
+.page-header :is(.breadcrumbs, p) a, .page-header .breadcrumbs a:hover { color: var(--wall-ink); }
 .page-header :focus-visible { outline-color: var(--j-light); }
 .page-header-action { grid-column: 1; margin-top: 6px; align-items: center; }
 .page-header .btn:not(.btn-primary, .btn-secondary, .btn-danger, .btn-ghost) { box-shadow: 0 4px 0 color-mix(in oklab, var(--pc) 40%, var(--j-deep)); border-color: transparent; }
-.page-header .btn-ghost { --btn-fg: var(--j-light); color: var(--j-light); }
+.page-header .btn-ghost { --btn-fg: var(--wall-ink); color: var(--wall-ink); }
 .page-header .btn-primary { box-shadow: 0 4px 0 color-mix(in oklab, var(--j-act), var(--j-dark) 55%), inset 0 0 0 1px color-mix(in oklab, var(--j-light) 38%, transparent); }
 /* What stands on the block: an object for staff, a character for students. */
 .page-art { grid-column: 2; grid-row: 1 / span 2; align-self: end; display: grid; justify-items: center; width: 184px; margin-bottom: -4px; pointer-events: none; }
@@ -161,10 +161,10 @@ th { background: color-mix(in oklab, var(--j-wall) 8%, var(--card)); color: var(
 }
 
 /* ---------- Public pages: the heading's stage across the page, the card on its edge ---------- */
-.site-header .logo-word, .site-nav a:not(.btn), .site-nav a:not(.btn):hover { color: var(--j-light); }
+.site-header .logo-word, .site-nav a:not(.btn), .site-nav a:not(.btn):hover { color: var(--bar-ink); }
 .site-nav a:not(.btn):hover { text-decoration: underline; text-underline-offset: 5px; }
 .site-header .logo svg { box-sizing: content-box; padding: 4px; border-radius: 9px; background: var(--j-light); box-shadow: 0 4px 0 var(--j-hi); }
-.site-menu-button { width: 44px; height: 44px; color: var(--j-light); border-color: color-mix(in oklab, var(--j-light) 60%, transparent); }
+.site-menu-button { width: 44px; height: 44px; color: var(--bar-ink); border-color: color-mix(in oklab, var(--bar-ink) 60%, transparent); }
 .site:has(.pub-stage) { overflow-x: clip; }
 .pub-stage {
   display: grid; justify-items: center; align-content: end; gap: var(--space-2); text-align: center;
@@ -182,7 +182,7 @@ th { background: color-mix(in oklab, var(--j-wall) 8%, var(--card)); color: var(
 .pub-stage > * { margin: 0; }
 .pub-stage h1 { font-size: 34px; }
 .pub-stage p { color: var(--lit); max-width: 52ch; text-wrap: pretty; }
-.pub-stage p strong { color: var(--j-light); overflow-wrap: anywhere; }
+.pub-stage p strong { color: var(--wall-ink); overflow-wrap: anywhere; }
 .pub-stage .j-podium { margin-top: 10px; zoom: 0.86; }
 .pub-stage .j-fig.j-solo { --w: 110px; --h: 22px; --c: 92px; }
 .pub-stage + * { position: relative; z-index: 1; margin-top: -44px; }

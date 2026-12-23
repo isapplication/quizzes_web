@@ -48,7 +48,7 @@ describe("page headings", () => {
 });
 
 describe("the solid look's styles", () => {
-  it.each(["toys", "solid", "live-solid"])("%s mixes every colour from the school's own", (file) => {
+  it.each(["toys", "solid", "live-solid", "looks", "scene"])("%s mixes every colour from the school's own", (file) => {
     const raw = css(file).split("\n").filter((l) => /#[0-9a-f]{3,8}\b|\brgb\(|\bhsl\(/i.test(l) && !/--j-(light|dark):|flood-color|lighting-color|mask-image|url\(#/.test(l));
     expect(raw).toEqual([]);
   });
@@ -65,7 +65,7 @@ describe("the solid look's styles", () => {
 
   it("turns the stage's light words dark again on the live game's paper", () => {
     const live = css("live-solid");
-    expect(live).toMatch(/\.gl\[data-band\] \{\s*--stage-ink: var\(--j-light\)/);
+    expect(live).toMatch(/\.gl\[data-band\] \{\s*--stage-ink: var\(--wall-ink\)/);
     expect(live).toMatch(/\.gl-card, \.gl-chip[\s\S]*?\{\s*--stage-ink: var\(--card-ink\)/);
   });
 });

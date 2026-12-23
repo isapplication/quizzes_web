@@ -4,6 +4,7 @@ import { StageHead } from "@/components/ui/PublicStage";
 import { use, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { applyIcon, applyTheme, SchoolBrand } from "@/lib/me";
+import { useSchoolTheme } from "@/theme/ThemeProvider";
 import { PublicShell } from "@/components/ui/SiteChrome";
 import { LoadingState, StatusCard } from "@/components/ui/States";
 import { SchoolSignInForms } from "@/components/SchoolSignInForms";
@@ -25,6 +26,7 @@ export default function SchoolSignIn({ params }: { params: Promise<{ code: strin
   const [school, setSchool] = useState<SchoolPage | null>(null);
   const [methods, setMethods] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  useSchoolTheme(school?.brand);
 
   useEffect(() => {
     Promise.all([

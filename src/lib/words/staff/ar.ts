@@ -3646,12 +3646,4 @@ export const words: Record<keyof typeof french, string> = {
   "IS Quiz could not load this request from your LMS.": "تعذّر على IS Quiz تحميل هذا الطلب من نظام إدارة التعلم (LMS).",
   "Choose a quiz to add to the course.": "اختر اختبارًا لإضافته إلى المقرر.",
   "IS Quiz could not add this quiz to the course.": "تعذّر على IS Quiz إضافة هذا الاختبار إلى المقرر.",
-  "Join page look": "مظهر صفحة الانضمام",
-  "What students see when they join your live games. Your logo and colours are used in both. Someone who isn't signed in sees Side panel until they type the PIN.": "ما يراه الطلاب عند الانضمام إلى ألعابكم المباشرة. يُستخدم شعاركم وألوانكم في المظهرين. من لم يسجّل الدخول يرى اللوحة الجانبية حتى يكتب رقم PIN.",
-  "Side panel": "لوحة جانبية",
-  "Clean and tidy. The form sits beside the characters.": "بسيط ومرتّب. النموذج بجانب الشخصيات.",
-  "Centre stage": "منصة مركزية",
-  "More playful. Good for younger students.": "أكثر مرحًا. مناسب للطلاب الأصغر سنًا.",
-  "Save join page look": "حفظ مظهر صفحة الانضمام",
-  "Join page look saved. Students see it in your next game.": "حُفظ مظهر صفحة الانضمام. سيراه الطلاب في لعبتكم القادمة.",
 };

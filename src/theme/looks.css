@@ -1,0 +1,300 @@
+/*
+ * The eight themes besides Stage (theme/themes/looks.ts), over solid.css, join-page.css and live-solid.css. The scenes are
+ * in theme/scene.css. Each part of a page is listed once with what every theme does to it, so a new theme is one new line in
+ * each list. All colours are mixed from the school's own.
+ *
+ * --lk-wall is the wall behind a heading, a stage or a game, --wall-ink its words. Light walls: paper, glass, bold, clay,
+ * sketch. Blocks keeps light words on the school's colour. Arcade and Space are dark all over: they turn --card and --ink
+ * round, and --sc-ink, --act-ink and --pc-word (a school colour used for words) become light with them.
+ */
+/* ---------- 1. Colours ---------- */
+html[data-dressed] {
+  --lk-dark: color-mix(in oklab, var(--j-wall), var(--j-dark) 45%);
+  --carved: none;
+  --lk-r: 18px;
+  --lk-head: var(--font-sans);
+}
+/* .gl carries the same attribute, so a teacher's skin (its --lk-hue) mixes a wall of its own. */
+[data-site-theme] { --lk-hue: var(--pc); }
+.gl[data-skin][data-site-theme] { --lk-hue: var(--g1); }
+[data-site-theme="paper"] { --lk-wall: color-mix(in oklab, var(--lk-hue) 24%, var(--j-light)); }
+[data-site-theme="blocks"] { --lk-wall: color-mix(in oklab, var(--j-act), var(--j-dark) 8%); }
+[data-site-theme="glass"] { --lk-wall: linear-gradient(120deg, color-mix(in oklab, var(--lk-hue) 26%, var(--j-light)), color-mix(in oklab, var(--lk-hue) 13%, var(--j-light)) 60%, color-mix(in oklab, var(--a4) 13%, var(--j-light))); }
+[data-site-theme="bold"] { --lk-wall: color-mix(in oklab, var(--a3) 88%, var(--j-light)); }
+[data-site-theme="arcade"] { --lk-wall: linear-gradient(var(--lk-night), color-mix(in oklab, var(--j-wall), var(--j-act) 38%) 62%, color-mix(in oklab, var(--j-wall) 50%, var(--a4)) 100%); }
+[data-site-theme="clay"] { --lk-wall: color-mix(in oklab, var(--lk-hue) 28%, var(--j-light)); }
+[data-site-theme="space"] {
+  --lk-wall: radial-gradient(60% 70% at 84% 0, color-mix(in oklab, var(--a4) 32%, transparent), transparent),
+    radial-gradient(70% 80% at 8% 100%, color-mix(in oklab, var(--j-act) 60%, transparent), transparent), var(--lk-night);
+}
+[data-site-theme="sketch"] { --lk-wall: var(--lk-dots), var(--lk-sheet); }
+[data-site-theme] {
+  --lk-night: color-mix(in oklab, var(--j-wall), var(--j-dark) 62%);
+  --lk-sheet: color-mix(in oklab, var(--a3) 5%, var(--j-light));
+  --lk-dots: radial-gradient(color-mix(in oklab, var(--lk-hue) 30%, transparent) 1.3px, transparent 1.6px) 0 0 / 22px 22px;
+}
+html:is([data-site-theme="paper"], [data-site-theme="glass"], [data-site-theme="bold"], [data-site-theme="clay"], [data-site-theme="sketch"]) {
+  --wall-ink: var(--lk-dark); --bar-ink: var(--lk-dark);
+}
+html[data-site-theme="paper"] { --page: color-mix(in oklab, var(--pc) 10%, var(--j-light)); --lk-bar: color-mix(in oklab, var(--pc) 24%, var(--j-light)); --lk-head: var(--font-gabarito); --lk-r: 6px; }
+html[data-site-theme="blocks"] { --page: color-mix(in oklab, var(--pc) 9%, var(--j-light)); --lk-bar: color-mix(in oklab, var(--j-act), var(--j-dark) 22%); --lk-head: var(--font-rubik); --lk-r: 7px; }
+html[data-site-theme="glass"] { --page: color-mix(in oklab, var(--pc) 9%, var(--j-light)); --lk-bar: color-mix(in oklab, var(--pc) 17%, var(--j-light)); --lk-r: 24px; }
+html[data-site-theme="bold"] { --page: color-mix(in oklab, var(--a3) 13%, var(--j-light)); --lk-bar: var(--j-light); --lk-head: var(--font-archivo); --lk-r: 0px; }
+html[data-site-theme="clay"] { --page: color-mix(in oklab, var(--pc) 13%, var(--j-light)); --lk-bar: color-mix(in oklab, var(--pc) 25%, var(--j-light)); --lk-head: var(--font-clay); --lk-r: 30px; }
+html[data-site-theme="sketch"] { --page: var(--lk-sheet); --lk-bar: var(--lk-sheet); --lk-head: var(--font-hand); --lk-r: 14px; }
+html[data-site-theme="arcade"] { --lk-head: var(--font-pixel); --lk-r: 0px; --carved: 3px 3px 0 var(--j-act), 5px 5px 0 var(--j-dark); }
+html[data-site-theme="space"] { --lk-head: var(--font-space); --lk-r: 16px; }
+
+/* Dark all over, on screen only: paper stays white. */
+@media not print {
+  html:is([data-site-theme="arcade"], [data-site-theme="space"]) {
+    color-scheme: dark;
+    --neon: color-mix(in oklab, var(--pc) 45%, var(--j-light)); --deep: var(--j-light);
+    --ink: color-mix(in oklab, var(--j-light) 95%, var(--j-wall)); --card: color-mix(in oklab, var(--j-wall), var(--j-dark) 34%);
+    --muted: color-mix(in oklab, var(--j-light) 78%, var(--j-wall)); --page: var(--lk-night); --lk-bar: color-mix(in oklab, var(--j-wall), var(--j-dark) 48%);
+    --heading: var(--ink); --sc-ink: var(--ink); --act-ink: var(--neon); --pc-word: var(--neon); --pc-ink: var(--neon);
+    --success-ink: color-mix(in oklab, var(--success), var(--j-light) 52%); --warning-ink: color-mix(in oklab, var(--warning), var(--j-light) 35%); --danger-ink: color-mix(in oklab, var(--danger), var(--j-light) 52%);
+    --success-soft: color-mix(in oklab, var(--success) 22%, var(--card)); --danger-soft: color-mix(in oklab, var(--danger) 20%, var(--card)); --warning-soft: color-mix(in oklab, var(--warning) 14%, var(--card));
+    --tag-ink: var(--ink); --a2: color-mix(in oklab, var(--sc), var(--j-light) 26%);
+    --edge: color-mix(in oklab, var(--j-dark) 45%, var(--card)); --edge-2: color-mix(in oklab, var(--j-dark) 65%, var(--card));
+    /* The school's own light tints are set on <html> itself (lib/me.tsx applyTheme). */
+    --plc: color-mix(in oklab, var(--pc) 26%, var(--card)) !important; --slc: color-mix(in oklab, var(--pc) 14%, var(--card)) !important;
+    --tlc: color-mix(in oklab, var(--tc) 24%, var(--card)) !important; --flc: color-mix(in oklab, var(--pc) 22%, var(--card)) !important;
+  }
+  /* Pieces drawn on white whatever the theme: a printed sheet, the public pages' classroom screen and garden. */
+  html:is([data-site-theme="arcade"], [data-site-theme="space"]) :is(.worksheet, .adm-preview, .ps .board, .ps .oasis, .ps .demo-pick, .board-tile) {
+    color-scheme: light; --surface: var(--j-light); --page: color-mix(in oklab, var(--pc) 5%, var(--j-light)); --text-muted: var(--muted); --card: var(--j-light); --ink: var(--lk-dark); --muted: color-mix(in oklab, var(--lk-dark) 74%, var(--j-light)); --heading: var(--lk-dark); --text: var(--ink); --tag-ink: var(--ink);
+    --sc-ink: var(--sc); --act-ink: var(--j-act); --pc-ink: var(--j-act); --pc-word: var(--j-act); --deep: var(--j-dark); --navy-ink: var(--sc); --blue-ink: var(--j-act); --blue-ink2: var(--j-act); --pill-ink: var(--ink);
+    --border: color-mix(in oklab, var(--lk-dark) 14%, var(--j-light)); --border-strong: color-mix(in oklab, var(--lk-dark) 50%, var(--j-light)); --line: var(--border);
+    --tint: color-mix(in oklab, var(--pc) 6%, var(--j-light)); --tint-2: color-mix(in oklab, var(--pc) 13%, var(--j-light)); color: var(--ink);
+  }
+  @supports (color: oklch(from red l c h)) {
+    html:is([data-site-theme="arcade"], [data-site-theme="space"]) { --neon: oklch(from var(--pc) 0.84 0.12 h); }
+  }
+}
+
+/* ---------- 2. The page, its menu and bars ---------- */
+html[data-dressed] body { background: var(--page); }
+html[data-site-theme="sketch"] :is(body, .site) { background: var(--lk-dots), var(--page); }
+html[data-site-theme="glass"] :is(body, .site) {
+  background: radial-gradient(50% 420px at 86% 18%, color-mix(in oklab, var(--a4) 15%, transparent), transparent), radial-gradient(60% 520px at 30% 46%, color-mix(in oklab, var(--pc) 20%, transparent), transparent), var(--page);
+}
+html[data-dressed] :is(h1, h2, h3):not(.gl *, .worksheet *), html[data-dressed] .j .j-h1 { font-family: var(--lk-head), var(--font); }
+html[data-dressed] .ps { --display: var(--lk-head), var(--font); }
+html[data-site-theme="sketch"] :is(h1, h2, h3):not(.gl *, .worksheet *) { font-weight: 400; letter-spacing: 0; }
+html[data-site-theme="sketch"] :is(h2, h3):not(.gl *, .worksheet *) { font-size: 1.45em; }
+html[data-site-theme="arcade"] :is(h2, h3):not(.gl *) { font-family: var(--font); }
+html[data-site-theme="bold"] :is(h2, h3):not(.gl *, .worksheet *) { font-weight: 400; letter-spacing: -0.01em; }
+
+:is(.app-sidebar, .nav-drawer-sheet, .plain-bar, .phone-bar, .site-header) { html[data-dressed] & { background: var(--lk-bar); }
+  html[data-site-theme="bold"] & { border-color: var(--lk-dark); border-width: 0; }
+  html[data-site-theme="sketch"] & { background: var(--lk-dots), var(--lk-bar); }
+}
+html[data-site-theme="bold"] .app-sidebar { border-inline-end: 4px solid var(--lk-dark); }
+html[data-site-theme="bold"] :is(.plain-bar, .phone-bar, .site-header) { border-block-end: 4px solid var(--lk-dark); }
+html[data-site-theme="sketch"] .app-sidebar { border-inline-end: 2.5px dashed var(--lk-dark); }
+html[data-site-theme="sketch"] :is(.plain-bar, .phone-bar, .site-header) { border-block-end: 2.5px dashed var(--lk-dark); }
+html[data-dressed] :is(.sidebar-school-sub, .nav-label, .user-menu-button .user-menu-hint) { color: color-mix(in oklab, var(--bar-ink) 84%, transparent); }
+.nav-item[aria-current="page"] {
+  html[data-site-theme="paper"] & { border-radius: 6px; background: var(--card); box-shadow: inset 6px 0 0 var(--a3), 0 1px 1px color-mix(in oklab, var(--j-dark) 24%, transparent), 0 4px 8px color-mix(in oklab, var(--j-dark) 16%, transparent); }
+  html[data-site-theme="blocks"] & { --e: color-mix(in oklab, var(--pc) 42%, var(--j-light)); border-radius: 5px; background: var(--j-light); box-shadow: 1px 1px 0 var(--e), 2px 2px 0 var(--e), 3px 3px 0 var(--e), 4px 4px 0 var(--e), 5px 5px 0 var(--e); }
+  html[data-site-theme="glass"] & { border-radius: 99px; background: color-mix(in oklab, var(--j-light) 82%, transparent); box-shadow: inset 0 1.5px 0 var(--j-light), 0 6px 16px color-mix(in oklab, var(--j-wall) 18%, transparent); }
+  html[data-site-theme="bold"] & { border-radius: 0; color: var(--lk-dark); background: var(--a3); box-shadow: 0 0 0 3px var(--lk-dark), 5px 5px 0 2px var(--lk-dark); }
+  html[data-site-theme="arcade"] & { border-radius: 0; color: var(--j-light); background: var(--j-act); box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--neon) 70%, var(--j-act)); }
+  html[data-site-theme="clay"] & { border-radius: 22px; background: var(--card); box-shadow: inset -4px -5px 9px color-mix(in oklab, var(--j-wall) 14%, transparent), 0 7px 12px color-mix(in oklab, var(--j-wall) 16%, transparent); }
+  html[data-site-theme="space"] & { color: var(--j-light); background: color-mix(in oklab, var(--j-act) 75%, var(--card)); box-shadow: inset 3px 0 0 var(--neon), 0 0 16px color-mix(in oklab, var(--j-act) 60%, transparent); }
+  html[data-site-theme="sketch"] & { border-radius: 255px 18px 225px 16px / 16px 225px 18px 255px; color: var(--lk-dark); background: color-mix(in oklab, var(--a3) 62%, var(--j-light)); box-shadow: 0 0 0 2px var(--lk-dark); }
+}
+html[data-dressed] .nav-item[aria-current="page"] svg.lucide { color: inherit; }
+html:is([data-site-theme="arcade"], [data-site-theme="space"]) :is(.school-logo, .logo svg, .school-hero-logo) { background: var(--j-light); }
+
+/* ---------- 3. Walls: a page's heading, public stages, the join page, an assignment ---------- */
+html[data-dressed] :is(.page-header, .pub-stage, .j-panel, .stage, .ps .room, .ps .demo-hero) { background: var(--lk-wall); color: var(--wall-ink); }
+html[data-dressed] :is(.page-header, .pub-stage, .j-panel, .ps .room, .ps .demo-hero):is(::before, ::after) { content: none; }
+html[data-dressed] :is(.j .j-h1, .ps .room h1, .ps .demo-hero h1) { text-shadow: var(--carved); }
+html[data-dressed] .j-pill { color: var(--j-light); }
+.page-header {
+  html[data-site-theme="paper"] & { border-radius: 6px 6px 18px 18px; box-shadow: 0 1px 1px color-mix(in oklab, var(--j-dark) 24%, transparent), 0 6px 12px color-mix(in oklab, var(--j-dark) 15%, transparent); }
+  html[data-site-theme="blocks"] & { --e: color-mix(in oklab, var(--j-act), var(--j-dark) 46%); border-radius: 8px; margin-inline-end: 8px; box-shadow: 2px 2px 0 var(--e), 4px 4px 0 var(--e), 6px 6px 0 var(--e), 8px 8px 0 var(--e); }
+  html[data-site-theme="glass"] & { border-radius: 28px; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--j-light) 80%, transparent), 0 14px 30px color-mix(in oklab, var(--j-wall) 16%, transparent); }
+  html[data-site-theme="bold"] & { border: 4px solid var(--lk-dark); border-radius: 0; box-shadow: 7px 7px 0 var(--lk-dark); margin-inline-end: 7px; }
+  html[data-site-theme="arcade"] & { border-radius: 0; box-shadow: inset 0 0 0 4px var(--neon), 0 0 0 4px var(--lk-night); }
+  html[data-site-theme="clay"] & { border-radius: 40px; box-shadow: inset -8px -10px 16px color-mix(in oklab, var(--j-wall) 15%, transparent), inset 8px 10px 16px color-mix(in oklab, var(--j-light) 60%, transparent), 0 14px 22px color-mix(in oklab, var(--j-wall) 16%, transparent); }
+  html[data-site-theme="space"] & { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--neon) 50%, transparent), 0 0 26px color-mix(in oklab, var(--j-act) 34%, transparent); }
+  html[data-site-theme="sketch"] & { border: 2.5px solid var(--lk-dark); border-radius: 255px 18px 225px 16px / 16px 225px 18px 255px; box-shadow: 4px 5px 0 color-mix(in oklab, var(--lk-dark) 16%, transparent); }
+}
+html:is([data-site-theme="bold"], [data-site-theme="arcade"], [data-site-theme="sketch"]) .pub-stage { clip-path: none; border-block-end: 4px solid var(--lk-dark); }
+html[data-site-theme="arcade"] .pub-stage { border-color: var(--neon); }
+html[data-dressed] .ps .room :is(h1, h2, .lead, .fine, .fine b, .fine a, .kicker) { color: var(--wall-ink); }
+html[data-dressed] .ps .demo-hero :is(h1, h2, .lead, .eyebrow, .demo-back) { color: var(--wall-ink); }
+html[data-dressed] .ps .demo-back { border-color: var(--wall-ink); }
+html[data-site-theme="sketch"] .ps .demo-grade-band h3 { font-size: 1.7rem; }
+html[data-dressed] .ps .room h1 em { color: inherit; text-decoration: underline 0.12em var(--a4); text-underline-offset: 0.12em; }
+html[data-dressed] .ps .room .btn.btn-ghost { color: var(--wall-ink); border-color: var(--wall-ink); background: transparent; box-shadow: none; }
+/* An assignment's stage: the words, lines and boxes on it follow the wall. */
+html[data-dressed] .stage {
+  --on-dark: var(--wall-ink); --on-dark-muted: color-mix(in oklab, var(--wall-ink) 84%, transparent);
+  --on-dark-line: color-mix(in oklab, var(--wall-ink) 30%, transparent); --on-dark-fill: color-mix(in oklab, var(--wall-ink) 9%, transparent);
+}
+html[data-dressed] :is(.stage .feedback.ok, .feedback.ok) { color: var(--on-success); }
+html[data-dressed] :is(.stage .feedback.no, .feedback.no) { color: var(--on-danger); }
+html[data-dressed] .stage .hand-in-step[aria-current="step"] { color: var(--card); }
+html:is([data-site-theme="blocks"], [data-site-theme="arcade"], [data-site-theme="space"]) .stage .hand-in-step[aria-current="step"] { color: var(--j-wall); }
+
+/* ---------- 4. Cards and paper ---------- */
+:is(.card:not(.stage .card, .card .card), .library-card, .quick-action, .status-card, .empty-state:not(.card *), .draft, .pin-box, .stage .pin-box, .con-stat:not(.con-stats-sm *), .table-scroll:not(.card *), .j-sheet, .j-note,
+  .ps :is(.door, .group, .fcard, .mode:not(.hot), .badge, .plan, .shot), .gl[data-band] :is(.gl-card, .gl-chip, .gl-board li, .gl-wall li)) {
+  html[data-dressed] & { border-radius: var(--lk-r); }
+  html[data-site-theme="paper"] & { border-color: transparent; box-shadow: 0 1px 1px color-mix(in oklab, var(--j-dark) 24%, transparent), 0 5px 9px color-mix(in oklab, var(--j-dark) 16%, transparent); }
+  html[data-site-theme="blocks"] & { --e: color-mix(in oklab, var(--pc) 36%, var(--j-light)); border-color: transparent; box-shadow: 1px 1px 0 var(--e), 2px 2px 0 var(--e), 3px 3px 0 var(--e), 4px 4px 0 var(--e), 5px 5px 0 var(--e), 6px 6px 0 var(--e); }
+  html[data-site-theme="glass"] & { border-color: color-mix(in oklab, var(--j-light) 90%, transparent); background-color: color-mix(in oklab, var(--card) 80%, transparent); box-shadow: inset 0 1.5px 0 var(--j-light), 0 12px 26px color-mix(in oklab, var(--j-wall) 13%, transparent); }
+  html[data-site-theme="bold"] & { border: 3px solid var(--lk-dark); box-shadow: 5px 5px 0 var(--lk-dark); }
+  html[data-site-theme="arcade"] & { border: 3px solid color-mix(in oklab, var(--neon) 62%, var(--card)); box-shadow: 0 0 0 3px var(--lk-night), inset 0 0 0 2px color-mix(in oklab, var(--neon) 14%, var(--card)); }
+  html[data-site-theme="clay"] & { border-color: transparent; box-shadow: inset -6px -8px 13px color-mix(in oklab, var(--j-wall) 10%, transparent), 0 12px 18px color-mix(in oklab, var(--j-wall) 14%, transparent); }
+  html[data-site-theme="space"] & { border: 1px solid color-mix(in oklab, var(--neon) 42%, transparent); box-shadow: 0 0 18px color-mix(in oklab, var(--j-act) 30%, transparent); }
+  html[data-site-theme="sketch"] & { border: 2px solid var(--lk-dark); border-radius: 14px 6px 16px 7px / 7px 16px 6px 14px; box-shadow: 3px 4px 0 color-mix(in oklab, var(--lk-dark) 15%, transparent); }
+}
+html[data-dressed] .gl[data-band] :is(.gl-chip, .gl-board li) { border-radius: min(var(--lk-r), 16px); }
+/* Words stay inside the bends of a very round card. */
+html[data-site-theme="clay"] .table-scroll:not(.card *) { border-radius: 20px; }
+html[data-dressed] .j-sheet .j-foot { border-radius: 0 0 var(--lk-r) var(--lk-r); }
+
+/* ---------- 5. Buttons ---------- */
+html[data-dressed] {
+  & .btn:is(.btn-primary, .btn-secondary, .btn-danger) { --self: var(--btn-solid); }
+  & .ps .btn.btn-gold { --self: var(--gold); }
+  & .gl .j .gl-btn { --self: var(--j-act); }
+  & .gl[data-band] .gl-btn:not(.j *) { --self: var(--a3); }
+}
+:is(.btn:is(.btn-primary, .btn-secondary, .btn-danger):not(:disabled, [aria-disabled="true"]), .ps .btn.btn-gold, .gl .j .gl-btn:not(:disabled), .gl[data-band] .gl-btn:not(.j *)) {
+  html[data-dressed] & { --e: color-mix(in oklab, var(--self), var(--j-dark) 42%); background: var(--self); }
+  html[data-site-theme="paper"] & { border-radius: 5px 15px 5px 5px; background: linear-gradient(225deg, var(--e) 9px, var(--self) 9.8px); box-shadow: 0 1px 1px color-mix(in oklab, var(--j-dark) 28%, transparent), 0 4px 7px color-mix(in oklab, var(--j-dark) 20%, transparent); }
+  html[data-site-theme="blocks"] & { border-radius: 5px; box-shadow: 1px 1px 0 var(--e), 2px 2px 0 var(--e), 3px 3px 0 var(--e), 4px 4px 0 var(--e), 5px 5px 0 var(--e); }
+  html[data-site-theme="glass"] & { border-radius: 99px; box-shadow: inset 0 1.5px 0 color-mix(in oklab, var(--j-light) 60%, transparent), 0 7px 16px color-mix(in oklab, var(--self) 36%, transparent); }
+  html[data-site-theme="bold"] & { border: 3px solid var(--lk-dark); border-radius: 0; box-shadow: 4px 4px 0 var(--lk-dark); }
+  /* Four shadows, one on each side, leave the corners out: a pixel button that keeps its focus ring. */
+  html[data-site-theme="arcade"] & { border-radius: 0; margin-inline: 4px; box-shadow: 4px 0 0 var(--self), -4px 0 0 var(--self), 0 4px 0 var(--e), 0 -4px 0 color-mix(in oklab, var(--self), var(--j-light) 35%); }
+  html[data-site-theme="clay"] & { border-radius: 24px; box-shadow: inset -4px -6px 10px color-mix(in oklab, var(--j-dark) 24%, transparent), inset 4px 5px 8px color-mix(in oklab, var(--j-light) 26%, transparent), 0 8px 13px color-mix(in oklab, var(--self) 30%, transparent); }
+  html[data-site-theme="space"] & { border-radius: 99px; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--j-light) 40%, transparent), 0 0 16px color-mix(in oklab, var(--self) 55%, transparent); }
+  html[data-site-theme="sketch"] & { border: 2px solid var(--lk-dark); border-radius: 12px 5px 13px 6px / 6px 13px 5px 12px; box-shadow: 2px 3px 0 color-mix(in oklab, var(--lk-dark) 30%, transparent); }
+}
+/* The quiet buttons, tabs and number keys take the shape without the colour. */
+:is(.btn:not(.btn-primary, .btn-secondary, .btn-danger, .btn-ghost, .btn-gold), .tabs button, .j-key, .gl .j .gl-quiet, .gl .j .gl-pattern-key) {
+  html[data-site-theme="paper"] & { border-radius: 5px; box-shadow: 0 1px 1px color-mix(in oklab, var(--j-dark) 22%, transparent), 0 3px 5px color-mix(in oklab, var(--j-dark) 12%, transparent); }
+  html[data-site-theme="blocks"] & { --e: color-mix(in oklab, var(--pc) 40%, var(--j-light)); border-radius: 5px; box-shadow: 1px 1px 0 var(--e), 2px 2px 0 var(--e), 3px 3px 0 var(--e), 4px 4px 0 var(--e); }
+  html[data-site-theme="glass"] & { border-radius: 99px; box-shadow: 0 4px 12px color-mix(in oklab, var(--j-wall) 12%, transparent); }
+  html[data-site-theme="bold"] & { border: 2px solid var(--lk-dark); border-radius: 0; box-shadow: 3px 3px 0 var(--lk-dark); }
+  html[data-site-theme="arcade"] & { border: 2px solid color-mix(in oklab, var(--neon) 70%, var(--card)); border-radius: 0; box-shadow: 0 3px 0 var(--j-dark); }
+  html[data-site-theme="clay"] & { border-radius: 20px; box-shadow: inset -3px -4px 7px color-mix(in oklab, var(--j-wall) 13%, transparent), 0 5px 9px color-mix(in oklab, var(--j-wall) 13%, transparent); }
+  html[data-site-theme="space"] & { border-color: color-mix(in oklab, var(--neon) 62%, var(--card)); border-radius: 14px; box-shadow: none; }
+  html[data-site-theme="sketch"] & { border: 2px solid var(--lk-dark); border-radius: 12px 5px 13px 6px / 6px 13px 5px 12px; box-shadow: none; }
+}
+html[data-site-theme="glass"] .j-key { border-radius: 18px; }
+html[data-dressed] :is(.btn, .gl-btn):active:not(:disabled) { translate: 0 2px; }
+
+/* ---------- 6. Answers ---------- */
+html[data-dressed] { & .gl .gl-tile { --self: var(--bg); } & .answer-tile { --self: var(--j-wall); } }
+:is(.gl[data-band] .gl-tile:not(.is-dim), .stage .answer-tile, .answer-tile) {
+  html[data-dressed] & { --e: color-mix(in oklab, var(--self), var(--j-dark) 42%); }
+  html[data-site-theme="paper"] & { border-radius: 6px; box-shadow: 0 1px 1px color-mix(in oklab, var(--j-dark) 28%, transparent), 0 6px 10px color-mix(in oklab, var(--j-dark) 20%, transparent); }
+  html[data-site-theme="blocks"] & { border-radius: 7px; box-shadow: 2px 2px 0 var(--e), 4px 4px 0 var(--e), 6px 6px 0 var(--e), 8px 8px 0 var(--e); }
+  html[data-site-theme="glass"] & { border-radius: 26px; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--j-light) 50%, transparent), inset 0 16px 18px -14px color-mix(in oklab, var(--j-light) 70%, transparent), 0 12px 24px color-mix(in oklab, var(--self) 34%, transparent); }
+  html[data-site-theme="bold"] & { border-radius: 0; box-shadow: inset 0 0 0 4px var(--lk-dark), 6px 6px 0 var(--lk-dark); }
+  html[data-site-theme="arcade"] & { border-radius: 0; box-shadow: inset -5px -6px 0 var(--e), inset 5px 5px 0 color-mix(in oklab, var(--self), var(--j-light) 38%); }
+  html[data-site-theme="clay"] & { border-radius: 38px 32px 40px 34px; box-shadow: inset -6px -9px 13px color-mix(in oklab, var(--j-dark) 24%, transparent), inset 6px 8px 12px color-mix(in oklab, var(--j-light) 30%, transparent), 0 12px 18px color-mix(in oklab, var(--j-wall) 22%, transparent); }
+  html[data-site-theme="space"] & { border-radius: 20px; box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--j-light) 42%, transparent), 0 0 20px color-mix(in oklab, var(--self) 55%, transparent); }
+  html[data-site-theme="sketch"] & { border-radius: 22px 9px 24px 10px / 10px 24px 9px 22px; box-shadow: inset 0 0 0 2.5px var(--lk-dark), 3px 4px 0 color-mix(in oklab, var(--lk-dark) 18%, transparent); }
+}
+html[data-dressed] .gl[data-band] .gl-tile { background: var(--bg); }
+html[data-dressed] .gl[data-band] .gl-tile.is-dim { color: var(--ink); background: color-mix(in oklab, var(--bg) 20%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--bg) 60%, var(--card)); }
+html[data-dressed] .gl-compact[data-band] .gl-tile { border-radius: min(var(--lk-r), 10px); }
+
+/* ---------- 7. The live game's wall ---------- */
+html[data-dressed] .gl[data-band][data-grade] { --stage-bg: var(--lk-wall); --dim-base: var(--card); --card-edge: color-mix(in oklab, var(--pc) 26%, var(--card)); }
+html[data-site-theme="blocks"] .gl[data-band][data-grade] { --stage-bg: color-mix(in oklab, var(--lk-hue) 30%, var(--j-light)); --wall-ink: var(--lk-dark); }
+/* Grades 6 to 8 write their big lines in gold, which a light wall cannot carry. */
+html:is([data-site-theme="paper"], [data-site-theme="blocks"], [data-site-theme="glass"], [data-site-theme="bold"], [data-site-theme="clay"], [data-site-theme="sketch"]) .gl[data-band="m68"] :is(.gl-title, .sky-outcome, .brawl-outcome) { color: var(--wall-ink); }
+html[data-site-theme="blocks"] .gl .j-panel { --wall-ink: var(--j-light); }
+html[data-site-theme="bold"] .gl[data-band][data-grade] { --stage-bg: color-mix(in oklab, var(--lk-hue) 38%, var(--j-light)); }
+html[data-dressed] .gl.has-background[data-band] { --stage-ink: var(--j-light); --pc-ink: var(--j-light); }
+html[data-dressed] .gl[data-band] .gl-scene { display: none; }
+html[data-dressed] .gl[data-band] .gl-quiet:not(.j *) { border-radius: min(var(--lk-r), 11px); box-shadow: none; }
+html[data-dressed] .gl[data-band] .gl-pill { border-radius: min(var(--lk-r), 11px); }
+
+/* ---------- 8. The characters and what they stand on ---------- */
+.j-fig {
+  html[data-site-theme="paper"] & .gl-char { filter: drop-shadow(2px 0 0 var(--j-light)) drop-shadow(-2px 0 0 var(--j-light)) drop-shadow(0 -2px 0 var(--j-light)) drop-shadow(0 4px 4px color-mix(in oklab, var(--j-dark) 28%, transparent)); }
+  html[data-site-theme="paper"] & .j-block { width: calc(var(--w) * 0.66); margin-top: 2px; border-radius: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--a3), var(--j-dark) 14%) 50%, var(--a3) 50%); box-shadow: 0 2px 5px color-mix(in oklab, var(--j-dark) 24%, transparent); }
+  html[data-site-theme="blocks"] & .j-block { --e: color-mix(in oklab, var(--a3), var(--j-dark) 36%); border-radius: 0; background: linear-gradient(90deg, var(--a3) 50%, var(--e) 50%); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 50% 100%, 0 calc(100% - 10px)); box-shadow: none; }
+  html[data-site-theme="glass"] & .gl-char { filter: drop-shadow(0 6px 8px color-mix(in oklab, var(--j-wall) 32%, transparent)); }
+  html[data-site-theme="glass"] & .j-block { width: calc(var(--w) * 1.05); border-radius: 18px; background: linear-gradient(100deg, color-mix(in oklab, var(--j-light) 80%, transparent), color-mix(in oklab, var(--j-light) 34%, transparent) 45%, color-mix(in oklab, var(--j-light) 66%, transparent)); box-shadow: inset 0 1.5px 0 var(--j-light), inset 0 0 0 1px color-mix(in oklab, var(--j-light) 62%, transparent), 0 10px 20px color-mix(in oklab, var(--j-wall) 18%, transparent); }
+  html[data-site-theme="bold"] & .gl-char { filter: drop-shadow(3px 0 0 var(--j-light)) drop-shadow(-3px 0 0 var(--j-light)) drop-shadow(0 -3px 0 var(--j-light)) drop-shadow(4px 4px 0 var(--lk-dark)); }
+  html[data-site-theme="bold"] & .j-block { border: 3px solid var(--lk-dark); border-radius: 0; background: var(--j-act); box-shadow: 4px 4px 0 var(--lk-dark); }
+  html[data-site-theme="bold"] &:nth-child(even) .j-block { background: var(--a4); }
+  html[data-site-theme="arcade"] & .gl-char { filter: none; }
+  html[data-site-theme="arcade"] & .j-block { border-radius: 0; background: linear-gradient(var(--j-light) 4px, transparent 4px), repeating-linear-gradient(90deg, transparent 0 17px, color-mix(in oklab, var(--j-dark) 40%, transparent) 17px 20px), repeating-linear-gradient(transparent 0 13px, color-mix(in oklab, var(--j-dark) 40%, transparent) 13px 16px), var(--pc); box-shadow: none; }
+  html[data-site-theme="clay"] & .j-block { border-radius: 22px 22px 18px 18px; background: color-mix(in oklab, var(--a3) 80%, var(--j-light)); box-shadow: inset -5px -7px 10px color-mix(in oklab, var(--j-dark) 18%, transparent), inset 5px 6px 9px color-mix(in oklab, var(--j-light) 45%, transparent), 0 8px 13px color-mix(in oklab, var(--j-wall) 20%, transparent); }
+  html[data-site-theme="space"] & .j-block { border-radius: 50% / min(50%, 22px); background: radial-gradient(circle at 26% 40%, color-mix(in oklab, var(--j-dark) 28%, transparent) 0 4px, transparent 5px), radial-gradient(circle at 66% 64%, color-mix(in oklab, var(--j-dark) 28%, transparent) 0 6px, transparent 7px), linear-gradient(110deg, color-mix(in oklab, var(--tc), var(--j-light) 40%), var(--tc) 42%, color-mix(in oklab, var(--tc), var(--j-dark) 55%)); box-shadow: 0 8px 18px color-mix(in oklab, var(--j-dark) 40%, transparent); }
+  /* A glass helmet: the character is an astronaut here. */
+  html[data-site-theme="space"] & .j-toy:not(.j-nobody) .gl-char { scale: 0.8; filter: none; }
+  html[data-site-theme="space"] & .j-toy:not(.j-nobody)::after { content: ""; position: absolute; inset: 0; border: 2.5px solid color-mix(in oklab, var(--j-light) 80%, transparent); border-radius: 50%; background: radial-gradient(circle at 28% 24%, color-mix(in oklab, var(--j-light) 75%, transparent) 0 6%, transparent 17%), radial-gradient(circle, transparent 58%, color-mix(in oklab, var(--pc) 34%, transparent)); }
+  html[data-site-theme="sketch"] & .gl-char { filter: drop-shadow(2px 0 0 var(--j-light)) drop-shadow(-2px 0 0 var(--j-light)) drop-shadow(0 -2px 0 var(--j-light)); }
+  html[data-site-theme="sketch"] & .j-block { border: 2.5px solid var(--lk-dark); border-radius: 14px 5px 12px 6px / 6px 12px 5px 14px; background: repeating-linear-gradient(-52deg, var(--a3) 0 5px, var(--lk-sheet) 5px 9px); box-shadow: none; }
+}
+html[data-dressed] .j-block::before { content: none; }
+.page-object {
+  html[data-dressed] & { transform: none; background: var(--j-light); }
+  html[data-site-theme="paper"] & { border-radius: 10px; rotate: 3deg; box-shadow: 0 1px 1px color-mix(in oklab, var(--j-dark) 24%, transparent), 0 5px 9px color-mix(in oklab, var(--j-dark) 18%, transparent); }
+  html[data-site-theme="blocks"] & { border-radius: 8px; box-shadow: 0 7px 0 color-mix(in oklab, var(--pc) 40%, var(--j-light)); }
+  html[data-site-theme="glass"] & { background: color-mix(in oklab, var(--j-light) 74%, transparent); box-shadow: inset 0 1.5px 0 var(--j-light), 0 10px 20px color-mix(in oklab, var(--j-wall) 18%, transparent); }
+  html[data-site-theme="bold"] & { border: 4px solid var(--lk-dark); border-radius: 0; box-shadow: 5px 5px 0 var(--lk-dark); }
+  html[data-site-theme="arcade"] & { border-radius: 0; box-shadow: 0 0 0 4px var(--j-act), inset -5px -5px 0 color-mix(in oklab, var(--pc) 30%, var(--j-light)); }
+  html[data-site-theme="clay"] & { border-radius: 36%; box-shadow: inset -5px -7px 11px color-mix(in oklab, var(--j-wall) 18%, transparent), 0 9px 14px color-mix(in oklab, var(--j-wall) 20%, transparent); }
+  html[data-site-theme="space"] & { border-radius: 50%; box-shadow: 0 0 24px color-mix(in oklab, var(--neon) 60%, transparent); }
+  html[data-site-theme="sketch"] & { border: 2.5px solid var(--lk-dark); border-radius: 16px 8px 18px 9px / 9px 18px 8px 16px; box-shadow: none; }
+}
+html[data-dressed] .page-object svg.lucide { filter: none; }
+/* Arcade: the character again as a 24 by 24 sprite (theme/scene/pixels.ts). */
+.j-sprite { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.j-toy:has(> .j-sprite[data-drawn]) .gl-char { visibility: hidden; }
+
+/* ---------- 9. The public pages' own pieces ---------- */
+@media not print {
+  html:is([data-site-theme="arcade"], [data-site-theme="space"]) .ps { --pill-ink: var(--ink); }
+  html:is([data-site-theme="arcade"], [data-site-theme="space"]) .ps :is(.pchip.on, .mode.hot .meta span) { color: var(--j-dark); }
+}
+
+@media (forced-colors: active) { html[data-dressed] .page-header { border: 1px solid CanvasText; } }
+@media (max-width: 640px) {
+  html[data-dressed] .page-header { margin-inline-end: 0; }
+  html[data-site-theme="clay"] { --lk-r: 24px; }
+  html[data-site-theme="clay"] .page-header { border-radius: 26px; }
+}
+
+/* ---------- 10. The platform console's theme picker ---------- */
+.theme-how { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin: 10px 0 0; padding: 0; border: 0; min-width: 0; }
+.theme-how legend { padding: 0; font-weight: 700; }
+.theme-how label:not(.theme-every *) { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.theme-how input[type="radio"], .theme-pick input { width: 20px; height: 20px; margin: 0; flex: none; }
+.theme-every { min-width: 160px; }
+.theme-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 16px; margin: 10px 0 0; padding: 0; border: 0; min-width: 0; }
+.theme-pick { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px; border: 2px solid var(--border); border-radius: min(var(--lk-r, 14px), 16px); }
+.theme-pick:has(input:checked) { border-color: var(--pc-ink); background: var(--pc-soft); }
+.theme-pick:has(input:focus-visible) { outline: 3px solid var(--pc-ink); outline-offset: 3px; }
+.theme-pick label { flex: 1; display: grid; gap: 6px; align-content: start; cursor: pointer; }
+.theme-pick .btn { align-self: start; min-height: 44px; }
+.theme-pick-name { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.theme-picture {
+  position: relative; isolation: isolate; display: flex; justify-content: center; align-items: flex-end; height: 118px; padding-block-end: 8px; overflow: hidden; border-radius: min(var(--lk-r, 10px), 12px);
+  background: var(--lk-wall, linear-gradient(170deg, var(--j-deep), var(--j-wall) 45%, var(--j-hi)));
+}
+.theme-picture[data-site-theme="product"] { --lk-wall: linear-gradient(170deg, var(--j-wall), var(--j-wall) 45%, var(--j-hi)); }
+.theme-picture[data-site-theme="christmas"] { --lk-wall: linear-gradient(color-mix(in oklab, var(--success), var(--j-dark) 45%), color-mix(in oklab, var(--danger), var(--j-dark) 25%)); }
+.theme-picture[data-site-theme="halloween"] { --lk-wall: linear-gradient(color-mix(in oklab, var(--j-wall), var(--j-dark) 55%), color-mix(in oklab, var(--warning), var(--j-dark) 45%)); }
+.theme-picture .j-fig { --w: 70px; --h: 16px; --c: 66px; }
+.theme-save { position: sticky; inset-block-end: 8px; z-index: 5; background-color: var(--card); }
+.school-looks, .school-looks-found { display: grid; gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; }
+.school-looks li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.school-looks strong { overflow-wrap: anywhere; }
+.school-looks-find { display: grid; gap: 10px; max-width: 420px; }
+@media (max-width: 760px) { .school-looks li { grid-template-columns: minmax(0, 1fr); padding-block-end: 12px; border-block-end: 1px solid var(--border); } .school-looks .btn { justify-self: start; } }

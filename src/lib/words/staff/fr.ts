@@ -3644,12 +3644,4 @@ export const words = {
   "IS Quiz could not load this request from your LMS.": "IS Quiz n'a pas pu charger cette demande de votre LMS.",
   "Choose a quiz to add to the course.": "Choisissez un quiz à ajouter au cours.",
   "IS Quiz could not add this quiz to the course.": "IS Quiz n'a pas pu ajouter ce quiz au cours.",
-  "Join page look": "Apparence de la page pour rejoindre",
-  "What students see when they join your live games. Your logo and colours are used in both. Someone who isn't signed in sees Side panel until they type the PIN.": "Ce que les élèves voient en rejoignant vos parties en direct. Votre logo et vos couleurs sont utilisés dans les deux. Une personne non connectée voit Panneau latéral jusqu'à ce qu'elle saisisse le PIN.",
-  "Side panel": "Panneau latéral",
-  "Clean and tidy. The form sits beside the characters.": "Net et ordonné. Le formulaire est à côté des personnages.",
-  "Centre stage": "Scène centrale",
-  "More playful. Good for younger students.": "Plus ludique. Idéal pour les plus jeunes élèves.",
-  "Save join page look": "Enregistrer l'apparence",
-  "Join page look saved. Students see it in your next game.": "Apparence enregistrée. Les élèves la verront à votre prochaine partie.",
 };

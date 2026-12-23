@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { SEASON_VARS, THEME_CHOICES, THEMES, themeOf } from "../../theme/themes";
+import { SEASON_VARS, THEME_CHOICES, THEMES, themeOf, TURN_CHOICES } from "../../theme/themes";
 
 describe("the seasonal theme registry", () => {
-  it("has exactly product, christmas and halloween, each with a label and a decoration", () => {
-    expect(Object.keys(THEMES).sort()).toEqual(["christmas", "halloween", "product"]);
+  it("has nine themes that can take turns and two seasons, each with a label, a line about it and a decoration", () => {
+    // The same names, in the same order, as the API's SiteTheme.LOOKS.
+    expect(TURN_CHOICES.map((t) => t.id)).toEqual(["product", "paper", "blocks", "glass", "bold", "arcade", "clay", "space", "sketch"]);
+    expect(Object.keys(THEMES)).toHaveLength(11);
     for (const t of Object.values(THEMES)) {
       expect(t.label.length).toBeGreaterThan(0);
+      expect(t.about.length).toBeGreaterThan(0);
       expect(["none", "snow", "spooky"]).toContain(t.decoration);
     }
   });
@@ -42,6 +45,6 @@ describe("the seasonal theme registry", () => {
 
   it("offers the console's picker with Product first", () => {
     expect(THEME_CHOICES[0]).toBe(THEMES.product);
-    expect(THEME_CHOICES.map((t) => t.id).sort()).toEqual(["christmas", "halloween", "product"]);
+    expect(THEME_CHOICES.slice(-2)).toEqual([THEMES.christmas, THEMES.halloween]);
   });
 });

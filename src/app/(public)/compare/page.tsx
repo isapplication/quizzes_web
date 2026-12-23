@@ -1,3 +1,4 @@
+import { LookScene } from "@/components/theme/LookScene";
 import { Podium } from "@/components/ui/Toys";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -107,6 +108,7 @@ export default function Compare() {
   return (
     <>
       <div className="room full">
+        <LookScene at="room" />
         <div className="wrap">
           <p className="kicker"><i />Compare</p>
           <h1>IS Quiz vs <em>the rest</em></h1>
@@ -165,6 +167,7 @@ export default function Compare() {
       </section>
 
       <div className="room full">
+        <LookScene at="room" />
         <div className="wrap">
           <h1>Try IS Quiz <em>free</em></h1>
           <p className="lead">Every feature, every game mode, every integration — free for every teacher and student.</p>

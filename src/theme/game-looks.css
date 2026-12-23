@@ -14,7 +14,7 @@
   --stage-ink: var(--sc);
   --stage-solid: #ffffff;
   --card-bg: var(--card);
-  --card-ink: var(--sc);
+  --card-ink: var(--sc-ink, var(--sc));
   --card-edge: color-mix(in oklab, var(--pc) 18%, #ffffff);
   --soft: color-mix(in oklab, var(--sc) 8%, #ffffff);
   --line: color-mix(in oklab, var(--sc) 16%, transparent);
@@ -312,7 +312,7 @@
 .gl-ring .track { stroke: var(--line); }
 .gl-ring .left { stroke: var(--pc); stroke-linecap: round; transition: stroke-dashoffset 120ms linear; }
 .gl-ring.low .left { stroke: var(--warning); }
-.gl[data-band="k2"] .gl-ring { background: var(--card); color: var(--sc); border-radius: 50%; box-shadow: 0 6px 0 var(--card-edge); }
+.gl[data-band="k2"] .gl-ring { background: var(--card); color: var(--sc-ink, var(--sc)); border-radius: 50%; box-shadow: 0 6px 0 var(--card-edge); }
 .gl-seg { display: flex; gap: 4px; align-items: center; font-family: var(--font-display); font-weight: 700; font-size: clamp(18px, 2.2cqi, 44px); font-variant-numeric: tabular-nums; }
 .gl-seg i { width: clamp(8px, 1.4cqi, 28px); height: clamp(14px, 2.2cqi, 44px); background: var(--g1); box-shadow: 0 0 10px color-mix(in oklab, var(--g1) 60%, transparent); }
 .gl-seg i.off { background: var(--soft); box-shadow: none; }
@@ -331,8 +331,8 @@
 .gl-pin { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(48px, 7cqi, 150px); line-height: 1; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 .gl-host .gl-buddy-lobby { width: clamp(72px, 11cqi, 220px); align-self: center; }
 .gl-chips { display: flex; flex-wrap: wrap; gap: clamp(8px, 1cqi, 20px); justify-content: center; align-content: flex-start; font-size: clamp(16px, 1.7cqi, 34px); list-style: none; margin: 0; padding: 0; }
-.gl-chip { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.35em 0.9em; border-radius: 999px; background: var(--card); color: var(--sc); font-weight: 700; box-shadow: 0 3px 0 color-mix(in oklab, var(--sc) 15%, transparent); }
-.gl-chip.away { opacity: 0.55; }
+.gl-chip { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.35em 0.9em; border-radius: 999px; background: var(--card); color: var(--sc-ink, var(--sc)); font-weight: 700; box-shadow: 0 3px 0 color-mix(in oklab, var(--sc) 15%, transparent); }
+.gl-chip.away { opacity: 0.8; }
 /* Joining (Wave 1a): the QR code, the room pattern on the classroom screen, and the pad players tap it into. */
 .gl-qr-card { display: grid; place-items: center; padding: 10px; }
 .gl-qr { display: block; width: clamp(110px, 12cqi, 200px); height: auto; image-rendering: pixelated; background: #fff; border-radius: 6px; }
@@ -346,9 +346,9 @@
 .gl-pattern-key:focus-visible { outline: 3px solid var(--sc); outline-offset: 2px; }
 /* A player who joined with the PIN and a nickname: text, not colour alone, tells the teacher. */
 .gl-guest { font-size: 0.65em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.1em 0.5em; border-radius: 999px; border: 1px solid currentColor; opacity: 0.8; }
-.gl-chip button { border: 0; background: transparent; color: var(--danger); cursor: pointer; font: inherit; font-weight: 800; padding: 0 0.1em; }
+.gl-chip button { border: 0; background: transparent; color: var(--danger-ink, var(--danger)); cursor: pointer; font: inherit; font-weight: 800; padding: 0 0.1em; }
 .gl[data-band="m68"] .gl-chip { border-radius: 4px; border: 1px solid color-mix(in oklab, var(--g1) 45%, transparent); box-shadow: 0 2px 0 color-mix(in oklab, var(--sc) 12%, transparent); font-family: var(--font-display); }
-.gl[data-band="m68"] .gl-chip button { color: var(--danger); }
+.gl[data-band="m68"] .gl-chip button { color: var(--danger-ink, var(--danger)); }
 .gl[data-band="h912"] .gl-chip { border-radius: 4px; box-shadow: none; border: 1px solid var(--line); font-weight: 600; }
 
 /* ---------- Intro, leaderboard, podium ---------- */
@@ -360,7 +360,7 @@
 .gl[data-band="m68"] .gl-title { color: var(--g2); letter-spacing: 0.04em; }
 .gl[data-band="h912"] .gl-title { text-align: left; letter-spacing: -0.02em; }
 .gl-board { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: clamp(6px, 1cqi, 18px); width: min(100%, 1100px); font-size: clamp(18px, 2.1cqi, 44px); }
-.gl-board li { display: flex; align-items: center; gap: 0.7em; padding: 0.5em 1em; border-radius: calc(var(--tile-radius) * 0.8); background: var(--card); color: var(--sc); font-weight: 700; box-shadow: 0 calc(var(--depth) * 0.6) 0 color-mix(in oklab, var(--sc) 12%, transparent); }
+.gl-board li { display: flex; align-items: center; gap: 0.7em; padding: 0.5em 1em; border-radius: calc(var(--tile-radius) * 0.8); background: var(--card); color: var(--sc-ink, var(--sc)); font-weight: 700; box-shadow: 0 calc(var(--depth) * 0.6) 0 color-mix(in oklab, var(--sc) 12%, transparent); }
 .gl-board .rk { --bg: var(--pc); width: 1.8em; height: 1.8em; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--pc); font-family: var(--font-display); font-variant-numeric: tabular-nums; }
 .gl-board .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .gl-board .sc { font-variant-numeric: tabular-nums; }
@@ -381,7 +381,7 @@
 .gl-podium .gl-buddy { width: clamp(64px, 9cqi, 180px); }
 .gl[data-band="m68"] .gl-podium .block { border: 2px solid color-mix(in oklab, var(--g1) 55%, #ffffff); box-shadow: 0 calc(var(--depth) * 0.6) 0 color-mix(in oklab, var(--bg) 35%, transparent); }
 .gl[data-band="m68"] .gl-podium .p1 .block { border-color: color-mix(in oklab, var(--g2) 55%, #ffffff); }
-.gl[data-band="h912"] .gl-podium .block { background: transparent; color: var(--sc); border-top: 6px solid var(--pc); font-size: clamp(48px, 8cqi, 160px); font-weight: 300; border-radius: 0; }
+.gl[data-band="h912"] .gl-podium .block { background: transparent; color: var(--sc-ink, var(--sc)); border-top: 6px solid var(--pc); font-size: clamp(48px, 8cqi, 160px); font-weight: 300; border-radius: 0; }
 .gl[data-band="h912"] .gl-podium .p1 .block { border-top-color: var(--g2, var(--tc)); }
 
 .gl .team-standings li { background: var(--card-bg); color: var(--card-ink); border: 1px solid var(--line); }
@@ -468,7 +468,7 @@
 .gl-slider { text-align: center; }
 .gl-slider .slider-ends { font-size: 15px; }
 .gl-order { padding: 12px; }
-.gl-order .order-list li { color: var(--sc); }
+.gl-order .order-list li { color: var(--sc-ink, var(--sc)); }
 .gl-result.vote .gl-result-icon { --bg: var(--pc); background: var(--pc); }
 /* Partly right (multi-select, slider): a half-filled mark in amber, so it never reads as fully right. */
 .gl-result.partial .gl-result-icon { --bg: var(--warning); background: var(--warning); color: var(--stage-ink); }
@@ -575,7 +575,7 @@
 .gl-team-col h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 18px; }
 .gl-team-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .gl-team-col li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-block-size: 32px; }
-.gl-team-col li.away { opacity: 0.55; }
+.gl-team-col li.away { opacity: 0.8; }
 .gl-team-col li .nm { font-weight: 700; flex: 1 1 auto; }
 .gl-team-col select { min-block-size: 32px; max-inline-size: 100%; }
 .gl-team-pick { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -683,7 +683,7 @@
   }
 }
 .reaction-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: 8px; width: 100%; max-width: 560px; }
-.reaction-button { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; min-height: 64px; border-radius: var(--tile-radius, 12px); border: 2px solid var(--line, var(--border)); background: var(--card); color: var(--sc); font: inherit; cursor: pointer; }
+.reaction-button { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; min-height: 64px; border-radius: var(--tile-radius, 12px); border: 2px solid var(--line, var(--border)); background: var(--card); color: var(--sc-ink, var(--sc)); font: inherit; cursor: pointer; }
 .reaction-button .reaction-icon { font-size: 1.8em; }
 .reaction-button.is-chosen { outline: 4px solid var(--stage-ink); outline-offset: 2px; border-color: var(--pc); }
 .reaction-button:disabled { opacity: 0.55; cursor: default; }

@@ -1,3 +1,4 @@
+import { LookScene } from "@/components/theme/LookScene";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AiShot, Band, Looks, ConsentModesNote, ModeGrid, OasisShot, ReportShot, TYPES, TypeChip } from "@/components/site/SiteBits";
@@ -13,6 +14,7 @@ export default function Features() {
   return (
     <>
       <div className="room">
+        <LookScene at="room" />
         <div className="wrap">
           <div>
             <p className="kicker"><i />Features</p>

@@ -8,6 +8,7 @@ import { isStaff, useMeIfSignedIn } from "@/lib/me";
 import { pageCharacter, pageIcon } from "@/lib/pageArt";
 import { useSay } from "@/lib/say";
 import { OnPublicPage, StatusFigure } from "./PublicStage";
+import { LookScene } from "@/components/theme/LookScene";
 import { Figure } from "./Toys";
 
 type Tone = "success" | "waiting" | "problem" | "info";
@@ -84,6 +85,7 @@ export function PageHeader({ title, description, action, crumbs, icon, big = fal
   const say = useSay();
   return (
     <div className={"page-header" + (big ? " is-big" : "")}>
+      <LookScene at="head" />
       <div className="page-header-words">
         {crumbs && crumbs.length > 0 && (
           <nav aria-label={say("Breadcrumb")} className="breadcrumbs">

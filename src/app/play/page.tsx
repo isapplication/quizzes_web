@@ -10,6 +10,7 @@ import { api, ApiError } from "@/lib/api";
 import type { JoinLook, ShownBrand } from "@/lib/me";
 import { formatPin, normalizePin } from "@/lib/pin";
 import { useOwnerBrand } from "@/components/OwnerBrand";
+import { useSiteThemeOptions } from "@/theme/ThemeProvider";
 import { GameLook } from "@/components/live/GameLook";
 import { ChosenCharacter, JoinStage, PinBoxes } from "@/components/live/JoinStage";
 import { Podium, ToyFilter } from "@/components/ui/Toys";
@@ -119,6 +120,7 @@ function Play() {
   const [busy, setBusy] = useState(false);
   const [backUrl, setBackUrl] = useState<string | null>(null);
   const [ownLook, setOwnLook] = useState<JoinLook>();
+  const platformLook = useSiteThemeOptions().joinLook;
   const [pattern, setPattern] = useState<number[]>([]);
   const [team, setTeam] = useState<number | null>(null);
   const [members, setMembers] = useState<string[]>(["", ""]);
@@ -260,7 +262,7 @@ function Play() {
         <GameLook grade={null} kind="player" scene={false}>
           <ToyFilter />
           {/* Until the PIN is known only a signed-in visitor's own school can be asked how the page should look. */}
-          <JoinStage look={ownLook} title={t("joinTitle")} note={t("joinSubtitle")} actions={leave}
+          <JoinStage look={ownLook ?? platformLook} title={t("joinTitle")} note={t("joinSubtitle")} actions={leave}
                      show={<Podium digits={pin.replace(/\D/g, "").length} />}>
             <form className="j-sheet" onSubmit={(e) => { e.preventDefault(); lookUp(pin); }}>
               <PinBoxes value={pin} onChange={(v) => { setPin(v); setError(null); }} label={t("gamePin")} invalid={!!error}

@@ -5,8 +5,9 @@ import { api, ApiError } from "./api";
 import { clearTabKey, onSignedOutEverywhere, setTabKey, tabKey } from "./tab";
 import { useSay } from "@/lib/say";
 import { ErrorState, LoadingState } from "@/components/ui/States";
+import { useThemeSwitch } from "@/theme/ThemeProvider";
 
-/** How the page where students join a live game looks (the Quiz API's JoinLook), picked by the school's admin. */
+/** How the page where students join a live game looks (the Quiz API's JoinLook), picked by the platform team. */
 export type JoinLook = "SIDE_PANEL" | "CENTRE_STAGE";
 
 /** A school's own branding (Brand settings): file addresses are null when the school has not uploaded one. */
@@ -20,6 +21,8 @@ export interface SchoolBrand {
   backgroundUrl?: string | null;
   /** Missing means the side panel. */
   joinLook?: JoinLook;
+  /** The theme the platform team gave this school alone; null follows the platform's. */
+  siteTheme?: string | null;
 }
 
 /** PLATFORM: a platform console session (no school, no other role). */
@@ -110,6 +113,8 @@ export interface ShownBrand {
   backgroundUrl?: string | null;
   /** Missing means the side panel. */
   joinLook?: JoinLook;
+  /** The theme the platform team gave this school alone; null follows the platform's. */
+  siteTheme?: string | null;
 }
 
 const THEME_VARIABLES = /^--(pc|plc|pgc|sc|slc|tc|tlc|fc|flc|success|warning|danger)$/;
@@ -122,6 +127,8 @@ export function ownBrand(me: Me): ShownBrand {
     logoUrl: me.school.brand?.logoUrl ?? null,
     iconUrl: me.school.brand?.iconUrl ?? null,
     theme: me.school.theme ?? {},
+    joinLook: me.school.brand?.joinLook,
+    siteTheme: me.school.brand?.siteTheme,
   };
 }
 
@@ -177,6 +184,7 @@ export function GuestMeProvider({ children }: { children: React.ReactNode }) {
 export function MeProvider({ children }: { children: React.ReactNode }) {
   const say = useSay();
   const [me, setMe] = useState<Me | null>(null);
+  const { forSchool } = useThemeSwitch();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => onSignedOutEverywhere(() => {
@@ -200,6 +208,7 @@ export function MeProvider({ children }: { children: React.ReactNode }) {
         }
         applyTheme(m.school.theme ?? {});
         applyIcon(m.school.brand?.iconUrl);
+        forSchool(m.school.brand?.siteTheme);
         setMe(m);
       })
       .catch((e: unknown) => {
@@ -214,7 +223,7 @@ export function MeProvider({ children }: { children: React.ReactNode }) {
         }
         setError(e instanceof Error ? e.message : "IS Quiz could not load your account.");
       });
-  }, []);
+  }, [forSchool]);
 
   if (error) {
     return (

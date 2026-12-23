@@ -1,3 +1,4 @@
+import { LookScene } from "@/components/theme/LookScene";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { GraduationCap, KeyRound, School } from "lucide-react";
@@ -75,6 +76,7 @@ export default function Home() {
   return (
     <>
       <div className="room">
+        <LookScene at="room" />
         <div className="wrap">
           <div>
             <p className="kicker"><i />Live now in classrooms, Kindergarten to Grade 12</p>

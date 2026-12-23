@@ -1,5 +1,6 @@
 "use client";
 
+import { LookScene } from "@/components/theme/LookScene";
 import { Podium } from "@/components/ui/Toys";
 import { useState, useEffect, useCallback, type ReactElement } from "react";
 import Link from "next/link";
@@ -93,6 +94,7 @@ function DemoFlow() {
   if (loading) {
     return (
       <section className="demo-section room">
+        <LookScene at="room" />
         <div className="wrap" style={{ textAlign: "center" }}>
           <p className="lead">Loading…</p>
         </div>
@@ -103,6 +105,7 @@ function DemoFlow() {
   if (error) {
     return (
       <section className="demo-section room">
+        <LookScene at="room" />
         <div className="wrap" style={{ textAlign: "center" }}>
           <p className="lead">{error}</p>
           <button className="btn btn-gold" onClick={restart} style={{ marginTop: "1rem" }}>Try again</button>
@@ -148,6 +151,7 @@ function GradePicker({ grades, onPick }: { grades: DemoGrade[]; onPick: (g: numb
   return (
     <section className="demo-pick">
       <div className="demo-hero">
+        <LookScene at="room" />
         <div className="demo-hero-inner">
           <span className="eyebrow">Try it now</span>
           <h1>Pick your grade</h1>
@@ -193,6 +197,7 @@ function CoursePicker({ courses, grade, onPick, onBack }: {
   return (
     <section className={"demo-pick " + bandOf(grade)}>
       <div className="demo-hero">
+        <LookScene at="room" />
         <div className="demo-hero-inner">
           <span className="eyebrow">{grade === 0 ? "Kindergarten" : "Grade " + grade}</span>
           <h1>Pick a course</h1>
@@ -266,6 +271,7 @@ function QuizPlayer({ quiz, band, onFinish }: { quiz: DemoQuiz; band: string; on
   return (
     <section className={"demo-pick demo-quiz " + band}>
       <div className="demo-hero">
+        <LookScene at="room" />
         <div className="demo-hero-inner">
           <div className="demo-hud">
             <span className="demo-progress">{qi + 1} / {quiz.questionCount}</span>
@@ -319,6 +325,7 @@ function Results({ quiz, score, band, onRestart }: {
 
   return (
     <section className={"room demo-results " + band}>
+      <LookScene at="room" />
       <div className="wrap" style={{ textAlign: "center" }}>
         <div className="sec-head">
           <span className="eyebrow">{words.podium}</span>

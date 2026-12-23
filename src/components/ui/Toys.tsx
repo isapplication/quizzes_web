@@ -1,4 +1,5 @@
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
+import { PixelSprite } from "@/components/theme/PixelSprite";
 import { PIN_DIGITS } from "@/lib/pin";
 
 /**
@@ -42,7 +43,7 @@ export function Figure({ character, className = "" }: { character: number | null
     <span className={"j-fig " + className}>
       {character === null
         ? <span className="j-toy j-nobody">?</span>
-        : <span className="j-toy" key={character}><CharacterAvatar character={character} size={64} /></span>}
+        : <span className="j-toy" key={character}><CharacterAvatar character={character} size={64} /><PixelSprite /></span>}
       <span className="j-block" />
     </span>
   );

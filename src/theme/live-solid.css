@@ -5,10 +5,10 @@
  * turns the same names back to dark words, so a rule in game-looks.css never has to know which one it stands on.
  */
 .gl[data-band] {
-  --stage-ink: var(--j-light);
-  --pc-ink: var(--j-light);
-  --soft: color-mix(in oklab, var(--j-light) 15%, transparent);
-  --line: color-mix(in oklab, var(--j-light) 34%, transparent);
+  --stage-ink: var(--wall-ink);
+  --pc-ink: var(--wall-ink);
+  --soft: color-mix(in oklab, var(--wall-ink) 15%, transparent);
+  --line: color-mix(in oklab, var(--wall-ink) 34%, transparent);
   --dim-base: var(--j-wall);
   --card-bg: var(--card);
   --card-edge: color-mix(in oklab, var(--pc) 30%, var(--j-light));
@@ -38,7 +38,7 @@
   .take-opt, .take-fact, .hunt-opt, .hunt-dino, .hunt-back, .hunt-reveal, .hunt-fact, .hunt-dig-row, .hunt-status, .hunt-dig-title, .hunt-hint,
   .strike-opt, .strike-wall, .crew-hint, .crew-alias, .crew-card, .crew-status, .crew-title, .oasis-land, .j, .how, .popover-panel, dialog, .calculator, .reader-settings[open]) {
   --stage-ink: var(--card-ink);
-  --pc-ink: var(--j-act);
+  --pc-ink: var(--act-ink, var(--j-act));
   --soft: color-mix(in oklab, var(--sc) 8%, var(--card));
   --line: color-mix(in oklab, var(--sc) 16%, transparent);
   --stage-solid: var(--card);

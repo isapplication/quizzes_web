@@ -8,13 +8,14 @@ import type { JoinLook, ShownBrand } from "@/lib/me";
 import { PIN_DIGITS } from "@/lib/pin";
 import { useSay } from "@/lib/say";
 import { useSiteTheme } from "@/theme/ThemeProvider";
+import { LookScene } from "@/components/theme/LookScene";
 import { GameSeasonAccent } from "./GameSeasonAccent";
 import "@/theme/join-page.css";
 
 /**
- * The page where players join a live game, in the look the hosting school chose in Brand settings: a panel (the school's
+ * The page where players join a live game, in the look the platform team chose (Settings): a panel (the school's
  * mark, what is being joined and the characters) beside the form, or above it. {@code thumb} is the small still picture of
- * a look in Brand settings: no landmarks or page heading, so it never repeats the page's own.
+ * a look in those settings: no landmarks or page heading, so it never repeats the page's own.
  */
 export function JoinStage({ look, brand, title, note, pill, show, actions, thumb = false, children }: {
   look: JoinLook | null | undefined;
@@ -50,6 +51,7 @@ export function JoinStage({ look, brand, title, note, pill, show, actions, thumb
       <div className="j-in">
         <div className="j-panel">
           {!thumb && <GameSeasonAccent decoration={theme.decoration} />}
+          <LookScene at={thumb ? "thumb" : "join"} />
           <div className="j-top">
             <OwnerBrandMark brand={brand} size={30} />
             <span className="j-actions">{actions}</span>
@@ -92,7 +94,7 @@ function Keys({ digits }: { digits: string }) {
   );
 }
 
-/** The keys with a made-up PIN, for the small pictures in Brand settings. */
+/** The keys with a made-up PIN, for the small pictures in the platform's settings. */
 export function PinBoxesPicture() {
   return <Keys digits="482915" />;
 }

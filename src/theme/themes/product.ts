@@ -1,9 +1,10 @@
 import type { SeasonalTheme } from "./types";
 
-/** No seasonal theme: today's look, unchanged. The platform console's default. */
+/** The look the app has without a theme, and the platform console's default. */
 export const product: SeasonalTheme = {
   id: "product",
-  label: "Product (no seasonal theme)",
+  label: "Stage",
+  about: "Characters on lit blocks, like a small theatre.",
   vars: {},
   decoration: "none",
 };

@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { lookBand, lookGrade } from "@/lib/gameLook";
 import type { Skin } from "@/lib/gameSkin";
 import { useSiteTheme } from "@/theme/ThemeProvider";
+import { LookScene } from "@/components/theme/LookScene";
 import { GameSeasonAccent } from "./GameSeasonAccent";
 import { Scene } from "./LookArt";
 import "@/theme/game-looks.css";
@@ -46,6 +47,7 @@ export function GameLook({ grade, kind, className = "", background = null, skin 
          data-quiet={quiet || undefined} data-site-theme={theme.id}
          style={own ? ({ "--gl-background": `url("${background}")` } as CSSProperties) : undefined}>
       {scene && kind !== "compact" && !own && !quiet && <Scene grade={g} tall={kind === "player"} />}
+      {scene && kind !== "compact" && !own && !quiet && <LookScene at="live" />}
       {own && <div className="gl-school-background" aria-hidden="true" />}
       {scene && kind !== "compact" && !quiet && <GameSeasonAccent decoration={theme.decoration} />}
       {children}

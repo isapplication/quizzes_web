@@ -5,9 +5,7 @@ import { FileText, ImageOff } from "lucide-react";
 import { AnswerShape } from "@/components/AnswerShape";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
-import { JoinStage, PinBoxesPicture } from "@/components/live/JoinStage";
-import { Podium, ToyFilter } from "@/components/ui/Toys";
-import { applyIcon, isSchoolAdmin, type JoinLook, ownBrand, SchoolBrand, useMe } from "@/lib/me";
+import { applyIcon, isSchoolAdmin, SchoolBrand, useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { LoadingState, PageHeader } from "@/components/ui/States";
 
@@ -18,11 +16,6 @@ const FILES: { kind: Kind; title: string; hint: string; accept: string }[] = [
   { kind: "icon", title: "Browser icon", hint: "PNG or ICO, up to 256 KB. Square, at least 64 × 64 pixels.", accept: "image/png,image/x-icon,.ico" },
   { kind: "terms", title: "Terms and conditions", hint: "PDF, up to 5 MB. Linked at the bottom of every page.", accept: "application/pdf" },
   { kind: "background", title: "Game background", hint: "PNG or JPG, up to 2 MB. Shown behind live game screens, under a dark layer so the words stay easy to read. A wide picture works best.", accept: "image/png,image/jpeg" },
-];
-
-const JOIN_LOOKS: { look: JoinLook; name: string; hint: string }[] = [
-  { look: "SIDE_PANEL", name: "Side panel", hint: "Clean and tidy. The form sits beside the characters." },
-  { look: "CENTRE_STAGE", name: "Centre stage", hint: "More playful. Good for younger students." },
 ];
 
 /** Defaults shown until the school picks its own: IS Quiz's blue, navy and amber. */
@@ -93,11 +86,6 @@ function Brand() {
       "Colours saved. Reload the page to see them everywhere.");
   }
 
-  function saveJoinLook(joinLook: JoinLook) {
-    void run("join-look", () => api<SchoolBrand>("/api/v1/admin/brand/join-look", { method: "PUT", body: { joinLook } }),
-      "Join page look saved. Students see it in your next game.");
-  }
-
   const url = (kind: Kind) => (brand ? { logo: brand.logoUrl, icon: brand.iconUrl, terms: brand.termsUrl, background: brand.backgroundUrl ?? null }[kind] : null);
 
   return (
@@ -134,8 +122,6 @@ function Brand() {
                 <button className="btn btn-light" type="button" onClick={() => setColors(DEFAULTS)} disabled={busy !== null}>{say("Back to IS Quiz colours")}</button>
               </div>
             </section>
-
-            <JoinLookCard saved={brand.joinLook ?? "SIDE_PANEL"} busy={busy !== null} saving={busy === "join-look"} onSave={saveJoinLook} />
           </div>
 
           <Preview name={me.school.name} logoUrl={brand.logoUrl} colors={colors} backgroundUrl={brand.backgroundUrl ?? null} />
@@ -199,43 +185,6 @@ function Colour({ label, hint, value, onChange }: { label: string; hint: string;
       </div>
       <p className="hint">{say.known(hint)}</p>
     </div>
-  );
-}
-
-/** Which of the two looks the school's join page has, each shown as a small picture of the real page. */
-function JoinLookCard({ saved, busy, saving, onSave }: { saved: JoinLook; busy: boolean; saving: boolean; onSave: (look: JoinLook) => void }) {
-  const say = useSay();
-  const me = useMe();
-  const [look, setLook] = useState(saved);
-  return (
-    <section className="card stack" aria-labelledby="join-look-title">
-      <h2 id="join-look-title" className="brand-h2">{say("Join page look")}</h2>
-      <p className="hint" id="join-look-hint">
-        {say("What students see when they join your live games. Your logo and colours are used in both. Someone who isn't signed in sees Side panel until they type the PIN.")}
-      </p>
-      <ToyFilter />
-      <fieldset className="join-looks" aria-labelledby="join-look-title" aria-describedby="join-look-hint">
-        {JOIN_LOOKS.map((l) => (
-          <label key={l.look} className="join-look">
-            <span className="join-look-picture" inert>
-              <JoinStage thumb look={l.look} brand={ownBrand(me)} title={say("Join a game")} show={<Podium />}>
-                <span className="j-sheet"><PinBoxesPicture /></span>
-              </JoinStage>
-            </span>
-            <span className="join-look-name">
-              <input type="radio" name="join-look" value={l.look} checked={look === l.look} onChange={() => setLook(l.look)} />
-              {say.known(l.name)}
-            </span>
-            <span className="hint">{say.known(l.hint)}</span>
-          </label>
-        ))}
-      </fieldset>
-      <div className="row">
-        <button className="btn btn-primary" type="button" disabled={busy || look === saved} onClick={() => onSave(look)}>
-          {saving ? say("Saving…") : say("Save join page look")}
-        </button>
-      </div>
-    </section>
   );
 }
 

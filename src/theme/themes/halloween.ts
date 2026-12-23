@@ -4,6 +4,7 @@ import type { SeasonalTheme } from "./types";
 export const halloween: SeasonalTheme = {
   id: "halloween",
   label: "Halloween",
+  about: "Friendly bats and pumpkins over Stage.",
   vars: {
     "--season-1": "#ff7518",
     "--season-2": "#6a3fa0",

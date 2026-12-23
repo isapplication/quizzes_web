@@ -39,7 +39,7 @@ const SECTIONS: { id: string; title: string; faqs: Faq[] }[] = [
     title: "Your school",
     faqs: [
       { q: "Can we use our own logo and colours?", a: <>Yes. Your school admin sets the logo, browser icon, colours and terms in Brand settings.</> },
-      { q: "Can we choose how the join page looks?", a: <>Yes. In Brand settings, under Join page look, your school admin picks Side panel or Centre stage. Students see it once they type a game&apos;s PIN, or straight away when they are signed in or come from your school&apos;s link.</> },
+      { q: "Can we choose the theme or how the join page looks?", a: <>The IS Quiz team picks the theme and the join page look for every school, and both always use your school&apos;s own logo and colours from Brand settings. If your school needs a different one, write to us and we can change it for your school alone.</> },
     ],
   },
 ];

@@ -1,3 +1,4 @@
+import { LookScene } from "@/components/theme/LookScene";
 import { Podium } from "@/components/ui/Toys";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -75,6 +76,7 @@ export default function Roadmap() {
   return (
     <>
       <div className="room full">
+        <LookScene at="room" />
         <div className="wrap">
           <p className="kicker"><i />Roadmap</p>
           <h1>What&apos;s <em>coming next</em></h1>
@@ -132,6 +134,7 @@ export default function Roadmap() {
       </section>
 
       <div className="room full">
+        <LookScene at="room" />
         <div className="wrap">
           <h1>Start using IS Quiz <em>today</em></h1>
           <p className="lead">Everything built so far is free. No paid tier, no feature gates, no ads.</p>

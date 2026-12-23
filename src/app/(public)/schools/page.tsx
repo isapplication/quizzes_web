@@ -1,3 +1,4 @@
+import { LookScene } from "@/components/theme/LookScene";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { FindSchool } from "@/components/FindSchool";
@@ -37,6 +38,7 @@ export default function Schools() {
   return (
     <>
       <div className="room">
+        <LookScene at="room" />
         <div className="wrap">
           <div>
             <p className="kicker"><i />For schools</p>
