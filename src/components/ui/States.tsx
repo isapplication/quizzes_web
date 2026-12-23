@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Check, CircleAlert, Clock, Info, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useSay } from "@/lib/say";
