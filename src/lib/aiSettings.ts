@@ -4,6 +4,7 @@
  * AI settings page, AI Studio and every AI button.
  */
 import type { SourceKind } from "./aiStudio";
+import { english, type Say } from "./say";
 
 export type ProviderId = "OPENAI" | "ANTHROPIC" | "OPENAI_COMPATIBLE";
 
@@ -195,10 +196,10 @@ export function consentText(providerName: string): string {
 }
 
 /** "$1.25 in · $10.00 out per million tokens (estimate)", or null when the price isn't known. */
-export function priceText(m: Pick<AiModel, "inputUsdPerMillion" | "outputUsdPerMillion">): string | null {
+export function priceText(m: Pick<AiModel, "inputUsdPerMillion" | "outputUsdPerMillion">, say: Say = english): string | null {
   if (m.inputUsdPerMillion == null || m.outputUsdPerMillion == null) return null;
-  return "$" + m.inputUsdPerMillion.toFixed(2) + " in · $" + m.outputUsdPerMillion.toFixed(2)
-    + " out per million tokens (estimate)";
+  return say("{input} in · {output} out per million tokens (estimate)",
+    { input: "$" + m.inputUsdPerMillion.toFixed(2), output: "$" + m.outputUsdPerMillion.toFixed(2) });
 }
 
 /** Why AI is off, for the person looking: the API's own message, or its wording when there is none. */

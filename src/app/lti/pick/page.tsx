@@ -7,6 +7,7 @@ import { api, ApiError } from "@/lib/api";
 import { gradeLabel, QuizSummary } from "@/lib/content";
 import { FORMAT_LABEL, LibraryCard, LibraryPage } from "@/lib/library";
 import { isStaff, useMe } from "@/lib/me";
+import { useSay } from "@/lib/say";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 interface DeepLinkInfo {
@@ -38,6 +39,7 @@ export default function LtiPickPage() {
  */
 function Pick() {
   const me = useMe();
+  const say = useSay();
   const [dl, setDl] = useState<string | null | undefined>(undefined);
   const [info, setInfo] = useState<DeepLinkInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -89,24 +91,24 @@ function Pick() {
   }
 
   if (!isStaff(me)) {
-    return <div className="alert alert-danger">Only teachers can add IS Quiz to a course.</div>;
+    return <div className="alert alert-danger">{say("Only teachers can add IS Quiz to a course.")}</div>;
   }
-  if (dl === undefined) return <LoadingState rows={3} label="Loading" />;
+  if (dl === undefined) return <LoadingState rows={3} label={say("Loading")} />;
   if (dl === null) {
-    return <ErrorState message="This page needs a request from your LMS. Add IS Quiz from your course again." />;
+    return <ErrorState message={say("This page needs a request from your LMS. Add IS Quiz from your course again.")} />;
   }
-  if (!info) return error ? <ErrorState message={error} /> : <LoadingState rows={3} label="Loading the course" />;
+  if (!info) return error ? <ErrorState message={say.known(error)} /> : <LoadingState rows={3} label={say("Loading the course")} />;
 
   if (sending) {
     return (
       <div className="card stack" role="status" aria-live="polite">
         <div className="pub-auth-head">
-          <h1>Adding to {info.courseTitle}…</h1>
-          <p>Taking you back to your course.</p>
+          <h1>{say("Adding to {course}…", { course: info.courseTitle })}</h1>
+          <p>{say("Taking you back to your course.")}</p>
         </div>
         <form ref={formRef} method="post" action={sending.returnUrl}>
           <input type="hidden" name="JWT" value={sending.jwt} />
-          <noscript><button type="submit" className="btn btn-primary">Back to your course</button></noscript>
+          <noscript><button type="submit" className="btn btn-primary">{say("Back to your course")}</button></noscript>
         </form>
       </div>
     );
@@ -114,16 +116,16 @@ function Pick() {
 
   return (
     <form className="stack pub-pick" onSubmit={add}>
-      <PageHeader title={`Add a quiz to ${info.courseTitle}`}
-                  description={<>Students open it from the course, signed in, at their own pace; their scores go to the course&apos;s gradebook.
-                    {info.className && <> It is assigned to class {info.className}{info.classCode ? ` (${info.classCode})` : ""}.</>}</>} />
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <PageHeader title={say("Add a quiz to {course}", { course: info.courseTitle })}
+                  description={<>{say("Students open it from the course, signed in, at their own pace; their scores go to the course's gradebook.")}
+                    {info.className && " " + say("It is assigned to class {name}.", { name: info.className + (info.classCode ? ` (${info.classCode})` : "") })}</>} />
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
 
       <fieldset className="type-pick">
-        <legend>Choose from</legend>
+        <legend>{say("Choose from")}</legend>
         <div className="type-pick-options">
-          <label><input type="radio" name="lti-source" checked={source === "mine"} onChange={() => setSource("mine")} /> My quizzes</label>
-          <label><input type="radio" name="lti-source" checked={source === "library"} onChange={() => setSource("library")} /> The library</label>
+          <label><input type="radio" name="lti-source" checked={source === "mine"} onChange={() => setSource("mine")} /> {say("My quizzes")}</label>
+          <label><input type="radio" name="lti-source" checked={source === "library"} onChange={() => setSource("library")} /> {say("The library")}</label>
         </div>
       </fieldset>
 
@@ -131,12 +133,12 @@ function Pick() {
 
       <div className="card stack">
         <p>
-          {choice ? <>Chosen: <strong>{choice.title}</strong></> : <span className="muted">No quiz chosen yet.</span>}
+          {choice ? say.parts("Chosen: {title}", { title: <strong>{choice.title}</strong> }) : <span className="muted">{say("No quiz chosen yet.")}</span>}
         </p>
-        <FloatingInput id="lti-due" label="Due (optional)" type="datetime-local" floated
+        <FloatingInput id="lti-due" label={say("Due (optional)")} type="datetime-local" floated
                        value={due} onChange={(e) => setDue(e.target.value)} />
         <div className="row">
-          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Adding…" : "Add to the course"}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? say("Adding…") : say("Add to the course")}</button>
         </div>
       </div>
     </form>
@@ -145,6 +147,7 @@ function Pick() {
 
 /** The teacher's own published quizzes (a quiz with only a draft can't be assigned). */
 function MyQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose: (c: Choice) => void }) {
+  const say = useSay();
   const [quizzes, setQuizzes] = useState<QuizSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -157,27 +160,27 @@ function MyQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose: (c: 
   const shown = useMemo(() => (quizzes ?? []).filter((q) =>
     !query.trim() || q.title.toLowerCase().includes(query.trim().toLowerCase())), [quizzes, query]);
 
-  if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
-  if (!quizzes) return <LoadingState rows={3} label="Loading your quizzes" />;
+  if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
+  if (!quizzes) return <LoadingState rows={3} label={say("Loading your quizzes")} />;
   if (quizzes.length === 0) {
-    return <EmptyState title="No published quizzes yet">Publish one of your quizzes first, or choose one from the library.</EmptyState>;
+    return <EmptyState title={say("No published quizzes yet")}>{say("Publish one of your quizzes first, or choose one from the library.")}</EmptyState>;
   }
   return (
     <div className="card stack">
       <div className="field">
-        <label htmlFor="lti-mine-search">Search your quizzes</label>
+        <label htmlFor="lti-mine-search">{say("Search your quizzes")}</label>
         <input id="lti-mine-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
       <fieldset className="pick-list">
-        <legend className="sr-only">Your published quizzes</legend>
-        {shown.length === 0 && <p className="muted">Nothing matches.</p>}
+        <legend className="sr-only">{say("Your published quizzes")}</legend>
+        {shown.length === 0 && <p className="muted">{say("Nothing matches.")}</p>}
         {shown.map((q) => (
           <label key={q.quizId}>
             <input type="radio" name="lti-quiz" checked={choice?.kind === "quiz" && choice.id === q.quizId}
                    onChange={() => onChoose({ kind: "quiz", id: q.quizId, title: q.title })} />
             <span>
               <strong>{q.title}</strong>
-              <span className="muted"> · {gradeLabel(q.grade)} · {q.subject} · {q.questionCount} {q.questionCount === 1 ? "question" : "questions"}</span>
+              <span className="muted"> · {gradeLabel(q.grade, say)} · {q.subject} · {q.questionCount === 1 ? say("1 question") : say("{n} questions", { n: q.questionCount })}</span>
             </span>
           </label>
         ))}
@@ -188,6 +191,7 @@ function MyQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose: (c: 
 
 /** The shared library: search it, then pick one quiz or activity. */
 function LibraryQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose: (c: Choice) => void }) {
+  const say = useSay();
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
@@ -221,33 +225,33 @@ function LibraryQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose:
   return (
     <div className="card stack">
       <div className="field">
-        <label htmlFor="lti-lib-search">Search the library</label>
+        <label htmlFor="lti-lib-search">{say("Search the library")}</label>
         <div className="pub-search-row">
           <input id="lti-lib-search" type="search" value={search}
                  onChange={(e) => setSearch(e.target.value)}
                  onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); setQ(search.trim()); } }} />
-          <button type="button" className="btn btn-light" onClick={() => setQ(search.trim())}>Search</button>
+          <button type="button" className="btn btn-light" onClick={() => setQ(search.trim())}>{say("Search")}</button>
         </div>
       </div>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!cards && !error && <LoadingState rows={3} label="Loading the library" />}
-      {cards && cards.length === 0 && <p className="muted">Nothing matches. Try other words.</p>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {!cards && !error && <LoadingState rows={3} label={say("Loading the library")} />}
+      {cards && cards.length === 0 && <p className="muted">{say("Nothing matches. Try other words.")}</p>}
       {cards && cards.length > 0 && (
         <fieldset className="pick-list">
-          <legend className="sr-only">Library quizzes and activities</legend>
+          <legend className="sr-only">{say("Library quizzes and activities")}</legend>
           {cards.map((c) => (
             <label key={c.libraryQuizId}>
               <input type="radio" name="lti-quiz" checked={choice?.kind === "library" && choice.id === c.libraryQuizId}
                      onChange={() => onChoose({ kind: "library", id: c.libraryQuizId, title: c.title })} />
               <span>
                 <strong>{c.title}</strong>
-                <span className="muted"> · {gradeLabel(c.grade)} · {c.courseName}{c.kind === "ACTIVITY" && c.format ? " · " + FORMAT_LABEL[c.format] : ""}</span>
+                <span className="muted"> · {gradeLabel(c.grade, say)} · {c.courseName}{c.kind === "ACTIVITY" && c.format ? " · " + say.known(FORMAT_LABEL[c.format]) : ""}</span>
               </span>
             </label>
           ))}
         </fieldset>
       )}
-      {more && <div className="row"><button type="button" className="btn btn-light" onClick={loadMore}>Show more</button></div>}
+      {more && <div className="row"><button type="button" className="btn btn-light" onClick={loadMore}>{say("Show more")}</button></div>}
     </div>
   );
 }

@@ -9,6 +9,8 @@ import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import { isSchoolAdmin, useMe } from "@/lib/me";
+import { useSay } from "@/lib/say";
+import { pageTag } from "@/lib/pageTag";
 import { SET_TEMPLATE, SetImportResult, SetSummary } from "@/lib/standardSets";
 
 export default function StandardsRoute() {
@@ -25,6 +27,7 @@ export default function StandardsRoute() {
  * mastery grid and pick codes from these sets when they tag questions.
  */
 function Standards() {
+  const say = useSay();
   const me = useMe();
   const [sets, setSets] = useState<SetSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +41,7 @@ function Standards() {
   useEffect(load, []);
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">Standard sets are for your school&apos;s Quiz admins.</div>;
+    return <div className="alert alert-danger">{say("Standard sets are for your school's Quiz admins.")}</div>;
   }
 
   async function remove(s: SetSummary) {
@@ -50,7 +53,7 @@ function Standards() {
     }))) return;
     try {
       await api(`/api/v1/admin/standard-sets/${s.setId}`, { method: "DELETE" });
-      toast(`${s.name} was deleted.`);
+      toast(say("{name} was deleted.", { name: s.name }));
       if (replacing?.setId === s.setId) setReplacing(null);
       load();
     } catch (e) {
@@ -62,23 +65,21 @@ function Standards() {
   const builtIn = sets?.filter((s) => !s.own) ?? [];
   return (
     <div className="stack">
-      <PageHeader title="Standards"
-                  description="The standards your school teaches to. Their texts show beside the codes in mastery reports, and teachers pick from them when they tag questions." />
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!sets && !error && <LoadingState rows={3} label="Loading standard sets" />}
+      <PageHeader title={say("Standards")}
+                  description={say("The standards your school teaches to. Their texts show beside the codes in mastery reports, and teachers pick from them when they tag questions.")} />
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {!sets && !error && <LoadingState rows={3} label={say("Loading standard sets")} />}
       {sets && (
         <section className="card stack" aria-labelledby="own-sets">
-          <h2 id="own-sets">Your school&apos;s sets</h2>
+          <h2 id="own-sets">{say("Your school's sets")}</h2>
           {own.length === 0 ? (
-            <EmptyState title="No sets of your own yet">Import your curriculum&apos;s standards from a CSV file below.</EmptyState>
+            <EmptyState title={say("No sets of your own yet")}>{say("Import your curriculum's standards from a CSV file below.")}</EmptyState>
           ) : (
-            <SetTable sets={own} caption="Your school's standard sets" actions={(s) => (
+            <SetTable sets={own} caption={say("Your school's standard sets")} actions={(s) => (
               <div className="adm-row-actions">
-                <button type="button" className="btn btn-light btn-sm" onClick={() => setReplacing(s)}>
-                  Replace<span className="sr-only"> {s.name}</span>
+                <button type="button" className="btn btn-light btn-sm" onClick={() => setReplacing(s)}>{say("Replace")}<span className="sr-only"> {s.name}</span>
                 </button>
-                <button type="button" className="btn btn-light btn-sm" onClick={() => remove(s)}>
-                  Delete<span className="sr-only"> {s.name}</span>
+                <button type="button" className="btn btn-light btn-sm" onClick={() => remove(s)}>{say("Delete")}<span className="sr-only"> {s.name}</span>
                 </button>
               </div>
             )} />
@@ -87,9 +88,9 @@ function Standards() {
       )}
       {sets && builtIn.length > 0 && (
         <section className="card stack" aria-labelledby="built-in-sets">
-          <h2 id="built-in-sets">Built-in sets</h2>
-          <p className="muted">Ready for every school. The Quiz team keeps them up to date.</p>
-          <SetTable sets={builtIn} caption="Built-in standard sets" />
+          <h2 id="built-in-sets">{say("Built-in sets")}</h2>
+          <p className="muted">{say("Ready for every school. The Quiz team keeps them up to date.")}</p>
+          <SetTable sets={builtIn} caption={say("Built-in standard sets")} />
         </section>
       )}
       {sets && <ImportSet key={replacing?.setId ?? "new"} replacing={replacing} onCancel={() => setReplacing(null)}
@@ -100,22 +101,23 @@ function Standards() {
 }
 
 function SetTable({ sets, caption, actions }: { sets: SetSummary[]; caption: string; actions?: (s: SetSummary) => React.ReactNode }) {
+  const say = useSay();
   return (
-    <div className="table-scroll table-stack" tabIndex={0} role="region" aria-label={caption}>
+    <div className="table-scroll table-stack" tabIndex={0} role="region" aria-label={say.known(caption)}>
       <table className="adm-table">
-        <caption className="sr-only">{caption}</caption>
+        <caption className="sr-only">{say.known(caption)}</caption>
         <thead>
           <tr>
-            <th scope="col">Name</th><th scope="col" className="num">Standards</th><th scope="col">Added</th>
-            {actions && <th scope="col"><span className="sr-only">Actions</span></th>}
+            <th scope="col">{say("Name")}</th><th scope="col" className="num">{say("Standards")}</th><th scope="col">{say("Added")}</th>
+            {actions && <th scope="col"><span className="sr-only">{say("Actions")}</span></th>}
           </tr>
         </thead>
         <tbody>
           {sets.map((s) => (
             <tr key={s.setId}>
               <th scope="row">{s.name}{s.licenceNote && <div className="muted">{s.licenceNote}</div>}</th>
-              <td className="num" data-label="Standards">{s.standards}</td>
-              <td data-label="Added">{new Date(s.importedAt).toLocaleDateString()}</td>
+              <td className="num" data-label={say("Standards")}>{s.standards}</td>
+              <td data-label={say("Added")}>{new Date(s.importedAt).toLocaleDateString(pageTag())}</td>
               {actions && <td>{actions(s)}</td>}
             </tr>
           ))}
@@ -127,6 +129,7 @@ function SetTable({ sets, caption, actions }: { sets: SetSummary[]; caption: str
 
 /** A set from a CSV file: check it (nothing saved), then save it, all rows or none. Replacing keeps the set's name. */
 function ImportSet({ replacing, onSaved, onCancel }: { replacing: SetSummary | null; onSaved: () => void; onCancel: () => void }) {
+  const say = useSay();
   const [name, setName] = useState(replacing?.name ?? "");
   const [csv, setCsv] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
@@ -142,7 +145,7 @@ function ImportSet({ replacing, onSaved, onCancel }: { replacing: SetSummary | n
         { method: "POST", body: { name, csv, replaces: replacing?.setId ?? null } });
       setResult(r);
       if (r.saved) {
-        toast(`${name.trim()} was saved with ${r.standards} standards.`);
+        toast(say("{name} was saved with {standards} standards.", { name: name.trim(), standards: r.standards }));
         onSaved();
       }
     } catch (e) {
@@ -167,34 +170,34 @@ function ImportSet({ replacing, onSaved, onCancel }: { replacing: SetSummary | n
 
   return (
     <section className="card stack" aria-labelledby="import-set">
-      <h2 id="import-set">{replacing ? `Replace ${replacing.name}` : "Import a set from a CSV file"}</h2>
+      <h2 id="import-set">{replacing ? say("Replace {name}", { name: replacing.name }) : say("Import a set from a CSV file")}</h2>
       <p className="muted">
-        Columns: <code>code,parent_code,grade_band,text</code>. The parent code and grade band may be empty.{" "}
-        <button type="button" className="link-button" onClick={() => download("standards-template.csv", SET_TEMPLATE)}>Download the template</button>
+        {say.parts("Columns: {columns}. The parent code and grade band may be empty.", { columns: <code>code,parent_code,grade_band,text</code> })}{" "}
+        <button type="button" className="link-button" onClick={() => download("standards-template.csv", SET_TEMPLATE)}>{say("Download the template")}</button>
       </p>
-      <FloatingInput id="set-name" label="Name of the set" type="text" maxLength={120} value={name}
+      <FloatingInput id="set-name" label={say("Name of the set")} type="text" maxLength={120} value={name}
                      onChange={(e) => { setName(e.target.value); setResult(null); }} />
       <label className={"file-drop" + (fileName ? " chosen" : "")}>
         <FileSpreadsheet aria-hidden="true" />
-        <span className="file-drop-text">{fileName ?? "Choose a CSV file"}</span>
-        <span className="file-drop-sub">{fileName ? "Choose another file to replace it" : "A .csv file of at most 2 MB"}</span>
+        <span className="file-drop-text">{fileName ?? say("Choose a CSV file")}</span>
+        <span className="file-drop-sub">{fileName ? say("Choose another file to replace it") : say("A .csv file of at most 2 MB")}</span>
         <input type="file" accept=".csv,text/csv" onChange={(e) => pick(e.target.files?.[0])} />
       </label>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {result && !result.saved && (result.problems.length > 0 ? (
         <div className="alert alert-warning" role="status">
-          <p>{result.problems.length} {result.problems.length === 1 ? "line needs" : "lines need"} fixing. Nothing was saved.</p>
-          <ul>{result.problems.slice(0, 20).map((p) => <li key={p.line + p.message}>Line {p.line}: {p.message}</li>)}</ul>
-          {result.problems.length > 20 && <p>And {result.problems.length - 20} more.</p>}
+          <p>{result.problems.length === 1 ? say("1 line needs fixing. Nothing was saved.") : say("{n} lines need fixing. Nothing was saved.", { n: result.problems.length })}</p>
+          <ul>{result.problems.slice(0, 20).map((p) => <li key={p.line + p.message}>{say("Line {line}: {message}", { line: p.line, message: say.known(p.message) })}</li>)}</ul>
+          {result.problems.length > 20 && <p>{say("And {n} more.", { n: result.problems.length - 20 })}</p>}
         </div>
       ) : (
-        <div className="alert alert-success" role="status">All {result.standards} standards look right. Save to use them.</div>
+        <div className="alert alert-success" role="status">{say("All {standards} standards look right. Save to use them.", { standards: result.standards })}</div>
       ))}
       {result && !result.saved && result.preview.length > 0 && (
         <div className="table-scroll adm-scroll-short" tabIndex={0} role="region" aria-labelledby="import-set-rows">
           <table className="sticky-head adm-table">
-            <caption id="import-set-rows" className="sr-only">The first standards of the file</caption>
-            <thead><tr><th scope="col">Code</th><th scope="col">Parent</th><th scope="col">Grade band</th><th scope="col">Text</th></tr></thead>
+            <caption id="import-set-rows" className="sr-only">{say("The first standards of the file")}</caption>
+            <thead><tr><th scope="col">{say("Code")}</th><th scope="col">{say("Parent")}</th><th scope="col">{say("Grade band")}</th><th scope="col">{say("Text")}</th></tr></thead>
             <tbody>
               {result.preview.map((r) => (
                 <tr key={r.code}><td>{r.code}</td><td>{r.parentCode}</td><td>{r.gradeBand}</td><td>{r.text}</td></tr>
@@ -204,13 +207,13 @@ function ImportSet({ replacing, onSaved, onCancel }: { replacing: SetSummary | n
         </div>
       )}
       <div className="row">
-        <button className="btn btn-light" type="button" disabled={busy || !csv || !name.trim()} onClick={() => send(false)}>Check the file</button>
+        <button className="btn btn-light" type="button" disabled={busy || !csv || !name.trim()} onClick={() => send(false)}>{say("Check the file")}</button>
         <button className="btn btn-primary" type="button"
                 disabled={busy || !csv || !name.trim() || !result || result.saved || result.problems.length > 0}
                 onClick={() => send(true)}>
-          {replacing ? "Replace the set" : "Save the set"}
+          {replacing ? say("Replace the set") : say("Save the set")}
         </button>
-        {replacing && <button className="btn btn-light" type="button" onClick={onCancel}>Cancel</button>}
+        {replacing && <button className="btn btn-light" type="button" onClick={onCancel}>{say("Cancel")}</button>}
       </div>
     </section>
   );

@@ -53,11 +53,15 @@ const FILLED: string[] = [
 let shapes: Shape[] | undefined;
 interface Shape { phrase: string; names: string[]; test: RegExp; loose: RegExp }
 
+/** Gaps that hold a count. In a phrase as short as "{rank} of {total}" they take numbers only, or any sentence with "of" in it would match. */
+const COUNTS = /^(a2?|active|count|done|rank|total|window)$/;
+
 function shapeOf(phrase: string): Shape {
   const names: string[] = [];
+  const short = !phrase.includes("{name}") && phrase.replace(/\{\w+\}|[^A-Za-z]/g, "").length < 8;
   const pattern = phrase.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(\w+)\}/g, (_, name: string) => {
     names.push(name);
-    return /^[nm]$/.test(name) ? "([-−\\d.,]+)" : "(GAP+?)";
+    return /^[nm]$/.test(name) || (short && COUNTS.test(name)) ? "([-−\\d.,]+)" : "(GAP+?)";
   });
   // A gap holds no sentence end at first, so "The Decoy was {name}." is not taken for two sentences; a name like "A. Khan" is the second try.
   return { phrase, names, test: new RegExp("^" + pattern.replaceAll("GAP", "(?:(?![.!?] ).)") + "$"), loose: new RegExp("^" + pattern.replaceAll("GAP", ".") + "$") };

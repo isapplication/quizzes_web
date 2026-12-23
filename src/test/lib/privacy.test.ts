@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { dpaBlocks, erasureLabel, publicPrivacyPath, readPeriod, shortDate, studentDataFileName } from "../../lib/privacy";
+import { dpaBlocks, publicPrivacyPath, readPeriod, shortDate, studentDataFileName } from "../../lib/privacy";
 
 describe("privacy helpers", () => {
-  it("says when a student will be erased", () => {
-    expect(erasureLabel("2026-12-15T09:00:00Z", "en-GB")).toBe("on 15 Dec 2026");
-    expect(erasureLabel(null)).toBe("soon");
-    expect(erasureLabel("not a date")).toBe("soon");
-  });
-
   it("names the export after the student in plain letters", () => {
     const day = new Date("2026-12-08T10:00:00Z");
     expect(studentDataFileName("Lina Élise", day)).toBe("lina-elise-data-2026-12-08.zip");

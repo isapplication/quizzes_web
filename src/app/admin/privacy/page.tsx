@@ -8,7 +8,9 @@ import { LoadingState, PageHeader } from "@/components/ui/States";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import { isSchoolAdmin, useMe } from "@/lib/me";
+import { pageTag } from "@/lib/pageTag";
 import { AdminPrivacy, Periods, publicPrivacyPath, readPeriod, shortDate } from "@/lib/privacy";
+import { useSay } from "@/lib/say";
 import { DpaText, PrivacyStatement } from "@/components/PrivacyStatement";
 
 export default function PrivacyRoute() {
@@ -26,6 +28,7 @@ export default function PrivacyRoute() {
  * People.
  */
 function Privacy() {
+  const say = useSay();
   const me = useMe();
   const [periods, setPeriods] = useState<Periods | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,34 +49,33 @@ function Privacy() {
   }
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">Privacy settings are for your school&apos;s Quiz admins.</div>;
+    return <div className="alert alert-danger">{say("Privacy settings are for your school's Quiz admins.")}</div>;
   }
   return (
     <div className="stack">
-      <PageHeader title="Privacy" description="How long Quiz keeps your students' data, your school's privacy page, and the data processing agreement." />
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!periods && !error && <LoadingState rows={3} label="Loading how long data is kept" />}
+      <PageHeader title={say("Privacy")} description={say("How long Quiz keeps your students' data, your school's privacy page, and the data processing agreement.")} />
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {!periods && !error && <LoadingState rows={3} label={say("Loading how long data is kept")} />}
       {periods && <RetentionForm periods={periods} onSaved={periodsSaved} />}
       <section className="card stack" aria-labelledby="one-student">
-        <h2 id="one-student">One student&apos;s data</h2>
-        <p>In <Link href="/admin/people">People</Link>, open a student&apos;s <strong>⋯</strong> menu:</p>
+        <h2 id="one-student">{say("One student's data")}</h2>
+        <p>{say.parts("In {link}, open a student's {dots} menu:", { link: <Link href="/admin/people">{say("People")}</Link>, dots: <strong>⋯</strong> })}</p>
         <ul>
-          <li><strong>Download data</strong> gives you a zip file of everything kept about that student, and nothing about anyone else.</li>
+          <li>{say.parts("{action} gives you a zip file of everything kept about that student, and nothing about anyone else.", { action: <strong>{say("Download data")}</strong> })}</li>
           <li>
-            <strong>Erase</strong> archives the student at once and erases them for good
-            after {periods?.eraseAfterDays ?? 7} days. Until then you can cancel it. Class totals stay, without them.
+            {say.parts("{action} archives the student at once and erases them for good after {n} days. Until then you can cancel it. Class totals stay, without them.", { action: <strong>{say("Erase")}</strong>, n: periods?.eraseAfterDays ?? 7 })}
           </li>
         </ul>
       </section>
-      {viewError && <div className="alert alert-danger" role="alert">{viewError}</div>}
-      {!view && !viewError && <LoadingState rows={4} label="Loading your privacy page" />}
+      {viewError && <div className="alert alert-danger" role="alert">{say.known(viewError)}</div>}
+      {!view && !viewError && <LoadingState rows={4} label={say("Loading your privacy page")} />}
       {view && (
         <>
           <PageSettings view={view} onSaved={setView} />
-          <section className="stack" aria-label="Your privacy page">
+          <section className="stack" aria-label={say("Your privacy page")}>
             <PrivacyStatement page={view.page} inPage>
               <div className="row no-print">
-                <button type="button" className="btn btn-light" onClick={() => window.print()}>Print</button>
+                <button type="button" className="btn btn-light" onClick={() => window.print()}>{say("Print")}</button>
               </div>
             </PrivacyStatement>
           </section>
@@ -86,6 +88,7 @@ function Privacy() {
 
 /** Who parents ask, and whether the page is public at /s/<code>/privacy. */
 function PageSettings({ view, onSaved }: { view: AdminPrivacy; onSaved: (v: AdminPrivacy) => void }) {
+  const say = useSay();
   const id = useId();
   const s = view.settings;
   const [publicPage, setPublicPage] = useState(s.publicPage);
@@ -107,7 +110,7 @@ function PageSettings({ view, onSaved }: { view: AdminPrivacy; onSaved: (v: Admi
       setPublicPage(saved.settings.publicPage);
       setName(saved.settings.contactName ?? "");
       setEmail(saved.settings.contactEmail ?? "");
-      toast(saved.settings.publicPage ? "Saved. Your privacy page is public." : "Saved. Your privacy page is not public.");
+      toast(saved.settings.publicPage ? say("Saved. Your privacy page is public.") : say("Saved. Your privacy page is not public."));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Quiz could not save the privacy page settings. Try again.");
     } finally {
@@ -117,28 +120,25 @@ function PageSettings({ view, onSaved }: { view: AdminPrivacy; onSaved: (v: Admi
 
   return (
     <form className="card stack" aria-labelledby={id} onSubmit={save} noValidate>
-      <h2 id={id}>Your privacy page</h2>
-      <p className="muted">
-        Quiz writes this page from your school&apos;s real settings, so it changes when they do. Parents can read it
-        once you make it public.
-      </p>
-      <FloatingInput id={id + "name"} label="Data-protection contact" type="text" value={name} maxLength={120}
+      <h2 id={id}>{say("Your privacy page")}</h2>
+      <p className="muted">{say("Quiz writes this page from your school's real settings, so it changes when they do. Parents can read it once you make it public.")}</p>
+      <FloatingInput id={id + "name"} label={say("Data-protection contact")} type="text" value={name} maxLength={120}
                      autoComplete="off" onChange={(e) => setName(e.target.value)} />
-      <FloatingInput id={id + "email"} label="Contact's email address" type="email" value={email} maxLength={254}
+      <FloatingInput id={id + "email"} label={say("Contact's email address")} type="email" value={email} maxLength={254}
                      autoComplete="off" onChange={(e) => setEmail(e.target.value)} />
       <label className="switch-row">
         <input type="checkbox" checked={publicPage} onChange={(e) => setPublicPage(e.target.checked)} />
         <span>
-          <strong>Make the page public</strong>
-          <span className="muted"> Anyone with the link can read it. It names no student.</span>
+          <strong>{say("Make the page public")}</strong>
+          <span className="muted">{" "}{say("Anyone with the link can read it. It names no student.")}</span>
         </span>
       </label>
       {s.publicPage && (
-        <p>Public at <Link className="privacy-link" href={path} target="_blank">{path}</Link></p>
+        <p>{say.parts("Public at {link}", { link: <Link className="privacy-link" href={path} target="_blank">{path}</Link> })}</p>
       )}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       <div className="row">
-        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? say("Saving…") : say("Save")}</button>
       </div>
     </form>
   );
@@ -146,6 +146,7 @@ function PageSettings({ view, onSaved }: { view: AdminPrivacy; onSaved: (v: Admi
 
 /** The data processing agreement: read it, and accept the current version (not while it is a draft). */
 function AgreementCard({ view, onAccepted }: { view: AdminPrivacy; onAccepted: (v: AdminPrivacy) => void }) {
+  const say = useSay();
   const id = useId();
   const a = view.agreement;
   const [busy, setBusy] = useState(false);
@@ -156,7 +157,7 @@ function AgreementCard({ view, onAccepted }: { view: AdminPrivacy; onAccepted: (
     setError(null);
     try {
       onAccepted(await api<AdminPrivacy>("/api/v1/admin/privacy/agreement/accept", { method: "POST", body: { version: a.version } }));
-      toast("Accepted. Thank you.");
+      toast(say("Accepted. Thank you."));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Quiz could not record your acceptance. Try again.");
     } finally {
@@ -166,34 +167,32 @@ function AgreementCard({ view, onAccepted }: { view: AdminPrivacy; onAccepted: (
 
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>Data processing agreement</h2>
+      <h2 id={id}>{say("Data processing agreement")}</h2>
       {a.draft && (
-        <div className="alert alert-warning">
-          This is a draft outline, not the agreement. You can read it now; you can accept it once the final version is ready.
-        </div>
+        <div className="alert alert-warning">{say("This is a draft outline, not the agreement. You can read it now; you can accept it once the final version is ready.")}</div>
       )}
       <DpaText text={a.text} labelledBy={id} />
-      <p className="muted">Version {a.version}</p>
+      <p className="muted">{say("Version {version}", { version: a.version })}</p>
       {a.accepted ? (
-        <p>Accepted by {a.accepted.by} on {shortDate(a.accepted.at)}.</p>
+        <p>{say("Accepted by {by} on {at}.", { by: a.accepted.by, at: shortDate(a.accepted.at, pageTag()) })}</p>
       ) : !a.draft && (
         <div className="row">
           <button type="button" className="btn btn-primary" disabled={busy} onClick={accept}>
-            {busy ? "Accepting…" : "Accept for my school"}
+            {busy ? say("Accepting…") : say("Accept for my school")}
           </button>
         </div>
       )}
       {a.earlier.length > 0 && (
-        <p className="muted">
-          Earlier: {a.earlier.map((e) => `version ${e.version}, accepted by ${e.by} on ${shortDate(e.at)}`).join("; ")}.
+        <p className="muted">{say("Earlier:")}{" "}{a.earlier.map((e) => say("version {version}, accepted by {by} on {at}", { version: e.version, by: e.by, at: shortDate(e.at, pageTag()) })).join("; ")}.
         </p>
       )}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
     </section>
   );
 }
 
 function RetentionForm({ periods, onSaved }: { periods: Periods; onSaved: (p: Periods) => void }) {
+  const say = useSay();
   const id = useId();
   const [ip, setIp] = useState(periods.ipDays?.toString() ?? "");
   const [activity, setActivity] = useState(periods.activityMonths?.toString() ?? "");
@@ -219,7 +218,7 @@ function RetentionForm({ periods, onSaved }: { periods: Periods; onSaved: (p: Pe
       const body = Object.fromEntries(Object.entries(read).map(([k, v]) => [k, "value" in v ? v.value : null]));
       const saved = await api<Periods>("/api/v1/admin/retention", { method: "PUT", body });
       onSaved(saved);
-      toast("Saved. The shorter periods apply from tonight.");
+      toast(say("Saved. The shorter periods apply from tonight."));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Quiz could not save the periods. Try again.");
     } finally {
@@ -238,25 +237,25 @@ function RetentionForm({ periods, onSaved }: { periods: Periods; onSaved: (p: Pe
   ];
   return (
     <form className="card stack" aria-labelledby={id} onSubmit={save} noValidate>
-      <h2 id={id}>How long data is kept</h2>
-      <p className="muted">You can make each period shorter than Quiz&apos;s, never longer. Leave a box empty to keep Quiz&apos;s period.</p>
+      <h2 id={id}>{say("How long data is kept")}</h2>
+      <p className="muted">{say("You can make each period shorter than Quiz's, never longer. Leave a box empty to keep Quiz's period.")}</p>
       {rows.map((r) => (
         <div className="field" key={r.key}>
-          <label htmlFor={id + r.key}>{r.label}</label>
+          <label htmlFor={id + r.key}>{say.known(r.label)}</label>
           <div className="row">
             <input id={id + r.key} type="number" inputMode="numeric" min={1} max={r.max} step={1} value={r.value}
                    placeholder={String(r.max)} onChange={(e) => r.set(e.target.value)} className="input-short"
                    aria-invalid={!!problems[r.key]} aria-describedby={id + r.key + "-hint"} />
-            <span>{r.unit} (at most {r.max})</span>
+            <span>{r.unit === "days" ? say("days (at most {n})", { n: r.max }) : say("months (at most {n})", { n: r.max })}</span>
           </div>
           <p className={problems[r.key] ? "hint hint-danger" : "hint"} id={id + r.key + "-hint"} role={problems[r.key] ? "alert" : undefined}>
-            {problems[r.key] ?? `${r.hint} Now: ${r.now} ${r.unit}.`}
+            {say.known(problems[r.key]) ?? say.known(r.hint) + " " + (r.unit === "days" ? say("Now: {n} days.", { n: r.now }) : say("Now: {n} months.", { n: r.now }))}
           </p>
         </div>
       ))}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       <div className="row">
-        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? say("Saving…") : say("Save")}</button>
       </div>
     </form>
   );

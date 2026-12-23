@@ -1,3 +1,5 @@
+import { pageTag } from "./pageTag";
+
 /** AI use (quiz-docs/docs/ai-activity-plan.md): AI Studio runs, for the school admin and the platform console. */
 
 export type RunStatus = "DRAFTING" | "CHECKING" | "READY" | "FAILED" | "PUBLISHED";
@@ -148,7 +150,7 @@ export function usd(amount: number): string {
 }
 
 export function tokens(n: number): string {
-  return Number(n).toLocaleString();
+  return Number(n).toLocaleString(pageTag());
 }
 
 /** "For class Grade 8 B (8B)" or "For the whole workspace". */

@@ -11,12 +11,15 @@ import { EmptyState, LoadingState } from "@/components/ui/States";
 import { LineChart } from "@/components/LineChart";
 import { api, ApiError } from "@/lib/api";
 import { rangeQuery, withQuery } from "@/lib/reports";
+import { useSay } from "@/lib/say";
+import { pageTag } from "@/lib/pageTag";
 import { activeWeeksText, Adoption, ADOPTION_LABEL, shareOf, Usage, weekLabel } from "@/lib/trends";
 
 const ICON: Record<Adoption, LucideIcon> = { ADOPTED: CircleCheck, OCCASIONAL: CircleDot, NEVER: CircleOff };
 const TONE: Record<Adoption, string> = { ADOPTED: "chip-ok", OCCASIONAL: "chip-warn", NEVER: "chip-danger" };
 
 export function UsagePanel({ from, to }: { from: string; to: string }) {
+  const say = useSay();
   const [usage, setUsage] = useState<Usage | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -26,34 +29,32 @@ export function UsagePanel({ from, to }: { from: string; to: string }) {
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load the usage report."));
   }, [from, to]);
 
-  if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
-  if (!usage) return <LoadingState rows={5} label="Loading usage and adoption" />;
+  if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
+  if (!usage) return <LoadingState rows={5} label={say("Loading usage and adoption")} />;
   const k = usage.kpis;
   const weeks = usage.weekly.map((w) => w.weekStart);
   const quiet = usage.weekly.every((w) => w.games + w.assignments + w.activeStudents === 0);
   return (
     <div className="stack">
-      <div className="report-cards" role="group" aria-label="Who uses IS Quiz">
-        <div className="card"><span className="muted">Teachers active</span><strong className="num">{k.teachersActive} of {k.teachersRegistered}</strong>
-          <span className="muted">{shareOf(k.teachersActive, k.teachersRegistered)}% hosted a game or made an assignment in these days</span></div>
-        <div className="card"><span className="muted">Teachers using it regularly</span><strong className="num">{k.teachersAdopted}</strong>
-          <span className="muted">active in {usage.adoptedWeeks} of the last {usage.windowWeeks} weeks ({shareOf(k.teachersAdopted, k.teachersRegistered)}%)</span></div>
-        <div className="card"><span className="muted">Teachers who never used it</span><strong className="num">{k.teachersNeverUsed}</strong>
-          <span className="muted">no game or assignment yet</span></div>
-        <div className="card"><span className="muted">Students active</span><strong className="num">{k.studentsActive} of {k.studentsRegistered}</strong>
-          <span className="muted">{shareOf(k.studentsActive, k.studentsRegistered)}% answered while signed in</span></div>
+      <div className="report-cards" role="group" aria-label={say("Who uses IS Quiz")}>
+        <div className="card"><span className="muted">{say("Teachers active")}</span><strong className="num">{say("{n} of {m}", { n: k.teachersActive, m: k.teachersRegistered })}</strong>
+          <span className="muted">{say("{n}% hosted a game or made an assignment in these days", { n: shareOf(k.teachersActive, k.teachersRegistered) })}</span></div>
+        <div className="card"><span className="muted">{say("Teachers using it regularly")}</span><strong className="num">{k.teachersAdopted}</strong>
+          <span className="muted">{say("active in {n} of the last {m} weeks ({percent}%)", { n: usage.adoptedWeeks, m: usage.windowWeeks, percent: shareOf(k.teachersAdopted, k.teachersRegistered) })}</span></div>
+        <div className="card"><span className="muted">{say("Teachers who never used it")}</span><strong className="num">{k.teachersNeverUsed}</strong>
+          <span className="muted">{say("no game or assignment yet")}</span></div>
+        <div className="card"><span className="muted">{say("Students active")}</span><strong className="num">{say("{n} of {m}", { n: k.studentsActive, m: k.studentsRegistered })}</strong>
+          <span className="muted">{say("{n}% answered while signed in", { n: shareOf(k.studentsActive, k.studentsRegistered) })}</span></div>
       </div>
 
       {quiet ? (
-        <EmptyState title="No activity in these days">
-          Nobody hosted a game, made an assignment or answered a question in this range. Try a longer range, or ask teachers to host a first game from the library.
-        </EmptyState>
+        <EmptyState title={say("No activity in these days")}>{say("Nobody hosted a game, made an assignment or answered a question in this range. Try a longer range, or ask teachers to host a first game from the library.")}</EmptyState>
       ) : (
         <div className="usage-charts">
-          <section className="card"><LineChart title="Active people by week" weeks={weeks}
+          <section className="card"><LineChart title={say("Active people by week")} weeks={weeks}
             series={[{ name: "Teachers", values: usage.weekly.map((w) => w.activeTeachers) },
-              { name: "Students", values: usage.weekly.map((w) => w.activeStudents), dashed: true }]} unit="people" /></section>
-          <section className="card"><LineChart title="Games and assignments by week" weeks={weeks}
+              { name: "Students", values: usage.weekly.map((w) => w.activeStudents), dashed: true }]} people /></section>
+          <section className="card"><LineChart title={say("Games and assignments by week")} weeks={weeks}
             series={[{ name: "Games", values: usage.weekly.map((w) => w.games) },
               { name: "Assignments", values: usage.weekly.map((w) => w.assignments), dashed: true }]} /></section>
         </div>
@@ -65,20 +66,21 @@ export function UsagePanel({ from, to }: { from: string; to: string }) {
 }
 
 function TeacherTable({ usage }: { usage: Usage }) {
+  const say = useSay();
   const cap = useId();
-  if (usage.teachers.length === 0) return <EmptyState title="No teachers yet">Teachers appear here when your school&apos;s system adds them or they sign up.</EmptyState>;
+  if (usage.teachers.length === 0) return <EmptyState title={say("No teachers yet")}>{say("Teachers appear here when your school's system adds them or they sign up.")}</EmptyState>;
   return (
     <section className="card stack" aria-labelledby={cap}>
       <div>
-        <h2 id={cap}>Teachers</h2>
-        <p className="muted">Teachers who never used it come first. &quot;Uses it regularly&quot; means active in {usage.adoptedWeeks} of the {usage.windowWeeks} weeks from {weekLabel(usage.adoptionFrom)} to {weekLabel(usage.to)}.</p>
+        <h2 id={cap}>{say("Teachers")}</h2>
+        <p className="muted">{say("Teachers who never used it come first. \"Uses it regularly\" means active in {adoptedWeeks} of the {windowWeeks} weeks from {adoptionFrom} to {to}.", { adoptedWeeks: usage.adoptedWeeks, windowWeeks: usage.windowWeeks, adoptionFrom: weekLabel(usage.adoptionFrom, say), to: weekLabel(usage.to, say) })}</p>
       </div>
       <div className="table-scroll" tabIndex={0} role="region" aria-labelledby={cap}>
         <table className="sticky-head adm-table">
-          <caption className="sr-only">Teachers and how often they use IS Quiz</caption>
+          <caption className="sr-only">{say("Teachers and how often they use IS Quiz")}</caption>
           <thead>
-            <tr><th scope="col">Teacher</th><th scope="col">Use</th><th scope="col" className="num">Games</th><th scope="col" className="num">Assignments</th>
-              <th scope="col">Active weeks</th><th scope="col">Last active</th><th scope="col">Last signed in</th></tr>
+            <tr><th scope="col">{say("Teacher")}</th><th scope="col">{say("Use")}</th><th scope="col" className="num">{say("Games")}</th><th scope="col" className="num">{say("Assignments")}</th>
+              <th scope="col">{say("Active weeks")}</th><th scope="col">{say("Last active")}</th><th scope="col">{say("Last signed in")}</th></tr>
           </thead>
           <tbody>
             {usage.teachers.map((t) => {
@@ -86,12 +88,12 @@ function TeacherTable({ usage }: { usage: Usage }) {
               return (
                 <tr key={t.userId}>
                   <th scope="row">{t.name}</th>
-                  <td><span className={"chip level-badge " + TONE[t.status]}><Icon aria-hidden="true" />{ADOPTION_LABEL[t.status]}</span></td>
+                  <td><span className={"chip level-badge " + TONE[t.status]}><Icon aria-hidden="true" />{say.known(ADOPTION_LABEL[t.status])}</span></td>
                   <td className="num">{t.games}</td>
                   <td className="num">{t.assignments}</td>
-                  <td>{activeWeeksText(t.activeWeeks, usage.windowWeeks)}</td>
-                  <td>{t.lastActiveAt ? new Date(t.lastActiveAt).toLocaleDateString() : "Never"}</td>
-                  <td>{t.lastSignInAt ? new Date(t.lastSignInAt).toLocaleDateString() : "Never"}</td>
+                  <td>{say.known(activeWeeksText(t.activeWeeks, usage.windowWeeks))}</td>
+                  <td>{t.lastActiveAt ? new Date(t.lastActiveAt).toLocaleDateString(pageTag()) : say("Never")}</td>
+                  <td>{t.lastSignInAt ? new Date(t.lastSignInAt).toLocaleDateString(pageTag()) : say("Never")}</td>
                 </tr>
               );
             })}
@@ -103,17 +105,18 @@ function TeacherTable({ usage }: { usage: Usage }) {
 }
 
 function TopQuizzes({ usage }: { usage: Usage }) {
+  const say = useSay();
   const cap = useId();
   if (usage.topQuizzes.length === 0) return null;
   return (
     <section className="card stack" aria-labelledby={cap}>
       <div>
-        <h2 id={cap}>Most used quizzes</h2>
-        <p className="muted">Games hosted plus assignments made in these days.</p>
+        <h2 id={cap}>{say("Most used quizzes")}</h2>
+        <p className="muted">{say("Games hosted plus assignments made in these days.")}</p>
       </div>
       <ol className="top-quizzes">
         {usage.topQuizzes.map((q, i) => (
-          <li key={i}><span>{q.title}</span><span className="chip">{q.source === "LIBRARY" ? "Library" : "Your school"}</span><strong className="num">{q.uses}</strong></li>
+          <li key={i}><span>{q.title}</span><span className="chip">{q.source === "LIBRARY" ? say("Library") : say("Your school")}</span><strong className="num">{q.uses}</strong></li>
         ))}
       </ol>
     </section>

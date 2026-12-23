@@ -6,6 +6,8 @@ import { FloatingInput, FloatingPasswordInput } from "@/components/ui/FloatingFi
 import { LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { isIndependent, isSchoolAdmin, useMe } from "@/lib/me";
+import { useSay } from "@/lib/say";
+import { pageTag } from "@/lib/pageTag";
 import { DATE_PRESETS, isoDay, presetRange, type DatePreset } from "@/lib/reports";
 
 interface EmailView {
@@ -34,7 +36,7 @@ const ACTIONS: Record<string, string> = {
   SEND_EMAIL: "Sending an email", PUT: "Saving a file", GET: "Opening a file", DELETE: "Deleting a file", LIST: "Listing files", TEST: "Test",
 };
 
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : "Never");
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(pageTag()) : "Never");
 
 export default function IntegrationsPage() {
   return (
@@ -49,6 +51,7 @@ export default function IntegrationsPage() {
  * nothing saved, IS Quiz's own accounts are used. Keys are typed in once and never shown again.
  */
 function Integrations() {
+  const say = useSay();
   const me = useMe();
   const [view, setView] = useState<View | null>(null);
   const [tab, setTab] = useState<"settings" | "problems">("settings");
@@ -65,28 +68,27 @@ function Integrations() {
   }, [me, load]);
 
   if (!isSchoolAdmin(me) || isIndependent(me)) {
-    return <div className="alert alert-danger">Only a school&apos;s IS Quiz admins can connect its own email and storage accounts.</div>;
+    return <div className="alert alert-danger">{say("Only a school's IS Quiz admins can connect its own email and storage accounts.")}</div>;
   }
-  if (!view) return error ? <div className="alert alert-danger" role="alert">{error}</div> : <LoadingState rows={5} label="Loading these settings" />;
+  if (!view) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState rows={5} label={say("Loading these settings")} />;
   if (!view.available) {
-    return <div className="alert alert-danger">Your workspace uses IS Quiz&apos;s own email and storage. Only a school can connect its own accounts.</div>;
+    return <div className="alert alert-danger">{say("Your workspace uses IS Quiz's own email and storage. Only a school can connect its own accounts.")}</div>;
   }
   const open = view.email.openProblems + view.storage.openProblems;
 
   return (
     <div className="stack">
-      <PageHeader title="Integrations"
-                  description="Send your school's email through your own SendGrid account and keep its files in your own S3 bucket. Leave a card empty and IS Quiz's own account is used." />
+      <PageHeader title={say("Integrations")}
+                  description={say("Send your school's email through your own SendGrid account and keep its files in your own S3 bucket. Leave a card empty and IS Quiz's own account is used.")} />
       {open > 0 && tab !== "problems" && (
         <div className="alert alert-danger" role="alert">
-          {open} {open === 1 ? "problem needs" : "problems need"} your attention.{" "}
-          <button type="button" className="btn btn-sm btn-light" onClick={() => setTab("problems")}>See what failed</button>
+          {open === 1 ? say("1 problem needs your attention.") : say("{n} problems need your attention.", { n: open })}{" "}
+          <button type="button" className="btn btn-sm btn-light" onClick={() => setTab("problems")}>{say("See what failed")}</button>
         </div>
       )}
-      <div className="tabs" role="tablist" aria-label="Integrations">
-        <button type="button" role="tab" aria-selected={tab === "settings"} onClick={() => setTab("settings")}>Settings</button>
-        <button type="button" role="tab" aria-selected={tab === "problems"} onClick={() => setTab("problems")}>
-          Problems{open > 0 && <span className="badge-count">{open}</span>}
+      <div className="tabs" role="tablist" aria-label={say("Integrations")}>
+        <button type="button" role="tab" aria-selected={tab === "settings"} onClick={() => setTab("settings")}>{say("Settings")}</button>
+        <button type="button" role="tab" aria-selected={tab === "problems"} onClick={() => setTab("problems")}>{say("Problems")}{open > 0 && <span className="badge-count">{open}</span>}
         </button>
       </div>
       {tab === "settings" ? <Settings view={view} reload={load} /> : <Problems onChange={load} />}
@@ -95,21 +97,24 @@ function Integrations() {
 }
 
 function SourceChip({ own, disabled, failing }: { own: boolean; disabled: boolean; failing: boolean }) {
-  if (disabled) return <span className="chip chip-warn">Switched off by IS Quiz: using IS Quiz&apos;s account</span>;
-  if (!own) return <span className="chip">Using IS Quiz&apos;s account</span>;
-  return <span className={"chip " + (failing ? "chip-danger" : "chip-ok")}>{failing ? "Your account is failing" : "Using your account"}</span>;
+  const say = useSay();
+  if (disabled) return <span className="chip chip-warn">{say("Switched off by IS Quiz: using IS Quiz's account")}</span>;
+  if (!own) return <span className="chip">{say("Using IS Quiz's account")}</span>;
+  return <span className={"chip " + (failing ? "chip-danger" : "chip-ok")}>{failing ? say("Your account is failing") : say("Using your account")}</span>;
 }
 
 function Result({ r }: { r: TestResult }) {
+  const say = useSay();
   return (
     <div className={"alert " + (r.ok ? "alert-success" : "alert-danger")} role={r.ok ? "status" : "alert"}>
-      <strong>{r.ok ? "Works." : "Did not work."}</strong> {r.message}
-      {r.hint && !r.ok && <div className="hint">{r.hint}</div>}
+      <strong>{r.ok ? say("Works.") : say("Did not work.")}</strong> {say.known(r.message)}
+      {r.hint && !r.ok && <div className="hint">{say.known(r.hint)}</div>}
     </div>
   );
 }
 
 function Settings({ view, reload }: { view: View; reload: () => void }) {
+  const say = useSay();
   const e = view.email;
   const s = view.storage;
   const [mail, setMail] = useState({ apiKey: "", fromAddress: e.fromAddress ?? "", fromName: e.fromName ?? "", replyTo: e.replyTo ?? "", to: "" });
@@ -153,8 +158,8 @@ function Settings({ view, reload }: { view: View; reload: () => void }) {
   };
   const remove = (card: "email" | "storage") => {
     if (!window.confirm(card === "email"
-      ? "Go back to IS Quiz's own email account? Emails already sent are not affected."
-      : "Go back to IS Quiz's own storage? Files already in your bucket stay there, and are still opened from it.")) return;
+      ? say("Go back to IS Quiz's own email account? Emails already sent are not affected.")
+      : say("Go back to IS Quiz's own storage? Files already in your bucket stay there, and are still opened from it."))) return;
     run(card, "remove-" + card, async () => {
       await api("/api/v1/admin/integrations/" + card, { method: "DELETE" });
       if (card === "email") setMail({ apiKey: "", fromAddress: "", fromName: "", replyTo: "", to: "" });
@@ -167,84 +172,78 @@ function Settings({ view, reload }: { view: View; reload: () => void }) {
     <div className="stack">
       <form className="card stack" onSubmit={saveMail} aria-labelledby="int-email">
         <div className="row">
-          <h2 id="int-email">Email (SendGrid)</h2>
+          <h2 id="int-email">{say("Email (SendGrid)")}</h2>
           <SourceChip own={e.usingOwn} disabled={e.platformDisabled} failing={e.openProblems > 0} />
         </div>
-        <p className="hint">
-          Emails from your school (invitations, sign-in help, digests) go out from your address through your SendGrid account.
-          Use an API key with the Mail Send permission, and a From address you have verified in SendGrid.
-          {!e.configured && e.platformFromAddress ? <> Without one, they come from IS Quiz ({e.platformFromAddress}).</> : null}
+        <p className="hint">{say("Emails from your school (invitations, sign-in help, digests) go out from your address through your SendGrid account. Use an API key with the Mail Send permission, and a From address you have verified in SendGrid.")}{!e.configured && e.platformFromAddress ? <>{" "}{say("Without one, they come from IS Quiz ({address}).", { address: e.platformFromAddress })}</> : null}
         </p>
         {e.configured && (
           <p className="hint">
-            Saved key ending in <code>{e.keyLast4}</code> · last checked {when(e.verifiedAt)}
-            {e.updatedByName ? <> · changed by {e.updatedByName}, {when(e.updatedAt)}</> : null}
+            {say.parts("Saved key ending in {key} · last checked {date}", { key: <code>{e.keyLast4}</code>, date: say.known(when(e.verifiedAt)) })}
+            {e.updatedByName ? <>{" · "}{say("changed by {name}, {date}", { name: e.updatedByName, date: when(e.updatedAt) })}</> : null}
           </p>
         )}
         <div className="form-grid">
           <div className="wide">
-            <FloatingPasswordInput id="int-key" label={e.configured ? "New API key (leave empty to keep the saved one)" : "SendGrid API key"}
+            <FloatingPasswordInput id="int-key" label={e.configured ? say("New API key (leave empty to keep the saved one)") : say("SendGrid API key")}
                                    value={mail.apiKey} required={!e.configured} autoComplete="new-password" onChange={(v) => setMail({ ...mail, apiKey: v })} />
           </div>
-          <FloatingInput id="int-from" label="From address" type="email" required value={mail.fromAddress} maxLength={254}
+          <FloatingInput id="int-from" label={say("From address")} type="email" required value={mail.fromAddress} maxLength={254}
                          onChange={(ev) => setMail({ ...mail, fromAddress: ev.target.value })} />
-          <FloatingInput id="int-name" label="From name" value={mail.fromName} maxLength={80}
+          <FloatingInput id="int-name" label={say("From name")} value={mail.fromName} maxLength={80}
                          onChange={(ev) => setMail({ ...mail, fromName: ev.target.value })} />
-          <FloatingInput id="int-reply" label="Reply-to address (optional)" type="email" value={mail.replyTo} maxLength={254}
+          <FloatingInput id="int-reply" label={say("Reply-to address (optional)")} type="email" value={mail.replyTo} maxLength={254}
                          onChange={(ev) => setMail({ ...mail, replyTo: ev.target.value })} />
-          <FloatingInput id="int-to" label="Send the test email to" type="email" value={mail.to} maxLength={254}
+          <FloatingInput id="int-to" label={say("Send the test email to")} type="email" value={mail.to} maxLength={254}
                          onChange={(ev) => setMail({ ...mail, to: ev.target.value })} />
         </div>
-        {error?.card === "email" && <div className="alert alert-danger" role="alert">{error.text}</div>}
-        {notice?.card === "email" && <div className="alert alert-success" role="status">{notice.text}</div>}
+        {error?.card === "email" && <div className="alert alert-danger" role="alert">{say.known(error.text)}</div>}
+        {notice?.card === "email" && <div className="alert alert-success" role="status">{say.known(notice.text)}</div>}
         {result?.card === "email" && <Result r={result.r} />}
         <div className="row">
-          <button type="submit" className="btn btn-primary" disabled={busy !== null}>{busy === "save-email" ? "Saving…" : "Save"}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy !== null}>{busy === "save-email" ? say("Saving…") : say("Save")}</button>
           <button type="button" className="btn btn-light" disabled={busy !== null || !e.configured}
                   onClick={() => run("email", "test-email", () => api<TestResult>("/api/v1/admin/integrations/email/test", { method: "POST", body: { to: mail.to } }))}>
-            {busy === "test-email" ? "Sending…" : "Send test email"}
+            {busy === "test-email" ? say("Sending…") : say("Send test email")}
           </button>
-          {e.configured && <button type="button" className="btn btn-light" disabled={busy !== null} onClick={() => remove("email")}>Remove</button>}
+          {e.configured && <button type="button" className="btn btn-light" disabled={busy !== null} onClick={() => remove("email")}>{say("Remove")}</button>}
         </div>
       </form>
 
       <form className="card stack" onSubmit={saveFiles} aria-labelledby="int-files">
         <div className="row">
-          <h2 id="int-files">Files (Amazon S3)</h2>
+          <h2 id="int-files">{say("Files (Amazon S3)")}</h2>
           <SourceChip own={s.usingOwn} disabled={s.platformDisabled} failing={s.openProblems > 0} />
         </div>
-        <p className="hint">
-          Pictures, recordings and email attachments of your school are saved in your own bucket. Use an IAM user that may read,
-          write, list and delete objects in it. Files saved before you connected stay where they are and still open.
-        </p>
+        <p className="hint">{say("Pictures, recordings and email attachments of your school are saved in your own bucket. Use an IAM user that may read, write, list and delete objects in it. Files saved before you connected stay where they are and still open.")}</p>
         {s.configured && (
           <p className="hint">
-            Saved: <code>{s.bucket}</code> in <code>{s.region}</code>, access key ending <code>{s.accessKeyLast4}</code>, secret ending <code>{s.secretLast4}</code>
-            {" "}· last checked {when(s.verifiedAt)}{s.updatedByName ? <> · changed by {s.updatedByName}, {when(s.updatedAt)}</> : null}
+            {say.parts("Saved: {bucket} in {region}, access key ending {key}, secret ending {secret} · last checked {date}", { bucket: <code>{s.bucket}</code>, region: <code>{s.region}</code>,
+              key: <code>{s.accessKeyLast4}</code>, secret: <code>{s.secretLast4}</code>, date: say.known(when(s.verifiedAt)) })}{s.updatedByName ? <>{" · "}{say("changed by {name}, {date}", { name: s.updatedByName, date: when(s.updatedAt) })}</> : null}
           </p>
         )}
         <div className="form-grid">
-          <FloatingInput id="int-bucket" label="Bucket name" required value={files.bucket} maxLength={63}
+          <FloatingInput id="int-bucket" label={say("Bucket name")} required value={files.bucket} maxLength={63}
                          onChange={(ev) => setFiles({ ...files, bucket: ev.target.value })} />
-          <FloatingInput id="int-region" label="Region (for example ap-south-1)" required value={files.region} maxLength={30}
+          <FloatingInput id="int-region" label={say("Region (for example ap-south-1)")} required value={files.region} maxLength={30}
                          onChange={(ev) => setFiles({ ...files, region: ev.target.value })} />
-          <FloatingInput id="int-akid" label={s.configured ? "New access key ID (leave empty to keep)" : "Access key ID"} required={!s.configured}
+          <FloatingInput id="int-akid" label={s.configured ? say("New access key ID (leave empty to keep)") : say("Access key ID")} required={!s.configured}
                          autoComplete="off" value={files.accessKeyId} maxLength={128}
                          onChange={(ev) => setFiles({ ...files, accessKeyId: ev.target.value })} />
-          <FloatingPasswordInput id="int-secret" label={s.configured ? "New secret access key (leave empty to keep)" : "Secret access key"}
+          <FloatingPasswordInput id="int-secret" label={s.configured ? say("New secret access key (leave empty to keep)") : say("Secret access key")}
                                  value={files.secretAccessKey} required={!s.configured} autoComplete="new-password"
                                  onChange={(v) => setFiles({ ...files, secretAccessKey: v })} />
         </div>
-        {error?.card === "storage" && <div className="alert alert-danger" role="alert">{error.text}</div>}
-        {notice?.card === "storage" && <div className="alert alert-success" role="status">{notice.text}</div>}
+        {error?.card === "storage" && <div className="alert alert-danger" role="alert">{say.known(error.text)}</div>}
+        {notice?.card === "storage" && <div className="alert alert-success" role="status">{say.known(notice.text)}</div>}
         {result?.card === "storage" && <Result r={result.r} />}
         <div className="row">
-          <button type="submit" className="btn btn-primary" disabled={busy !== null}>{busy === "save-storage" ? "Saving…" : "Save"}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy !== null}>{busy === "save-storage" ? say("Saving…") : say("Save")}</button>
           <button type="button" className="btn btn-light" disabled={busy !== null || !s.configured}
                   onClick={() => run("storage", "test-storage", () => api<TestResult>("/api/v1/admin/integrations/storage/test", { method: "POST" }))}>
-            {busy === "test-storage" ? "Testing…" : "Test"}
+            {busy === "test-storage" ? say("Testing…") : say("Test")}
           </button>
-          {s.configured && <button type="button" className="btn btn-light" disabled={busy !== null} onClick={() => remove("storage")}>Remove</button>}
+          {s.configured && <button type="button" className="btn btn-light" disabled={busy !== null} onClick={() => remove("storage")}>{say("Remove")}</button>}
         </div>
       </form>
     </div>
@@ -252,6 +251,7 @@ function Settings({ view, reload }: { view: View; reload: () => void }) {
 }
 
 function Problems({ onChange }: { onChange: () => void }) {
+  const say = useSay();
   const [kind, setKind] = useState("");
   const [status, setStatus] = useState("OPEN");
   const [range, setRange] = useState<{ from: string; to: string } | null>(null);
@@ -312,70 +312,70 @@ function Problems({ onChange }: { onChange: () => void }) {
   const shown = activePreset();
   return (
     <div className="stack">
-      <form className="report-filters" aria-label="Filter problems" onSubmit={(ev) => ev.preventDefault()}>
+      <form className="report-filters" aria-label={say("Filter problems")} onSubmit={(ev) => ev.preventDefault()}>
         <div className="field">
-          <label htmlFor="pr-kind">What</label>
+          <label htmlFor="pr-kind">{say("What")}</label>
           <select id="pr-kind" value={kind} onChange={(ev) => setKind(ev.target.value)}>
-            <option value="">Email and files</option>
-            <option value="EMAIL">Email</option>
-            <option value="STORAGE">Files</option>
+            <option value="">{say("Email and files")}</option>
+            <option value="EMAIL">{say("Email")}</option>
+            <option value="STORAGE">{say("Files")}</option>
           </select>
         </div>
         <div className="field">
-          <label htmlFor="pr-status">Status</label>
+          <label htmlFor="pr-status">{say("Status")}</label>
           <select id="pr-status" value={status} onChange={(ev) => setStatus(ev.target.value)}>
-            <option value="OPEN">Open</option>
-            <option value="RESOLVED">Resolved</option>
-            <option value="">All</option>
+            <option value="OPEN">{say("Open")}</option>
+            <option value="RESOLVED">{say("Resolved")}</option>
+            <option value="">{say("All")}</option>
           </select>
         </div>
         <div className="date-presets">
           {[{ value: "all" as const, label: "All time" }, ...DATE_PRESETS].map((p) => (
             <button key={p.value} type="button" className={"btn btn-sm" + (shown === p.value ? " btn-primary" : " btn-light")}
-                    onClick={() => pickPreset(p.value)}>{p.label}</button>
+                    onClick={() => pickPreset(p.value)}>{say.known(p.label)}</button>
           ))}
         </div>
         {shown === "custom" && range && <>
-          <FloatingInput id="pr-from" label="From" type="date" floated value={range.from} max={range.to}
+          <FloatingInput id="pr-from" label={say("From")} type="date" floated value={range.from} max={range.to}
                          onChange={(ev) => ev.target.value && setRange({ ...range, from: ev.target.value })} />
-          <FloatingInput id="pr-to" label="To" type="date" floated value={range.to} min={range.from}
+          <FloatingInput id="pr-to" label={say("To")} type="date" floated value={range.to} min={range.from}
                          onChange={(ev) => ev.target.value && setRange({ ...range, to: ev.target.value })} />
         </>}
       </form>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {notice && <div className="alert alert-success" role="status">{notice}</div>}
-      {!rows ? <LoadingState rows={4} label="Loading problems" /> : rows.length === 0 ? (
-        <div className="card"><p className="muted">No problems here. When your own email or storage account fails, it is listed with what to do. Problems are kept for 90 days.</p></div>
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {notice && <div className="alert alert-success" role="status">{say.known(notice)}</div>}
+      {!rows ? <LoadingState rows={4} label={say("Loading problems")} /> : rows.length === 0 ? (
+        <div className="card"><p className="muted">{say("No problems here. When your own email or storage account fails, it is listed with what to do. Problems are kept for 90 days.")}</p></div>
       ) : (
-        <div className="table-scroll" tabIndex={0} role="region" aria-label="Problems">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label={say("Problems")}>
           <table className="sticky-head adm-table">
             <thead>
-              <tr><th scope="col">What</th><th scope="col">What happened</th><th scope="col">When</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr>
+              <tr><th scope="col">{say("What")}</th><th scope="col">{say("What happened")}</th><th scope="col">{say("When")}</th><th scope="col">{say("Status")}</th><th scope="col"><span className="sr-only">{say("Actions")}</span></th></tr>
             </thead>
             <tbody>
               {rows.map((p) => (
                 <tr key={p.id}>
                   <th scope="row">
-                    {p.kind === "EMAIL" ? "Email" : "Files"}
-                    <div className="hint">{ACTIONS[p.action] ?? p.action}{p.label ? " · " + p.label : ""}{p.recipients ? ` · ${p.recipients} ${p.recipients === 1 ? "recipient" : "recipients"}` : ""}</div>
+                    {p.kind === "EMAIL" ? say("Email") : say("Files")}
+                    <div className="hint">{say.known(ACTIONS[p.action]) ?? p.action}{p.label ? " · " + p.label : ""}{p.recipients ? " · " + (p.recipients === 1 ? say("1 recipient") : say("{n} recipients", { n: p.recipients })) : ""}</div>
                   </th>
                   <td>
-                    {p.message}
-                    {p.status === "OPEN" && <div className="hint">{p.hint}</div>}
+                    {say.known(p.message)}
+                    {p.status === "OPEN" && <div className="hint">{say.known(p.hint)}</div>}
                   </td>
                   <td>
-                    {when(p.lastSeenAt)}
-                    {p.attempts > 1 && <div className="hint">Happened {p.attempts} times since {when(p.createdAt)}</div>}
+                    {say.known(when(p.lastSeenAt))}
+                    {p.attempts > 1 && <div className="hint">{say("Happened {n} times since {date}", { n: p.attempts, date: when(p.createdAt) })}</div>}
                   </td>
                   <td>
-                    {p.status === "OPEN" ? <span className="chip chip-danger">Open</span>
-                      : <><span className="chip chip-ok">Resolved</span><div className="hint">{RESOLUTIONS[p.resolution ?? ""] ?? ""}{p.resolvedByName ? " · " + p.resolvedByName : ""}</div></>}
+                    {p.status === "OPEN" ? <span className="chip chip-danger">{say("Open")}</span>
+                      : <><span className="chip chip-ok">{say("Resolved")}</span><div className="hint">{say.known(RESOLUTIONS[p.resolution ?? ""]) ?? ""}{p.resolvedByName ? " · " + p.resolvedByName : ""}</div></>}
                   </td>
                   <td>
                     {p.status === "OPEN" && (
                       <div className="row">
-                        {p.canRetry && <button type="button" className="btn btn-sm btn-light" disabled={busy !== null} onClick={() => act(p.id, "retry")}>Send again</button>}
-                        <button type="button" className="btn btn-sm btn-light" disabled={busy !== null} onClick={() => act(p.id, "resolve")}>Mark resolved</button>
+                        {p.canRetry && <button type="button" className="btn btn-sm btn-light" disabled={busy !== null} onClick={() => act(p.id, "retry")}>{say("Send again")}</button>}
+                        <button type="button" className="btn btn-sm btn-light" disabled={busy !== null} onClick={() => act(p.id, "resolve")}>{say("Mark resolved")}</button>
                       </div>
                     )}
                   </td>

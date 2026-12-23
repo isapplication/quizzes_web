@@ -300,7 +300,8 @@ export function picksInAll(t: ClassTake): number {
 export function picksText(t: ClassTake): string {
   const all = picksInAll(t);
   if (all === 0) return "No picks this round";
-  return `${t.opened.toLocaleString(pageTag())} of ${all.toLocaleString(pageTag())} ${all === 1 ? "pick" : "picks"} made`;
+  const opened = t.opened.toLocaleString(pageTag());
+  return all === 1 ? `${opened} of 1 pick made` : `${opened} of ${all.toLocaleString(pageTag())} picks made`;
 }
 
 /** "Takes moved 34 gold this round", or that none did. Numbers only. */

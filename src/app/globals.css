@@ -2246,6 +2246,7 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .linechart-readout { min-block-size: 1.5em; margin: 0; }
 .linechart-table summary { cursor: pointer; color: var(--text-muted); }
 .linechart-table .table-scroll { margin-block-start: 8px; max-block-size: 260px; overflow: auto; }
+.linechart-table .table-scroll table { min-width: 0; }
 .level-badge { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
 .level-badge svg { inline-size: 14px; block-size: 14px; flex: none; }
 .level-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -2261,6 +2262,7 @@ tbody th[scope="row"] { background: none; color: var(--text); font-size: var(--t
 .linklike[aria-pressed="true"] { color: var(--heading); text-decoration-thickness: 3px; }
 .linklike:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
 .usage-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px; }
+.usage-charts > * { min-inline-size: 0; }
 .top-quizzes { display: grid; gap: 8px; margin: 0; padding-inline-start: 22px; }
 .top-quizzes li { display: flex; align-items: center; gap: 12px; }
 .top-quizzes li > span:first-child { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }

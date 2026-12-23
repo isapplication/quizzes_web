@@ -8,6 +8,8 @@ import { api, ApiError } from "@/lib/api";
 import { isIndependent, isSchoolAdmin, useMe } from "@/lib/me";
 import { type AiSettings, providerModelText } from "@/lib/aiSettings";
 import { GRADES, gradeLabel, gradesText, schoolStatus } from "@/lib/school";
+import { useSay } from "@/lib/say";
+import { pageTag } from "@/lib/pageTag";
 import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 interface Setup {
@@ -45,6 +47,7 @@ export default function SetupPage() {
  * start; every step is optional and the admin can skip the checklist.
  */
 function SchoolSetup() {
+  const say = useSay();
   const me = useMe();
   const [setup, setSetup] = useState<Setup | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -101,10 +104,10 @@ function SchoolSetup() {
   }
 
   if (!isSchoolAdmin(me) || isIndependent(me)) {
-    return <div className="alert alert-danger">Only a school&apos;s IS Quiz admins can open this checklist.</div>;
+    return <div className="alert alert-danger">{say("Only a school's IS Quiz admins can open this checklist.")}</div>;
   }
   if (!setup) {
-    return error ? <ErrorState message={error} /> : <LoadingState rows={5} label="Loading your school's setup" />;
+    return error ? <ErrorState message={say.known(error)} /> : <LoadingState rows={5} label={say("Loading your school's setup")} />;
   }
 
   const s = setup.school;
@@ -114,55 +117,53 @@ function SchoolSetup() {
 
   return (
     <div className="stack">
-      <PageHeader title={"Get started with IS Quiz at " + s.name}
-                  description="Your school is live. These steps are optional: do them now, later, or not at all."
+      <PageHeader title={say("Get started with IS Quiz at {name}", { name: s.name })}
+                  description={say("Your school is live. These steps are optional: do them now, later, or not at all.")}
                   action={
                     <div className="adm-header-actions">
-                      <span className={"chip chip-" + status.tone}>{status.label}</span>
-                      <a className="btn btn-primary" href="/home">Go to your home page</a>
+                      <span className={"chip chip-" + status.tone}>{say.known(status.label)}</span>
+                      <a className="btn btn-primary" href="/home">{say("Go to your home page")}</a>
                       <button className="btn btn-light" type="button" disabled={busy !== null}
                               onClick={async () => {
                                 if (await run("dismiss", "/api/v1/admin/setup/dismiss", "POST", { dismissed: !setup.dismissed })) {
                                   setSaved(setup.dismissed ? "The checklist is back on your home page." : "Skipped. You can come back here from the Get started link at any time.");
                                 }
                               }}>
-                        {setup.dismissed ? "Show this checklist again" : "Skip the checklist for now"}
+                        {setup.dismissed ? say("Show this checklist again") : say("Skip the checklist for now")}
                       </button>
                     </div>
                   } />
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {saved && <div className="alert alert-success" role="status">{saved}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {saved && <div className="alert alert-success" role="status">{say.known(saved)}</div>}
 
-      <p className="muted adm-steps-count">{doneCount} of 5 steps done</p>
-      <ol className="steps adm-steps" aria-label="Setup steps">
-        <Step n={1} done title="Your school">
+      <p className="muted adm-steps-count">{say("{n} of 5 steps done", { n: doneCount })}</p>
+      <ol className="steps adm-steps" aria-label={say("Setup steps")}>
+        <Step n={1} done title={say("Your school")}>
           <div className="adm-school-line">
             <span>
               <strong>{s.name}</strong> ·{" "}
-              set your logo, icon and colours in <a href="/admin/brand">Brand settings</a>
+            {say.parts("set your logo, icon and colours in {link}", { link: <a href="/admin/brand">{say("Brand settings")}</a> })}
             </span>
-            <span className="adm-swatches" role="img" aria-label="School colours">
+            <span className="adm-swatches" role="img" aria-label={say("School colours")}>
               {swatches.map((v) => (
-                <span key={v} title={v} className="adm-swatch" style={{ background: s.theme[v] }} />
+                <span key={say.known(v)} title={say.known(v)} className="adm-swatch" style={{ background: s.theme[v] }} />
               ))}
             </span>
           </div>
           <div className="form-grid">
             <div className="field">
-              <FloatingInput id="schoolCode" label="School code" type="text" value={details.schoolCode} maxLength={40}
+              <FloatingInput id="schoolCode" label={say("School code")} type="text" value={details.schoolCode} maxLength={40}
                              onChange={(e) => setDetails({ ...details, schoolCode: e.target.value })} />
-              <p className="hint">
-                Used in your school&apos;s sign-in link. Lower-case letters, digits and hyphens. Changing it stops the old link working.
-              </p>
+              <p className="hint">{say("Used in your school's sign-in link. Lower-case letters, digits and hyphens. Changing it stops the old link working.")}</p>
             </div>
-            <FloatingSelect id="countryCode" label="Country" value={details.countryCode}
+            <FloatingSelect id="countryCode" label={say("Country")} value={details.countryCode}
                             onChange={(e) => setDetails({ ...details, countryCode: e.target.value })}>
-              <option value="">Not set</option>
+              <option value="">{say("Not set")}</option>
               {Object.entries(setup.countries).map(([code, name]) => (
                 <option key={code} value={code}>{name}</option>
               ))}
             </FloatingSelect>
-            <FloatingInput id="city" label="City" type="text" value={details.city} maxLength={100}
+            <FloatingInput id="city" label={say("City")} type="text" value={details.city} maxLength={100}
                            onChange={(e) => setDetails({ ...details, city: e.target.value })} />
           </div>
           <div>
@@ -170,64 +171,61 @@ function SchoolSetup() {
                     onClick={async () => {
                       if (await run("details", "/api/v1/admin/setup/school", "PUT", details)) setSaved("School details saved.");
                     }}>
-              {busy === "details" ? "Saving…" : "Save details"}
+              {busy === "details" ? say("Saving…") : say("Save details")}
             </button>
           </div>
         </Step>
 
-        <Step n={2} done title="Sign-in">
+        <Step n={2} done title={say("Sign-in")}>
           <p>
             {setup.people.fromPortal
-              ? "Your school's own system signs people in to IS Quiz. Nobody needs a second password."
-              : "Teachers and admins sign in with their own IS Quiz account (their email); students sign in on your school's page with the username and password you give them."}
+              ? say("Your school's own system signs people in to IS Quiz. Nobody needs a second password.")
+              : say("Teachers and admins sign in with their own IS Quiz account (their email); students sign in on your school's page with the username and password you give them.")}
           </p>
           <dl className="detail-grid">
-            <dt>Your school&apos;s sign-in page</dt>
-            <dd>{setup.signIn.schoolPage ? <a href={setup.signIn.schoolPage}>{setup.signIn.schoolPage}</a> : "Save a school code first."}</dd>
-            <dt>Your school&apos;s own system</dt>
-            <dd><a href="/admin/connected-system">{setup.people.fromPortal ? "Connected: see its settings" : "Connect it (optional)"}</a></dd>
-            <dt>Your LMS (LTI 1.3)</dt>
-            <dd><a href="/admin/lti">Connect it (optional)</a></dd>
+            <dt>{say("Your school's sign-in page")}</dt>
+            <dd>{setup.signIn.schoolPage ? <a href={setup.signIn.schoolPage}>{setup.signIn.schoolPage}</a> : say("Save a school code first.")}</dd>
+            <dt>{say("Your school's own system")}</dt>
+            <dd><a href="/admin/connected-system">{setup.people.fromPortal ? say("Connected: see its settings") : say("Connect it (optional)")}</a></dd>
+            <dt>{say("Your LMS (LTI 1.3)")}</dt>
+            <dd><a href="/admin/lti">{say("Connect it (optional)")}</a></dd>
           </dl>
           <EmailDomainsSetting />
         </Step>
 
-        <Step n={3} done={setup.people.done} title="People and classes">
+        <Step n={3} done={setup.people.done} title={say("People and classes")}>
           {setup.people.fromPortal ? (
             <>
               <p>
-                Copied from your school&apos;s system: <strong>{setup.people.classes}</strong> classes, <strong>{setup.people.teachers}</strong>{" "}
-                teachers, <strong>{setup.people.students}</strong> students.
-                {setup.people.lastSyncedAt && <span className="muted"> Last copied {new Date(setup.people.lastSyncedAt).toLocaleString()}.</span>}
+                {say.parts("Copied from your school's system: {classes} classes, {teachers} teachers, {students} students.", { classes: <strong>{setup.people.classes}</strong>, teachers: <strong>{setup.people.teachers}</strong>,
+              students: <strong>{setup.people.students}</strong> })}
+                {setup.people.lastSyncedAt && <span className="muted">{" "}{say("Last copied {date}.", { date: new Date(setup.people.lastSyncedAt).toLocaleString(pageTag()) })}</span>}
               </p>
               <div>
                 <button className="btn btn-secondary" type="button" disabled={busy !== null}
                         onClick={() => run("people", "/api/v1/admin/setup/roster-sync", "POST")}>
-                  {busy === "people" ? "Copying…" : setup.people.done ? "Copy again" : "Copy people now"}
+                  {busy === "people" ? say("Copying…") : setup.people.done ? say("Copy again") : say("Copy people now")}
                 </button>
               </div>
             </>
           ) : (
             <>
               <p>
-                <strong>{setup.people.teachers}</strong> teachers, <strong>{setup.people.students}</strong> students and{" "}
-                <strong>{setup.people.classes}</strong> classes so far. Add them one by one or from a CSV file. Students can
-                also join live games with the game PIN.
+                {say.parts("{teachers} teachers, {students} students and {classes} classes so far. Add them one by one or from a CSV file. Students can also join live games with the game PIN.", {
+              teachers: <strong>{setup.people.teachers}</strong>, students: <strong>{setup.people.students}</strong>, classes: <strong>{setup.people.classes}</strong> })}
               </p>
               <div>
-                <a className="btn btn-secondary" href="/admin/people">{setup.people.done ? "Manage people" : "Add your people"}</a>
+                <a className="btn btn-secondary" href="/admin/people">{setup.people.done ? say("Manage people") : say("Add your people")}</a>
               </div>
             </>
           )}
         </Step>
 
-        <Step n={4} id="grades" done={setup.grades.done} title="Grades">
+        <Step n={4} id="grades" done={setup.grades.done} title={say("Grades")}>
           <p>
             {setup.grades.done
-              ? <>Your school teaches {gradesText(setup.grades.grades)}. Every teacher&apos;s home page shows ready-made
-                quizzes for these grades from the IS Quiz library.</>
-              : <>Choose the grades your school teaches. Every teacher&apos;s home page then shows ready-made quizzes for
-                them from the IS Quiz library.</>}
+              ? <>{say("Your school teaches {grades}. Every teacher's home page shows ready-made quizzes for these grades from the IS Quiz library.", { grades: gradesText(setup.grades.grades) })}</>
+              : <>{say("Choose the grades your school teaches. Every teacher's home page then shows ready-made quizzes for them from the IS Quiz library.")}</>}
           </p>
           <div className="checks">
             {GRADES.map((g) => {
@@ -236,7 +234,7 @@ function SchoolSetup() {
                 <label key={g} className={on ? "on" : undefined}>
                   <input type="checkbox" checked={on}
                          onChange={() => setGrades(on ? grades.filter((x) => x !== g) : [...grades, g])} />
-                  {g === 0 ? "K" : "Grade " + gradeLabel(g)}
+                  {g === 0 ? "K" : say("Grade {n}", { n: gradeLabel(g) })}
                 </label>
               );
             })}
@@ -244,27 +242,24 @@ function SchoolSetup() {
           <div>
             <button className="btn btn-secondary" type="button" disabled={busy !== null || grades.length === 0}
                     onClick={saveGrades}>
-              {busy === "grades" ? "Saving…" : "Save grades"}
+              {busy === "grades" ? say("Saving…") : say("Save grades")}
             </button>
           </div>
           {setup.grades.done && (
             <p className="hint">
-              Next, choose which courses each grade has at your school, and add your own, in{" "}
-              <a href="/admin/courses">Grades and courses</a>. Teachers tick their courses from that list only.
+              {say.parts("Next, choose which courses each grade has at your school, and add your own, in {link}. Teachers tick their courses from that list only.", { link: <a href="/admin/courses">{say("Grades and courses")}</a> })}
             </p>
           )}
         </Step>
 
-        <Step n={5} id="ai" done={!!ai?.configured} title="Set up AI" optional>
+        <Step n={5} id="ai" done={!!ai?.configured} title={say("Set up AI")} optional>
           <p>
             {ai?.configured
-              ? <>AI Studio, re-teach and class summaries use your school&apos;s own AI provider:{" "}
-                <strong>{providerModelText(ai.provider, ai.model)}</strong>.</>
-              : <>AI Studio, re-teach and class summaries use your school&apos;s own AI provider key (OpenAI, Anthropic
-                Claude or another). Until you add one, AI is off for your teachers.</>}
+              ? <>{say.parts("AI Studio, re-teach and class summaries use your school's own AI provider: {provider}.", { provider: <strong>{say.known(providerModelText(ai.provider, ai.model))}</strong> })}</>
+              : <>{say("AI Studio, re-teach and class summaries use your school's own AI provider key (OpenAI, Anthropic Claude or another). Until you add one, AI is off for your teachers.")}</>}
           </p>
           <div>
-            <a className="btn btn-secondary" href="/admin/ai">{ai?.configured ? "AI settings" : "Set up AI"}</a>
+            <a className="btn btn-secondary" href="/admin/ai">{ai?.configured ? say("AI settings") : say("Set up AI")}</a>
           </div>
         </Step>
       </ol>
@@ -276,14 +271,15 @@ function SchoolSetup() {
 function Step({ n, id, done = false, optional = false, title, children }: {
   n: number; id?: string; done?: boolean; optional?: boolean; title: string; children: React.ReactNode;
 }) {
+  const say = useSay();
   const headingId = useId();
   return (
     <li id={id} className={"step" + (done ? " done" : "")}>
       <span className="step-number" aria-hidden="true">{done ? <Check /> : n}</span>
       <section className="card stack" aria-labelledby={headingId}>
         <div className="adm-step-head">
-          <h2 id={headingId}><span className="sr-only">Step {n}{done ? ", done" : ""}: </span>{title}</h2>
-          {optional && <span className="chip">Optional</span>}
+          <h2 id={headingId}><span className="sr-only">{done ? say("Step {n}, done:", { n }) : say("Step {n}:", { n })}  </span>{say.known(title)}</h2>
+          {optional && <span className="chip">{say("Optional")}</span>}
         </div>
         {children}
       </section>
@@ -300,6 +296,7 @@ interface Domains {
 
 /** Teachers with a confirmed email on these domains are offered "Ask to join" (an admin still decides). */
 function EmailDomainsSetting() {
+  const say = useSay();
   const [d, setD] = useState<Domains | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -319,12 +316,9 @@ function EmailDomainsSetting() {
 
   return (
     <div className="adm-subsection">
-      <h3>Your school&apos;s email domain</h3>
-      <p className="muted">
-        Teachers who sign up with an email on it see &quot;Is this your school? Ask to join&quot;, and you accept or decline
-        them under People.
-      </p>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <h3>{say("Your school's email domain")}</h3>
+      <p className="muted">{say("Teachers who sign up with an email on it see \"Is this your school? Ask to join\", and you accept or decline them under People.")}</p>
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {d && (
         <>
           {d.domains.length > 0 ? (
@@ -332,21 +326,19 @@ function EmailDomainsSetting() {
               {d.domains.map((x) => (
                 <li key={x}>
                   <strong>@{x}</strong>
-                  <button type="button" className="btn btn-light btn-sm" onClick={() => change("/api/v1/admin/email-domains/drop", { domain: x })}>
-                    Remove<span className="sr-only"> @{x}</span>
+                  <button type="button" className="btn btn-light btn-sm" onClick={() => change("/api/v1/admin/email-domains/drop", { domain: x })}>{say("Remove")}<span className="sr-only"> @{x}</span>
                   </button>
                 </li>
               ))}
             </ul>
-          ) : <p>None yet.</p>}
+          ) : <p>{say("None yet.")}</p>}
           {d.canClaim && d.yourDomain && (
             <div>
-              <button type="button" className="btn btn-secondary" onClick={() => change("/api/v1/admin/email-domains/claim")}>
-                Add @{d.yourDomain}
+              <button type="button" className="btn btn-secondary" onClick={() => change("/api/v1/admin/email-domains/claim")}>{say("Add @{domain}", { domain: d.yourDomain })}
               </button>
             </div>
           )}
-          {d.whyNot && <p className="hint">{d.whyNot}</p>}
+          {d.whyNot && <p className="hint">{say.known(d.whyNot)}</p>}
         </>
       )}
     </div>

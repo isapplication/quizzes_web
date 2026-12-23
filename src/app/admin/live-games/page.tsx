@@ -5,6 +5,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { isSchoolAdmin, useMe } from "@/lib/me";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
+import { useSay } from "@/lib/say";
 import { Activity } from "lucide-react";
 
 interface ActiveGame {
@@ -32,6 +33,7 @@ export default function LiveGamesPage() {
 }
 
 function LiveGames() {
+  const say = useSay();
   const me = useMe();
   const [games, setGames] = useState<ActiveGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,21 +54,18 @@ function LiveGames() {
   }, [load]);
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">Live games are visible to your school&apos;s Quiz admins.</div>;
+    return <div className="alert alert-danger">{say("Live games are visible to your school's Quiz admins.")}</div>;
   }
 
   return (
     <div className="stack">
-      <PageHeader title="Live games" description="Games running right now at your school." />
-      <p className="muted">
-        Every game in the lobby or running for your school is listed here. If a game is stuck or forgotten, you
-        can force-end it — this disconnects everyone playing and finishes the game immediately.
-      </p>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!games && !error && <LoadingState rows={3} label="Loading live games" />}
+      <PageHeader title={say("Live games")} description={say("Games running right now at your school.")} />
+      <p className="muted">{say("Every game in the lobby or running for your school is listed here. If a game is stuck or forgotten, you can force-end it — this disconnects everyone playing and finishes the game immediately.")}</p>
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {!games && !error && <LoadingState rows={3} label={say("Loading live games")} />}
       {games && games.length === 0 && (
-        <EmptyState title="No live games" icon={Activity}>
-          <p>No games are running at your school right now. This page refreshes automatically.</p>
+        <EmptyState title={say("No live games")} icon={Activity}>
+          <p>{say("No games are running at your school right now. This page refreshes automatically.")}</p>
         </EmptyState>
       )}
       {games && games.length > 0 && (
@@ -79,6 +78,7 @@ function LiveGames() {
 }
 
 function GameCard({ game, onEnded }: { game: ActiveGame; onEnded: () => void }) {
+  const say = useSay();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -110,11 +110,11 @@ function GameCard({ game, onEnded }: { game: ActiveGame; onEnded: () => void }) 
     <section className="card stack" style={{ padding: 16, gap: 8 }}>
       <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 8 }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: "1rem" }}>{game.quizTitle || "Untitled quiz"}</h3>
+          <h3 style={{ margin: 0, fontSize: "1rem" }}>{game.quizTitle || say("Untitled quiz")}</h3>
           <p className="muted" style={{ margin: 0, fontSize: "0.875rem" }}>
             PIN: <strong>{game.pin}</strong>
-            {game.classCode && <> · Class: {game.classCode}</>}
-            {game.mode && <> · {formatMode(game.mode)}</>}
+            {game.classCode && <>{" · "}{say("Class: {classCode}", { classCode: game.classCode })}</>}
+            {game.mode && <> · {say.known(formatMode(game.mode))}</>}
           </p>
         </div>
         <span className={`badge ${game.status === "RUNNING" ? "badge-warning" : "badge-info"}`} style={{
@@ -122,36 +122,30 @@ function GameCard({ game, onEnded }: { game: ActiveGame; onEnded: () => void }) 
           background: game.status === "RUNNING" ? "var(--warning, #f59e0b)" : "var(--info, #3b82f6)",
           color: "#fff",
         }}>
-          {statusLabel}
+          {say.known(statusLabel)}
         </span>
       </div>
       <div className="row" style={{ gap: 16, flexWrap: "wrap", fontSize: "0.875rem" }}>
-        <span>Host: <strong>{game.hostName}</strong></span>
-        <span>Players: <strong>{game.playerCount}</strong></span>
-        <span>Questions: <strong>{game.questionCount}</strong></span>
-        <span>{started ? "Running for" : "Waiting for"}: <strong>{duration}</strong></span>
+        <span>{say("Host:")}{" "}<strong>{game.hostName}</strong></span>
+        <span>{say("Players:")}{" "}<strong>{game.playerCount}</strong></span>
+        <span>{say("Questions:")}{" "}<strong>{game.questionCount}</strong></span>
+        <span>{started ? say("Running for:") : say("Waiting for:")}{" "}<strong>{say.known(duration)}</strong></span>
       </div>
-      {error && <div className="alert alert-danger" role="alert" style={{ fontSize: "0.875rem" }}>{error}</div>}
-      {ended && <div className="alert alert-success" role="status" style={{ fontSize: "0.875rem" }}>Game ended.</div>}
+      {error && <div className="alert alert-danger" role="alert" style={{ fontSize: "0.875rem" }}>{say.known(error)}</div>}
+      {ended && <div className="alert alert-success" role="status" style={{ fontSize: "0.875rem" }}>{say("Game ended.")}</div>}
       {!ended && !confirming && (
         <div>
-          <button className="btn btn-danger btn-sm" onClick={() => setConfirming(true)}>
-            Force end
-          </button>
+          <button className="btn btn-danger btn-sm" onClick={() => setConfirming(true)}>{say("Force end")}</button>
         </div>
       )}
       {!ended && confirming && (
         <div className="stack" style={{ gap: 8, padding: 12, background: "var(--danger-bg, #fef2f2)", borderRadius: 8 }}>
-          <p style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500 }}>
-            End this game now? Every connected student will be disconnected immediately.
-          </p>
+          <p style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500 }}>{say("End this game now? Every connected student will be disconnected immediately.")}</p>
           <div className="row" style={{ gap: 8 }}>
             <button className="btn btn-danger btn-sm" onClick={forceEnd} disabled={busy}>
-              {busy ? "Ending…" : "Yes, end this game"}
+              {busy ? say("Ending…") : say("Yes, end this game")}
             </button>
-            <button className="btn btn-sm" onClick={() => setConfirming(false)} disabled={busy}>
-              Cancel
-            </button>
+            <button className="btn btn-sm" onClick={() => setConfirming(false)} disabled={busy}>{say("Cancel")}</button>
           </div>
         </div>
       )}
@@ -164,6 +158,8 @@ function formatMode(mode: string): string {
     CLASSIC: "Classic", TEAM: "Team", ACCURACY: "Accuracy", LECTURE: "Lecture",
     UNPLUGGED: "Unplugged", BUILD: "Build Together", BRAINSTORM: "Brainstorm",
     MONSTER_BRAWL: "Monster Brawl", LASER_TAG: "Laser Tag", FOSSIL_HUNT: "Fossil Hunt", TRUST_NO_ONE: "Trust No One",
+    STRIKE_SHIELD: "Strike and Shield", CHEST_QUEST: "Chest Quest", CODE_BREAKER: "Code Breaker", GEM_RUSH: "Gem Rush",
+    RELAY: "Team relay", EXPLORE: "2D World",
   };
   return modes[mode] ?? mode;
 }

@@ -41,7 +41,7 @@ describe("the words only staff read", () => {
 
   it.each(FILLED)("recognises “%s” once it is filled in", (phrase) => {
     expect(Object.hasOwn(ours, phrase)).toBe(true);
-    const filled = phrase.replace(/\{(\w+)\}/g, (_, name: string) => (/^[nm]$/.test(name) ? "7" : "Zzq"));
+    const filled = phrase.replace(/\{(\w+)\}/g, (_, name: string) => (/^([nm]|a2?|active|count|done|rank|total|window|opened)$/.test(name) ? "7" : "Zzq"));
     const said = sayIn("zh").known(filled);
     expect(said).not.toBe(filled);
     expect(said).not.toMatch(/\{\w+\}/);
@@ -60,10 +60,10 @@ describe("the words only staff read", () => {
     expect(missing).toEqual([]);
   });
 
-  it("knows what the teacher pages say when something goes wrong", () => {
+  it("knows what the teacher and school admin pages say when something goes wrong", () => {
     const pages: string[] = [];
     const walk = (dir: string) => readdirSync(dir).forEach((f) => (statSync(dir + "/" + f).isDirectory() ? walk(dir + "/" + f) : f.endsWith(".tsx") && pages.push(dir + "/" + f)));
-    for (const dir of ["src/app/teacher", "src/app/library", "src/app/home", "src/components/live"]) walk(dir);
+    for (const dir of ["src/app/teacher", "src/app/library", "src/app/home", "src/app/admin", "src/app/lti/pick", "src/components/live"]) walk(dir);
     const missing = pages.flatMap((page) => [...readFileSync(page, "utf8").matchAll(/"((?:IS )?Quiz (?:could not|cannot) [^"]+)"/g)].map((m) => m[1]))
       .filter((text) => !Object.hasOwn(ours, text));
     expect([...new Set(missing)]).toEqual([]);
@@ -88,6 +88,10 @@ describe("the words only staff read", () => {
     const both = zh.known("Crew 1: the Decoy was Cosmic Koala. No votes were cast this round.");
     expect(both).toContain("Cosmic Koala");
     expect(both).not.toMatch(/Decoy|votes/);
+    // "{rank} of {total}" is for numbers, not for every sentence with "of" in it.
+    expect(zh.known("2 of 5")).not.toBe("2 of 5");
+    expect(zh.known("Check whether the model reads photos of notes.")).toBe("Check whether the model reads photos of notes.");
+    expect(zh.known("Science quizzes")).toBe("Science quizzes");
     expect(zh.known(null)).toBeNull();
   });
 });

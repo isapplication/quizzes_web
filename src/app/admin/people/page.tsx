@@ -5,12 +5,15 @@ import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { CircleAlert, FileArchive, FileSpreadsheet, UserPlus, Users } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError, downloadFile } from "@/lib/api";
-import { ERASE_UNDO_DAYS, erasureLabel, studentDataFileName } from "@/lib/privacy";
+import { ERASE_UNDO_DAYS, shortDate, studentDataFileName } from "@/lib/privacy";
+import { gradeLabel } from "@/lib/content";
 import { isSchoolAdmin, useMe } from "@/lib/me";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { toast } from "@/components/ui/Toast";
+import { useSay } from "@/lib/say";
+import { pageTag } from "@/lib/pageTag";
 import { LinkQr } from "@/components/LinkQr";
 
 type Role = "STUDENT" | "TEACHER" | "SCHOOL_ADMIN";
@@ -82,10 +85,11 @@ type Access = "INVITE_LINK" | "FIRST_PASSWORD";
 
 /** Per add or import, how new students get in; starts on the school's default. */
 function AccessChoice({ value, onChange, id }: { value: Access; onChange: (v: Access) => void; id: string }) {
+  const say = useSay();
   return (
-    <FloatingSelect id={id} label="New students get" value={value} onChange={(e) => onChange(e.target.value as Access)}>
-      <option value="INVITE_LINK">An invite link to choose their own password</option>
-      <option value="FIRST_PASSWORD">A first password you give them</option>
+    <FloatingSelect id={id} label={say("New students get")} value={value} onChange={(e) => onChange(e.target.value as Access)}>
+      <option value="INVITE_LINK">{say("An invite link to choose their own password")}</option>
+      <option value="FIRST_PASSWORD">{say("A first password you give them")}</option>
     </FloatingSelect>
   );
 }
@@ -114,6 +118,7 @@ const TABS: { id: Tab; label: string; Icon: typeof Users }[] = [
 ];
 
 function People() {
+  const say = useSay();
   const me = useMe();
   const tabsId = useId();
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
@@ -169,7 +174,7 @@ function People() {
   }
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">People is for your school&apos;s IS Quiz admins.</div>;
+    return <div className="alert alert-danger">{say("People is for your school's IS Quiz admins.")}</div>;
   }
 
   const schoolLink = typeof window === "undefined" ? "" : `${window.location.origin}/s/${me.school.code ?? ""}`;
@@ -207,14 +212,14 @@ function People() {
       confirmLabel: "Archive",
       danger: true,
     }))) return;
-    if (await change(p, { status: "ARCHIVED" })) toast(`${p.name} was archived.`);
+    if (await change(p, { status: "ARCHIVED" })) toast(say("{name} was archived.", { name: p.name }));
   }
 
   async function exportData(p: Person) {
     setError(null);
     try {
       await downloadFile(`/api/v1/admin/people/${p.userId}/export`, studentDataFileName(p.name));
-      toast(`${p.name}'s data was downloaded.`);
+      toast(say("{name}'s data was downloaded.", { name: p.name }));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quiz could not prepare this student's data. Try again.");
     }
@@ -240,7 +245,8 @@ function People() {
     setError(null);
     try {
       const r = await api<{ eraseAfter: string | null }>(`/api/v1/admin/people/${p.userId}/erasure`, { method: "POST" });
-      toast(`${p.name} is archived and will be erased ${erasureLabel(r.eraseAfter)}.`);
+      toast(shortDate(r.eraseAfter, pageTag()) ? say("{name} is archived and will be erased on {date}.", { name: p.name, date: shortDate(r.eraseAfter, pageTag()) })
+        : say("{name} is archived and will be erased soon.", { name: p.name }));
       load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quiz could not erase this student. Try again.");
@@ -250,7 +256,7 @@ function People() {
   /** Restores an archived person; for a student waiting to be erased, that also cancels the erasure. */
   async function restore(p: Person) {
     if (await change(p, { status: "ACTIVE" })) {
-      toast(p.eraseAfter ? `${p.name} is restored. Their erasure is cancelled.` : `${p.name} is restored.`);
+      toast(p.eraseAfter ? say("{name} is restored. Their erasure is cancelled.", { name: p.name }) : say("{name} is restored.", { name: p.name }));
     }
   }
 
@@ -258,7 +264,7 @@ function People() {
     setError(null);
     try {
       await api(`/api/v1/admin/people/${p.userId}/erasure`, { method: "DELETE" });
-      toast(`${p.name} will not be erased. They stay archived until you restore them.`);
+      toast(say("{name} will not be erased. They stay archived until you restore them.", { name: p.name }));
       load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quiz could not cancel the erasure. Try again.");
@@ -294,19 +300,18 @@ function People() {
 
   return (
     <div className="stack">
-      <PageHeader title="People"
-                  description={<>Teachers and admins join with their own IS Quiz account from an email invitation. Students
-                    sign in at <strong className="adm-break">{schoolLink}</strong> with the username you give them.</>} />
+      <PageHeader title={say("People")}
+                  description={<>{say.parts("Teachers and admins join with their own IS Quiz account from an email invitation. Students sign in at {link} with the username you give them.", { link: <strong className="adm-break">{schoolLink}</strong> })}</>} />
 
-      {error && <div className="alert alert-danger" role="alert"><CircleAlert aria-hidden="true" /><span>{error}</span></div>}
+      {error && <div className="alert alert-danger" role="alert"><CircleAlert aria-hidden="true" /><span>{say.known(error)}</span></div>}
       {logins.length > 0 && <LoginCards logins={logins} schoolLink={schoolLink} onClose={() => setLogins([])} />}
 
-      <div className="tabs adm-tabs" role="tablist" aria-label="People">
+      <div className="tabs adm-tabs" role="tablist" aria-label={say("People")}>
         {TABS.map((t, i) => (
           <button key={t.id} id={tabsId + t.id} ref={(el) => { tabRefs.current[t.id] = el; }} type="button" role="tab"
                   aria-selected={tab === t.id} tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? "active" : undefined}
                   onClick={() => select(t.id)} onKeyDown={(e) => tabKeys(e, i)}>
-            <t.Icon aria-hidden="true" />{t.label}
+            <t.Icon aria-hidden="true" />{say.known(t.label)}
           </button>
         ))}
       </div>
@@ -317,58 +322,58 @@ function People() {
 
         <section className="card stack" aria-labelledby="people-list">
           <div className="adm-section-head">
-            <h2 id="people-list">Everyone at {me.school.name}</h2>
+            <h2 id="people-list">{say("Everyone at {name}", { name: me.school.name })}</h2>
             <div className="adm-filters">
-              <select aria-label="Show" value={filter} onChange={(e) => setFilter(e.target.value as "" | Role)}>
-                <option value="">Everyone</option>
-                <option value="STUDENT">Students</option>
-                <option value="TEACHER">Teachers</option>
-                <option value="SCHOOL_ADMIN">School admins</option>
+              <select aria-label={say("Show")} value={filter} onChange={(e) => setFilter(e.target.value as "" | Role)}>
+                <option value="">{say("Everyone")}</option>
+                <option value="STUDENT">{say("Students")}</option>
+                <option value="TEACHER">{say("Teachers")}</option>
+                <option value="SCHOOL_ADMIN">{say("School admins")}</option>
               </select>
-              <input type="search" aria-label="Search people" placeholder="Search name, email or username"
+              <input type="search" aria-label={say("Search people")} placeholder={say("Search name, email or username")}
                      value={query} onChange={(e) => setQuery(e.target.value)} />
               <label className="check adm-check">
                 <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
-                <span>Show archived</span>
+                <span>{say("Show archived")}</span>
               </label>
             </div>
           </div>
-          {!people && <LoadingState rows={4} label="Loading people" />}
+          {!people && <LoadingState rows={4} label={say("Loading people")} />}
           {people && people.length === 0 && (
-            <EmptyState icon={Users} title={searching ? "Nobody matches" : "No people yet"}
+            <EmptyState icon={Users} title={searching ? say("Nobody matches") : say("No people yet")}
                         action={searching ? undefined : (
-                          <button type="button" className="btn btn-primary" onClick={() => select("add", true)}>Add a person</button>
+                          <button type="button" className="btn btn-primary" onClick={() => select("add", true)}>{say("Add a person")}</button>
                         )}>
-              {searching ? "Try another search." : "Add your teachers and students by hand, or import them from a file."}
+              {searching ? say("Try another search.") : say("Add your teachers and students by hand, or import them from a file.")}
             </EmptyState>
           )}
           {people && people.length > 0 && (
             <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="people-caption">
               <table className="sticky-head adm-table">
-                <caption id="people-caption" className="sr-only">Everyone at {me.school.name}</caption>
+                <caption id="people-caption" className="sr-only">{say("Everyone at {name}", { name: me.school.name })}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Name</th><th scope="col">Role</th><th scope="col">Signs in with</th><th scope="col">Classes</th>
-                    <th scope="col">Last signed in</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th>
+                    <th scope="col">{say("Name")}</th><th scope="col">{say("Role")}</th><th scope="col">{say("Signs in with")}</th><th scope="col">{say("Classes")}</th>
+                    <th scope="col">{say("Last signed in")}</th><th scope="col">{say("Status")}</th><th scope="col"><span className="sr-only">{say("Actions")}</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   {people.map((p) => (
                     <tr key={p.userId} className={p.status !== "ACTIVE" ? "muted-row" : undefined}>
-                      <th scope="row">{p.name}{p.grade != null && <span className="muted"> · Grade {p.grade === 0 ? "K" : p.grade}</span>}</th>
-                      <td>{ROLE_WORDS[p.role] ?? p.role}</td>
+                      <th scope="row">{p.name}{p.grade != null && <span className="muted"> · {gradeLabel(p.grade, say)}</span>}</th>
+                      <td>{say.known(ROLE_WORDS[p.role]) ?? p.role}</td>
                       <td className="adm-break">
-                        {p.email ?? p.username ?? <span className="muted">School&apos;s system</span>}
-                        {p.account === "INVITED" && <> <span className="chip chip-warn">Invited</span></>}
+                        {p.email ?? p.username ?? <span className="muted">{say("School's system")}</span>}
+                        {p.account === "INVITED" && <> <span className="chip chip-warn">{say("Invited")}</span></>}
                       </td>
                       <td>{p.classes.join(", ") || <span className="muted">—</span>}</td>
-                      <td>{p.lastSignInAt ? new Date(p.lastSignInAt).toLocaleDateString() : <span className="muted">Never</span>}</td>
+                      <td>{p.lastSignInAt ? new Date(p.lastSignInAt).toLocaleDateString(pageTag()) : <span className="muted">{say("Never")}</span>}</td>
                       <td>
                         {p.eraseAfter ? (
-                          <span className="chip chip-danger">Erased {erasureLabel(p.eraseAfter)}</span>
+                          <span className="chip chip-danger">{shortDate(p.eraseAfter, pageTag()) ? say("Erased on {date}", { date: shortDate(p.eraseAfter, pageTag()) }) : say("Erased soon")}</span>
                         ) : (
                           <span className={"chip" + (p.status === "ACTIVE" ? " chip-ok" : "")}>
-                            {p.status === "ACTIVE" ? "Active" : p.status === "ARCHIVED" ? "Archived" : "Switched off"}
+                            {p.status === "ACTIVE" ? say("Active") : p.status === "ARCHIVED" ? say("Archived") : say("Switched off")}
                           </span>
                         )}
                       </td>
@@ -387,23 +392,23 @@ function People() {
 
         <section className="card adm-setting" aria-labelledby="access-title">
           <div>
-            <h2 id="access-title">How new students get in</h2>
-            <p className="hint">The choice adding or importing students starts on. An invite link lets each student choose their own password, so nobody else knows it.</p>
+            <h2 id="access-title">{say("How new students get in")}</h2>
+            <p className="hint">{say("The choice adding or importing students starts on. An invite link lets each student choose their own password, so nobody else knows it.")}</p>
           </div>
-          <select aria-label="How new students get in" value={access} onChange={(e) => saveDefault(e.target.value as Access)}>
-            <option value="INVITE_LINK">Invite links (recommended)</option>
-            <option value="FIRST_PASSWORD">First passwords</option>
+          <select aria-label={say("How new students get in")} value={access} onChange={(e) => saveDefault(e.target.value as Access)}>
+            <option value="INVITE_LINK">{say("Invite links (recommended)")}</option>
+            <option value="FIRST_PASSWORD">{say("First passwords")}</option>
           </select>
         </section>
 
         <section className="card adm-setting" aria-labelledby="adjustments-title">
           <div>
-            <h2 id="adjustments-title">Live game adjustments</h2>
-            <p className="hint">Teachers may give a student extra time, fewer choices, read-aloud or a hidden timer in live games (extra time also on timed tests), from the student&apos;s report. Only that student&apos;s device changes, and no reason is stored.</p>
+            <h2 id="adjustments-title">{say("Live game adjustments")}</h2>
+            <p className="hint">{say("Teachers may give a student extra time, fewer choices, read-aloud or a hidden timer in live games (extra time also on timed tests), from the student's report. Only that student's device changes, and no reason is stored.")}</p>
           </div>
           <label className="check">
             <input type="checkbox" checked={adjustmentsOn} onChange={(e) => saveAdjustmentsOn(e.target.checked)} />
-            <span>Allow adjustments</span>
+            <span>{say("Allow adjustments")}</span>
           </label>
         </section>
       </div>
@@ -437,16 +442,15 @@ function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onEras
   onCancelErase: (p: Person) => void;
   onRestore: (p: Person) => void;
 }) {
+  const say = useSay();
   const student = p.role === "STUDENT";
   if (p.eraseAfter) {
     return (
       <div className="adm-row-actions">
         {/* Restoring also cancels the erasure; cancelling alone keeps them archived. */}
-        <button type="button" className="btn btn-light btn-sm" onClick={() => onRestore(p)}>
-          Restore<span className="sr-only"> {p.name}</span>
+        <button type="button" className="btn btn-light btn-sm" onClick={() => onRestore(p)}>{say("Restore")}<span className="sr-only"> {p.name}</span>
         </button>
-        <button type="button" className="btn btn-light btn-sm" onClick={() => onCancelErase(p)}>
-          Cancel erasure<span className="sr-only"> of {p.name}</span>
+        <button type="button" className="btn btn-light btn-sm" onClick={() => onCancelErase(p)}>{say("Cancel erasure")}<span className="sr-only"> {p.name}</span>
         </button>
       </div>
     );
@@ -454,13 +458,12 @@ function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onEras
   if (p.status === "ARCHIVED") {
     return (
       <div className="adm-row-actions">
-        <button type="button" className="btn btn-light btn-sm" onClick={() => onRestore(p)}>
-          Restore<span className="sr-only"> {p.name}</span>
+        <button type="button" className="btn btn-light btn-sm" onClick={() => onRestore(p)}>{say("Restore")}<span className="sr-only"> {p.name}</span>
         </button>
         {student && (
-          <MoreMenu label={"More for " + p.name}>
-            <button type="button" onClick={() => onExport(p)}>Download data</button>
-            <button type="button" className="danger" onClick={() => onErase(p)}>Erase…</button>
+          <MoreMenu label={say("More for {name}", { name: p.name })}>
+            <button type="button" onClick={() => onExport(p)}>{say("Download data")}</button>
+            <button type="button" className="danger" onClick={() => onErase(p)}>{say("Erase…")}</button>
           </MoreMenu>
         )}
       </div>
@@ -472,27 +475,25 @@ function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onEras
   return (
     <div className="adm-row-actions">
       {primary === "switch-on" && (
-        <button type="button" className="btn btn-light btn-sm" onClick={() => onChange(p, { status: "ACTIVE" })}>
-          Switch on<span className="sr-only"> {p.name}</span>
+        <button type="button" className="btn btn-light btn-sm" onClick={() => onChange(p, { status: "ACTIVE" })}>{say("Switch on")}<span className="sr-only"> {p.name}</span>
         </button>
       )}
       {primary === "invite" && (
-        <button type="button" className="btn btn-light btn-sm" onClick={() => onReset(p, "INVITE_LINK")}>
-          New invite link<span className="sr-only"> for {p.name}</span>
+        <button type="button" className="btn btn-light btn-sm" onClick={() => onReset(p, "INVITE_LINK")}>{say("New invite link")}<span className="sr-only"> {p.name}</span>
         </button>
       )}
       {hasMore && (
-        <MoreMenu label={"More for " + p.name}>
-          {canReset && primary !== "invite" && <button type="button" onClick={() => onReset(p, "INVITE_LINK")}>New invite link</button>}
-          {canReset && <button type="button" onClick={() => onReset(p, "FIRST_PASSWORD")}>New first password</button>}
+        <MoreMenu label={say("More for {name}", { name: p.name })}>
+          {canReset && primary !== "invite" && <button type="button" onClick={() => onReset(p, "INVITE_LINK")}>{say("New invite link")}</button>}
+          {canReset && <button type="button" onClick={() => onReset(p, "FIRST_PASSWORD")}>{say("New first password")}</button>}
           {!self && primary !== "switch-on" && (
             <button type="button" onClick={() => onChange(p, { status: p.status === "ACTIVE" ? "DISABLED" : "ACTIVE" })}>
-              {p.status === "ACTIVE" ? "Switch off" : "Switch on"}
+              {p.status === "ACTIVE" ? say("Switch off") : say("Switch on")}
             </button>
           )}
-          {student && <button type="button" onClick={() => onExport(p)}>Download data</button>}
-          {!self && <button type="button" className="danger" onClick={() => onArchive(p)}>Archive</button>}
-          {student && <button type="button" className="danger" onClick={() => onErase(p)}>Erase…</button>}
+          {student && <button type="button" onClick={() => onExport(p)}>{say("Download data")}</button>}
+          {!self && <button type="button" className="danger" onClick={() => onArchive(p)}>{say("Archive")}</button>}
+          {student && <button type="button" className="danger" onClick={() => onErase(p)}>{say("Erase…")}</button>}
         </MoreMenu>
       )}
     </div>
@@ -501,6 +502,7 @@ function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onEras
 
 /** One person by hand. A student's first password comes back once, to print or read out. */
 function AddPerson({ onAdded, defaultAccess }: { onAdded: (login: Login | null) => void; defaultAccess: Access }) {
+  const say = useSay();
   const [access, setAccess] = useState<Access>(defaultAccess);
   useEffect(() => setAccess(defaultAccess), [defaultAccess]);
   const me = useMe();
@@ -533,9 +535,9 @@ function AddPerson({ onAdded, defaultAccess }: { onAdded: (login: Login | null) 
       });
       onAdded(r.firstPassword || r.inviteLink
         ? { userId: r.person.userId, name: r.person.name, username: r.person.username ?? "", password: r.firstPassword, link: r.inviteLink } : null);
-      setNotice(student ? `${r.person.name} was added.` : me.mailOn
-        ? `${r.person.name} was added and emailed an invitation to join.`
-        : `${r.person.name} was added. Emails are switched off on this server, so use "Copy a new link" under Invitations and share it with them yourself.`);
+      setNotice(student ? say("{name} was added.", { name: r.person.name }) : me.mailOn
+        ? say("{name} was added and emailed an invitation to join.", { name: r.person.name })
+        : say("{name} was added. Emails are switched off on this server, so use \"Copy a new link\" under Invitations and share it with them yourself.", { name: r.person.name }));
       setName(""); setEmail(""); setUsername(""); setClasses("");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not add this person.");
@@ -547,41 +549,41 @@ function AddPerson({ onAdded, defaultAccess }: { onAdded: (login: Login | null) 
   return (
     <form className="card stack" aria-labelledby="add-person" onSubmit={(e) => { e.preventDefault(); add(); }}>
       <div>
-        <h2 id="add-person">Add a person</h2>
-        <p className="muted">Teachers and admins get an email invitation; a student gets an invite link or a first password, shown once.</p>
+        <h2 id="add-person">{say("Add a person")}</h2>
+        <p className="muted">{say("Teachers and admins get an email invitation; a student gets an invite link or a first password, shown once.")}</p>
       </div>
       <div className="form-grid">
-        <FloatingSelect id="ap-role" label="Role" value={role} onChange={(e) => setRole(e.target.value as Role)}>
-          <option value="STUDENT">Student</option>
-          <option value="TEACHER">Teacher</option>
-          <option value="SCHOOL_ADMIN">School admin</option>
+        <FloatingSelect id="ap-role" label={say("Role")} value={role} onChange={(e) => setRole(e.target.value as Role)}>
+          <option value="STUDENT">{say("Student")}</option>
+          <option value="TEACHER">{say("Teacher")}</option>
+          <option value="SCHOOL_ADMIN">{say("School admin")}</option>
         </FloatingSelect>
-        <FloatingInput id="ap-name" label="Name" type="text" required maxLength={120} value={name}
+        <FloatingInput id="ap-name" label={say("Name")} type="text" required maxLength={120} value={name}
                        onChange={(e) => setName(e.target.value)} />
         {student ? (
-          <FloatingInput id="ap-user" label="Username" type="text" required autoCapitalize="none" value={username}
+          <FloatingInput id="ap-user" label={say("Username")} type="text" required autoCapitalize="none" value={username}
                          onChange={(e) => setUsername(e.target.value.toLowerCase())} />
         ) : (
-          <FloatingInput id="ap-email" label="Work email" type="email" required value={email}
+          <FloatingInput id="ap-email" label={say("Work email")} type="email" required value={email}
                          onChange={(e) => setEmail(e.target.value)} />
         )}
-        <FloatingSelect id="ap-grade" label={`Grade${student ? "" : " (optional)"}`} value={grade}
+        <FloatingSelect id="ap-grade" label={student ? say("Grade") : say("Grade (optional)")} value={grade}
                         onChange={(e) => setGrade(e.target.value)}>
           <option value="">—</option>
-          {Array.from({ length: 13 }, (_, g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : `Grade ${g}`}</option>)}
+          {Array.from({ length: 13 }, (_, g) => <option key={g} value={g}>{g === 0 ? say("Kindergarten") : say("Grade {g}", { g })}</option>)}
         </FloatingSelect>
         <div className="field wide">
-          <FloatingInput id="ap-classes" label="Classes (optional)" type="text" value={classes}
+          <FloatingInput id="ap-classes" label={say("Classes (optional)")} type="text" value={classes}
                          onChange={(e) => setClasses(e.target.value)} />
-          <p className="hint">Separate classes with commas. New classes are created for you.</p>
+          <p className="hint">{say("Separate classes with commas. New classes are created for you.")}</p>
         </div>
       </div>
       {student && <AccessChoice id="add-access" value={access} onChange={setAccess} />}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {notice && <div className="alert alert-success">{notice}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {notice && <div className="alert alert-success">{say.known(notice)}</div>}
       <div className="row">
         <button className="btn btn-primary" type="submit" disabled={busy || !name.trim() || (student ? !username.trim() : !email.trim())}>
-          {busy ? "Adding…" : "Add"}
+          {busy ? say("Adding…") : say("Add")}
         </button>
       </div>
     </form>
@@ -590,6 +592,7 @@ function AddPerson({ onAdded, defaultAccess }: { onAdded: (login: Login | null) 
 
 /** A CSV file: first checked (every problem listed, nothing saved), then saved all at once. */
 function ImportCsv({ onSaved, defaultAccess }: { onSaved: (logins: Login[]) => void; defaultAccess: Access }) {
+  const say = useSay();
   const [access, setAccess] = useState<Access>(defaultAccess);
   useEffect(() => setAccess(defaultAccess), [defaultAccess]);
   const [csv, setCsv] = useState("");
@@ -630,39 +633,38 @@ function ImportCsv({ onSaved, defaultAccess }: { onSaved: (logins: Login[]) => v
 
   return (
     <section className="card stack" aria-labelledby="import-csv">
-      <h2 id="import-csv">Add many from a CSV file</h2>
+      <h2 id="import-csv">{say("Add many from a CSV file")}</h2>
       <p className="muted">
-        Columns: <code>role,name,email,username,grade,classes</code>. Teachers need an email, students a username;
-        separate several classes with semicolons.{" "}
-        <button type="button" className="link-button" onClick={() => download("people-template.csv", TEMPLATE)}>Download the template</button>
+        {say.parts("Columns: {columns}. Teachers need an email, students a username; separate several classes with semicolons.", { columns: <code>role,name,email,username,grade,classes</code> })}{" "}
+        <button type="button" className="link-button" onClick={() => download("people-template.csv", TEMPLATE)}>{say("Download the template")}</button>
       </p>
       <label className={"file-drop" + (fileName ? " chosen" : "")}>
         <FileSpreadsheet aria-hidden="true" />
-        <span className="file-drop-text">{fileName ?? "Choose a CSV file"}</span>
-        <span className="file-drop-sub">{fileName ? "Choose another file to replace it" : "A .csv file of at most 1 MB"}</span>
+        <span className="file-drop-text">{fileName ?? say("Choose a CSV file")}</span>
+        <span className="file-drop-sub">{fileName ? say("Choose another file to replace it") : say("A .csv file of at most 1 MB")}</span>
         <input type="file" accept=".csv,text/csv" onChange={(e) => pick(e.target.files?.[0])} />
       </label>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {result && !result.saved && (
         result.problems > 0 ? (
-          <div className="alert alert-warning">{result.problems} {result.problems === 1 ? "row needs" : "rows need"} fixing. Nothing was saved.</div>
+          <div className="alert alert-warning">{result.problems === 1 ? say("1 row needs fixing. Nothing was saved.") : say("{n} rows need fixing. Nothing was saved.", { n: result.problems })}</div>
         ) : (
-          <div className="alert alert-success">All {result.rows.length} rows look right.</div>
+          <div className="alert alert-success">{say("All {n} rows look right.", { n: result.rows.length })}</div>
         )
       )}
-      {result?.saved && <div className="alert alert-success">{result.added} people were added.</div>}
+      {result?.saved && <div className="alert alert-success">{result.added === 1 ? say("1 person was added.") : say("{n} people were added.", { n: result.added })}</div>}
       {result && !result.saved && result.rows.length > 0 && (
         <div className="table-scroll adm-scroll-short" tabIndex={0} role="region" aria-labelledby="import-csv-rows">
           <table className="sticky-head adm-table adm-table-fit">
-            <caption id="import-csv-rows" className="sr-only">Rows of the file, as checked</caption>
-            <thead><tr><th scope="col" className="num">Line</th><th scope="col">Name</th><th scope="col">Email or username</th><th scope="col">Check</th></tr></thead>
+            <caption id="import-csv-rows" className="sr-only">{say("Rows of the file, as checked")}</caption>
+            <thead><tr><th scope="col" className="num">{say("Line")}</th><th scope="col">{say("Name")}</th><th scope="col">{say("Email or username")}</th><th scope="col">{say("Check")}</th></tr></thead>
             <tbody>
               {result.rows.map((r) => (
                 <tr key={r.line}>
                   <td className="num">{r.line}</td>
                   <td>{r.name}</td>
                   <td>{r.login}</td>
-                  <td>{r.problem ? <span className="text-danger">{r.problem}</span> : <span className="chip chip-ok">OK</span>}</td>
+                  <td>{r.problem ? <span className="text-danger">{say.known(r.problem)}</span> : <span className="chip chip-ok">{say("OK")}</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -671,10 +673,10 @@ function ImportCsv({ onSaved, defaultAccess }: { onSaved: (logins: Login[]) => v
       )}
       <AccessChoice id="import-access" value={access} onChange={setAccess} />
       <div className="row">
-        <button className="btn btn-light" type="button" disabled={busy || !csv} onClick={() => send(false)}>Check the file</button>
+        <button className="btn btn-light" type="button" disabled={busy || !csv} onClick={() => send(false)}>{say("Check the file")}</button>
         <button className="btn btn-primary" type="button" disabled={busy || !csv || !result || result.saved || result.problems > 0}
                 onClick={() => send(true)}>
-          {busy ? "Working…" : result && !result.saved && result.problems === 0 ? `Add ${result.rows.length} people` : "Add people"}
+          {busy ? say("Working…") : result && !result.saved && result.problems === 0 ? say("Add {n} people", { n: result.rows.length }) : say("Add people")}
         </button>
       </div>
     </section>
@@ -714,9 +716,6 @@ interface RosterApplied {
 
 const MAX_ZIP_BYTES = 20 * 1024 * 1024;
 
-function plural(n: number, one: string, many: string): string {
-  return n + " " + (n === 1 ? one : many);
-}
 
 /**
  * A OneRoster 1.1 export (a zip of CSV files) from the school's information system: first a preview (counts and every
@@ -724,6 +723,7 @@ function plural(n: number, one: string, many: string): string {
  * 30 minutes. If applying would switch off many people, the API stops and says why; the admin may apply anyway.
  */
 function OneRosterImport({ onApplied, defaultAccess }: { onApplied: (logins: Login[]) => void; defaultAccess: Access }) {
+  const say = useSay();
   const [access, setAccess] = useState<Access>(defaultAccess);
   useEffect(() => setAccess(defaultAccess), [defaultAccess]);
   const [file, setFile] = useState<File | null>(null);
@@ -793,26 +793,23 @@ function OneRosterImport({ onApplied, defaultAccess }: { onApplied: (logins: Log
   const p = preview;
   return (
     <section className="card stack" aria-labelledby="oneroster">
-      <h2 id="oneroster">Import from OneRoster</h2>
-      <p className="muted">
-        Export people, classes and enrollments from your school&apos;s information system as a OneRoster 1.1 zip (CSV, up to 20 MB).
-        IS Quiz shows what would change first; nothing changes until you choose Apply.
-      </p>
+      <h2 id="oneroster">{say("Import from OneRoster")}</h2>
+      <p className="muted">{say("Export people, classes and enrollments from your school's information system as a OneRoster 1.1 zip (CSV, up to 20 MB). IS Quiz shows what would change first; nothing changes until you choose Apply.")}</p>
       <label className={"file-drop" + (file ? " chosen" : "")}>
         <FileArchive aria-hidden="true" />
-        <span className="file-drop-text">{file ? file.name : "Choose a OneRoster .zip file"}</span>
-        <span id="oneroster-hint" className="file-drop-sub">A .zip file of at most 20 MB.</span>
+        <span className="file-drop-text">{file ? file.name : say("Choose a OneRoster .zip file")}</span>
+        <span id="oneroster-hint" className="file-drop-sub">{say("A .zip file of at most 20 MB.")}</span>
         <input type="file" accept=".zip,application/zip,application/x-zip-compressed" aria-describedby="oneroster-hint"
                onChange={(e) => { pick(e.target.files?.[0]); e.currentTarget.value = ""; }} />
       </label>
 
       {error && (
         <div className="alert alert-danger" role="alert">
-          {error}
+          {say.known(error)}
           {needsConfirm && preview && (
             <div className="row adm-alert-actions">
               <button type="button" className="btn btn-light" disabled={busy !== null} onClick={() => apply(true)}>
-                {busy === "apply" ? "Applying…" : "Apply anyway"}
+                {busy === "apply" ? say("Applying…") : say("Apply anyway")}
               </button>
             </div>
           )}
@@ -820,57 +817,54 @@ function OneRosterImport({ onApplied, defaultAccess }: { onApplied: (logins: Log
       )}
 
       {applied && (
-        <div className="alert alert-success" role="status">
-          Imported: {plural(applied.added, "person", "people")} added, {applied.changed} changed, {applied.switchedOff} switched off;{" "}
-          {plural(applied.classesAdded, "class", "classes")} added, {applied.classesChanged} changed;{" "}
-          {plural(applied.memberships, "class place", "class places")}.
-          {applied.noUsername > 0 && (
-            <> {plural(applied.noUsername, "new student has", "new students have")} no username IS Quiz can use in the
-              file, so no link or password was made. Add their usernames to the export and import it again, then choose New
-              invite link for each.</>
+        <div className="alert alert-success" role="status">{say("Imported. People: {added} added, {changed} changed, {off} switched off. Classes: {classesAdded} added, {classesChanged} changed. Class places: {places}.", { added: applied.added, changed: applied.changed,
+            off: applied.switchedOff, classesAdded: applied.classesAdded, classesChanged: applied.classesChanged, places: applied.memberships })}{applied.noUsername > 0 && (
+            <>{" "}{applied.noUsername === 1
+              ? say("1 new student has no username IS Quiz can use in the file, so no link or password was made. Add the username to the export and import it again, then choose New invite link.")
+              : say("{n} new students have no username IS Quiz can use in the file, so no link or password was made. Add their usernames to the export and import it again, then choose New invite link for each.", { n: applied.noUsername })}</>
           )}
         </div>
       )}
 
       {p && (
         <div className="stack" aria-live="polite">
-          {p.needsConfirm && <div className="alert alert-warning">{p.needsConfirm}</div>}
+          {p.needsConfirm && <div className="alert alert-warning">{say.known(p.needsConfirm)}</div>}
           <div className="table-scroll roster-counts" tabIndex={0} role="region" aria-labelledby="oneroster-counts">
             <table className="adm-table">
-              <caption id="oneroster-counts" className="sr-only">What the import would change</caption>
+              <caption id="oneroster-counts" className="sr-only">{say("What the import would change")}</caption>
               <thead>
-                <tr><th scope="col"><span className="sr-only">What</span></th><th scope="col" className="num">Add</th><th scope="col" className="num">Change</th><th scope="col" className="num">Switch off</th><th scope="col" className="num">Unchanged</th></tr>
+                <tr><th scope="col"><span className="sr-only">{say("What")}</span></th><th scope="col" className="num">{say("Add")}</th><th scope="col" className="num">{say("Change")}</th><th scope="col" className="num">{say("Switch off")}</th><th scope="col" className="num">{say("Unchanged")}</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">People</th><td className="num">{p.people.add}</td><td className="num">{p.people.change}</td><td className="num">{p.people.switchOff}</td><td className="num">{p.people.unchanged}</td></tr>
-                <tr><th scope="row">Classes</th><td className="num">{p.classes.add}</td><td className="num">{p.classes.change}</td><td className="num">{p.classes.switchOff}</td><td className="num">{p.classes.unchanged}</td></tr>
+                <tr><th scope="row">{say("People")}</th><td className="num">{p.people.add}</td><td className="num">{p.people.change}</td><td className="num">{p.people.switchOff}</td><td className="num">{p.people.unchanged}</td></tr>
+                <tr><th scope="row">{say("Classes")}</th><td className="num">{p.classes.add}</td><td className="num">{p.classes.change}</td><td className="num">{p.classes.switchOff}</td><td className="num">{p.classes.unchanged}</td></tr>
               </tbody>
             </table>
           </div>
           <p>
-            {plural(p.enrollments, "class place", "class places")}
-            {p.skippedRoles > 0 && <> · {plural(p.skippedRoles, "guardian or other role", "guardians or other roles")} not imported</>}
+            {p.enrollments === 1 ? say("1 class place") : say("{n} class places", { n: p.enrollments })}
+            {p.skippedRoles > 0 && <>{" · "}{p.skippedRoles === 1 ? say("1 guardian or other role not imported") : say("{n} guardians or other roles not imported", { n: p.skippedRoles })}</>}
           </p>
           {p.problemCount > 0 && (
             <div className="alert alert-warning">
-              <strong>{plural(p.problemCount, "row was", "rows were")} skipped:</strong>
+              <strong>{p.problemCount === 1 ? say("1 row was skipped:") : say("{n} rows were skipped:", { n: p.problemCount })}</strong>
               <ul className="roster-problems">
-                {p.problems.map((x, i) => <li key={i}>{x.file} line {x.line}: {x.message}</li>)}
+                {p.problems.map((x, i) => <li key={i}>{say("{file} line {line}: {message}", { file: x.file, line: x.line, message: say.known(x.message) })}</li>)}
               </ul>
-              {p.problemCount > p.problems.length && <p>and {p.problemCount - p.problems.length} more</p>}
+              {p.problemCount > p.problems.length && <p>{say("and {n} more", { n: p.problemCount - p.problems.length })}</p>}
             </div>
           )}
-          <p className="hint">This preview lasts 30 minutes. After that, check the file again.</p>
+          <p className="hint">{say("This preview lasts 30 minutes. After that, check the file again.")}</p>
           {p.people.add > 0 && <AccessChoice id="oneroster-access" value={access} onChange={setAccess} />}
         </div>
       )}
 
       <div className="row">
         <button type="button" className="btn btn-light" disabled={busy !== null || !file} onClick={check}>
-          {busy === "preview" ? "Checking…" : "Check the file"}
+          {busy === "preview" ? say("Checking…") : say("Check the file")}
         </button>
         <button type="button" className="btn btn-primary" disabled={busy !== null || !p} onClick={() => apply(false)}>
-          {busy === "apply" ? "Applying…" : "Apply"}
+          {busy === "apply" ? say("Applying…") : say("Apply")}
         </button>
       </div>
     </section>
@@ -879,37 +873,38 @@ function OneRosterImport({ onApplied, defaultAccess }: { onApplied: (logins: Log
 
 /** Students' first logins, shown once: print them, or download them as a CSV file. */
 function LoginCards({ logins, schoolLink, onClose }: { logins: Login[]; schoolLink: string; onClose: () => void }) {
+  const say = useSay();
   const csv = "name,username,first password,invite link,sign in at\n"
     + logins.map((l) => [l.name, l.username, l.password ?? "", l.link ?? "", schoolLink].map((v) => `"${v.replace(/"/g, '""')}"`).join(",")).join("\n") + "\n";
   const links = logins.some((l) => l.link);
   return (
     <section className="card stack login-cards" aria-labelledby="logins-title">
       <div className="adm-section-head">
-        <h2 id="logins-title">{logins.length === 1 ? "How they get in" : `How ${logins.length} students get in`}</h2>
-        <button type="button" className="btn btn-light" onClick={onClose}>Done</button>
+        <h2 id="logins-title">{logins.length === 1 ? say("How they get in") : say("How {n} students get in", { n: logins.length })}</h2>
+        <button type="button" className="btn btn-light" onClick={onClose}>{say("Done")}</button>
       </div>
       <div className="alert alert-warning">
         {links
-          ? "These links are shown only now. Give each student theirs (print the cards, or share the link): it works once, for 7 days, and lets them choose their own password."
-          : "These first passwords are shown only now. Give each student theirs; they choose their own at their first sign-in."}
+          ? say("These links are shown only now. Give each student theirs (print the cards, or share the link): it works once, for 7 days, and lets them choose their own password.")
+          : say("These first passwords are shown only now. Give each student theirs; they choose their own at their first sign-in.")}
       </div>
       <div className="login-card-grid">
         {logins.slice(0, 60).map((l) => (
           <div className="login-card" key={l.username}>
             <strong>{l.name}</strong>
-            <span>Username: <code>{l.username}</code></span>
-            {l.password && <span>First password: <code>{l.password}</code></span>}
-            {l.link && <LinkQr url={l.link} label={"QR code: " + l.name + "'s invite link"} size={112} />}
+            <span>{say("Username:")}{" "}<code>{l.username}</code></span>
+            {l.password && <span>{say("First password:")}{" "}<code>{l.password}</code></span>}
+            {l.link && <LinkQr url={l.link} label={say("QR code: {name}'s invite link", { name: l.name })} size={112} />}
             {l.link && <span className="hint adm-break">{l.link}</span>}
             <span className="muted">{schoolLink}</span>
             {l.link && l.userId && <EmailLink userId={l.userId} link={l.link} name={l.name} />}
           </div>
         ))}
       </div>
-      {logins.length > 60 && <p className="muted">Showing 60 of {logins.length}. Download the file for all of them.</p>}
+      {logins.length > 60 && <p className="muted">{say("Showing 60 of {n}. Download the file for all of them.", { n: logins.length })}</p>}
       <div className="row">
-        <button type="button" className="btn btn-primary" onClick={() => download(links ? "student-links.csv" : "first-logins.csv", csv)}>Download as CSV</button>
-        <button type="button" className="btn btn-light" onClick={() => window.print()}>Print</button>
+        <button type="button" className="btn btn-primary" onClick={() => download(links ? "student-links.csv" : "first-logins.csv", csv)}>{say("Download as CSV")}</button>
+        <button type="button" className="btn btn-light" onClick={() => window.print()}>{say("Print")}</button>
       </div>
     </section>
   );
@@ -920,6 +915,7 @@ function LoginCards({ logins, schoolLink, onClose }: { logins: Login[]; schoolLi
  * while it is still this student's current, unused link.
  */
 function EmailLink({ userId, link, name }: { userId: string; link: string; name: string }) {
+  const say = useSay();
   const id = useId();
   const [to, setTo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -945,15 +941,15 @@ function EmailLink({ userId, link, name }: { userId: string; link: string; name:
 
   return (
     <form className="email-link adm-email-link" onSubmit={send}>
-      <label htmlFor={id + "-to"}>Email {name}&apos;s link to</label>
-      <span id={id + "-hint"} className="hint">A parent or the school office, who passes it on.</span>
+      <label htmlFor={id + "-to"}>{say("Email {name}'s link to", { name })}</label>
+      <span id={id + "-hint"} className="hint">{say("A parent or the school office, who passes it on.")}</span>
       <div className="adm-inline-form">
         <input id={id + "-to"} type="email" required autoComplete="off" value={to} maxLength={254}
           onChange={(e) => setTo(e.target.value)} aria-describedby={id + "-hint"} />
-        <button type="submit" className="btn btn-light" disabled={busy || to.trim() === ""}>{busy ? "Sending…" : "Email it"}</button>
+        <button type="submit" className="btn btn-light" disabled={busy || to.trim() === ""}>{busy ? say("Sending…") : say("Email it")}</button>
       </div>
-      {done && <span className="hint" role="status">{done}</span>}
-      {error && <span className="alert alert-danger" role="alert">{error}</span>}
+      {done && <span className="hint" role="status">{say.known(done)}</span>}
+      {error && <span className="alert alert-danger" role="alert">{say.known(error)}</span>}
     </form>
   );
 }
@@ -972,6 +968,7 @@ function download(name: string, text: string) {
  * withdraw it. Addresses are masked: only the IS Quiz team sees another person's full address.
  */
 function Invitations({ changed, onChanged }: { changed: number; onChanged: () => void }) {
+  const say = useSay();
   const [list, setList] = useState<Invitation[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -996,7 +993,7 @@ function Invitations({ changed, onChanged }: { changed: number; onChanged: () =>
     setShared(null);
     try {
       const r = await api<{ message?: string } | undefined>(`/api/v1/admin/invitations/${i.id}/${action}`, { method: "POST" });
-      setNotice(action === "resend" ? `${i.name}: ${r?.message ?? "sent again, with a new link."}` : `${i.name}'s invitation was withdrawn.`);
+      setNotice(action === "resend" ? `${i.name}: ${say.known(r?.message ?? "Sent again, with a new link.")}` : say("{name}'s invitation was withdrawn.", { name: i.name }));
       onChanged();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not do that. Please try again.");
@@ -1025,48 +1022,47 @@ function Invitations({ changed, onChanged }: { changed: number; onChanged: () =>
   if (!list || (list.length === 0 && !notice && !error)) return confirmDialog;
   return (
     <section className="card stack" aria-labelledby="invitations">
-      <h2 id="invitations">Invitations not accepted yet</h2>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {notice && <div className="alert alert-success" role="status">{notice}</div>}
+      <h2 id="invitations">{say("Invitations not accepted yet")}</h2>
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {notice && <div className="alert alert-success" role="status">{say.known(notice)}</div>}
       {shared && (
         <div className="field">
-          <label htmlFor="invite-link">Invitation link for {shared.name}</label>
+          <label htmlFor="invite-link">{say("Invitation link for {name}", { name: shared.name })}</label>
           <div className="adm-inline-form">
             <input id="invite-link" type="text" readOnly value={shared.link} onFocus={(e) => e.currentTarget.select()} />
             <button type="button" className="btn btn-primary" onClick={async () => {
               try { await navigator.clipboard.writeText(shared.link); setCopied(true); } catch { setCopied(false); }
-            }}>{copied ? "Copied" : "Copy"}</button>
+            }}>{copied ? say("Copied") : say("Copy")}</button>
           </div>
           <p className="hint" aria-live="polite">
-            {copied ? "Copied. Send it to them by chat or email." : "Send it only to them: whoever opens it can join as them."}
+            {copied ? say("Copied. Send it to them by chat or email.") : say("Send it only to them: whoever opens it can join as them.")}
           </p>
         </div>
       )}
       {list.length > 0 && (
         <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="invitations-caption">
           <table className="adm-table">
-            <caption id="invitations-caption" className="sr-only">Invitations not accepted yet</caption>
+            <caption id="invitations-caption" className="sr-only">{say("Invitations not accepted yet")}</caption>
             <thead>
-              <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Sent</th><th scope="col"><span className="sr-only">Actions</span></th></tr>
+              <tr><th scope="col">{say("Name")}</th><th scope="col">{say("Email")}</th><th scope="col">{say("Role")}</th><th scope="col">{say("Sent")}</th><th scope="col"><span className="sr-only">{say("Actions")}</span></th></tr>
             </thead>
             <tbody>
               {list.map((i) => (
                 <tr key={i.id}>
                   <th scope="row">{i.name}</th>
                   <td>{i.email}</td>
-                  <td>{ROLE_WORDS[i.role] ?? i.role}</td>
+                  <td>{say.known(ROLE_WORDS[i.role]) ?? i.role}</td>
                   <td>
-                    {new Date(i.sentAt).toLocaleDateString()}
-                    {i.expired && <> <span className="chip chip-warn">Expired</span></>}
+                    {new Date(i.sentAt).toLocaleDateString(pageTag())}
+                    {i.expired && <> <span className="chip chip-warn">{say("Expired")}</span></>}
                   </td>
                   <td>
                     <div className="adm-row-actions">
-                      <button type="button" className="btn btn-light btn-sm" onClick={() => act(i, "resend")}>
-                        Send again<span className="sr-only"> to {i.name}</span>
+                      <button type="button" className="btn btn-light btn-sm" onClick={() => act(i, "resend")}>{say("Send again")}<span className="sr-only"> {i.name}</span>
                       </button>
-                      <MoreMenu label={"More for " + i.name + "'s invitation"}>
-                        <button type="button" onClick={() => newLink(i)}>Copy a new link</button>
-                        <button type="button" className="danger" onClick={() => act(i, "revoke")}>Withdraw</button>
+                      <MoreMenu label={say("More for {name}'s invitation", { name: i.name })}>
+                        <button type="button" onClick={() => newLink(i)}>{say("Copy a new link")}</button>
+                        <button type="button" className="danger" onClick={() => act(i, "revoke")}>{say("Withdraw")}</button>
                       </MoreMenu>
                     </div>
                   </td>
@@ -1083,6 +1079,7 @@ function Invitations({ changed, onChanged }: { changed: number; onChanged: () =>
 
 /** Teachers on the school's email domain who asked to join: accept (as a teacher or admin) or decline. */
 function JoinRequests({ changed, onDecided }: { changed: number; onDecided: () => void }) {
+  const say = useSay();
   const me = useMe();
   const [list, setList] = useState<JoinRequest[] | null>(null);
   const [roles, setRoles] = useState<Record<string, Role>>({});
@@ -1102,8 +1099,8 @@ function JoinRequests({ changed, onDecided }: { changed: number; onDecided: () =
         method: "POST", body: approve ? { role: roles[r.id] ?? "TEACHER" } : undefined,
       });
       setNotice(approve
-        ? (me.mailOn ? `${r.name} joined your school and was emailed.` : `${r.name} joined your school. They'll see it in Communication when they sign in.`)
-        : `${r.name}'s request was declined.`);
+        ? (me.mailOn ? say("{name} joined your school and was emailed.", { name: r.name }) : say("{name} joined your school. They'll see it in Communication when they sign in.", { name: r.name }))
+        : say("{name}'s request was declined.", { name: r.name }));
       onDecided();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not do that. Please try again.");
@@ -1113,29 +1110,27 @@ function JoinRequests({ changed, onDecided }: { changed: number; onDecided: () =
   if (!list || (list.length === 0 && !notice && !error)) return null;
   return (
     <section className="card stack" aria-labelledby="join-requests">
-      <h2 id="join-requests">Asking to join</h2>
-      <p className="muted">Teachers with a confirmed email on your school&apos;s domain.</p>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {notice && <div className="alert alert-success">{notice}</div>}
+      <h2 id="join-requests">{say("Asking to join")}</h2>
+      <p className="muted">{say("Teachers with a confirmed email on your school's domain.")}</p>
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {notice && <div className="alert alert-success">{say.known(notice)}</div>}
       {list.length > 0 && (
         <ul className="workspace-list">
           {list.map((r) => (
             <li key={r.id}>
               <div>
-                <strong>{r.name}</strong> <span className="muted">· {r.email} · {new Date(r.createdAt).toLocaleDateString()}</span>
-                {r.message && <p className="adm-quote">&ldquo;{r.message}&rdquo;</p>}
+                <strong>{r.name}</strong> <span className="muted">· {r.email} · {new Date(r.createdAt).toLocaleDateString(pageTag())}</span>
+                {r.message && <p className="adm-quote">&ldquo;{say.known(r.message)}&rdquo;</p>}
               </div>
               <div className="adm-row-actions">
-                <select aria-label={`Role for ${r.name}`} value={roles[r.id] ?? "TEACHER"}
+                <select aria-label={say("Role for {name}", { name: r.name })} value={roles[r.id] ?? "TEACHER"}
                         onChange={(e) => setRoles({ ...roles, [r.id]: e.target.value as Role })}>
-                  <option value="TEACHER">Teacher</option>
-                  <option value="SCHOOL_ADMIN">School admin</option>
+                  <option value="TEACHER">{say("Teacher")}</option>
+                  <option value="SCHOOL_ADMIN">{say("School admin")}</option>
                 </select>
-                <button type="button" className="btn btn-primary" onClick={() => decide(r, true)}>
-                  Accept<span className="sr-only"> {r.name}</span>
+                <button type="button" className="btn btn-primary" onClick={() => decide(r, true)}>{say("Accept")}<span className="sr-only"> {r.name}</span>
                 </button>
-                <button type="button" className="btn btn-light" onClick={() => decide(r, false)}>
-                  Decline<span className="sr-only"> {r.name}</span>
+                <button type="button" className="btn btn-light" onClick={() => decide(r, false)}>{say("Decline")}<span className="sr-only"> {r.name}</span>
                 </button>
               </div>
             </li>

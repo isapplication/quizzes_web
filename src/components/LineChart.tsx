@@ -23,12 +23,13 @@ const W = 640;
 const H = 220;
 const PAD = { left: 40, right: 16, top: 14, bottom: 28 };
 
-export function LineChart({ title, weeks, series, unit = "", percent = false, guide, guideLabel }: {
+export function LineChart({ title, weeks, series, people = false, percent = false, guide, guideLabel }: {
   title: string;
   /** The Monday (yyyy-MM-dd) of each week, oldest first. */
   weeks: string[];
   series: ChartSeries[];
-  unit?: string;
+  /** The values count people. */
+  people?: boolean;
   /** A 0 to 100 axis for accuracy. Without it the axis tops at a nice number above the largest value. */
   percent?: boolean;
   /** A hairline at this value (for example the needs-help line). */
@@ -39,7 +40,7 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
   const id = useId();
   const [active, setActive] = useState<number | null>(null);
   const n = weeks.length;
-  const suffix = percent ? "%" : unit ? " " + unit : "";
+  const valueText = (v: number) => percent ? v + "%" : !people ? String(v) : v === 1 ? say("1 person") : say("{n} people", { n: v });
   const top = percent ? 100 : niceMax(Math.max(1, ...series.flatMap((s) => s.values.filter((v): v is number => v !== null))));
   const x = (i: number) => (n <= 1 ? (PAD.left + W - PAD.right) / 2 : PAD.left + (i * (W - PAD.left - PAD.right)) / (n - 1));
   const y = (v: number) => H - PAD.bottom - (Math.max(0, Math.min(top, v)) / top) * (H - PAD.top - PAD.bottom);
@@ -60,7 +61,7 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
 
   const readout = (i: number) => say("Week of {date}: {values}", { date: weekLabel(weeks[i], say), values: series.map((s) => {
     const v = s.values[i];
-    return s.name + " " + (v === null ? say("no data") : v + suffix);
+    return say.known(s.name) + " " + (v === null ? say("no data") : valueText(v));
   }).join(", ") });
 
   function keys(e: React.KeyboardEvent) {
@@ -72,10 +73,10 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
     setActive(to < 0 ? null : to);
   }
 
-  const summary = title + ". " + series.map((s, i) => {
+  const summary = say.known(title) + ". " + series.map((s, i) => {
     const last = [...s.values].reverse().find((v) => v !== null);
-    const seen = { name: s.name, n: withData[i], total: n };
-    return last === undefined ? say("{name}: {n} of {total} weeks with data", seen) : say("{name}: {n} of {total} weeks with data, latest {last}", { ...seen, last: last + suffix });
+    const seen = { name: say.known(s.name), n: withData[i], total: n };
+    return last === undefined ? say("{name}: {n} of {total} weeks with data", seen) : say("{name}: {n} of {total} weeks with data, latest {last}", { ...seen, last: valueText(last) });
   }).join("; ") + ".";
   const step = n <= 1 ? W : (W - PAD.left - PAD.right) / (n - 1);
 
@@ -93,7 +94,7 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
           </li>
         ))}
       </ul>
-      <div className="linechart-frame" tabIndex={0} role="group" aria-label={say("{title}. Use the left and right arrow keys to read each week.", { title })}
+      <div className="linechart-frame" tabIndex={0} role="group" aria-label={say("{title}. Use the left and right arrow keys to read each week.", { title: say.known(title) })}
            onKeyDown={keys} onBlur={() => setActive(null)} onMouseLeave={() => setActive(null)}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} focusable="false" className="linechart-svg">
           {ticks.map((t) => (
@@ -133,13 +134,13 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
         <summary>{say("Show the numbers")}</summary>
         <div className="table-scroll" tabIndex={0} role="region" aria-labelledby={id}>
           <table>
-            <caption id={id} className="sr-only">{say("{title}, one row per week", { title })}</caption>
+            <caption id={id} className="sr-only">{say("{title}, one row per week", { title: say.known(title) })}</caption>
             <thead><tr><th scope="col">{say("Week of")}</th>{series.map((s) => <th key={s.name} scope="col" className="num">{say.known(s.name)}</th>)}</tr></thead>
             <tbody>
               {weeks.map((w, i) => (
                 <tr key={w}>
                   <th scope="row">{weekLabel(w, say)}</th>
-                  {series.map((s) => <td key={s.name} className="num">{s.values[i] === null ? "–" : s.values[i] + suffix}</td>)}
+                  {series.map((s) => <td key={s.name} className="num">{s.values[i] === null ? "–" : valueText(s.values[i] as number)}</td>)}
                 </tr>
               ))}
             </tbody>

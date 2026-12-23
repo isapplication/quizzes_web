@@ -1,3 +1,5 @@
+import { pageTag } from "./pageTag";
+
 /** Gap 63: SCIM provisioning page helpers. The Quiz API makes and checks the tokens; these only shape what the admin reads. */
 export interface ScimToken { tokenId: string; label: string; createdAt: string; lastUsedAt: string | null; revokedAt: string | null; token?: string | null }
 export interface ScimOverview { path: string; tokens: ScimToken[] }
@@ -24,5 +26,5 @@ export function tokenProblem(label: string, tokens: ScimToken[]): string | null 
 
 export function tokenState(t: ScimToken): string {
   if (t.revokedAt) return "Revoked";
-  return t.lastUsedAt ? "Last used " + new Date(t.lastUsedAt).toLocaleString() : "Never used";
+  return t.lastUsedAt ? "Last used " + new Date(t.lastUsedAt).toLocaleString(pageTag()) : "Never used";
 }

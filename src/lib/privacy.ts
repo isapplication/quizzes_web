@@ -13,14 +13,6 @@ export interface Periods {
   eraseAfterDays: number;
 }
 
-/** When a student will be erased, as "on 15 Dec 2026"; "soon" when the date is unknown. */
-export function erasureLabel(eraseAfter: string | null | undefined, locale?: string): string {
-  if (!eraseAfter) return "soon";
-  const d = new Date(eraseAfter);
-  if (Number.isNaN(d.getTime())) return "soon";
-  return "on " + d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
-}
-
 /** The export's file name: the student's name in plain letters and digits, and the date. */
 export function studentDataFileName(name: string, today: Date = new Date()): string {
   const plain = name.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-")
@@ -36,7 +28,9 @@ export function readPeriod(raw: string, max: number, unit: "days" | "months"): {
   const t = raw.trim();
   if (t === "") return { value: null };
   const n = Number(t);
-  if (!Number.isInteger(n) || n < 1 || n > max) return { error: `Choose 1 to ${max} ${unit}, or leave it empty for ${max}.` };
+  if (!Number.isInteger(n) || n < 1 || n > max) {
+    return { error: unit === "days" ? `Choose 1 to ${max} days, or leave it empty for ${max}.` : `Choose 1 to ${max} months, or leave it empty for ${max}.` };
+  }
   return { value: n };
 }
 

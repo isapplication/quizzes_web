@@ -6,6 +6,7 @@ import { AnswerShape } from "@/components/AnswerShape";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { applyIcon, isSchoolAdmin, SchoolBrand, useMe } from "@/lib/me";
+import { useSay } from "@/lib/say";
 import { LoadingState, PageHeader } from "@/components/ui/States";
 
 type Kind = "logo" | "icon" | "terms" | "background";
@@ -31,6 +32,7 @@ export default function BrandPage() {
 }
 
 function Brand() {
+  const say = useSay();
   const me = useMe();
   const [brand, setBrand] = useState<SchoolBrand | null>(null);
   const [colors, setColors] = useState(DEFAULTS);
@@ -48,7 +50,7 @@ function Brand() {
   }, []);
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">Brand settings are for your school&apos;s IS Quiz admins.</div>;
+    return <div className="alert alert-danger">{say("Brand settings are for your school's IS Quiz admins.")}</div>;
   }
 
   async function run(label: string, work: () => Promise<SchoolBrand>, done: string) {
@@ -88,39 +90,36 @@ function Brand() {
 
   return (
     <div className="stack">
-      <PageHeader title="Brand settings"
-                  description={<>Make IS Quiz look like {me.school.name}. Teachers and students see your logo, icon, colours
-                    and terms on every page and on your school&apos;s sign-in page.</>} />
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {saved && <div className="alert alert-success" role="status">{saved}</div>}
-      {!brand && !error && <LoadingState rows={5} label="Loading brand settings" />}
+      <PageHeader title={say("Brand settings")}
+                  description={<>{say("Make IS Quiz look like {name}. Teachers and students see your logo, icon, colours and terms on every page and on your school's sign-in page.", { name: me.school.name })}</>} />
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {saved && <div className="alert alert-success" role="status">{say.known(saved)}</div>}
+      {!brand && !error && <LoadingState rows={5} label={say("Loading brand settings")} />}
 
       {brand && (
         <div className="brand-grid">
           <div className="stack">
             {FILES.map((f) => (
-              <FileCard key={f.kind} title={f.title} hint={f.hint} accept={f.accept} url={url(f.kind)}
+              <FileCard key={f.kind} title={say.known(f.title)} hint={say.known(f.hint)} accept={f.accept} url={url(f.kind)}
                         kind={f.kind} termsName={brand.termsName} busy={busy === f.kind}
                         onPick={(file) => upload(f.kind, file)} onRemove={() => remove(f.kind)} />
             ))}
 
             <section className="card stack" aria-labelledby="colours-title">
-              <h2 id="colours-title" className="brand-h2">Colours</h2>
+              <h2 id="colours-title" className="brand-h2">{say("Colours")}</h2>
               <div className="colour-row">
-                <Colour label="Main colour" hint="Buttons and links" value={colors.primary}
+                <Colour label={say("Main colour")} hint={say("Buttons and links")} value={colors.primary}
                         onChange={(v) => setColors({ ...colors, primary: v })} />
-                <Colour label="Top bar colour" hint="Top bar and headings" value={colors.secondary}
+                <Colour label={say("Top bar colour")} hint={say("Top bar and headings")} value={colors.secondary}
                         onChange={(v) => setColors({ ...colors, secondary: v })} />
-                <Colour label="Highlight colour" hint="Badges and highlights" value={colors.accent}
+                <Colour label={say("Highlight colour")} hint={say("Badges and highlights")} value={colors.accent}
                         onChange={(v) => setColors({ ...colors, accent: v })} />
               </div>
               <div className="row">
                 <button className="btn btn-primary" type="button" onClick={saveColors} disabled={busy !== null}>
-                  {busy === "colors" ? "Saving…" : "Save colours"}
+                  {busy === "colors" ? say("Saving…") : say("Save colours")}
                 </button>
-                <button className="btn btn-light" type="button" onClick={() => setColors(DEFAULTS)} disabled={busy !== null}>
-                  Back to IS Quiz colours
-                </button>
+                <button className="btn btn-light" type="button" onClick={() => setColors(DEFAULTS)} disabled={busy !== null}>{say("Back to IS Quiz colours")}</button>
               </div>
             </section>
           </div>
@@ -136,6 +135,7 @@ function FileCard(props: {
   title: string; hint: string; accept: string; url: string | null | undefined; kind: Kind; termsName: string | null;
   busy: boolean; onPick: (f: File) => void; onRemove: () => void;
 }) {
+  const say = useSay();
   const input = useRef<HTMLInputElement>(null);
   return (
     <section className="card brand-file">
@@ -148,10 +148,10 @@ function FileCard(props: {
         )}
       </div>
       <div className="brand-file-text">
-        <h2 className="brand-h2">{props.title}</h2>
-        <p className="hint">{props.hint}</p>
+        <h2 className="brand-h2">{say.known(props.title)}</h2>
+        <p className="hint">{say.known(props.hint)}</p>
         {props.kind === "terms" && props.url && (
-          <p><a href={props.url} target="_blank" rel="noopener">{props.termsName ?? "Terms.pdf"}</a></p>
+          <p><a href={props.url} target="_blank" rel="noopener">{props.termsName ?? say("Terms.pdf")}</a></p>
         )}
       </div>
       <div className="brand-file-actions">
@@ -162,12 +162,10 @@ function FileCard(props: {
                  if (file) props.onPick(file);
                }} />
         <button className="btn btn-primary" type="button" disabled={props.busy} onClick={() => input.current?.click()}>
-          {props.busy ? "Uploading…" : props.url ? "Replace" : "Upload"}
+          {props.busy ? say("Uploading…") : props.url ? say("Replace") : say("Upload")}
         </button>
         {props.url && (
-          <button className="btn btn-light" type="button" disabled={props.busy} onClick={props.onRemove}>
-            Remove
-          </button>
+          <button className="btn btn-light" type="button" disabled={props.busy} onClick={props.onRemove}>{say("Remove")}</button>
         )}
       </div>
     </section>
@@ -175,25 +173,27 @@ function FileCard(props: {
 }
 
 function Colour({ label, hint, value, onChange }: { label: string; hint: string; value: string; onChange: (v: string) => void }) {
+  const say = useSay();
   const id = "colour-" + label.toLowerCase().replace(/\W+/g, "-");
   return (
     <div className="colour">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{say.known(label)}</label>
       <div className="colour-input">
         <input id={id} type="color" value={value} onChange={(e) => onChange(e.target.value)} />
-        <input type="text" aria-label={label + " (hex)"} value={value} maxLength={7}
+        <input type="text" aria-label={say("{label} (hex)", { label })} value={value} maxLength={7}
                onChange={(e) => onChange(e.target.value)} />
       </div>
-      <p className="hint">{hint}</p>
+      <p className="hint">{say.known(hint)}</p>
     </div>
   );
 }
 
 /** How the school's pages will look with these colours and this logo. */
 function Preview({ name, logoUrl, colors, backgroundUrl }: { name: string; logoUrl: string | null; colors: typeof DEFAULTS; backgroundUrl: string | null }) {
+  const say = useSay();
   return (
-    <aside className="brand-preview" aria-label="Preview">
-      <p className="muted">Preview</p>
+    <aside className="brand-preview" aria-label={say("Preview")}>
+      <p className="muted">{say("Preview")}</p>
       <div className="preview-frame adm-preview"
            style={{ "--adm-primary": colors.primary, "--adm-secondary": colors.secondary, "--adm-accent": colors.accent } as React.CSSProperties}>
         <div className="preview-bar">
@@ -204,8 +204,8 @@ function Preview({ name, logoUrl, colors, backgroundUrl }: { name: string; logoU
           <strong>{name}</strong>
         </div>
         <div className="preview-body">
-          <h3>Grade 8 · Earth in Space</h3>
-          <span className="preview-chip">Live now</span>
+          <h3>{say("Grade 8 · Earth in Space")}</h3>
+          <span className="preview-chip">{say("Live now")}</span>
           <div className="preview-answers">
             {["Mercury", "Venus", "Earth", "Mars"].map((a, i) => (
               <div key={a} className={"demo-answer demo-a" + (i + 1)}>
@@ -214,17 +214,15 @@ function Preview({ name, logoUrl, colors, backgroundUrl }: { name: string; logoU
               </div>
             ))}
           </div>
-          <button type="button" className="btn adm-preview-button">
-            Host live game
-          </button>
-          <p><a href="#" className="adm-preview-link" onClick={(e) => e.preventDefault()}>A link in your colour</a></p>
+          <button type="button" className="btn adm-preview-button">{say("Host live game")}</button>
+          <p><a href="#" className="adm-preview-link" onClick={(e) => e.preventDefault()}>{say("A link in your colour")}</a></p>
         </div>
       </div>
       {backgroundUrl && (
         <>
-          <p className="muted adm-preview-gap">Behind a live game question</p>
+          <p className="muted adm-preview-gap">{say("Behind a live game question")}</p>
           <div className="preview-game" style={{ "--gl-background": `url("${backgroundUrl}")` } as React.CSSProperties}>
-            <div className="preview-game-card">Which planet is closest to the Sun?</div>
+            <div className="preview-game-card">{say("Which planet is closest to the Sun?")}</div>
           </div>
         </>
       )}

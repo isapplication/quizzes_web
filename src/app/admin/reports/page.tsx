@@ -11,6 +11,7 @@ import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError, downloadFile } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
 import { isSchoolAdmin, useMe } from "@/lib/me";
+import { useSay } from "@/lib/say";
 import { DATE_PRESETS, DatePreset, defaultRange, NEEDS_HELP_BELOW, percentTone, presetRange, rangeQuery, SchoolReport, withQuery } from "@/lib/reports";
 
 export default function SchoolReportsRoute() {
@@ -32,6 +33,7 @@ type SchoolTab = "usage" | "results";
 
 /** Usage and adoption first (who uses IS Quiz), then the results by class, teacher and grade. Arrow keys move between the tabs. */
 function SchoolTabs({ tab, setTab }: { tab: SchoolTab; setTab: (t: SchoolTab) => void }) {
+  const say = useSay();
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tabs: { id: SchoolTab; label: string }[] = [{ id: "usage", label: "Usage and adoption" }, { id: "results", label: "Results by class" }];
   function keys(e: React.KeyboardEvent, i: number) {
@@ -43,17 +45,18 @@ function SchoolTabs({ tab, setTab }: { tab: SchoolTab; setTab: (t: SchoolTab) =>
     refs.current[next.id]?.focus();
   }
   return (
-    <div className="tabs" role="tablist" aria-label="School report">
+    <div className="tabs" role="tablist" aria-label={say("School report")}>
       {tabs.map((t, i) => (
         <button key={t.id} id={"sc-tab-" + t.id} ref={(el) => { refs.current[t.id] = el; }} type="button" role="tab" aria-selected={tab === t.id}
                 aria-controls="sc-panel" tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? "active" : ""}
-                onClick={() => setTab(t.id)} onKeyDown={(e) => keys(e, i)}>{t.label}</button>
+                onClick={() => setTab(t.id)} onKeyDown={(e) => keys(e, i)}>{say.known(t.label)}</button>
       ))}
     </div>
   );
 }
 
 function SchoolReports() {
+  const say = useSay();
   const me = useMe();
   const router = useRouter();
   const params = useSearchParams();
@@ -105,50 +108,51 @@ function SchoolReports() {
   }
 
   if (!admin) {
-    return <div className="alert alert-danger" role="alert">Only school admins can see the school report. Teachers see their own classes under Reports.</div>;
+    return <div className="alert alert-danger" role="alert">{say("Only school admins can see the school report. Teachers see their own classes under Reports.")}</div>;
   }
 
   return (
     <div className="stack">
-      <PageHeader title="School reports"
-                  description="How IS Quiz is used across your school, and which classes are finding it hard."
+      <PageHeader title={say("School reports")}
+                  description={say("How IS Quiz is used across your school, and which classes are finding it hard.")}
                   action={tab === "results" && report && <div className="adm-header-actions">
-                    <button type="button" className="btn btn-light" onClick={() => download("csv")}><Download aria-hidden="true" />Download CSV</button>
-                    <button type="button" className="btn btn-light" onClick={() => download("xlsx")}><Download aria-hidden="true" />Download Excel</button>
+                    <button type="button" className="btn btn-light" onClick={() => download("csv")}><Download aria-hidden="true" />{say("Download CSV")}</button>
+                    <button type="button" className="btn btn-light" onClick={() => download("xlsx")}><Download aria-hidden="true" />{say("Download Excel")}</button>
                   </div>} />
-      <form className="report-filters" aria-label="Dates" onSubmit={(e) => e.preventDefault()}>
+      <form className="report-filters" aria-label={say("Dates")} onSubmit={(e) => e.preventDefault()}>
         <div className="date-presets">
           {DATE_PRESETS.map((p) => (
             <button key={p.value} type="button"
                     className={"btn btn-sm" + (activePreset() === p.value ? " btn-primary" : " btn-light")}
-                    onClick={() => pickPreset(p.value)}>{p.label}</button>
+                    onClick={() => pickPreset(p.value)}>{say.known(p.label)}</button>
           ))}
         </div>
         {activePreset() === "custom" && <>
-          <FloatingInput id="sc-from" label="From" type="date" floated value={from} max={to}
+          <FloatingInput id="sc-from" label={say("From")} type="date" floated value={from} max={to}
                          onChange={(e) => e.target.value && set({ from: e.target.value })} />
-          <FloatingInput id="sc-to" label="To" type="date" floated value={to} min={from}
+          <FloatingInput id="sc-to" label={say("To")} type="date" floated value={to} min={from}
                          onChange={(e) => e.target.value && set({ to: e.target.value })} />
         </>}
       </form>
       <SchoolTabs tab={tab} setTab={setTab} />
       {tab === "usage" && <div id="sc-panel" role="tabpanel" aria-labelledby="sc-tab-usage"><UsagePanel from={from} to={to} /></div>}
-      {tab === "results" && error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {tab === "results" && !report && !error && <LoadingState rows={5} label="Loading the school report" />}
+      {tab === "results" && error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {tab === "results" && !report && !error && <LoadingState rows={5} label={say("Loading the school report")} />}
       {tab === "results" && report && (
         <div id="sc-panel" role="tabpanel" aria-labelledby="sc-tab-results" className="stack">
           <div className="report-cards">
-            <div className="card"><span className="muted">Games finished</span><strong className="num">{report.totals.games}</strong></div>
-            <div className="card"><span className="muted">Assignments made</span><strong className="num">{report.totals.assignments}</strong></div>
-            <div className="card"><span className="muted">Active students</span><strong className="num">{report.totals.students}</strong></div>
-            <div className="card"><span className="muted">Accuracy</span><strong className="num">{report.totals.answers ? report.totals.percent + "%" : "–"}</strong></div>
+            <div className="card"><span className="muted">{say("Games finished")}</span><strong className="num">{report.totals.games}</strong></div>
+            <div className="card"><span className="muted">{say("Assignments made")}</span><strong className="num">{report.totals.assignments}</strong></div>
+            <div className="card"><span className="muted">{say("Active students")}</span><strong className="num">{report.totals.students}</strong></div>
+            <div className="card"><span className="muted">{say("Accuracy")}</span><strong className="num">{report.totals.answers ? report.totals.percent + "%" : "–"}</strong></div>
           </div>
 
           {report.classesBelow.length > 0 && (
             <div className="alert alert-warning" role="status">
               <TriangleAlert aria-hidden="true" />
               <span>
-                <strong>{report.classesBelow.length === 1 ? "1 class is" : report.classesBelow.length + " classes are"} under {NEEDS_HELP_BELOW}%:</strong>{" "}
+                <strong>{report.classesBelow.length === 1 ? say("1 class is under {percent}%:", { percent: NEEDS_HELP_BELOW })
+                  : say("{n} classes are under {percent}%:", { n: report.classesBelow.length, percent: NEEDS_HELP_BELOW })}</strong>{" "}
                 {report.classesBelow.map((c, i) => (
                   <span key={c}>{i > 0 && ", "}<Link href={"/teacher/reports?class=" + encodeURIComponent(c) + "&" + query}>{c}</Link></span>
                 ))}
@@ -158,19 +162,19 @@ function SchoolReports() {
 
           <section className="card stack" aria-labelledby="sc-classes-title">
             <div>
-              <h2 id="sc-classes-title">Classes</h2>
-              <p className="muted">Lowest accuracy first. Open a class to see its report.</p>
+              <h2 id="sc-classes-title">{say("Classes")}</h2>
+              <p className="muted">{say("Lowest accuracy first. Open a class to see its report.")}</p>
             </div>
             {report.classes.length === 0 ? (
-              <EmptyState icon={BarChart3} title="No class results in these days">Results appear when signed-in students of a class do a game or an assignment.</EmptyState>
+              <EmptyState icon={BarChart3} title={say("No class results in these days")}>{say("Results appear when signed-in students of a class do a game or an assignment.")}</EmptyState>
             ) : (
               <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="sc-classes">
                 <table className="sticky-head adm-table">
-                  <caption id="sc-classes" className="sr-only">Classes by accuracy, lowest first</caption>
+                  <caption id="sc-classes" className="sr-only">{say("Classes by accuracy, lowest first")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Class</th><th scope="col">Grade</th><th scope="col" className="num">Games and assignments</th>
-                      <th scope="col" className="num">Students</th><th scope="col" className="num">Answers</th><th scope="col">Accuracy</th>
+                      <th scope="col">{say("Class")}</th><th scope="col">{say("Grade")}</th><th scope="col" className="num">{say("Games and assignments")}</th>
+                      <th scope="col" className="num">{say("Students")}</th><th scope="col" className="num">{say("Answers")}</th><th scope="col">{say("Accuracy")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -178,11 +182,11 @@ function SchoolReports() {
                       <tr key={c.classCode}>
                         <th scope="row"><Link href={"/teacher/reports?class=" + encodeURIComponent(c.classCode) + "&" + query}>{c.name}</Link>{" "}
                           <span className="muted">{c.classCode}</span></th>
-                        <td>{c.grade === null ? "–" : gradeLabel(c.grade)}</td>
+                        <td>{c.grade === null ? "–" : gradeLabel(c.grade, say)}</td>
                         <td className="num">{c.sessions}</td>
                         <td className="num">{c.students}</td>
                         <td className="num">{c.answers}</td>
-                        <td><span className={"chip chip-" + percentTone(c.percent)}>{c.percent}%</span>{c.below && <> <span className="chip chip-danger">Under {NEEDS_HELP_BELOW}%</span></>}</td>
+                        <td><span className={"chip chip-" + percentTone(c.percent)}>{c.percent}%</span>{c.below && <> <span className="chip chip-danger">{say("Under {percent}%", { percent: NEEDS_HELP_BELOW })}</span></>}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -193,19 +197,19 @@ function SchoolReports() {
 
           <section className="card stack" aria-labelledby="sc-teachers-title">
             <div>
-              <h2 id="sc-teachers-title">Teachers</h2>
-              <p className="muted">Games and assignments by teacher in these days.</p>
+              <h2 id="sc-teachers-title">{say("Teachers")}</h2>
+              <p className="muted">{say("Games and assignments by teacher in these days.")}</p>
             </div>
             {report.teachers.length === 0 ? (
-              <EmptyState icon={BarChart3} title="No games or assignments in these days">Nothing was finished or made in this range.</EmptyState>
+              <EmptyState icon={BarChart3} title={say("No games or assignments in these days")}>{say("Nothing was finished or made in this range.")}</EmptyState>
             ) : (
               <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="sc-teachers">
                 <table className="sticky-head adm-table">
-                  <caption id="sc-teachers" className="sr-only">Use by teacher</caption>
+                  <caption id="sc-teachers" className="sr-only">{say("Use by teacher")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Teacher</th><th scope="col" className="num">Games</th><th scope="col" className="num">Assignments</th>
-                      <th scope="col" className="num">Students who answered</th>
+                      <th scope="col">{say("Teacher")}</th><th scope="col" className="num">{say("Games")}</th><th scope="col" className="num">{say("Assignments")}</th>
+                      <th scope="col" className="num">{say("Students who answered")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -223,22 +227,22 @@ function SchoolReports() {
           {report.grades.length > 0 && (
             <section className="card stack" aria-labelledby="sc-grades-title">
               <div>
-                <h2 id="sc-grades-title">Grades</h2>
-                <p className="muted">Use and accuracy by grade.</p>
+                <h2 id="sc-grades-title">{say("Grades")}</h2>
+                <p className="muted">{say("Use and accuracy by grade.")}</p>
               </div>
               <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="sc-grades">
                 <table className="adm-table">
-                  <caption id="sc-grades" className="sr-only">Use and accuracy by grade</caption>
+                  <caption id="sc-grades" className="sr-only">{say("Use and accuracy by grade")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Grade</th><th scope="col" className="num">Classes</th><th scope="col" className="num">Games and assignments</th>
-                      <th scope="col" className="num">Students</th><th scope="col">Accuracy</th>
+                      <th scope="col">{say("Grade")}</th><th scope="col" className="num">{say("Classes")}</th><th scope="col" className="num">{say("Games and assignments")}</th>
+                      <th scope="col" className="num">{say("Students")}</th><th scope="col">{say("Accuracy")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.grades.map((g) => (
                       <tr key={String(g.grade)}>
-                        <th scope="row">{g.grade === null ? "No grade" : gradeLabel(g.grade)}</th>
+                        <th scope="row">{g.grade === null ? say("No grade") : gradeLabel(g.grade, say)}</th>
                         <td className="num">{g.classes}</td><td className="num">{g.sessions}</td><td className="num">{g.students}</td>
                         <td><span className={"chip chip-" + percentTone(g.percent)}>{g.percent}%</span></td>
                       </tr>

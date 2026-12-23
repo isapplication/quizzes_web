@@ -43,9 +43,10 @@ export const COMMUNICATION_CHANGED = "quiz:communication-changed";
 function Shell({ children, wide }: { children: React.ReactNode; wide: boolean }) {
   const me = useMe();
   const unread = useUnread(!isConsoleSession(me));
-  // A student's or teacher's page speaks the language they chose; the school admin and platform pages are in English.
-  const teacher = me.role === "TEACHER";
-  const { locale } = useLocale({ applyToPage: teacher });
+  // Everyone's page speaks the language they chose; only the platform console is in English.
+  const path = usePathname() ?? "";
+  const translated = !isConsoleSession(me) && !path.startsWith("/platform");
+  const { locale } = useLocale({ applyToPage: translated });
   const main = <main id="main" className={wide ? "app-main wide" : "app-main"}>{children}</main>;
 
   if (isConsoleSession(me) || !isStaff(me)) {
@@ -65,7 +66,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
   }
 
   return (
-    <SayProvider locale={teacher ? locale : "en"} staff>
+    <SayProvider locale={translated ? locale : "en"} staff>
     <div className="app-shell">
       <SeasonalDecor />
       <SkipLink />
@@ -417,7 +418,7 @@ function UserMenu({ placement, variant, console = false }: { placement: "above" 
           <Link href="/account/notifications" onClick={close}>{say("Email notifications")}</Link>
         )}
         <Link href="/help" onClick={close}>{say("Help")}</Link>
-        {!console && me.role === "TEACHER" && <LanguagePicker locale={locale} onChange={setLocale} label={say("Language")} />}
+        {!console && <LanguagePicker locale={locale} onChange={setLocale} label={say("Language")} />}
         <hr className="user-menu-sep" />
         {!console && (
           <>

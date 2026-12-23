@@ -13,6 +13,8 @@ import {
 import { money } from "@/lib/aiStudio";
 import { isSchoolAdmin, useMe } from "@/lib/me";
 import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
+import { useSay } from "@/lib/say";
+import { pageTag } from "@/lib/pageTag";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 /** AI settings: the school admin's own AI provider key, model and monthly limit (byok-ai-contract.md, section 2). */
@@ -25,6 +27,7 @@ export default function AiSettingsPage() {
 }
 
 function AiSettingsView() {
+  const say = useSay();
   const me = useMe();
   const id = useId();
   const [confirm, confirmDialog] = useConfirm();
@@ -54,16 +57,15 @@ function AiSettingsView() {
   }, [me, load]);
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">AI settings are for your school&apos;s IS Quiz admins.</div>;
+    return <div className="alert alert-danger">{say("AI settings are for your school's IS Quiz admins.")}</div>;
   }
 
   const header = (
-    <PageHeader title="AI settings"
-                description={<>AI Studio, re-teach and class summaries use your own AI provider&apos;s key, under your
-                  account: your provider charges you directly for what your teachers use. Until a key is added, AI is off.</>} />
+    <PageHeader title={say("AI settings")}
+                description={<>{say("AI Studio, re-teach and class summaries use your own AI provider's key, under your account: your provider charges you directly for what your teachers use. Until a key is added, AI is off.")}</>} />
   );
-  if (loadError) return <div className="stack">{header}<ErrorState message={loadError} onRetry={load} /></div>;
-  if (!settings || !form) return <div className="stack">{header}<LoadingState rows={5} label="Loading AI settings" /></div>;
+  if (loadError) return <div className="stack">{header}<ErrorState message={say.known(loadError)} onRetry={load} /></div>;
+  if (!settings || !form) return <div className="stack">{header}<LoadingState rows={5} label={say("Loading AI settings")} /></div>;
 
   const provider = settings.providers.find((p) => p.id === form.provider);
   const keepKey = canKeepKey(settings, form, provider);
@@ -102,7 +104,7 @@ function AiSettingsView() {
       show(s);
       setTest(null);
       forgetAiStatus();
-      setNotice("AI settings saved. AI is on for " + me.school.name + ".");
+      setNotice(say("AI settings saved. AI is on for {name}.", { name: me.school.name }));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "IS Quiz could not save your AI settings. Please try again.");
     }
@@ -125,8 +127,7 @@ function AiSettingsView() {
   async function askRemove() {
     if (await confirm({
       title: "Remove your AI key?",
-      message: <>IS Quiz deletes the key and these settings. AI Studio, re-teach and class summaries switch off for
-        everyone in {me.school.name} until you add a key again. Quizzes already made stay.</>,
+      message: <>{say("IS Quiz deletes the key and these settings. AI Studio, re-teach and class summaries switch off for everyone in {name} until you add a key again. Quizzes already made stay.", { name: me.school.name })}</>,
       confirmLabel: "Remove",
       cancelLabel: "Keep it",
       danger: true,
@@ -142,7 +143,7 @@ function AiSettingsView() {
       forgetAiStatus();
       show(await api<AiSettings>("/api/v1/admin/ai"));
       setTest(null);
-      setNotice("Your AI key and settings are removed. AI is off for " + me.school.name + ".");
+      setNotice(say("Your AI key and settings are removed. AI is off for {name}.", { name: me.school.name }));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "IS Quiz could not remove your AI settings. Please try again.");
     }
@@ -157,8 +158,8 @@ function AiSettingsView() {
     try {
       show(await api<AiSettings>("/api/v1/admin/ai/enabled", { method: "PUT", body: { enabled } }));
       forgetAiStatus();
-      setNotice(enabled ? "AI is turned on for " + me.school.name + "."
-          : "AI is turned off for " + me.school.name + ". Your key is kept.");
+      setNotice(enabled ? say("AI is turned on for {name}.", { name: me.school.name })
+          : say("AI is turned off for {name}. Your key is kept.", { name: me.school.name }));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "IS Quiz could not change the AI switch. Please try again.");
     }
@@ -177,7 +178,7 @@ function AiSettingsView() {
     try {
       show(await api<AiSettings>("/api/v1/admin/ai/allowed-providers", { method: "PUT", body: { providers: next } }));
       setNotice(next.length === 0 ? "Every AI provider is allowed again."
-          : "AI settings is narrowed to " + next.map((p) => PROVIDER_NAMES[p]).join(", ") + ".");
+          : say("AI settings are narrowed to {names}.", { names: next.map((p) => PROVIDER_NAMES[p]).join(", ") }));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "IS Quiz could not change the allowed providers. Please try again.");
     }
@@ -187,82 +188,77 @@ function AiSettingsView() {
   return (
     <div className="stack">
       {header}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {notice && <div className="alert alert-success" role="status">{notice}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {notice && <div className="alert alert-success" role="status">{say.known(notice)}</div>}
 
       <section className="card stack" aria-labelledby={id + "-now"}>
         <div className="adm-section-head">
-          <h2 id={id + "-now"}>Current settings</h2>
+          <h2 id={id + "-now"}>{say("Current settings")}</h2>
           <span className={"chip " + (settings.configured && settings.enabled ? "chip-ok" : "chip-warn")}>
-            {settings.configured && settings.enabled ? "AI is on" : "AI is off"}
+            {settings.configured && settings.enabled ? say("AI is on") : say("AI is off")}
           </span>
         </div>
         {settings.configured && (
           <label className="check">
             <input type="checkbox" checked={settings.enabled} disabled={busy === "enabled"}
                    onChange={(e) => void toggleEnabled(e.target.checked)} />
-            <span>Turn AI on for {me.school.name}</span>
+            <span>{say("Turn AI on for {name}", { name: me.school.name })}</span>
           </label>
         )}
         {settings.configured ? (
           <dl className="detail-grid ai-details">
-            <dt>Provider · model</dt>
-            <dd>{providerModelText(settings.provider, settings.model)}</dd>
-            <dt>Key</dt>
-            <dd><span className="ai-key-mask">{maskedKey(settings.keyLast4)}</span></dd>
-            {settings.baseUrl && <><dt>Base URL</dt><dd className="ai-wrap">{settings.baseUrl}</dd></>}
-            <dt>Photos of notes</dt>
-            <dd>{settings.vision ? "Allowed: this model reads pictures" : "Not offered: test the key to check whether this model reads pictures"}</dd>
-            <dt>PDFs</dt>
-            <dd>{settings.pdf ? "Allowed" : "Not offered"}</dd>
-            <dt>Spent this month</dt>
-            <dd>{money(Number(settings.spentThisMonthUsd ?? 0))} <span className="muted">(an estimate; your provider&apos;s bill is the real figure)</span></dd>
-            <dt>Monthly limit</dt>
-            <dd>{settings.monthlyLimitUsd != null ? "$" + Number(settings.monthlyLimitUsd).toFixed(2) : "No monthly limit set"}</dd>
+            <dt>{say("Provider · model")}</dt>
+            <dd>{say.known(providerModelText(settings.provider, settings.model))}</dd>
+            <dt>{say("Key")}</dt>
+            <dd><span className="ai-key-mask">{say.known(maskedKey(settings.keyLast4))}</span></dd>
+            {settings.baseUrl && <><dt>{say("Base URL")}</dt><dd className="ai-wrap">{settings.baseUrl}</dd></>}
+            <dt>{say("Photos of notes")}</dt>
+            <dd>{settings.vision ? say("Allowed: this model reads pictures") : say("Not offered: test the key to check whether this model reads pictures")}</dd>
+            <dt>{say("PDFs")}</dt>
+            <dd>{settings.pdf ? say("Allowed") : say("Not offered")}</dd>
+            <dt>{say("Spent this month")}</dt>
+            <dd>{money(Number(settings.spentThisMonthUsd ?? 0))} <span className="muted">{say("(an estimate; your provider's bill is the real figure)")}</span></dd>
+            <dt>{say("Monthly limit")}</dt>
+            <dd>{settings.monthlyLimitUsd != null ? "$" + Number(settings.monthlyLimitUsd).toFixed(2) : say("No monthly limit set")}</dd>
             {settings.consentByName && (
-              <><dt>Agreed by</dt><dd>{settings.consentByName}{settings.consentAt && ", " + new Date(settings.consentAt).toLocaleString()}</dd></>
+              <><dt>{say("Agreed by")}</dt><dd>{settings.consentByName}{settings.consentAt && ", " + new Date(settings.consentAt).toLocaleString(pageTag())}</dd></>
             )}
             {settings.updatedByName && (
-              <><dt>Last changed by</dt><dd>{settings.updatedByName}{settings.updatedAt && ", " + new Date(settings.updatedAt).toLocaleString()}</dd></>
+              <><dt>{say("Last changed by")}</dt><dd>{settings.updatedByName}{settings.updatedAt && ", " + new Date(settings.updatedAt).toLocaleString(pageTag())}</dd></>
             )}
           </dl>
         ) : (
-          <p>
-            No AI provider key yet, so AI Studio, re-teach and class summaries are off for your teachers. Choose a
-            provider below and paste your API key to switch them on.
-          </p>
+          <p>{say("No AI provider key yet, so AI Studio, re-teach and class summaries are off for your teachers. Choose a provider below and paste your API key to switch them on.")}</p>
         )}
       </section>
 
       {settings.workspaceKind === "SCHOOL" && (
         <section className="card stack" aria-labelledby={id + "-allowed"}>
-          <h2 id={id + "-allowed"}>Allowed AI providers</h2>
-          <p className="muted">
-            Narrow which provider AI settings may be saved with. Leave every box unticked to allow any of them.
-          </p>
+          <h2 id={id + "-allowed"}>{say("Allowed AI providers")}</h2>
+          <p className="muted">{say("Narrow which provider AI settings may be saved with. Leave every box unticked to allow any of them.")}</p>
           {(Object.keys(PROVIDER_NAMES) as ProviderId[]).map((pid) => (
             <label key={pid} className="check">
               <input type="checkbox" checked={settings.allowedProviders.includes(pid)} disabled={busy === "allowed"}
                      onChange={(e) => void toggleAllowed(pid, e.target.checked)} />
-              <span>{PROVIDER_NAMES[pid]}</span>
+              <span>{say.known(PROVIDER_NAMES[pid])}</span>
             </label>
           ))}
         </section>
       )}
 
       <form className="card stack" onSubmit={save} noValidate aria-labelledby={id + "-form"}>
-        <h2 id={id + "-form"}>{settings.configured ? "Change your AI provider" : "Add your AI provider"}</h2>
+        <h2 id={id + "-form"}>{settings.configured ? say("Change your AI provider") : say("Add your AI provider")}</h2>
 
         <fieldset className="ai-providers">
-          <legend>AI provider</legend>
+          <legend>{say("AI provider")}</legend>
           <div className="ai-provider-cards">
             {settings.providers.map((p) => (
               <label key={p.id} className="ai-provider-card">
                 <input type="radio" name="provider" value={p.id} checked={form.provider === p.id}
                        aria-describedby={id + "-help-" + p.id} onChange={() => pickProvider(p.id)} />
                 <span className="ai-provider-text">
-                  <strong>{p.name}</strong>
-                  <span className="hint" id={id + "-help-" + p.id}>{p.help}</span>
+                  <strong>{say.known(p.name)}</strong>
+                  <span className="hint" id={id + "-help-" + p.id}>{say.known(p.help)}</span>
                 </span>
               </label>
             ))}
@@ -271,59 +267,59 @@ function AiSettingsView() {
 
         {provider?.needsBaseUrl && (
           <div className="field">
-            <FloatingInput id={id + "-base"} label="Base URL" type="url" inputMode="url" value={form.baseUrl}
+            <FloatingInput id={id + "-base"} label={say("Base URL")} type="url" inputMode="url" value={form.baseUrl}
                            maxLength={500} autoComplete="off" spellCheck={false}
                            aria-describedby={id + "-base-hint"} onChange={(e) => update({ baseUrl: e.target.value })} />
-            <p className="hint" id={id + "-base-hint"}>The provider&apos;s OpenAI-compatible address. It must start with https:// and be on the public internet.</p>
+            <p className="hint" id={id + "-base-hint"}>{say("The provider's OpenAI-compatible address. It must start with https:// and be on the public internet.")}</p>
           </div>
         )}
 
         <div className="form-grid">
           {provider && provider.models.length > 0 && (
             <div className="field">
-              <FloatingSelect id={id + "-model"} label="Model" value={form.modelChoice}
+              <FloatingSelect id={id + "-model"} label={say("Model")} value={form.modelChoice}
                               aria-describedby={id + "-price"} onChange={(e) => update({ modelChoice: e.target.value })}>
                 {provider.models.map((m) => (
-                  <option key={m.id} value={m.id}>{m.name}{m.recommended ? " (recommended)" : ""}</option>
+                  <option key={m.id} value={m.id}>{m.name}{m.recommended ? " " + say("(recommended)") : ""}</option>
                 ))}
-                <option value={OTHER_MODEL}>Other model ID…</option>
+                <option value={OTHER_MODEL}>{say("Other model ID…")}</option>
               </FloatingSelect>
               <p className="hint" id={id + "-price"}>
-                {selected ? priceText(selected) ?? "No price estimate for this model." : "Type the model ID your provider gives it."}
+                {selected ? priceText(selected, say) ?? say("No price estimate for this model.") : say("Type the model ID your provider gives it.")}
               </p>
             </div>
           )}
           {(!provider || provider.models.length === 0 || form.modelChoice === OTHER_MODEL) && (
             <div className="field">
-              <FloatingInput id={id + "-other"} label={provider && provider.models.length > 0 ? "Other model ID" : "Model ID"}
+              <FloatingInput id={id + "-other"} label={provider && provider.models.length > 0 ? say("Other model ID") : say("Model ID")}
                              type="text" value={form.otherModel} maxLength={80} autoComplete="off"
                              spellCheck={false} autoCapitalize="off" aria-describedby={id + "-other-hint"}
                              onChange={(e) => update({ otherModel: e.target.value })} />
-              <p className="hint" id={id + "-other-hint"}>Exactly as your provider writes it, for example gpt-5-mini. Letters, digits and . _ : / @ - only.</p>
+              <p className="hint" id={id + "-other-hint"}>{say("Exactly as your provider writes it, for example gpt-5-mini. Letters, digits and . _ : / @ - only.")}</p>
             </div>
           )}
         </div>
 
         {provider && provider.models.some((m) => priceText(m)) && (
           <details className="ai-prices">
-            <summary>Estimated prices per million tokens</summary>
+            <summary>{say("Estimated prices per million tokens")}</summary>
             <ul>
               {provider.models.filter((m) => priceText(m)).map((m) => (
-                <li key={m.id}><strong>{m.name}</strong>{m.recommended && " (recommended)"}: {priceText(m)}</li>
+                <li key={m.id}><strong>{m.name}</strong>{m.recommended && " " + say("(recommended)")}: {priceText(m, say)}</li>
               ))}
             </ul>
-            <p className="hint">Estimates only: your provider&apos;s own prices and bill are what you pay.</p>
+            <p className="hint">{say("Estimates only: your provider's own prices and bill are what you pay.")}</p>
           </details>
         )}
 
         <div className="field">
-          <span className="field-label" id={id + "-key-label"}>API key</span>
+          <span className="field-label" id={id + "-key-label"}>{say("API key")}</span>
           {!showKeyInput ? (
             <div className="row ai-key-saved" aria-labelledby={id + "-key-label"} role="group">
-              <span className="ai-key-mask">{maskedKey(settings.keyLast4)}</span>
-              <button type="button" className="btn btn-light" onClick={() => setReplacing(true)}>Replace</button>
+              <span className="ai-key-mask">{say.known(maskedKey(settings.keyLast4))}</span>
+              <button type="button" className="btn btn-light" onClick={() => setReplacing(true)}>{say("Replace")}</button>
               <button type="button" className="btn btn-light" disabled={busy !== null}
-                      onClick={askRemove}>Remove<span className="sr-only"> the saved key</span></button>
+                      onClick={askRemove}><span aria-hidden="true">{say("Remove")}</span><span className="sr-only">{say("Remove the saved key")}</span></button>
             </div>
           ) : (
             <>
@@ -331,52 +327,49 @@ function AiSettingsView() {
                      autoCapitalize="off" maxLength={500} aria-labelledby={id + "-key-label"} aria-describedby={id + "-key-hint"}
                      onChange={(e) => update({ apiKey: e.target.value })} />
               <p className="hint" id={id + "-key-hint"}>
-                {provider?.keyHint} IS Quiz stores it encrypted and never shows it again, only its last 4 characters.
-              </p>
+                {say.known(provider?.keyHint)}{" "}{say("IS Quiz stores it encrypted and never shows it again, only its last 4 characters.")}</p>
               {keepKey && replacing && (
                 <div>
-                  <button type="button" className="btn btn-light" onClick={() => { setReplacing(false); update({ apiKey: "" }); }}>
-                    Keep the saved key
-                  </button>
+                  <button type="button" className="btn btn-light" onClick={() => { setReplacing(false); update({ apiKey: "" }); }}>{say("Keep the saved key")}</button>
                 </div>
               )}
             </>
           )}
           {savedHere && !keepKey && settings.keyLast4 && (
-            <p className="hint">The base URL changed, so paste the key again.</p>
+            <p className="hint">{say("The base URL changed, so paste the key again.")}</p>
           )}
         </div>
 
         <div className="row">
           <button type="button" className="btn btn-light" onClick={runTest} disabled={busy !== null || !canTest}
                   aria-describedby={id + "-test-hint"}>
-            {busy === "test" ? "Testing…" : "Test key"}
+            {busy === "test" ? say("Testing…") : say("Test key")}
           </button>
           <span className="hint" id={id + "-test-hint"}>
-            {form.apiKey.trim() ? "Tests the key you typed, with this model, without saving it."
-              : canTest ? "Tests your saved settings." : "Paste a key to test it."}
+            {form.apiKey.trim() ? say("Tests the key you typed, with this model, without saving it.")
+              : canTest ? say("Tests your saved settings.") : say("Paste a key to test it.")}
           </span>
         </div>
         {test && (
           <div className={"alert " + (test.ok ? "alert-success" : "alert-warning")} role="status">
-            {test.ok && <strong>The key works. </strong>}
-            {test.message}
+            {test.ok && <strong>{say("The key works.")}{" "}</strong>}
+            {say.known(test.message)}
             {test.ok && (
-              <> {test.vision ? " Photos of notes can be used." : " This model doesn't read pictures, so photos of notes won't be offered."}
-                {test.pdf ? "" : " PDFs won't be offered."}</>
+              <> {test.vision ? " " + say("Photos of notes can be used.") : " " + say("This model doesn't read pictures, so photos of notes won't be offered.")}
+                {test.pdf ? "" : " " + say("PDFs won't be offered.")}</>
             )}
           </div>
         )}
 
         <fieldset className="ai-limit">
-          <legend>Monthly spending limit (optional)</legend>
+          <legend>{say("Monthly spending limit (optional)")}</legend>
           <label className="check">
             <input type="checkbox" checked={form.limitOn} onChange={(e) => update({ limitOn: e.target.checked })} />
-            <span>Set a monthly limit</span>
+            <span>{say("Set a monthly limit")}</span>
           </label>
           {form.limitOn && (
             <div className="field ai-limit-field">
-              <label htmlFor={id + "-limit"}>Limit in US dollars</label>
+              <label htmlFor={id + "-limit"}>{say("Limit in US dollars")}</label>
               <div className="ai-money-input">
                 <span aria-hidden="true">$</span>
                 <input id={id + "-limit"} type="number" inputMode="decimal" min={LIMIT_MIN} max={LIMIT_MAX} step={1}
@@ -385,24 +378,20 @@ function AiSettingsView() {
             </div>
           )}
           <p className="hint" id={id + "-limit-hint"}>
-            {form.limitOn ? "From $1 to $10,000. When it is reached, AI stops until the 1st of next month. " : "Off: AI keeps working whatever it costs. "}
-            Spent this month: {money(Number(settings.spentThisMonthUsd ?? 0))} (an estimate).
-          </p>
+            {form.limitOn ? say("From $1 to $10,000. When it is reached, AI stops until the 1st of next month.") + " " : say("Off: AI keeps working whatever it costs.") + " "}{say("Spent this month: {amount} (an estimate).", { amount: money(Number(settings.spentThisMonthUsd ?? 0)) })}</p>
         </fieldset>
 
         <label className="check ai-consent">
           <input type="checkbox" checked={form.consent} required onChange={(e) => update({ consent: e.target.checked })} />
-          <span>{consentText(provider?.name ?? "your AI provider")}</span>
+          <span>{say.known(consentText(provider?.name ?? "your AI provider"))}</span>
         </label>
 
         <div className="row">
           <button type="submit" className="btn btn-primary" disabled={busy !== null}>
-            {busy === "save" ? "Saving…" : "Save"}
+            {busy === "save" ? say("Saving…") : say("Save")}
           </button>
           {settings.configured && (
-            <button type="button" className="btn btn-light" disabled={busy !== null} onClick={askRemove}>
-              Remove AI settings
-            </button>
+            <button type="button" className="btn btn-light" disabled={busy !== null} onClick={askRemove}>{say("Remove AI settings")}</button>
           )}
         </div>
       </form>

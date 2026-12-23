@@ -5,6 +5,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { ARCADE_GAMES, GAME_WORDS } from "@/lib/arcade";
 import { isSchoolAdmin, useMe } from "@/lib/me";
+import { useSay } from "@/lib/say";
 import { LoadingState, PageHeader } from "@/components/ui/States";
 
 export default function ArcadeGamesPage() {
@@ -24,6 +25,7 @@ interface Allowed {
  * None (questions only) is always offered and is not a choice here.
  */
 function ArcadeGames() {
+  const say = useSay();
   const me = useMe();
   const [data, setData] = useState<Allowed | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +39,7 @@ function ArcadeGames() {
   }, [me]);
 
   if (!isSchoolAdmin(me)) {
-    return <div className="alert alert-danger">Arcade games are a choice for your school&apos;s Quiz admins.</div>;
+    return <div className="alert alert-danger">{say("Arcade games are a choice for your school's Quiz admins.")}</div>;
   }
 
   async function toggle(game: string, on: boolean) {
@@ -59,23 +61,20 @@ function ArcadeGames() {
 
   return (
     <div className="stack">
-      <PageHeader title="Arcade games" />
-      <p className="muted">
-        Switch an arcade game off to take it out of the game list for new assignments and for students&apos; own practice.
-        &quot;None, questions only&quot; is always there, so the quiz still works with every game off.
-      </p>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!data && !error && <LoadingState rows={2} label="Loading the arcade games" />}
+      <PageHeader title={say("Arcade games")} />
+      <p className="muted">{say("Switch an arcade game off to take it out of the game list for new assignments and for students' own practice. \"None, questions only\" is always there, so the quiz still works with every game off.")}</p>
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {!data && !error && <LoadingState rows={2} label={say("Loading the arcade games")} />}
       {data && (
         <div className="card stack">
           {ARCADE_GAMES.map((g) => (
             <label key={g} className="check">
               <input type="checkbox" checked={data.games.includes(g)} disabled={busy}
                      onChange={(e) => toggle(g, e.target.checked)} />
-              <span>{GAME_WORDS[g].title}</span>
+              <span>{say.known(GAME_WORDS[g].title)}</span>
             </label>
           ))}
-          {saved && <p className="muted" role="status">Saved.</p>}
+          {saved && <p className="muted" role="status">{say("Saved.")}</p>}
         </div>
       )}
     </div>
