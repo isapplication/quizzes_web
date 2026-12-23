@@ -18,7 +18,9 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // Our own pages only: paper cards are read with the camera, and students record spoken or filmed answers.
+          // On every page, because moving between pages keeps the rules of the page that was opened first.
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
         ],
       },
       // A student's profile page is never public: no search engine lists it and no browser or proxy keeps it.

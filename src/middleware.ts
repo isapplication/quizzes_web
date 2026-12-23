@@ -33,6 +33,8 @@ export function middleware(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
+    // A recording a student has just made plays from the browser's own memory (blob:) before it is sent.
+    "media-src 'self' blob:",
     // A slide's video (part 2g): YouTube's privacy-enhanced player only, never another site.
     `frame-src ${frameSrc}`,
     `connect-src 'self' ${connect.join(" ")}`.trim(),
