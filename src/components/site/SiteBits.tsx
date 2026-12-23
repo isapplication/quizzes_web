@@ -4,7 +4,7 @@ import {
   Accessibility, ChartColumn, ListChecks, MonitorPlay, NotebookPen, Printer, School, Sparkles,
 } from "lucide-react";
 import { AnswerShape } from "@/components/AnswerShape";
-import { FEATURE_GROUPS, LIVE_MODES, QUESTION_TYPE_NAMES, type GroupIcon } from "@/lib/siteFeatures";
+import { CONSENT_GAME_COUNT, FEATURE_GROUPS, GAME_MODE_COUNT, LIVE_MODES, QUESTION_TYPE_NAMES, type GroupIcon } from "@/lib/siteFeatures";
 
 /** Building blocks the three public pages share. Server components: no state, no effects. */
 
@@ -186,5 +186,15 @@ export function Band({ title, text, primary, secondary, children }: {
       </div>
       <div className="joinbox">{children}</div>
     </div>
+  );
+}
+
+/** Under a ModeGrid headed with the full count: where the rest are, and that they need a yes. */
+export function ConsentModesNote() {
+  return (
+    <p className="muted after-grid">
+      These {LIVE_MODES.length} are open to every class. The other {CONSENT_GAME_COUNT} are consent games: your school
+      switches them on, and each student needs a yes. <Link href="/games#consent">See all {GAME_MODE_COUNT}</Link>.
+    </p>
   );
 }

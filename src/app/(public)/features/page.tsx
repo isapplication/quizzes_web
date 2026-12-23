@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AiShot, Band, Looks, ModeGrid, OasisShot, ReportShot, TYPES, TypeChip } from "@/components/site/SiteBits";
-import { LIVE_MODES, QUESTION_TYPE_NAMES } from "@/lib/siteFeatures";
+import { AiShot, Band, Looks, ConsentModesNote, ModeGrid, OasisShot, ReportShot, TYPES, TypeChip } from "@/components/site/SiteBits";
+import { GAME_MODE_COUNT, QUESTION_TYPE_NAMES } from "@/lib/siteFeatures";
 
 export const metadata: Metadata = {
   title: "Features",
-  description: LIVE_MODES.length + " ways to host a live game, " + QUESTION_TYPE_NAMES.length + " question types, AI that drafts but never publishes, homework that grows an oasis, and reports a teacher can act on.",
+  description: GAME_MODE_COUNT + " ways to host a live game, " + QUESTION_TYPE_NAMES.length + " question types, AI that drafts but never publishes, homework that grows an oasis, and reports a teacher can act on.",
 };
 
 /** Everything the product does, in the same system as the home page. */
@@ -17,7 +17,7 @@ export default function Features() {
           <div>
             <p className="kicker"><i />Features</p>
             <h1>Everything a class needs to <em>play and learn</em></h1>
-            <p className="lead">{LIVE_MODES.length} ways to host, {QUESTION_TYPE_NAMES.length} question types, AI that drafts but never publishes, homework that grows an oasis, reports a teacher can act on. All of it in a school&apos;s own colours.</p>
+            <p className="lead">{GAME_MODE_COUNT} ways to host, {QUESTION_TYPE_NAMES.length} question types, AI that drafts but never publishes, homework that grows an oasis, reports a teacher can act on. All of it in a school&apos;s own colours.</p>
             <div className="cta"><Link className="btn btn-gold btn-big" href="/sign-up/teacher">Sign up free</Link><Link className="btn btn-ghost btn-big" href="#modes">Game modes</Link></div>
           </div>
           <Looks />
@@ -26,8 +26,9 @@ export default function Features() {
 
       <section id="modes">
         <div className="wrap">
-          <div className="sec-head"><span className="eyebrow">Live modes</span><h2>{LIVE_MODES.length} ways to host a live game</h2><p>Pick the mode when you host. Every card says what it trains, its ideal time and who plays.</p></div>
+          <div className="sec-head"><span className="eyebrow">Live modes</span><h2>{GAME_MODE_COUNT} ways to host a live game</h2><p>Pick the mode when you host. Every card says what it trains, its ideal time and who plays.</p></div>
           <ModeGrid />
+          <ConsentModesNote />
           <div className="badges" style={{ marginTop: 20 }}>
             <div className="badge"><div><b>Confidence bets</b><span>150, 300 or 500 points on an answer you&apos;re sure of.</span></div></div>
             <div className="badge"><div><b>End by time or score</b><span>Late join, a pause on wrong answers, hidden correctness.</span></div></div>

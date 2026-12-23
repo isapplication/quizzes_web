@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { LIVE_MODES, QUESTION_TYPE_NAMES } from "@/lib/siteFeatures";
+import { GAME_MODE_COUNT, QUESTION_TYPE_NAMES } from "@/lib/siteFeatures";
 
 export const metadata: Metadata = {
   title: "Compare",
@@ -88,7 +88,7 @@ const SECTIONS: Section[] = [
 
 /** Where others are ahead. {@code planned}: it is on our roadmap page too, so the card may say so. */
 const THEY_LEAD: { title: string; text: string; planned: boolean }[] = [
-  { title: "Game mode count", text: "Blooket has 26 modes, Kahoot 17. We have " + LIVE_MODES.length + " and are building more.", planned: true },
+  { title: "Game mode count", text: "Blooket has 26 modes, Kahoot 17. We have " + GAME_MODE_COUNT + " and are building more.", planned: true },
   { title: "Avatar collections", text: "Blooket and Gimkit have deep avatar economies. Ours is small on purpose: XP, levels and cosmetic items from free prize packs.", planned: false },
   { title: "Desktop and mobile apps", text: "Kahoot and Wayground have native apps. We are web-only today.", planned: true },
   { title: "Interface languages", text: "Kahoot has 55+ languages. We support English, Arabic, Spanish and Hindi so far.", planned: true },

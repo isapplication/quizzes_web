@@ -2,18 +2,19 @@
  * What the public site says the product does, in one place.
  *
  * The home and features pages used to carry their own hand-typed counts ("six ways to play",
- * "sixteen ways to ask") and they drifted from the code: the server has eight game modes and
+ * "sixteen ways to ask") and they drifted from the code: the server had eight game modes and
  * nineteen question types. Everything the pages count now comes from here, and here it is derived
  * from the code that decides it (QTYPES in questionTypes.ts, GameMode in libs/scoring), so a new
  * mode or type cannot leave the site saying the old number. siteFeatures.test.ts holds that line.
  *
  * Pure data: no JSX, no imports from components, so the test reaches it with a relative path.
  */
+import { consentCategory } from "./consentGames";
 import { QTYPES, type QType } from "./questionTypes";
 
 /* ---------- live game modes ---------- */
 
-/** A way to host a live game. {@code mode} is the server's own GameMode name (libs/scoring/GameMode.java). */
+/** A way to host a live game that needs no consent. {@code mode} is the server's own GameMode name (libs/scoring/GameMode.java). */
 export interface LiveMode {
   mode: "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY" | "EXPLORE";
   name: string;
@@ -61,6 +62,13 @@ export const LIVE_MODES: LiveMode[] = [
     text: "Players walk an avatar around a tile map. Walking into a locked door fires a question for the whole class, and a correct class answer opens it. First to the exit ends the game.",
   },
 ];
+
+/** The live games that also need the school's switch and each student's yes. */
+export const CONSENT_GAME_COUNT = (["COMBAT", "TAKE", "DEDUCTION"] as const)
+  .reduce((n, c) => n + consentCategory(c).games.length, 0);
+
+/** Every way to host a live game: say {@link CONSENT_GAME_COUNT} beside it wherever only LIVE_MODES are drawn. */
+export const GAME_MODE_COUNT = LIVE_MODES.length + CONSENT_GAME_COUNT;
 
 /* ---------- question types ---------- */
 
@@ -121,7 +129,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     id: "live", icon: "live", title: "Run the lesson live",
     line: "A PIN on the board and the whole class answering, in whichever shape the lesson needs.",
     items: [
-      LIVE_MODES.length + " ways to host, from Classic to Explore",
+      GAME_MODE_COUNT + " ways to host; " + CONSENT_GAME_COUNT + " need your school's switch and each student's yes",
       "Confidence bets of 150, 300 or 500 points",
       "Four power-ups: cross out, star, safety net, more time",
       "Class pulse: who has missed the last few in a row",
@@ -238,7 +246,7 @@ export interface Stat {
 /** The at-a-glance numbers. The two that are counts come from the lists above, so they stay true. */
 export const STATS: Stat[] = [
   { n: "K–12", t: "Every grade, each with its own look, sound and pace" },
-  { n: String(LIVE_MODES.length), t: "Ways to host a live game, Classic to Explore" },
+  { n: String(GAME_MODE_COUNT), t: "Ways to host a live game, " + CONSENT_GAME_COUNT + " of them behind a school switch" },
   { n: String(QUESTION_TYPE_NAMES.length), t: "Question types, every one scored on the server" },
   { n: "4", t: "Languages, including right-to-left Arabic" },
   { n: "1 min", t: "From signing up to a PIN on the board" },

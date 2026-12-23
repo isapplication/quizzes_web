@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ModeGrid } from "@/components/site/SiteBits";
-import { LIVE_MODES } from "@/lib/siteFeatures";
+import { GAME_MODE_COUNT } from "@/lib/siteFeatures";
 import { FEATURE_HELP } from "@/lib/howToPlay";
 import { GAME_ROADMAP } from "@/lib/roadmap";
 
 export const metadata: Metadata = {
   title: "Games",
-  description: LIVE_MODES.length + " live game modes for every classroom. Classic speed rounds, team play, accuracy tests, collaborative building, and consent-gated games for older students.",
+  description: GAME_MODE_COUNT + " live game modes for every classroom. Classic speed rounds, team play, accuracy tests, collaborative building, and consent-gated games for older students.",
 };
 
 /** What each game really does, in short: the teacher's help (HOW_TO_PLAY) is the long form. No game targets a classmate. */
@@ -29,7 +29,7 @@ export default function Games() {
         <div className="wrap">
           <div>
             <p className="kicker"><i />Games</p>
-            <h1>{LIVE_MODES.length} ways to <em>play and learn</em></h1>
+            <h1>{GAME_MODE_COUNT} ways to <em>play and learn</em></h1>
             <p className="lead">Classic speed rounds, collaborative building, team relay, solo arcade, and consent-gated games for schools that want them. Every mode scores on the server, and every result lands in the report.</p>
             <div className="cta"><Link className="btn btn-gold btn-big" href="/sign-up/teacher">Sign up free</Link><Link className="btn btn-ghost btn-big" href="#consent">How consent works</Link></div>
           </div>

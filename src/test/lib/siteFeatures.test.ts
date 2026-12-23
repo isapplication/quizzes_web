@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   ACTIVITY_NAMES,
+  CONSENT_GAME_COUNT,
   FEATURE_GROUPS,
+  GAME_MODE_COUNT,
   LIVE_MODES,
   QUESTION_TYPE_NAMES,
   STATS,
 } from "../../lib/siteFeatures";
 import { QTYPES } from "../../lib/questionTypes";
+import { GAME_MODES } from "../../components/Stage";
+import { readFileSync } from "node:fs";
 
 /**
  * The public site used to carry hand-typed counts that drifted from the code: it said six ways to play when
@@ -35,13 +39,25 @@ describe("the public site's feature lists", () => {
     expect(modes).toHaveLength(8);
   });
 
+  it("counts every game a teacher can host, consent games included", () => {
+    expect(GAME_MODE_COUNT).toBe(GAME_MODES.length);
+    expect(GAME_MODE_COUNT).toBe(16);
+    expect(CONSENT_GAME_COUNT).toBe(8);
+  });
+
+  it("says the rest need a yes wherever only the open modes are drawn under the full count", () => {
+    for (const page of ["page.tsx", "features/page.tsx"]) {
+      expect(readFileSync("src/app/(public)/" + page, "utf8"), page).toMatch(/<ModeGrid \/>\s*<ConsentModesNote \/>/);
+    }
+  });
+
   it("draws exactly one mode as the stand-out card", () => {
     expect(LIVE_MODES.filter((m) => m.hot)).toHaveLength(1);
   });
 
   it("counts the modes and the question types from the lists themselves, never by hand", () => {
     const numbers = STATS.map((s) => s.n);
-    expect(numbers).toContain(String(LIVE_MODES.length));
+    expect(numbers).toContain(String(GAME_MODE_COUNT));
     expect(numbers).toContain(String(QUESTION_TYPE_NAMES.length));
   });
 

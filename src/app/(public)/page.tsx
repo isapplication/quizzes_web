@@ -5,16 +5,16 @@ import { FindSchool } from "@/components/FindSchool";
 import { JoinWithPin } from "@/components/JoinWithPin";
 import { LiveDemo } from "@/components/site/LiveDemo";
 import {
-  AiShot, Band, Faq, FeatureGroups, Looks, ModeGrid, OasisShot, ReportShot, Steps, TypeGrid,
+  AiShot, Band, Faq, FeatureGroups, Looks, ConsentModesNote, ModeGrid, OasisShot, ReportShot, Steps, TypeGrid,
 } from "@/components/site/SiteBits";
-import { ACTIVITY_NAMES, LIVE_MODES, QUESTION_TYPE_NAMES, STATS } from "@/lib/siteFeatures";
+import { ACTIVITY_NAMES, GAME_MODE_COUNT, QUESTION_TYPE_NAMES, STATS } from "@/lib/siteFeatures";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { absolute: BRAND.name + ": quizzes and live games for schools" },
   description:
     "Every lesson, a live game. A PIN on the board, the whole class on their phones, a podium at the end. "
-    + LIVE_MODES.length + " ways to host, " + QUESTION_TYPE_NAMES.length
+    + GAME_MODE_COUNT + " ways to host, " + QUESTION_TYPE_NAMES.length
     + " question types, reports a teacher can act on. Free for every teacher and student, Kindergarten to Grade 12.",
 };
 
@@ -197,10 +197,11 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">Live modes</span>
-            <h2>{LIVE_MODES.length} ways to host the same quiz</h2>
+            <h2>{GAME_MODE_COUNT} ways to host the same quiz</h2>
             <p>Pick the mode as you start. Every card says what it trains, how long it takes and what it needs.</p>
           </div>
           <ModeGrid />
+          <ConsentModesNote />
           <p className="muted after-grid">
             On any mode: confidence bets, power-ups, end by time or score, late join, a pause on wrong answers,
             hidden correctness, reactions, lobby music, a shared whiteboard, names hidden on the class screen, and
