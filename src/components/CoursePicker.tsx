@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
 import { asksGrades, byArea, gradesMissingCourse, initialSelection, MyCourses } from "@/lib/courses";
+import { useSay } from "@/lib/say";
 import { isIndependent, useMe } from "@/lib/me";
 
 type Step = "grades" | "courses";
@@ -22,6 +23,7 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
   /** Called with what was loaded, so a page can decide whether to show the picker at all. */
   onLoaded?: (mine: MyCourses) => void;
 }) {
+  const say = useSay();
   const me = useMe();
   const [mine, setMine] = useState<MyCourses | null>(null);
   const [step, setStep] = useState<Step>("courses");
@@ -95,7 +97,7 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
     if (!mine) return;
     const missing = gradesMissingCourse(mine, picked);
     if (missing.length > 0) {
-      setError("Choose at least one course for " + missing.map(gradeLabel).join(", ") + ".");
+      setError(say("Choose at least one course for {gradeLabel}.", { gradeLabel: missing.map((g) => gradeLabel(g, say)).join(", ") }));
       return;
     }
     setBusy(true);
@@ -111,8 +113,8 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
   if (mine && mine.schoolGrades.length === 0) {
     return (
       <div className="alert alert-warning">
-        {isIndependent(me) ? "Choose the grades you teach first, then pick your courses."
-          : "Your school's IS Quiz admin has not chosen the school's grades yet. Once they do, you can pick your grades and courses here."}
+        {isIndependent(me) ? say("Choose the grades you teach first, then pick your courses.")
+          : say("Your school's IS Quiz admin has not chosen the school's grades yet. Once they do, you can pick your grades and courses here.")}
       </div>
     );
   }
@@ -120,41 +122,38 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
   return (
     <section className="card stack course-picker" aria-labelledby="course-picker-title">
       {ask && (
-        <nav aria-label="Setup steps">
+        <nav aria-label={say("Setup steps")}>
           <ol className="setup-steps" role="list">
             <li aria-current={onGrades ? "step" : undefined} className={onGrades ? undefined : "done"}>
-              <span className="setup-num" aria-hidden="true">{onGrades ? "1" : "✓"}</span>
-              Your grades{!onGrades && <span className="sr-only"> (done)</span>}
+              <span className="setup-num" aria-hidden="true">{onGrades ? "1" : "✓"}</span>{say("Your grades")}{!onGrades && <span className="sr-only">{" "}{say("(done)")}</span>}
             </li>
             <li aria-current={onGrades ? undefined : "step"}>
-              <span className="setup-num" aria-hidden="true">2</span>
-              Your courses
-            </li>
+              <span className="setup-num" aria-hidden="true">2</span>{say("Your courses")}</li>
           </ol>
         </nav>
       )}
       <div>
         <h2 id="course-picker-title" ref={heading} tabIndex={-1} style={{ margin: 0 }}>
-          {onGrades ? "Which grades do you teach?" : title}
+          {onGrades ? say("Which grades do you teach?") : say.known(title)}
         </h2>
         <p className="muted" style={{ margin: "4px 0 0" }}>
           {onGrades
-            ? "Tick your grades at " + me.school.name + ". Next you choose courses for these grades only. You can change this any time under My courses."
-            : intro}
-          {!onGrades && mine?.schoolList && !isIndependent(me) && " Your school's admin chose the courses of each grade."}
+            ? say("Tick your grades at {name}. Next you choose courses for these grades only. You can change this any time under My courses.", { name: me.school.name })
+            : say.known(intro)}
+          {!onGrades && mine?.schoolList && !isIndependent(me) && " " + say("Your school's admin chose the courses of each grade.")}
         </p>
       </div>
-      {!mine && !error && <p className="muted" aria-live="polite">Loading the courses for your grades…</p>}
+      {!mine && !error && <p className="muted" aria-live="polite">{say("Loading the courses for your grades…")}</p>}
 
       {mine && onGrades && (
         <fieldset className="grade-tiles">
-          <legend className="sr-only">Grades you teach</legend>
+          <legend className="sr-only">{say("Grades you teach")}</legend>
           {mine.schoolGrades.map((g) => {
             const on = grades.has(g);
             return (
               <label key={g} className={on ? "on" : undefined}>
                 <input type="checkbox" name="grades" value={g} checked={on} onChange={() => toggleGrade(g)} />
-                {gradeLabel(g)}
+                {say.known(gradeLabel(g, say))}
               </label>
             );
           })}
@@ -163,16 +162,16 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
 
       {mine && !onGrades && ask && (
         <div className="row setup-summary">
-          <span>You teach <strong>{mine.grades.map((g) => gradeLabel(g.grade)).join(", ")}</strong>.</span>
-          <button className="btn btn-light btn-sm" type="button" onClick={() => go("grades")} disabled={busy}>Change grades</button>
+          <span>{say.parts("You teach {grades}.", { grades: <strong>{mine.grades.map((g) => gradeLabel(g.grade, say)).join(", ")}</strong> })}</span>
+          <button className="btn btn-light btn-sm" type="button" onClick={() => go("grades")} disabled={busy}>{say("Change grades")}</button>
         </div>
       )}
       {mine && !onGrades && mine.grades.map((g) => (
         <fieldset key={g.grade} className="course-grade">
-          <legend>{gradeLabel(g.grade)}</legend>
+          <legend>{say.known(gradeLabel(g.grade, say))}</legend>
           {byArea(g.courses).map(([area, items]) => (
             <div key={area} className="course-area">
-              <h3>{area}</h3>
+              <h3>{say.known(area)}</h3>
               <div className="checks">
                 {items.map((c) => {
                   const on = picked.has(c.courseId);
@@ -180,7 +179,7 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
                     <label key={c.courseId} className={on ? "on" : undefined}>
                       <input type="checkbox" checked={on} onChange={() => toggle(c.courseId)} />
                       {c.name}
-                      {c.quizzes === 0 && <span className="muted course-note"> · No ready quizzes yet</span>}
+                      {c.quizzes === 0 && <span className="muted course-note">{" "}{say("· No ready quizzes yet")}</span>}
                     </label>
                   );
                 })}
@@ -189,12 +188,12 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
           ))}
           {(g.own ?? []).length > 0 && (
             <div className="course-own">
-              <h3>{isIndependent(me) ? "Your own courses" : "Your school's own courses"}</h3>
+              <h3>{isIndependent(me) ? say("Your own courses") : say("Your school's own courses")}</h3>
               <ul className="sc-own">
                 {(g.own ?? []).map((o) => (
                   <li key={o.name}>
                     <div>
-                      <strong>{o.name}</strong> <span className="chip sc-chip">{o.subjectArea}</span>
+                      <strong>{o.name}</strong> <span className="chip sc-chip">{say.known(o.subjectArea)}</span>
                       {o.brief && <p>{o.brief}</p>}
                     </div>
                   </li>
@@ -205,24 +204,24 @@ export function CoursePicker({ title, intro, buttonLabel, onSaved, onLoaded }: {
         </fieldset>
       ))}
 
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {mine && onGrades && (
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <button className="btn btn-primary" type="button" onClick={saveGrades} disabled={busy}>
-            {busy ? "Saving…" : "Next: choose courses"}
+            {busy ? say("Saving…") : say("Next: choose courses")}
           </button>
           {mine.teachGrades.length > 0 && (
-            <button className="btn btn-light" type="button" onClick={() => go("courses")} disabled={busy}>Back to courses</button>
+            <button className="btn btn-light" type="button" onClick={() => go("courses")} disabled={busy}>{say("Back to courses")}</button>
           )}
-          <span className="muted" aria-live="polite">{grades.size} {grades.size === 1 ? "grade" : "grades"} ticked</span>
+          <span className="muted" aria-live="polite">{grades.size === 1 ? say("1 grade ticked") : say("{n} grades ticked", { n: grades.size })}</span>
         </div>
       )}
       {mine && !onGrades && (
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <button className="btn btn-primary" type="button" onClick={save} disabled={busy}>
-            {busy ? "Saving…" : buttonLabel}
+            {busy ? say("Saving…") : say.known(buttonLabel)}
           </button>
-          <span className="muted" aria-live="polite">{picked.size} {picked.size === 1 ? "course" : "courses"} chosen</span>
+          <span className="muted" aria-live="polite">{picked.size === 1 ? say("1 course chosen") : say("{n} courses chosen", { n: picked.size })}</span>
         </div>
       )}
     </section>

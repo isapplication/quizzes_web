@@ -29,6 +29,7 @@ export function LabelSpotEditor({ image, labels, onChange }: {
   labels: DiagramLabel[];
   onChange: (labels: DiagramLabel[]) => void;
 }) {
+  const say = useSay();
   const box = useRef<HTMLDivElement | null>(null);
   const [active, setActive] = useState<number | null>(null);
   const full = labels.length >= LIMITS.maxLabels;
@@ -51,7 +52,7 @@ export function LabelSpotEditor({ image, labels, onChange }: {
         <ImageBox image={image}>
           {labels.map((l, i) => (
             <button key={i} type="button" className={"qimg-handle dg-handle" + (active === i ? " dragging" : "")} style={at(l.x, l.y)}
-                    aria-label={`Spot ${i + 1}${l.text.trim() ? ", " + l.text.trim() : ""}: drag or use the arrow keys to move, or use its fields`}
+                    aria-label={say("Spot {n}{text}: drag or use the arrow keys to move, or use its fields", { n: i + 1, text: l.text.trim() ? ", " + l.text.trim() : "" })}
                     onKeyDown={(e) => { const p = nudge(e.key, e.shiftKey, l); if (p) { e.preventDefault(); set(i, p); } }}
                     onPointerDown={(e) => { if (e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); setActive(i); } }}
                     onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) { const p = point(e); if (p) set(i, p); } }}
@@ -60,22 +61,21 @@ export function LabelSpotEditor({ image, labels, onChange }: {
         </ImageBox>
       </div>
       <p className="hint" style={{ margin: 0 }}>
-        {full ? `${LIMITS.maxLabels} spots: remove one to add another.` : `Click the picture where a label belongs to add a spot (${LIMITS.minLabels} to ${LIMITS.maxLabels}).`}
-        {" "}Players see the numbered spots and your labels mixed up, and put each label on its spot.
-      </p>
+        {full ? say("{maxLabels} spots: remove one to add another.", { maxLabels: LIMITS.maxLabels }) : say("Click the picture where a label belongs to add a spot ({minLabels} to {maxLabels}).", { minLabels: LIMITS.minLabels, maxLabels: LIMITS.maxLabels })}
+        {" "}{say("Players see the numbered spots and your labels mixed up, and put each label on its spot.")}</p>
       {!full && (
         <div className="row">
           <button type="button" className="btn btn-light btn-sm"
-                  onClick={() => onChange([...labels, { text: "", ...middleSpot(labels.length) }])}>Add a spot in the middle</button>
+                  onClick={() => onChange([...labels, { text: "", ...middleSpot(labels.length) }])}>{say("Add a spot in the middle")}</button>
         </div>
       )}
       {labels.map((l, i) => (
         <fieldset key={i} className="area-fields dg-fields">
-          <legend>Spot {i + 1}</legend>
+          <legend>{say("Spot {n}", { n: i + 1 })}</legend>
           <SpotText value={l.text} onChange={(text) => set(i, { text })} />
-          <SpotNumber label="Across (%)" value={l.x} onChange={(x) => set(i, { x })} />
-          <SpotNumber label="Down (%)" value={l.y} onChange={(y) => set(i, { y })} />
-          <button type="button" className="btn btn-light" onClick={() => onChange(labels.filter((_, k) => k !== i))}>Remove</button>
+          <SpotNumber label={say("Across (%)")} value={l.x} onChange={(x) => set(i, { x })} />
+          <SpotNumber label={say("Down (%)")} value={l.y} onChange={(y) => set(i, { y })} />
+          <button type="button" className="btn btn-light" onClick={() => onChange(labels.filter((_, k) => k !== i))}>{say("Remove")}</button>
         </fieldset>
       ))}
     </div>
@@ -83,20 +83,22 @@ export function LabelSpotEditor({ image, labels, onChange }: {
 }
 
 function SpotText({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const say = useSay();
   const id = useId();
   return (
     <span className="field dg-label-field">
-      <label htmlFor={id}>Label</label>
-      <input id={id} type="text" maxLength={LIMITS.label} value={value} placeholder="e.g. Root" onChange={(e) => onChange(e.target.value)} />
+      <label htmlFor={id}>{say("Label")}</label>
+      <input id={id} type="text" maxLength={LIMITS.label} value={value} placeholder={say("e.g. Root")} onChange={(e) => onChange(e.target.value)} />
     </span>
   );
 }
 
 function SpotNumber({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  const say = useSay();
   const id = useId();
   return (
     <span className="field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{say.known(label)}</label>
       <input id={id} type="number" min={0} max={100} step={1} value={pct(value)}
              onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) onChange(clamp01(v / 100)); }} />
     </span>
@@ -218,7 +220,7 @@ export function DiagramForm({ image, data, onSubmit, busy = false, variant }: {
           ))}
         </div>
       )}
-      <p className="sr-only" role="status">{said}</p>
+      <p className="sr-only" role="status">{say.known(said)}</p>
       <button type="submit" className={submitClass(variant)} disabled={busy || !done}>
         {busy ? say("Sending…") : done ? say("Submit") : say("Place {n} more", { n: bank.length })}
       </button>
@@ -231,13 +233,14 @@ export function DiagramForm({ image, data, onSubmit, busy = false, variant }: {
  * labels to place listed under it.
  */
 export function DiagramSpots({ image, data }: { image: QuestionImage; data: DiagramShown }) {
+  const say = useSay();
   return (
     <figure className="qimg-figure dg-figure">
       <ImageBox image={image}>
         {data.spots.map((s, i) => <span key={i} className="dg-spot" style={at(s.x, s.y)} aria-hidden="true"><span className="dg-num">{i + 1}</span></span>)}
       </ImageBox>
       <figcaption className="dg-caption">
-        <span className="sr-only">Labels to place on the numbered spots: </span>
+        <span className="sr-only">{say("Labels to place on the numbered spots:")}{" "}</span>
         {data.labels.map((l, i) => <span key={i} className="cat-chip">{l}</span>)}
       </figcaption>
     </figure>
@@ -255,6 +258,7 @@ export function DiagramResults({ image, labels, placements, answered, fullyRight
   answered?: number;
   fullyRight?: number;
 }) {
+  const say = useSay();
   return (
     <figure className="qimg-figure dg-figure">
       <ImageBox image={image}>
@@ -270,13 +274,13 @@ export function DiagramResults({ image, labels, placements, answered, fullyRight
             <li key={i}>
               <span className="dg-num" aria-hidden="true">{i + 1}</span> <strong>{l.text}</strong>
               {placements && answered !== undefined && (
-                <span className="dg-quiet"> · {rightOnSpot(placements, i)} of {answered} put it here</span>
+                <span className="dg-quiet">{" "}{say("· {n} of {answered} put it here", { n: rightOnSpot(placements, i), answered })}</span>
               )}
             </li>
           ))}
         </ol>
         {fullyRight !== undefined && answered !== undefined && (
-          <span className="qimg-note">{fullyRight} of {answered} labelled every spot right.</span>
+          <span className="qimg-note">{say("{fullyRight} of {answered} labelled every spot right.", { fullyRight, answered })}</span>
         )}
       </figcaption>
     </figure>

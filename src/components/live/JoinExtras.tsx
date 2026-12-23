@@ -9,6 +9,7 @@ import { formatPin } from "@/lib/pin";
 
 /** A QR code that opens the join page with the PIN filled in, drawn in the browser. */
 export function JoinQr({ url, pin, size = 160 }: { url: string; pin: string; size?: number }) {
+  const say = useSay();
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -19,7 +20,7 @@ export function JoinQr({ url, pin, size = 160 }: { url: string; pin: string; siz
   }, [url, size]);
   if (!src) return null;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} width={size} height={size} className="gl-qr" alt={"QR code to join the game with PIN " + formatPin(pin)} />;
+  return <img src={src} width={size} height={size} className="gl-qr" alt={say("QR code to join the game with PIN {pin}", { pin: formatPin(pin) })} />;
 }
 
 interface Pattern {
@@ -29,6 +30,7 @@ interface Pattern {
 
 /** "Players must be in the room": the classroom screen shows the four shapes to tap, and fetches a new one when due. */
 export function RoomPatternCard({ pin }: { pin: string }) {
+  const say = useSay();
   const [pattern, setPattern] = useState<Pattern | null>(null);
   useEffect(() => {
     let live = true;
@@ -50,9 +52,9 @@ export function RoomPatternCard({ pin }: { pin: string }) {
   if (!pattern) return null;
   return (
     <div className="gl-card gl-room">
-      <div className="lbl">Then tap these shapes, in this order</div>
+      <div className="lbl">{say("Then tap these shapes, in this order")}</div>
       <div className="gl-room-shapes" role="img"
-           aria-label={"Room pattern: " + pattern.shapes.map((s) => SHAPE_NAMES[s]).join(", ")}>
+           aria-label={say("Room pattern: {s}", { s: pattern.shapes.map((s) => say.known(SHAPE_NAMES[s])).join(", ") })}>
         {pattern.shapes.map((s, i) => <AnswerShape key={i} index={s} size={56} />)}
       </div>
     </div>

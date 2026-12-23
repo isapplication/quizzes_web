@@ -3,6 +3,7 @@
  * small pure helpers the player, host and assignment screens share (slider steps, how an answer key reads, typed-answer
  * normalising). The server decides every score; these helpers only shape what people see and send.
  */
+import { pageTag } from "./pageTag";
 import type { QuestionAudio } from "./media";
 import { type MediaRef, type Passage, type SlideVideo, passageProblem, videoProblem } from "./media";
 import { english, type Say } from "./say";
@@ -659,7 +660,7 @@ export function sliderStart(s: { min: number; max: number; step: number }): numb
 /** A number in the slider's own precision, with the unit when there is one: "7.5 m". */
 export function formatNumber(value: number, step: number, unit = ""): string {
   const d = decimalsOf(step);
-  const text = value.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const text = value.toLocaleString(pageTag(), { minimumFractionDigits: d, maximumFractionDigits: d });
   return unit ? text + " " + unit : text;
 }
 
@@ -770,7 +771,7 @@ export function missing(raw: EditorQuestion): string | null {
     const steps = stepCount(min, max, step);
     if (steps === null) return "The step must divide the range evenly, from the lowest value to the highest.";
     if (steps > LIMITS.maxSteps) {
-      return `That makes ${steps.toLocaleString()} steps; a slider allows at most 1,000. Use a bigger step or a smaller range.`;
+      return `That makes ${steps.toLocaleString(pageTag())} steps; a slider allows at most 1,000. Use a bigger step or a smaller range.`;
     }
     if (answer < min - EPS || answer > max + EPS) return "Put the right answer between the lowest and highest values.";
     if (!onStep(answer, min, step)) return `Put the right answer on a step: from ${min}, in steps of ${step}.`;

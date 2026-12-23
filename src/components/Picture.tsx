@@ -1,3 +1,4 @@
+import { useSay } from "@/lib/say";
 import { isRemoved, PICTURE_REMOVED, type ShownPicture } from "@/lib/media";
 
 /**
@@ -14,12 +15,13 @@ export function Picture({ picture, className = "", main = false }: {
   /** The question's own picture (the likely largest thing on screen), not an answer's. */
   main?: boolean;
 }) {
+  const say = useSay();
   if (!picture) return null;
   if (isRemoved(picture)) {
     const ratio = picture.width && picture.height ? `${picture.width} / ${picture.height}` : undefined;
     return (
       <span className={"q-picture picture-removed " + className} style={ratio ? { aspectRatio: ratio } : undefined}>
-        <span className="picture-removed-label">{PICTURE_REMOVED}</span>
+        <span className="picture-removed-label">{say.known(PICTURE_REMOVED)}</span>
         {picture.alt && <span className="picture-removed-alt">{picture.alt}</span>}
       </span>
     );

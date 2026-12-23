@@ -16,6 +16,7 @@ export function AudioField({ value, onChange }: {
   value: QuestionAudio | null | undefined;
   onChange: (audio: QuestionAudio | null) => void;
 }) {
+  const say = useSay();
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -47,38 +48,36 @@ export function AudioField({ value, onChange }: {
       {value ? (
         <div className="stack audio-field-has">
           {value.removed ? (
-            <p className="hint">This sound clip was removed from your school&apos;s files. Replace it, or remove it.</p>
+            <p className="hint">{say("This sound clip was removed from your school's files. Replace it, or remove it.")}</p>
           ) : value.url ? (
-            <audio controls preload="metadata" src={value.url} className="audio-field-player" aria-label="The question's sound clip" />
+            <audio controls preload="metadata" src={value.url} className="audio-field-player" aria-label={say("The question's sound clip")} />
           ) : (
-            <p className="hint">Sound clip saved.</p>
+            <p className="hint">{say("Sound clip saved.")}</p>
           )}
           <div className="field">
-            <FloatingInput id={id + "-label"} label="What is in the clip? (optional)" type="text"
+            <FloatingInput id={id + "-label"} label={say("What is in the clip? (optional)")} type="text"
                            maxLength={AUDIO.maxLabel} value={value.label} aria-describedby={id + "-label-hint"}
                            onChange={(e) => onChange({ ...value, label: e.target.value })} />
-            <p className="hint" id={id + "-label-hint"}>
-              Shown with the play button and read by screen readers. {value.label.length} / {AUDIO.maxLabel}
+            <p className="hint" id={id + "-label-hint"}>{say("Shown with the play button and read by screen readers. {n} / {maxLabel}", { n: value.label.length, maxLabel: AUDIO.maxLabel })}
             </p>
           </div>
           <div className="row" style={{ gap: 6 }}>
             <button type="button" className="btn btn-light" disabled={busy} onClick={() => input.current?.click()}>
-              {busy ? "Adding…" : "Replace"}<span className="sr-only"> the sound clip</span>
+              {busy ? say("Adding…") : say("Replace")}<span className="sr-only">{" "}{say("the sound clip")}</span>
             </button>
-            <button type="button" className="btn btn-light" disabled={busy} onClick={() => { setProblem(null); onChange(null); }}>
-              Remove<span className="sr-only"> the sound clip</span>
+            <button type="button" className="btn btn-light" disabled={busy} onClick={() => { setProblem(null); onChange(null); }}>{say("Remove")}<span className="sr-only">{" "}{say("the sound clip")}</span>
             </button>
           </div>
         </div>
       ) : (
         <div className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <button type="button" className="btn btn-light" disabled={busy} onClick={() => input.current?.click()}>
-            {busy ? "Adding…" : "+ Add a sound clip"}
+            {busy ? say("Adding…") : say("+ Add a sound clip")}
           </button>
-          <span className="hint">MP3, M4A, OGG, WAV or WebM, up to 10 MB. Students press play to hear it.</span>
+          <span className="hint">{say("MP3, M4A, OGG, WAV or WebM, up to 10 MB. Students press play to hear it.")}</span>
         </div>
       )}
-      {problem && <p className="hint hint-danger" role="alert" style={{ margin: "4px 0 0" }}>{problem}</p>}
+      {problem && <p className="hint hint-danger" role="alert" style={{ margin: "4px 0 0" }}>{say.known(problem)}</p>}
     </div>
   );
 }
@@ -96,8 +95,8 @@ export function QuestionSound({ audio, dark = false }: { audio: QuestionAudio | 
   }
   return (
     <figure className={"question-sound" + (dark ? " dark" : "")}>
-      <figcaption>{label}</figcaption>
-      <audio controls preload="metadata" src={audio.url} aria-label={label} />
+      <figcaption>{say.known(label)}</figcaption>
+      <audio controls preload="metadata" src={audio.url} aria-label={say.known(label)} />
     </figure>
   );
 }

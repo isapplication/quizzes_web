@@ -81,7 +81,7 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
 
   return (
     <figure className="linechart">
-      <figcaption className="linechart-title">{title}</figcaption>
+      <figcaption className="linechart-title">{say.known(title)}</figcaption>
       <ul className="linechart-legend" aria-label={say("Lines in this chart")}>
         {series.map((s, i) => (
           <li key={s.name}>
@@ -89,7 +89,7 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
               <line x1="1" x2="29" y1="6" y2="6" className={"lc-line lc-s" + (i % 2)} strokeDasharray={s.dashed ? "6 4" : undefined} />
               {s.dashed ? <rect x="10" y="2" width="8" height="8" className={"lc-dot lc-s" + (i % 2)} /> : <circle cx="15" cy="6" r="4" className={"lc-dot lc-s" + (i % 2)} />}
             </svg>
-            <span>{s.name}</span>
+            <span>{say.known(s.name)}</span>
           </li>
         ))}
       </ul>
@@ -105,7 +105,7 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
           {guide !== undefined && (
             <g>
               <line x1={PAD.left} x2={W - PAD.right} y1={y(guide)} y2={y(guide)} className="lc-guide" />
-              {guideLabel && <text x={W - PAD.right} y={y(guide) - 4} textAnchor="end" className="lc-axis">{guideLabel}</text>}
+              {guideLabel && <text x={W - PAD.right} y={y(guide) - 4} textAnchor="end" className="lc-axis">{say.known(guideLabel)}</text>}
             </g>
           )}
           {weeks.map((w, i) => i % labelEvery === 0 && (
@@ -134,7 +134,7 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
         <div className="table-scroll" tabIndex={0} role="region" aria-labelledby={id}>
           <table>
             <caption id={id} className="sr-only">{say("{title}, one row per week", { title })}</caption>
-            <thead><tr><th scope="col">{say("Week of")}</th>{series.map((s) => <th key={s.name} scope="col" className="num">{s.name}</th>)}</tr></thead>
+            <thead><tr><th scope="col">{say("Week of")}</th>{series.map((s) => <th key={s.name} scope="col" className="num">{say.known(s.name)}</th>)}</tr></thead>
             <tbody>
               {weeks.map((w, i) => (
                 <tr key={w}>

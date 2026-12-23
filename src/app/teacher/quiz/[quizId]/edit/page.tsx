@@ -23,6 +23,7 @@ import { QuestionGuide } from "@/components/QuestionHelp";
 import { QuizVersionHistory } from "@/components/QuizVersionHistory";
 import { GRADES } from "@/lib/school";
 import { LoadingState } from "@/components/ui/States";
+import { useSay } from "@/lib/say";
 import { endOfRun, type PartPlace, partsOf, partText } from "@/lib/questionParts";
 
 export default function EditQuizPage() {
@@ -45,6 +46,7 @@ type SaveState = "saved" | "unsaved" | "saving" | "error";
  * themselves 2 seconds after typing stops; publishing checks every question and makes this the version games play.
  */
 function Editor() {
+  const say = useSay();
   const { quizId } = useParams<{ quizId: string }>();
   const [quiz, setQuiz] = useState<Editing | null>(null);
   const [questions, setQuestions] = useState<EditorQuestion[]>([]);
@@ -214,8 +216,8 @@ function Editor() {
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
-  if (error && !quiz) return <div className="alert alert-danger">{error}</div>;
-  if (!quiz) return <LoadingState rows={6} label="Opening the quiz" />;
+  if (error && !quiz) return <div className="alert alert-danger">{say.known(error)}</div>;
+  if (!quiz) return <LoadingState rows={6} label={say("Opening the quiz")} />;
   const q = questions[selected];
   const notReady = questions.map(missing);
   // Gap 17: the runs of questions that share one passage are multi-part questions.
@@ -227,49 +229,45 @@ function Editor() {
     <div className="stack">
       <div className="editor-head card">
         <div style={{ flex: "2 1 280px" }}>
-          <FloatingInput id="ed-title" label="Quiz title" type="text" maxLength={120} value={quiz.title}
+          <FloatingInput id="ed-title" label={say("Quiz title")} type="text" maxLength={120} value={quiz.title}
                          onChange={(e) => setMeta({ title: e.target.value })} />
         </div>
         <div style={{ flex: "1 1 140px" }}>
-          <FloatingSelect id="ed-subject" label="Subject" value={quiz.subject}
+          <FloatingSelect id="ed-subject" label={say("Subject")} value={quiz.subject}
                           onChange={(e) => setMeta({ subject: e.target.value })}>
-            {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+            {SUBJECTS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
           </FloatingSelect>
         </div>
         <div style={{ flex: "1 1 140px" }}>
-          <FloatingSelect id="ed-grade" label="Grade" value={quiz.grade}
+          <FloatingSelect id="ed-grade" label={say("Grade")} value={quiz.grade}
                           onChange={(e) => setMeta({ grade: Number(e.target.value) })}>
-            {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
+            {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? say("Kindergarten") : say("Grade {g}", { g })}</option>)}
           </FloatingSelect>
         </div>
         <div className="editor-actions">
           <span className="muted" aria-live="polite">
-            {status} · {saveState === "saving" ? "Saving…" : saveState === "unsaved" ? "Unsaved changes" : saveState === "error" ? "Not saved" : "Saved"}
+            {say.known(status)} · {saveState === "saving" ? say("Saving…") : saveState === "unsaved" ? say("Unsaved changes") : saveState === "error" ? say("Not saved") : say("Saved")}
           </span>
           <div className="row" style={{ gap: 8 }}>
             <button className="btn btn-light" type="button" onClick={addExplanations} disabled={explaining || publishing || questions.length === 0}
-                    title="The AI writes the short explanation a student reads after a wrong answer, for questions that have none. You review them before publishing.">
-              {explaining ? "Writing explanations…" : "Add explanations with AI"}
+                    title={say("The AI writes the short explanation a student reads after a wrong answer, for questions that have none. You review them before publishing.")}>
+              {explaining ? say("Writing explanations…") : say("Add explanations with AI")}
             </button>
             {quiz.published && (
               <button className="btn btn-light" type="button" onClick={previewAsStudent} disabled={previewing}
-                      title="Opens a new tab with a no-score run-through of the published version, as a student would see it.">
-                {previewing ? "Opening…" : "Preview as a student"}
+                      title={say("Opens a new tab with a no-score run-through of the published version, as a student would see it.")}>
+                {previewing ? say("Opening…") : say("Preview as a student")}
               </button>
             )}
-            {quiz.published && <Link className="btn btn-light" href={"/teacher/quiz/" + quizId}>Host</Link>}
+            {quiz.published && <Link className="btn btn-light" href={"/teacher/quiz/" + quizId}>{say("Host")}</Link>}
             {hasSlides && (
               <button className="btn btn-light" type="button" onClick={() => setUpdateSlides(true)}
-                      title="Replace this quiz's slides from a new PowerPoint file. Your questions between slides stay.">
-                Update slides
-              </button>
+                      title={say("Replace this quiz's slides from a new PowerPoint file. Your questions between slides stay.")}>{say("Update slides")}</button>
             )}
             <button className="btn btn-light" type="button" onClick={() => setHistory(true)}
-                    title="See every saved version of this quiz, and restore an earlier one onto your draft.">
-              History
-            </button>
+                    title={say("See every saved version of this quiz, and restore an earlier one onto your draft.")}>{say("History")}</button>
             <button className="btn btn-primary" type="button" onClick={publish} disabled={publishing || questions.length === 0}>
-              {publishing ? "Publishing…" : "Publish"}
+              {publishing ? say("Publishing…") : say("Publish")}
             </button>
           </div>
         </div>
@@ -277,8 +275,8 @@ function Editor() {
       {history && (
         <QuizVersionHistory quizId={quizId} onClose={() => setHistory(false)} onRestored={reload} />
       )}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {notice && <div className="alert alert-success">{notice}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {notice && <div className="alert alert-success">{say.known(notice)}</div>}
       {updateSlides && (
         <UpdateSlidesPanel
           quizId={quizId}
@@ -288,7 +286,7 @@ function Editor() {
       )}
 
       <div className="editor">
-        <aside className="editor-list card" aria-label="Questions">
+        <aside className="editor-list card" aria-label={say("Questions")}>
           <ol>
             {questions.map((item, i) => (
               <li key={i}>
@@ -296,32 +294,30 @@ function Editor() {
                         aria-current={i === selected ? "true" : undefined}>
                   <span className="editor-num">{i + 1}</span>
                   <span className="editor-preview">
-                    <span className="editor-type">{QTYPE_LABEL[item.type]}</span>
-                    {(item.type === "SLIDE" ? item.payload.title ?? "" : item.text).trim() || <em className="muted">{item.type === "SLIDE" ? "No title yet" : "No question yet"}</em>}
-                    {places[i] && <span className="chip">{partText(places[i] as PartPlace)}</span>}
+                    <span className="editor-type">{say.known(QTYPE_LABEL[item.type])}</span>
+                    <bdi>{(item.type === "SLIDE" ? item.payload.title ?? "" : item.text).trim() || <em className="muted">{item.type === "SLIDE" ? say("No title yet") : say("No question yet")}</em>}</bdi>
+                    {places[i] && <span className="chip">{say.known(partText(places[i] as PartPlace))}</span>}
                   </span>
-                  {notReady[i] && <span className="editor-warn" title={notReady[i] ?? ""} aria-label={"Not ready: " + notReady[i]}>!</span>}
+                  {notReady[i] && <span className="editor-warn" title={say.known(notReady[i]) ?? ""} aria-label={say("Not ready: {n}", { n: say.known(notReady[i]) })}>!</span>}
                 </button>
               </li>
             ))}
           </ol>
           {q?.payload.passage && (
             <button type="button" className="btn btn-light btn-sm" onClick={() => addPart(selected)}
-                    aria-describedby="add-part-hint">Add another part</button>
+                    aria-describedby="add-part-hint">{say("Add another part")}</button>
           )}
           {q?.payload.passage && (
-            <p className="hint" id="add-part-hint" style={{ margin: "4px 0" }}>
-              A new question under the same passage, after this run. Each part is answered and scored on its own.
-            </p>
+            <p className="hint" id="add-part-hint" style={{ margin: "4px 0" }}>{say("A new question under the same passage, after this run. Each part is answered and scored on its own.")}</p>
           )}
           <AddQuestion onAdd={add} />
         </aside>
 
-        <section className="editor-main card stack" aria-label="Question">
+        <section className="editor-main card stack" aria-label={say("Question")}>
           {!q ? (
             <div className="empty-state">
-              <strong>No questions yet</strong>
-              <p className="muted">Choose a question type under &quot;Add a question&quot; to start.</p>
+              <strong>{say("No questions yet")}</strong>
+              <p className="muted">{say("Choose a question type under \"Add a question\" to start.")}</p>
             </div>
           ) : (
             <QuestionForm key={selected} index={selected} q={q} total={questions.length} problem={notReady[selected]} grade={quiz.grade} subject={quiz.subject}
@@ -360,6 +356,7 @@ function UpdateSlidesPanel({
   onClose: () => void;
   onApplied: (notice: string) => void;
 }) {
+  const say = useSay();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<SlideUpdate | null>(null);
   const [loading, setLoading] = useState(false);
@@ -401,22 +398,19 @@ function UpdateSlidesPanel({
   }
 
   return (
-    <div className="card update-slides-panel" role="region" aria-label="Update slides">
+    <div className="card update-slides-panel" role="region" aria-label={say("Update slides")}>
       <div className="update-slides-head">
-        <h3 style={{ margin: 0 }}>Update slides from a new file</h3>
-        <button type="button" className="btn-icon" onClick={onClose} aria-label="Close">×</button>
+        <h3 style={{ margin: 0 }}>{say("Update slides from a new file")}</h3>
+        <button type="button" className="btn-icon" onClick={onClose} aria-label={say("Close")}>×</button>
       </div>
-      <p className="hint" style={{ marginTop: 4 }}>
-        Choose a new .pptx file. The quiz&#39;s slides are replaced in order; questions between slides stay.
-        A large deck can take a minute — keep this page open.
-      </p>
+      <p className="hint" style={{ marginTop: 4 }}>{say("Choose a new .pptx file. The quiz&#39;s slides are replaced in order; questions between slides stay. A large deck can take a minute — keep this page open.")}</p>
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <input
           type="file"
           accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
           onChange={(e) => { setFile(e.target.files?.[0] ?? null); setPreview(null); setErr(null); }}
           disabled={loading}
-          aria-label="PowerPoint file"
+          aria-label={say("PowerPoint file")}
         />
         <button
           type="button"
@@ -424,31 +418,31 @@ function UpdateSlidesPanel({
           onClick={doPreview}
           disabled={!file || loading}
         >
-          {loading && !preview ? "Previewing…" : "Preview changes"}
+          {loading && !preview ? say("Previewing…") : say("Preview changes")}
         </button>
       </div>
-      {err && <div className="alert alert-danger" role="alert" style={{ marginTop: 8 }}>{err}</div>}
+      {err && <div className="alert alert-danger" role="alert" style={{ marginTop: 8 }}>{say.known(err)}</div>}
       {preview && (
         <div className="update-slides-preview">
           <p style={{ margin: "12px 0 8px" }}>
-            <strong>{preview.slidesInFile}</strong> slide{preview.slidesInFile === 1 ? "" : "s"} in the new file
+            {say.parts(preview.slidesInFile === 1 ? "{n} slide in the new file" : "{n} slides in the new file", { n: <strong>{preview.slidesInFile}</strong> })}
             {" · "}
-            <strong>{preview.questionsKept}</strong> question{preview.questionsKept === 1 ? "" : "s"} kept
+            {say.parts(preview.questionsKept === 1 ? "{n} question kept" : "{n} questions kept", { n: <strong>{preview.questionsKept}</strong> })}
           </p>
           <table className="update-slides-table">
             <thead>
               <tr>
                 <th>#</th>
-                <th>Change</th>
-                <th>New title</th>
-                <th>Old title</th>
+                <th>{say("Change")}</th>
+                <th>{say("New title")}</th>
+                <th>{say("Old title")}</th>
               </tr>
             </thead>
             <tbody>
               {preview.changes.map((c) => (
                 <tr key={c.slideNumber} className={`slide-change-${c.kind.toLowerCase()}`}>
                   <td>{c.slideNumber}</td>
-                  <td>{kindLabel(c)}</td>
+                  <td>{say.known(kindLabel(c))}</td>
                   <td>{c.newTitle ?? <em className="muted">—</em>}</td>
                   <td>{c.oldTitle ?? <em className="muted">—</em>}</td>
                 </tr>
@@ -457,11 +451,9 @@ function UpdateSlidesPanel({
           </table>
           <div className="row" style={{ gap: 8, marginTop: 12 }}>
             <button type="button" className="btn btn-primary" onClick={doApply} disabled={loading}>
-              {loading ? "Applying…" : "Apply changes"}
+              {loading ? say("Applying…") : say("Apply changes")}
             </button>
-            <button type="button" className="btn btn-light" onClick={onClose} disabled={loading}>
-              Cancel
-            </button>
+            <button type="button" className="btn btn-light" onClick={onClose} disabled={loading}>{say("Cancel")}</button>
           </div>
         </div>
       )}
@@ -471,25 +463,24 @@ function UpdateSlidesPanel({
 
 /** "Add a question": multiple choice in one click, every other type in a grouped panel with a line on each. */
 function AddQuestion({ onAdd }: { onAdd: (t: QType) => void }) {
+  const say = useSay();
   return (
     <div className="editor-add">
       <button type="button" className="btn btn-primary btn-block" onClick={() => onAdd("QUIZ")}>
-        <Plus aria-hidden="true" />Add multiple choice
-      </button>
+        <Plus aria-hidden="true" />{say("Add multiple choice")}</button>
       <button type="button" className="btn btn-block" popoverTarget="add-question-types">
-        <LayoutGrid aria-hidden="true" />Other question types
-      </button>
+        <LayoutGrid aria-hidden="true" />{say("Other question types")}</button>
       <QuestionGuide />
-      <div id="add-question-types" popover="auto" className="popover-panel add-types" aria-label="Question types">
+      <div id="add-question-types" popover="auto" className="popover-panel add-types" aria-label={say("Question types")}>
         {QTYPE_GROUPS.map((g) => (
-          <div key={g.label} role="group" aria-label={g.label} className="add-types-group">
-            <span className="add-types-label" aria-hidden="true">{g.label}</span>
+          <div key={g.label} role="group" aria-label={say.known(g.label)} className="add-types-group">
+            <span className="add-types-label" aria-hidden="true">{say.known(g.label)}</span>
             {g.types.map((t) => {
               const Icon = QTYPE_ICON[t];
               return (
                 <button key={t} type="button" onClick={(e) => { closePopoverOf(e.currentTarget); onAdd(t); }}>
                   <Icon aria-hidden="true" />
-                  <span><strong>{QTYPE_LABEL[t]}</strong><span className="add-types-hint">{QTYPE_HINT[t]}</span></span>
+                  <span><strong>{say.known(QTYPE_LABEL[t])}</strong><span className="add-types-hint">{say.known(QTYPE_HINT[t])}</span></span>
                 </button>
               );
             })}

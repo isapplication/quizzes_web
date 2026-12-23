@@ -90,11 +90,11 @@ export function GameTile({ index, text, onClick, state, count, share, picture, k
   const named = say.known(shapeName(index)) + ": " + said;
   const label = (state === "correct" ? say("{label}, the right answer", { label: named })
     : state === "crossed" ? say("{label}, crossed out", { label: named }) : named)
-    + (count !== undefined ? `, ${count} chose it` : "");
+    + (count !== undefined ? ", " + say("{n} chose it", { n: count }) : "");
   return (
     <button type="button" className={"gl-tile" + (state === "dim" ? " is-dim" : state === "chosen" ? " is-chosen" : state === "crossed" ? " is-crossed" : "")}
             data-n={shapeNumber(index)} style={{ "--i": index } as CSSProperties} onClick={onClick} disabled={!onClick}
-            aria-label={label} aria-pressed={onClick ? state === "chosen" : undefined}
+            aria-label={say.known(label)} aria-pressed={onClick ? state === "chosen" : undefined}
             aria-keyshortcuts={onClick && keyNumber !== undefined ? String(keyNumber) : undefined}>
       {keyNumber !== undefined && <span className="gl-key" aria-hidden="true">{keyNumber}</span>}
       <span className="gl-shape"><AnswerShape index={index} color="currentColor" /></span>
@@ -220,7 +220,8 @@ export function ordinal(n: number): string {
  * only cue. {@code name}: the team's name (Wave 2d); a game from before names shows "Team 2".
  */
 export function TeamBadge({ team, name, big = false }: { team: number; name?: string | null; big?: boolean }) {
-  return <span className={"team-badge team-" + team + (big ? " big" : "")}>{name || "Team " + team}</span>;
+  const say = useSay();
+  return <span className={"team-badge team-" + team + (big ? " big" : "")}>{name || say("Team {team}", { team })}</span>;
 }
 
 /** The team-talk pauses a teacher can choose (seconds; 0 is none). */

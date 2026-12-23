@@ -1,3 +1,4 @@
+import { pageTag } from "@/lib/pageTag";
 import type { CSSProperties } from "react";
 import { buildingLabel, type BuildState, type BuildTeam, VAULT_LOCKS, vaultLocksOpen, vaultText } from "../../lib/build";
 import { useSay } from "@/lib/say";
@@ -26,7 +27,7 @@ export function Vault({ build, variant = "host", team }: { build: BuildState; va
         <ul className="vault-keys">
           {teams.map((t) => (
             <li key={t.team} className={"team-" + t.team}>
-              <span className={"team-badge team-" + t.team}>{t.name}</span> <span aria-label={buildingLabel(t, say)}>{say("{n} keys", { n: t.total.toLocaleString() })}</span>
+              <span className={"team-badge team-" + t.team}>{t.name}</span> <span aria-label={buildingLabel(t, say)}>{say("{n} keys", { n: t.total.toLocaleString(pageTag()) })}</span>
             </li>
           ))}
         </ul>

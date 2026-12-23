@@ -28,7 +28,7 @@ export function MyAnswerReview({ assignmentId, attemptId }: { assignmentId: stri
     <ol className="stack">
       {sheet.answers.map((a) => (
         <li key={a.number}>
-          <strong>{a.text}</strong> <span className="muted">· {earnedLine(a, say)}</span>
+          <strong><bdi>{a.text}</bdi></strong> <span className="muted">· {earnedLine(a, say)}</span>
           {a.given && <p className="muted" style={{ margin: "2px 0 0" }}>{say("You answered: {answer}", { answer: a.given })}</p>}
           {a.note && <p className="chip chip-ok" style={{ marginTop: 4 }}>💬 {a.note}</p>}
         </li>

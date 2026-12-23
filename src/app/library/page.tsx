@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useMe } from "@/lib/me";
 import { GRADES } from "@/lib/school";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
+import { useSay } from "@/lib/say";
 import { CircleHelp, Search, SearchX, SlidersHorizontal } from "lucide-react";
 
 export default function LibraryRoute() {
@@ -28,6 +29,7 @@ export default function LibraryRoute() {
 
 /** The whole IS Quiz library: filter by grade, subject and course, or search titles and units. */
 function Library() {
+  const say = useSay();
   const me = useMe();
   const router = useRouter();
   const params = useSearchParams();
@@ -111,44 +113,43 @@ function Library() {
 
   return (
     <div className="stack">
-      <PageHeader title="Library"
-                  description="Ready-made quizzes and activities for every grade, matched to state standards. Host a quiz as it is, or edit your own copy."
-                  action={<Link className="btn btn-light" href="/teacher/how-to-play"><CircleHelp aria-hidden="true" />Every way to play</Link>} />
+      <PageHeader title={say("Library")}
+                  description={say("Ready-made quizzes and activities for every grade, matched to state standards. Host a quiz as it is, or edit your own copy.")}
+                  action={<Link className="btn btn-light" href="/teacher/how-to-play"><CircleHelp aria-hidden="true" />{say("Every way to play")}</Link>} />
       <form className="library-filters" role="search" onSubmit={(e) => { e.preventDefault(); set({ q: search.trim() }); }}>
         <div className="library-search-row">
           <div className="library-search">
             <Search aria-hidden="true" />
-            <label htmlFor="lib-q" className="sr-only">Search the library</label>
+            <label htmlFor="lib-q" className="sr-only">{say("Search the library")}</label>
             <input id="lib-q" type="search" maxLength={100} value={search} onChange={(e) => setSearch(e.target.value)}
-                   placeholder="Search topics or titles, e.g. fractions" />
+                   placeholder={say("Search topics or titles, e.g. fractions")} />
           </div>
-          <button type="submit" className="btn btn-primary">Search</button>
+          <button type="submit" className="btn btn-primary">{say("Search")}</button>
           <button type="button" className="btn library-filters-toggle" aria-expanded={showFilters} aria-controls="lib-filter-row"
                   onClick={() => setShowFilters((v) => !v)}>
-            <SlidersHorizontal aria-hidden="true" />Filters
-            {activeFilters > 0 && <span className="badge-count">{activeFilters}<span className="sr-only"> on</span></span>}
+            <SlidersHorizontal aria-hidden="true" />{say("Filters")}{activeFilters > 0 && <span className="badge-count">{activeFilters}<span className="sr-only">{" "}{say("on")}</span></span>}
           </button>
         </div>
         <div id="lib-filter-row" className={showFilters ? "library-filter-row open" : "library-filter-row"}>
-          <FloatingSelect id="lib-grade" label="Grade" value={grade}
+          <FloatingSelect id="lib-grade" label={say("Grade")} value={grade}
                           onChange={(e) => set({ grade: e.target.value, course: "" })}>
-            <option value="">All grades</option>
-            {GRADES.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
+            <option value="">{say("All grades")}</option>
+            {GRADES.map((g) => <option key={g} value={g}>{say.known(gradeLabel(g, say))}</option>)}
           </FloatingSelect>
-          <FloatingSelect id="lib-kind" label="Show" value={kind} onChange={(e) => set({ kind: e.target.value })}>
-            <option value="">Quizzes and activities</option>
-            <option value="QUIZ">Quizzes</option>
-            <option value="ACTIVITY">Activities</option>
+          <FloatingSelect id="lib-kind" label={say("Show")} value={kind} onChange={(e) => set({ kind: e.target.value })}>
+            <option value="">{say("Quizzes and activities")}</option>
+            <option value="QUIZ">{say("Quizzes")}</option>
+            <option value="ACTIVITY">{say("Activities")}</option>
           </FloatingSelect>
-          <FloatingSelect id="lib-subject" label="Subject" value={subject}
+          <FloatingSelect id="lib-subject" label={say("Subject")} value={subject}
                           onChange={(e) => set({ subject: e.target.value, course: "" })}>
-            <option value="">All subjects</option>
-            {SUBJECTS.filter((s) => s !== "Other").map((s) => <option key={s} value={s}>{s}</option>)}
+            <option value="">{say("All subjects")}</option>
+            {SUBJECTS.filter((s) => s !== "Other").map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
           </FloatingSelect>
           {grade !== "" && courses.length > 0 && (
-            <FloatingSelect id="lib-course" label="Course" value={course}
+            <FloatingSelect id="lib-course" label={say("Course")} value={course}
                             onChange={(e) => set({ course: e.target.value })}>
-              <option value="">All courses</option>
+              <option value="">{say("All courses")}</option>
               {courses.filter((c) => (!subject || c.subject === subject) && (!scoped || c.chosen)).map((c) => (
                 <option key={c.courseId} value={c.courseId}>{c.name} ({c.quizzes})</option>
               ))}
@@ -160,28 +161,26 @@ function Library() {
 
       <div className="row library-scope">
         <label className="switch-row">
-          <input type="checkbox" checked={showAll} onChange={(e) => toggleAll(e.target.checked)} />
-          Show all courses
-        </label>
+          <input type="checkbox" checked={showAll} onChange={(e) => toggleAll(e.target.checked)} />{say("Show all courses")}</label>
         <span className="muted">
-          {showAll || !mineChosen ? "Showing every course of the grade. " : "Showing the courses you chose. "}
-          <Link href="/account/courses">Edit my courses</Link>
+          {showAll || !mineChosen ? say("Showing every course of the grade.") + " " : say("Showing the courses you chose.") + " "}
+          <Link href="/account/courses">{say("Edit my courses")}</Link>
         </span>
       </div>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!quizzes && !error && <LoadingState rows={4} label="Loading the library" />}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {!quizzes && !error && <LoadingState rows={4} label={say("Loading the library")} />}
       {quizzes && quizzes.length === 0 && (
-        <EmptyState icon={SearchX} title={kind === "ACTIVITY" ? "No activities match these filters" : "Nothing matches these filters"}>
+        <EmptyState icon={SearchX} title={kind === "ACTIVITY" ? say("No activities match these filters") : say("Nothing matches these filters")}>
           {course
-            ? "No ready quizzes for this course yet. Build one with AI Studio."
-            : scoped ? "Your chosen courses have no ready quizzes for these filters. Switch on Show all courses, or build one with AI Studio."
-              : "Try another grade or subject, or clear the search."}
+            ? say("No ready quizzes for this course yet. Build one with AI Studio.")
+            : scoped ? say("Your chosen courses have no ready quizzes for these filters. Switch on Show all courses, or build one with AI Studio.")
+              : say("Try another grade or subject, or clear the search.")}
         </EmptyState>
       )}
       {quizzes && quizzes.length > 0 && (
         <>
           <p className="muted" aria-live="polite" style={{ margin: 0 }}>
-            {quizzes.length}{more ? "+" : ""} {countWord(kind, quizzes.length)}
+            {quizzes.length}{more ? "+" : ""} {say.known(countWord(kind, quizzes.length))}
           </p>
           <div className="library-grid">
             {quizzes.map((c) => <LibraryQuizCard key={c.libraryQuizId} quiz={c} showGrade={grade === ""} />)}
@@ -191,7 +190,7 @@ function Library() {
       {more && (
         <div className="row">
           <button type="button" className="btn btn-light" onClick={loadMore} disabled={loadingMore}>
-            {loadingMore ? "Loading…" : "Show more"}
+            {loadingMore ? say("Loading…") : say("Show more")}
           </button>
         </div>
       )}

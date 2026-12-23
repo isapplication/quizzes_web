@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { Key } from "@/lib/i18n";
 import { PLAIN_HEAD, prizeLayers, prizeName } from "@/lib/prizeItems";
+import { useSay } from "@/lib/say";
 import { doneForToday, type Odds, type OpenedPrize, type Prizes, RARITY, segments, stopAngle, type WaitingPrize } from "@/lib/prizes";
 
 type T = (key: Key, vars?: Record<string, string>) => string;
@@ -80,6 +81,7 @@ export function PrizeOdds({ odds, t }: { odds: Odds[]; t: T }) {
 export function PrizeReward({ waiting, prizes, t, onOpened }: {
   waiting: WaitingPrize; prizes: Prizes; t: T; onOpened: (now: Prizes) => void;
 }) {
+  const say = useSay();
   const [state, setState] = useState<"ready" | "asking" | "turning" | "shown">("ready");
   const [opened, setOpened] = useState<OpenedPrize | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -143,7 +145,7 @@ export function PrizeReward({ waiting, prizes, t, onOpened }: {
           )}
         </>
       )}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
     </div>
   );
 }

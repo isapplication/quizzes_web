@@ -9,6 +9,7 @@ import { DiagramForm } from "@/components/LabelDiagram";
 import { DragWordsForm } from "@/components/DragWords";
 import { HotTextForm } from "@/components/HotText";
 import { type Pick, pickOf } from "@/lib/questionTypes";
+import { useSay } from "@/lib/say";
 import type { HostQuestion } from "./HostQuestion";
 
 /**
@@ -20,12 +21,13 @@ export function ClassAnswerPanel({ question, onAnswer }: {
   question: HostQuestion;
   onAnswer: (answer: Record<string, unknown>) => void;
 }) {
+  const say = useSay();
   const pick: Pick = question.pick ?? pickOf(question.qtype);
   const [chosen, setChosen] = useState<number | null>(null);
   if (pick === "one") {
     return (
       <form className="stack" onSubmit={(e) => { e.preventDefault(); if (chosen !== null) onAnswer({ choice: chosen }); }}>
-        <p className="gl-host-note"><span className="gl-pill">Tap the class&apos;s answer, then Reveal</span></p>
+        <p className="gl-host-note"><span className="gl-pill">{say("Tap the class's answer, then Reveal")}</span></p>
         <div className="gl-tiles gl-in" data-count={question.choices.length}>
           {question.choices.map((c, i) => (
             <GameTile key={i} index={i} text={c} state={chosen === i ? "chosen" : chosen !== null ? "dim" : undefined}
@@ -33,14 +35,14 @@ export function ClassAnswerPanel({ question, onAnswer }: {
           ))}
         </div>
         <div className="gl-row center">
-          <button type="submit" className="gl-btn gl-btn-big" disabled={chosen === null}>Reveal</button>
+          <button type="submit" className="gl-btn gl-btn-big" disabled={chosen === null}>{say("Reveal")}</button>
         </div>
       </form>
     );
   }
   return (
     <div className="stack">
-      <p className="gl-host-note"><span className="gl-pill">Enter the class&apos;s answer, then Reveal</span></p>
+      <p className="gl-host-note"><span className="gl-pill">{say("Enter the class's answer, then Reveal")}</span></p>
       {pick === "many" && (
         <MultiSelectForm variant="game" choices={question.choices} onSubmit={(choices) => onAnswer({ choices })} />
       )}
@@ -50,7 +52,7 @@ export function ClassAnswerPanel({ question, onAnswer }: {
       )}
       {pick === "ideas" && <IdeasForm variant="game" onSubmit={(ideas) => onAnswer({ ideas })} />}
       {pick === "point" && question.image && (
-        <PinForm variant="game" image={question.image} submitLabel="Reveal" onSubmit={(point) => onAnswer({ point })} />
+        <PinForm variant="game" image={question.image} submitLabel={say("Reveal")} onSubmit={(point) => onAnswer({ point })} />
       )}
       {pick === "scale" && question.scale && (
         <ScaleForm variant="game" scale={question.scale} onSubmit={(value) => onAnswer({ value })} />
@@ -61,7 +63,7 @@ export function ClassAnswerPanel({ question, onAnswer }: {
       )}
       {pick === "order" && (
         <OrderList key={question.index} items={question.choices} busy={false} className="gl-card gl-order stack"
-                   submitLabel="Reveal" onSubmit={(order) => onAnswer({ order })} />
+                   submitLabel={say("Reveal")} onSubmit={(order) => onAnswer({ order })} />
       )}
       {pick === "categorise" && question.categorise && (
         <CategoriseForm key={question.index} variant="game" data={question.categorise}
@@ -99,16 +101,17 @@ export interface SummaryRow {
 
 /** The end of a Lecture (no podium): how the class did on each question, without names or points. */
 export function LectureSummary({ rows }: { rows: SummaryRow[] }) {
+  const say = useSay();
   return (
     <div className="gl-card gl-host-panel gl-in">
-      <div className="gl-host-panel-big">How the class did</div>
-      <ol className="gl-bars" aria-label="Each question's share right">
+      <div className="gl-host-panel-big">{say("How the class did")}</div>
+      <ol className="gl-bars" aria-label={say("Each question's share right")}>
         {rows.map((r) => (
           <li key={r.index}>
             <span className="gl-bars-text">{r.index + 1}. {r.text}</span>
             <span className="gl-bars-bar" aria-hidden="true"><span style={{ width: (r.percentCorrect ?? 0) + "%" }} /></span>
             <span className="gl-bars-count">
-              {r.percentCorrect === null ? `${r.answered} answered` : `${r.percentCorrect}% right`}
+              {r.percentCorrect === null ? say("{answered} answered", { answered: r.answered }) : say("{percentCorrect}% right", { percentCorrect: r.percentCorrect })}
             </span>
           </li>
         ))}
@@ -150,6 +153,7 @@ export function BrainstormWall({ state, onHide, onApprove, onMerge, onShow, onNe
   onShow: () => void;
   onNext: () => void;
 }) {
+  const say = useSay();
   const [picked, setPicked] = useState<string[]>([]);
   const shown = state.ideas.filter((i) => !i.hidden && !i.held && !i.mergedInto);
   const held = state.ideas.filter((i) => i.held && !i.hidden);
@@ -157,14 +161,14 @@ export function BrainstormWall({ state, onHide, onApprove, onMerge, onShow, onNe
     <div className="stack gl-in">
       {held.length > 0 && (
         <div className="gl-card gl-host-panel" role="alert">
-          <div className="gl-host-panel-big">{held.length} {held.length === 1 ? "idea" : "ideas"} held for your review</div>
+          <div className="gl-host-panel-big">{held.length === 1 ? say("1 idea held for your review") : say("{n} ideas held for your review", { n: held.length })}</div>
           <ul className="gl-wall">
             {held.map((i) => (
               <li key={i.id}>
                 <span>{i.text}</span>
                 <span className="gl-row" style={{ justifyContent: "flex-end", gap: 8 }}>
-                  <button type="button" className="gl-quiet" onClick={() => onApprove(i.id)}>Approve</button>
-                  <button type="button" className="gl-quiet gl-hide" onClick={() => onHide(i.id)}>Reject</button>
+                  <button type="button" className="gl-quiet" onClick={() => onApprove(i.id)}>{say("Approve")}</button>
+                  <button type="button" className="gl-quiet gl-hide" onClick={() => onHide(i.id)}>{say("Reject")}</button>
                 </span>
               </li>
             ))}
@@ -173,19 +177,19 @@ export function BrainstormWall({ state, onHide, onApprove, onMerge, onShow, onNe
       )}
       <div className="gl-row">
         <span className="gl-pill" role="status">
-          {state.round === "IDEAS" ? `${state.total} ${state.total === 1 ? "idea" : "ideas"} in` : `${state.voted} voted`}
+          {state.round === "IDEAS" ? say(state.total === 1 ? "{n} idea in" : "{n} ideas in", { n: state.total }) : say("{voted} voted", { voted: state.voted })}
         </span>
         <span className="gl-spacer" />
-        {!state.shown && state.total > 0 && <button type="button" className="gl-btn" onClick={onShow}>Show ideas</button>}
+        {!state.shown && state.total > 0 && <button type="button" className="gl-btn" onClick={onShow}>{say("Show ideas")}</button>}
         {state.shown && picked.length >= 2 && (
-          <button type="button" className="gl-btn" onClick={() => { onMerge(picked); setPicked([]); }}>Merge {picked.length} ideas</button>
+          <button type="button" className="gl-btn" onClick={() => { onMerge(picked); setPicked([]); }}>{say("Merge {n} ideas", { n: picked.length })}</button>
         )}
-        <button type="button" className="gl-btn gl-btn-big" onClick={onNext}>{state.round === "IDEAS" ? "Start voting" : "Show results"}</button>
+        <button type="button" className="gl-btn gl-btn-big" onClick={onNext}>{state.round === "IDEAS" ? say("Start voting") : say("Show results")}</button>
       </div>
       {!state.shown ? (
         <div className="gl-card gl-host-panel">
-          <div className="gl-host-panel-big">{state.round === "IDEAS" ? "Ideas are coming in" : "Players are voting"}</div>
-          <p style={{ margin: 0 }}>The ideas stay hidden on this screen until you show them. Then you can hide or merge any.</p>
+          <div className="gl-host-panel-big">{state.round === "IDEAS" ? say("Ideas are coming in") : say("Players are voting")}</div>
+          <p style={{ margin: 0 }}>{say("The ideas stay hidden on this screen until you show them. Then you can hide or merge any.")}</p>
         </div>
       ) : (
         <ul className="gl-wall">
@@ -194,12 +198,12 @@ export function BrainstormWall({ state, onHide, onApprove, onMerge, onShow, onNe
               <label className="check">
                 <input type="checkbox" checked={picked.includes(i.id)}
                        onChange={(e) => setPicked(e.target.checked ? [...picked, i.id] : picked.filter((p) => p !== i.id))}
-                       aria-label={"Choose to merge: " + i.text} />
+                       aria-label={say("Choose to merge: {text}", { text: i.text })} />
                 <span>{i.text}</span>
               </label>
               <span className="gl-row" style={{ justifyContent: "space-between" }}>
-                {state.round === "VOTES" ? <span>{i.votes} {i.votes === 1 ? "vote" : "votes"}</span> : <span />}
-                <button type="button" className="gl-quiet gl-hide" aria-label={"Hide the idea: " + i.text} onClick={() => onHide(i.id)}>Hide</button>
+                {state.round === "VOTES" ? <span>{i.votes} {i.votes === 1 ? say("vote") : say("votes")}</span> : <span />}
+                <button type="button" className="gl-quiet gl-hide" aria-label={say("Hide the idea: {text}", { text: i.text })} onClick={() => onHide(i.id)}>{say("Hide")}</button>
               </span>
             </li>
           ))}
@@ -211,21 +215,22 @@ export function BrainstormWall({ state, onHide, onApprove, onMerge, onShow, onNe
 
 /** After the votes: the top 3 large, then every idea with its votes. */
 export function BrainstormResults({ ideas }: { ideas: { id: string; text: string; votes: number }[] }) {
+  const say = useSay();
   const top = ideas.slice(0, 3);
   return (
     <div className="stack gl-in">
       <ol className="gl-board">
         {top.map((i, k) => (
           <li key={i.id}><span className="rk gl-on">{k + 1}</span><span className="nm">{i.text}</span>
-            <span className="sc">{i.votes} {i.votes === 1 ? "vote" : "votes"}</span></li>
+            <span className="sc">{i.votes} {i.votes === 1 ? say("vote") : say("votes")}</span></li>
         ))}
       </ol>
       {ideas.length > 3 && (
         <ul className="gl-wall">
-          {ideas.slice(3).map((i) => <li key={i.id}><span>{i.text}</span><span>{i.votes} {i.votes === 1 ? "vote" : "votes"}</span></li>)}
+          {ideas.slice(3).map((i) => <li key={i.id}><span>{i.text}</span><span>{i.votes} {i.votes === 1 ? say("vote") : say("votes")}</span></li>)}
         </ul>
       )}
-      {ideas.length === 0 && <div className="gl-card gl-host-panel">No ideas to show.</div>}
+      {ideas.length === 0 && <div className="gl-card gl-host-panel">{say("No ideas to show.")}</div>}
     </div>
   );
 }

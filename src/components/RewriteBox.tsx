@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import type { QuizView } from "@/lib/content";
+import { useSay } from "@/lib/say";
 import { handoff, HANDOFF_KEY, LANGUAGES, LEVELS, type Rewrite } from "@/lib/rewriteQuiz";
 
 /**
@@ -11,6 +12,7 @@ import { handoff, HANDOFF_KEY, LANGUAGES, LEVELS, type Rewrite } from "@/lib/rew
  * reviews every question and saves a new quiz. The original is never changed.
  */
 export function RewriteBox({ view }: { view: QuizView }) {
+  const say = useSay();
   const router = useRouter();
   const id = useId();
   const [choice, setChoice] = useState("L:Spanish");
@@ -35,26 +37,23 @@ export function RewriteBox({ view }: { view: QuizView }) {
   }
 
   return (
-    <section id="rewrite" className="con-quiz-section" aria-label="Rewrite with AI">
+    <section id="rewrite" className="con-quiz-section" aria-label={say("Rewrite with AI")}>
       <div className="card stack">
-        <h2>Rewrite with AI</h2>
-        <p className="hint">
-          Draft this quiz in another language, or at a simpler or harder reading level. AI Studio writes it from these questions
-          (the first ten), checks every answer, and you review it before it is saved as a new quiz. This quiz stays as it is.
-        </p>
+        <h2>{say("Rewrite with AI")}</h2>
+        <p className="hint">{say("Draft this quiz in another language, or at a simpler or harder reading level. AI Studio writes it from these questions (the first ten), checks every answer, and you review it before it is saved as a new quiz. This quiz stays as it is.")}</p>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <label htmlFor={id} className="sr-only">Rewrite as</label>
+          <label htmlFor={id} className="sr-only">{say("Rewrite as")}</label>
           <select id={id} value={choice} onChange={(e) => { setChoice(e.target.value); setProblem(null); }}>
-            <optgroup label="Another language">
-              {LANGUAGES.map((l) => <option key={l} value={"L:" + l}>{l}</option>)}
+            <optgroup label={say("Another language")}>
+              {LANGUAGES.map((l) => <option key={l} value={"L:" + l}>{say.known(l)}</option>)}
             </optgroup>
-            <optgroup label="Another reading level">
-              {LEVELS.map((l) => <option key={l.id} value={"R:" + l.id}>{l.label}</option>)}
+            <optgroup label={say("Another reading level")}>
+              {LEVELS.map((l) => <option key={l.id} value={"R:" + l.id}>{say.known(l.label)}</option>)}
             </optgroup>
           </select>
-          <button type="button" className="btn btn-light" onClick={go}>Open in AI Studio</button>
+          <button type="button" className="btn btn-light" onClick={go}>{say("Open in AI Studio")}</button>
         </div>
-        {problem && <div className="alert alert-danger" role="alert">{problem}</div>}
+        {problem && <div className="alert alert-danger" role="alert">{say.known(problem)}</div>}
       </div>
     </section>
   );

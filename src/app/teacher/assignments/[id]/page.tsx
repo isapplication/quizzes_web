@@ -1,5 +1,6 @@
 "use client";
 
+import { pageTag } from "@/lib/pageTag";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -27,6 +28,7 @@ import { hardQuestions } from "@/lib/reports";
 import { ShareLinks } from "@/components/ShareLinks";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { toast } from "@/components/ui/Toast";
+import { useSay } from "@/lib/say";
 import { useMe } from "@/lib/me";
 
 /** Not open yet because its open time is still ahead (gap 2). */
@@ -44,6 +46,7 @@ export default function AssignmentResultsRoute() {
 
 /** Who has done an assignment and how, and how each question went. */
 function Results() {
+  const say = useSay();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const me = useMe();
@@ -69,7 +72,7 @@ function Results() {
     if (!ok) return;
     try {
       await api<AssignmentSummary>("/api/v1/assignments/" + id + "/close", { method: "POST" });
-      toast("The assignment is closed.");
+      toast(say("The assignment is closed."));
       load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not close the assignment.");
@@ -84,7 +87,7 @@ function Results() {
       const made = await api<AssignmentSummary>("/api/v1/assignments/" + id + "/duplicate", {
         method: "POST", body: { classCode: duplicateClass },
       });
-      toast("Duplicated to class " + duplicateClass + ".");
+      toast(say("Duplicated to class {duplicateClass}.", { duplicateClass }));
       router.push("/teacher/assignments/" + made.assignmentId);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quiz could not duplicate this assignment.");
@@ -110,7 +113,7 @@ function Results() {
       await api("/api/v1/assignments/" + made.assignmentId + "/schedule", {
         method: "POST", body: { opensAt: null, dueAt, allowLate: false },
       });
-      toast("Assigned again, due in a week.");
+      toast(say("Assigned again, due in a week."));
       router.push("/teacher/assignments/" + made.assignmentId);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quiz could not assign this again.");
@@ -128,24 +131,24 @@ function Results() {
     }
   }
 
-  if (error && !results) return <ErrorState message={error} />;
-  if (!results) return <LoadingState rows={5} label="Loading the results" />;
+  if (error && !results) return <ErrorState message={say.known(error)} />;
+  if (!results) return <LoadingState rows={5} label={say("Loading the results")} />;
   const a = results.assignment;
   const done = results.attempts.filter((t) => t.finishedAt).length;
 
   return (
     <div className="stack">
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={a.title}
-                  description={<>{a.classCode ? "Class " + a.classCode : "Anyone with the link"}
-                    {a.requireSignIn && " · signed-in students only"}
-                    {" · "}{a.open ? "Open" : opening(a) ? "Not open yet" : "Closed"}
-                    {" · "}{scheduleText(a)}{a.redemption ? " · second chance" : a.practice && " · practice"}
-                    {goalText(a) && <> · {goalText(a)}</>}</>}
-                  action={a.open ? <button type="button" className="btn btn-light" onClick={close}>Close it</button>
+                  description={<>{a.classCode ? say("Class {classCode}", { classCode: a.classCode }) : say("Anyone with the link")}
+                    {a.requireSignIn && " " + say("· signed-in students only")}
+                    {" · "}{a.open ? say("Open") : opening(a) ? say("Not open yet") : say("Closed")}
+                    {" · "}{say.known(scheduleText(a))}{a.redemption ? " " + say("· second chance") : a.practice && " " + say("· practice")}
+                    {goalText(a) && <> · {say.known(goalText(a))}</>}</>}
+                  action={a.open ? <button type="button" className="btn btn-light" onClick={close}>{say("Close it")}</button>
                     : (!opening(a) && a.classCode) ? <button type="button" className="btn btn-primary" disabled={assigningAgain} onClick={assignAgain}>
-                        {assigningAgain ? "Assigning…" : "Assign again"}
+                        {assigningAgain ? say("Assigning…") : say("Assign again")}
                       </button> : undefined} />
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {results.attempts.length > 0 && (
         <ReportActions filePath={{ csv: "/api/v1/assignments/" + id + "/results.csv", xlsx: "/api/v1/assignments/" + id + "/results.xlsx" }}
                        fileName={a.title} reteachPath={"/api/v1/assignments/" + id + "/reteach"}
@@ -153,9 +156,9 @@ function Results() {
                        hard={hardQuestions(results.questions).length} onError={setError} />
       )}
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-        <input type="text" readOnly value={a.link} aria-label="Assignment link" style={{ flex: "1 1 260px", minWidth: 0 }}
+        <input type="text" readOnly value={a.link} aria-label={say("Assignment link")} style={{ flex: "1 1 260px", minWidth: 0 }}
                onFocus={(e) => e.target.select()} />
-        <button type="button" className="btn btn-light" onClick={() => copy(a.link)}>{copied ? "Copied" : "Copy link"}</button>
+        <button type="button" className="btn btn-light" onClick={() => copy(a.link)}>{copied ? say("Copied") : say("Copy link")}</button>
       </div>
       {a.open && <ShareLinks link={a.link} />}
       {/* Beside the link itself: how the game the students open actually runs. */}
@@ -164,63 +167,63 @@ function Results() {
                       scenes={arcadeScenes(a.game, a.breakEvery ?? 3)} folded />}
       {me.classes.length > 0 && (
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <label htmlFor="duplicate-class">Duplicate to another class</label>
+          <label htmlFor="duplicate-class">{say("Duplicate to another class")}</label>
           <select id="duplicate-class" value={duplicateClass} onChange={(e) => setDuplicateClass(e.target.value)}>
-            <option value="">Choose a class…</option>
+            <option value="">{say("Choose a class…")}</option>
             {me.classes.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           <button type="button" className="btn btn-light" disabled={!duplicateClass || duplicating} onClick={duplicate}>
-            {duplicating ? "Duplicating…" : "Duplicate"}
+            {duplicating ? say("Duplicating…") : say("Duplicate")}
           </button>
         </div>
       )}
       <ScheduleBox key={a.opensAt + "|" + a.dueAt + "|" + a.allowLate + "|" + a.closedAt} a={a}
-                   onSaved={() => { toast("The schedule is saved."); load(); }} />
+                   onSaved={() => { toast(say("The schedule is saved.")); load(); }} />
       <DrawAdmin assignmentId={id} />
       <TimeLimitAdmin assignmentId={id} />
       {!a.testMode && <MiniGameAdmin assignmentId={id} />}
       {a.classCode && <VersionsAdmin assignmentId={id} />}
       <DiscussionAdmin assignmentId={id} allowed={!a.handIn && !a.testMode} />
       <div className="report-cards">
-        <div className="card"><span className="muted">Started</span><strong>{results.attempts.length}</strong></div>
-        <div className="card"><span className="muted">Finished</span><strong>{done}</strong></div>
+        <div className="card"><span className="muted">{say("Started")}</span><strong>{results.attempts.length}</strong></div>
+        <div className="card"><span className="muted">{say("Finished")}</span><strong>{done}</strong></div>
       </div>
 
-      <h2>Students</h2>
+      <h2>{say("Students")}</h2>
       {results.attempts.length === 0 ? (
-        <EmptyState title="Nobody has started yet">Share the link{a.classCode && <>, or tell class {a.classCode} to look on their home page</>}.</EmptyState>
+        <EmptyState title={say("Nobody has started yet")}>{say("Share the link")}{a.classCode && <>{say(", or tell class {classCode} to look on their home page", { classCode: a.classCode })}</>}.</EmptyState>
       ) : (
         <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="attempts-caption">
           <table className="sticky-head">
-            <caption id="attempts-caption" className="sr-only">Students and their scores</caption>
-            <thead><tr><th>Name</th><th>Score</th><th>Right{a.practice && " (first try)"}</th>
-              {a.practice && <th>{a.redemption ? "Right by the second try" : "Right by the third try"}</th>}
-              {a.practice && <th>Retries</th>}
-              {a.game && a.game !== "NONE" && <th>{wordsOf(a.game).title}</th>}{a.testMode && <th>Page focus</th>}<th>Answered</th><th>Finished</th></tr></thead>
+            <caption id="attempts-caption" className="sr-only">{say("Students and their scores")}</caption>
+            <thead><tr><th>{say("Name")}</th><th>{say("Score")}</th><th>{say("Right")}{a.practice && " " + say("(first try)")}</th>
+              {a.practice && <th>{a.redemption ? say("Right by the second try") : say("Right by the third try")}</th>}
+              {a.practice && <th>{say("Retries")}</th>}
+              {a.game && a.game !== "NONE" && <th>{say.known(wordsOf(a.game).title)}</th>}{a.testMode && <th>{say("Page focus")}</th>}<th>{say("Answered")}</th><th>{say("Finished")}</th></tr></thead>
             <tbody>
               {results.attempts.map((t, i) => (
                 <tr key={i}>
-                  <td>{t.name} {t.guest && <span className="chip">Guest</span>}
+                  <td>{t.name} {t.guest && <span className="chip">{say("Guest")}</span>}
                     {workList(t.work).length > 0 && (
                       <details className="work-notes">
-                        <summary>Their working ({workList(t.work).length})</summary>
-                        <ul>{workList(t.work).map(([n, text]) => <li key={n}><strong>Question {n}:</strong> {text}</li>)}</ul>
+                        <summary>{say("Their working ({n})", { n: workList(t.work).length })}</summary>
+                        <ul>{workList(t.work).map(([n, text]) => <li key={n}><strong>{say("Question {n}:", { n })}</strong> {say.known(text)}</li>)}</ul>
                       </details>
                     )}
                     {t.attemptId && t.recordings && <RecordingView assignmentId={id} attemptId={t.attemptId} recordings={t.recordings} onChanged={load} />}
-                    {missingText(t.recordingsMissing) && <span className="chip chip-warn">{missingText(t.recordingsMissing)}</span>}</td>
+                    {missingText(t.recordingsMissing) && <span className="chip chip-warn">{say.known(missingText(t.recordingsMissing))}</span>}</td>
                   <td>{t.attemptId && t.finishedAt
                     ? <GradeCell assignmentId={id} attemptId={t.attemptId} name={t.name} score={t.score} earnedScore={t.earnedScore}
-                                 note={t.teacherNote} onSaved={() => { toast("The score is saved."); load(); }} />
+                                 note={t.teacherNote} onSaved={() => { toast(say("The score is saved.")); load(); }} />
                     : t.score}</td>
-                  <td>{rightText(t) ?? <span className="muted">Nothing to mark</span>}</td>
-                  {a.practice && <td>{t.rightInTheEnd ?? t.correct}{t.scored ? " of " + t.scored : ""}</td>}
-                  {a.practice && <td>{t.retries ? <span className="chip chip-warn" title="A struggle signal: how many times a question came back and was answered again.">{t.retries}</span> : 0}</td>}
-                  {a.game && a.game !== "NONE" && <td>{reportText(t.built, 8, a.game).replace(wordsOf(a.game).title + ": ", "")}</td>}
-                  {a.testMode && <td>{focusText(true, t.focusLost)}{(t.focusLost ?? 0) > 0 && <> <span className="chip chip-warn">Check</span></>}</td>}
-                  <td>{t.answered} of {t.questions}</td>
-                  <td>{t.finishedAt ? new Date(t.finishedAt).toLocaleString() : <span className="muted">Not yet</span>}
-                    {t.late && <> <span className="chip chip-warn" title={t.lateNote ?? undefined}>Late{t.lateNote ? ": " + t.lateNote : ""}</span></>}</td>
+                  <td>{say.known(rightText(t, say)) ?? <span className="muted">{say("Nothing to mark")}</span>}</td>
+                  {a.practice && <td>{t.rightInTheEnd ?? t.correct}{t.scored ? " " + say("of {scored}", { scored: t.scored }) : ""}</td>}
+                  {a.practice && <td>{t.retries ? <span className="chip chip-warn" title={say("A struggle signal: how many times a question came back and was answered again.")}>{t.retries}</span> : 0}</td>}
+                  {a.game && a.game !== "NONE" && <td>{say.known(reportText(t.built, 8, a.game).replace(wordsOf(a.game).title + ": ", ""))}</td>}
+                  {a.testMode && <td>{say.known(focusText(true, t.focusLost))}{(t.focusLost ?? 0) > 0 && <> <span className="chip chip-warn">{say("Check")}</span></>}</td>}
+                  <td>{say("{answered} of {questions}", { answered: t.answered, questions: t.questions })}</td>
+                  <td>{t.finishedAt ? new Date(t.finishedAt).toLocaleString(pageTag()) : <span className="muted">{say("Not yet")}</span>}
+                    {t.late && <> <span className="chip chip-warn" title={t.lateNote ?? undefined}>{say("Late")}{t.lateNote ? ": " + t.lateNote : ""}</span></>}</td>
                 </tr>
               ))}
             </tbody>
@@ -228,14 +231,14 @@ function Results() {
         </div>
       )}
 
-      <h2>Questions</h2>
+      <h2>{say("Questions")}</h2>
       {partGroups(results.questions).length > 0 && (
         <div className="card stack" style={{ gap: 6 }}>
-          <strong>Multi-part questions</strong>
+          <strong>{say("Multi-part questions")}</strong>
           <ul>
             {partGroups(results.questions).map((g) => (
-              <li key={g.numbers[0]}>Questions {g.numbers[0]} to {g.numbers[g.numbers.length - 1]} ({g.numbers.length} parts):{" "}
-                {g.answered === 0 ? <span className="muted">no answers yet</span> : <>{g.right} of {g.answered} part answers right, {g.percent}%</>}</li>
+              <li key={g.numbers[0]}>{say("Questions {numbers} to {n} ({n2} parts):", { numbers: g.numbers[0], n: g.numbers[g.numbers.length - 1], n2: g.numbers.length })}{" "}
+                {g.answered === 0 ? <span className="muted">{say("no answers yet")}</span> : <>{say("{right} of {answered} part answers right, {percent}%", { right: g.right, answered: g.answered, percent: g.percent })}</>}</li>
             ))}
           </ul>
         </div>

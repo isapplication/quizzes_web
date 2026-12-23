@@ -210,13 +210,13 @@ export function CategoriseForm({ data, onSubmit, busy = false, variant }: {
 
   function place(item: number, cat: number) {
     setPlacements((p) => p.map((v, i) => (i === item ? cat : v)));
-    setSaid(data.items[item] + " placed in " + data.categories[cat] + ".");
+    setSaid(say("{item} placed in {cat}.", { item: data.items[item], cat: data.categories[cat] }));
     setSelected(null);
   }
 
   function unplace(item: number) {
     setPlacements((p) => p.map((v, i) => (i === item ? -1 : v)));
-    setSaid(data.items[item] + " removed.");
+    setSaid(say("{item} removed.", { item: data.items[item] }));
   }
 
   function tapItem(item: number) {
@@ -308,7 +308,7 @@ export function CategoriseForm({ data, onSubmit, busy = false, variant }: {
           ))}
         </div>
       )}
-      <p className="sr-only" aria-live="polite">{said}</p>
+      <p className="sr-only" aria-live="polite">{say.known(said)}</p>
       <button type="submit" className={submitClass(variant)} disabled={busy || !allPlaced}>
         {busy ? say("Sending…") : allPlaced ? say("Submit") : say("Place {n} more", { n: unplaced.length })}
       </button>
@@ -399,7 +399,7 @@ export function FreeTextForm({ long, max, onSubmit, busy = false, variant, error
                  onChange={(e) => setText(e.target.value)} className="typed-answer" />
         )}
         <span id={id + "-hint"} className="hint">{say("{used} of {max} characters. The teacher chooses what the class sees.", { used, max })}</span>
-        {error && <span id={id + "-error"} className="hint hint-danger" role="alert">{error}</span>}
+        {error && <span id={id + "-error"} className="hint hint-danger" role="alert">{say.known(error)}</span>}
       </div>
       <button type="submit" className={submitClass(variant)} disabled={busy || !ready}>{busy ? say("Sending…") : say("Send")}</button>
     </form>
@@ -435,7 +435,7 @@ export function IdeasForm({ onSubmit, busy = false, variant, error = null, initi
                  onChange={(e) => setIdeas(ideas.map((old, k) => (k === i ? e.target.value : old)))} />
         ))}
         <span id={id + "-hint"} className="hint">{say("1 to {max} ideas, up to {maxLength} characters each. Your teacher chooses what shows.", { max, maxLength })}</span>
-        {error && <span id={id + "-error"} className="hint hint-danger" role="alert">{error}</span>}
+        {error && <span id={id + "-error"} className="hint hint-danger" role="alert">{say.known(error)}</span>}
       </fieldset>
       <button type="submit" className={submitClass(variant)} disabled={busy || filled.length === 0}>
         {busy ? say("Sending…") : filled.length > 1 ? say("Send {n} ideas", { n: filled.length }) : say("Send my idea")}

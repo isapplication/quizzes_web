@@ -1,3 +1,4 @@
+import { pageTag } from "./pageTag";
 import { english, type Say } from "./say";
 
 /**
@@ -119,8 +120,8 @@ export function monsterLabel(kind: MonsterKind): string {
   return MONSTERS.find((m) => m.value === kind)?.label ?? "Blobby";
 }
 
-const energy = (n: number, say: Say = english) => say("{n} energy", { n: n.toLocaleString() });
-export const targets = (n: number, say: Say = english) => say(n === 1 ? "{n} target" : "{n} targets", { n: n.toLocaleString() });
+const energy = (n: number, say: Say = english) => say("{n} energy", { n: n.toLocaleString(pageTag()) });
+export const targets = (n: number, say: Say = english) => say(n === 1 ? "{n} target" : "{n} targets", { n: n.toLocaleString(pageTag()) });
 
 /** How much of the monster's energy is left, 0 to 100, for its bar. */
 export function energyPercent(b: BrawlState): number {
@@ -130,26 +131,26 @@ export function energyPercent(b: BrawlState): number {
 
 /** The monster's energy, short: "22 / 40". */
 export function energyText(b: BrawlState): string {
-  return `${b.left.toLocaleString()} / ${b.energy.toLocaleString()}`;
+  return `${b.left.toLocaleString(pageTag())} / ${b.energy.toLocaleString(pageTag())}`;
 }
 
 /** The classroom screen's line after a question: "−8 energy this round · 22 to go". */
 export function brawlStatus(b: BrawlState): string {
   if (b.beaten) return `${b.monsterLabel} is out of energy. The class did it!`;
   const round = b.hit > 0 ? `−${energy(b.hit)} this round` : "No energy off this round";
-  return `${round} · ${b.left.toLocaleString()} to go`;
+  return `${round} · ${b.left.toLocaleString(pageTag())} to go`;
 }
 
 /** What the `role="status"` line reads out after a question. Nobody is named: the class did this together. */
 export function brawlAnnouncement(b: BrawlState): string {
   if (b.beaten) return `${b.monsterLabel} is out of energy. The whole class did it.`;
-  return `The class took ${energy(b.hit)} off ${b.monsterLabel}. ${b.left.toLocaleString()} of ${b.energy.toLocaleString()} left.`;
+  return `The class took ${energy(b.hit)} off ${b.monsterLabel}. ${b.left.toLocaleString(pageTag())} of ${b.energy.toLocaleString(pageTag())} left.`;
 }
 
 /** The class outcome at the end: a win, or a kind word, never a loss. */
 export function brawlOutcome(b: BrawlState, say: Say = english): string {
   return b.beaten ? say("The class beat {monster}!", { monster: b.monsterLabel })
-    : say("So close: the class took {energy} off {monster}, {left} to go", { energy: energy(b.taken, say), monster: b.monsterLabel, left: b.left.toLocaleString() });
+    : say("So close: the class took {energy} off {monster}, {left} to go", { energy: energy(b.taken, say), monster: b.monsterLabel, left: b.left.toLocaleString(pageTag()) });
 }
 
 /** "Monster Brawl · Blobby, 40 energy (Normal, 70%)" (lobby). */
@@ -195,7 +196,7 @@ export function tagStatus(t: TagState): string {
 
 /** What the `role="status"` line reads out: each team's targets. Teams, never players. */
 export function tagAnnouncement(t: TagState): string {
-  return t.teams.map((x) => `${x.name} lit ${targets(x.lit)}, ${x.total.toLocaleString()} in all.`).join(" ");
+  return t.teams.map((x) => `${x.name} lit ${targets(x.lit)}, ${x.total.toLocaleString(pageTag())} in all.`).join(" ");
 }
 
 /** The end of the game: each team's targets in all. There is no round to speak of by then. Teams, never players. */

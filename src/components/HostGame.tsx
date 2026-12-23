@@ -21,6 +21,7 @@ import { MONSTERS, type MonsterKind, TOUGHNESS, type ToughnessLevel } from "@/li
 import { Clock, Copy, Check, Users } from "lucide-react";
 import { HowToPlay } from "@/components/HowToPlay";
 import { demoScenes, HOW_TO_PLAY } from "@/lib/howToPlay";
+import { useSay } from "@/lib/say";
 import { GRADE_CHOICES } from "@/lib/joinDetails";
 
 /** Every way to play, in the order the cards show: Classic, its Confidence preset, the other modes, Presentation. */
@@ -45,6 +46,7 @@ export type HostTarget = { quizId: string } | { libraryQuizId: string };
  * same box on a teacher's own quiz and on a library quiz.
  */
 export function HostGame({ target, playable, total, grade }: { target: HostTarget; playable: number; total: number; grade: number }) {
+  const say = useSay();
   const me = useMe();
   const router = useRouter();
   const school = !isIndependent(me);
@@ -121,7 +123,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const [askGrade, setAskGrade] = useState(false);
   const [askCourse, setAskCourse] = useState(false);
   const [askKey, setAskKey] = useState(false);
-  const [keyLabel, setKeyLabel] = useState("Roll number");
+  const [keyLabel, setKeyLabel] = useState(() => say("Roll number"));
   // The game's own grade and course (every player gets them), and whether only the school's link may join.
   const [linkGrade, setLinkGrade] = useState("");
   const [linkCourse, setLinkCourse] = useState("");
@@ -206,160 +208,130 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
 
   return (
     <div className="card stack">
-      <h2>Host a live game</h2>
+      <h2>{say("Host a live game")}</h2>
       <p>
-        {playable} of {total} questions play live.
-        {skipped > 0 && <> {skipped} type-answer, puzzle or slider questions are skipped in this version.</>}
+        {say("{playable} of {total} questions play live.", { playable, total })}{skipped > 0 && <>{" "}{say("{skipped} type-answer, puzzle or slider questions are skipped in this version.", { skipped })}</>}
       </p>
       <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
-        <legend style={{ fontWeight: 600, marginBottom: 6 }}>How do you want to play?</legend>
+        <legend style={{ fontWeight: 600, marginBottom: 6 }}>{say("How do you want to play?")}</legend>
         <div className="mode-choices">
           {MODE_CHOICES.map((m) => (
             <label key={m.value} className="mode-choice">
               <input type="radio" name="mode" value={m.value} checked={choice === m.value} onChange={() => setChoice(m.value)} />
-              <strong>{m.label}</strong>
-              <span className="mode-trains">Trains: {m.trains}</span>
+              <strong>{say.known(m.label)}</strong>
+              <span className="mode-trains">{say("Trains: {trains}", { trains: say.known(m.trains) })}</span>
               <span className="mode-meta">
-                <span><Clock size={14} aria-hidden="true" /> <span className="sr-only">Ideal time: </span>{m.time}</span>
-                <span><Users size={14} aria-hidden="true" /> <span className="sr-only">Players: </span>{m.players}</span>
+                <span><Clock size={14} aria-hidden="true" /> <span className="sr-only">{say("Ideal time:")}{" "}</span>{say.known(m.time)}</span>
+                <span><Users size={14} aria-hidden="true" /> <span className="sr-only">{say("Players:")}{" "}</span>{say.known(m.players)}</span>
               </span>
-              <span>{m.text}</span>
+              <span>{say.known(m.text)}</span>
             </label>
           ))}
         </div>
         <HowToPlay game={MODE_CHOICES.find((m) => m.value === choice)?.label ?? "Classic"} how={HOW_TO_PLAY[choice]} scenes={demoScenes(choice)} />
         {exploring && (
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
-            <legend style={{ fontWeight: 600, marginBottom: 4 }}>Map</legend>
+            <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("Map")}</legend>
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               {[{ n: 1, name: "Lab" }, { n: 2, name: "Museum" }, { n: 3, name: "Cave" }, { n: 4, name: "School" }].map((m) => (
                 <label key={m.n} className="check">
                   <input type="radio" name="world-map" value={m.n} checked={worldMap === m.n}
                          onChange={() => setWorldMap(m.n)} />
-                  <span>{m.name}</span>
+                  <span>{say.known(m.name)}</span>
                 </label>
               ))}
             </div>
-            <span className="muted">Players explore the map and answer questions at locked doors. First to the exit wins.</span>
+            <span className="muted">{say("Players explore the map and answer questions at locked doors. First to the exit wins.")}</span>
           </fieldset>
         )}
         {combat && (
-          <p className="muted" role="note">
-            Monster Brawl, Laser Tag, and Strike and Shield need your school to have switched Combat games on, and each student to have said
-            yes. Only signed-in students can join, because a consent belongs to a student. A student without one still
-            plays every question and scores as usual: their own device shows the ordinary quiz, and the class is never
-            told whose device it is.
-          </p>
+          <p className="muted" role="note">{say("Monster Brawl, Laser Tag, and Strike and Shield need your school to have switched Combat games on, and each student to have said yes. Only signed-in students can join, because a consent belongs to a student. A student without one still plays every question and scores as usual: their own device shows the ordinary quiz, and the class is never told whose device it is.")}</p>
         )}
         {taking && (
-          <p className="muted" role="note">
-            Chest Quest, Code Breaker and Gem Rush need your school to have switched Collect-and-take games on, and each
-            student to have said yes to them. Only signed-in students can join, because a consent belongs to a student.
-            A take collects a little from the whole class at once and never names anyone. A student without a yes still
-            plays every question: their own device shows the ordinary quiz, nothing is ever collected from them, and the
-            class is never told whose device it is.
-          </p>
+          <p className="muted" role="note">{say("Chest Quest, Code Breaker and Gem Rush need your school to have switched Collect-and-take games on, and each student to have said yes to them. Only signed-in students can join, because a consent belongs to a student. A take collects a little from the whole class at once and never names anyone. A student without a yes still plays every question: their own device shows the ordinary quiz, nothing is ever collected from them, and the class is never told whose device it is.")}</p>
         )}
         {hunting && (
-          <p className="muted" role="note">
-            Fossil Hunt needs your school to have switched Deduction games on, and each student to have said yes to
-            them. Only signed-in students can join, because a consent belongs to a student. Each round the game deals
-            one or a few students a Trickster card, and the others may guess which dinosaur name holds it: nobody
-            guesses or names a classmate, and guesses stay secret until the round ends. A student without a yes still
-            plays every question: their own device shows the ordinary quiz, they are never dealt the card, and the
-            class is never told whose device it is.
-          </p>
+          <p className="muted" role="note">{say("Fossil Hunt needs your school to have switched Deduction games on, and each student to have said yes to them. Only signed-in students can join, because a consent belongs to a student. Each round the game deals one or a few students a Trickster card, and the others may guess which dinosaur name holds it: nobody guesses or names a classmate, and guesses stay secret until the round ends. A student without a yes still plays every question: their own device shows the ordinary quiz, they are never dealt the card, and the class is never told whose device it is.")}</p>
         )}
         {crewing && (
-          <p className="muted" role="note">
-            Trust No One needs your school to have switched Deduction games on, and each student to have said yes to
-            them. Only signed-in students can join, because a consent belongs to a student. Each round the game puts
-            players in crews of 4 to 6 under aliases and deals one player in each crew a Decoy card. Players can share
-            a hint, and at the end of the round vote on which alias holds the Decoy: nobody votes on or names a
-            classmate, and votes stay secret until the round ends. The right answer is always shown after a question,
-            so a hint can be checked. A student without a yes still plays every question: their own device shows the
-            ordinary quiz, they are never dealt the card, and the class is never told whose device it is.
-          </p>
+          <p className="muted" role="note">{say("Trust No One needs your school to have switched Deduction games on, and each student to have said yes to them. Only signed-in students can join, because a consent belongs to a student. Each round the game puts players in crews of 4 to 6 under aliases and deals one player in each crew a Decoy card. Players can share a hint, and at the end of the round vote on which alias holds the Decoy: nobody votes on or names a classmate, and votes stay secret until the round ends. The right answer is always shown after a question, so a hint can be checked. A student without a yes still plays every question: their own device shows the ordinary quiz, they are never dealt the card, and the class is never told whose device it is.")}</p>
         )}
         {brawling && (
           <fieldset className="stack build-goal" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
-            <legend style={{ fontWeight: 600, marginBottom: 4 }}>The monster</legend>
+            <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("The monster")}</legend>
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               {MONSTERS.map((m) => (
                 <label key={m.value} className="check">
                   <input type="radio" name="monster" value={m.value} checked={monster === m.value}
                          onChange={() => setMonster(m.value)} />
-                  <span>{m.label} <span className="muted">({m.text})</span></span>
+                  <span>{say.known(m.label)} <span className="muted">({say.known(m.text)})</span></span>
                 </label>
               ))}
             </div>
-            <FloatingSelect id="monster-toughness" label="How much energy it has" value={toughness}
+            <FloatingSelect id="monster-toughness" label={say("How much energy it has")} value={toughness}
                             onChange={(e) => setToughness(e.target.value as ToughnessLevel)}>
               {TOUGHNESS.map((t) => (
-                <option key={t.value} value={t.value}>{t.label} — {t.percent}% of what the class could take off</option>
+                <option key={t.value} value={t.value}>{say("{label} — {percent}% of what the class could take off", { label: say.known(t.label), percent: t.percent })}</option>
               ))}
             </FloatingSelect>
-            <span className="muted">
-              The whole class works on the same monster. Wrong answers never give it energy back, and if the class runs
-              out of questions the monster simply walks away.
-            </span>
+            <span className="muted">{say("The whole class works on the same monster. Wrong answers never give it energy back, and if the class runs out of questions the monster simply walks away.")}</span>
           </fieldset>
         )}
         {building && (
           <fieldset className="stack build-goal" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
-            <legend style={{ fontWeight: 600, marginBottom: 4 }}>Class goal</legend>
+            <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("Class goal")}</legend>
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               {BUILD_GOALS.map((g) => (
                 <label key={g.value} className="check build-goal-option">
                   <input type="radio" name="build-goal" value={g.value} checked={buildGoal === g.value}
                          onChange={() => setBuildGoal(g.value)} />
-                  <span>{g.label} <span className="muted">({g.percent}% of the blocks the class could earn)</span></span>
+                  <span>{say.known(g.label)} <span className="muted">{say("({percent}% of the blocks the class could earn)", { percent: g.percent })}</span></span>
                 </label>
               ))}
             </div>
-            <FloatingSelect id="build-theme" label="Theme" value={buildTheme}
+            <FloatingSelect id="build-theme" label={say("Theme")} value={buildTheme}
                             onChange={(e) => setBuildTheme(e.target.value as BuildTheme)}>
-              <option value="SKYLINE">Skyline: one building per team</option>
-              <option value="VAULT">Vault: the whole class escapes together</option>
-              <option value="CLIMB">Climb: every team climbs towards the summit</option>
-              <option value="MARKET">Market: every team grows a stall</option>
-              <option value="TOWER">Tower: the class raises one wall</option>
-              {(Object.keys(STEP_THEMES) as StepTheme[]).map((k) => <option key={k} value={k}>{STEP_THEMES[k].menu}</option>)}
+              <option value="SKYLINE">{say("Skyline: one building per team")}</option>
+              <option value="VAULT">{say("Vault: the whole class escapes together")}</option>
+              <option value="CLIMB">{say("Climb: every team climbs towards the summit")}</option>
+              <option value="MARKET">{say("Market: every team grows a stall")}</option>
+              <option value="TOWER">{say("Tower: the class raises one wall")}</option>
+              {(Object.keys(STEP_THEMES) as StepTheme[]).map((k) => <option key={k} value={k}>{say.known(STEP_THEMES[k].menu)}</option>)}
             </FloatingSelect>
-            <span className="muted">One goal for the whole class. Skyline is drawn to suit the game look below.</span>
+            <span className="muted">{say("One goal for the whole class. Skyline is drawn to suit the game look below.")}</span>
           </fieldset>
         )}
         {teamMode && (
           <div className="stack" style={{ gap: 10 }}>
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-              <label htmlFor="team-count">Teams</label>
+              <label htmlFor="team-count">{say("Teams")}</label>
               <select id="team-count" value={teams} onChange={(e) => setTeams(Number(e.target.value))}>
-                {[2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n} teams</option>)}
+                {[2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{say("{n} teams", { n })}</option>)}
               </select>
-              <label htmlFor="team-talk">Team talk</label>
+              <label htmlFor="team-talk">{say("Team talk")}</label>
               <select id="team-talk" value={talk} onChange={(e) => setTalk(Number(e.target.value))} aria-describedby="team-talk-hint">
-                {TEAM_TALK_SECONDS.map((s) => <option key={s} value={s}>{s === 0 ? "None" : s + " seconds"}</option>)}
+                {TEAM_TALK_SECONDS.map((s) => <option key={s} value={s}>{s === 0 ? say("None") : say("{s} seconds", { s })}</option>)}
               </select>
-              <span id="team-talk-hint" className="muted">Each question shows first, then answers open.</span>
+              <span id="team-talk-hint" className="muted">{say("Each question shows first, then answers open.")}</span>
             </div>
-            {relay && <p className="muted">Each player needs their own device: they hold different answers.</p>}
-            {combat && <p className="muted">Each player needs their own device: a consent belongs to one student.</p>}
+            {relay && <p className="muted">{say("Each player needs their own device: they hold different answers.")}</p>}
+            {combat && <p className="muted">{say("Each player needs their own device: a consent belongs to one student.")}</p>}
             {!relay && !combat && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
-              <legend style={{ fontWeight: 600, marginBottom: 4 }}>Devices</legend>
+              <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("Devices")}</legend>
               <label className="check">
                 <input type="radio" name="team-devices" checked={teamDevices === "EACH"} onChange={() => setTeamDevices("EACH")} />
-                <span>One device per player <span className="muted">(players are put in even teams; you can move them in the lobby)</span></span>
+                <span>{say("One device per player")}{" "}<span className="muted">{say("(players are put in even teams; you can move them in the lobby)")}</span></span>
               </label>
               <label className="check">
                 <input type="radio" name="team-devices" checked={teamDevices === "SHARED"} onChange={() => setTeamDevices("SHARED")} />
-                <span>One device per team <span className="muted">(each team shares one device and adds its first names; every device plays as a guest)</span></span>
+                <span>{say("One device per team")}{" "}<span className="muted">{say("(each team shares one device and adds its first names; every device plays as a guest)")}</span></span>
               </label>
             </fieldset>}
             <fieldset className="team-names" style={{ border: 0, padding: 0, margin: 0 }}>
-              <legend style={{ fontWeight: 600, marginBottom: 4 }}>Team names</legend>
+              <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("Team names")}</legend>
               {shownNames.map((n, i) => (
                 <label key={i} className="team-name-field">
-                  <span className="sr-only">Team {i + 1} name</span>
+                  <span className="sr-only">{say("Team {n} name", { n: i + 1 })}</span>
                   <input type="text" value={n} maxLength={20} minLength={2} required
                          onChange={(e) => setTeamNames((old) => {
                            const next = [...old];
@@ -378,177 +350,168 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           <label className="check confidence-choice">
             <input type="checkbox" checked={confidence}
                    onChange={(e) => { setConfidence(e.target.checked); if (e.target.checked) setPowerUps(false); }} />
-            <span>Confidence <span className="muted">(after answering, players may bet 150, 300 or 500 points that they&apos;re right: won if right, lost if wrong)</span></span>
+            <span>{say("Confidence")}{" "}<span className="muted">{say("(after answering, players may bet 150, 300 or 500 points that they're right: won if right, lost if wrong)")}</span></span>
           </label>
         )}
         {canBoost && !confidenceGame && (
           <label className="check">
             <input type="checkbox" checked={powerUps}
                    onChange={(e) => { setPowerUps(e.target.checked); if (e.target.checked) setConfidence(false); }} />
-            <span>Power-ups <span className="muted">(each player holds four to use once each, one per question: Cross out a wrong answer, Star answer for half the points again, Safety net to keep a streak, and More time. Not with Confidence.)</span></span>
+            <span>{say("Power-ups")}{" "}<span className="muted">{say("(each player holds four to use once each, one per question: Cross out a wrong answer, Star answer for half the points again, Safety net to keep a streak, and More time. Not with Confidence.)")}</span></span>
           </label>
         )}
         {timedMode && (
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
-            <legend style={{ fontWeight: 600, marginBottom: 4 }}>Points</legend>
+            <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("Points")}</legend>
             <label className="check">
               <input type="radio" name="scoring" value="THINKING" checked={scoring === "THINKING"} onChange={() => setScoring("THINKING")} />
-              <span>Thinking time (recommended) <span className="muted">(any right answer in the first few seconds earns full points, so careful readers aren&apos;t beaten by fast tappers; after that, points fall gently to 750)</span></span>
+              <span>{say("Thinking time (recommended)")}{" "}<span className="muted">{say("(any right answer in the first few seconds earns full points, so careful readers aren't beaten by fast tappers; after that, points fall gently to 750)")}</span></span>
             </label>
             <label className="check">
               <input type="radio" name="scoring" value="SPEED" checked={scoring === "SPEED"} onChange={() => setScoring("SPEED")} />
-              <span>Classic speed <span className="muted">(the faster a right answer, the more points: 1000 down to 500)</span></span>
+              <span>{say("Classic speed")}{" "}<span className="muted">{say("(the faster a right answer, the more points: 1000 down to 500)")}</span></span>
             </label>
           </fieldset>
         )}
       </fieldset>
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-        <label htmlFor="game-look" style={{ fontWeight: 600 }}>Game look</label>
+        <label htmlFor="game-look" style={{ fontWeight: 600 }}>{say("Game look")}</label>
         <select id="game-look" value={look} onChange={(e) => setLook(Number(e.target.value))} aria-describedby="game-look-hint">
-          {looks.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+          {looks.map((l) => <option key={l.value} value={l.value}>{say.known(l.label)}</option>)}
         </select>
-        <span id="game-look-hint" className="muted">The screens&apos; pictures, fonts and motion suit this grade, in your school&apos;s colours.</span>
+        <span id="game-look-hint" className="muted">{say("The screens' pictures, fonts and motion suit this grade, in your school's colours.")}</span>
       </div>
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-        <label htmlFor="game-skin" style={{ fontWeight: 600 }}>Skin</label>
+        <label htmlFor="game-skin" style={{ fontWeight: 600 }}>{say("Skin")}</label>
         <select id="game-skin" value={skin} onChange={(e) => setSkin(e.target.value)} aria-describedby="game-skin-hint">
-          <option value="">The look&apos;s own colours</option>
-          {SKINS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+          <option value="">{say("The look's own colours")}</option>
+          {SKINS.map((k) => <option key={k.value} value={k.value}>{say.known(k.label)}</option>)}
         </select>
-        <span id="game-skin-hint" className="muted">Only the colours and backdrop change. Every skin is free.</span>
+        <span id="game-skin-hint" className="muted">{say("Only the colours and backdrop change. Every skin is free.")}</span>
       </div>
       {canRank && (
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <label htmlFor="game-places" style={{ fontWeight: 600 }}>Leaderboard and places</label>
+          <label htmlFor="game-places" style={{ fontWeight: 600 }}>{say("Leaderboard and places")}</label>
           <select id="game-places" value={places} onChange={(e) => setPlaces(e.target.value as "GRADE" | "SHOW" | "HIDE")}
                   aria-describedby="game-places-hint">
-            <option value="GRADE">Suit the grade (recommended)</option>
-            <option value="SHOW">Show</option>
-            <option value="HIDE">Hide</option>
+            <option value="GRADE">{say("Suit the grade (recommended)")}</option>
+            <option value="SHOW">{say("Show")}</option>
+            <option value="HIDE">{say("Hide")}</option>
           </select>
           <span id="game-places-hint" className="muted">
-            {places !== "GRADE" ? "For this game only."
-              : look <= 2 ? "K-2: no leaderboard or places; phones show stars and the class celebrates together."
-              : look <= 5 ? "Grades 3-5: a player sees their place only while in the top 5."
-              : "Grades 6-12: the leaderboard and places as usual."}
+            {places !== "GRADE" ? say("For this game only.")
+              : look <= 2 ? say("K-2: no leaderboard or places; phones show stars and the class celebrates together.")
+              : look <= 5 ? say("Grades 3-5: a player sees their place only while in the top 5.")
+              : say("Grades 6-12: the leaderboard and places as usual.")}
           </span>
         </div>
       )}
       <label className="check">
         <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
-        <span>Shuffle questions and answers <span className="muted">(the same order for every player)</span></span>
+        <span>{say("Shuffle questions and answers")}{" "}<span className="muted">{say("(the same order for every player)")}</span></span>
       </label>
       {!unplugged && (
         <label className="check">
           <input type="checkbox" checked={hideNames} onChange={(e) => setHideNames(e.target.checked)} />
-          <span>Hide student names on the class screen <span className="muted">(players show as Player 1, Player 2… on the lobby, leaderboard and podium; phones and reports keep real names; you can switch it during the game)</span></span>
+          <span>{say("Hide student names on the class screen")}{" "}<span className="muted">{say("(players show as Player 1, Player 2… on the lobby, leaderboard and podium; phones and reports keep real names; you can switch it during the game)")}</span></span>
         </label>
       )}
       <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
-        <legend style={{ fontWeight: 600, marginBottom: 6 }}>When does the game end?</legend>
+        <legend style={{ fontWeight: 600, marginBottom: 6 }}>{say("When does the game end?")}</legend>
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <button type="button" className="btn btn-light" aria-pressed={isSpark({ endMinutes, shuffle, lateJoin })}
-                  onClick={() => { setEndMinutes(SPARK.endMinutes); setShuffle(SPARK.shuffle); setLateJoin(SPARK.lateJoin); }}>
-            Make it a five-minute spark
-          </button>
-          <span className="muted">Ends after 5 minutes, shuffled, late joining on. You can change each one below.</span>
+                  onClick={() => { setEndMinutes(SPARK.endMinutes); setShuffle(SPARK.shuffle); setLateJoin(SPARK.lateJoin); }}>{say("Make it a five-minute spark")}</button>
+          <span className="muted">{say("Ends after 5 minutes, shuffled, late joining on. You can change each one below.")}</span>
         </div>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <label htmlFor="end-minutes">After</label>
+          <label htmlFor="end-minutes">{say("After")}</label>
           <input id="end-minutes" type="number" min={1} max={180} step={1} inputMode="numeric" style={{ width: 90 }}
                  value={endMinutes} onChange={(e) => setEndMinutes(e.target.value)} aria-describedby="end-minutes-hint" />
-          <span id="end-minutes-hint" className="muted">minutes, to fit your lesson. Leave empty to play every question.</span>
+          <span id="end-minutes-hint" className="muted">{say("minutes, to fit your lesson. Leave empty to play every question.")}</span>
         </div>
         {!building && (
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-            <label htmlFor="score-goal">Or when a player reaches</label>
+            <label htmlFor="score-goal">{say("Or when a player reaches")}</label>
             <input id="score-goal" type="number" min={1} max={1000000} step={100} inputMode="numeric" style={{ width: 110 }}
                    value={scoreGoal} onChange={(e) => setScoreGoal(e.target.value)} aria-describedby="score-goal-hint" />
-            <span id="score-goal-hint" className="muted">points. Leave empty for no goal.</span>
+            <span id="score-goal-hint" className="muted">{say("points. Leave empty for no goal.")}</span>
           </div>
         )}
         <label className="check">
           <input type="checkbox" checked={mastery} onChange={(e) => setMastery(e.target.checked)} />
-          <span>Bring back questions the class got wrong <span className="muted">(after the last question, worst first, three times at most each)</span></span>
+          <span>{say("Bring back questions the class got wrong")}{" "}<span className="muted">{say("(after the last question, worst first, three times at most each)")}</span></span>
         </label>
       </fieldset>
       {!unplugged && (
         <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
-          <legend style={{ fontWeight: 600, marginBottom: 6 }}>Players</legend>
+          <legend style={{ fontWeight: 600, marginBottom: 6 }}>{say("Players")}</legend>
           <label className="check">
             <input type="checkbox" checked={lateJoin} onChange={(e) => setLateJoin(e.target.checked)} />
-            <span>Let players join after the game starts <span className="muted">(off: only those in the lobby play{shared ? "; teams sharing a device never join late" : ""})</span></span>
+            <span>{say("Let players join after the game starts")}{" "}<span className="muted">{say("(off: only those in the lobby play")}{shared ? say("; teams sharing a device never join late") : ""})</span></span>
           </label>
           <label className="check">
             <input type="checkbox" checked={picking || showCorrect} disabled={picking} onChange={(e) => setShowCorrect(e.target.checked)} />
-            <span>Tell players if they were right <span className="muted">
-              {picking ? "(always on in this game: a pick follows each right answer, so it would give the answer away)"
-                : "(off: their phone says the answer is in, and only your screen shows the right one)"}
+            <span>{say("Tell players if they were right")}{" "}<span className="muted">
+              {picking ? say("(always on in this game: a pick follows each right answer, so it would give the answer away)")
+                : say("(off: their phone says the answer is in, and only your screen shows the right one)")}
             </span></span>
           </label>
           {prizesOn && !shared && (
             <label className="check">
               <input type="checkbox" checked={wheel} onChange={(e) => setWheel(e.target.checked)} />
-              <span>Prize wheel at the end <span className="muted">(signed-in students with a yes on file spin on their own
-                device; off: they open a pack instead, with the same chances)</span></span>
+              <span>{say("Prize wheel at the end")}{" "}<span className="muted">{say("(signed-in students with a yes on file spin on their own device; off: they open a pack instead, with the same chances)")}</span></span>
             </label>
           )}
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-            <label htmlFor="wrong-penalty">Pause after a wrong answer</label>
+            <label htmlFor="wrong-penalty">{say("Pause after a wrong answer")}</label>
             <select id="wrong-penalty" value={wrongPenalty} onChange={(e) => setWrongPenalty(Number(e.target.value))}
                     aria-describedby="wrong-penalty-hint">
-              {WRONG_PENALTY_SECONDS.map((s) => <option key={s} value={s}>{s === 0 ? "None" : s + " seconds"}</option>)}
+              {WRONG_PENALTY_SECONDS.map((s) => <option key={s} value={s}>{s === 0 ? say("None") : say("{s} seconds", { s })}</option>)}
             </select>
-            <span id="wrong-penalty-hint" className="muted">A player who was wrong waits this long before they can answer the next question.</span>
+            <span id="wrong-penalty-hint" className="muted">{say("A player who was wrong waits this long before they can answer the next question.")}</span>
           </div>
           {!shared && (
             <details>
-              <summary>Grade, course and your school&apos;s link{(linkGrade || linkCourse.trim() || requireLink) && <> · on</>}</summary>
+              <summary>{say("Grade, course and your school's link")}{(linkGrade || linkCourse.trim() || requireLink) && <>{" "}{say("· on")}</>}</summary>
               <fieldset className="stack" style={{ border: 0, padding: "8px 0 0", margin: 0, gap: 6 }}>
-                <legend className="muted" style={{ marginBottom: 4 }}>
-                  The grade and course are kept with this game, so every player&apos;s result shows them. A student who joins
-                  from your school&apos;s link is named by the school system, so they need no nickname.
-                </legend>
+                <legend className="muted" style={{ marginBottom: 4 }}>{say("The grade and course are kept with this game, so every player's result shows them. A student who joins from your school's link is named by the school system, so they need no nickname.")}</legend>
                 <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-                  <label htmlFor="link-grade">Grade</label>
+                  <label htmlFor="link-grade">{say("Grade")}</label>
                   <select id="link-grade" value={linkGrade} onChange={(e) => setLinkGrade(e.target.value)}>
-                    <option value="">Not set</option>
-                    {GRADE_CHOICES.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+                    <option value="">{say("Not set")}</option>
+                    {GRADE_CHOICES.map((g) => <option key={g.value} value={g.value}>{say.known(g.label)}</option>)}
                   </select>
-                  <label htmlFor="link-course">Course</label>
+                  <label htmlFor="link-course">{say("Course")}</label>
                   <input id="link-course" type="text" maxLength={120} value={linkCourse} style={{ width: 200 }}
-                         placeholder="e.g. Maths" onChange={(e) => setLinkCourse(e.target.value)} />
+                         placeholder={say("e.g. Maths")} onChange={(e) => setLinkCourse(e.target.value)} />
                 </div>
                 <label className="check">
                   <input type="checkbox" checked={requireLink} onChange={(e) => setRequireLink(e.target.checked)} />
-                  <span>Only students who come from your school&apos;s link can join (anyone else is told to use it)</span>
+                  <span>{say("Only students who come from your school's link can join (anyone else is told to use it)")}</span>
                 </label>
               </fieldset>
             </details>
           )}
           {!shared && (
             <details>
-              <summary>Ask players for details{(askGrade || askCourse || askKey) && <> · on</>}</summary>
+              <summary>{say("Ask players for details")}{(askGrade || askCourse || askKey) && <>{" "}{say("· on")}</>}</summary>
               <fieldset className="stack" style={{ border: 0, padding: "8px 0 0", margin: 0, gap: 6 }}>
-                <legend className="muted" style={{ marginBottom: 4 }}>
-                  Optional for players: nobody is stopped from joining. Only you and your school admin see what they give,
-                  and you can filter the results by it. What your school already knows about a signed-in student is used and never asked again.
-                </legend>
+                <legend className="muted" style={{ marginBottom: 4 }}>{say("Optional for players: nobody is stopped from joining. Only you and your school admin see what they give, and you can filter the results by it. What your school already knows about a signed-in student is used and never asked again.")}</legend>
                 <label className="check">
                   <input type="checkbox" checked={askGrade} onChange={(e) => setAskGrade(e.target.checked)} />
-                  <span>Grade</span>
+                  <span>{say("Grade")}</span>
                 </label>
                 <label className="check">
                   <input type="checkbox" checked={askCourse} onChange={(e) => setAskCourse(e.target.checked)} />
-                  <span>Course</span>
+                  <span>{say("Course")}</span>
                 </label>
                 <label className="check">
                   <input type="checkbox" checked={askKey} onChange={(e) => setAskKey(e.target.checked)} />
-                  <span>One more detail, such as a roll number or a section</span>
+                  <span>{say("One more detail, such as a roll number or a section")}</span>
                 </label>
                 {askKey && (
                   <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-                    <label htmlFor="ask-key-label">What players see it called</label>
+                    <label htmlFor="ask-key-label">{say("What players see it called")}</label>
                     <input id="ask-key-label" type="text" maxLength={30} value={keyLabel} style={{ width: 200 }}
                            onChange={(e) => setKeyLabel(e.target.value)} />
                   </div>
@@ -557,16 +520,16 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             </details>
           )}
           <details>
-            <summary>Characters players can pick{banned.length > 0 && <> · {banned.length} taken out</>}</summary>
+            <summary>{say("Characters players can pick")}{banned.length > 0 && <>{" "}{say("· {n} taken out", { n: banned.length })}</>}</summary>
             <fieldset className="stack" style={{ border: 0, padding: "8px 0 0", margin: 0, gap: 6 }}>
-              <legend className="muted" style={{ marginBottom: 4 }}>Tick a character to take it out of this game.</legend>
+              <legend className="muted" style={{ marginBottom: 4 }}>{say("Tick a character to take it out of this game.")}</legend>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(150px, 100%), 1fr))", gap: 6 }}>
                 {CHARACTERS.map((character, i) => (
                   <label key={character.name} className="check">
                     <input type="checkbox" checked={banned.includes(i)}
                            onChange={(e) => setBanned((old) => e.target.checked ? [...old, i] : old.filter((b) => b !== i))} />
                     <CharacterAvatar character={i} size={28} />
-                    <span>{character.name}</span>
+                    <span>{say.known(character.name)}</span>
                   </label>
                 ))}
               </div>
@@ -577,59 +540,58 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
       {!signedInOnly && !unplugged && (
         <label className="check">
           <input type="checkbox" checked={roomCheck} onChange={(e) => setRoomCheck(e.target.checked)} />
-          <span>Players must be in the room <span className="muted">(they also tap a pattern from your screen, so a shared PIN is not enough)</span></span>
+          <span>{say("Players must be in the room")}{" "}<span className="muted">{say("(they also tap a pattern from your screen, so a shared PIN is not enough)")}</span></span>
         </label>
       )}
       {school && !unplugged && !shared && (
         <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
-          <legend style={{ fontWeight: 600, marginBottom: 6 }}>Who can join?</legend>
+          <legend style={{ fontWeight: 600, marginBottom: 6 }}>{say("Who can join?")}</legend>
           <label className="check">
             <input type="radio" name="who" checked={!signedInOnly} disabled={gated} onChange={() => setSignedInOnly(false)} />
-            <span>Anyone with the PIN <span className="muted">
-              {combat ? "(not for Monster Brawl, Laser Tag, or Strike and Shield: a consent belongs to a signed-in student)"
-                : taking ? "(not for Chest Quest, Code Breaker or Gem Rush: a consent belongs to a signed-in student)"
-                : hunting ? "(not for Fossil Hunt: a consent belongs to a signed-in student)"
-                : crewing ? "(not for Trust No One: a consent belongs to a signed-in student)"
-                : "(players choose a nickname, no account needed)"}
+            <span>{say("Anyone with the PIN")}{" "}<span className="muted">
+              {combat ? say("(not for Monster Brawl, Laser Tag, or Strike and Shield: a consent belongs to a signed-in student)")
+                : taking ? say("(not for Chest Quest, Code Breaker or Gem Rush: a consent belongs to a signed-in student)")
+                : hunting ? say("(not for Fossil Hunt: a consent belongs to a signed-in student)")
+                : crewing ? say("(not for Trust No One: a consent belongs to a signed-in student)")
+                : say("(players choose a nickname, no account needed)")}
             </span></span>
           </label>
           <label className="check">
             <input type="radio" name="who" checked={signedInOnly} onChange={() => setSignedInOnly(true)} />
-            <span>Only signed-in students of {me.school.name} <span className="muted">(results saved to each student)</span></span>
+            <span>{say("Only signed-in students of {name}", { name: me.school.name })}{" "}<span className="muted">{say("(results saved to each student)")}</span></span>
           </label>
         </fieldset>
       )}
       <div className="row" style={{ flexWrap: "wrap" }}>
         {school && signedInOnly && !unplugged && !shared && (
           <>
-            <label htmlFor="class">Class</label>
+            <label htmlFor="class">{say("Class")}</label>
             <select id="class" value={classCode} onChange={(e) => setClassCode(e.target.value)}>
               {me.classes.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
               ))}
-              <option value="">Any student of my school</option>
+              <option value="">{say("Any student of my school")}</option>
             </select>
           </>
         )}
         <button className="btn btn-primary" type="button" onClick={() => host()} disabled={starting || playable === 0}>
-          {starting ? "Starting…" : "Host live game"}
+          {starting ? say("Starting…") : say("Host live game")}
         </button>
         {!unplugged && (
           <button className="btn btn-secondary" type="button" onClick={() => host(true)} disabled={starting || playable === 0}
-            title="Play this game yourself as one or two test students before your class does">
-            Test it yourself first
-          </button>
+            title={say("Play this game yourself as one or two test students before your class does")}>{say("Test it yourself first")}</button>
         )}
         <CopyQuizUrl target={target} />
       </div>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
     </div>
   );
 }
 
 function CopyQuizUrl({ target }: { target: HostTarget }) {
+  const say = useSay();
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
   async function copy() {
@@ -644,8 +606,8 @@ function CopyQuizUrl({ target }: { target: HostTarget }) {
     setLoading(false);
   }
   return (
-    <button className="btn btn-secondary" type="button" onClick={copy} disabled={loading} title="Create a practice link and copy it" style={{ gap: 6 }}>
-      {copied ? <><Check size={16} /> Copied!</> : <><Copy size={16} /> {loading ? "Creating…" : "Copy quiz URL"}</>}
+    <button className="btn btn-secondary" type="button" onClick={copy} disabled={loading} title={say("Create a practice link and copy it")} style={{ gap: 6 }}>
+      {copied ? <><Check size={16} />{" "}{say("Copied!")}</> : <><Copy size={16} /> {loading ? say("Creating…") : say("Copy quiz URL")}</>}
     </button>
   );
 }

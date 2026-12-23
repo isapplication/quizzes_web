@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useSay } from "@/lib/say";
 import { boardPoint, BOARD, MAX_POINTS, Stroke, strokePath } from "@/lib/board";
 
 /**
@@ -19,6 +20,7 @@ export function SharedBoard({ strokes, onStroke, onClear, onClose, label, clearL
   clearLabel?: string;
   closeLabel?: string;
 }) {
+  const say = useSay();
   const [drawing, setDrawing] = useState<Stroke | null>(null);
   const box = useRef<SVGSVGElement>(null);
 
@@ -44,13 +46,13 @@ export function SharedBoard({ strokes, onStroke, onClear, onClose, label, clearL
   return (
     <div className="shared-board">
       <div className="shared-board-bar">
-        <span className="gl-who">{label}</span>
+        <span className="gl-who">{say.known(label)}</span>
         <span className="gl-spacer" />
-        {onClear && <button type="button" className="gl-btn" onClick={onClear}>{clearLabel}</button>}
-        {onClose && <button type="button" className="gl-btn" onClick={onClose}>{closeLabel}</button>}
+        {onClear && <button type="button" className="gl-btn" onClick={onClear}>{say.known(clearLabel)}</button>}
+        {onClose && <button type="button" className="gl-btn" onClick={onClose}>{say.known(closeLabel)}</button>}
       </div>
       <svg ref={box} viewBox={`0 0 ${BOARD} ${BOARD}`} className="board-surface shared-board-surface" role="img"
-           aria-label={label} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+           aria-label={say.known(label)} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {strokes.map((s, i) => <path key={i} d={strokePath(s)} className="board-ink" />)}
         {drawing && <path d={strokePath(drawing)} className="board-ink" />}
       </svg>

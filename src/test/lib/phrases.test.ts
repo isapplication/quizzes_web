@@ -8,7 +8,7 @@ import { SOLO_GAMES } from "../../lib/goals";
 import { LOCALES } from "../../lib/i18n";
 import { type League, placeLine } from "../../lib/league";
 import { levelLine } from "../../lib/levels";
-import { PHRASES } from "../../lib/phrases";
+import { words as PHRASES } from "../../lib/words/fr";
 import { english, sayIn } from "../../lib/say";
 import { streakLine } from "../../lib/streak";
 
@@ -17,13 +17,15 @@ const CARDS = ["StreakBadge", "LevelCard", "DueReviewShelf", "ClassLeagueCard", 
   "MyAnswerReview", "MyChallenge", "MyAvatar"];
 
 describe("the words inside the student home cards", () => {
-  it("fills the same places in every language", () => {
-    for (const [en, others] of Object.entries(PHRASES)) {
-      // English says "1 day" or "3 days"; the others say the number alone, so they need no plural.
-      const want = places(en.replace("{days}", "{n}"));
-      expect(others).toHaveLength(5);
-      for (const text of others) expect(places(text), en + " → " + text).toBe(want);
-      for (const text of others) expect(text.trim(), en).not.toBe("");
+  it("fills the same places in every language", async () => {
+    for (const code of ["fr", "zh", "pt", "es", "ar"]) {
+      const { words } = await import("../../lib/words/" + code + ".ts") as { words: Record<string, string> };
+      expect(Object.keys(words), code).toEqual(Object.keys(PHRASES));
+      for (const [en, text] of Object.entries(words)) {
+        // English says "1 day" or "3 days"; the others say the number alone, so they need no plural.
+        expect(places(text), code + ": " + en + " → " + text).toBe(places(en.replace("{days}", "{n}")));
+        expect(text.trim(), en).not.toBe("");
+      }
     }
   });
 

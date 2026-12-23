@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { api } from "@/lib/api";
+import { useSay } from "@/lib/say";
 import { standardCode, standardOk, STANDARD_MAX } from "@/lib/questionTypes";
 
 /**
@@ -15,6 +16,7 @@ export function StandardFilter({ value, grade, onCommit, id: given }: {
   onCommit: (code: string) => void;
   id?: string;
 }) {
+  const say = useSay();
   const own = useId();
   const id = given ?? own;
   const [text, setText] = useState(value);
@@ -41,14 +43,14 @@ export function StandardFilter({ value, grade, onCommit, id: given }: {
 
   return (
     <div className="field">
-      <label htmlFor={id}>Standard</label>
+      <label htmlFor={id}>{say("Standard")}</label>
       <input id={id} type="text" className="standard-input" list={id + "-list"} maxLength={STANDARD_MAX} value={text}
              autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} aria-invalid={invalid}
-             aria-describedby={invalid ? id + "-error" : undefined} placeholder="e.g. 3.NF.A.1"
+             aria-describedby={invalid ? id + "-error" : undefined} placeholder={say("e.g. 3.NF.A.1")}
              onChange={(e) => setText(e.target.value)} onBlur={commit}
              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commit(); } }} />
       <datalist id={id + "-list"}>{suggestions.map((c) => <option key={c} value={c} />)}</datalist>
-      {invalid && <p className="hint hint-danger" id={id + "-error"} role="alert">2 to {STANDARD_MAX} letters, digits, dots or dashes.</p>}
+      {invalid && <p className="hint hint-danger" id={id + "-error"} role="alert">{say("2 to {standard_max} letters, digits, dots or dashes.", { standard_max: STANDARD_MAX })}</p>}
     </div>
   );
 }

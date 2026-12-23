@@ -58,7 +58,7 @@ export function LearnPath({ heading = "My learn path" }: { heading?: string } = 
 
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>{heading}</h2>
+      <h2 id={id}>{say.known(heading)}</h2>
       <p className="muted">{next ? say("Work on {standard} next.", { standard: next.standard }) : say("Every skill so far is mastered. Keep them fresh.")}</p>
       {practise && (
         <div className="row">

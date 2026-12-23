@@ -18,6 +18,7 @@ import { Picture } from "@/components/Picture";
 import { shown } from "@/lib/media";
 import { isSchoolAdmin, useMe } from "@/lib/me";
 import { MoreMenu } from "@/components/ui/MoreMenu";
+import { useSay } from "@/lib/say";
 import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 export default function QuizPage() {
@@ -29,6 +30,7 @@ export default function QuizPage() {
 }
 
 function Quiz() {
+  const say = useSay();
   const { quizId } = useParams<{ quizId: string }>();
   const me = useMe();
   const router = useRouter();
@@ -106,8 +108,8 @@ function Quiz() {
     }
   }
 
-  if (error && !view) return <ErrorState message={error} />;
-  if (!view) return <LoadingState rows={5} label="Loading the quiz" />;
+  if (error && !view) return <ErrorState message={say.known(error)} />;
+  if (!view) return <LoadingState rows={5} label={say("Loading the quiz")} />;
   const q = view.quiz;
   const owner = q.ownerUserId === me.userId;
   const canEdit = q.source !== "BANK" && (owner || isSchoolAdmin(me));
@@ -116,74 +118,68 @@ function Quiz() {
     <div className="stack">
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={q.title} description={
         <span className="con-quiz-facts">
-          <span className="chip">{q.subject}</span>
+          <span className="chip">{say.known(q.subject)}</span>
           <span>
-            {gradeLabel(q.grade)}
+            {say.known(gradeLabel(q.grade, say))}
             {q.course && <> · {q.course}</>}
             {q.standard && <> · {q.standard}</>}
-            {q.source === "BANK" && <> · IS Quiz bank {q.bankRef}</>}
-            {q.shared && !owner && <> · shared with school staff</>}
-            {q.shared && owner && <> · shared with your school's staff</>}
+            {q.source === "BANK" && <>{" "}{say("· IS Quiz bank {bankRef}", { bankRef: q.bankRef ?? "" })}</>}
+            {q.shared && !owner && <>{" "}{say("· shared with school staff")}</>}
+            {q.shared && owner && <>{" "}{say("· shared with your school's staff")}</>}
             {q.source === "LIBRARY" && q.originLibraryQuizId && (
-              <> · Copied from the <Link href={"/library/" + q.originLibraryQuizId}>IS Quiz library</Link> (version {q.originVersionNo})</>
+              <> · {say.parts("Copied from the {link} (version {version})", { link: <Link href={"/library/" + q.originLibraryQuizId}>{say("IS Quiz library")}</Link>, version: q.originVersionNo })}</>
             )}
             {q.source === "AI" && (
               <>
-                {" "}
-                · AI Studio ({view.aiModel}, prompt {view.aiPromptVersion})
-              </>
+                {" "}{say("· AI Studio ({aiModel}, prompt {aiPromptVersion})", { aiModel: view.aiModel ?? "", aiPromptVersion: view.aiPromptVersion ?? "" })}</>
             )}
-            {" · version "}
-            {view.versionNo}
+             · {say("version {n}", { n: view.versionNo })}
           </span>
         </span>
       } action={
         <>
-          <a className="btn btn-primary" href="#host"><Play aria-hidden="true" />Host a game</a>
-          {canEdit && <a className="btn btn-light" href={"/teacher/quiz/" + quizId + "/edit"}><Pencil aria-hidden="true" />Edit</a>}
-          <MoreMenu label={"More for " + q.title}>
+          <a className="btn btn-primary" href="#host"><Play aria-hidden="true" />{say("Host a game")}</a>
+          {canEdit && <a className="btn btn-light" href={"/teacher/quiz/" + quizId + "/edit"}><Pencil aria-hidden="true" />{say("Edit")}</a>}
+          <MoreMenu label={say("More for {title}", { title: q.title })}>
             <button type="button" onClick={duplicate} disabled={copying}>
-              <Copy aria-hidden="true" />{copying ? "Copying…" : "Duplicate"}
+              <Copy aria-hidden="true" />{copying ? say("Copying…") : say("Duplicate")}
             </button>
-            <a href="#assign"><Send aria-hidden="true" />Assign it</a>
+            <a href="#assign"><Send aria-hidden="true" />{say("Assign it")}</a>
             <button type="button" onClick={makePracticeLink} disabled={makingPracticeLink}>
-              <Send aria-hidden="true" />{makingPracticeLink ? "Making the link…" : "Practice link (no score, no report)"}
+              <Send aria-hidden="true" />{makingPracticeLink ? say("Making the link…") : say("Practice link (no score, no report)")}
             </button>
-            <a href="#rewrite"><Languages aria-hidden="true" />Rewrite with AI</a>
-            <Link href="/teacher/how-to-play"><CircleHelp aria-hidden="true" />Every way to play</Link>
-            <Link href={"/teacher/quiz/" + quizId + "/worksheet"}><Printer aria-hidden="true" />Print a worksheet</Link>
+            <a href="#rewrite"><Languages aria-hidden="true" />{say("Rewrite with AI")}</a>
+            <Link href="/teacher/how-to-play"><CircleHelp aria-hidden="true" />{say("Every way to play")}</Link>
+            <Link href={"/teacher/quiz/" + quizId + "/worksheet"}><Printer aria-hidden="true" />{say("Print a worksheet")}</Link>
             {owner && q.source !== "BANK" && (
               <button type="button" onClick={toggleShared} disabled={sharing}>
-                <Send aria-hidden="true" />{q.shared ? "Stop sharing with staff" : "Share with school staff"}
+                <Send aria-hidden="true" />{q.shared ? say("Stop sharing with staff") : say("Share with school staff")}
               </button>
             )}
           </MoreMenu>
         </>
       } />
-      {error && <ErrorState message={error} />}
+      {error && <ErrorState message={say.known(error)} />}
 
       {practiceLink && (
         <div className="card stack" aria-live="polite">
-          <h2>Practice link</h2>
-          <p style={{ margin: 0 }}>
-            Anyone with this link can drill the quiz's questions at their own pace, no sign-in needed. No score is
-            recorded and it never shows up in your assignments or reports.
-          </p>
+          <h2>{say("Practice link")}</h2>
+          <p style={{ margin: 0 }}>{say("Anyone with this link can drill the quiz's questions at their own pace, no sign-in needed. No score is recorded and it never shows up in your assignments or reports.")}</p>
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-            <input type="text" readOnly value={practiceLink.link} aria-label="Practice link"
+            <input type="text" readOnly value={practiceLink.link} aria-label={say("Practice link")}
                    style={{ flex: "1 1 260px", minWidth: 0 }} onFocus={(e) => e.target.select()} />
             <button type="button" className="btn btn-primary" onClick={copyPracticeLink}>
-              {practiceLinkCopied ? "Copied" : "Copy link"}
+              {practiceLinkCopied ? say("Copied") : say("Copy link")}
             </button>
           </div>
           <ShareLinks link={practiceLink.link} />
         </div>
       )}
 
-      <section id="host" className="con-quiz-section" aria-label="Host a live game">
+      <section id="host" className="con-quiz-section" aria-label={say("Host a live game")}>
         <HostGame target={{ quizId }} playable={q.playableCount} total={q.questionCount} grade={q.grade} />
       </section>
-      <section id="assign" className="con-quiz-section" aria-label="Assign it">
+      <section id="assign" className="con-quiz-section" aria-label={say("Assign it")}>
         <AssignBox target={{ quizId }} />
       </section>
 
@@ -191,7 +187,7 @@ function Quiz() {
 
       <section className="stack con-stack-sm" aria-labelledby="quiz-questions">
         <div className="row con-tight">
-          <h2 id="quiz-questions">Questions</h2>
+          <h2 id="quiz-questions">{say("Questions")}</h2>
           <span className="badge-count">{view.questions.length}</span>
         </div>
         <ol className="question-list">
@@ -200,11 +196,11 @@ function Quiz() {
             return (
             <li key={question.id} className="card con-question">
               <div className="con-question-head">
-                <span className="chip">{TYPE_LABEL[question.type]}</span>
+                <span className="chip">{say.known(TYPE_LABEL[question.type])}</span>
                 <span className="muted">{question.timeLimitSeconds} s</span>
-                {!question.playableLive && <span className="chip chip-new">Not in live games yet</span>}
+                {!question.playableLive && <span className="chip chip-new">{say("Not in live games yet")}</span>}
               </div>
-              <p className="con-question-text">{question.text}</p>
+              <p className="con-question-text"><bdi>{question.text}</bdi></p>
               <Picture picture={shown(question.image)} className="quiz-q-picture" />
               {question.choices.length > 0 && (
                 <ul className="choice-list">
@@ -213,15 +209,15 @@ function Quiz() {
                       <AnswerShape index={i} size={16} />
                       <Picture picture={shown(question.choiceImages?.[i])} className="quiz-choice-picture" />
                       <span>{c}</span>
-                      {right.includes(i) && <strong className="correct-label"><Check className="inline-icon" aria-hidden="true" />Correct</strong>}
+                      {right.includes(i) && <strong className="correct-label"><Check className="inline-icon" aria-hidden="true" />{say("Correct")}</strong>}
                     </li>
                   ))}
                 </ul>
               )}
-              {question.type === "POLL" && <p className="muted">A poll has no right answer.</p>}
+              {question.type === "POLL" && <p className="muted">{say("A poll has no right answer.")}</p>}
               {question.type !== "QUIZ" && question.type !== "TRUE_FALSE" && question.type !== "MULTI_SELECT"
                 && question.type !== "POLL" && question.type !== "SLIDE" && (
-                <p className="muted">Answer: {describeAnswer(question.type, question.answer)}</p>
+                <p className="muted">{say("Answer: {answer}", { answer: say.known(describeAnswer(question.type, question.answer)) })}</p>
               )}
               {question.explanation && <p className="muted">{question.explanation}</p>}
             </li>

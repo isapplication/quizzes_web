@@ -18,6 +18,7 @@ import { announceSignedOutEverywhere, clearTabKey, signInAsSomeoneElse } from "@
 import { SeasonalDecor } from "@/components/theme/SeasonalDecor";
 import { SayProvider, useSay } from "@/lib/say";
 import { useLocale } from "@/lib/useLocale";
+import { LanguagePicker } from "@/components/LanguagePicker";
 
 /**
  * The frame of every signed-in page. Teachers and admins get a sidebar (an icon rail on tablets, a drawer on phones);
@@ -42,8 +43,9 @@ export const COMMUNICATION_CHANGED = "quiz:communication-changed";
 function Shell({ children, wide }: { children: React.ReactNode; wide: boolean }) {
   const me = useMe();
   const unread = useUnread(!isConsoleSession(me));
-  // A student's page speaks the language they chose; staff pages are in English.
-  const { locale } = useLocale({ applyToPage: false });
+  // A student's or teacher's page speaks the language they chose; the school admin and platform pages are in English.
+  const teacher = me.role === "TEACHER";
+  const { locale } = useLocale({ applyToPage: teacher });
   const main = <main id="main" className={wide ? "app-main wide" : "app-main"}>{children}</main>;
 
   if (isConsoleSession(me) || !isStaff(me)) {
@@ -63,6 +65,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
   }
 
   return (
+    <SayProvider locale={teacher ? locale : "en"} staff>
     <div className="app-shell">
       <SeasonalDecor />
       <SkipLink />
@@ -77,6 +80,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
       </div>
       <Toaster />
     </div>
+    </SayProvider>
   );
 }
 
@@ -145,6 +149,7 @@ function isCurrent(path: string, item: NavItem): boolean {
 
 /** The navigation itself: used in the sidebar (and its tablet rail) and in the phone drawer. */
 function SideNav({ unread, where, onNavigate }: { unread: number; where: "sidebar" | "drawer"; onNavigate?: () => void }) {
+  const say = useSay();
   const me = useMe();
   const path = usePathname() ?? "";
   const createId = useId();
@@ -159,23 +164,23 @@ function SideNav({ unread, where, onNavigate }: { unread: number; where: "sideba
       </Link>
 
       <div className="sidebar-create">
-        <button type="button" className="btn btn-primary btn-block" popoverTarget={createId + where} aria-label="Create">
-          <Plus aria-hidden="true" /><span className="nav-text">Create</span>
+        <button type="button" className="btn btn-primary btn-block" popoverTarget={createId + where} aria-label={say("Create")}>
+          <Plus aria-hidden="true" /><span className="nav-text">{say("Create")}</span>
         </button>
-        <nav aria-label="Create" id={createId + where} popover="auto" className="popover-panel create-panel">
-          <PanelLink href="/teacher/quiz/new" icon={Pencil} onNavigate={onNavigate}>A quiz from scratch</PanelLink>
-          <PanelLink href="/teacher/studio" icon={Sparkles} onNavigate={onNavigate}>Draft with AI Studio</PanelLink>
-          <PanelLink href="/teacher/quiz/import" icon={Presentation} onNavigate={onNavigate}>Import a slide deck</PanelLink>
-          <PanelLink href="/teacher/quiz/import-sheet" icon={FileSpreadsheet} onNavigate={onNavigate}>Import questions from a spreadsheet</PanelLink>
+        <nav aria-label={say("Create")} id={createId + where} popover="auto" className="popover-panel create-panel">
+          <PanelLink href="/teacher/quiz/new" icon={Pencil} onNavigate={onNavigate}>{say("A quiz from scratch")}</PanelLink>
+          <PanelLink href="/teacher/studio" icon={Sparkles} onNavigate={onNavigate}>{say("Draft with AI Studio")}</PanelLink>
+          <PanelLink href="/teacher/quiz/import" icon={Presentation} onNavigate={onNavigate}>{say("Import a slide deck")}</PanelLink>
+          <PanelLink href="/teacher/quiz/import-sheet" icon={FileSpreadsheet} onNavigate={onNavigate}>{say("Import questions from a spreadsheet")}</PanelLink>
           <hr />
-          <PanelLink href="/library" icon={Library} onNavigate={onNavigate}>Copy from the library</PanelLink>
+          <PanelLink href="/library" icon={Library} onNavigate={onNavigate}>{say("Copy from the library")}</PanelLink>
         </nav>
       </div>
 
-      <nav aria-label="Main" className="sidebar-nav">
+      <nav aria-label={say("Main")} className="sidebar-nav">
         {navGroups(me).map((group) => (
-          <div key={group.label} className="nav-group" role="group" aria-label={group.label}>
-            <span className="nav-label" aria-hidden="true">{group.label}</span>
+          <div key={group.label} className="nav-group" role="group" aria-label={say.known(group.label)}>
+            <span className="nav-label" aria-hidden="true">{say.known(group.label)}</span>
             {group.items.map((item) => (
               <NavLink key={item.href} item={item} current={isCurrent(path, item)} onNavigate={onNavigate} />
             ))}
@@ -194,13 +199,14 @@ function SideNav({ unread, where, onNavigate }: { unread: number; where: "sideba
 }
 
 function NavLink({ item, current, onNavigate, count = 0 }: { item: NavItem; current: boolean; onNavigate?: () => void; count?: number }) {
+  const say = useSay();
   const Icon = item.icon;
-  const name = count > 0 ? `${item.label}, ${count} unread` : item.label;
+  const name = count > 0 ? say("{label}, {n} unread", { label: say.known(item.label), n: count }) : say.known(item.label);
   return (
-    <Link href={item.href} className="nav-item" aria-current={current ? "page" : undefined} aria-label={name} title={item.label}
+    <Link href={item.href} className="nav-item" aria-current={current ? "page" : undefined} aria-label={name} title={say.known(item.label)}
           onClick={onNavigate}>
       <Icon aria-hidden="true" />
-      <span className="nav-text">{item.label}</span>
+      <span className="nav-text">{say.known(item.label)}</span>
       {count > 0 && <span className="nav-count" aria-hidden="true">{count}</span>}
     </Link>
   );
@@ -225,18 +231,19 @@ function SchoolMark({ me }: { me: Me }) {
 
 /** On phones the sidebar becomes a drawer opened from this bar. */
 function PhoneBar({ unread }: { unread: number }) {
+  const say = useSay();
   const me = useMe();
   const drawer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   return (
     <header className="phone-bar">
-      <button type="button" className="btn btn-ghost btn-icon" aria-label="Menu" aria-expanded={open} aria-controls="nav-drawer"
+      <button type="button" className="btn btn-ghost btn-icon" aria-label={say("Menu")} aria-expanded={open} aria-controls="nav-drawer"
               onClick={() => openDrawer(drawer.current)}>
         <Menu aria-hidden="true" />
       </button>
       <Link href="/home" className="phone-bar-school"><SchoolMark me={me} /><span>{me.school.name}</span></Link>
       <Link href="/communication" className="btn btn-ghost btn-icon icon-count"
-            aria-label={unread > 0 ? `Communication, ${unread} unread` : "Communication"}>
+            aria-label={unread > 0 ? say("Communication, {unread} unread", { unread }) : say("Communication")}>
         <Inbox aria-hidden="true" />{unread > 0 && <span className="nav-count" aria-hidden="true">{unread}</span>}
       </Link>
       <NavDrawer ref={drawer} unread={unread} onOpenChange={setOpen} />
@@ -251,6 +258,7 @@ function PhoneBar({ unread }: { unread: number }) {
 function NavDrawer({ ref, unread, onOpenChange }: {
   ref: React.RefObject<HTMLDialogElement | null>; unread: number; onOpenChange: (open: boolean) => void;
 }) {
+  const say = useSay();
   const scroller = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
 
@@ -285,10 +293,10 @@ function NavDrawer({ ref, unread, onOpenChange }: {
   }, [ref, onOpenChange]);
 
   return (
-    <dialog ref={ref} id="nav-drawer" className="nav-drawer" aria-label="Menu">
+    <dialog ref={ref} id="nav-drawer" className="nav-drawer" aria-label={say("Menu")}>
       <div className="nav-drawer-scroller" ref={scroller}>
         <div className="nav-drawer-sheet app-sidebar-like" ref={sheet}>
-          <button type="button" className="btn btn-ghost btn-icon nav-drawer-close" aria-label="Close menu" autoFocus
+          <button type="button" className="btn btn-ghost btn-icon nav-drawer-close" aria-label={say("Close menu")} autoFocus
                   onClick={() => closeDrawer(ref.current)}>
             <X aria-hidden="true" />
           </button>
@@ -325,7 +333,7 @@ function PlainTopBar({ unread }: { unread: number }) {
       <Link href="/home" className="phone-bar-school"><SchoolMark me={me} /><span>{me.school.name}</span></Link>
       <div className="plain-bar-actions">
         {!me.platformTeam && <Link className="btn btn-primary btn-sm" href="/play"><Play aria-hidden="true" />{say("Join a game")}</Link>}
-        {me.platformTeam && <Link className="btn btn-sm" href="/platform"><ShieldCheck aria-hidden="true" />Platform console</Link>}
+        {me.platformTeam && <Link className="btn btn-sm" href="/platform"><ShieldCheck aria-hidden="true" />{say("Platform console")}</Link>}
         <Link href="/communication" className="btn btn-ghost btn-icon icon-count"
               aria-label={unread > 0 ? say("Communication, {unread} unread", { unread }) : say("Communication")}>
           <Inbox aria-hidden="true" />{unread > 0 && <span className="nav-count" aria-hidden="true">{unread}</span>}
@@ -379,6 +387,7 @@ function UserMenu({ placement, variant, console = false }: { placement: "above" 
   }, [placement]);
 
   const close = () => panel.current?.hidePopover();
+  const { locale, setLocale } = useLocale({ applyToPage: false });
   const role = console ? ROLE_WORDS.PLATFORM : `${say.known(ROLE_WORDS[me.role] ?? me.role)} · ${me.school.name}`;
 
   return (
@@ -388,14 +397,14 @@ function UserMenu({ placement, variant, console = false }: { placement: "above" 
         <span className="user-avatar" aria-hidden="true">{initials(me.name)}</span>
         <span className="user-menu-text">
           <span className="user-name">{me.name}</span>
-          {variant === "sidebar" && <span className="user-menu-hint">{ROLE_WORDS[me.role] ?? me.role}</span>}
+          {variant === "sidebar" && <span className="user-menu-hint">{say.known(ROLE_WORDS[me.role]) ?? say.known(me.role)}</span>}
         </span>
         <ChevronsUpDown className="user-menu-chevron" aria-hidden="true" />
       </button>
       <div ref={panel} id={id} popover="auto" className={"popover-panel user-menu-panel " + (placement === "above" ? "opens-above" : "opens-below")}>
         <div className="user-menu-who">
           <strong>{me.name}</strong>
-          <span className="muted">{role}</span>
+          <span className="muted">{say.known(role)}</span>
         </div>
         {!console && me.account && <Workspaces onDone={close} />}
         {!console && <Link href="/home" onClick={close}>{say("Home")}</Link>}
@@ -408,6 +417,7 @@ function UserMenu({ placement, variant, console = false }: { placement: "above" 
           <Link href="/account/notifications" onClick={close}>{say("Email notifications")}</Link>
         )}
         <Link href="/help" onClick={close}>{say("Help")}</Link>
+        {!console && me.role === "TEACHER" && <LanguagePicker locale={locale} onChange={setLocale} label={say("Language")} />}
         <hr className="user-menu-sep" />
         {!console && (
           <>
@@ -445,6 +455,7 @@ interface Workspace {
  * way to join or create a school.
  */
 function Workspaces({ onDone }: { onDone: () => void }) {
+  const say = useSay();
   const [list, setList] = useState<Workspace[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -463,20 +474,20 @@ function Workspaces({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="user-menu-workspaces" role="group" aria-label="Your workspaces">
-      <span className="user-menu-label">Your workspaces</span>
-      {!list && !error && <span className="muted user-menu-hint">Loading…</span>}
+    <div className="user-menu-workspaces" role="group" aria-label={say("Your workspaces")}>
+      <span className="user-menu-label">{say("Your workspaces")}</span>
+      {!list && !error && <span className="muted user-menu-hint">{say("Loading…")}</span>}
       {list?.map((w) => (
         <button key={w.id} aria-pressed={w.current} type="button" disabled={w.current || w.status !== "ACTIVE"}
                 className={w.current ? "current" : ""} onClick={() => open(w)}>
-          <span>{w.kind === "INDEPENDENT" ? "Personal: " + w.name : w.name}{w.current ? " (this tab)" : ""}</span>
+          <span>{w.kind === "INDEPENDENT" ? say("Personal: {name}", { name: w.name }) : w.name}{w.current ? " " + say("(this tab)") : ""}</span>
           <span className="user-menu-hint">
-            {w.kind === "INDEPENDENT" ? "Your own" : ROLE_WORDS[w.role] ?? w.role}{w.status === "ACTIVE" ? "" : w.status === "DISABLED" ? " · switched off" : w.status === "ARCHIVED" ? " · archived" : " · paused"}
+            {w.kind === "INDEPENDENT" ? say("Your own") : say.known(ROLE_WORDS[w.role]) ?? say.known(w.role)}{w.status === "ACTIVE" ? "" : w.status === "DISABLED" ? " " + say("· switched off") : w.status === "ARCHIVED" ? " " + say("· archived") : " " + say("· paused")}
           </span>
         </button>
       ))}
-      {error && <span className="user-menu-hint" role="alert">{error}</span>}
-      <Link href="/workspaces" onClick={onDone}>Join or create a school</Link>
+      {error && <span className="user-menu-hint" role="alert">{say.known(error)}</span>}
+      <Link href="/workspaces" onClick={onDone}>{say("Join or create a school")}</Link>
       <hr className="user-menu-sep" />
     </div>
   );
@@ -486,6 +497,7 @@ const BANNER_KEY = "quiz:confirm-email-banner-hidden";
 
 /** Until a teacher or admin confirms their email, a one-line reminder with "Send again"; it can be hidden for this visit. */
 function ConfirmEmailBanner() {
+  const say = useSay();
   const me = useMe();
   const [sent, setSent] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -513,11 +525,11 @@ function ConfirmEmailBanner() {
 
   return (
     <div className="confirm-banner" role="status">
-      <span>{sent ?? (me.mailOn
-        ? <>Confirm your email: we sent a link to <strong>{me.account.email}</strong>.</>
-        : <>Confirm your email. Emails are switched off on this server, so your link is in <Link href="/communication">Communication</Link>.</>)}</span>
-      {!sent && me.mailOn && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={resend}>Send again</button>}
-      <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Hide this reminder" onClick={hide}>
+      <span>{say.known(sent) ?? (me.mailOn
+        ? say.parts("Confirm your email: we sent a link to {email}.", { email: <strong>{me.account.email}</strong> })
+        : say.parts("Confirm your email. Emails are switched off on this server, so your link is in {link}.", { link: <Link href="/communication">{say("Communication")}</Link> }))}</span>
+      {!sent && me.mailOn && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={resend}>{say("Send again")}</button>}
+      <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label={say("Hide this reminder")} onClick={hide}>
         <X aria-hidden="true" />
       </button>
     </div>

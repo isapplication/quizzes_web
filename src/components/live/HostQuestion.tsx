@@ -1,5 +1,6 @@
 "use client";
 
+import { pageTag } from "@/lib/pageTag";
 import { QuestionSound } from "@/components/AudioField";
 import type { QuestionAudio } from "@/lib/media";
 import type { CSSProperties } from "react";
@@ -12,6 +13,7 @@ import { type AnswerKey, formatNumber, keyText, normaliseTyped, percent, type Pi
 import { PinResults, QuestionImageView } from "@/components/ImageQuestion";
 import { DiagramResults, DiagramSpots, type DiagramShown } from "@/components/LabelDiagram";
 import { DragWordsBank, type DragWordsShown } from "@/components/DragWords";
+import { useSay } from "@/lib/say";
 import { HotTextPassage } from "@/components/HotText";
 
 /**
@@ -101,11 +103,12 @@ const typeOf = (q: HostQuestion, c?: HostClosed) => c?.qtype ?? q.qtype ?? "QUIZ
 
 /** While the question is open: the answer tiles, or what players are doing for the other kinds. */
 export function HostOpenAnswers({ question }: { question: HostQuestion }) {
+  const say = useSay();
   const pick = question.pick ?? pickOf(question.qtype);
   if (pick === "one" || pick === "many") {
     return (
       <>
-        {pick === "many" && <p className="gl-host-note"><span className="gl-pill">Pick every right answer</span></p>}
+        {pick === "many" && <p className="gl-host-note"><span className="gl-pill">{say("Pick every right answer")}</span></p>}
         <div className="gl-tiles gl-in" data-count={question.choices.length}>
           {question.choices.map((c, i) => <GameTile key={i} index={i} text={c} picture={question.choiceImages?.[i]} />)}
         </div>
@@ -115,8 +118,8 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
   if (pick === "text") {
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">Type your answer on your device</div>
-        <div>Up to 20 characters. Capital letters don&apos;t matter.</div>
+        <div className="gl-host-panel-big">{say("Type your answer on your device")}</div>
+        <div>{say("Up to 20 characters. Capital letters don't matter.")}</div>
       </div>
     );
   }
@@ -124,20 +127,20 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
     const s = question.slider;
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">Slide to your answer</div>
+        <div className="gl-host-panel-big">{say("Slide to your answer")}</div>
         <div className="gl-scale" aria-hidden="true"><span /></div>
         <div className="gl-scale-ends">
           <span>{formatNumber(s.min, s.step, s.unit ?? "")}</span>
           <span>{formatNumber(s.max, s.step, s.unit ?? "")}</span>
         </div>
-        <span className="sr-only">From {formatNumber(s.min, s.step, s.unit ?? "")} to {formatNumber(s.max, s.step, s.unit ?? "")}</span>
+        <span className="sr-only">{say("From {unit} to {unit2}", { unit: formatNumber(s.min, s.step, s.unit ?? ""), unit2: formatNumber(s.max, s.step, s.unit ?? "") })}</span>
       </div>
     );
   }
   if (pick === "order") {
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">Put these in the right order</div>
+        <div className="gl-host-panel-big">{say("Put these in the right order")}</div>
         <ul className="gl-order-chips">
           {question.choices.map((c, i) => <li key={i} style={{ "--i": i } as CSSProperties}><MathText text={c} /></li>)}
         </ul>
@@ -147,7 +150,7 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
   if (pick === "label" && question.image && question.diagram) {
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">Put each label on its numbered spot</div>
+        <div className="gl-host-panel-big">{say("Put each label on its numbered spot")}</div>
         <DiagramSpots image={question.image} data={question.diagram} />
       </div>
     );
@@ -155,7 +158,7 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
   if (pick === "point" && question.image) {
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">{question.qtype === "DROP_PIN" ? "Drop your pin on the picture" : "Tap the right place on the picture"}</div>
+        <div className="gl-host-panel-big">{question.qtype === "DROP_PIN" ? say("Drop your pin on the picture") : say("Tap the right place on the picture")}</div>
         <QuestionImageView image={question.image} />
       </div>
     );
@@ -164,7 +167,7 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
     const sc = question.scale;
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">Pick a number from {sc.min} to {sc.max} on your device</div>
+        <div className="gl-host-panel-big">{say("Pick a number from {min} to {max} on your device", { min: sc.min, max: sc.max })}</div>
         <div className="gl-scale-ends"><span>{sc.min}: {sc.lowLabel}</span><span>{sc.max}: {sc.highLabel}</span></div>
       </div>
     );
@@ -172,8 +175,8 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
   if (pick === "word" || pick === "long") {
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">{pick === "word" ? "Send one word or short phrase" : "Write your answer"} on your device</div>
-        <div>Up to {question.maxLength ?? (pick === "word" ? 20 : 250)} characters. Your teacher chooses what the class sees.</div>
+        <div className="gl-host-panel-big">{pick === "word" ? say("Send one word or short phrase on your device") : say("Write your answer on your device")}</div>
+        <div>{say("Up to {pick} characters. Your teacher chooses what the class sees.", { pick: question.maxLength ?? (pick === "word" ? 20 : 250) })}</div>
       </div>
     );
   }
@@ -181,7 +184,7 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
     const n = question.dragWords?.count ?? 0;
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">Put a word in {n === 1 ? "the gap" : "each of the " + n + " gaps"} on your device</div>
+        <div className="gl-host-panel-big">{say(n === 1 ? "Put a word in the gap on your device" : "Put a word in each of the {n} gaps on your device", { n })}</div>
         <DragWordsBank words={question.dragWords?.words ?? []} />
       </div>
     );
@@ -190,15 +193,15 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
     const n = question.blanks?.count ?? 0;
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">Fill in the {n === 1 ? "gap" : n + " gaps"} on your device</div>
-        <div>Up to {question.blanks?.maxLength ?? 30} characters each. Capital letters don&apos;t matter.</div>
+        <div className="gl-host-panel-big">{say(n === 1 ? "Fill in the gap on your device" : "Fill in the {n} gaps on your device", { n })}</div>
+        <div>{say("Up to {maxLength} characters each. Capital letters don't matter.", { maxLength: question.blanks?.maxLength ?? 30 })}</div>
       </div>
     );
   }
   if (pick === "hot") {
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">Tap every word you think is right, on your device</div>
+        <div className="gl-host-panel-big">{say("Tap every word you think is right, on your device")}</div>
         <HotTextPassage text={question.text} words={question.choices} />
       </div>
     );
@@ -206,7 +209,7 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
   if (pick === "categorise" && question.categorise) {
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">Sort items into the right categories</div>
+        <div className="gl-host-panel-big">{say("Sort items into the right categories")}</div>
         <div className="gl-cat-zones">
           {question.categorise.categories.map((cat, i) => (
             <div key={i} className="gl-cat-zone">
@@ -225,6 +228,7 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
 
 /** After the question closes: the results for its type. */
 export function HostResults({ question, closed, moderation }: { question: HostQuestion; closed: HostClosed; moderation?: Moderation }) {
+  const say = useSay();
   const qtype = typeOf(question, closed);
   const correct = closed.correctIndexes ?? (closed.correctIndex >= 0 ? [closed.correctIndex] : []);
   const stats = closed.stats ?? {};
@@ -239,7 +243,7 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
         <>
           {stats.exactlyRight !== undefined && (
             <p className="gl-host-note">
-              <span className="gl-pill">{stats.exactlyRight} of {answered} picked exactly the right words ({percent(stats.exactlyRight, answered)}%)</span>
+              <span className="gl-pill">{say("{exactlyRight} of {answered} picked exactly the right words ({answered2}%)", { exactlyRight: stats.exactlyRight, answered, answered2: percent(stats.exactlyRight, answered) })}</span>
             </p>
           )}
           <HotTextPassage text={question.text} words={question.choices} picked={question.choices.map((_, i) => i).filter((i) => correct.includes(i))} />
@@ -248,10 +252,10 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
     }
     return (
       <>
-        {qtype === "POLL" && <p className="gl-host-note"><span className="gl-pill">Poll · no right answer · {answered} voted</span></p>}
+        {qtype === "POLL" && <p className="gl-host-note"><span className="gl-pill">{say("Poll · no right answer · {answered} voted", { answered })}</span></p>}
         {qtype === "MULTI_SELECT" && stats.exactlyRight !== undefined && (
           <p className="gl-host-note">
-            <span className="gl-pill">{stats.exactlyRight} of {answered} picked exactly the right answers ({percent(stats.exactlyRight, answered)}%)</span>
+            <span className="gl-pill">{say("{exactlyRight} of {answered} picked exactly the right answers ({answered2}%)", { exactlyRight: stats.exactlyRight, answered, answered2: percent(stats.exactlyRight, answered) })}</span>
           </p>
         )}
         <div className="gl-tiles gl-in" data-count={question.choices.length}>
@@ -270,22 +274,22 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
     const most = Math.max(1, ...top.map((t) => t.count));
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">Accepted: {keyText(qtype, closed.key, [], []) ?? "—"}</div>
-        <div>{stats.answered ?? 0} answered</div>
+        <div className="gl-host-panel-big">{say("Accepted: {key}", { key: keyText(qtype, closed.key, [], [], undefined, say) ?? "—" })}</div>
+        <div>{say("{answered} answered", { answered: stats.answered ?? 0 })}</div>
         {top.length > 0 ? (
-          <ol className="gl-bars" aria-label="Most common answers">
+          <ol className="gl-bars" aria-label={say("Most common answers")}>
             {top.map((t, i) => {
               const ok = accepted.has(normaliseTyped(t.text));
               return (
                 <li key={i} className={ok ? "ok" : ""}>
-                  <span className="gl-bars-text">{t.text}{ok && <span className="gl-bars-mark"> ✓<span className="sr-only"> accepted</span></span>}</span>
+                  <span className="gl-bars-text">{t.text}{ok && <span className="gl-bars-mark"> ✓<span className="sr-only">{" "}{say("accepted")}</span></span>}</span>
                   <span className="gl-bars-bar" aria-hidden="true"><span style={{ width: percent(t.count, most) + "%" }} /></span>
                   <span className="gl-bars-count">{t.count}</span>
                 </li>
               );
             })}
           </ol>
-        ) : <div>Nobody answered this one.</div>}
+        ) : <div>{say("Nobody answered this one.")}</div>}
       </div>
     );
   }
@@ -300,7 +304,7 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
     const share = percent(right, answered);
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">{right} of {answered} got the whole order right ({share}%)</div>
+        <div className="gl-host-panel-big">{say("{right} of {answered} got the whole order right ({share}%)", { right, answered, share })}</div>
         <div className="gl-share" aria-hidden="true"><span style={{ width: share + "%" }} /></div>
         <ol className="gl-order-key">
           {(closed.key?.order ?? []).map((item, i) => <li key={i}><MathText text={item} /></li>)}
@@ -316,10 +320,10 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
     return (
       <div className="gl-card gl-host-panel gl-in">
         <div className="gl-host-panel-big">
-          {stats.mean != null ? <>Average {stats.mean.toLocaleString(undefined, { maximumFractionDigits: 1 })}</> : "Nobody answered"}
-          {stats.nps != null && <> · Net Promoter Score {stats.nps}</>}
+          {stats.mean != null ? <>{say("Average {maximumFractionDigits}", { maximumFractionDigits: stats.mean.toLocaleString(pageTag(), { maximumFractionDigits: 1 }) })}</> : say("Nobody answered")}
+          {stats.nps != null && <>{" "}{say("· Net Promoter Score {nps}", { nps: stats.nps })}</>}
         </div>
-        <ol className="gl-bars" aria-label="Answers per point">
+        <ol className="gl-bars" aria-label={say("Answers per point")}>
           {counts.map((c, i) => (
             <li key={i}>
               <span className="gl-bars-text">{min + i}</span>
@@ -350,7 +354,7 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
     const share = percent(right, answered);
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">{right} of {answered} labelled every spot right ({share}%)</div>
+        <div className="gl-host-panel-big">{say("{right} of {answered} labelled every spot right ({share}%)", { right, answered, share })}</div>
         <div className="gl-share" aria-hidden="true"><span style={{ width: share + "%" }} /></div>
         <DiagramResults image={question.image} labels={closed.key?.labels ?? []} placements={stats.placements} answered={answered} />
       </div>
@@ -368,22 +372,22 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
     const key = closed.key?.blanks ?? [];
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">{right} of {answered} filled every gap right ({share}%)</div>
+        <div className="gl-host-panel-big">{say("{right} of {answered} filled every gap right ({share}%)", { right, answered, share })}</div>
         <div className="gl-share" aria-hidden="true"><span style={{ width: share + "%" }} /></div>
         {(stats.gaps ?? []).map((gap, g) => {
           const accepted = new Set((key[g] ?? []).map(normaliseTyped));
           const most = Math.max(1, ...gap.top.map((t) => t.count));
           return (
             <div key={g} className="stack" style={{ gap: 4 }}>
-              <div><strong>Gap {g + 1}</strong>: {(key[g] ?? []).join(" or ") || "—"}
-                {gap.right != null && <> · {gap.right} of {answered} right</>}</div>
+              <div><strong>{say("Gap {g}", { g: g + 1 })}</strong>: {(key[g] ?? []).join(" / ") || "—"}
+                {gap.right != null && <>{" "}{say("· {right} of {answered} right", { right: gap.right, answered })}</>}</div>
               {gap.top.length > 0 && (
-                <ol className="gl-bars" aria-label={"Most common answers in gap " + (g + 1)}>
+                <ol className="gl-bars" aria-label={say("Most common answers in gap {g}", { g: (g + 1) })}>
                   {gap.top.map((t, i) => {
                     const ok = accepted.has(normaliseTyped(t.text));
                     return (
                       <li key={i} className={ok ? "ok" : ""}>
-                        <span className="gl-bars-text">{t.text}{ok && <span className="gl-bars-mark"> ✓<span className="sr-only"> accepted</span></span>}</span>
+                        <span className="gl-bars-text">{t.text}{ok && <span className="gl-bars-mark"> ✓<span className="sr-only">{" "}{say("accepted")}</span></span>}</span>
                         <span className="gl-bars-bar" aria-hidden="true"><span style={{ width: percent(t.count, most) + "%" }} /></span>
                         <span className="gl-bars-count">{t.count}</span>
                       </li>
@@ -406,7 +410,7 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
     const items = closed.key?.catItems ?? [];
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">{right} of {answered} sorted everything right ({share}%)</div>
+        <div className="gl-host-panel-big">{say("{right} of {answered} sorted everything right ({share}%)", { right, answered, share })}</div>
         <div className="gl-share" aria-hidden="true"><span style={{ width: share + "%" }} /></div>
         <div className="gl-cat-results">
           {cats.map((cat, ci) => {
@@ -430,14 +434,15 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
  * by count, with a table for screen readers) or a wall of answers, each with Hide.
  */
 function FreeTextResults({ qtype, closed, moderation }: { qtype: string; closed: HostClosed; moderation?: Moderation }) {
+  const say = useSay();
   const stats = closed.stats ?? {};
   const answered = stats.answered ?? 0;
   if (closed.shown === false) {
     return (
       <div className="gl-card gl-host-panel gl-in">
-        <div className="gl-host-panel-big">{answered} {answered === 1 ? "answer" : "answers"} in</div>
-        <p style={{ margin: 0 }}>The answers stay hidden until you show them. You can hide any answer afterwards.</p>
-        {moderation && answered > 0 && <button type="button" className="gl-btn gl-btn-big" onClick={moderation.onShow}>Show answers</button>}
+        <div className="gl-host-panel-big">{answered === 1 ? say("1 answer in") : say("{n} answers in", { n: answered })}</div>
+        <p style={{ margin: 0 }}>{say("The answers stay hidden until you show them. You can hide any answer afterwards.")}</p>
+        {moderation && answered > 0 && <button type="button" className="gl-btn gl-btn-big" onClick={moderation.onShow}>{say("Show answers")}</button>}
       </div>
     );
   }
@@ -450,20 +455,19 @@ function FreeTextResults({ qtype, closed, moderation }: { qtype: string; closed:
           {words.map((w) => <li key={w.text} style={{ "--w": w.count / most } as CSSProperties}>{w.text}</li>)}
         </ul>
         <table className="gl-cloud-table">
-          <caption className="sr-only">Every word and how many sent it</caption>
-          <thead className="sr-only"><tr><th scope="col">Word</th><th scope="col">Count</th>{moderation && <th scope="col">Hide</th>}</tr></thead>
+          <caption className="sr-only">{say("Every word and how many sent it")}</caption>
+          <thead className="sr-only"><tr><th scope="col">{say("Word")}</th><th scope="col">{say("Count")}</th>{moderation && <th scope="col">{say("Hide")}</th>}</tr></thead>
           <tbody>
             {words.map((w) => (
               <tr key={w.text}>
                 <td className="sr-only">{w.text}</td>
                 <td className="sr-only">{w.count}</td>
-                {moderation && <td><button type="button" className="gl-quiet gl-hide" onClick={() => moderation.onHide(w.text)}>
-                  Hide &ldquo;{w.text}&rdquo;</button></td>}
+                {moderation && <td><button type="button" className="gl-quiet gl-hide" onClick={() => moderation.onHide(w.text)}>{say("Hide “{text}”", { text: w.text })}</button></td>}
               </tr>
             ))}
           </tbody>
         </table>
-        {words.length === 0 && <div>No answers to show.</div>}
+        {words.length === 0 && <div>{say("No answers to show.")}</div>}
       </div>
     );
   }
@@ -474,18 +478,19 @@ function FreeTextResults({ qtype, closed, moderation }: { qtype: string; closed:
         {texts.map((t) => (
           <li key={t.id}>
             <span>{t.text}</span>
-            {moderation && <button type="button" className="gl-quiet gl-hide" aria-label={"Hide the answer: " + t.text}
-                                   onClick={() => moderation.onHide(t.id)}>Hide</button>}
+            {moderation && <button type="button" className="gl-quiet gl-hide" aria-label={say("Hide the answer: {text}", { text: t.text })}
+                                   onClick={() => moderation.onHide(t.id)}>{say("Hide")}</button>}
           </li>
         ))}
       </ul>
-      {texts.length === 0 && <div className="gl-card gl-host-panel">No answers to show.</div>}
+      {texts.length === 0 && <div className="gl-card gl-host-panel">{say("No answers to show.")}</div>}
     </div>
   );
 }
 
 /** The slider's spread: the scale, the right band (answer ± tolerance), the players' lowest to highest, and the mean. */
 function SliderSpread({ question, closed }: { question: HostQuestion; closed: HostClosed }) {
+  const say = useSay();
   const s = question.slider;
   const stats = closed.stats ?? {};
   const key = closed.key ?? {};
@@ -496,7 +501,7 @@ function SliderSpread({ question, closed }: { question: HostQuestion; closed: Ho
   const has = answered > 0 && stats.mean !== undefined && stats.min !== undefined && stats.max !== undefined;
   return (
     <div className="gl-card gl-host-panel gl-in">
-      <div className="gl-host-panel-big">The answer: {keyText("SLIDER", key, [], [], step) ?? "—"}</div>
+      <div className="gl-host-panel-big">{say("The answer: {step}", { step: keyText("SLIDER", key, [], [], step, say) ?? "—" })}</div>
       {s && key.answer !== undefined && (
         <div className="gl-spread" aria-hidden="true">
           <span className="band" style={{
@@ -507,20 +512,20 @@ function SliderSpread({ question, closed }: { question: HostQuestion; closed: Ho
             <>
               <span className="range" style={{ left: position(stats.min!, s.min, s.max) + "%",
                 width: Math.max(0.8, position(stats.max!, s.min, s.max) - position(stats.min!, s.min, s.max)) + "%" }} />
-              <span className="mean" style={{ left: position(stats.mean!, s.min, s.max) + "%" }}><b>Average</b></span>
+              <span className="mean" style={{ left: position(stats.mean!, s.min, s.max) + "%" }}><b>{say("Average")}</b></span>
             </>
           )}
-          <span className="answer" style={{ left: position(key.answer, s.min, s.max) + "%" }}><b>Answer</b></span>
+          <span className="answer" style={{ left: position(key.answer, s.min, s.max) + "%" }}><b>{say("Answer")}</b></span>
         </div>
       )}
       {s && <div className="gl-scale-ends"><span>{f(s.min)}</span><span>{f(s.max)}</span></div>}
       <div className="gl-spread-facts">
-        <span>{answered} answered</span>
+        <span>{say("{answered} answered", { answered })}</span>
         {has && (
           <>
-            <span>Average <b>{formatNumber(stats.mean!, step / 10, unit)}</b></span>
-            <span>Lowest <b>{f(stats.min!)}</b></span>
-            <span>Highest <b>{f(stats.max!)}</b></span>
+            <span>{say.parts("Average {n}", { n: <b>{formatNumber(stats.mean!, step / 10, unit)}</b> })}</span>
+            <span>{say.parts("Lowest {n}", { n: <b>{f(stats.min!)}</b> })}</span>
+            <span>{say.parts("Highest {n}", { n: <b>{f(stats.max!)}</b> })}</span>
           </>
         )}
       </div>
@@ -538,17 +543,18 @@ export function HostSlide({ question, last, lastLabel = "Show podium", onNext, r
   /** How the class is reacting (part 2g), updated about every 300 ms. */
   reactions?: ReactionCounts;
 }) {
+  const say = useSay();
   return (
     <>
       <div className="gl-row">
-        <span className="gl-pill">Slide</span>
+        <span className="gl-pill">{say("Slide")}</span>
         <span className="gl-spacer" />
-        <button type="button" className="gl-btn gl-btn-big" onClick={onNext}>{last ? lastLabel : "Next"}</button>
+        <button type="button" className="gl-btn gl-btn-big" onClick={onNext}>{last ? say.known(lastLabel) : say("Next")}</button>
       </div>
       <article className="gl-card gl-slide gl-in">
         <h1 className="gl-slide-title"><MathText text={question.title ?? ""} /></h1>
         {question.text && <p className="gl-slide-text"><MathText text={question.text} /></p>}
-        <SlideMedia picture={question.image} video={question.video} title={question.title ?? "Slide"} />
+        <SlideMedia picture={question.image} video={question.video} title={question.title ?? say("Slide")} />
         <QuestionSound audio={question.audio} />
       </article>
       <ReactionWall reactions={reactions} />

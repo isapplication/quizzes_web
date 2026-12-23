@@ -143,6 +143,8 @@ select:where(:not([multiple]):not([size])) {
   background-repeat: no-repeat; background-position: right 12px center;
 }
 [dir="rtl"] select:where(:not([multiple]):not([size])) { background-position: left 12px center; }
+/* A quiz may be in another language than the page: what is typed reads in its own direction. */
+[dir="rtl"] :where(textarea, input[type="text"], input:not([type])) { unicode-bidi: plaintext; }
 :root { --ffield-h: 52px; }
 :is(input, select, textarea):focus-visible { outline: none; border-color: var(--pc-ink); box-shadow: 0 0 0 3px color-mix(in oklab, var(--pc) 30%, transparent); }
 :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--danger); }

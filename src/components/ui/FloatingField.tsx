@@ -1,5 +1,6 @@
 "use client";
 
+import { useSay } from "@/lib/say";
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 /**
@@ -27,12 +28,13 @@ type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "placeholde
 
 /** A floating-label `<input>` — every type except password (use `FloatingPasswordInput`) and checkbox/radio/file/range/color, which keep their plain inline label. */
 export function FloatingInput({ label, icon, id, required, floated, ...rest }: InputProps) {
+  const say = useSay();
   const autoId = useId();
   const fieldId = id ?? autoId;
   return (
     <Shell icon={icon} floated={floated}>
       <input id={fieldId} placeholder=" " required={required} {...rest} />
-      <label htmlFor={fieldId}>{label}{required && <span className="ffield-req" aria-hidden="true"> *</span>}</label>
+      <label htmlFor={fieldId}>{say.known(label)}{required && <span className="ffield-req" aria-hidden="true"> *</span>}</label>
     </Shell>
   );
 }
@@ -50,6 +52,7 @@ type PasswordProps = {
 
 /** A floating-label password field with a working show/hide toggle (mirrors `PasswordInput`'s a11y pattern). */
 export function FloatingPasswordInput({ label = "Password", id, value, onChange, autoComplete, required = true, describedBy, icon }: PasswordProps) {
+  const say = useSay();
   const autoId = useId();
   const fieldId = id ?? autoId;
   const [shown, setShown] = useState(false);
@@ -57,8 +60,8 @@ export function FloatingPasswordInput({ label = "Password", id, value, onChange,
     <Shell icon={icon}>
       <input id={fieldId} type={shown ? "text" : "password"} placeholder=" " autoComplete={autoComplete} required={required}
              value={value} aria-describedby={describedBy} onChange={(e) => onChange(e.target.value)} />
-      <label htmlFor={fieldId}>{label}{required && <span className="ffield-req" aria-hidden="true"> *</span>}</label>
-      <button type="button" className="ffield-eye" aria-label={shown ? "Hide password" : "Show password"} aria-pressed={shown}
+      <label htmlFor={fieldId}>{say.known(label)}{required && <span className="ffield-req" aria-hidden="true"> *</span>}</label>
+      <button type="button" className="ffield-eye" aria-label={shown ? say("Hide password") : say("Show password")} aria-pressed={shown}
               onClick={() => setShown((s) => !s)}>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           {shown ? (
@@ -84,12 +87,13 @@ type TextareaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id" | "p
 
 /** A floating-label `<textarea>`. */
 export function FloatingTextarea({ label, id, required, ...rest }: TextareaProps) {
+  const say = useSay();
   const autoId = useId();
   const fieldId = id ?? autoId;
   return (
     <Shell>
       <textarea id={fieldId} placeholder=" " required={required} {...rest} />
-      <label htmlFor={fieldId}>{label}{required && <span className="ffield-req" aria-hidden="true"> *</span>}</label>
+      <label htmlFor={fieldId}>{say.known(label)}{required && <span className="ffield-req" aria-hidden="true"> *</span>}</label>
     </Shell>
   );
 }
@@ -102,6 +106,7 @@ type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "id"> & {
 
 /** A floating-label `<select>`. A select always carries a value, so its label stays floated, like a date input. */
 export function FloatingSelect({ label, icon, id, required, children, ...rest }: SelectProps) {
+  const say = useSay();
   const autoId = useId();
   const fieldId = id ?? autoId;
   return (
@@ -111,7 +116,7 @@ export function FloatingSelect({ label, icon, id, required, children, ...rest }:
       </span>
     }>
       <select id={fieldId} required={required} {...rest}>{children}</select>
-      <label htmlFor={fieldId}>{label}{required && <span className="ffield-req" aria-hidden="true"> *</span>}</label>
+      <label htmlFor={fieldId}>{say.known(label)}{required && <span className="ffield-req" aria-hidden="true"> *</span>}</label>
     </Shell>
   );
 }

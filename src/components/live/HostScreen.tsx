@@ -1,5 +1,6 @@
 "use client";
 
+import { pageTag } from "@/lib/pageTag";
 import { BoardTiles, Drawn } from "@/components/BoardTiles";
 import { SharedBoard } from "@/components/SharedBoard";
 import type { Stroke } from "@/lib/board";
@@ -70,6 +71,7 @@ import {
   applyHuntPicks, applyHuntReveal, type ClassHunt, hostNextLabel, huntLobbyLine, huntOutcome, huntPicksText, type HuntUnit,
   parseClassHunt, siteAnnouncement, siteButtonLabel, siteStatus,
 } from "@/lib/hunt";
+import { useSay } from "@/lib/say";
 import { applyStrikePicks, type ClassStrike, parseClassStrike } from "@/lib/strike";
 
 interface Hosted {
@@ -190,6 +192,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   guestKey?: string;
   t?: (key: Key, vars?: Record<string, string>) => string;
 }) {
+  const say = useSay();
   const { pin } = useParams<{ pin: string }>();
   const me = useMe();
   const [game, setGame] = useState<Hosted | null>(null);
@@ -288,7 +291,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const look = game?.lookGrade ?? null;
   const skin = useGameSkin(pin);
   const band = lookBand(look);
-  const words = lookWords(band);
+  const words = lookWords(band, say);
   const { sound, muted, toggle } = useGameSound(band);
   const toggleQuiet = () => {
     const next = !quiet;
@@ -650,16 +653,16 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       <header className="gl-bar">
         <OwnerBrandMark brand={shown} />
         <span className="gl-spacer" />
-        {game && <span className="gl-pill">{game.quizTitle}{game.classCode && <> · Class {game.classCode}</>}</span>}
-        <span className="gl-pill" role="status">{status === "connected" ? "● " + t("liveStatus") : status === "reconnecting" ? t("reconnecting") : status}</span>
+        {game && <span className="gl-pill">{game.quizTitle}{game.classCode && <>{" "}{say("· Class {classCode}", { classCode: game.classCode })}</>}</span>}
+        <span className="gl-pill" role="status">{status === "connected" ? "● " + t("liveStatus") : status === "reconnecting" ? t("reconnecting") : say.known(status)}</span>
         {playersJoin && (
           <button type="button" className="gl-quiet" aria-pressed={hideNames} onClick={toggleHideNames}>
             {hideNames ? t("showNames") : t("hideNames")}
           </button>
         )}
         <SoundToggle muted={muted} onToggle={toggle} />
-        <button type="button" className="gl-quiet" aria-pressed={quiet} onClick={toggleQuiet} title="Turn off sound, animation and decorative chrome at once">
-          {quiet ? "Quiet mode: on" : "Quiet mode"}
+        <button type="button" className="gl-quiet" aria-pressed={quiet} onClick={toggleQuiet} title={say("Turn off sound, animation and decorative chrome at once")}>
+          {quiet ? say("Quiet mode: on") : say("Quiet mode")}
         </button>
         {canSpeak && (
           <label className="gl-quiet gl-read-aloud-option">
@@ -688,7 +691,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         )}
       </header>
       <main className="gl-main">
-        {error && <div className="gl-alert danger" role="alert">{error}</div>}
+        {error && <div className="gl-alert danger" role="alert">{say.known(error)}</div>}
         {released && (
           <div className="gl-alert" role="status">
             {t("releaseSelfPacedDone", { code: released.code })}{" "}
@@ -718,12 +721,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         {view === "lobby" && game && !playersJoin && (
           <div className="gl-center gl-in">
             <Buddy grade={look} />
-            <h1 className="gl-title">Unplugged game</h1>
-            <p style={{ margin: 0, maxWidth: 640, textAlign: "center" }}>
-              No devices for students: show each question, let the class talk it over, then tap the class&apos;s answer
-              on this screen and reveal it. Nobody joins with a PIN.
-            </p>
-            <button type="button" className="gl-btn gl-btn-big" onClick={() => send("start")}>Start game</button>
+            <h1 className="gl-title">{say("Unplugged game")}</h1>
+            <p style={{ margin: 0, maxWidth: 640, textAlign: "center" }}>{say("No devices for students: show each question, let the class talk it over, then tap the class's answer on this screen and reveal it. Nobody joins with a PIN.")}</p>
+            <button type="button" className="gl-btn gl-btn-big" onClick={() => send("start")}>{say("Start game")}</button>
           </div>
         )}
 
@@ -731,12 +731,12 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           <>
             <div className="gl-lobby-top gl-in">
               <div className="gl-card gl-join" style={{ "--i": 0 } as CSSProperties}>
-                <span>Join on any device at</span>
+                <span>{say("Join on any device at")}</span>
                 <b>{joinUrl}</b>
               </div>
               <div className="gl-card gl-pin-card" style={{ "--i": 1 } as CSSProperties}>
-                <div className="lbl">Game PIN</div>
-                <div className="gl-pin" aria-label={"Game PIN " + game.pin.split("").join(" ")}>{formatPin(game.pin)}</div>
+                <div className="lbl">{say("Game PIN")}</div>
+                <div className="gl-pin" aria-label={say("Game PIN {pin}", { pin: game.pin.split("").join(" ") })}>{formatPin(game.pin)}</div>
               </div>
               <div className="gl-card gl-qr-card" style={{ "--i": 2 } as CSSProperties}>
                 <JoinQr url={window.location.origin + "/play?pin=" + game.pin} pin={game.pin} />
@@ -746,22 +746,22 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               <Buddy grade={look} className="gl-buddy-lobby" />
             </div>
             <p style={{ textAlign: "center", margin: 0 }}>
-              {building && build ? lobbyLine(build) : combat ? combatLobbyLine(combat) : take ? takeLobbyLine(take.game)
-                : hunt ? huntLobbyLine() : crew ? crewLobbyLine()
-                : <>{GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"} game</>}
-              {teamMode && teamDevices !== "SHARED" && <> · {teamCount} teams, filled as players join</>}
-              {teamMode && teamDevices === "SHARED" && <> · {teamCount} teams, one device each</>}
-              {teamMode && teamTalk > 0 && <> · {teamTalk} seconds of team talk per question</>}
-              {building && <> · no timer: you close each question</>}
-              {mode === "ACCURACY" && <> · no timer: you close each question</>}
-              {mode === "LECTURE" && <> · no timer, no points: you close each question</>}
-              {confidence && <> · Confidence on: players may boost their answers</>}
-              {pacing.endAfterMinutes > 0 && <> · ends after {pacing.endAfterMinutes} {pacing.endAfterMinutes === 1 ? "minute" : "minutes"}</>}
-              {pacing.scoreGoal > 0 && <> · ends at {pacing.scoreGoal.toLocaleString()} points</>}
-              {!pacing.lateJoin && <> · nobody joins once it starts</>}
-              {!pacing.showCorrect && <> · players aren&apos;t told if they were right</>}
-              {pacing.wrongPenaltySeconds > 0 && <> · {pacing.wrongPenaltySeconds}-second pause after a wrong answer</>}
-              {pacing.mastery && <> · questions the class gets wrong come back</>}
+              {building && build ? say.known(lobbyLine(build)) : combat ? say.known(combatLobbyLine(combat)) : take ? takeLobbyLine(take.game, say)
+                : hunt ? huntLobbyLine(say) : crew ? crewLobbyLine(say)
+                : <>{say("{mode} game", { mode: say.known(GAME_MODES.find((g) => g.value === mode)?.label) ?? say("Classic") })}</>}
+              {teamMode && teamDevices !== "SHARED" && <>{" "}{say("· {teamCount} teams, filled as players join", { teamCount })}</>}
+              {teamMode && teamDevices === "SHARED" && <>{" "}{say("· {teamCount} teams, one device each", { teamCount })}</>}
+              {teamMode && teamTalk > 0 && <>{" "}{say("· {teamTalk} seconds of team talk per question", { teamTalk })}</>}
+              {building && <>{" "}{say("· no timer: you close each question")}</>}
+              {mode === "ACCURACY" && <>{" "}{say("· no timer: you close each question")}</>}
+              {mode === "LECTURE" && <>{" "}{say("· no timer, no points: you close each question")}</>}
+              {confidence && <>{" "}{say("· Confidence on: players may boost their answers")}</>}
+              {pacing.endAfterMinutes > 0 && <>{" "}{pacing.endAfterMinutes === 1 ? say("· ends after 1 minute") : say("· ends after {n} minutes", { n: pacing.endAfterMinutes })}</>}
+              {pacing.scoreGoal > 0 && <>{" "}{say("· ends at {scoreGoal} points", { scoreGoal: pacing.scoreGoal.toLocaleString(pageTag()) })}</>}
+              {!pacing.lateJoin && <>{" "}{say("· nobody joins once it starts")}</>}
+              {!pacing.showCorrect && <>{" "}{say("· players aren't told if they were right")}</>}
+              {pacing.wrongPenaltySeconds > 0 && <>{" "}{say("· {wrongPenaltySeconds}-second pause after a wrong answer", { wrongPenaltySeconds: pacing.wrongPenaltySeconds })}</>}
+              {pacing.mastery && <>{" "}{say("· questions the class gets wrong come back")}</>}
             </p>
             <HowToPlay game={confidence && mode === "CLASSIC" ? "Confidence" : GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"}
                        how={howToPlayGame(mode, confidence)} scenes={demoScenesOfGame(mode, confidence)} folded />
@@ -784,44 +784,42 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             <LobbyMusic tune={lobbyMusic.tune} volume={lobbyMusic.volume} muted={muted}
                         onTune={lobbyMusic.setTune} onVolume={lobbyMusic.setVolume} />
             <div className="gl-row">
-              <span className="gl-pill">{playerCount} {playerCount === 1 ? "player" : "players"}</span>
+              <span className="gl-pill">{playerCount} {playerCount === 1 ? say("player") : say("players")}</span>
               <span className="gl-spacer" />
-              <button type="button" className="gl-btn gl-btn-big" disabled={playerCount === 0} onClick={() => send("start")}>
-                Start game
-              </button>
+              <button type="button" className="gl-btn gl-btn-big" disabled={playerCount === 0} onClick={() => send("start")}>{say("Start game")}</button>
             </div>
             {teamMode && teamCount > 0 && players.length > 0 && (
               <>
                 {game?.classCode && teamDevices !== "SHARED" && (
                   <div className="gl-row">
                     <button type="button" className="gl-btn" disabled={seating} onClick={useSeatingChart}
-                            title="Builds teams from this class's saved seating chart (set up on its roster page), one team per group.">
-                      {seating ? "Seating…" : "Use seating chart"}
+                            title={say("Builds teams from this class's saved seating chart (set up on its roster page), one team per group.")}>
+                      {seating ? say("Seating…") : say("Use seating chart")}
                     </button>
                   </div>
                 )}
                 <TeamLobby players={players} teamCount={teamCount} names={teamNames} canMove={teamDevices !== "SHARED"}
                            nameOf={nameOf} hideNames={hideNames}
                            onMove={(playerId, team) => send("moveTeam", { playerId, team })}
-                           onKick={(p) => window.confirm(`Remove ${nameOf(p.id, p.name)} from the game?`) && send("kick", { playerId: p.id })} />
+                           onKick={(p) => window.confirm(say("Remove {name} from the game?", { name: nameOf(p.id, p.name) })) && send("kick", { playerId: p.id })} />
               </>
             )}
-            <ul className="gl-chips gl-in" aria-label="Players" hidden={teamMode && teamCount > 0}>
+            <ul className="gl-chips gl-in" aria-label={say("Players")} hidden={teamMode && teamCount > 0}>
               {players.map((p, i) => (
                 <li key={p.id} className={"gl-chip" + (p.connected ? "" : " away")} style={{ "--i": Math.min(i, 20) } as CSSProperties}>
                   {isCharacter(p.character) ? <CharacterAvatar character={p.character} item={p.item} size={30} /> : <PlayerBadge name={hideNames ? "?" : p.name} size={26} />}
                   {p.team > 0 && <TeamBadge team={p.team} />}
                   {nameOf(p.id, p.name)}
-                  {p.guest && <span className="gl-guest">Guest</span>}
-                  <button type="button" title={"Remove " + nameOf(p.id, p.name)} aria-label={"Remove " + nameOf(p.id, p.name)}
-                    onClick={() => window.confirm(`Remove ${nameOf(p.id, p.name)} from the game?`) && send("kick", { playerId: p.id })}>
+                  {p.guest && <span className="gl-guest">{say("Guest")}</span>}
+                  <button type="button" title={say("Remove {name}", { name: nameOf(p.id, p.name) })} aria-label={say("Remove {name}", { name: nameOf(p.id, p.name) })}
+                    onClick={() => window.confirm(say("Remove {name} from the game?", { name: nameOf(p.id, p.name) })) && send("kick", { playerId: p.id })}>
                     ×
                   </button>
                 </li>
               ))}
-              {playerCount > players.length && <li className="gl-chip away">+{playerCount - players.length} more</li>}
+              {playerCount > players.length && <li className="gl-chip away">{say("+{n} more", { n: playerCount - players.length })}</li>}
             </ul>
-            {playerCount === 0 && <p style={{ textAlign: "center", margin: 0 }}>Waiting for students to join with the PIN…</p>}
+            {playerCount === 0 && <p style={{ textAlign: "center", margin: 0 }}>{say("Waiting for students to join with the PIN…")}</p>}
           </>
         )}
 
@@ -844,21 +842,21 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             {hunt && <HuntRail hunt={hunt} />}
             {crew && <CrewRail crew={crew} />}
             <div className="gl-row">
-              <span className="gl-pill">Question {question.index + 1} of {question.total}</span>
-              {question.repeat && <span className="gl-pill">Again · the class got this one wrong</span>}
+              <span className="gl-pill">{say("Question {index} of {total}", { index: question.index + 1, total: question.total })}</span>
+              {question.repeat && <span className="gl-pill">{say("Again · the class got this one wrong")}</span>}
               <EndsIn endsAt={endsAt} serverNow={serverNow} />
               <span className="gl-spacer" />
               {question.timed !== false && band !== "h912" && (
                 <GameTimer band={band} openedAt={question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
               )}
-              {playersJoin && <div className="gl-answered" aria-live="polite"><b>{answered.answered}</b>of {answered.expected} answered</div>}
+              {playersJoin && <div className="gl-answered" aria-live="polite">{say.parts("{answered} of {expected} answered", { answered: <b>{answered.answered}</b>, expected: answered.expected })}</div>}
               {playersJoin && waiting > 0 && (
-                <div className="gl-answered" role="status">Waiting for {waiting} more</div>
+                <div className="gl-answered" role="status">{say("Waiting for {waiting} more", { waiting })}</div>
               )}
-              {!playersJoin ? <button type="button" className="gl-quiet" onClick={() => send("skip")}>Skip</button>
+              {!playersJoin ? <button type="button" className="gl-quiet" onClick={() => send("skip")}>{say("Skip")}</button>
                 : question.timed === false
-                ? <button type="button" className="gl-btn" onClick={() => send("skip")}>Close question</button>
-                : <button type="button" className="gl-quiet" onClick={() => send("skip")}>Skip</button>}
+                ? <button type="button" className="gl-btn" onClick={() => send("skip")}>{say("Close question")}</button>
+                : <button type="button" className="gl-quiet" onClick={() => send("skip")}>{say("Skip")}</button>}
             </div>
             {question.timed !== false && band === "h912" && (
               <GameTimer band={band} openedAt={question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
@@ -892,21 +890,21 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         {view === "results" && closed && question && !showBoard && (
           <>
             <div className="gl-row">
-              <span className="gl-pill">Question {closed.index + 1} of {question.total}</span>
-              {take && <span className="gl-pill">{picksText(take)}</span>}
-              {hunt && <span className="gl-pill">{huntPicksText(hunt)}</span>}
-              {crew && crew.voting && !crew.revealed && <span className="gl-pill">{crewStatus(crew)}</span>}
+              <span className="gl-pill">{say("Question {index} of {total}", { index: closed.index + 1, total: question.total })}</span>
+              {take && <span className="gl-pill">{say.known(picksText(take))}</span>}
+              {hunt && <span className="gl-pill">{say.known(huntPicksText(hunt))}</span>}
+              {crew && crew.voting && !crew.revealed && <span className="gl-pill">{say.known(crewStatus(crew))}</span>}
               <EndsIn endsAt={endsAt} serverNow={serverNow} />
               <span className="gl-spacer" />
               {/* Build Together: the answers first, then the skyline with the new blocks (polls add none: straight on).
                   Fossil Hunt: the answers first, then the dig site, which stands in for the board inside a round (C4.3). */}
-              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={NEXT_KEY_HINT}
+              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={say.known(NEXT_KEY_HINT)}
                       onClick={() => (crew && crew.ends && !crew.revealed ? send("next")
                         : hunt || closed.leaderboard.length > 0 || (building && build?.scored) ? setShowBoard(true) : send("next"))}>
-                {crew && crew.ends && !crew.revealed ? crewNextLabel(crew, "Next question")
-                  : hunt ? siteButtonLabel(hunt)
-                  : closed.leaderboard.length > 0 ? (band === "m68" ? "High scores" : "Leaderboard")
-                  : building && build?.scored ? "See the skyline" : lastQuestion ? finishLabel(ranked, mode) : "Next question"}
+                {crew && crew.ends && !crew.revealed ? say.known(crewNextLabel(crew, "Next question"))
+                  : hunt ? say.known(siteButtonLabel(hunt))
+                  : closed.leaderboard.length > 0 ? (band === "m68" ? say("High scores") : say("Leaderboard"))
+                  : building && build?.scored ? say("See the skyline") : lastQuestion ? say.known(finishLabel(ranked, mode)) : say("Next question")}
               </button>
             </div>
             <div className="gl-q-row gl-in">
@@ -925,8 +923,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             {/* Trust No One: while the round's votes are out, and once it is revealed (C6.3). Aliases and counts only. */}
             {crew && (crew.voting || crew.revealed) && (
               <>
-                <p className="hunt-status crew-status" aria-hidden="true">{crewStatus(crew)}</p>
-                <p className="sr-only" role="status">{crewAnnouncement(crew)}</p>
+                <p className="hunt-status crew-status" aria-hidden="true">{say.known(crewStatus(crew))}</p>
+                <p className="sr-only" role="status">{say.known(crewAnnouncement(crew))}</p>
                 <CrewSite crew={crew} band={band} />
               </>
             )}
@@ -936,14 +934,14 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         {onSkyline && closed && question && build && (
           <>
             <div className="gl-row">
-              <span className="gl-pill">After question {closed.index + 1} of {question.total}</span>
+              <span className="gl-pill">{say("After question {index} of {total}", { index: closed.index + 1, total: question.total })}</span>
               <span className="gl-spacer" />
-              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={NEXT_KEY_HINT} onClick={() => send("next")}>
-                {lastQuestion ? "Show the finished skyline" : "Next question"}
+              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={say.known(NEXT_KEY_HINT)} onClick={() => send("next")}>
+                {lastQuestion ? say("Show the finished skyline") : say("Next question")}
               </button>
             </div>
-            <p className="sky-status" aria-hidden="true">{statusLine(build)}</p>
-            <p className="sr-only" role="status">{announcement(build)}</p>
+            <p className="sky-status" aria-hidden="true">{say.known(statusLine(build))}</p>
+            <p className="sr-only" role="status">{say.known(announcement(build))}</p>
             <Skyline build={build} band={band} lit />
           </>
         )}
@@ -951,56 +949,56 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         {view === "results" && closed && question && showBoard && !building && (
           <>
             <div className="gl-row">
-              <span className="gl-pill">After question {closed.index + 1} of {question.total}</span>
+              <span className="gl-pill">{say("After question {index} of {total}", { index: closed.index + 1, total: question.total })}</span>
               <span className="gl-spacer" />
               {/* Fossil Hunt: while the round's last picks are out this press asks for the reveal. It sends the same
                   "next": the server answers it with the reveal and stays on the question (C4.6). */}
-              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={NEXT_KEY_HINT} onClick={() => send("next")}>
-                {crewNextLabel(crew, hostNextLabel(hunt, lastQuestion ? finishLabel(ranked, mode) : "Next question"))}
+              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={say.known(NEXT_KEY_HINT)} onClick={() => send("next")}>
+                {say.known(crewNextLabel(crew, hostNextLabel(hunt, lastQuestion ? finishLabel(ranked, mode) : "Next question")))}
               </button>
             </div>
             {brawl && (
               <>
-                <p className="brawl-status" aria-hidden="true">{brawlStatus(brawl)}</p>
-                <p className="sr-only" role="status">{brawlAnnouncement(brawl)}</p>
+                <p className="brawl-status" aria-hidden="true">{say.known(brawlStatus(brawl))}</p>
+                <p className="sr-only" role="status">{say.known(brawlAnnouncement(brawl))}</p>
                 <MonsterBrawl brawl={brawl} band={band} lit />
               </>
             )}
             {tag && (
               <>
-                <p className="tag-status" aria-hidden="true">{tagStatus(tag)}</p>
-                <p className="sr-only" role="status">{tagAnnouncement(tag)}</p>
+                <p className="tag-status" aria-hidden="true">{say.known(tagStatus(tag))}</p>
+                <p className="sr-only" role="status">{say.known(tagAnnouncement(tag))}</p>
                 <LaserTag tag={tag} band={band} lit />
               </>
             )}
             {take && (
               <>
-                <p className="take-status" aria-hidden="true">{classStatus(take)}</p>
-                <p className="sr-only" role="status">{classAnnouncement(take)}</p>
+                <p className="take-status" aria-hidden="true">{say.known(classStatus(take))}</p>
+                <p className="sr-only" role="status">{say.known(classAnnouncement(take))}</p>
                 <TakeBoard take={take} band={band} />
               </>
             )}
             {hunt && (
               <>
-                <p className="hunt-status" aria-hidden="true">{siteStatus(hunt)}</p>
-                <p className="sr-only" role="status">{siteAnnouncement(hunt)}</p>
+                <p className="hunt-status" aria-hidden="true">{say.known(siteStatus(hunt))}</p>
+                <p className="sr-only" role="status">{say.known(siteAnnouncement(hunt))}</p>
                 <HuntSite hunt={hunt} band={band} />
               </>
             )}
             {crew && (
               <>
-                <p className="hunt-status crew-status" aria-hidden="true">{crewStatus(crew)}</p>
-                <p className="sr-only" role="status">{crewAnnouncement(crew)}</p>
+                <p className="hunt-status crew-status" aria-hidden="true">{say.known(crewStatus(crew))}</p>
+                <p className="sr-only" role="status">{say.known(crewAnnouncement(crew))}</p>
                 <CrewSite crew={crew} band={band} />
               </>
             )}
             {/* Strike and Shield (C5.3): the walls, which moved once, when every pick of this question was in. */}
             {strike && <StrikeWalls strike={strike} band={band} />}
-            {closed.teams && closed.teams.length > 0 && <TeamStandings teams={closed.teams} title="Teams" />}
+            {closed.teams && closed.teams.length > 0 && <TeamStandings teams={closed.teams} title={say("Teams")} />}
             {/* Fossil Hunt shows no named board inside a round: it comes with the reveal, and only then (C4.3). */}
             {(!hunt || (hunt.revealed && closed.leaderboard.length > 0)) && (
               <>
-                <h2 className="gl-title">{closed.teams && closed.teams.length > 0 ? "Top players" : words.leaderboard}</h2>
+                <h2 className="gl-title">{closed.teams && closed.teams.length > 0 ? say("Top players") : say.known(words.leaderboard)}</h2>
                 <Board rows={closed.leaderboard} nameOf={nameOf} unit={take?.unit ?? hunt?.unit} />
               </>
             )}
@@ -1010,13 +1008,13 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         {view === "podium" && podium && building && build && (
           <>
             {build.reached && !quiet && <Confetti band={band} />}
-            <h1 className="gl-title">The finished skyline</h1>
-            <p className="sky-outcome" role="status">{goalOutcome(build)}</p>
+            <h1 className="gl-title">{say("The finished skyline")}</h1>
+            <p className="sky-outcome" role="status">{goalOutcome(build, say)}</p>
             <Skyline build={build} band={band} caption={(t) => t.badgeLabel && (
-              <span className="sky-badge"><span aria-hidden="true">🏅 </span><b>{t.badgeLabel}</b>: {badgeText(t.badge)}</span>
+              <span className="sky-badge"><span aria-hidden="true">🏅 </span><b>{say.known(t.badgeLabel)}</b>: {badgeText(t.badge, say)}</span>
             )} />
             <div className="gl-row center">
-              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
+              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>{say("See the full report")}</Link>}
             </div>
           </>
         )}
@@ -1025,10 +1023,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           <>
             {/* Grade-fit (wave 1, F4c): a game with no places ends with a class celebration. */}
             {mode !== "LECTURE" && !quiet && <Confetti band={band} />}
-            <h1 className="gl-title">{mode === "LECTURE" ? <>That&apos;s the end of the lecture</> : "Well done, everyone!"}</h1>
+            <h1 className="gl-title">{mode === "LECTURE" ? <>{say("That's the end of the lecture")}</> : say("Well done, everyone!")}</h1>
             <LectureSummary rows={podium.summary ?? []} />
             <div className="gl-row center">
-              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
+              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>{say("See the full report")}</Link>}
             </div>
           </>
         )}
@@ -1036,38 +1034,38 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         {view === "podium" && podium && podium.ranked !== false && (
           <>
             {!quiet && <Confetti band={band} />}
-            <h1 className="gl-title">{!playersJoin ? "The class finished!" : words.podium}</h1>
+            <h1 className="gl-title">{!playersJoin ? say("The class finished!") : say.known(words.podium)}</h1>
             {/* The Combat games end on what the class or the teams did together, above the places (C2). */}
             {brawl && (
               <>
-                <p className="brawl-outcome" role="status">{brawlOutcome(brawl)}</p>
+                <p className="brawl-outcome" role="status">{brawlOutcome(brawl, say)}</p>
                 <MonsterBrawl brawl={brawl} band={band} />
               </>
             )}
             {tag && (
               <>
-                <p className="tag-status" role="status">{tagOutcome(tag)}</p>
+                <p className="tag-status" role="status">{say.known(tagOutcome(tag))}</p>
                 <LaserTag tag={tag} band={band} />
               </>
             )}
             {/* A collect-and-take game ends on what the class holds between them: no taker, no giver (C3). */}
             {take && (
               <>
-                <p className="take-status" role="status">{classOutcome(take)}</p>
+                <p className="take-status" role="status">{say.known(classOutcome(take))}</p>
                 <TakeBoard take={take} band={band} variant="final" />
               </>
             )}
             {/* Trust No One ends on what the class holds, and on the last round's reveal when the game stopped on one (C6). */}
             {crew && (
               <>
-                <p className="hunt-status crew-status" role="status">{crewOutcome(crew)}</p>
+                <p className="hunt-status crew-status" role="status">{say.known(crewOutcome(crew))}</p>
                 <CrewSite crew={crew} band={band} variant="final" />
               </>
             )}
             {/* Fossil Hunt ends on what the class holds, and on the last round's reveal when the game stopped on one (C4). */}
             {hunt && (
               <>
-                <p className="hunt-status" role="status">{huntOutcome(hunt)}</p>
+                <p className="hunt-status" role="status">{say.known(huntOutcome(hunt))}</p>
                 <HuntSite hunt={hunt} band={band} variant="final" />
               </>
             )}
@@ -1076,17 +1074,17 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             {podium.teams && podium.teams.length > 0 && (
               <div style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}>
                 <TeamStandings teams={podium.teams.slice(0, 3)}
-                               title={(podium.teams[0].name ?? "Team " + podium.teams[0].team) + " wins!"} />
+                               title={say("{name} wins!", { name: podium.teams[0].name ?? say("Team {n}", { n: podium.teams[0].team }) })} />
                 {podium.bestPlayers && podium.bestPlayers.length > 0 && (
                   <>
-                    <h2 style={{ margin: "16px 0 8px" }}>Each team&apos;s best player</h2>
+                    <h2 style={{ margin: "16px 0 8px" }}>{say("Each team's best player")}</h2>
                     <ul className="team-standings">
                       {podium.bestPlayers.map((b) => (
                         <li key={b.team}>
                           <TeamBadge team={b.team} name={b.teamName} />
-                          <span>{hideNames ? "Best player" : b.name}</span>
+                          <span>{hideNames ? say("Best player") : b.name}</span>
                           <span className="spacer" />
-                          <span>{b.score.toLocaleString()}</span>
+                          <span>{b.score.toLocaleString(pageTag())}</span>
                         </li>
                       ))}
                     </ul>
@@ -1096,13 +1094,13 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             )}
             <Podium top={podium.top} grade={look} band={band} nameOf={nameOf} unit={take?.unit ?? hunt?.unit} />
             {podium.titles && (podium.titles.fastest || podium.titles.mostImproved) && (
-              <ul className="gl-row center podium-titles" aria-label="Other podium titles">
-                {podium.titles.fastest && <li className="chip chip-ok">⚡ Fastest: {hideNames ? "a player" : podium.titles.fastest.name}</li>}
-                {podium.titles.mostImproved && <li className="chip chip-ok">📈 Most improved: {hideNames ? "a player" : podium.titles.mostImproved.name}</li>}
+              <ul className="gl-row center podium-titles" aria-label={say("Other podium titles")}>
+                {podium.titles.fastest && <li className="chip chip-ok">{say("⚡ Fastest:")}{" "}{hideNames ? say("a player") : podium.titles.fastest.name}</li>}
+                {podium.titles.mostImproved && <li className="chip chip-ok">{say("📈 Most improved:")}{" "}{hideNames ? say("a player") : podium.titles.mostImproved.name}</li>}
               </ul>
             )}
             <div className="gl-row center">
-              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>See the full report</Link>}
+              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>{say("See the full report")}</Link>}
             </div>
             {podium.leaderboard.length > 3 && <Board rows={podium.leaderboard} nameOf={nameOf} unit={take?.unit ?? hunt?.unit} />}
           </>
@@ -1122,33 +1120,36 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
  * already sends for a Lecture's end screen.
  */
 function ClassSnapshot({ rows }: { rows: SummaryRow[] }) {
+  const say = useSay();
   const scored = rows.filter((r) => r.percentCorrect !== null);
   if (scored.length === 0) return null;
   const overall = Math.round(scored.reduce((sum, r) => sum + (r.percentCorrect ?? 0), 0) / scored.length);
   const hardest = scored.reduce((worst, r) => (r.percentCorrect! < worst.percentCorrect! ? r : worst));
   return (
     <div className="gl-card gl-host-panel gl-in" style={{ maxWidth: 560, margin: "0 auto 16px" }}>
-      <div className="gl-host-panel-big">{overall}% right overall</div>
-      {hardest.percentCorrect! < 50 && <p className="muted">Hardest: {hardest.text} ({hardest.percentCorrect}% right)</p>}
+      <div className="gl-host-panel-big">{say("{overall}% right overall", { overall })}</div>
+      {hardest.percentCorrect! < 50 && <p className="muted">{say("Hardest: {text} ({percentCorrect}% right)", { text: hardest.text, percentCorrect: hardest.percentCorrect! })}</p>}
     </div>
   );
 }
 
 function EndsIn({ endsAt, serverNow }: { endsAt: number; serverNow: () => number }) {
+  const say = useSay();
   const left = useCountdown(endsAt || null, serverNow);
   if (!endsAt) return null;
-  return <span className="gl-pill">Game ends in {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>;
+  return <span className="gl-pill">{say("Game ends in {left}:{left2}", { left: Math.floor(left / 60), left2: String(left % 60).padStart(2, "0") })}</span>;
 }
 
 /** {@code unit}: what the number counts in a collect-and-take game (gold, credits, gems) or in Fossil Hunt (fossils); points when there is none. */
 function Board({ rows, nameOf, unit }: { rows: Ranked[]; nameOf: (id: string, name: string) => string; unit?: TakeUnit | HuntUnit }) {
+  const say = useSay();
   return (
     <ol className="gl-board gl-in">
       {rows.map((r, i) => (
         <li key={r.id} style={{ "--i": Math.min(i, 10) } as CSSProperties}>
           <span className="rk gl-on">{r.rank}</span>
           <span className="nm">{isCharacter(r.character) && <CharacterAvatar character={r.character} item={r.item} size={36} className="gl-char-row" />}{nameOf(r.id, r.name)}</span>
-          <span className="sc">{r.score.toLocaleString()}{unit && <span className="sc-unit"> {unit}</span>}</span>
+          <span className="sc">{r.score.toLocaleString(pageTag())}{unit && <span className="sc-unit"> {say.known(unit)}</span>}</span>
         </li>
       ))}
     </ol>
@@ -1159,7 +1160,8 @@ function Board({ rows, nameOf, unit }: { rows: Ranked[]; nameOf: (id: string, na
 function Podium({ top, grade, band, nameOf, unit }: {
   top: Ranked[]; grade: number | null; band: Band; nameOf: (id: string, name: string) => string; unit?: TakeUnit | HuntUnit;
 }) {
-  const places = ["First", "Second", "Third"];
+  const say = useSay();
+  const places = [say("First place"), say("Second place"), say("Third place")];
   return (
     <div className="gl-podium gl-in">
       {[1, 0, 2].map((i) => top[i] && (
@@ -1167,8 +1169,8 @@ function Podium({ top, grade, band, nameOf, unit }: {
           {isCharacter(top[i].character) ? <CharacterAvatar character={top[i].character} item={top[i].item} size={96} className="gl-char-podium" />
             : i === 0 && band === "k2" && <Buddy grade={grade} mood="happy" />}
           <div className="who">{nameOf(top[i].id, top[i].name)}</div>
-          <div className="pts">{top[i].score.toLocaleString()} {unit ?? "points"}</div>
-          <div className="block gl-on-large" aria-label={places[i] + " place"}>{top[i].rank}</div>
+          <div className="pts">{top[i].score.toLocaleString(pageTag())} {say.known(unit) ?? say("points")}</div>
+          <div className="block gl-on-large" aria-label={places[i]}>{top[i].rank}</div>
         </div>
       ))}
     </div>
@@ -1177,17 +1179,18 @@ function Podium({ top, grade, band, nameOf, unit }: {
 
 /** Teams in order of their average score; each row shows the team's badge, so colour is never the only cue. */
 function TeamStandings({ teams, title }: { teams: TeamStanding[]; title: string }) {
+  const say = useSay();
   return (
     <div>
-      <h2 style={{ marginBottom: 10 }}>{title}</h2>
+      <h2 style={{ marginBottom: 10 }}>{say.known(title)}</h2>
       <ol className="team-standings">
         {teams.map((t) => (
           <li key={t.team}>
             <span>{t.rank}.</span>
             <TeamBadge team={t.team} name={t.name} big />
-            <span style={{ opacity: 0.8, fontSize: 16 }}>{t.members} {t.members === 1 ? "player" : "players"}</span>
+            <span style={{ opacity: 0.8, fontSize: 16 }}>{t.members} {t.members === 1 ? say("player") : say("players")}</span>
             <span className="spacer" />
-            <span>{t.score} <span style={{ fontSize: 14 }}>average</span></span>
+            <span>{t.score} <span style={{ fontSize: 14 }}>{say("average")}</span></span>
           </li>
         ))}
       </ol>
@@ -1209,11 +1212,12 @@ function TeamLobby({ players, teamCount, names, nameOf, hideNames, canMove, onMo
   onMove: (playerId: string, team: number) => void;
   onKick: (p: Player) => void;
 }) {
+  const say = useSay();
   return (
     <div className="gl-team-lobby gl-in">
       {Array.from({ length: teamCount }, (_, i) => i + 1).map((t) => {
         const here = players.filter((p) => p.team === t);
-        const name = names[t - 1] ?? "Team " + t;
+        const name = names[t - 1] ?? say("Team {n}", { n: t });
         return (
           <section key={t} className="gl-card gl-team-col" aria-label={name}>
             <h2><TeamBadge team={t} name={name} /> <span className="gl-sub">{here.length}</span></h2>
@@ -1224,17 +1228,17 @@ function TeamLobby({ players, teamCount, names, nameOf, hideNames, canMove, onMo
                   <span className="nm">{nameOf(p.id, p.name)}</span>
                   {!hideNames && p.members && p.members.length > 0 && <span className="gl-sub">{p.members.join(", ")}</span>}
                   {canMove && (
-                    <select aria-label={"Move " + nameOf(p.id, p.name) + " to another team"} value={t}
+                    <select aria-label={say("Move {name} to another team", { name: nameOf(p.id, p.name) })} value={t}
                             onChange={(e) => onMove(p.id, Number(e.target.value))}>
                       {Array.from({ length: teamCount }, (_, k) => k + 1).map((o) => (
-                        <option key={o} value={o}>{o === t ? "Move to…" : names[o - 1] ?? "Team " + o}</option>
+                        <option key={o} value={o}>{o === t ? say("Move to…") : names[o - 1] ?? say("Team {o}", { o })}</option>
                       ))}
                     </select>
                   )}
-                  <button type="button" className="gl-quiet" aria-label={"Remove " + nameOf(p.id, p.name)} onClick={() => onKick(p)}>×</button>
+                  <button type="button" className="gl-quiet" aria-label={say("Remove {name}", { name: nameOf(p.id, p.name) })} onClick={() => onKick(p)}>×</button>
                 </li>
               ))}
-              {here.length === 0 && <li className="gl-sub">Nobody yet</li>}
+              {here.length === 0 && <li className="gl-sub">{say("Nobody yet")}</li>}
             </ul>
           </section>
         );
@@ -1247,26 +1251,27 @@ function Intro({ intro, serverNow, grade, onAsk }: {
   intro: { index: number; total: number; startsAt: number | null; clip?: StoredVideo | null };
   serverNow: () => number; grade: number | null; onAsk: () => void;
 }) {
+  const say = useSay();
   const left = useCountdown(intro.startsAt ?? 0, serverNow);
   if (intro.clip) {
     // Gap 10: the clip to watch before this question holds the pause; the teacher presses play, then Ask the question.
     return (
       <div className="gl-intro gl-in gl-intro-clip">
-        <h2>Question {intro.index + 1} of {intro.total}</h2>
+        <h2>{say("Question {index} of {total}", { index: intro.index + 1, total: intro.total })}</h2>
         <div className="slide-video">
-          <iframe src={embedUrl(intro.clip)} title={"Video for question " + (intro.index + 1)} loading="lazy" allowFullScreen
+          <iframe src={embedUrl(intro.clip)} title={say("Video for question {index}", { index: (intro.index + 1) })} loading="lazy" allowFullScreen
                   allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin"
                   sandbox="allow-scripts allow-same-origin allow-presentation" />
         </div>
-        <button type="button" className="btn btn-primary" onClick={onAsk}>Ask the question</button>
+        <button type="button" className="btn btn-primary" onClick={onAsk}>{say("Ask the question")}</button>
       </div>
     );
   }
   return (
     <div className="gl-intro gl-in">
-      <h2>Question {intro.index + 1} of {intro.total}</h2>
+      <h2>{say("Question {index} of {total}", { index: intro.index + 1, total: intro.total })}</h2>
       <div className="n" aria-live="polite">{left || "…"}</div>
-      <p style={{ margin: 0 }}>Get ready</p>
+      <p style={{ margin: 0 }}>{say("Get ready")}</p>
       <Buddy grade={grade} className="gl-buddy-side" />
     </div>
   );

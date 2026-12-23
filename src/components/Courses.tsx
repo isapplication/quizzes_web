@@ -20,7 +20,7 @@ export function MyCourses({ heading = "My courses" }: { heading?: string } = {})
   if (!list || list.length === 0) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>{heading}</h2>
+      <h2 id={id}>{say.known(heading)}</h2>
       {list.map((c) => (
         <div key={c.courseId} className="stack">
           <strong>{c.title}</strong> <span className="muted">{progressText(c, say)}</span>
@@ -42,6 +42,7 @@ export function MyCourses({ heading = "My courses" }: { heading?: string } = {})
 
 /** Gap 53, for a teacher: put some of your assignments in order as a course, and see or delete your courses. */
 export function TeacherCourses({ assignments }: { assignments: AssignmentSummary[] }) {
+  const say = useSay();
   const id = useId();
   const [courses, setCourses] = useState<Course[]>([]);
   const [title, setTitle] = useState("");
@@ -89,37 +90,37 @@ export function TeacherCourses({ assignments }: { assignments: AssignmentSummary
   if (assignments.length < 2 && courses.length === 0) return null;
   return (
     <details className="card stack">
-      <summary><strong>Courses</strong> <span className="muted">(several assignments in order)</span></summary>
+      <summary><strong>{say("Courses")}</strong> <span className="muted">{say("(several assignments in order)")}</span></summary>
       {courses.map((c) => (
         <div key={c.courseId} className="row" style={{ gap: 8, justifyContent: "space-between" }}>
           <span><strong>{c.title}</strong> <span className="muted">{c.steps.map((s) => s.title).join(" → ")}</span>
-            <br /><span className="hint">{orderText(c)}</span></span>
+            <br /><span className="hint">{say.known(orderText(c))}</span></span>
           <label className="check">
             <input type="checkbox" checked={!!c.inOrder} onChange={() => void switchOrder(c)} />
-            <span>In order<span className="sr-only"> for the course {c.title}</span></span>
+            <span>{say("In order")}<span className="sr-only">{" "}{say("for the course {title}", { title: c.title })}</span></span>
           </label>
-          <button type="button" className="btn btn-light" onClick={() => void remove(c.courseId)}>Delete<span className="sr-only"> the course {c.title}</span></button>
+          <button type="button" className="btn btn-light" onClick={() => void remove(c.courseId)}>{say("Delete")}<span className="sr-only">{" "}{say("the course {title}", { title: c.title })}</span></button>
         </div>
       ))}
       {assignments.length >= 2 && (
         <form className="stack" onSubmit={make}>
-          <FloatingInput id={id + "-t"} label="Course title" type="text" maxLength={120}
+          <FloatingInput id={id + "-t"} label={say("Course title")} type="text" maxLength={120}
                          value={title} onChange={(e) => setTitle(e.target.value)} />
           <fieldset className="stack" style={{ border: 0, padding: 0 }}>
-            <legend>Tick the assignments in the order students should do them</legend>
+            <legend>{say("Tick the assignments in the order students should do them")}</legend>
             {assignments.map((a) => (
               <label key={a.assignmentId} className="check">
                 <input type="checkbox" checked={picked.includes(a.assignmentId)} onChange={() => toggle(a.assignmentId)} />
-                <span>{a.title}{picked.includes(a.assignmentId) && <b> · step {picked.indexOf(a.assignmentId) + 1}</b>}</span>
+                <span>{a.title}{picked.includes(a.assignmentId) && <b>{" "}{say("· step {assignmentId}", { assignmentId: picked.indexOf(a.assignmentId) + 1 })}</b>}</span>
               </label>
             ))}
           </fieldset>
           <label className="check">
             <input type="checkbox" checked={inOrder} onChange={(e) => setInOrder(e.target.checked)} />
-            <span>In order: a step opens only when the one before is finished</span>
+            <span>{say("In order: a step opens only when the one before is finished")}</span>
           </label>
-          {error && <p className="hint hint-danger" role="alert">{error}</p>}
-          <button type="submit" className="btn" disabled={busy}>{busy ? "Making…" : "Make the course"}</button>
+          {error && <p className="hint hint-danger" role="alert">{say.known(error)}</p>}
+          <button type="submit" className="btn" disabled={busy}>{busy ? say("Making…") : say("Make the course")}</button>
         </form>
       )}
     </details>

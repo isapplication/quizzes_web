@@ -1,5 +1,6 @@
 "use client";
 
+import { useSay } from "@/lib/say";
 import { useState } from "react";
 
 /** A password box with an eye button that shows or hides what was typed. */
@@ -11,12 +12,13 @@ export function PasswordInput({ id, value, onChange, autoComplete, required = tr
   required?: boolean;
   describedBy?: string;
 }) {
+  const say = useSay();
   const [shown, setShown] = useState(false);
   return (
     <div className="password-field">
       <input id={id} type={shown ? "text" : "password"} autoComplete={autoComplete} required={required} value={value}
              aria-describedby={describedBy} onChange={(e) => onChange(e.target.value)} />
-      <button type="button" className="eye-button" aria-label={shown ? "Hide password" : "Show password"}
+      <button type="button" className="eye-button" aria-label={shown ? say("Hide password") : say("Show password")}
               aria-pressed={shown} onClick={() => setShown((s) => !s)}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           {shown ? (

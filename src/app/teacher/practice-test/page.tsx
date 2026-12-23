@@ -8,6 +8,7 @@ import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/lib/me";
 import { GradeCourses, MyCourses } from "@/lib/courses";
 import { PRACTICE_MAX_STANDARDS, PracticeMade, TEST_SIZES, testLine } from "@/lib/standardSets";
+import { useSay } from "@/lib/say";
 import { TEST_MINUTES } from "@/lib/timeLimit";
 
 export default function PracticeTestRoute() {
@@ -21,6 +22,7 @@ export default function PracticeTestRoute() {
 }
 
 function PracticeTestPage() {
+  const say = useSay();
   const me = useMe();
   const id = useId();
 
@@ -88,24 +90,23 @@ function PracticeTestPage() {
 
   return (
     <>
-      <PageHeader title="Practice test" />
+      <PageHeader title={say("Practice test")} />
       <div className="page-body stack">
         <section className="card stack" aria-labelledby={id + "-class"}>
-          <h2 id={id + "-class"} className="h4">Class and course</h2>
-          <p className="muted">The practice test goes to the whole class. Pick a course to see which standards have
-            published library questions to draw from.</p>
-          <FloatingSelect id={id + "-cc"} label="Class" value={classCode}
+          <h2 id={id + "-class"} className="h4">{say("Class and course")}</h2>
+          <p className="muted">{say("The practice test goes to the whole class. Pick a course to see which standards have published library questions to draw from.")}</p>
+          <FloatingSelect id={id + "-cc"} label={say("Class")} value={classCode}
                           onChange={(e) => { setClassCode(e.target.value); setMade(null); }}>
             {me.classes.length === 0
-              ? <option value="">No classes</option>
+              ? <option value="">{say("No classes")}</option>
               : me.classes.map((c) => <option key={c} value={c}>{c}</option>)}
           </FloatingSelect>
-          <FloatingSelect id={id + "-co"} label="Course" value={courseId}
+          <FloatingSelect id={id + "-co"} label={say("Course")} value={courseId}
                           onChange={(e) => setCourseId(e.target.value)}>
-            <option value="">— choose a course —</option>
-            {gradesLoading && <option disabled>Loading courses…</option>}
+            <option value="">{say("— choose a course —")}</option>
+            {gradesLoading && <option disabled>{say("Loading courses…")}</option>}
             {grades.map((g) => (
-              <optgroup key={g.grade} label={"Grade " + g.grade}>
+              <optgroup key={g.grade} label={say("Grade {grade}", { grade: g.grade })}>
                 {g.courses.map((c) => <option key={c.courseId} value={c.courseId}>{c.name}</option>)}
               </optgroup>
             ))}
@@ -114,16 +115,15 @@ function PracticeTestPage() {
 
         {courseId && (
           <section className="card stack" aria-labelledby={id + "-stds"}>
-            <h2 id={id + "-stds"} className="h4">Standards</h2>
-            <p className="muted">Choose up to {PRACTICE_MAX_STANDARDS} standards to test. Only standards that have
-              published library questions in this course are listed.</p>
-            {standardsLoading && <LoadingState rows={2} label="Loading standards…" />}
+            <h2 id={id + "-stds"} className="h4">{say("Standards")}</h2>
+            <p className="muted">{say("Choose up to {practice_max_standards} standards to test. Only standards that have published library questions in this course are listed.", { practice_max_standards: PRACTICE_MAX_STANDARDS })}</p>
+            {standardsLoading && <LoadingState rows={2} label={say("Loading standards…")} />}
             {!standardsLoading && standards.length === 0 && (
-              <p className="muted">No published standards found in this course yet.</p>
+              <p className="muted">{say("No published standards found in this course yet.")}</p>
             )}
             {!standardsLoading && standards.length > 0 && (
               <fieldset className="practice-choices">
-                <legend className="sr-only">Standards to test</legend>
+                <legend className="sr-only">{say("Standards to test")}</legend>
                 {standards.map((code) => (
                   <label key={code} className="check">
                     <input type="checkbox" checked={chosen.includes(code)}
@@ -139,22 +139,22 @@ function PracticeTestPage() {
 
         {chosen.length > 0 && (
           <section className="card stack" aria-labelledby={id + "-opts"}>
-            <h2 id={id + "-opts"} className="h4">Size and time limit</h2>
-            <FloatingSelect id={id + "-n"} label="Questions" value={count}
+            <h2 id={id + "-opts"} className="h4">{say("Size and time limit")}</h2>
+            <FloatingSelect id={id + "-n"} label={say("Questions")} value={count}
                             onChange={(e) => setCount(Number(e.target.value))}>
               {TEST_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
             </FloatingSelect>
-            <FloatingSelect id={id + "-t"} label="Time limit" value={minutes}
+            <FloatingSelect id={id + "-t"} label={say("Time limit")} value={minutes}
                             onChange={(e) => setMinutes(Number(e.target.value))}>
-              <option value={0}>No time limit</option>
-              {TEST_MINUTES.map((m) => <option key={m} value={m}>{m} minutes</option>)}
+              <option value={0}>{say("No time limit")}</option>
+              {TEST_MINUTES.map((m) => <option key={m} value={m}>{say("{m} minutes", { m })}</option>)}
             </FloatingSelect>
-            {error && <div className="alert alert-danger" role="alert">{error}</div>}
-            {made && <div className="alert alert-success" role="status">{testLine(made)}</div>}
+            {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+            {made && <div className="alert alert-success" role="status">{say.known(testLine(made))}</div>}
             <div className="row">
               <button type="button" className="btn btn-primary" disabled={busy || me.classes.length === 0}
                       onClick={() => void make()}>
-                {busy ? "Making the test…" : "Make practice test"}
+                {busy ? say("Making the test…") : say("Make practice test")}
               </button>
             </div>
           </section>

@@ -197,7 +197,7 @@ function WriteAQuestion() {
                 <div className="stack pub-grow">
                   <div>
                     <span className={statusChip(question.status)}>{statusText(question, say)}</span>
-                    <p className="pub-q-text"><strong>{question.text}</strong></p>
+                    <p className="pub-q-text"><strong><bdi>{question.text}</bdi></strong></p>
                     <p className="muted">{say("Right answer: {correctIndex}", { correctIndex: question.choices[question.correctIndex] ?? "—" })}
                     </p>
                   </div>

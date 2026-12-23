@@ -41,7 +41,7 @@ function Communication() {
     try {
       await downloadFile(`/api/v1/communication/${m.id}/attachments/${f.id}`, f.name);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : `IS Quiz could not download "${f.name}". Please try again.`);
+      setError(e instanceof ApiError ? e.message : say("IS Quiz could not download \"{name}\". Please try again.", { name: f.name }));
     }
   }
 
@@ -105,8 +105,8 @@ function Communication() {
           <span>{say("IS Quiz isn't sending emails on this server right now, so new messages arrive here only.")}</span>
         </div>
       )}
-      {error && <ErrorState message={error} />}
-      {notice && <div className="alert alert-success" role="status"><CircleCheck aria-hidden="true" /><span>{notice}</span></div>}
+      {error && <ErrorState message={say.known(error)} />}
+      {notice && <div className="alert alert-success" role="status"><CircleCheck aria-hidden="true" /><span>{say.known(notice)}</span></div>}
       {!inbox && !error && <LoadingState rows={4} label={say("Loading your messages")} />}
       {inbox && inbox.messages.length === 0 && (
         <EmptyState title={say("No messages yet")} icon={InboxIcon}>{say("Emails IS Quiz sends you show up here.")}</EmptyState>

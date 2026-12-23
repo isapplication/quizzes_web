@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { useSay } from "@/lib/say";
 import { api, ApiError } from "@/lib/api";
 
 /**
@@ -8,6 +9,7 @@ import { api, ApiError } from "@/lib/api";
  * a test never shows it.
  */
 export function MiniGameAdmin({ assignmentId }: { assignmentId: string }) {
+  const say = useSay();
   const id = useId();
   const [on, setOn] = useState<boolean | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -33,10 +35,9 @@ export function MiniGameAdmin({ assignmentId }: { assignmentId: string }) {
     <div className="card stack">
       <label className="check" htmlFor={id}>
         <input id={id} type="checkbox" checked={!!on} disabled={on === null} onChange={(e) => void change(e.target.checked)} />
-        <span><strong>Mini-game when finished</strong> <span className="muted">Students who finish early may play a short game while they
-          wait: a memory game, a number-pairs game or a number-pattern game. It keeps no score.</span></span>
+        <span><strong>{say("Mini-game when finished")}</strong> <span className="muted">{say("Students who finish early may play a short game while they wait: a memory game, a number-pairs game or a number-pattern game. It keeps no score.")}</span></span>
       </label>
-      {problem && <p className="field-error" role="alert">{problem}</p>}
+      {problem && <p className="field-error" role="alert">{say.known(problem)}</p>}
     </div>
   );
 }

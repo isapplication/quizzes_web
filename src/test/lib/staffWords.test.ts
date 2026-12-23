@@ -1,0 +1,93 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { GAME_MODES } from "@/components/Stage";
+import { SOURCES } from "@/lib/aiStudio";
+import { GAME_WORDS } from "@/lib/arcade";
+import { CONFIDENCE_PRESET } from "@/lib/confidencePreset";
+import { CONSENT_CATEGORIES, gamesList } from "@/lib/consentGames";
+import * as howTo from "@/lib/howToPlay";
+import { PRESENTATION_PRESET } from "@/lib/presentationPreset";
+import { QTYPE_HELP } from "@/lib/questionHelp";
+import { QTYPE_HINT, QTYPE_LABEL } from "@/lib/questionTypes";
+import { english, sayIn } from "@/lib/say";
+import { words as STUDENT } from "@/lib/words/fr";
+import { FILLED } from "@/lib/words/staff/filled";
+import { words as STAFF } from "@/lib/words/staff/fr";
+
+const CODES = ["fr", "zh", "pt", "es", "ar"] as const;
+const places = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
+const ours = { ...STUDENT, ...STAFF } as Record<string, string>;
+
+/** Every string inside a table of ours, except its keys and the values that are codes. */
+function strings(value: unknown, out: string[] = []): string[] {
+  if (typeof value === "string") { if (/[a-z]/.test(value) && /^[^a-z]|\s/.test(value)) out.push(value); }
+  else if (value && typeof value === "object") for (const v of Object.values(value)) strings(v, out);
+  return out;
+}
+
+describe("the words only staff read", () => {
+  it.each(CODES)("fills the same places in %s, and leaves nothing out", async (code) => {
+    const { words } = await import("../../lib/words/staff/" + code + ".ts") as { words: Record<string, string> };
+    expect(Object.keys(words)).toEqual(Object.keys(STAFF));
+    for (const [en, text] of Object.entries(words)) {
+      expect(places(text), en + " → " + text).toBe(places(en));
+      expect(text.trim(), en).not.toBe("");
+    }
+  });
+
+  it("repeats nothing students already have", () => {
+    expect(Object.keys(STAFF).filter((en) => Object.hasOwn(STUDENT, en))).toEqual([]);
+  });
+
+  it.each(FILLED)("recognises “%s” once it is filled in", (phrase) => {
+    expect(Object.hasOwn(ours, phrase)).toBe(true);
+    const filled = phrase.replace(/\{(\w+)\}/g, (_, name: string) => (/^[nm]$/.test(name) ? "7" : "Zzq"));
+    const said = sayIn("zh").known(filled);
+    expect(said).not.toBe(filled);
+    expect(said).not.toMatch(/\{\w+\}/);
+    expect(english.known(filled)).toBe(filled);
+  });
+
+  it("knows every way to play, question help, consent game and question type", () => {
+    const { arcadeHowTo, arcadeScenes, CHOICE_HELP, demoScenes, FEATURE_HELP, HOW_TO_PLAY } = howTo;
+    const tables = [HOW_TO_PLAY, QTYPE_HELP, QTYPE_HINT, QTYPE_LABEL, GAME_MODES, CONSENT_CATEGORIES, GAME_WORDS, FEATURE_HELP, CHOICE_HELP, SOURCES,
+      CONFIDENCE_PRESET, PRESENTATION_PRESET,
+      CONSENT_CATEGORIES.map(gamesList), GAME_MODES.map((m) => demoScenes(m.value)),
+      (["OASIS", "PEARL_DIVE", "CARAVAN"] as const).flatMap((g) => [arcadeHowTo(g, 3), arcadeScenes(g, 3)])];
+    const zh = sayIn("zh");
+    const names = /^(Monster Brawl|Laser Tag|Strike and Shield|Chest Quest|Code Breaker|Gem Rush|Fossil Hunt|Trust No One|Build Together)$/;
+    const missing = [...new Set(strings(tables))].filter((text) => !names.test(text) && zh.known(text) === text);
+    expect(missing).toEqual([]);
+  });
+
+  it("knows what the teacher pages say when something goes wrong", () => {
+    const pages: string[] = [];
+    const walk = (dir: string) => readdirSync(dir).forEach((f) => (statSync(dir + "/" + f).isDirectory() ? walk(dir + "/" + f) : f.endsWith(".tsx") && pages.push(dir + "/" + f)));
+    for (const dir of ["src/app/teacher", "src/app/library", "src/app/home", "src/components/live"]) walk(dir);
+    const missing = pages.flatMap((page) => [...readFileSync(page, "utf8").matchAll(/"((?:IS )?Quiz (?:could not|cannot) [^"]+)"/g)].map((m) => m[1]))
+      .filter((text) => !Object.hasOwn(ours, text));
+    expect([...new Set(missing)]).toEqual([]);
+  });
+
+  it.each(["lib/hunt", "components/crew", "lib/take", "lib/combat", "lib/build"])("knows every sentence %s puts on the classroom screen", (game) => {
+    const zh = sayIn("zh");
+    // The game's own test lists what it says. Left out: names, the test's own label, and what the server words itself.
+    const notOurs = /^([A-Z]\w+ [A-Z]\w+$|Trust No One$|Show the podium$|The class has moved on|Already picked|You can't guess your own)|^Your .*: \d+ \w+$|Nothing lost\.$/;
+    const said = [...readFileSync(`src/test/${game}.test.ts`, "utf8").matchAll(/^.*(?:toBe|toEqual|label:|value:).*$/gm)]
+      .flatMap((line) => [...line[0].replace(/^.*?(?=\.to(?:Be|Equal)\()/, "").matchAll(/"([^"\\]*[a-z]{3,} [^"\\]*)"/g)].map((m) => m[1]));
+    expect(said.length).toBeGreaterThan(5);
+    expect([...new Set(said)].filter((text) => !notOurs.test(text) && zh.known(text) === text)).toEqual([]);
+  });
+
+  it("puts several of our sentences together, and leaves other people's words alone", () => {
+    const zh = sayIn("zh");
+    expect(zh.known("Write the answers. Label both ends.")).toBe(zh.known("Write the answers.") + " " + zh.known("Label both ends."));
+    expect(zh.known("My own title. Write the answers.")).toBe("My own title. Write the answers.");
+    expect(zh.known("8B · Multiple choice")).toBe("8B · " + zh.known("Multiple choice"));
+    // A filled-in name never swallows the sentence after it.
+    const both = zh.known("Crew 1: the Decoy was Cosmic Koala. No votes were cast this round.");
+    expect(both).toContain("Cosmic Koala");
+    expect(both).not.toMatch(/Decoy|votes/);
+    expect(zh.known(null)).toBeNull();
+  });
+});

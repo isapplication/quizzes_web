@@ -6,7 +6,7 @@ import { WhileYouWait } from "@/components/WhileYouWait";
 import { WorkBox } from "@/components/WorkBox";
 import { Check, Sprout, Volume2, VolumeX, X } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { GameLook } from "@/components/live/GameLook";
 import { BuildCards, Oasis, ResourceIcon } from "@/components/live/Oasis";
 import { type ArcadeItem, type ArcadeWorld, breakTimeText, builtText, plantedItem, showBreak, plantedText, waterLabel } from "@/lib/arcade";
@@ -43,7 +43,7 @@ import { missingNumbers, needsRecording, stillMissing } from "@/lib/recordingReq
 import { LanguagePicker } from "@/components/LanguagePicker";
 import type { Key } from "@/lib/i18n";
 import { useLocale } from "@/lib/useLocale";
-import { SayProvider, sayIn, useSay } from "@/lib/say";
+import { SayProvider, useSay, useWords } from "@/lib/say";
 
 /** Part run P23: a message in the student's language. */
 type T = (key: Key, vars?: Record<string, string>) => string;
@@ -85,7 +85,7 @@ export default function AssignmentPage() {
   const { code } = useParams<{ code: string }>();
   // Part run P23: the student's language for this screen (kept in this browser), Arabic right to left.
   const { locale, setLocale, t } = useLocale();
-  const say = useMemo(() => sayIn(locale), [locale]);
+  const say = useWords(locale);
   const [info, setInfo] = useState<PlayInfo | null>(null);
   const [state, setState] = useState<PlayState | null>(null);
   const [feedback, setFeedback] = useState<(Answered & { chosen: number[] }) | null>(null);

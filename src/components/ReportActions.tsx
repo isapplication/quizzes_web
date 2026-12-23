@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ApiError, downloadFile } from "@/lib/api";
 import { countOf } from "@/lib/reports";
 import { AiReteachButton } from "@/components/AiReteachButton";
+import { useSay } from "@/lib/say";
 import { ReteachButton } from "@/components/ReteachButton";
 
 /**
@@ -23,6 +24,7 @@ export function ReportActions({ filePath, fileName, reteachPath, aiReteachPath, 
   hard: number;
   onError: (message: string) => void;
 }) {
+  const say = useSay();
   const [busy, setBusy] = useState<string | null>(null);
   const clean = fileName.replace(/[^\w -]+/g, "").trim() || "results";
 
@@ -31,20 +33,20 @@ export function ReportActions({ filePath, fileName, reteachPath, aiReteachPath, 
     try {
       await downloadFile(filePath[kind], clean + " results." + kind);
     } catch (e) {
-      onError(e instanceof ApiError ? e.message : "IS Quiz could not prepare the file. Please try again.");
+      onError(e instanceof ApiError ? e.message : say("IS Quiz could not prepare the file. Please try again."));
     }
     setBusy(null);
   }
 
   return (
     <div className="row" style={{ gap: 8 }}>
-      <button type="button" className="btn btn-light" onClick={() => download("csv")} disabled={busy !== null}>Download CSV</button>
-      <button type="button" className="btn btn-light" onClick={() => download("xlsx")} disabled={busy !== null}>Download Excel</button>
+      <button type="button" className="btn btn-light" onClick={() => download("csv")} disabled={busy !== null}>{say("Download CSV")}</button>
+      <button type="button" className="btn btn-light" onClick={() => download("xlsx")} disabled={busy !== null}>{say("Download Excel")}</button>
       <ReteachButton path={reteachPath} hard={hard} onError={onError} describedBy="reteach-hint" />
       <AiReteachButton path={aiReteachPath} hard={hard} onError={onError} />
       <span id="reteach-hint" className="muted">
-        {hard === 0 ? "No question was under 35% right."
-          : "Copies " + countOf(hard, "question") + " under 35% right into a new draft, or AI drafts new ones like them for you to review."}
+        {hard === 0 ? say("No question was under 35% right.")
+          : say("Copies {hard} under 35% right into a new draft, or AI drafts new ones like them for you to review.", { hard: say.known(countOf(hard, "question")) })}
       </span>
     </div>
   );

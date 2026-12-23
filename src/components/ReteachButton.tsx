@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useSay } from "@/lib/say";
 import { api, ApiError } from "@/lib/api";
 
 /**
@@ -19,6 +20,7 @@ export function ReteachButton({ path, hard, onError, className = "btn btn-primar
   /** The id of the hint that says what it copies. */
   describedBy?: string;
 }) {
+  const say = useSay();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -28,14 +30,14 @@ export function ReteachButton({ path, hard, onError, className = "btn btn-primar
       const made = await api<{ quizId: string }>(path, { method: "POST" });
       router.push("/teacher/quiz/" + made.quizId + "/edit");
     } catch (e) {
-      onError(e instanceof ApiError ? e.message : "IS Quiz could not make the re-teach quiz. Please try again.");
+      onError(e instanceof ApiError ? e.message : say("IS Quiz could not make the re-teach quiz. Please try again."));
       setBusy(false);
     }
   }
 
   return (
     <button type="button" className={className} onClick={make} disabled={busy || hard === 0} aria-describedby={describedBy}>
-      {busy ? "Making…" : "Make a re-teach quiz"}
+      {busy ? say("Making…") : say("Make a re-teach quiz")}
     </button>
   );
 }

@@ -82,10 +82,10 @@ export function MonsterBrawl({ brawl, band, variant = "host", lit = false }: {
     <div className={"brawl brawl-" + variant} data-band={band} data-monster={brawl.monster}
          style={{ "--left": left + "%" } as CSSProperties}>
       <figure className={"brawl-fig" + (brawl.beaten ? " is-beaten" : "") + (lit && brawl.hit > 0 ? " is-hit" : "")}
-              aria-label={say("{monster}, {energy} energy left", { monster: brawl.monsterLabel, energy: energyText(brawl) })}>
+              aria-label={say("{monster}, {energy} energy left", { monster: say.known(brawl.monsterLabel), energy: energyText(brawl) })}>
         <Face kind={brawl.monster} resting={brawl.beaten} />
         <figcaption className="brawl-cap">
-          <span className="brawl-name">{brawl.monsterLabel}</span>
+          <span className="brawl-name">{say.known(brawl.monsterLabel)}</span>
           {lit && brawl.scored && brawl.hit > 0 && <b className="brawl-hit">−{brawl.hit}</b>}
         </figcaption>
       </figure>
@@ -96,11 +96,12 @@ export function MonsterBrawl({ brawl, band, variant = "host", lit = false }: {
 
 /** The monster's energy, as a bar and in words. Also the thin rail the question screen shows. */
 export function EnergyBar({ brawl }: { brawl: BrawlState }) {
+  const say = useSay();
   return (
     <div className="brawl-rail" style={{ "--left": energyPercent(brawl) + "%" } as CSSProperties}>
-      <span className="brawl-rail-label">{brawl.monsterLabel}&apos;s energy</span>
-      <div className="brawl-rail-bar" role="progressbar" aria-label={brawl.monsterLabel + "'s energy"} aria-valuemin={0}
-           aria-valuemax={brawl.energy} aria-valuenow={brawl.left} aria-valuetext={energyText(brawl) + " energy left"}>
+      <span className="brawl-rail-label">{say("{monsterLabel}'s energy", { monsterLabel: say.known(brawl.monsterLabel) })}</span>
+      <div className="brawl-rail-bar" role="progressbar" aria-label={say("{monsterLabel}'s energy", { monsterLabel: say.known(brawl.monsterLabel) })} aria-valuemin={0}
+           aria-valuemax={brawl.energy} aria-valuenow={brawl.left} aria-valuetext={say("{energy} energy left", { energy: energyText(brawl) })}>
         <span style={{ width: energyPercent(brawl) + "%" }} />
       </div>
       <b className="brawl-rail-n">{energyText(brawl)}</b>

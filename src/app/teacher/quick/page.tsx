@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/lib/me";
 import { draftBody, EXIT_TICKET_PROMPTS, exitTicketQuestions, quickEditorQuestion, quickProblem, quickTitle } from "@/lib/quickAsk";
+import { useSay } from "@/lib/say";
 import type { EditorQuestion } from "@/lib/questionTypes";
 
 export default function QuickPage() {
@@ -24,6 +25,7 @@ export default function QuickPage() {
  * A question with no answer marked right is a poll.
  */
 function Quick() {
+  const say = useSay();
   const router = useRouter();
   const me = useMe();
   const grade = me?.grade ?? 5;
@@ -62,43 +64,43 @@ function Quick() {
 
   return (
     <div className="stack" style={{ maxWidth: 640 }}>
-      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title="Ask the class"
-                  description="One question or an exit ticket, live in one click. It is saved in My quizzes like any quiz." />
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={say("Ask the class")}
+                  description={say("One question or an exit ticket, live in one click. It is saved in My quizzes like any quiz.")} />
 
       <section className="card stack" aria-labelledby="quick-q-title">
-        <h2 id="quick-q-title" style={{ margin: 0 }}>Quick question</h2>
+        <h2 id="quick-q-title" style={{ margin: 0 }}>{say("Quick question")}</h2>
         <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!problem) ask("question"); }}>
-          <FloatingInput id="quick-text" label="Question" type="text" maxLength={200} value={text}
+          <FloatingInput id="quick-text" label={say("Question")} type="text" maxLength={200} value={text}
                          onChange={(e) => setText(e.target.value)} />
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend className="muted">Answers: tick the right one(s). Tick none and it is a poll.</legend>
+            <legend className="muted">{say("Answers: tick the right one(s). Tick none and it is a poll.")}</legend>
             {answers.map((a, i) => (
               <div className="row" key={i} style={{ gap: 8 }}>
-                <input type="checkbox" checked={right.includes(i)} onChange={() => toggleRight(i)} aria-label={"Answer " + (i + 1) + " is right"} />
-                <input type="text" maxLength={100} value={a} aria-label={"Answer " + (i + 1)} style={{ flex: 1 }}
+                <input type="checkbox" checked={right.includes(i)} onChange={() => toggleRight(i)} aria-label={say("Answer {n} is right", { n: (i + 1) })} />
+                <input type="text" maxLength={100} value={a} aria-label={say("Answer {n}", { n: (i + 1) })} style={{ flex: 1 }}
                        onChange={(e) => setAnswers(answers.map((x, j) => (j === i ? e.target.value : x)))} />
               </div>
             ))}
           </fieldset>
-          {error && <div className="alert alert-danger" role="alert">{error}</div>}
+          {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
           <div className="row" style={{ gap: 12, flexWrap: "wrap", alignItems: "center" }}>
             <button className="btn btn-primary" type="submit" disabled={busy !== null || problem !== null}>
-              {busy === "question" ? "Starting…" : right.length === 0 ? "Ask it as a poll" : "Ask it now"}
+              {busy === "question" ? say("Starting…") : right.length === 0 ? say("Ask it as a poll") : say("Ask it now")}
             </button>
-            {problem && text.trim() && <span className="muted" role="status">{problem}</span>}
+            {problem && text.trim() && <span className="muted" role="status">{say.known(problem)}</span>}
           </div>
         </form>
       </section>
 
       <section className="card stack" aria-labelledby="quick-t-title">
-        <h2 id="quick-t-title" style={{ margin: 0 }}>Exit ticket</h2>
-        <p className="muted" style={{ margin: 0 }}>Three prompts at the end of a lesson, with no scores:</p>
+        <h2 id="quick-t-title" style={{ margin: 0 }}>{say("Exit ticket")}</h2>
+        <p className="muted" style={{ margin: 0 }}>{say("Three prompts at the end of a lesson, with no scores:")}</p>
         <ol style={{ margin: 0 }}>
-          {EXIT_TICKET_PROMPTS.map((p) => <li key={p}>{p}</li>)}
+          {EXIT_TICKET_PROMPTS.map((p) => <li key={p}>{say.known(p)}</li>)}
         </ol>
         <div className="row">
           <button className="btn btn-primary" type="button" disabled={busy !== null} onClick={() => ask("ticket")}>
-            {busy === "ticket" ? "Starting…" : "Start the exit ticket"}
+            {busy === "ticket" ? say("Starting…") : say("Start the exit ticket")}
           </button>
         </div>
       </section>

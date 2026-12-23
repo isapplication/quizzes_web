@@ -1,3 +1,4 @@
+import { pageTag } from "./pageTag";
 import { english, type Say } from "./say";
 
 /**
@@ -185,7 +186,7 @@ export function afterPick(now: PlayerTake, ack: PickAck): PlayerTake {
 /** "25 gold", "1 credit", "3 gems". Gold has no plural; the other two do. */
 export function amount(n: number, unit: TakeUnit, say: Say = english): string {
   return say(unit === "gold" ? "{n} gold" : unit === "credits" ? (n === 1 ? "{n} credit" : "{n} credits") : n === 1 ? "{n} gem" : "{n} gems",
-    { n: n.toLocaleString() });
+    { n: n.toLocaleString(pageTag()) });
 }
 
 /** What a player holds, for the bar at the top of their screen: "120 gold". */
@@ -299,7 +300,7 @@ export function picksInAll(t: ClassTake): number {
 export function picksText(t: ClassTake): string {
   const all = picksInAll(t);
   if (all === 0) return "No picks this round";
-  return `${t.opened.toLocaleString()} of ${all.toLocaleString()} ${all === 1 ? "pick" : "picks"} made`;
+  return `${t.opened.toLocaleString(pageTag())} of ${all.toLocaleString(pageTag())} ${all === 1 ? "pick" : "picks"} made`;
 }
 
 /** "Takes moved 34 gold this round", or that none did. Numbers only. */
@@ -324,8 +325,8 @@ export function classStatus(t: ClassTake): string {
 export function classAnnouncement(t: ClassTake): string {
   const all = picksInAll(t);
   if (all === 0) return `No picks this round. The class holds ${amount(t.total, t.unit)}.`;
-  if (t.waiting > 0) return `${all.toLocaleString()} ${all === 1 ? "pick" : "picks"} to make this round.`;
-  return `All ${all.toLocaleString()} ${all === 1 ? "pick is" : "picks are"} in. ${movedText(t)}. The class holds ${amount(t.total, t.unit)}.`;
+  if (t.waiting > 0) return `${all.toLocaleString(pageTag())} ${all === 1 ? "pick" : "picks"} to make this round.`;
+  return `All ${all.toLocaleString(pageTag())} ${all === 1 ? "pick is" : "picks are"} in. ${movedText(t)}. The class holds ${amount(t.total, t.unit)}.`;
 }
 
 /** The end of the game: what the class holds between them. No taker, no giver. */
@@ -338,7 +339,7 @@ export function classFacts(t: ClassTake): { label: string; value: string }[] {
   const all = picksInAll(t);
   return [
     { label: "The class holds", value: amount(t.total, t.unit) },
-    { label: "Picks made", value: all === 0 ? "None this round" : `${t.opened.toLocaleString()} of ${all.toLocaleString()}` },
+    { label: "Picks made", value: all === 0 ? "None this round" : `${t.opened.toLocaleString(pageTag())} of ${all.toLocaleString(pageTag())}` },
     { label: "Moved by takes this round", value: t.waiting > 0 ? "When every pick is in" : amount(t.moved, t.unit) },
   ];
 }

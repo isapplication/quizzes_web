@@ -1,49 +1,128 @@
 "use client";
 
-import { createContext, Fragment, type ReactNode, useContext, useMemo } from "react";
+import { createContext, Fragment, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import type { Locale } from "./i18n";
-import { PHRASES } from "./phrases";
+import { setPageTag } from "./pageTag";
+import type { words as staffWords } from "./words/staff/fr";
+import type { words as studentWords } from "./words/fr";
 
-export type Phrase = keyof typeof PHRASES;
+export type Phrase = keyof typeof studentWords | keyof typeof staffWords;
 type Vars = Record<string, string | number>;
 
 /** Says a phrase in the reader's language: {@code say("Level {n}", { n: 3 })}. */
 export interface Say {
   (phrase: Phrase, vars?: Vars): string;
-  /** Words that came from the API: said in the reader's language when we know them, else as they came. */
+  /**
+   * A whole sentence made elsewhere (by the API, or by a rule in {@code lib/}, which speaks English): said in the
+   * reader's language when we know it, with the numbers and names in it kept; else as it came.
+   */
   known(text: string): string;
+  known(text: string | null | undefined): string | null | undefined;
   /** A sentence with elements in it: {@code say.parts("Press {key} to join.", { key: <kbd>Enter</kbd> })}. */
   parts(phrase: Phrase, vars: Record<string, ReactNode>): ReactNode;
   /** The language tag for dates and numbers; undefined in English, so the browser's own style is kept. */
   tag: string | undefined;
 }
 
-const PLACE: Partial<Record<Locale, number>> = { fr: 0, zh: 1, pt: 2, es: 3, ar: 4 };
-const TAG: Partial<Record<Locale, string>> = { fr: "fr", zh: "zh-CN", pt: "pt-BR", es: "es", ar: "ar-u-nu-latn" };
+type Words = Record<string, string>;
+/** One file per language, downloaded only when a reader picks it: a phone never carries the other four. */
+const LOADERS: Partial<Record<Locale, () => Promise<{ words: Words }>>> = {
+  fr: () => import("./words/fr"),
+  zh: () => import("./words/zh"),
+  pt: () => import("./words/pt"),
+  es: () => import("./words/es"),
+  ar: () => import("./words/ar"),
+};
+/** The words only staff meet, kept apart so that a student's phone never downloads them. */
+const STAFF: typeof LOADERS = {
+  fr: () => import("./words/staff/fr"),
+  zh: () => import("./words/staff/zh"),
+  pt: () => import("./words/staff/pt"),
+  es: () => import("./words/staff/es"),
+  ar: () => import("./words/staff/ar"),
+};
+const LOADED: Partial<Record<Locale, { words: Words; staff: boolean }>> = {};
 
-/** Sentences the API fills in itself, so they are matched by shape. */
-const FILLED: Phrase[] = [
+/** Sentences filled in before they reach {@link Say.known}, so they are matched by shape: {@code {n}} is a number, any other gap is words. */
+const FILLED: string[] = [
   "A league needs at least {classes} classes of grade {grade} with {n} or more students each.",
   "This class has fewer than {n} students, so it is not in the league.",
   "Your last answer was wrong, so you sit this one out for a moment. You can answer in {n} second.",
   "Your last answer was wrong, so you sit this one out for a moment. You can answer in {n} seconds.",
 ];
+let shapes: Shape[] | undefined;
+interface Shape { phrase: string; names: string[]; test: RegExp; loose: RegExp }
+
+function shapeOf(phrase: string): Shape {
+  const names: string[] = [];
+  const pattern = phrase.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(\w+)\}/g, (_, name: string) => {
+    names.push(name);
+    return /^[nm]$/.test(name) ? "([-−\\d.,]+)" : "(GAP+?)";
+  });
+  // A gap holds no sentence end at first, so "The Decoy was {name}." is not taken for two sentences; a name like "A. Khan" is the second try.
+  return { phrase, names, test: new RegExp("^" + pattern.replaceAll("GAP", "(?:(?![.!?] ).)") + "$"), loose: new RegExp("^" + pattern.replaceAll("GAP", ".") + "$") };
+}
+
+/** A phrase other screens fill in, with enough of its own words that nothing else is taken for it. */
+const hasOwnWords = (phrase: string) => {
+  const own = phrase.replace(/\{\w+\}/g, "").replace(/[^A-Za-z]/g, "").length;
+  return /\{\w+\}/.test(phrase) && own >= (/\{(?![nm]\})/.test(phrase) ? 6 : 3);
+};
+
+const here = (locale: Locale, staff: boolean) => locale === "en" || (LOADED[locale] !== undefined && (LOADED[locale].staff || !staff));
+
+/** Fetches a language's words; until they are here {@link sayIn} speaks English. English needs none. */
+export async function loadWords(locale: Locale, staff = false): Promise<void> {
+  if (here(locale, staff)) return;
+  const [all, more, filled] = await Promise.all([LOADERS[locale]?.(), staff ? STAFF[locale]?.() : undefined, staff ? import("./words/staff/filled") : undefined]);
+  if (!all) return;
+  if (filled && !FILLED.includes(filled.FILLED[0])) { FILLED.push(...new Set([...filled.FILLED, ...Object.keys({ ...more?.words, ...all.words }).filter(hasOwnWords)])); shapes = undefined; }
+  LOADED[locale] = { words: { ...all.words, ...more?.words }, staff };
+}
+
+const TAG: Partial<Record<Locale, string>> = { fr: "fr", zh: "zh-CN", pt: "pt-BR", es: "es", ar: "ar-u-nu-latn" };
 
 const fill = (text: string, vars?: Vars) =>
   vars ? text.replace(/\{(\w+)\}/g, (whole, name: string) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole)) : text;
 
 export function sayIn(locale: Locale): Say {
-  const place = PLACE[locale];
-  const say = (phrase: Phrase, vars?: Vars) => fill(place === undefined ? phrase : PHRASES[phrase][place], vars);
-  const known = (text: string) => {
-    if (place === undefined) return text;
-    if (Object.hasOwn(PHRASES, text)) return say(text as Phrase);
-    for (const phrase of FILLED) {
-      const m = new RegExp("^" + phrase.replace(/[.]/g, "\\.").replace(/\{(\w+)\}/g, "(?<$1>\\w+)") + "$").exec(text);
-      if (m) return say(phrase, m.groups);
+  const words = LOADED[locale]?.words;
+  const say = (phrase: Phrase, vars?: Vars) => fill(words?.[phrase] ?? phrase, vars);
+  const heard = new Map<string, string>();
+  const whole = (text: string, loose = false): string | undefined => {
+    if (Object.hasOwn(words!, text)) return words![text];
+    for (const shape of (shapes ??= FILLED.map(shapeOf))) {
+      const { phrase, names } = shape;
+      const m = (loose ? shape.loose : shape.test).exec(text);
+      if (m) return fill(words![phrase] ?? phrase, Object.fromEntries(names.map((name, i) => [name, known(m[i + 1])])));
     }
-    return text;
+    return undefined;
   };
+  /** Several of our sentences put together, the longest run we know first; undefined when any of them is not ours. */
+  const bySentence = (text: string): string | undefined => {
+    const bits = text.split(/(?<=[.!?]) +/);
+    const out: string[] = [];
+    for (let i = 0; i < bits.length;) {
+      let to = i === 0 ? bits.length - 1 : bits.length, said: string | undefined;
+      while (to > i && (said = whole(bits.slice(i, to).join(" "))) === undefined) to--;
+      if (said === undefined) return undefined;
+      out.push(said);
+      i = to;
+    }
+    return out.join(" ");
+  };
+  const known = ((text: string | null | undefined) => {
+    if (!words || !text) return text;
+    let said = heard.get(text);
+    if (said === undefined) {
+      said = whole(text)
+        ?? (text.includes(" · ") ? text.split(" · ").map((bit) => known(bit)).join(" · ") : undefined)
+        ?? bySentence(text) ?? whole(text, true) ?? text;
+      if (heard.size > 2000) heard.clear();
+      heard.set(text, said);
+    }
+    return said;
+  }) as Say["known"];
   const parts = (phrase: Phrase, vars: Record<string, ReactNode>) => say(phrase).split(/(\{\w+\})/).map((bit, i) => {
     const name = /^\{(\w+)\}$/.exec(bit)?.[1];
     return <Fragment key={i}>{name !== undefined && Object.hasOwn(vars, name) ? vars[name] : bit}</Fragment>;
@@ -53,11 +132,27 @@ export function sayIn(locale: Locale): Say {
 
 export const english: Say = sayIn("en");
 
+/** {@link Say} in a language, once its words are here; until then the one before it (English at first). */
+export function useWords(locale: Locale, staff = false): Say {
+  const [spoken, setSpoken] = useState<Locale>(here(locale, staff) ? locale : "en");
+  useEffect(() => {
+    let open = true;
+    // Words that cannot be fetched (the network dropped) leave the page in the language it has.
+    loadWords(locale, staff).then(() => { if (open) setSpoken(locale); }, () => {});
+    return () => { open = false; };
+  }, [locale, staff]);
+  return useMemo(() => {
+    const say = sayIn(spoken);
+    setPageTag(say.tag);
+    return say;
+  }, [spoken]);
+}
+
 const SayContext = createContext<Say>(english);
 
-/** Everything inside speaks {@code locale}. Outside it (the staff pages that share these cards), they stay in English. */
-export function SayProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const say = useMemo(() => sayIn(locale), [locale]);
+/** Everything inside speaks {@code locale}; outside it, English. {@code staff}: with the words only staff pages need. */
+export function SayProvider({ locale, staff, children }: { locale: Locale; staff?: boolean; children: ReactNode }) {
+  const say = useWords(locale, staff);
   return <SayContext.Provider value={say}>{children}</SayContext.Provider>;
 }
 

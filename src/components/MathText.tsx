@@ -1,15 +1,17 @@
 import { Fragment, useEffect, useRef } from "react";
+import { useSay } from "@/lib/say";
 import { hasMath, MATH_SNIPPETS, mathProblem, mathSpeech, renderMath, splitMath } from "@/lib/math";
 
 /**
  * Question text, an answer or a slide, with any maths a teacher wrote between `\(` and `\)` drawn as maths. The words
  * around it are plain React text, so only the MathML KaTeX built — already filtered down to MathML elements — is set
  * as HTML. The maths carries its own spoken form, so a screen reader reads "one over two", not the LaTeX.
+ * {@code <bdi>} keeps an English question's question mark at its end on an Arabic page, and the other way round.
  */
 export function MathText({ text }: { text: string }) {
-  if (!hasMath(text)) return <>{text}</>;
+  if (!hasMath(text)) return <bdi>{text}</bdi>;
   return (
-    <>
+    <bdi>
       {splitMath(text).map((part, i) =>
         part.math ? (
           // mathSpeech, not textSpeech: splitMath has already stripped the \( \), so this is bare LaTeX.
@@ -20,7 +22,7 @@ export function MathText({ text }: { text: string }) {
           <Fragment key={i}>{part.text}</Fragment>
         ),
       )}
-    </>
+    </bdi>
   );
 }
 
@@ -35,6 +37,7 @@ export function MathTools({ fieldId, value, onChange, label }: {
   /** What this field is, for the buttons' screen-reader names ("Insert a fraction into the question"). */
   label: string;
 }) {
+  const say = useSay();
   const problem = mathProblem(value);
   const caret = useRef<number | null>(null);
 
@@ -61,18 +64,18 @@ export function MathTools({ fieldId, value, onChange, label }: {
   return (
     <>
       <div className="math-tools">
-        <span className="math-tools-label">Maths</span>
+        <span className="math-tools-label">{say("Maths")}</span>
         {MATH_SNIPPETS.map((s) => (
-          <button key={s.title} type="button" className="math-key" title={s.title}
-                  aria-label={"Insert " + s.title.toLowerCase() + " into " + label} onClick={() => insert(s.latex)}>
-            {s.label}
+          <button key={s.title} type="button" className="math-key" title={say.known(s.title)}
+                  aria-label={say("Insert {title} into {label}", { title: say.known(s.title).toLowerCase(), label: say.known(label) })} onClick={() => insert(s.latex)}>
+            {say.known(s.label)}
           </button>
         ))}
       </div>
       {hasMath(value) && (problem ? (
-        <p className="hint math-preview math-problem">This maths will not draw: {problem}</p>
+        <p className="hint math-preview math-problem">{say("This maths will not draw: {problem}", { problem: say.known(problem) })}</p>
       ) : (
-        <p className="hint math-preview">The class sees: <MathText text={value} /></p>
+        <p className="hint math-preview">{say("The class sees:")}{" "}<MathText text={value} /></p>
       ))}
     </>
   );

@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { english, type Say } from "./say";
 import { type EditorQuestion, QTYPE_LABEL, type QType } from "./questionTypes";
 
 export interface QuizSummary {
@@ -58,8 +59,8 @@ export interface QuizView {
 
 export const TYPE_LABEL: Record<QuestionView["type"], string> = { ...QTYPE_LABEL, QUIZ: "Quiz" };
 
-export function gradeLabel(grade: number): string {
-  return grade === 0 ? "Kindergarten" : `Grade ${grade}`;
+export function gradeLabel(grade: number, say: Say = english): string {
+  return grade === 0 ? say("Kindergarten") : say("Grade {n}", { n: grade });
 }
 
 export const SUBJECTS = ["ELA", "Math", "Science", "Social Studies", "Other"] as const;

@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/u
 import { api, ApiError } from "@/lib/api";
 import { AssignmentResults, AssignmentSummary } from "@/lib/assignments";
 import { AttemptLite, columnAverages, combine, combinedCsv, CombinedRow } from "@/lib/combineReports";
+import { useSay } from "@/lib/say";
 import { gameAttempts, gameLabel, LiveGameLite, LiveReportLite, reportableGame } from "@/lib/liveReports";
 
 /** Part run P14: an assignment or a finished live game, as one choice. */
@@ -27,6 +28,7 @@ export default function CombineRoute() {
  * Part run P14: finished live games can be picked too.
  */
 function Combine() {
+  const say = useSay();
   const [list, setList] = useState<Source[] | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -76,56 +78,56 @@ function Combine() {
     URL.revokeObjectURL(url);
   }
 
-  if (error && !list) return <ErrorState message={error} />;
-  if (!list) return <LoadingState rows={4} label="Loading your assignments" />;
+  if (error && !list) return <ErrorState message={say.known(error)} />;
+  if (!list) return <LoadingState rows={4} label={say("Loading your assignments")} />;
   const averages = table ? columnAverages(table.rows, table.titles.length) : [];
 
   return (
     <div className="stack">
-      <PageHeader crumbs={[{ href: "/teacher/reports", label: "Reports" }]} title="Combine assignments"
-                  description="Pick two or more assignments or live games to see each student's result in one table." />
+      <PageHeader crumbs={[{ href: "/teacher/reports", label: "Reports" }]} title={say("Combine assignments")}
+                  description={say("Pick two or more assignments or live games to see each student's result in one table.")} />
       {list.length < 2 ? (
-        <EmptyState title="You need two assignments or games">Make another assignment or play a live game, then come back to combine them.</EmptyState>
+        <EmptyState title={say("You need two assignments or games")}>{say("Make another assignment or play a live game, then come back to combine them.")}</EmptyState>
       ) : (
         <fieldset className="card stack">
-          <legend>Assignments and live games (up to {MOST})</legend>
+          <legend>{say("Assignments and live games (up to {most})", { most: MOST })}</legend>
           {list.map((a) => (
             <label key={a.id} className="row">
               <input type="checkbox" checked={chosen.includes(a.id)} onChange={() => toggle(a.id)} />
-              {a.title}{a.classCode ? " · class " + a.classCode : ""} <span className="muted">· {a.finished} finished</span>
+              {a.title}{a.classCode ? " " + say("· class {classCode}", { classCode: a.classCode }) : ""} <span className="muted">{say("· {finished} finished", { finished: a.finished })}</span>
             </label>
           ))}
-          {error && <p className="field-error" role="alert">{error}</p>}
+          {error && <p className="field-error" role="alert">{say.known(error)}</p>}
           <div className="row">
             <button type="button" className="btn btn-primary" disabled={chosen.length < 2 || busy} onClick={() => void run()}>
-              {busy ? "Combining…" : "Combine " + chosen.length + " results"}
+              {busy ? say("Combining…") : say("Combine {n} results", { n: chosen.length })}
             </button>
           </div>
         </fieldset>
       )}
       {table && (
         <>
-          <p className="hint">Students are matched by name, and a student who did one twice shows their best try. Two different students with the same name would be merged.</p>
-          <div className="table-scroll" tabIndex={0} role="region" aria-label="Combined results">
+          <p className="hint">{say("Students are matched by name, and a student who did one twice shows their best try. Two different students with the same name would be merged.")}</p>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label={say("Combined results")}>
             <table className="sticky-head">
-              <thead><tr><th>Student</th>{table.titles.map((t, i) => <th key={i}>{t}</th>)}<th>Average</th><th>Done</th></tr></thead>
+              <thead><tr><th>{say("Student")}</th>{table.titles.map((t, i) => <th key={i}>{t}</th>)}<th>{say("Average")}</th><th>{say("Done")}</th></tr></thead>
               <tbody>
                 {table.rows.map((r) => (
                   <tr key={r.name.toLowerCase()}>
                     <td>{r.name}</td>
                     {r.percents.map((p, i) => <td key={i}>{p === null ? "–" : p + "%"}</td>)}
                     <td><strong>{r.average === null ? "–" : r.average + "%"}</strong></td>
-                    <td>{r.done} of {table.titles.length}</td>
+                    <td>{say("{done} of {n}", { done: r.done, n: table.titles.length })}</td>
                   </tr>
                 ))}
-                <tr><td><strong>Class average</strong></td>{averages.map((p, i) => <td key={i}><strong>{p === null ? "–" : p + "%"}</strong></td>)}<td /><td /></tr>
+                <tr><td><strong>{say("Class average")}</strong></td>{averages.map((p, i) => <td key={i}><strong>{p === null ? "–" : p + "%"}</strong></td>)}<td /><td /></tr>
               </tbody>
             </table>
           </div>
-          <div className="row"><button type="button" className="btn btn-light" onClick={download}>Download as a spreadsheet file (CSV)</button></div>
+          <div className="row"><button type="button" className="btn btn-light" onClick={download}>{say("Download as a spreadsheet file (CSV)")}</button></div>
         </>
       )}
-      <p><Link href="/teacher/reports">Back to reports</Link></p>
+      <p><Link href="/teacher/reports">{say("Back to reports")}</Link></p>
     </div>
   );
 }

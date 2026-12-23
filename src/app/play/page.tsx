@@ -4,7 +4,7 @@ import { LanguagePicker } from "@/components/LanguagePicker";
 import { useLocale } from "@/lib/useLocale";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, useMemo } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { PlayerGame } from "@/components/PlayerGame";
 import { api, ApiError } from "@/lib/api";
 import type { ShownBrand } from "@/lib/me";
@@ -23,7 +23,7 @@ import { JoinDetailsFields } from "@/components/live/JoinDetailsFields";
 import {
   detailsBody, EMPTY_DETAILS, loadDetails, needsTyping, storeDetails, type JoinPrompt, type TypedDetails,
 } from "@/lib/joinDetails";
-import { SayProvider, sayIn } from "@/lib/say";
+import { SayProvider, useWords } from "@/lib/say";
 
 interface Joined {
   gameId: string;
@@ -134,7 +134,7 @@ function Play() {
   useOwnerBrand(info?.brand);
 
   const { locale, setLocale, t } = useLocale();
-  const say = useMemo(() => sayIn(locale), [locale]);
+  const say = useWords(locale);
 
   async function lookUp(raw: string) {
     const clean = normalizePin(raw);

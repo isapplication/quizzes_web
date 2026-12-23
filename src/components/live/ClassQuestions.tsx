@@ -77,7 +77,7 @@ export function PlayerQuestions({ qa, ack, onAsk, onVote }: {
           <section aria-labelledby={id + "-waiting"}>
             <h2 id={id + "-waiting"} className="qa-sub">{say("Waiting for your teacher")}</h2>
             <ul className="qa-list">
-              {qa.waiting.map((q) => <li key={q.id} className="qa-item qa-waiting">{q.text}</li>)}
+              {qa.waiting.map((q) => <li key={q.id} className="qa-item qa-waiting"><bdi>{q.text}</bdi></li>)}
             </ul>
           </section>
         )}
@@ -89,7 +89,7 @@ export function PlayerQuestions({ qa, ack, onAsk, onVote }: {
                 <li key={q.id} className={"qa-item" + (q.answered ? " answered" : "")}>
                   <span className="qa-text">{q.text}{q.mine && <span className="hint">{" "}{say("(yours)")}</span>}
                     {q.answered && <span className="hint">{" "}{say("· answered")}</span>}</span>
-                  {q.mine ? <span className="qa-votes">{votesText(q.votes)}</span> : (
+                  {q.mine ? <span className="qa-votes">{say.known(votesText(q.votes))}</span> : (
                     <button type="button" className={"qa-vote" + (q.voted ? " voted" : "")} aria-pressed={q.voted}
                             aria-label={say(q.votes === 1 ? "Vote for this question, {n} vote" : "Vote for this question, {n} votes", { n: q.votes })} onClick={() => onVote(q.id)}>
                       ▲ {q.votes}
@@ -107,10 +107,10 @@ export function PlayerQuestions({ qa, ack, onAsk, onVote }: {
 
 /** The host's button in the game bar: how many questions wait. */
 export function HostQuestionsButton({ qa, open, onToggle }: { qa: HostQa | null; open: boolean; onToggle: () => void }) {
+  const say = useSay();
   const waiting = qa?.waiting.length ?? 0;
   return (
-    <button type="button" className="gl-quiet" aria-expanded={open} onClick={onToggle}>
-      Class questions{waiting > 0 && <> · {waiting} waiting</>}
+    <button type="button" className="gl-quiet" aria-expanded={open} onClick={onToggle}>{say("Class questions")}{waiting > 0 && <>{" "}{say("· {waiting} waiting", { waiting })}</>}
     </button>
   );
 }
@@ -123,6 +123,7 @@ export function HostQuestions({ qa, onOpen, onApprove, onAnswered, onRemove, onC
   onRemove: (id: string) => void;
   onClose: () => void;
 }) {
+  const say = useSay();
   const id = useId();
   const [read, setRead] = useState<string | null>(null);
   const on = qa?.open ?? false;
@@ -131,29 +132,27 @@ export function HostQuestions({ qa, onOpen, onApprove, onAnswered, onRemove, onC
   return (
     <section className="gl-card qa-panel" aria-labelledby={id + "-title"}>
       <div className="qa-head">
-        <h2 id={id + "-title"} className="qa-title">Class questions</h2>
-        <button type="button" className="gl-quiet" onClick={onClose}>Hide</button>
+        <h2 id={id + "-title"} className="qa-title">{say("Class questions")}</h2>
+        <button type="button" className="gl-quiet" onClick={onClose}>{say("Hide")}</button>
       </div>
       <label className="qa-switch">
-        <input type="checkbox" checked={on} onChange={(e) => onOpen(e.target.checked)} />
-        Take questions from the class
-      </label>
-      <p className="gl-sub qa-note">Students send questions from their devices. Nothing shows to the class until you show it, and names never show.</p>
-      <h3 className="qa-sub">Waiting ({waiting.length})</h3>
-      {waiting.length === 0 ? <p className="gl-sub">{on ? "No questions waiting." : "Turn questions on to take some."}</p> : (
+        <input type="checkbox" checked={on} onChange={(e) => onOpen(e.target.checked)} />{say("Take questions from the class")}</label>
+      <p className="gl-sub qa-note">{say("Students send questions from their devices. Nothing shows to the class until you show it, and names never show.")}</p>
+      <h3 className="qa-sub">{say("Waiting ({n})", { n: waiting.length })}</h3>
+      {waiting.length === 0 ? <p className="gl-sub">{on ? say("No questions waiting.") : say("Turn questions on to take some.")}</p> : (
         <ul className="qa-list">
           {waiting.map((q, i) => (
             <li key={q.id} className="qa-item">
-              {read === q.id ? <span className="qa-text">{q.text}</span>
-                : <span className="qa-text qa-covered">Question {i + 1}, covered so the class can&apos;t read it yet</span>}
+              {read === q.id ? <span className="qa-text"><bdi>{q.text}</bdi></span>
+                : <span className="qa-text qa-covered">{say("Question {n}, covered so the class can't read it yet", { n: i + 1 })}</span>}
               <span className="qa-actions">
                 {/* Read and Cover share a place, so a quick second tap on Read never shows or removes a question. */}
                 <button type="button" className="gl-quiet" aria-pressed={read === q.id}
-                        onClick={() => setRead(read === q.id ? null : q.id)}>{read === q.id ? "Cover" : "Read"}</button>
+                        onClick={() => setRead(read === q.id ? null : q.id)}>{read === q.id ? say("Cover") : say("Read")}</button>
                 {read === q.id && (
                   <>
-                    <button type="button" className="gl-btn" onClick={() => { onApprove(q.id); setRead(null); }}>Show to class</button>
-                    <button type="button" className="gl-quiet" onClick={() => { onRemove(q.id); setRead(null); }}>Remove</button>
+                    <button type="button" className="gl-btn" onClick={() => { onApprove(q.id); setRead(null); }}>{say("Show to class")}</button>
+                    <button type="button" className="gl-quiet" onClick={() => { onRemove(q.id); setRead(null); }}>{say("Remove")}</button>
                   </>
                 )}
               </span>
@@ -161,18 +160,18 @@ export function HostQuestions({ qa, onOpen, onApprove, onAnswered, onRemove, onC
           ))}
         </ul>
       )}
-      <h3 className="qa-sub">Shown to the class ({shown.length})</h3>
-      {shown.length === 0 ? <p className="gl-sub">None yet.</p> : (
+      <h3 className="qa-sub">{say("Shown to the class ({n})", { n: shown.length })}</h3>
+      {shown.length === 0 ? <p className="gl-sub">{say("None yet.")}</p> : (
         <ol className="qa-list">
           {shown.map((q) => (
             <li key={q.id} className={"qa-item" + (q.answered ? " answered" : "")}>
-              <span className="qa-text">{q.text}</span>
-              <span className="qa-votes">{votesText(q.votes)}</span>
+              <span className="qa-text"><bdi>{q.text}</bdi></span>
+              <span className="qa-votes">{say.known(votesText(q.votes))}</span>
               <span className="qa-actions">
                 <button type="button" className="gl-quiet" aria-pressed={q.answered} onClick={() => onAnswered(q.id)}>
-                  {q.answered ? "Answered ✓" : "Mark answered"}
+                  {q.answered ? say("Answered ✓") : say("Mark answered")}
                 </button>
-                <button type="button" className="gl-quiet" onClick={() => onRemove(q.id)}>Remove</button>
+                <button type="button" className="gl-quiet" onClick={() => onRemove(q.id)}>{say("Remove")}</button>
               </span>
             </li>
           ))}

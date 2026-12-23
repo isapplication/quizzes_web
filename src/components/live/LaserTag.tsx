@@ -1,3 +1,4 @@
+import { pageTag } from "@/lib/pageTag";
 import type { CSSProperties, ReactNode } from "react";
 import type { Band } from "../../lib/gameLook";
 import { useSay } from "@/lib/say";
@@ -73,17 +74,18 @@ export function LaserTag({ tag, band, variant = "host", team, lit = false, capti
 
 /** A thin rail of this team's targets against the leading team's (the question screen). */
 export function TagRail({ tag, team }: { tag: TagState; team: number }) {
+  const say = useSay();
   const mine = tag.teams.find((t) => t.team === team) ?? tag.teams[0];
   if (!mine) return null;
   return (
     <div className="tag-rail">
       <span className="tag-rail-label">{mine.name}</span>
-      <div className="tag-rail-bar" role="progressbar" aria-label={mine.name + "'s targets"} aria-valuemin={0}
+      <div className="tag-rail-bar" role="progressbar" aria-label={say("{name}'s targets", { name: mine.name })} aria-valuemin={0}
            aria-valuemax={Math.max(1, ...tag.teams.map((t) => t.total))} aria-valuenow={mine.total}
-           aria-valuetext={tagTeamLabel(mine)}>
+           aria-valuetext={tagTeamLabel(mine, say)}>
         <span style={{ width: tagPercent(mine, tag) + "%" }} />
       </div>
-      <b className="tag-rail-n">{mine.total.toLocaleString()}</b>
+      <b className="tag-rail-n">{mine.total.toLocaleString(pageTag())}</b>
     </div>
   );
 }

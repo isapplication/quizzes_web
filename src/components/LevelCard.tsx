@@ -23,7 +23,7 @@ export function LevelCard({ url, title, hideWhenEmpty = false }: { url: string; 
   return (
     <section className="card stack level-card" aria-labelledby="level-title">
       <div className="level-head">
-        <h2 id="level-title" style={{ margin: 0 }}>{title}</h2>
+        <h2 id="level-title" style={{ margin: 0 }}>{say.known(title)}</h2>
         <strong className="xp-level-badge" >{say("Level {n}", { n: level.level })}</strong>
       </div>
       {!level.top && level.xpForLevel !== null && (
@@ -31,7 +31,7 @@ export function LevelCard({ url, title, hideWhenEmpty = false }: { url: string; 
                   aria-label={say("Progress to level {n}", { n: level.level + 1 })}>{level.percentToNext}%</progress>
       )}
       <p style={{ margin: 0 }}>
-        {showXp && <strong>{level.xp.toLocaleString(say.tag)} XP · </strong>}{levelLine(level, say)}
+        {showXp && <strong>{say("{tag} XP ·", { tag: level.xp.toLocaleString(say.tag) })}{" "}</strong>}{levelLine(level, say)}
       </p>
       {level.rewardType === "stickers" && (
         level.stickers.length > 0 ? (

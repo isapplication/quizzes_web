@@ -99,7 +99,7 @@ export function MyAvatar({ heading = "My avatar", refresh = 0, t = (key, vars) =
   if (!saved && !error) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>{heading}</h2>
+      <h2 id={id}>{say.known(heading)}</h2>
       {photo
         /* eslint-disable-next-line @next/next/no-img-element */
         ? <img src={photo} alt={say("Your avatar, your own picture")} width={96} height={96} style={{ objectFit: "cover", borderRadius: 12 }} />

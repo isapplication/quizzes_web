@@ -13,6 +13,7 @@ import { GRADES } from "@/lib/school";
 import {
   SHEET, SHEET_TYPE_LABEL, SheetResult, SheetRow, checkSheet, downloadSheetTemplate, importSheet, sheetProblem,
 } from "@/lib/sheetImport";
+import { useSay } from "@/lib/say";
 import { Check, Download, FileSpreadsheet } from "lucide-react";
 
 export default function ImportSheetPage() {
@@ -29,6 +30,7 @@ export default function ImportSheetPage() {
  * rows as an unpublished draft that opens in the editor. Nothing is saved by the check.
  */
 function ImportSheet() {
+  const say = useSay();
   const me = useMe();
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
@@ -128,49 +130,44 @@ function ImportSheet() {
 
   return (
     <div className="stack">
-      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title="Import questions"
-                  description="Bring questions you already have in Excel or Google Sheets. You check every row before anything is saved." />
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={say("Import questions")}
+                  description={say("Bring questions you already have in Excel or Google Sheets. You check every row before anything is saved.")} />
 
       <div className="sheet-steps">
         <section className="card stack" aria-labelledby="sheet-template-title">
-          <h2 id="sheet-template-title" className="sheet-step-title"><span className="setup-num" aria-hidden="true">1</span>Fill in the template</h2>
-          <p className="muted" style={{ margin: 0 }}>
-            The template has the headings, how to write each column, and four example questions. A spreadsheet made for
-            Kahoot works as it is.
-          </p>
+          <h2 id="sheet-template-title" className="sheet-step-title"><span className="setup-num" aria-hidden="true">1</span>{say("Fill in the template")}</h2>
+          <p className="muted" style={{ margin: 0 }}>{say("The template has the headings, how to write each column, and four example questions. A spreadsheet made for Kahoot works as it is.")}</p>
           <dl className="sheet-rules">
-            <div><dt>Question</dt><dd>Up to 120 characters</dd></div>
-            <div><dt>Answer 1 to 4</dt><dd>At least two, up to 75 characters each</dd></div>
-            <div><dt>Time limit</dt><dd>5, 10, 20, 30, 45, 60, 90 or 120 seconds; empty means 20</dd></div>
-            <div><dt>Correct answer(s)</dt><dd>The answer&apos;s number, 1 to 4; several as 1,3</dd></div>
-            <div><dt>Type (optional)</dt><dd>Empty for a quiz question, or True/false, or Type answer</dd></div>
+            <div><dt>{say("Question")}</dt><dd>{say("Up to 120 characters")}</dd></div>
+            <div><dt>{say("Answer 1 to 4")}</dt><dd>{say("At least two, up to 75 characters each")}</dd></div>
+            <div><dt>{say("Time limit")}</dt><dd>{say("5, 10, 20, 30, 45, 60, 90 or 120 seconds; empty means 20")}</dd></div>
+            <div><dt>{say("Correct answer(s)")}</dt><dd>{say("The answer's number, 1 to 4; several as 1,3")}</dd></div>
+            <div><dt>{say("Type (optional)")}</dt><dd>{say("Empty for a quiz question, or True/false, or Type answer")}</dd></div>
           </dl>
           <div>
             <button className="btn btn-light" type="button" onClick={template} disabled={busy === "template"}>
-              <Download aria-hidden="true" />{busy === "template" ? "Downloading…" : "Download template (.xlsx)"}
+              <Download aria-hidden="true" />{busy === "template" ? say("Downloading…") : say("Download template (.xlsx)")}
             </button>
           </div>
         </section>
 
         <form className="card stack" aria-labelledby="sheet-file-title" onSubmit={(e) => { e.preventDefault(); void check(); }}>
-          <h2 id="sheet-file-title" className="sheet-step-title"><span className="setup-num" aria-hidden="true">2</span>Upload and check</h2>
+          <h2 id="sheet-file-title" className="sheet-step-title"><span className="setup-num" aria-hidden="true">2</span>{say("Upload and check")}</h2>
           <div className="field">
-            <span className="label" id="sheet-file-label">Spreadsheet file</span>
+            <span className="label" id="sheet-file-label">{say("Spreadsheet file")}</span>
             <label className={file ? "file-drop chosen" : "file-drop"}>
               <FileSpreadsheet aria-hidden="true" />
-              <span className="file-drop-text">{file ? file.name : "Choose an .xlsx or .csv file"}</span>
-              <span className="file-drop-sub">{file ? "Choose another file" : "or drop it here"}</span>
+              <span className="file-drop-text">{file ? file.name : say("Choose an .xlsx or .csv file")}</span>
+              <span className="file-drop-sub">{file ? say("Choose another file") : say("or drop it here")}</span>
               <input id="sheet-file" type="file" name="file" accept={SHEET.accept} aria-labelledby="sheet-file-label"
                      aria-describedby="sheet-file-hint" onChange={(e) => choose(e.target.files?.[0])} />
             </label>
-            <p id="sheet-file-hint" className="hint">
-              Up to 2 MB and {SHEET.maxQuestions} questions. Words only: pictures are added in the editor.
-            </p>
+            <p id="sheet-file-hint" className="hint">{say("Up to 2 MB and {maxQuestions} questions. Words only: pictures are added in the editor.", { maxQuestions: SHEET.maxQuestions })}</p>
           </div>
-          {error && !result && <div className="alert alert-danger" role="alert">{error}</div>}
+          {error && !result && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
           <div>
             <button className="btn btn-primary" type="submit" disabled={busy === "check"}>
-              {busy === "check" ? "Checking…" : result ? "Check again" : "Check my file"}
+              {busy === "check" ? say("Checking…") : result ? say("Check again") : say("Check my file")}
             </button>
           </div>
         </form>
@@ -179,28 +176,27 @@ function ImportSheet() {
       {result && (
         <section className="card stack" aria-labelledby="sheet-result-title">
           <h2 id="sheet-result-title" ref={resultHeading} tabIndex={-1} className="sheet-step-title">
-            <span className="setup-num" aria-hidden="true">3</span>Review and import
-          </h2>
+            <span className="setup-num" aria-hidden="true">3</span>{say("Review and import")}</h2>
           <div className="sheet-totals" role="status">
-            <div className="sheet-total ok"><strong>{result.good}</strong><span>ready to import</span></div>
-            <div className={result.bad > 0 ? "sheet-total bad" : "sheet-total"}><strong>{result.bad}</strong><span>need fixing</span></div>
-            <div className="sheet-total"><strong>{result.rows.length}</strong><span>rows read</span></div>
+            <div className="sheet-total ok"><strong>{result.good}</strong><span>{say("ready to import")}</span></div>
+            <div className={result.bad > 0 ? "sheet-total bad" : "sheet-total"}><strong>{result.bad}</strong><span>{say("need fixing")}</span></div>
+            <div className="sheet-total"><strong>{result.rows.length}</strong><span>{say("rows read")}</span></div>
           </div>
-          {result.notice && <div className="alert alert-warning">{result.notice}</div>}
+          {result.notice && <div className="alert alert-warning">{say.known(result.notice)}</div>}
           {result.bad > 0 && (
             <p className="muted" style={{ margin: 0 }}>
               {result.good > 0
-                ? "Rows that need fixing are left out. Fix them in your spreadsheet and check again, or import the ready rows now and add the rest in the editor."
-                : "No row can be imported yet. Fix the problem shown on each row in your spreadsheet, then choose the file and check again."}
+                ? say("Rows that need fixing are left out. Fix them in your spreadsheet and check again, or import the ready rows now and add the rest in the editor.")
+                : say("No row can be imported yet. Fix the problem shown on each row in your spreadsheet, then choose the file and check again.")}
             </p>
           )}
           <div className="table-scroll">
             <table className="sheet-table">
-              <caption className="sr-only">Every row of your file as IS Quiz read it</caption>
+              <caption className="sr-only">{say("Every row of your file as IS Quiz read it")}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Row</th><th scope="col">Question</th><th scope="col">Answers</th>
-                  <th scope="col">Time</th><th scope="col">Result</th>
+                  <th scope="col">{say("Row")}</th><th scope="col">{say("Question")}</th><th scope="col">{say("Answers")}</th>
+                  <th scope="col">{say("Time")}</th><th scope="col">{say("Result")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -211,28 +207,28 @@ function ImportSheet() {
 
           {result.good > 0 && (
             <form className="stack" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-              <FloatingInput id="sheet-title" label="Quiz title" type="text" required maxLength={120} value={title}
+              <FloatingInput id="sheet-title" label={say("Quiz title")} type="text" required maxLength={120} value={title}
                              onChange={(e) => setTitle(e.target.value)} />
-              <FloatingSelect id="sheet-grade" label="Grade" value={grade} onChange={(e) => pickGrade(Number(e.target.value))}>
-                {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
+              <FloatingSelect id="sheet-grade" label={say("Grade")} value={grade} onChange={(e) => pickGrade(Number(e.target.value))}>
+                {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? say("Kindergarten") : say("Grade {g}", { g })}</option>)}
               </FloatingSelect>
               {courses.length > 0 ? (
-                <FloatingSelect id="sheet-course" label="Course" value={courseId} onChange={(e) => pickCourse(e.target.value)}>
-                  <option value="">Choose a course</option>
+                <FloatingSelect id="sheet-course" label={say("Course")} value={courseId} onChange={(e) => pickCourse(e.target.value)}>
+                  <option value="">{say("Choose a course")}</option>
                   {courses.map((c) => <option key={c.courseId} value={c.courseId}>{c.name}</option>)}
                 </FloatingSelect>
               ) : (
-                <FloatingSelect id="sheet-subject" label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
-                  {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+                <FloatingSelect id="sheet-subject" label={say("Subject")} value={subject} onChange={(e) => setSubject(e.target.value)}>
+                  {SUBJECTS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
                 </FloatingSelect>
               )}
-              {error && <div className="alert alert-danger" role="alert">{error}</div>}
+              {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
               <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                 <button className="btn btn-primary" type="submit" disabled={busy === "import"}>
-                  {busy === "import" ? "Importing…"
-                    : "Import " + result.good + (result.good === 1 ? " question" : " questions") + " and open the editor"}
+                  {busy === "import" ? say("Importing…")
+                    : say(result.good === 1 ? "Import {n} question and open the editor" : "Import {n} questions and open the editor", { n: result.good })}
                 </button>
-                <span className="muted">Saved as a draft. Nothing is published until you publish it.</span>
+                <span className="muted">{say("Saved as a draft. Nothing is published until you publish it.")}</span>
               </div>
             </form>
           )}
@@ -243,14 +239,15 @@ function ImportSheet() {
 }
 
 function RowView({ row }: { row: SheetRow }) {
+  const say = useSay();
   const good = row.problems.length === 0;
   const typeAnswer = row.type === "TYPE_ANSWER";
   return (
     <tr className={good ? undefined : "sheet-bad"}>
       <th scope="row">{row.row}</th>
       <td>
-        <div className="sheet-q">{row.text || <span className="muted">(empty)</span>}</div>
-        <span className="sheet-tag">{SHEET_TYPE_LABEL[row.type]}</span>
+        <div className="sheet-q">{row.text || <span className="muted">{say("(empty)")}</span>}</div>
+        <span className="sheet-tag">{say.known(SHEET_TYPE_LABEL[row.type])}</span>
       </td>
       <td>
         <ul className="sheet-answers" role="list">
@@ -260,7 +257,7 @@ function RowView({ row }: { row: SheetRow }) {
               <li key={i} className={right ? "right" : undefined}>
                 {right && <Check aria-hidden="true" />}
                 {a}
-                {right && <span className="sr-only">{typeAnswer ? " (accepted answer)" : " (correct answer)"}</span>}
+                {right && <span className="sr-only">{typeAnswer ? " " + say("(accepted answer)") : " " + say("(correct answer)")}</span>}
               </li>
             );
           })}
@@ -268,8 +265,8 @@ function RowView({ row }: { row: SheetRow }) {
       </td>
       <td className="sheet-time">{row.timeLimitSeconds} s</td>
       <td>
-        <span className={good ? "sheet-status ok" : "sheet-status bad"}>{good ? "Ready" : "Needs fixing"}</span>
-        {[...row.problems, ...row.notes].map((p) => <p key={p} className={good ? "sheet-note" : "sheet-problem"}>{p}</p>)}
+        <span className={good ? "sheet-status ok" : "sheet-status bad"}>{good ? say("Ready") : say("Needs fixing")}</span>
+        {[...row.problems, ...row.notes].map((p) => <p key={p} className={good ? "sheet-note" : "sheet-problem"}>{say.known(p)}</p>)}
       </td>
     </tr>
   );

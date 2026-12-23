@@ -1,3 +1,4 @@
+import { pageTag } from "./pageTag";
 import { english, type Say } from "./say";
 
 /**
@@ -405,7 +406,7 @@ export function applyClassCrewReveal(now: ClassCrew | null, m: Record<string, un
 
 /** "40 trust", "1 trust". Trust has no plural. */
 export function trust(n: number, say: Say = english): string {
-  return say("{n} trust", { n: n.toLocaleString() });
+  return say("{n} trust", { n: n.toLocaleString(pageTag()) });
 }
 
 /** What a player holds, for the pill at the top of their screen: "120 trust". */
@@ -528,7 +529,7 @@ export function revealTitle(r: Pick<CrewReveal, "decoy">, say: Say = english): s
 /** "3 of 5 found it." The votes cast in the crew and the ones that found it, and nothing about any other alias. */
 export function votesLine(r: { votes: number; right: number }, say: Say = english): string {
   if (r.votes === 0) return say("Nobody voted in this crew this round.");
-  return say("{n} of {total} found it.", { n: r.right.toLocaleString(), total: r.votes.toLocaleString() });
+  return say("{n} of {total} found it.", { n: r.right.toLocaleString(pageTag()), total: r.votes.toLocaleString(pageTag()) });
 }
 
 /** How the round came out for this one player. A right vote earns its trust; a wrong one costs nothing and the Decoy loses nothing. */
@@ -559,25 +560,25 @@ export function finalRevealLine(r: CrewReveal, say: Say = english): string {
 }
 
 /** "Crew 3". Crews are numbered from 1 and say nothing about their students. */
-export function crewTitle(n: number): string {
-  return `Crew ${n}`;
+export function crewTitle(n: number, say: Say = english): string {
+  return say("Crew {n}", { n });
 }
 
 /** One crew's line of the classroom reveal: "Crew 3: the Decoy was Cosmic Koala. 3 of 5 found it." */
-export function classRevealRow(r: ClassRevealRow): string {
-  const who = r.decoy ? `the Decoy was ${r.decoy.name}` : "the round is over";
-  return `${crewTitle(r.crew)}: ${who}. ${votesLine(r)}`;
+export function classRevealRow(r: ClassRevealRow, say: Say = english): string {
+  const who = r.decoy ? say("Crew {n}: the Decoy was {name}.", { n: r.crew, name: r.decoy.name }) : say("Crew {n}: the round is over.", { n: r.crew });
+  return who + " " + votesLine(r, say);
 }
 
 /** The class's totals at the reveal. */
-export function classRevealTotal(r: ClassCrewReveal): string {
-  if (r.votes === 0) return "No votes were cast this round.";
-  return `Across the class, ${r.right.toLocaleString()} of ${r.votes.toLocaleString()} votes found the Decoy.`;
+export function classRevealTotal(r: ClassCrewReveal, say: Say = english): string {
+  if (r.votes === 0) return say("No votes were cast this round.");
+  return say("Across the class, {n} of {m} votes found the Decoy.", { n: r.right.toLocaleString(pageTag()), m: r.votes.toLocaleString(pageTag()) });
 }
 
 /** Every line of the reveal the class sees, in reading order. */
-export function classRevealLines(r: ClassCrewReveal): string[] {
-  return [...r.crews.map(classRevealRow), classRevealTotal(r)];
+export function classRevealLines(r: ClassCrewReveal, say: Say = english): string[] {
+  return [...r.crews.map((row) => classRevealRow(row, say)), classRevealTotal(r, say)];
 }
 
 /** How many votes this round has in all. */
@@ -588,13 +589,13 @@ export function votesInAll(c: ClassCrew): number {
 /** "Votes in: 12 of 20". */
 export function votesText(c: ClassCrew): string {
   const all = votesInAll(c);
-  return all === 0 ? "No votes this round" : `Votes in: ${c.voted.toLocaleString()} of ${all.toLocaleString()}`;
+  return all === 0 ? "No votes this round" : `Votes in: ${c.voted.toLocaleString(pageTag())} of ${all.toLocaleString(pageTag())}`;
 }
 
 /** The facts over the crews, each a number with its label. */
 export function crewFacts(c: ClassCrew): { label: string; value: string }[] {
   const holds = { label: "The class holds", value: trust(c.total) };
-  return c.voting && !c.revealed ? [holds, { label: "Votes in", value: `${c.voted.toLocaleString()} of ${votesInAll(c).toLocaleString()}` }] : [holds];
+  return c.voting && !c.revealed ? [holds, { label: "Votes in", value: `${c.voted.toLocaleString(pageTag())} of ${votesInAll(c).toLocaleString(pageTag())}` }] : [holds];
 }
 
 /** While the round's last votes are out: when the reveal comes. Null at any other time. */
@@ -615,7 +616,7 @@ export function hostNextLabel(c: ClassCrew | null, otherwise: string): string {
 export function crewStatus(c: ClassCrew): string {
   if (c.revealed && c.reveal) return "This round's reveal";
   if (c.voting) return votesText(c);
-  return `Crews of aliases, round ${Math.max(1, c.round).toLocaleString()} · the class holds ${trust(c.total)}`;
+  return `Crews of aliases, round ${Math.max(1, c.round).toLocaleString(pageTag())} · the class holds ${trust(c.total)}`;
 }
 
 /** What the `role="status"` line reads out. It changes a few times a round at most, so a screen reader is not told about every vote. */
@@ -623,8 +624,8 @@ export function crewAnnouncement(c: ClassCrew): string {
   if (c.revealed && c.reveal) return classRevealLines(c.reveal).join(" ");
   if (c.voting) {
     const all = votesInAll(c);
-    if (c.waiting === 0) return `All ${all.toLocaleString()} ${all === 1 ? "vote is" : "votes are"} in.`;
-    return `${all.toLocaleString()} ${all === 1 ? "vote" : "votes"} to make.`;
+    if (c.waiting === 0) return `All ${all.toLocaleString(pageTag())} ${all === 1 ? "vote is" : "votes are"} in.`;
+    return `${all.toLocaleString(pageTag())} ${all === 1 ? "vote" : "votes"} to make.`;
   }
   return `The class holds ${trust(c.total)}.`;
 }

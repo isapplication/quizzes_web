@@ -11,6 +11,7 @@ import { SubjectCover } from "@/components/ui/SubjectCover";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
 import { HOW_TO_PLAY } from "@/lib/howToPlay";
+import { useSay } from "@/lib/say";
 import { FORMAT_LABEL, LibraryCard, originLabel, partsLabel, REPORT_REASONS } from "@/lib/library";
 
 /**
@@ -19,6 +20,7 @@ import { FORMAT_LABEL, LibraryCard, originLabel, partsLabel, REPORT_REASONS } fr
  * activity can't be hosted or edited: its card leads to its preview, where it is assigned.
  */
 export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard; showGrade?: boolean }) {
+  const say = useSay();
   const router = useRouter();
   const [busy, setBusy] = useState<"host" | "copy" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +51,7 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
     }
   }
 
-  const labels = [quiz.format ? FORMAT_LABEL[quiz.format] : "Quiz", ...(showGrade ? [gradeLabel(quiz.grade)] : [])];
+  const labels = [quiz.format ? FORMAT_LABEL[quiz.format] : "Quiz", ...(showGrade ? [gradeLabel(quiz.grade, say)] : [])];
   return (
     <article className="library-card">
       <SubjectCover subject={quiz.subject} format={quiz.format} labels={labels} />
@@ -57,36 +59,34 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
         <h3><Link className="card-link" href={"/library/" + quiz.libraryQuizId}>{quiz.title}</Link></h3>
         <p className="muted">{quiz.courseName}{quiz.unit && <> · {quiz.unit}</>}</p>
         <p className="library-card-facts">
-          <span><ListChecks aria-hidden="true" />{partsLabel(quiz)}</span>
-          {quiz.origin === "SAMPLE" && <span className="chip chip-warn">{originLabel(quiz.origin)}</span>}
+          <span><ListChecks aria-hidden="true" />{say.known(partsLabel(quiz))}</span>
+          {quiz.origin === "SAMPLE" && <span className="chip chip-warn">{say.known(originLabel(quiz.origin))}</span>}
         </p>
       </div>
       {quiz.kind === "ACTIVITY" ? (
         <footer>
           <Link className="btn btn-primary btn-sm" href={"/library/" + quiz.libraryQuizId + "#assign"}>
-            <Send aria-hidden="true" />Assign<span className="sr-only"> {quiz.title}</span>
+            <Send aria-hidden="true" />{say("Assign")}<span className="sr-only"> {quiz.title}</span>
           </Link>
-          <Link className="btn btn-ghost btn-sm" href={"/library/" + quiz.libraryQuizId}>
-            Preview<span className="sr-only"> {quiz.title}</span>
+          <Link className="btn btn-ghost btn-sm" href={"/library/" + quiz.libraryQuizId}>{say("Preview")}<span className="sr-only"> {quiz.title}</span>
           </Link>
         </footer>
       ) : <footer>
         <button type="button" className="btn btn-primary btn-sm" onClick={() => host()} disabled={busy !== null}>
-          <Play aria-hidden="true" />{busy === "host" ? "Starting…" : "Host"}<span className="sr-only"> {quiz.title}</span>
+          <Play aria-hidden="true" />{busy === "host" ? say("Starting…") : say("Host")}<span className="sr-only"> {quiz.title}</span>
         </button>
         {/* Host here starts a Classic game (no mode is picked on a card), so the card shows how a Classic game runs. */}
         <HowItPlays game="Classic" how={HOW_TO_PLAY.CLASSIC} of={quiz.title} />
-        <MoreMenu label={"More for " + quiz.title}>
-          <Link href={"/library/" + quiz.libraryQuizId}><Eye aria-hidden="true" />Preview</Link>
+        <MoreMenu label={say("More for {title}", { title: quiz.title })}>
+          <Link href={"/library/" + quiz.libraryQuizId}><Eye aria-hidden="true" />{say("Preview")}</Link>
           <button type="button" onClick={() => host(true)} disabled={busy !== null}>
-            <Play aria-hidden="true" />Test it yourself
-          </button>
+            <Play aria-hidden="true" />{say("Test it yourself")}</button>
           <button type="button" onClick={copy} disabled={busy !== null}>
-            <Copy aria-hidden="true" />{busy === "copy" ? "Copying…" : "Edit a copy"}
+            <Copy aria-hidden="true" />{busy === "copy" ? say("Copying…") : say("Edit a copy")}
           </button>
-          <Link href={"/library/" + quiz.libraryQuizId + "#assign"}><Send aria-hidden="true" />Assign as homework</Link>
+          <Link href={"/library/" + quiz.libraryQuizId + "#assign"}><Send aria-hidden="true" />{say("Assign as homework")}</Link>
         </MoreMenu>
-        {error && <p className="library-card-error" role="alert">{error}</p>}
+        {error && <p className="library-card-error" role="alert">{say.known(error)}</p>}
       </footer>}
     </article>
   );
@@ -102,6 +102,7 @@ export function ReportMistake({ questionId, number, onReported }: {
   number: number;
   onReported: (message: string, hidden: boolean) => void;
 }) {
+  const say = useSay();
   const dialog = useRef<HTMLDialogElement>(null);
   const [reason, setReason] = useState("WRONG_ANSWER");
   const [note, setNote] = useState("");
@@ -133,29 +134,28 @@ export function ReportMistake({ questionId, number, onReported }: {
 
   return (
     <>
-      <button type="button" className="btn btn-link report-button" onClick={open}>
-        Report a mistake<span className="sr-only"> in question {number}</span>
+      <button type="button" className="btn btn-link report-button" onClick={open}>{say("Report a mistake")}<span className="sr-only">{" "}{say("in question {number}", { number })}</span>
       </button>
       <dialog ref={dialog} className="report-dialog" aria-labelledby={titleId}>
         <form className="stack" onSubmit={send}>
-          <h2 id={titleId}>Report a mistake in question {number}</h2>
+          <h2 id={titleId}>{say("Report a mistake in question {number}", { number })}</h2>
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
-            <legend style={{ fontWeight: 600, marginBottom: 6 }}>What&apos;s wrong?</legend>
+            <legend style={{ fontWeight: 600, marginBottom: 6 }}>{say("What's wrong?")}</legend>
             {REPORT_REASONS.map((r) => (
               <label key={r.value} className="check">
                 <input type="radio" name={"reason-" + questionId} value={r.value} checked={reason === r.value}
                        onChange={() => setReason(r.value)} />
-                <span>{r.label}</span>
+                <span>{say.known(r.label)}</span>
               </label>
             ))}
           </fieldset>
-          <FloatingTextarea id={"note-" + questionId} label="A note for the IS Quiz team (optional)"
+          <FloatingTextarea id={"note-" + questionId} label={say("A note for the IS Quiz team (optional)")}
                             rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)}
                             />
-          {error && <div className="alert alert-danger" role="alert">{error}</div>}
+          {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
           <div className="row" style={{ gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
-            <button type="button" className="btn btn-light" onClick={() => dialog.current?.close()}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Sending…" : "Send report"}</button>
+            <button type="button" className="btn btn-light" onClick={() => dialog.current?.close()}>{say("Cancel")}</button>
+            <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? say("Sending…") : say("Send report")}</button>
           </div>
         </form>
       </dialog>

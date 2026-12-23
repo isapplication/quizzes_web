@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { Started, startTab } from "@/lib/auth";
 import { isStaff, useMe } from "@/lib/me";
+import { useSay } from "@/lib/say";
 import { PasswordInput } from "@/components/PasswordInput";
 
 interface Suggestion {
@@ -45,20 +46,20 @@ async function askToJoin(s: Suggestion, message: string): Promise<string | null>
 
 /** "Join a school" on the workspaces page: schools that claimed the account's email domain, with "Ask to join". */
 export function JoinSchools({ inSchools = false }: { inSchools?: boolean }) {
+  const say = useSay();
   const { data, setData, error } = useSuggestions(true);
   const [message, setMessage] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
 
-  if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
-  if (!data) return <p className="muted pub-flush" role="status">Looking for your school…</p>;
+  if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
+  if (!data) return <p className="muted pub-flush" role="status">{say("Looking for your school…")}</p>;
   if (!data.verified) {
-    return <div className="alert">Confirm your email first (use the link we sent you; it&apos;s also in <a href="/communication">Communication</a>). Then schools that use your email&apos;s domain show here.</div>;
+    return <div className="alert">{say.parts("Confirm your email first (use the link we sent you; it's also in {link}). Then schools that use your email's domain show here.", { link: <a href="/communication">{say("Communication")}</a> })}</div>;
   }
   if (data.schools.length === 0) {
     return (
       <p className="pub-flush">
-        {inSchools ? "No other school" : "No school"} on IS Quiz uses <strong>@{data.domain}</strong>
-        {inSchools ? " that you're not part of already" : " yet"}. Ask your school&apos;s IS Quiz admin to invite you.
+        {say.parts(inSchools ? "No other school on IS Quiz uses {domain} that you're not part of already. Ask your school's IS Quiz admin to invite you." : "No school on IS Quiz uses {domain} yet. Ask your school's IS Quiz admin to invite you.", { domain: <strong>@{data.domain}</strong> })}
       </p>
     );
   }
@@ -72,26 +73,27 @@ export function JoinSchools({ inSchools = false }: { inSchools?: boolean }) {
 
   return (
     <div className="stack">
-      <FloatingInput id="join-message" label="A note for the school's admins (optional)" type="text"
+      <FloatingInput id="join-message" label={say("A note for the school's admins (optional)")} type="text"
                      maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)}
                      />
       <ul className="workspace-list">
         {data.schools.map((s) => (
           <li key={s.tenantId}>
             <div><strong>{s.name}</strong>{s.city && <span className="muted"> · {s.city}</span>}</div>
-            {s.request === "PENDING" ? <span className="chip">Asked: waiting for its admins</span>
-              : s.request === "DECLINED" ? <span className="chip chip-warn">Its admins declined</span>
-              : <button type="button" className="btn btn-primary" onClick={() => ask(s)}>Ask to join</button>}
+            {s.request === "PENDING" ? <span className="chip">{say("Asked: waiting for its admins")}</span>
+              : s.request === "DECLINED" ? <span className="chip chip-warn">{say("Its admins declined")}</span>
+              : <button type="button" className="btn btn-primary" onClick={() => ask(s)}>{say("Ask to join")}</button>}
           </li>
         ))}
       </ul>
-      {problem && <div className="alert alert-danger" role="alert">{problem}</div>}
+      {problem && <div className="alert alert-danger" role="alert">{say.known(problem)}</div>}
     </div>
   );
 }
 
 /** On the dashboard: "Is <school> your school?" for a confirmed email on a school's domain, until dismissed. */
 export function JoinSuggestion() {
+  const say = useSay();
   const me = useMe();
   const enabled = !!me.account?.verified && isStaff(me);
   const { data, setData } = useSuggestions(enabled);
@@ -107,7 +109,7 @@ export function JoinSuggestion() {
     }
   }, []);
 
-  if (asked) return <div className="alert alert-success" role="status">{asked}</div>;
+  if (asked) return <div className="alert alert-success" role="status">{say.known(asked)}</div>;
   const s = data?.schools.find((x) => x.request === null && !dismissed.includes(x.tenantId));
   if (!enabled || !s) return null;
 
@@ -128,17 +130,17 @@ export function JoinSuggestion() {
       setProblem(p);
     } else {
       setData({ ...data!, schools: data!.schools.map((x) => x.tenantId === s!.tenantId ? { ...x, request: "PENDING" } : x) });
-      setAsked(`Asked to join ${s!.name}. Its admins will decide; you'll get an email when they accept.`);
+      setAsked(say("Asked to join {name}. Its admins will decide; you'll get an email when they accept.", { name: s!.name }));
     }
   }
 
   return (
-    <div className="alert home-callout" role="region" aria-label="Your school on IS Quiz">
-      <span>Is <strong>{s.name}</strong> your school? It uses <strong>@{data!.domain}</strong> on IS Quiz.
-        {problem && <><br /><span role="alert">{problem}</span></>}</span>
+    <div className="alert home-callout" role="region" aria-label={say("Your school on IS Quiz")}>
+      <span>{say.parts("Is {school} your school? It uses {domain} on IS Quiz.", { school: <strong>{s.name}</strong>, domain: <strong>@{data!.domain}</strong> })}
+        {problem && <><br /><span role="alert">{say.known(problem)}</span></>}</span>
       <span className="row pub-tight">
-        <button type="button" className="btn btn-primary" onClick={ask}>Ask to join</button>
-        <button type="button" className="btn btn-light" onClick={dismiss}>Not my school</button>
+        <button type="button" className="btn btn-primary" onClick={ask}>{say("Ask to join")}</button>
+        <button type="button" className="btn btn-light" onClick={dismiss}>{say("Not my school")}</button>
       </span>
     </div>
   );
@@ -149,6 +151,7 @@ export function JoinSuggestion() {
  * confirmed IS Quiz account: link the two by proving the account once (its password, or a code by email).
  */
 export function LinkAccountOffer() {
+  const say = useSay();
   const me = useMe();
   const enabled = !me.account && isStaff(me);
   const [offer, setOffer] = useState<{ offer: boolean; email: string | null } | null>(null);
@@ -207,38 +210,37 @@ export function LinkAccountOffer() {
   }
 
   return (
-    <div className="card stack" role="region" aria-label="Link your IS Quiz account">
+    <div className="card stack" role="region" aria-label={say("Link your IS Quiz account")}>
       <p>
-        You already have an IS Quiz account with <strong>{offer.email}</strong>. Link it to {me.school.name} to switch
-        between them without signing in again.
+        {say.parts("You already have an IS Quiz account with {email}. Link it to {school} to switch between them without signing in again.", { email: <strong>{offer.email}</strong>, school: me.school.name })}
       </p>
       {!linkToken ? (
-        <div className="row"><button type="button" className="btn btn-primary" disabled={busy} onClick={start}>Link my account</button></div>
+        <div className="row"><button type="button" className="btn btn-primary" disabled={busy} onClick={start}>{say("Link my account")}</button></div>
       ) : (
         <form className="stack" onSubmit={(e) => { e.preventDefault(); confirm(); }}>
-          {notice && <div className="alert alert-success">{notice}</div>}
+          {notice && <div className="alert alert-success">{say.known(notice)}</div>}
           {mode === "password" ? (
             <div className="field">
-              <label htmlFor="link-password">Your IS Quiz password</label>
+              <label htmlFor="link-password">{say("Your IS Quiz password")}</label>
               <PasswordInput id="link-password" value={password} onChange={setPassword} autoComplete="current-password" />
             </div>
           ) : (
-            <FloatingInput id="link-code" label="The 6-digit code" type="text" inputMode="numeric"
+            <FloatingInput id="link-code" label={say("The 6-digit code")} type="text" inputMode="numeric"
                            autoComplete="one-time-code" maxLength={6} required
                            value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
           )}
           <div className="row pub-tight">
             <button type="submit" className="btn btn-primary" disabled={busy || (mode === "password" ? !password : code.length !== 6)}>
-              {busy ? "Linking…" : "Link"}
+              {busy ? say("Linking…") : say("Link")}
             </button>
             {mode === "password" && (
-              <button type="button" className="btn btn-light" disabled={busy} onClick={sendCode}>Email me a code instead</button>
+              <button type="button" className="btn btn-light" disabled={busy} onClick={sendCode}>{say("Email me a code instead")}</button>
             )}
           </div>
         </form>
       )}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      <p className="hint pub-flush">Changed your mind later? Leave the school under <Link href="/workspaces">Your workspaces</Link>.</p>
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      <p className="hint pub-flush">{say.parts("Changed your mind later? Leave the school under {link}.", { link: <Link href="/workspaces">{say("Your workspaces")}</Link> })}</p>
     </div>
   );
 }

@@ -52,7 +52,7 @@ export function MyGoals({ heading = "My goals" }: { heading?: string } = {}) {
   const full = (goals?.length ?? 0) >= MAX_GOALS;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>{heading}</h2>
+      <h2 id={id}>{say.known(heading)}</h2>
       {goals && goals.length === 0 && <p className="muted">{say("Set a goal: pick a skill and how much of it you want to get right.")}</p>}
       {goals && goals.length > 0 && (
         <ul className="stack">

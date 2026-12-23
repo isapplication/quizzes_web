@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { api, ApiError } from "./api";
 import { clearTabKey, onSignedOutEverywhere, setTabKey, tabKey } from "./tab";
+import { useSay } from "@/lib/say";
 import { ErrorState, LoadingState } from "@/components/ui/States";
 
 /** A school's own branding (Brand settings): file addresses are null when the school has not uploaded one. */
@@ -162,6 +163,7 @@ export function GuestMeProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function MeProvider({ children }: { children: React.ReactNode }) {
+  const say = useSay();
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -205,14 +207,14 @@ export function MeProvider({ children }: { children: React.ReactNode }) {
   if (error) {
     return (
       <main className="page">
-        <ErrorState message={error} onRetry={() => window.location.reload()} />
+        <ErrorState message={say.known(error)} onRetry={() => window.location.reload()} />
       </main>
     );
   }
   if (!me) {
     return (
       <main className="page">
-        <LoadingState rows={4} label="Loading your account" />
+        <LoadingState rows={4} label={say("Loading your account")} />
       </main>
     );
   }

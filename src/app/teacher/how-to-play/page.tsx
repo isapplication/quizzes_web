@@ -15,6 +15,7 @@ import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
 import { arcadeHowTo, arcadeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY } from "@/lib/howToPlay";
 import { useMe } from "@/lib/me";
+import { useSay } from "@/lib/say";
 import { serverMode } from "@/lib/presentationPreset";
 
 export default function HowToPlayRoute() {
@@ -34,6 +35,7 @@ const BREAK_EVERY = 3;
  * teacher's own quizzes. The notes are the same ones the Host box and the lobby show; nothing is written twice here.
  */
 function WaysToPlay() {
+  const say = useSay();
   const me = useMe();
   const router = useRouter();
   const [quizzes, setQuizzes] = useState<QuizSummary[] | null>(null);
@@ -80,90 +82,83 @@ function WaysToPlay() {
     }
   }
 
-  if (!quizzes) return <LoadingState rows={4} label="Loading your quizzes" />;
+  if (!quizzes) return <LoadingState rows={4} label={say("Loading your quizzes")} />;
   const chosen = quizzes.find((q) => q.quizId === quizId);
   const games = allowedGames(me.school.arcadeGames);
 
   return (
     <div className="stack">
-      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title="Every way to play"
-                  description="Every live game and every own-pace game, with what you do, what students do, and a game you can play yourself before your class does." />
-      {error && <ErrorState message={error} />}
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={say("Every way to play")}
+                  description={say("Every live game and every own-pace game, with what you do, what students do, and a game you can play yourself before your class does.")} />
+      {error && <ErrorState message={say.known(error)} />}
 
       <div className="card stack">
-        <h2>Try one with your own quiz</h2>
+        <h2>{say("Try one with your own quiz")}</h2>
         {quizzes.length === 0 ? (
           <p style={{ margin: 0 }}>
-            You have no published quiz with questions that play live yet, so there is nothing to test a game with.{" "}
-            <Link href="/library">Pick one from the library</Link> or <Link href="/teacher/quiz/new">write your own</Link>, then come back.
+            {say.parts("You have no published quiz with questions that play live yet, so there is nothing to test a game with. {library} or {own}, then come back.", {
+              library: <Link href="/library">{say("Pick one from the library")}</Link>,
+              own: <Link href="/teacher/quiz/new">{say("write your own")}</Link>,
+            })}
           </p>
         ) : (
           <>
-            <FloatingSelect id="ways-quiz" label="Quiz to test with" value={quizId} onChange={(e) => setQuizId(e.target.value)}>
+            <FloatingSelect id="ways-quiz" label={say("Quiz to test with")} value={quizId} onChange={(e) => setQuizId(e.target.value)}>
               {quizzes.map((q) => <option key={q.quizId} value={q.quizId}>{q.title}</option>)}
             </FloatingSelect>
-            <p className="muted" style={{ margin: 0 }}>
-              &quot;Test it yourself&quot; starts a real game of {chosen?.title} in that way of playing and opens it with your own
-              test students. Nothing is saved against a real student.
-            </p>
+            <p className="muted" style={{ margin: 0 }}>{say("\"Test it yourself\" starts a real game of {title} in that way of playing and opens it with your own test students. Nothing is saved against a real student.", { title: chosen?.title ?? "" })}</p>
           </>
         )}
       </div>
 
-      <h2>Live games</h2>
+      <h2>{say("Live games")}</h2>
       {MODE_CHOICES.map((m) => (
         <section key={m.value} className="card stack con-stack-sm" aria-labelledby={"way-" + m.value}>
-          <h3 id={"way-" + m.value} style={{ margin: 0 }}>{m.label}</h3>
-          <p className="mode-trains" style={{ margin: 0 }}>Trains: {m.trains}</p>
+          <h3 id={"way-" + m.value} style={{ margin: 0 }}>{say.known(m.label)}</h3>
+          <p className="mode-trains" style={{ margin: 0 }}>{say("Trains: {trains}", { trains: say.known(m.trains) })}</p>
           <p className="mode-meta" style={{ margin: 0 }}>
-            <span><Clock size={14} aria-hidden="true" /> <span className="sr-only">Ideal time: </span>{m.time}</span>
-            <span><Users size={14} aria-hidden="true" /> <span className="sr-only">Players: </span>{m.players}</span>
+            <span><Clock size={14} aria-hidden="true" /> <span className="sr-only">{say("Ideal time:")}{" "}</span>{say.known(m.time)}</span>
+            <span><Users size={14} aria-hidden="true" /> <span className="sr-only">{say("Players:")}{" "}</span>{say.known(m.players)}</span>
           </p>
-          <p style={{ margin: 0 }}>{m.text}</p>
+          <p style={{ margin: 0 }}>{say.known(m.text)}</p>
           <HowToPlay game={m.label} how={HOW_TO_PLAY[m.value]} scenes={demoScenes(m.value)} />
           {quizzes.length > 0 && (
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               <button type="button" className="btn btn-secondary" disabled={starting !== null} onClick={() => tryIt(m.value)}>
-                {starting === m.value ? "Starting…"
-                  : m.value === "UNPLUGGED" ? "Host it yourself" : "Test it yourself"}
-                <span className="sr-only"> in a {m.label} game</span>
+                {starting === m.value ? say("Starting…")
+                  : m.value === "UNPLUGGED" ? say("Host it yourself") : say("Test it yourself")}
+                <span className="sr-only">{" "}{say("in a {label} game", { label: say.known(m.label) })}</span>
               </button>
               {m.value === "UNPLUGGED" && (
-                <span className="muted">No student has a device in an Unplugged game, so there is nothing to test beside it: it opens the classroom screen.</span>
+                <span className="muted">{say("No student has a device in an Unplugged game, so there is nothing to test beside it: it opens the classroom screen.")}</span>
               )}
             </div>
           )}
         </section>
       ))}
 
-      <h2>Own-pace games</h2>
-      <p className="muted" style={{ margin: 0 }}>
-        These play inside an assignment, at each student&apos;s own pace, so there is no live game to test. Assign a quiz
-        with one and open the link yourself to see it.
-      </p>
+      <h2>{say("Own-pace games")}</h2>
+      <p className="muted" style={{ margin: 0 }}>{say("These play inside an assignment, at each student's own pace, so there is no live game to test. Assign a quiz with one and open the link yourself to see it.")}</p>
       {games.map((g) => (
         <section key={g} className="card stack con-stack-sm" aria-labelledby={"way-" + g}>
-          <h3 id={"way-" + g} style={{ margin: 0 }}>{GAME_WORDS[g].title}</h3>
+          <h3 id={"way-" + g} style={{ margin: 0 }}>{say.known(GAME_WORDS[g].title)}</h3>
           <HowToPlay game={GAME_WORDS[g].title} how={arcadeHowTo(g, BREAK_EVERY)} scenes={arcadeScenes(g, BREAK_EVERY)} />
           {chosen && (
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               <Link className="btn btn-secondary" href={"/teacher/quiz/" + chosen.quizId + "#assign"}>
-                <Send aria-hidden="true" />Assign {chosen.title} with it
-              </Link>
+                <Send aria-hidden="true" />{say("Assign {title} with it", { title: chosen.title })}</Link>
             </div>
           )}
         </section>
       ))}
 
-      <h2>Rewards and profiles</h2>
-      <p className="muted" style={{ margin: 0 }}>
-        These are not games to host. A school switches each one on in its settings, and each student needs a yes on file.
-      </p>
+      <h2>{say("Rewards and profiles")}</h2>
+      <p className="muted" style={{ margin: 0 }}>{say("These are not games to host. A school switches each one on in its settings, and each student needs a yes on file.")}</p>
       {[...FEATURE_HELP, CHOICE_HELP].map((f) => (
         <section key={f.category} className="card stack con-stack-sm" aria-labelledby={"feature-" + f.category}>
-          <h3 id={"feature-" + f.category} style={{ margin: 0 }}>{f.title}</h3>
-          <p style={{ margin: 0 }}>{f.summary}</p>
-          <ul style={{ margin: 0 }}>{f.points.map((p) => <li key={p}>{p}</li>)}</ul>
+          <h3 id={"feature-" + f.category} style={{ margin: 0 }}>{say.known(f.title)}</h3>
+          <p style={{ margin: 0 }}>{say.known(f.summary)}</p>
+          <ul style={{ margin: 0 }}>{f.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
         </section>
       ))}
     </div>

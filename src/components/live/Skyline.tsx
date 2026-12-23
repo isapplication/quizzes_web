@@ -127,19 +127,20 @@ export function Skyline({ build, band, variant = "host", team, lit = false, capt
           ))}
         </ol>
       </div>
-      {variant === "mine" && <p className="sky-mine-goal">{goalText}</p>}
+      {variant === "mine" && <p className="sky-mine-goal">{say.known(goalText)}</p>}
     </div>
   );
 }
 
 /** A thin rail of the class total against the goal (the question screen, plan section 3). */
 export function BuildRail({ build }: { build: BuildState }) {
+  const say = useSay();
   const share = build.goal > 0 ? Math.min(100, (build.classTotal / build.goal) * 100) : 0;
   return (
     <div className="sky-rail">
-      <span className="sky-rail-label">Class blocks</span>
-      <div className="sky-rail-bar" role="progressbar" aria-label="Class blocks towards the goal" aria-valuemin={0}
-           aria-valuemax={build.goal} aria-valuenow={build.classTotal} aria-valuetext={progressText(build) + " blocks"}>
+      <span className="sky-rail-label">{say("Class blocks")}</span>
+      <div className="sky-rail-bar" role="progressbar" aria-label={say("Class blocks towards the goal")} aria-valuemin={0}
+           aria-valuemax={build.goal} aria-valuenow={build.classTotal} aria-valuetext={say("{progress} blocks", { progress: progressText(build) })}>
         <span style={{ width: share + "%" }} />
       </div>
       <b className="sky-rail-n">{progressText(build)}</b>

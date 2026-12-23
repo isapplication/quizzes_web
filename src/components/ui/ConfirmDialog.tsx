@@ -1,5 +1,6 @@
 "use client";
 
+import { useSay } from "@/lib/say";
 import { TriangleAlert } from "lucide-react";
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 
@@ -48,6 +49,7 @@ export function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, Re
     resolver.current = null;
   }
 
+  const say = useSay();
   const dialog = (
     <dialog ref={ref} className="dialog" aria-labelledby={titleId} aria-describedby={options?.message ? messageId : undefined}
             onClose={onClose}>
@@ -55,12 +57,12 @@ export function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, Re
         <form method="dialog">
           <div className="dialog-body">
             {options.danger && <span className="dialog-icon" aria-hidden="true"><TriangleAlert /></span>}
-            <h1 id={titleId}>{options.title}</h1>
-            {options.message && <div id={messageId} className="muted">{options.message}</div>}
+            <h1 id={titleId}>{say.known(options.title)}</h1>
+            {options.message && <div id={messageId} className="muted">{typeof options.message === "string" ? say.known(options.message) : options.message}</div>}
           </div>
           <div className="dialog-actions">
-            <button className="btn btn-light" value="cancel" autoFocus>{options.cancelLabel ?? "Cancel"}</button>
-            <button className={options.danger ? "btn btn-danger" : "btn btn-primary"} value="confirm">{options.confirmLabel}</button>
+            <button className="btn btn-light" value="cancel" autoFocus>{say.known(options.cancelLabel) ?? say("Cancel")}</button>
+            <button className={options.danger ? "btn btn-danger" : "btn btn-primary"} value="confirm">{say.known(options.confirmLabel)}</button>
           </div>
         </form>
       )}

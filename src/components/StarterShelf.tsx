@@ -6,6 +6,7 @@ import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
 import { Shelf } from "@/lib/library";
 import { LibraryQuizCard } from "@/components/LibraryCards";
+import { useSay } from "@/lib/say";
 import { LoadingState } from "@/components/ui/States";
 
 /**
@@ -19,6 +20,7 @@ export function StarterShelf({ grades, firstGrade, onChangeGrades }: {
   /** Shown to an admin: change the grades the workspace teaches. */
   onChangeGrades?: () => void;
 }) {
+  const say = useSay();
   const ordered = firstGrade != null && grades.includes(firstGrade)
     ? [firstGrade, ...grades.filter((g) => g !== firstGrade)] : grades;
   const [chosen, setGrade] = useState<number>(ordered[0]);
@@ -52,28 +54,26 @@ export function StarterShelf({ grades, firstGrade, onChangeGrades }: {
     <section className="card stack starter-shelf" aria-labelledby="shelf-title">
       <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
         <div>
-          <h2 id="shelf-title" style={{ margin: 0 }}>Ready to play</h2>
-          <p className="muted" style={{ margin: "4px 0 0" }}>
-            Starter quizzes from the IS Quiz library. Host one as it is, or edit your own copy.
-          </p>
+          <h2 id="shelf-title" style={{ margin: 0 }}>{say("Ready to play")}</h2>
+          <p className="muted" style={{ margin: "4px 0 0" }}>{say("Starter quizzes from the IS Quiz library. Host one as it is, or edit your own copy.")}</p>
         </div>
-        {onChangeGrades && <button type="button" className="btn btn-light" onClick={onChangeGrades}>Change grades</button>}
+        {onChangeGrades && <button type="button" className="btn btn-light" onClick={onChangeGrades}>{say("Change grades")}</button>}
       </div>
       {ordered.length > 1 && (
-        <div className="grade-tabs" role="tablist" aria-label="Grade">
+        <div className="grade-tabs" role="tablist" aria-label={say("Grade")}>
           {ordered.map((g) => (
             <button key={g} type="button" role="tab" aria-selected={g === grade} aria-controls="shelf-panel"
                     className={g === grade ? "active" : ""} onClick={() => setGrade(g)}>
-              {gradeLabel(g)}
+              {say.known(gradeLabel(g, say))}
             </button>
           ))}
         </div>
       )}
-      <div id="shelf-panel" role={ordered.length > 1 ? "tabpanel" : undefined} aria-label={gradeLabel(grade)} className="stack">
-        {error && <div className="alert alert-danger" role="alert">{error}</div>}
-        {!shelf && !error && <LoadingState rows={3} label="Loading your starter quizzes" />}
+      <div id="shelf-panel" role={ordered.length > 1 ? "tabpanel" : undefined} aria-label={say.known(gradeLabel(grade, say))} className="stack">
+        {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+        {!shelf && !error && <LoadingState rows={3} label={say("Loading your starter quizzes")} />}
         {shelf && shelf.quizzes.length === 0 && (
-          <div className="alert">Starter quizzes for {gradeLabel(grade)} are on their way. Meanwhile, create your own or draft one with AI.</div>
+          <div className="alert">{say("Starter quizzes for {grade} are on their way. Meanwhile, create your own or draft one with AI.", { grade: gradeLabel(grade, say) })}</div>
         )}
         {shelf && shelf.quizzes.length > 0 && (
           <div className="library-grid">
@@ -83,10 +83,10 @@ export function StarterShelf({ grades, firstGrade, onChangeGrades }: {
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           {shelf?.canShuffle && shelf.quizzes.length > 0 && (
             <button type="button" className="btn btn-light" onClick={others} disabled={busy}>
-              {busy ? "Picking…" : "Show me others"}
+              {busy ? say("Picking…") : say("Show me others")}
             </button>
           )}
-          <Link className="btn btn-light" href={"/library?grade=" + grade}>Browse the library</Link>
+          <Link className="btn btn-light" href={"/library?grade=" + grade}>{say("Browse the library")}</Link>
         </div>
       </div>
     </section>

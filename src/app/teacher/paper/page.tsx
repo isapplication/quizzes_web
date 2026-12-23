@@ -6,6 +6,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { PageHeader } from "@/components/ui/States";
 import { LETTERS, type Letter, MAX_CARDS, parseTally, summarize, summaryText } from "@/lib/paper";
 import { encodeMark, GRID } from "@/lib/paperScan";
+import { useSay } from "@/lib/say";
 import { PaperScanner } from "@/components/PaperScanner";
 
 export default function PaperPage() {
@@ -36,6 +37,7 @@ function CardMark({ card }: { card: number }) {
  * accounts and nothing stored; a card is only a number.
  */
 function Paper() {
+  const say = useSay();
   const id = useId();
   const [cards, setCards] = useState(30);
   const [correct, setCorrect] = useState<Letter | "">("");
@@ -64,31 +66,31 @@ function Paper() {
         .paper-mark-cell { background: #fff; }
         .paper-mark-cell.is-dark { background: #000; }
       `}</style>
-      <PageHeader title="Paper cards" description="Print a numbered card for every student. Ask a question, they hold up the card with their letter on top, and you tally what you see." />
+      <PageHeader title={say("Paper cards")} description={say("Print a numbered card for every student. Ask a question, they hold up the card with their letter on top, and you tally what you see.")} />
       <section className="card stack">
-        <FloatingInput id={id + "-n"} label="Cards to print" type="number" min={1} max={MAX_CARDS} value={cards}
+        <FloatingInput id={id + "-n"} label={say("Cards to print")} type="number" min={1} max={MAX_CARDS} value={cards}
                        onChange={(e) => setCards(Math.max(1, Math.min(MAX_CARDS, Number(e.target.value) || 1)))} />
-        <button type="button" className="btn" onClick={() => window.print()}>Print {cards} cards</button>
-        <p className="muted">Each card has its number in the middle and A, B, C and D round the edge. A student turns the card so the letter they choose is at the top.</p>
+        <button type="button" className="btn" onClick={() => window.print()}>{say("Print {cards} cards", { cards })}</button>
+        <p className="muted">{say("Each card has its number in the middle and A, B, C and D round the edge. A student turns the card so the letter they choose is at the top.")}</p>
       </section>
       <section className="card stack" aria-labelledby={id + "-t"}>
-        <h2 id={id + "-t"}>Count the answers</h2>
-        <FloatingSelect id={id + "-c"} label="Right answer (optional)" value={correct}
+        <h2 id={id + "-t"}>{say("Count the answers")}</h2>
+        <FloatingSelect id={id + "-c"} label={say("Right answer (optional)")} value={correct}
                         onChange={(e) => setCorrect(e.target.value as Letter | "")}>
-          <option value="">Not set</option>
-          {LETTERS.map((l) => <option key={l} value={l}>{l}</option>)}
+          <option value="">{say("Not set")}</option>
+          {LETTERS.map((l) => <option key={l} value={l}>{say.known(l)}</option>)}
         </FloatingSelect>
         <PaperScanner onRead={(card, letter) => setText((t) => t + (t && !t.endsWith("\n") ? "\n" : "") + card + " " + letter + "\n")} />
-        <label htmlFor={id + "-x"}>One line for each card: its number and the letter, like <code>12 b</code>, or scanned above</label>
+        <label htmlFor={id + "-x"}>{say.parts("One line for each card: its number and the letter, like {example}, or scanned above", { example: <code>12 b</code> })}</label>
         <textarea id={id + "-x"} rows={8} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
         {tally.problems.length > 0 && (
           <ul className="alert alert-danger" role="alert">{tally.problems.map((p) => <li key={p}>{p}</li>)}</ul>
         )}
-        <p role="status"><strong>{summaryText(sum, cards, correct || null)}</strong></p>
+        <p role="status"><strong>{say.known(summaryText(sum, cards, correct || null))}</strong></p>
         <ul className="row" style={{ gap: 16, flexWrap: "wrap", listStyle: "none", padding: 0 }}>
-          {LETTERS.map((l) => <li key={l}><b>{l}</b>: {sum.counts[l]}</li>)}
+          {LETTERS.map((l) => <li key={l}><b>{say.known(l)}</b>: {sum.counts[l]}</li>)}
         </ul>
-        {sum.missing.length > 0 && sum.answered > 0 && <p className="muted">Not counted yet: {sum.missing.join(", ")}</p>}
+        {sum.missing.length > 0 && sum.answered > 0 && <p className="muted">{say("Not counted yet: {missing}", { missing: sum.missing.join(", ") })}</p>}
       </section>
       <div className="paper-sheet" aria-hidden="true">
         {Array.from({ length: cards }, (_, i) => (

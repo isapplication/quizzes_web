@@ -3,6 +3,7 @@
 import { type ClipboardEvent, type DragEvent, useId, useRef, useState } from "react";
 import { FloatingInput } from "@/components/ui/FloatingField";
 import { ApiError } from "@/lib/api";
+import { useSay } from "@/lib/say";
 import { type MediaRef, PICTURE, PICTURE_REMOVED, pictureProblem, uploadPicture } from "@/lib/media";
 
 /**
@@ -21,6 +22,7 @@ export function PictureField({ label, value, onChange, compact = false }: {
   /** Small, for an answer. */
   compact?: boolean;
 }) {
+  const say = useSay();
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -69,47 +71,45 @@ export function PictureField({ label, value, onChange, compact = false }: {
       {value ? (
         <div className="picture-field-has">
           {value.removed ? (
-            <span className="picture-field-preview picture-field-gone">{PICTURE_REMOVED}</span>
+            <span className="picture-field-preview picture-field-gone">{say.known(PICTURE_REMOVED)}</span>
           ) : value.url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img className="picture-field-preview" src={value.url} alt={value.alt} width={value.width ?? undefined} height={value.height ?? undefined} />
           ) : (
-            <span className="picture-field-preview picture-field-gone">Picture saved</span>
+            <span className="picture-field-preview picture-field-gone">{say("Picture saved")}</span>
           )}
           <div className="picture-field-text">
-            <FloatingInput id={id + "-alt"} label={`Describe ${label}'s picture`} type="text"
+            <FloatingInput id={id + "-alt"} label={say("Describe {label}'s picture", { label: say.known(label) })} type="text"
                            maxLength={PICTURE.maxAlt} value={value.alt} required
                            aria-invalid={missingAlt} aria-describedby={id + "-alt-hint"}
                            onChange={(e) => onChange({ ...value, alt: e.target.value })} />
-            <p className="hint" id={id + "-alt-hint"}>
-              Required. Read out by screen readers and read-aloud. {value.alt.length} / {PICTURE.maxAlt}
+            <p className="hint" id={id + "-alt-hint"}>{say("Required. Read out by screen readers and read-aloud. {n} / {maxAlt}", { n: value.alt.length, maxAlt: PICTURE.maxAlt })}
             </p>
             {value.removed && (
-              <p className="hint">This picture was removed from your school&apos;s pictures. Replace it, or remove it from {label}.</p>
+              <p className="hint">{say("This picture was removed from your school's pictures. Replace it, or remove it from {label}.", { label: say.known(label) })}</p>
             )}
             <div className="row" style={{ gap: 6 }}>
               <button type="button" className="btn btn-light" disabled={busy} onClick={() => input.current?.click()}>
-                {busy ? "Adding…" : "Replace"}
+                {busy ? say("Adding…") : say("Replace")}
               </button>
-              <button type="button" className="btn btn-light" disabled={busy} onClick={() => { setProblem(null); onChange(null); }}>
-                Remove<span className="sr-only"> the picture of {label}</span>
+              <button type="button" className="btn btn-light" disabled={busy} onClick={() => { setProblem(null); onChange(null); }}>{say("Remove")}<span className="sr-only">{" "}{say("the picture of {label}", { label: say.known(label) })}</span>
               </button>
             </div>
           </div>
         </div>
       ) : (
         <div className={"picture-drop" + (over ? " over" : "")} tabIndex={0} role="group"
-             aria-label={"Add a picture to " + label + ": choose a file, or paste one here"}
+             aria-label={say("Add a picture to {label}: choose a file, or paste one here", { label: say.known(label) })}
              onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={dropped}
              onPaste={pasted}>
           <button type="button" className="btn btn-light" disabled={busy} onClick={() => input.current?.click()}>
-            {busy ? "Adding…" : compact ? "+ Picture" : "+ Add a picture"}
-            <span className="sr-only"> to {label}</span>
+            {busy ? say("Adding…") : compact ? say("+ Picture") : say("+ Add a picture")}
+            <span className="sr-only">{" "}{say("to {label}", { label: say.known(label) })}</span>
           </button>
-          {!compact && <span className="hint">or drop one here, or paste it. JPEG or PNG, up to 5 MB.</span>}
+          {!compact && <span className="hint">{say("or drop one here, or paste it. JPEG or PNG, up to 5 MB.")}</span>}
         </div>
       )}
-      {problem && <p className="hint hint-danger" role="alert" style={{ margin: "4px 0 0" }}>{problem}</p>}
+      {problem && <p className="hint hint-danger" role="alert" style={{ margin: "4px 0 0" }}>{say.known(problem)}</p>}
     </div>
   );
 }

@@ -113,7 +113,7 @@ export function DragWordsForm({ passage, data, onSubmit, busy = false, variant }
           ))}
         </div>
       )}
-      <p className="sr-only" role="status">{said}</p>
+      <p className="sr-only" role="status">{say.known(said)}</p>
       <button type="submit" className={submitClass(variant)} disabled={busy || done === 0}>
         {busy ? say("Sending…") : done === 0 ? say("Fill in a gap") : done < count ? say("Submit ({n} empty)", { n: count - done }) : say("Submit")}
       </button>
@@ -127,21 +127,22 @@ export function DragWordsFields({ blanks, extras, onChange }: {
   extras: string[];
   onChange: (patch: { blanks?: string[][]; extras?: string[] }) => void;
 }) {
+  const say = useSay();
   const id = useId();
   return (
     <fieldset className="type-edits" aria-describedby={id + "-hint"}>
-      <legend>Words for the list</legend>
+      <legend>{say("Words for the list")}</legend>
       <p className="hint" id={id + "-hint"} style={{ marginTop: 0 }}>
         {blanks.length === 0
-          ? "Add a gap to the passage first: type ___ where a word goes."
-          : `Each gap's word, then up to ${LIMITS.maxExtras} extra words that fit no gap. Players see all of them in alphabetical order. Every word must be different.`}
+          ? say("Add a gap to the passage first: type ___ where a word goes.")
+          : say("Each gap's word, then up to {maxExtras} extra words that fit no gap. Players see all of them in alphabetical order. Every word must be different.", { maxExtras: LIMITS.maxExtras })}
       </p>
       {blanks.length > 0 && (
         <ul className="edit-rows">
           {blanks.map((gap, i) => (
             <li key={i}>
-              <label className="dw-edit-label" htmlFor={id + "-gap-" + i}>Gap {i + 1}</label>
-              <input id={id + "-gap-" + i} type="text" maxLength={LIMITS.blank} value={gap[0] ?? ""} placeholder="The word"
+              <label className="dw-edit-label" htmlFor={id + "-gap-" + i}>{say("Gap {n}", { n: i + 1 })}</label>
+              <input id={id + "-gap-" + i} type="text" maxLength={LIMITS.blank} value={gap[0] ?? ""} placeholder={say("The word")}
                      onChange={(e) => onChange({ blanks: blanks.map((g, k) => (k === i ? [e.target.value] : g)) })} />
               <span className="hint edit-count" aria-hidden="true">{(gap[0] ?? "").length}/{LIMITS.blank}</span>
             </li>
@@ -150,22 +151,22 @@ export function DragWordsFields({ blanks, extras, onChange }: {
       )}
       {blanks.length > 0 && (
         <div className="field">
-          <span className="field-label">Extra words (optional)</span>
+          <span className="field-label">{say("Extra words (optional)")}</span>
           {extras.length > 0 && (
             <ul className="edit-rows">
               {extras.map((w, j) => (
                 <li key={j}>
-                  <input type="text" maxLength={LIMITS.blank} value={w} aria-label={`Extra word ${j + 1}`} placeholder="A word that fits no gap"
+                  <input type="text" maxLength={LIMITS.blank} value={w} aria-label={say("Extra word {j}", { j: j + 1 })} placeholder={say("A word that fits no gap")}
                          onChange={(e) => onChange({ extras: extras.map((x, k) => (k === j ? e.target.value : x)) })} />
                   <span className="hint edit-count" aria-hidden="true">{w.length}/{LIMITS.blank}</span>
-                  <button type="button" className="btn btn-light edit-icon" aria-label={`Remove extra word ${j + 1}`}
+                  <button type="button" className="btn btn-light edit-icon" aria-label={say("Remove extra word {j}", { j: j + 1 })}
                           onClick={() => onChange({ extras: extras.filter((_, k) => k !== j) })}>×</button>
                 </li>
               ))}
             </ul>
           )}
           {extras.length < LIMITS.maxExtras && (
-            <button type="button" className="btn btn-light" onClick={() => onChange({ extras: [...extras, ""] })}>+ Extra word</button>
+            <button type="button" className="btn btn-light" onClick={() => onChange({ extras: [...extras, ""] })}>{say("+ Extra word")}</button>
           )}
         </div>
       )}
@@ -175,8 +176,9 @@ export function DragWordsFields({ blanks, extras, onChange }: {
 
 /** The class screen while the question is open: the list of words. */
 export function DragWordsBank({ words }: { words: string[] }) {
+  const say = useSay();
   return (
-    <ul className="cat-items dw-bank dw-bank-host" aria-label="Words to place">
+    <ul className="cat-items dw-bank dw-bank-host" aria-label={say("Words to place")}>
       {words.map((w) => <li key={w} className="cat-chip">{w}</li>)}
     </ul>
   );

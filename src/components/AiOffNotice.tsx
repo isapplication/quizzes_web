@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { useSay } from "@/lib/say";
 import { aiOffMessage, type AiStatus } from "@/lib/aiSettings";
 
 let cached: Promise<AiStatus | null> | null = null;
@@ -34,10 +35,11 @@ export function useAiStatus(): AiStatus | null {
 
 /** "Your school hasn't set up AI yet": the API's message, and for the school admin a link to AI settings. */
 export function AiOffNotice({ status, id }: { status: Pick<AiStatus, "message" | "canManage">; id?: string }) {
+  const say = useSay();
   return (
     <div className="alert alert-warning ai-off" role="note" id={id}>
-      <span>{aiOffMessage(status)}</span>
-      {status.canManage && <> <Link href="/admin/ai">Open AI settings</Link></>}
+      <span>{say.known(aiOffMessage(status))}</span>
+      {status.canManage && <> <Link href="/admin/ai">{say("Open AI settings")}</Link></>}
     </div>
   );
 }

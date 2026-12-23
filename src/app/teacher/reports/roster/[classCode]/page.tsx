@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
+import { useSay } from "@/lib/say";
 import { api, ApiError } from "@/lib/api";
 
 interface RosterStudent {
@@ -31,6 +32,7 @@ export default function ClassRosterRoute() {
 }
 
 function RosterCard() {
+  const say = useSay();
   const { classCode } = useParams<{ classCode: string }>();
   const [roster, setRoster] = useState<Roster | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,17 +42,17 @@ function RosterCard() {
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the roster."));
   }, [classCode]);
 
-  if (error) return <ErrorState message={error} />;
-  if (!roster) return <LoadingState rows={3} label="Loading the roster" />;
-  if (roster.students.length === 0) return <EmptyState title="No students yet">This class has no students yet.</EmptyState>;
+  if (error) return <ErrorState message={say.known(error)} />;
+  if (!roster) return <LoadingState rows={3} label={say("Loading the roster")} />;
+  if (roster.students.length === 0) return <EmptyState title={say("No students yet")}>{say("This class has no students yet.")}</EmptyState>;
 
   return (
     <div className="stack roster-card">
-      <PageHeader crumbs={[{ href: "/teacher/reports", label: "Reports" }]} title={"Roster: " + roster.className}
-                  description={roster.students.length + " student" + (roster.students.length === 1 ? "" : "s") + ", for a seating chart."}
+      <PageHeader crumbs={[{ href: "/teacher/reports", label: "Reports" }]} title={say("Roster: {className}", { className: roster.className })}
+                  description={say(roster.students.length === 1 ? "{n} student, for a seating chart." : "{n} students, for a seating chart.", { n: roster.students.length })}
                   action={<div className="row no-print" style={{ gap: 8 }}>
-                    <Link className="btn btn-light" href={"/teacher/reports/roster/" + encodeURIComponent(classCode) + "/seating"}>Seating chart</Link>
-                    <button type="button" className="btn btn-primary" onClick={() => window.print()}>Print</button>
+                    <Link className="btn btn-light" href={"/teacher/reports/roster/" + encodeURIComponent(classCode) + "/seating"}>{say("Seating chart")}</Link>
+                    <button type="button" className="btn btn-primary" onClick={() => window.print()}>{say("Print")}</button>
                   </div>} />
       <div className="roster-grid">
         {roster.students.map((s) => (

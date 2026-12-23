@@ -6,5 +6,7 @@ import { defineConfig } from "vitest/config";
 // component that uses it (most use relative imports instead, so this previously went unneeded).
 export default defineConfig({
   esbuild: { jsx: "automatic" },
+  // Every language's words are loaded before a test, so sayIn("fr") speaks French at once.
+  test: { setupFiles: ["src/test/loadWords.ts"] },
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
 });

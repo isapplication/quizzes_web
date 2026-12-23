@@ -1,3 +1,4 @@
+import { pageTag } from "@/lib/pageTag";
 import type { CSSProperties } from "react";
 import { type BuildState, type BuildTeam, WALL_TOWERS, towerText, towersUp } from "../../lib/build";
 import { useSay } from "@/lib/say";
@@ -24,7 +25,7 @@ export function Towers({ build, variant = "host", team }: { build: BuildState; v
       {variant !== "lobby" && (
         <ul className="towers-teams">
           {teams.map((t) => (
-            <li key={t.team}><span className={"team-badge team-" + t.team}>{t.name}</span> {t.total.toLocaleString()} {say.known(t.total === 1 ? "stone" : "stones")}</li>
+            <li key={t.team}><span className={"team-badge team-" + t.team}>{t.name}</span> {t.total.toLocaleString(pageTag())} {say.known(t.total === 1 ? "stone" : "stones")}</li>
           ))}
         </ul>
       )}

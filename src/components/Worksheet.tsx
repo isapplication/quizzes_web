@@ -6,6 +6,7 @@ import { Picture } from "@/components/Picture";
 import { PageHeader } from "@/components/ui/States";
 import type { ShownPicture } from "@/lib/media";
 import { useMe } from "@/lib/me";
+import { useSay } from "@/lib/say";
 import { letter, type SheetBody, type SheetSource, worksheet } from "@/lib/worksheet";
 
 type Part = "sheet" | "both" | "key";
@@ -24,6 +25,7 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
   pictures?: (ShownPicture | null)[];
   back: { href: string; label: string };
 }) {
+  const say = useSay();
   const me = useMe();
   const [part, setPart] = useState<Part>("both");
   const sheet = worksheet(questions);
@@ -32,29 +34,27 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
   return (
     <div className="stack">
       <div className="no-print stack">
-        <PageHeader crumbs={[back]} title={"Worksheet: " + title}
-                    description="Print it for a lesson without devices, or save it as a PDF from the print window."
+        <PageHeader crumbs={[back]} title={say("Worksheet: {title}", { title })}
+                    description={say("Print it for a lesson without devices, or save it as a PDF from the print window.")}
                     action={<button type="button" className="btn btn-primary" onClick={() => window.print()}>
-                      <Printer aria-hidden="true" />Print</button>} />
+                      <Printer aria-hidden="true" />{say("Print")}</button>} />
         <fieldset className="card worksheet-options">
-          <legend className="reg-legend">What to print</legend>
+          <legend className="reg-legend">{say("What to print")}</legend>
           {([["sheet", "The worksheet"], ["both", "The worksheet, then the answer key"], ["key", "The answer key only"]] as [Part, string][])
             .map(([value, label]) => (
               <label key={value} className="check">
                 <input type="radio" name="worksheet-part" value={value} checked={part === value} onChange={() => setPart(value)} />
-                <span>{label}</span>
+                <span>{say.known(label)}</span>
               </label>
             ))}
           {sheet.leftOut > 0 && (
             <p className="hint" style={{ margin: 0 }}>
-              {sheet.leftOut === 1 ? "1 picture-pin question is" : sheet.leftOut + " picture-pin questions are"} left out:
-              they need a screen.
-            </p>
+              {say(sheet.leftOut === 1 ? "{n} picture-pin question is left out: it needs a screen." : "{n} picture-pin questions are left out: they need a screen.", { n: sheet.leftOut })}</p>
           )}
         </fieldset>
       </div>
 
-      <article className="worksheet" aria-label={"Worksheet: " + title}>
+      <article className="worksheet" aria-label={say("Worksheet: {title}", { title })}>
         {part !== "key" && (
           <section className="worksheet-sheet">
             <header className="worksheet-head">
@@ -62,9 +62,9 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
               <h1 className="worksheet-title">{title}</h1>
               <p className="worksheet-facts">{facts}</p>
               <div className="worksheet-who">
-                <span>Name <span className="worksheet-fill" /></span>
-                <span>Class <span className="worksheet-fill short" /></span>
-                <span>Date <span className="worksheet-fill short" /></span>
+                <span>{say("Name")}{" "}<span className="worksheet-fill" /></span>
+                <span>{say("Class")}{" "}<span className="worksheet-fill short" /></span>
+                <span>{say("Date")}{" "}<span className="worksheet-fill short" /></span>
               </div>
             </header>
             <ol className="worksheet-list">
@@ -95,7 +95,7 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
                       : it.body.as === "hot" ? <Hot parts={it.body.parts} words={it.body.words} /> : it.text}
                   </p>
                   <Picture picture={pictures?.[it.source] ?? null} className="worksheet-picture" />
-                  <p className="worksheet-instruction">{it.instruction}</p>
+                  <p className="worksheet-instruction">{say.known(it.instruction)}</p>
                   <Body body={it.body} />
                 </li>
               ))}
@@ -104,12 +104,12 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
         )}
         {part !== "sheet" && (
           <section className={"worksheet-key" + (part === "both" ? " new-page" : "")}>
-            <h2 className="worksheet-title">Answer key: {title}</h2>
-            {!keyed && <p>These questions have no right answers to mark.</p>}
+            <h2 className="worksheet-title">{say("Answer key: {title}", { title })}</h2>
+            {!keyed && <p>{say("These questions have no right answers to mark.")}</p>}
             <ol className="worksheet-key-list">
               {sheet.items.map((it, i) => it.kind === "question" && (
                 <li key={i} value={it.number}>
-                  {it.key ?? <span className="worksheet-muted">Any answer (no right answer)</span>}
+                  {say.known(it.key) ?? <span className="worksheet-muted">{say("Any answer (no right answer)")}</span>}
                   {it.explanation && <span className="worksheet-muted"> · {it.explanation}</span>}
                 </li>
               ))}
@@ -122,10 +122,11 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
 }
 
 function Blanks({ parts }: { parts: (string | number)[] }) {
+  const say = useSay();
   return (
     <>
       {parts.map((p, i) => typeof p === "number"
-        ? <span key={i} className="worksheet-gap"><span className="sr-only">gap {p}</span><sup>{p}</sup></span>
+        ? <span key={i} className="worksheet-gap"><span className="sr-only">{say("gap {p}", { p })}</span><sup>{p}</sup></span>
         : <span key={i}>{p}</span>)}
     </>
   );
@@ -146,6 +147,7 @@ function Hot({ parts, words }: { parts: string[]; words: string[] }) {
 }
 
 function Body({ body }: { body: SheetBody }) {
+  const say = useSay();
   switch (body.as) {
     case "choices":
       return (
@@ -160,7 +162,7 @@ function Body({ body }: { body: SheetBody }) {
       return (
         <p className="worksheet-answer">
           <span className="worksheet-fill wide" />{body.unit && <> {body.unit}</>}
-          {body.range && <span className="worksheet-muted"> ({body.range})</span>}
+          {body.range && <span className="worksheet-muted"> ({say.known(body.range)})</span>}
         </p>
       );
     case "lines":

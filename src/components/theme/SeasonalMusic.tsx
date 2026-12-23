@@ -1,6 +1,7 @@
 "use client";
 
 import { Volume2, VolumeX } from "lucide-react";
+import { useSay } from "@/lib/say";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
@@ -10,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * user interacts with the page; we resume on the first click/tap/key.
  */
 export function SeasonalMusic() {
+  const say = useSay();
   const ctxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
   const [playing, setPlaying] = useState(true);
@@ -134,8 +136,8 @@ export function SeasonalMusic() {
       type="button"
       className="season-music-btn"
       onClick={toggle}
-      aria-label={playing ? "Pause holiday music" : "Play holiday music"}
-      title={playing ? "Pause music" : "Play music"}
+      aria-label={playing ? say("Pause holiday music") : say("Play holiday music")}
+      title={playing ? say("Pause music") : say("Play music")}
     >
       {playing ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
     </button>

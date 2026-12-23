@@ -1,3 +1,4 @@
+import { pageTag } from "./pageTag";
 import { english, type Say } from "./say";
 
 /**
@@ -71,7 +72,7 @@ export function parseBuild(raw: unknown): BuildState | null {
   };
 }
 
-export const blocks = (n: number, say: Say = english) => say(n === 1 ? "{n} block" : "{n} blocks", { n: n.toLocaleString() });
+export const blocks = (n: number, say: Say = english) => say(n === 1 ? "{n} block" : "{n} blocks", { n: n.toLocaleString(pageTag()) });
 
 /** Blocks the class still needs to reach its goal. */
 export function toGo(b: BuildState): number {
@@ -86,7 +87,7 @@ export function buildingLabel(t: BuildTeam, say: Say = english): string {
 /** The classroom screen's line after a question: "+31 blocks this round · 17 to go" (plan section 3). */
 export function statusLine(b: BuildState): string {
   const round = b.added > 0 ? `+${blocks(b.added)} this round` : "No new blocks this round";
-  return `${round} · ${b.reached ? "the class reached the goal!" : `${toGo(b).toLocaleString()} to go`}`;
+  return `${round} · ${b.reached ? "the class reached the goal!" : `${toGo(b).toLocaleString(pageTag())} to go`}`;
 }
 
 /**
@@ -94,18 +95,18 @@ export function statusLine(b: BuildState): string {
  * ("Falcons added 7 blocks, 23 in all. … Class 31 of 48.").
  */
 export function announcement(b: BuildState): string {
-  const teams = b.teams.map((t) => `${t.name} added ${blocks(t.added)}, ${t.total.toLocaleString()} in all.`);
-  return [...teams, `Class ${b.classTotal.toLocaleString()} of ${b.goal.toLocaleString()}.`].join(" ");
+  const teams = b.teams.map((t) => `${t.name} added ${blocks(t.added)}, ${t.total.toLocaleString(pageTag())} in all.`);
+  return [...teams, `Class ${b.classTotal.toLocaleString(pageTag())} of ${b.goal.toLocaleString(pageTag())}.`].join(" ");
 }
 
 /** The class progress, short: "31 / 48". */
 export function progressText(b: BuildState): string {
-  return `${b.classTotal.toLocaleString()} / ${b.goal.toLocaleString()}`;
+  return `${b.classTotal.toLocaleString(pageTag())} / ${b.goal.toLocaleString(pageTag())}`;
 }
 
 /** The class outcome at the end (B7): "Your class reached the goal!" or "So close: 42 of 48 blocks". */
 export function goalOutcome(b: BuildState, say: Say = english): string {
-  return b.reached ? say("Your class reached the goal!") : say("So close: {n} of {goal}", { n: b.classTotal.toLocaleString(), goal: blocks(b.goal, say) });
+  return b.reached ? say("Your class reached the goal!") : say("So close: {n} of {goal}", { n: b.classTotal.toLocaleString(pageTag()), goal: blocks(b.goal, say) });
 }
 
 /** A player's line after a question: "Your team added 7 blocks" (no blocks: a kind word, never a loss). */
@@ -192,7 +193,7 @@ export function vaultLocksOpen(b: BuildState): number {
 /** "4 of 10 locks open": what the vault says in words, so the picture is never the only cue. */
 export function vaultText(b: BuildState, say: Say = english): string {
   const open = vaultLocksOpen(b);
-  return b.reached ? say("The vault is open! The whole class escaped.") : say("{n} of {total} locks open · {left} to go", { n: open, total: VAULT_LOCKS, left: toGo(b).toLocaleString() });
+  return b.reached ? say("The vault is open! The whole class escaped.") : say("{n} of {total} locks open · {left} to go", { n: open, total: VAULT_LOCKS, left: toGo(b).toLocaleString(pageTag()) });
 }
 
 /** Team climb (gap 46): how far up the mountain a team is, 0 to 100, against the summit (the class goal share a team could reach). */
@@ -216,7 +217,7 @@ const STALLS = ["a table", "a cart", "a stall", "a shop"] as const;
 
 /** "Owls: 24 coins, a stall": the words for each team's market, so the picture is never the only cue. */
 export function stallLabel(t: BuildTeam, say: Say = english): string {
-  return `${t.name}: ${say(t.total === 1 ? "{n} coin" : "{n} coins", { n: t.total.toLocaleString() })}, ${say(STALLS[stallSize(t.total) - 1])}`;
+  return `${t.name}: ${say(t.total === 1 ? "{n} coin" : "{n} coins", { n: t.total.toLocaleString(pageTag()) })}, ${say(STALLS[stallSize(t.total) - 1])}`;
 }
 
 /** Tower defence (gap 48): the wall has ten towers; the share of the class goal reached raises that many. */
@@ -228,7 +229,7 @@ export function towersUp(b: BuildState): number {
 }
 
 export function towerText(b: BuildState, say: Say = english): string {
-  return b.reached ? say("The wall is complete: the gate is safe!") : say("{n} of {total} towers up · {left} to go", { n: towersUp(b), total: WALL_TOWERS, left: toGo(b).toLocaleString() });
+  return b.reached ? say("The wall is complete: the gate is safe!") : say("{n} of {total} towers up · {left} to go", { n: towersUp(b), total: WALL_TOWERS, left: toGo(b).toLocaleString(pageTag()) });
 }
 
 /*
@@ -285,9 +286,9 @@ export function stepText(theme: StepTheme, b: BuildState, say: Say = english): s
   const look = STEP_THEMES[theme];
   if (b.reached) return say.known(look.done);
   const n = stepsDone(b);
-  return say("{n} of {total} {steps} done · {left} to go", { n, total: STEPS, steps: say.known(look.step[1]), left: toGo(b).toLocaleString() });
+  return say("{n} of {total} {steps} done · {left} to go", { n, total: STEPS, steps: say.known(look.step[1]), left: toGo(b).toLocaleString(pageTag()) });
 }
 
 export function stepTeamText(theme: StepTheme, t: BuildTeam, say: Say = english): string {
-  return `${t.total.toLocaleString()} ${say.known(noun(t.total, STEP_THEMES[theme].unit))}`;
+  return `${t.total.toLocaleString(pageTag())} ${say.known(noun(t.total, STEP_THEMES[theme].unit))}`;
 }

@@ -1,6 +1,8 @@
+import { pageTag } from "@/lib/pageTag";
 import { Check } from "lucide-react";
 import { AnswerShape } from "@/components/AnswerShape";
 import { MathText } from "@/components/MathText";
+import { useSay } from "@/lib/say";
 import { type AnswerKey, formatNumber, keyText, percent, QTYPE_LABEL, type QType } from "@/lib/questionTypes";
 
 /**
@@ -39,7 +41,7 @@ export interface ReportQuestion {
 }
 
 const CHOICE_REPORT_TYPES = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "POLL"];
-const num = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+const num = (n: number) => n.toLocaleString(pageTag(), { maximumFractionDigits: 2 });
 const withUnit = (n: number, unit?: string) => (unit ? num(n) + " " + unit : num(n));
 
 /**
@@ -51,12 +53,13 @@ const withUnit = (n: number, unit?: string) => (unit ? num(n) + " " + unit : num
 export function QuestionResult({ q, people, who = "players", note }: { q: ReportQuestion; people: number; who?: string;
   /** A line under the results, e.g. a practice assignment's first tries and "right by the third try". */
   note?: string }) {
+  const say = useSay();
   const type = (q.type ?? "QUIZ") as QType;
   const counted = q.counted !== false;
   const right = q.correctIndexes ?? (q.correctIndex >= 0 ? [q.correctIndex] : []);
   const stats = q.stats ?? {};
   const answered = stats.answered ?? q.answered;
-  const answer = keyText(type, q.key, q.choices, right);
+  const answer = keyText(type, q.key, q.choices, right, undefined, say);
   const most = Math.max(1, ...q.counts);
   const label = QTYPE_LABEL[type] ?? ACTIVITY_LABEL[type as string] ?? type;
   return (
@@ -64,12 +67,11 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
       <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <strong><MathText text={q.text} /></strong>
         <span className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-          {stats.part && stats.of ? <span className="chip">Part {stats.part} of {stats.of}</span> : null}
-          <span className="chip">{label}</span>
-          {!counted ? (type as string) !== "CARD" && <span className="chip">No right answer</span> : answered > 0 && (
+          {stats.part && stats.of ? <span className="chip">{say("Part {part} of {of}", { part: stats.part, of: stats.of })}</span> : null}
+          <span className="chip">{say.known(label)}</span>
+          {!counted ? (type as string) !== "CARD" && <span className="chip">{say("No right answer")}</span> : answered > 0 && (
             <span className={"chip " + (q.percentCorrect >= 70 ? "chip-ok" : q.percentCorrect >= 40 ? "chip-warn" : "chip-danger")}>
-              {q.percentCorrect}% correct
-            </span>
+              {say("{percentCorrect}% correct", { percentCorrect: q.percentCorrect })}</span>
           )}
         </span>
       </div>
@@ -81,7 +83,7 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
             return (
               <li key={i} className={isRight ? "correct" : ""}>
                 <AnswerShape index={i} size={16} />
-                <span className="report-answer-text">{c}{isRight && <strong> <Check className="inline-icon" aria-hidden="true" /><span className="sr-only"> right answer</span></strong>}</span>
+                <span className="report-answer-text">{c}{isRight && <strong> <Check className="inline-icon" aria-hidden="true" /><span className="sr-only">{" "}{say("right answer")}</span></strong>}</span>
                 <span className="report-bar" aria-hidden="true">
                   <span style={{ width: (100 * (q.counts[i] ?? 0)) / most + "%", background: `var(--a${(i % 6) + 1})` }} />
                 </span>
@@ -92,14 +94,14 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
         </ul>
       )}
       {type === "MULTI_SELECT" && stats.exactlyRight != null && (
-        <div>{stats.exactlyRight} of {answered} picked exactly the right answers ({percent(stats.exactlyRight, answered)}%)</div>
+        <div>{say("{exactlyRight} of {answered} picked exactly the right answers ({answered2}%)", { exactlyRight: stats.exactlyRight, answered, answered2: percent(stats.exactlyRight, answered) })}</div>
       )}
 
       {type === "TYPE_ANSWER" && (
         <>
-          {answer && <div>Accepted: <strong>{answer}</strong></div>}
+          {answer && <div>{say.parts("Accepted: {answer}", { answer: <strong>{answer}</strong> })}</div>}
           {stats.top && stats.top.length > 0 && (
-            <ul className="report-answers" aria-label="Most common answers">
+            <ul className="report-answers" aria-label={say("Most common answers")}>
               {stats.top.map((t) => (
                 <li key={t.text} className="report-typed">
                   <span className="report-answer-text">{t.text}</span>
@@ -116,18 +118,18 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
 
       {type === "SLIDER" && (
         <>
-          {answer && <div>The answer: <strong>{answer}</strong></div>}
+          {answer && <div>{say.parts("The answer: {answer}", { answer: <strong>{answer}</strong> })}</div>}
           {stats.mean != null && answered > 0 && (
-            <div>Average {formatNumber(stats.mean, 0.1, q.key?.unit ?? "")} · lowest {withUnit(stats.min ?? 0, q.key?.unit)} · highest {withUnit(stats.max ?? 0, q.key?.unit)}</div>
+            <div>{say("Average {unit} · lowest {unit2} · highest {unit3}", { unit: formatNumber(stats.mean, 0.1, q.key?.unit ?? ""), unit2: withUnit(stats.min ?? 0, q.key?.unit), unit3: withUnit(stats.max ?? 0, q.key?.unit) })}</div>
           )}
         </>
       )}
 
       {type === "PUZZLE" && (
         <>
-          {answer && <div>The right order: <strong>{answer}</strong></div>}
+          {answer && <div>{say.parts("The right order: {answer}", { answer: <strong>{answer}</strong> })}</div>}
           {stats.fullyRight != null && (
-            <div>{stats.fullyRight} of {answered} got the whole order right ({percent(stats.fullyRight, answered)}%)</div>
+            <div>{say("{fullyRight} of {answered} got the whole order right ({answered2}%)", { fullyRight: stats.fullyRight, answered, answered2: percent(stats.fullyRight, answered) })}</div>
           )}
         </>
       )}
@@ -146,7 +148,7 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
             })}
           </div>
           {stats.fullyRight != null && (
-            <div>{stats.fullyRight} of {answered} sorted everything right ({percent(stats.fullyRight, answered)}%)</div>
+            <div>{say("{fullyRight} of {answered} sorted everything right ({answered2}%)", { fullyRight: stats.fullyRight, answered, answered2: percent(stats.fullyRight, answered) })}</div>
           )}
         </>
       )}
@@ -154,14 +156,14 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
       {type === "LABEL_DIAGRAM" && (q.key?.labels?.length ?? 0) > 0 && (
         <>
           {stats.fullyRight != null && (
-            <div>{stats.fullyRight} of {answered} labelled every spot right ({percent(stats.fullyRight, answered)}%)</div>
+            <div>{say("{fullyRight} of {answered} labelled every spot right ({answered2}%)", { fullyRight: stats.fullyRight, answered, answered2: percent(stats.fullyRight, answered) })}</div>
           )}
           <ol className="dg-key">
             {q.key!.labels!.map((l, i) => {
               const here = (stats as { placements?: number[][] }).placements?.[i]?.[i];
               return (
                 <li key={i}><span className="dg-num" aria-hidden="true">{i + 1}</span> <strong>{l.text}</strong>
-                  {here != null && <span className="muted"> · {here} of {answered} put it on spot {i + 1}</span>}</li>
+                  {here != null && <span className="muted">{" "}{say("· {here} of {answered} put it on spot {n}", { here, answered, n: i + 1 })}</span>}</li>
               );
             })}
           </ol>
@@ -171,16 +173,16 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
       {(type === "FILL_BLANKS" || type === "DRAG_WORDS") && (
         <>
           {stats.fullyRight != null && (
-            <div>{stats.fullyRight} of {answered} filled every gap right ({percent(stats.fullyRight, answered)}%)</div>
+            <div>{say("{fullyRight} of {answered} filled every gap right ({answered2}%)", { fullyRight: stats.fullyRight, answered, answered2: percent(stats.fullyRight, answered) })}</div>
           )}
           {(q.key?.blanks ?? []).map((accepted, g) => {
             const gap = stats.gaps?.[g];
             return (
               <div key={g} className="stack" style={{ gap: 4 }}>
-                <div>Gap {g + 1}: <strong>{accepted.join(" or ")}</strong>
-                  {gap?.right != null && <> · {gap.right} of {answered} right ({percent(gap.right, answered)}%)</>}</div>
+                <div>{say.parts("Gap {n}: {answers}", { n: g + 1, answers: <strong>{accepted.join(" / ")}</strong> })}
+                  {gap?.right != null && <> · {say("{right} of {answered} right ({percent}%)", { right: gap.right, answered, percent: percent(gap.right, answered) })}</>}</div>
                 {gap && gap.top.length > 0 && (
-                  <ul className="report-answers" aria-label={"Most common answers in gap " + (g + 1)}>
+                  <ul className="report-answers" aria-label={say("Most common answers in gap {g}", { g: (g + 1) })}>
                     {gap.top.map((t) => (
                       <li key={t.text} className="report-typed">
                         <span className="report-answer-text">{t.text}</span>
@@ -196,22 +198,22 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
             );
           })}
           {type === "DRAG_WORDS" && (q.key?.extras?.length ?? 0) > 0 && (
-            <div className="muted">Extra words in the list: {q.key!.extras!.join(", ")}</div>
+            <div className="muted">{say("Extra words in the list: {extras}", { extras: q.key!.extras!.join(", ") })}</div>
           )}
         </>
       )}
 
       {type === "PIN_ANSWER" && (stats as { inside?: number }).inside != null && (
-        <div>{(stats as { inside?: number }).inside} of {answered} pinned inside the right area ({percent((stats as { inside?: number }).inside ?? 0, answered)}%)</div>
+        <div>{say("{inside} of {answered} pinned inside the right area ({answered2}%)", { inside: (stats as { inside?: number }).inside ?? 0, answered, answered2: percent((stats as { inside?: number }).inside ?? 0, answered) })}</div>
       )}
-      {type === "DROP_PIN" && <div>{answered} {answered === 1 ? "pin" : "pins"} dropped</div>}
+      {type === "DROP_PIN" && <div>{answered === 1 ? say("1 pin dropped") : say("{n} pins dropped", { n: answered })}</div>}
 
       {type === "SCALE" && stats.counts && (
         <>
           {stats.mean != null && answered > 0 && (
-            <div>Average <strong>{num(stats.mean)}</strong>{stats.nps != null && <> · Net Promoter Score <strong>{stats.nps}</strong></>}</div>
+            <div>{say.parts("Average {n}", { n: <strong>{num(stats.mean)}</strong> })}{stats.nps != null && <> · {say.parts("Net Promoter Score {n}", { n: <strong>{stats.nps}</strong> })}</>}</div>
           )}
-          <ul className="report-answers" aria-label="Answers per point">
+          <ul className="report-answers" aria-label={say("Answers per point")}>
             {stats.counts.map((c, i) => (
               <li key={i} className="report-typed">
                 <span className="report-answer-text">{(typeof (q.key as Record<string, unknown> | undefined)?.min === "number"
@@ -227,7 +229,7 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
       )}
 
       {type === "WORD_CLOUD" && stats.words && stats.words.length > 0 && (
-        <ul className="report-answers" aria-label="Words sent">
+        <ul className="report-answers" aria-label={say("Words sent")}>
           {stats.words.map((w) => (
             <li key={w.text} className="report-typed">
               <span className="report-answer-text">{w.text}</span>
@@ -243,7 +245,7 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
       {type === "BRAINSTORM" && (q.entries ?? []).length > 0 && (
         <ol className="report-entries">
           {q.entries!.map((e, i) => (
-            <li key={i}><strong>{e.text}</strong> · {e.votes ?? 0} {e.votes === 1 ? "vote" : "votes"}{e.name && <span className="muted"> · {e.name}</span>}</li>
+            <li key={i}><strong>{e.text}</strong> · {e.votes ?? 0} {e.votes === 1 ? say("vote") : say("votes")}{e.name && <span className="muted"> · {e.name}</span>}</li>
           ))}
         </ol>
       )}
@@ -257,13 +259,13 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
       )}
 
       {(type as string) === "CARD" && stats.knew != null && (
-        <div>{stats.knew} of {answered} knew this card ({percent(stats.knew, answered)}%)</div>
+        <div>{say("{knew} of {answered} knew this card ({answered2}%)", { knew: stats.knew, answered, answered2: percent(stats.knew, answered) })}</div>
       )}
 
       {q.classAnswer != null
-        ? <div>The class answered: <strong>{q.classAnswer}</strong></div>
-        : <div className="muted">{q.answered} of {people} {who} answered</div>}
-      {note && <p className="hint" style={{ margin: 0 }}>{note}</p>}
+        ? <div>{say.parts("The class answered: {answer}", { answer: <strong>{q.classAnswer}</strong> })}</div>
+        : <div className="muted">{say("{answered} of {people} {who} answered", { answered: q.answered, people, who: say.known(who) })}</div>}
+      {note && <p className="hint" style={{ margin: 0 }}>{say.known(note)}</p>}
     </li>
   );
 }

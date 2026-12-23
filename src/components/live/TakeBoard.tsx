@@ -1,4 +1,5 @@
 import type { Band } from "../../lib/gameLook";
+import { useSay } from "@/lib/say";
 import { amount, type ClassTake, classFacts, takeGameLabel } from "../../lib/take";
 
 /*
@@ -47,15 +48,16 @@ export function TakeBoard({ take, band, variant = "host" }: {
   band: Band;
   variant?: "host" | "lobby" | "final";
 }) {
+  const say = useSay();
   const facts = variant === "host" ? classFacts(take) : classFacts(take).slice(0, 1);
   return (
     <div className={"take-board take-board-" + variant} data-band={band} data-game={take.game}>
       <Emblem game={take.game} />
-      <dl className="take-facts" aria-label={takeGameLabel(take.game) + ", the class's numbers"}>
+      <dl className="take-facts" aria-label={say("{game}, the class's numbers", { game: say.known(takeGameLabel(take.game)) })}>
         {facts.map((f) => (
           <div key={f.label} className="take-fact">
-            <dt>{f.label}</dt>
-            <dd>{f.value}</dd>
+            <dt>{say.known(f.label)}</dt>
+            <dd>{say.known(f.value)}</dd>
           </div>
         ))}
       </dl>
@@ -65,10 +67,11 @@ export function TakeBoard({ take, band, variant = "host" }: {
 
 /** A thin line for the question screen: what the class holds, so the game is on screen while a question is open. */
 export function TakeRail({ take }: { take: ClassTake }) {
+  const say = useSay();
   return (
     <div className="take-rail">
-      <span className="take-rail-label">The class holds</span>
-      <b className="take-rail-n">{amount(take.total, take.unit)}</b>
+      <span className="take-rail-label">{say("The class holds")}</span>
+      <b className="take-rail-n">{amount(take.total, take.unit, say)}</b>
     </div>
   );
 }

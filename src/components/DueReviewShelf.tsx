@@ -40,8 +40,8 @@ export function DueReviewShelf({ heading = "Due for review" }: { heading?: strin
 
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>{heading}</h2>
-      <p>{line}</p>
+      <h2 id={id}>{say.known(heading)}</h2>
+      <p>{say.known(line)}</p>
       <p className="muted">{say(SHELF_RULE)}</p>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       <div><button type="button" className="btn btn-primary" onClick={start} disabled={busy}>{busy ? say("Starting…") : say("Review now")}</button></div>

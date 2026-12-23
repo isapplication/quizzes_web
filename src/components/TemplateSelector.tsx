@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useSay } from "@/lib/say";
 import { api, ApiError } from "@/lib/api";
 
 /** One quick-launch template for a grade band, as the API lists it. */
@@ -26,6 +27,7 @@ export function TemplateSelector({ grade, onClose, onLaunched }: {
   onClose: () => void;
   onLaunched: (quizId: string) => void;
 }) {
+  const say = useSay();
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [templates, setTemplates] = useState<Template[] | null>(null);
@@ -73,23 +75,21 @@ export function TemplateSelector({ grade, onClose, onLaunched }: {
     <dialog ref={dialog} className="email-dialog template-dialog" aria-labelledby={titleId} onClose={onClose}
             {...({ closedby: "any" } as Record<string, string>)}>
       <div className="stack">
-        <h2 id={titleId} style={{ margin: 0 }}>Quick Launch</h2>
-        <p className="muted" style={{ margin: 0 }}>
-          Pick a template for grades {band}. IS Quiz makes it a new quiz of yours; fill in the answers, then publish.
-        </p>
-        {error && <div className="alert alert-danger" role="alert">{error}</div>}
-        {!templates && !error && <p className="muted">Loading the templates…</p>}
-        {templates && templates.length === 0 && <p className="muted">There are no templates for grades {band} yet.</p>}
+        <h2 id={titleId} style={{ margin: 0 }}>{say("Quick Launch")}</h2>
+        <p className="muted" style={{ margin: 0 }}>{say("Pick a template for grades {band}. IS Quiz makes it a new quiz of yours; fill in the answers, then publish.", { band })}</p>
+        {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+        {!templates && !error && <p className="muted">{say("Loading the templates…")}</p>}
+        {templates && templates.length === 0 && <p className="muted">{say("There are no templates for grades {band} yet.", { band })}</p>}
         {templates && templates.length > 0 && (
           <div className="template-grid">
             {templates.map((t) => (
               <button key={t.templateCode} type="button" className="card template-card"
                       disabled={launching !== null} onClick={() => launch(t)}>
-                <h3>{t.templateName}</h3>
-                {t.description && <p className="muted">{t.description}</p>}
+                <h3>{say.known(t.templateName)}</h3>
+                {t.description && <p className="muted">{say.known(t.description)}</p>}
                 <span className="chip">
-                  {launching === t.templateCode ? "Making your quiz…"
-                    : t.presetQuestions.length + (t.presetQuestions.length === 1 ? " question" : " questions")}
+                  {launching === t.templateCode ? say("Making your quiz…")
+                    : say(t.presetQuestions.length === 1 ? "{n} question" : "{n} questions", { n: t.presetQuestions.length })}
                 </span>
               </button>
             ))}
@@ -97,7 +97,7 @@ export function TemplateSelector({ grade, onClose, onLaunched }: {
         )}
         <div className="row" style={{ justifyContent: "flex-end" }}>
           <form method="dialog">
-            <button type="submit" className="btn btn-light" autoFocus>Close</button>
+            <button type="submit" className="btn btn-light" autoFocus>{say("Close")}</button>
           </form>
         </div>
       </div>

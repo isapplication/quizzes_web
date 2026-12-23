@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera } from "lucide-react";
 import { decodeMark, sampleGrid } from "@/lib/paperScan";
+import { useSay } from "@/lib/say";
 import type { Letter } from "@/lib/paper";
 
 /** The words for a camera error: a blocked camera, or none found. */
@@ -26,6 +27,7 @@ const GUIDE_SHARE = 0.5;
  * (a blank view, a card only half in the square, glare) is silently skipped, never guessed.
  */
 export function PaperScanner({ onRead }: { onRead: (card: number, letter: Letter) => void }) {
+  const say = useSay();
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [last, setLast] = useState<{ card: number; letter: Letter } | null>(null);
@@ -89,10 +91,9 @@ export function PaperScanner({ onRead }: { onRead: (card: number, letter: Letter
     <div className="stack">
       {!open && (
         <button type="button" className="btn" onClick={() => void start()}>
-          <Camera className="inline-icon" aria-hidden="true" /> Scan with a camera
-        </button>
+          <Camera className="inline-icon" aria-hidden="true" />{" "}{say("Scan with a camera")}</button>
       )}
-      {problem && <div className="alert alert-danger" role="alert">{problem}</div>}
+      {problem && <div className="alert alert-danger" role="alert">{say.known(problem)}</div>}
       {open && (
         <div className="stack">
           <div className="paper-scan-view" style={{ position: "relative", maxWidth: 360 }}>
@@ -105,9 +106,9 @@ export function PaperScanner({ onRead }: { onRead: (card: number, letter: Letter
             }} />
           </div>
           <canvas ref={canvas} hidden />
-          <p className="muted">Hold one card so it fills the square, with the chosen letter at the top.</p>
-          <p role="status">{last ? `Last read: card ${last.card}, ${last.letter}.` : "Looking for a card…"}</p>
-          <button type="button" className="btn" onClick={stop}>Stop the camera</button>
+          <p className="muted">{say("Hold one card so it fills the square, with the chosen letter at the top.")}</p>
+          <p role="status">{last ? say("Last read: card {card}, {letter}.", { card: last.card, letter: last.letter }) : say("Looking for a card…")}</p>
+          <button type="button" className="btn" onClick={stop}>{say("Stop the camera")}</button>
         </div>
       )}
     </div>

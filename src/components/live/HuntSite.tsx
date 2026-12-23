@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { Band } from "../../lib/gameLook";
+import { useSay } from "@/lib/say";
 import {
   type ClassHunt, digHint, digsText, fossils, HUNT_LABEL, type HuntReveal, revealLines, revealWaitNote, siteFacts,
 } from "../../lib/hunt";
@@ -18,11 +19,12 @@ import {
 
 /** A round's reveal for the class: the Trickster's dinosaur, how many guesses found it, and what became of its paint. */
 export function HuntRevealPanel({ reveal }: { reveal: HuntReveal }) {
-  const [title, ...lines] = revealLines(reveal);
+  const say = useSay();
+  const [title, ...lines] = revealLines(reveal, say);
   return (
     <div className="hunt-reveal hunt-reveal-class">
-      <h2 className="hunt-reveal-title"><span aria-hidden="true">🦕 </span>{title}</h2>
-      {lines.map((line, i) => <p key={i} className="hunt-reveal-line">{line}</p>)}
+      <h2 className="hunt-reveal-title"><span aria-hidden="true">🦕 </span>{say.known(title)}</h2>
+      {lines.map((line, i) => <p key={i} className="hunt-reveal-line">{say.known(line)}</p>)}
     </div>
   );
 }
@@ -37,6 +39,7 @@ export function HuntSite({ hunt, band, variant = "host" }: {
   band: Band;
   variant?: "host" | "lobby" | "final";
 }) {
+  const say = useSay();
   const titleId = useId();
   const facts = variant === "host" ? siteFacts(hunt) : siteFacts(hunt).slice(0, 1);
   const reveal = variant !== "lobby" && hunt.revealed ? hunt.reveal : null;
@@ -46,31 +49,31 @@ export function HuntSite({ hunt, band, variant = "host" }: {
     <div className={"hunt-site hunt-site-" + variant} data-band={band}>
       <div className="hunt-site-top">
         <span className="hunt-emblem" aria-hidden="true">🦴</span>
-        <dl className="hunt-facts" aria-label={HUNT_LABEL + ", the class's numbers"}>
+        <dl className="hunt-facts" aria-label={say("{hunt_label}, the class's numbers", { hunt_label: say.known(HUNT_LABEL) })}>
           {facts.map((f) => (
             <div key={f.label} className="hunt-fact">
-              <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
+              <dt>{say.known(f.label)}</dt>
+              <dd>{say.known(f.value)}</dd>
             </div>
           ))}
         </dl>
       </div>
       {reveal && <HuntRevealPanel reveal={reveal} />}
-      {wait && <p className="hunt-wait">{wait}</p>}
+      {wait && <p className="hunt-wait">{say.known(wait)}</p>}
       {variant === "host" && (
         <section className="hunt-dig" aria-labelledby={titleId}>
-          <h2 id={titleId} className="hunt-dig-title">The dig site</h2>
-          <p className="hunt-hint">{digHint()}</p>
+          <h2 id={titleId} className="hunt-dig-title">{say("The dig site")}</h2>
+          <p className="hunt-hint">{digHint(say)}</p>
           {hunt.site.length === 0 ? (
-            <p className="hunt-hint">The dig site fills in when the round&apos;s first picks are in.</p>
+            <p className="hunt-hint">{say("The dig site fills in when the round's first picks are in.")}</p>
           ) : (
             <ul className="hunt-dig-list">
               {hunt.site.map((r) => (
                 <li key={r.key} className="hunt-dig-row">
                   <span className="hunt-dino-name">{r.name}</span>
-                  {tricksters.has(r.key) && <span className="hunt-tag">Trickster</span>}
-                  <span className="hunt-dino-nums">{digsText(r.digs)}</span>
-                  <span className="hunt-dino-pile">{fossils(r.pile)}</span>
+                  {tricksters.has(r.key) && <span className="hunt-tag">{say("Trickster")}</span>}
+                  <span className="hunt-dino-nums">{digsText(r.digs, say)}</span>
+                  <span className="hunt-dino-pile">{fossils(r.pile, say)}</span>
                 </li>
               ))}
             </ul>
@@ -83,10 +86,11 @@ export function HuntSite({ hunt, band, variant = "host" }: {
 
 /** A thin line for the question screen: what the class holds, so the game is on screen while a question is open. */
 export function HuntRail({ hunt }: { hunt: ClassHunt }) {
+  const say = useSay();
   return (
     <div className="hunt-rail">
-      <span className="hunt-rail-label">The class holds</span>
-      <b className="hunt-rail-n">{fossils(hunt.total)}</b>
+      <span className="hunt-rail-label">{say("The class holds")}</span>
+      <b className="hunt-rail-n">{fossils(hunt.total, say)}</b>
     </div>
   );
 }

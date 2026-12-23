@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { FloatingInput } from "@/components/ui/FloatingField";
 import { api } from "@/lib/api";
+import { useSay } from "@/lib/say";
 import { standardCode, standardOk, STANDARD_MAX } from "@/lib/questionTypes";
 
 /**
@@ -27,6 +28,7 @@ export function StandardField({ value, grade, subject, onChange, label = "Standa
   onChange: (code: string | null) => void;
   label?: string;
 }) {
+  const say = useSay();
   const id = useId();
   const [text, setText] = useState(value ?? "");
   const [touched, setTouched] = useState(false);
@@ -51,17 +53,17 @@ export function StandardField({ value, grade, subject, onChange, label = "Standa
 
   return (
     <div className="field">
-      <FloatingInput id={id} label={label} type="text" className="standard-input" list={id + "-list"}
+      <FloatingInput id={id} label={say.known(label)} type="text" className="standard-input" list={id + "-list"}
                      maxLength={STANDARD_MAX} value={text} autoComplete="off" autoCapitalize="characters"
                      autoCorrect="off" spellCheck={false} aria-invalid={invalid} aria-describedby={id + "-hint"}
                      onChange={(e) => change(e.target.value)} onBlur={() => setTouched(true)} />
       <datalist id={id + "-list"}>
-        {suggestions.map((s) => <option key={s.source + s.code} value={s.code}>{s.description ?? (s.source === "school" ? "Used in your school" : "")}</option>)}
+        {suggestions.map((s) => <option key={s.source + s.code} value={s.code}>{say.known(s.description) ?? (s.source === "school" ? say("Used in your school") : "")}</option>)}
       </datalist>
       <p className={invalid ? "hint hint-danger" : "hint"} id={id + "-hint"} role={invalid ? "alert" : undefined}>
         {invalid
-          ? "A standard is 2 to " + STANDARD_MAX + " characters: letters, digits, dots and dashes, for example 3.NF.A.1."
-          : "Reports can group by this code. Suggestions come from your school's standard sets, the library and your own questions."}
+          ? say("A standard is 2 to {standard_max} characters: letters, digits, dots and dashes, for example 3.NF.A.1.", { standard_max: STANDARD_MAX })
+          : say("Reports can group by this code. Suggestions come from your school's standard sets, the library and your own questions.")}
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import { pageTag } from "./pageTag";
 import { english, type Say } from "./say";
 
 /**
@@ -195,7 +196,7 @@ export function afterStrikePick(now: PlayerStrike, ack: StrikeAck): PlayerStrike
 
 /** "10 blocks", "1 block". */
 export function blocks(n: number): string {
-  return `${n.toLocaleString()} ${n === 1 ? "block" : "blocks"}`;
+  return `${n.toLocaleString(pageTag())} ${n === 1 ? "block" : "blocks"}`;
 }
 
 /** The heading over a waiting pick. */

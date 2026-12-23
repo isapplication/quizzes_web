@@ -8,9 +8,10 @@ import { FloatingSelect } from "@/components/ui/FloatingField";
 
 /** The scene of a class's world: ground, sprouts, flowers, trees, a pond and birds, each stage adding to the last. */
 function IslandPicture({ level, label }: { level: number; label: string }) {
+  const say = useSay();
   const p = parts(level);
   return (
-    <svg viewBox="0 0 240 120" role="img" aria-label={label} style={{ width: "100%", maxWidth: 420, height: "auto" }}>
+    <svg viewBox="0 0 240 120" role="img" aria-label={say.known(label)} style={{ width: "100%", maxWidth: 420, height: "auto" }}>
       <rect width="240" height="120" fill="var(--tc, #eef6ff)" />
       <rect y="78" width="240" height="42" fill="var(--pc, #4a7c59)" opacity={0.85} />
       {p.pond && <ellipse cx="180" cy="100" rx="30" ry="9" fill="var(--sc, #3b82c4)" />}
@@ -32,9 +33,10 @@ function IslandPicture({ level, label }: { level: number; label: string }) {
  * the last. The same parts as the island, drawn our own way.
  */
 function ReefPicture({ level, label }: { level: number; label: string }) {
+  const say = useSay();
   const p = parts(level);
   return (
-    <svg viewBox="0 0 240 120" role="img" aria-label={label} style={{ width: "100%", maxWidth: 420, height: "auto" }}>
+    <svg viewBox="0 0 240 120" role="img" aria-label={say.known(label)} style={{ width: "100%", maxWidth: 420, height: "auto" }}>
       <rect width="240" height="120" fill="var(--sc, #3b82c4)" opacity={0.35} />
       <path d="M0 96 Q60 88 120 96 T240 94 V120 H0 Z" fill="var(--tc, #f2e3b3)" />
       {Array.from({ length: p.sprouts }, (_, i) => (
@@ -69,9 +71,10 @@ function ReefPicture({ level, label }: { level: number; label: string }) {
  * shooting star, each stage adding to the last.
  */
 function SkyPicture({ level, label }: { level: number; label: string }) {
+  const say = useSay();
   const p = parts(level);
   return (
-    <svg viewBox="0 0 240 120" role="img" aria-label={label} style={{ width: "100%", maxWidth: 420, height: "auto" }}>
+    <svg viewBox="0 0 240 120" role="img" aria-label={say.known(label)} style={{ width: "100%", maxWidth: 420, height: "auto" }}>
       <rect width="240" height="120" fill="var(--pc, #1d2b4f)" />
       <rect width="240" height="120" fill="#000" opacity={0.35} />
       <path d="M0 104 Q80 90 160 102 T240 100 V120 H0 Z" fill="var(--sc, #2a3d66)" />
@@ -92,9 +95,10 @@ function SkyPicture({ level, label }: { level: number; label: string }) {
 }
 
 function WorldPicture({ look, level, label }: { look: WorldLook; level: number; label: string }) {
-  if (look === "REEF") return <ReefPicture level={level} label={label} />;
-  if (look === "NIGHT_SKY") return <SkyPicture level={level} label={label} />;
-  return <IslandPicture level={level} label={label} />;
+  const say = useSay();
+  if (look === "REEF") return <ReefPicture level={level} label={say.known(label)} />;
+  if (look === "NIGHT_SKY") return <SkyPicture level={level} label={say.known(label)} />;
+  return <IslandPicture level={level} label={say.known(label)} />;
 }
 
 /**
@@ -132,17 +136,17 @@ export function ClassWorldCard({ classCode, singular = "Class world", plural = "
   if (!scenes || scenes.length === 0) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>{scenes.length === 1 ? singular : plural}</h2>
+      <h2 id={id}>{scenes.length === 1 ? say.known(singular) : say.known(plural)}</h2>
       {scenes.map((s) => (
         <div key={s.code} className="stack">
           <WorldPicture look={lookOf(s)} level={s.level} label={say("{name} world, stage {n} of 7: {stage}", { name: s.name, n: s.level, stage: say.known(s.stage) })} />
           {classCode && (
             <>
-              <FloatingSelect id={id + "-look"} label="Picture for this class" value={lookOf(s)}
+              <FloatingSelect id={id + "-look"} label={say("Picture for this class")} value={lookOf(s)}
                               onChange={(e) => void choose(e.target.value as WorldLook)}>
-                {WORLD_LOOKS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+                {WORLD_LOOKS.map((l) => <option key={l.value} value={l.value}>{say.known(l.label)}</option>)}
               </FloatingSelect>
-              {lookError && <p className="field-error" role="alert">{lookError}</p>}
+              {lookError && <p className="field-error" role="alert">{say.known(lookError)}</p>}
             </>
           )}
           <p>{worldLine(s, say)}</p>

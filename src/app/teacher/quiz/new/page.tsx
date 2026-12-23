@@ -9,6 +9,7 @@ import { api, ApiError } from "@/lib/api";
 import { SUBJECTS } from "@/lib/content";
 import type { MyCourses } from "@/lib/courses";
 import { GRADES } from "@/lib/school";
+import { useSay } from "@/lib/say";
 import { PageHeader } from "@/components/ui/States";
 
 export default function NewQuizPage() {
@@ -21,6 +22,7 @@ export default function NewQuizPage() {
 
 /** "Create a quiz": grade first, then course (from teacher's chosen courses), then the editor. */
 function NewQuiz() {
+  const say = useSay();
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [grade, setGrade] = useState(5);
@@ -62,30 +64,30 @@ function NewQuiz() {
 
   return (
     <div className="stack" style={{ maxWidth: 560 }}>
-      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title="Create a quiz" description="Give it a name; you add the questions next." />
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={say("Create a quiz")} description={say("Give it a name; you add the questions next.")} />
       <form className="card stack" onSubmit={(e) => { e.preventDefault(); create(); }}>
-        <FloatingInput id="nq-title" label="Title" type="text" required maxLength={120} value={title} autoFocus
+        <FloatingInput id="nq-title" label={say("Title")} type="text" required maxLength={120} value={title} autoFocus
                        onChange={(e) => setTitle(e.target.value)} />
-        <FloatingSelect id="nq-grade" label="Grade" value={grade} onChange={(e) => pickGrade(Number(e.target.value))}>
-          {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? "Kindergarten" : "Grade " + g}</option>)}
+        <FloatingSelect id="nq-grade" label={say("Grade")} value={grade} onChange={(e) => pickGrade(Number(e.target.value))}>
+          {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? say("Kindergarten") : say("Grade {g}", { g })}</option>)}
         </FloatingSelect>
         {courses.length > 0 ? (
-          <FloatingSelect id="nq-course" label="Course" value={courseId} onChange={(e) => pickCourse(e.target.value)}>
-            <option value="">Choose a course</option>
+          <FloatingSelect id="nq-course" label={say("Course")} value={courseId} onChange={(e) => pickCourse(e.target.value)}>
+            <option value="">{say("Choose a course")}</option>
             {courses.map((c) => <option key={c.courseId} value={c.courseId}>{c.name}</option>)}
           </FloatingSelect>
         ) : (
-          <FloatingSelect id="nq-subject" label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
-            {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+          <FloatingSelect id="nq-subject" label={say("Subject")} value={subject} onChange={(e) => setSubject(e.target.value)}>
+            {SUBJECTS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
           </FloatingSelect>
         )}
-        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
         <div className="row">
           <button className="btn btn-primary" type="submit" disabled={busy || !title.trim()}>
-            {busy ? "Creating…" : "Create and add questions"}
+            {busy ? say("Creating…") : say("Create and add questions")}
           </button>
-          <Link className="btn btn-light" href="/teacher/quiz/import">Import a PowerPoint deck</Link>
-          <Link className="btn btn-light" href="/teacher/quiz/import-sheet">Import from a spreadsheet</Link>
+          <Link className="btn btn-light" href="/teacher/quiz/import">{say("Import a PowerPoint deck")}</Link>
+          <Link className="btn btn-light" href="/teacher/quiz/import-sheet">{say("Import from a spreadsheet")}</Link>
         </div>
       </form>
     </div>

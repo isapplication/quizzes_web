@@ -88,10 +88,10 @@ export function OrderList({ items, solution = null, done = false, busy, onSubmit
           );
         })}
       </ol>
-      <p className="sr-only" aria-live="polite">{said}</p>
+      <p className="sr-only" aria-live="polite">{say.known(said)}</p>
       {!done && (
         <button type="submit" className="btn btn-primary activity-check" disabled={busy}>
-          {busy ? busyLabel ?? say("Checking…") : submitLabel ?? say("Check my order")}
+          {busy ? say.known(busyLabel) ?? say("Checking…") : say.known(submitLabel) ?? say("Check my order")}
         </button>
       )}
     </form>

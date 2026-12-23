@@ -1,5 +1,6 @@
 "use client";
 
+import { pageTag } from "@/lib/pageTag";
 import Link from "next/link";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { useCallback, useEffect, useState } from "react";
@@ -8,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/u
 import { api, ApiError } from "@/lib/api";
 import type { QuizSummary } from "@/lib/content";
 import type { StudentQuestion } from "@/lib/studentQuestions";
+import { useSay } from "@/lib/say";
 import { MessageCircleQuestion } from "lucide-react";
 
 const MAX_REASON = 200;
@@ -22,6 +24,7 @@ export default function StudentQuestionsPage() {
 }
 
 function StudentQuestions() {
+  const say = useSay();
   const [waiting, setWaiting] = useState<StudentQuestion[] | null>(null);
   const [quizzes, setQuizzes] = useState<QuizSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -65,27 +68,24 @@ function StudentQuestions() {
   return (
     <div className="stack">
       <PageHeader
-        title="Questions from students"
-        description="Questions your students wrote. Approving one adds it to a quiz of yours, where you can edit it before publishing."
+        title={say("Questions from students")}
+        description={say("Questions your students wrote. Approving one adds it to a quiz of yours, where you can edit it before publishing.")}
       />
 
-      {error && <ErrorState message={error} onRetry={() => void load()} />}
+      {error && <ErrorState message={say.known(error)} onRetry={() => void load()} />}
       <div role="status" aria-live="polite">
-        {done && <span className="alert alert-success" style={{ display: "block" }}>{done}</span>}
+        {done && <span className="alert alert-success" style={{ display: "block" }}>{say.known(done)}</span>}
       </div>
 
-      {!waiting && <LoadingState rows={3} label="Loading questions from students" />}
+      {!waiting && <LoadingState rows={3} label={say("Loading questions from students")} />}
 
       {waiting && waiting.length === 0 && !error && (
-        <EmptyState icon={MessageCircleQuestion} title="Nothing waiting">
-          Questions your students write appear here. Ask your class to open &ldquo;Write a question&rdquo;.
-        </EmptyState>
+        <EmptyState icon={MessageCircleQuestion} title={say("Nothing waiting")}>{say("Questions your students write appear here. Ask your class to open “Write a question”.")}</EmptyState>
       )}
 
       {waiting && waiting.length > 0 && quizzes && quizzes.length === 0 && (
         <p className="alert alert-warning">
-          You need a quiz of your own before you can approve a question.{" "}
-          <Link href="/home">Make one on your home page</Link>, then come back.
+          {say.parts("You need a quiz of your own before you can approve a question. {link}, then come back.", { link: <Link href="/home">{say("Make one on your home page")}</Link> })}
         </p>
       )}
 
@@ -114,6 +114,7 @@ function Waiting({ question, quizzes, busy, onApprove, onReject }: {
   onApprove: (quizId: string) => void;
   onReject: (reason: string) => void;
 }) {
+  const say = useSay();
   const [quizId, setQuizId] = useState("");
   const [reason, setReason] = useState("");
   const chosen = quizId || quizzes[0]?.quizId || "";
@@ -122,32 +123,31 @@ function Waiting({ question, quizzes, busy, onApprove, onReject }: {
     <section className="card stack">
       <div>
         <span className="chip">{question.studentName}</span>{" "}
-        <span className="muted">sent {new Date(question.createdAt).toLocaleDateString()}</span>
-        <h2 style={{ marginTop: 6 }}>{question.text}</h2>
+        <span className="muted">{say("sent {createdAt}", { createdAt: new Date(question.createdAt).toLocaleDateString(pageTag()) })}</span>
+        <h2 style={{ marginTop: 6 }}><bdi>{question.text}</bdi></h2>
       </div>
 
       <ol style={{ margin: 0, paddingInlineStart: 20 }}>
         {question.choices.map((choice, i) => (
           <li key={i}>
             {choice}
-            {i === question.correctIndex && <> — <strong>marked right</strong></>}
+            {i === question.correctIndex && <> — <strong>{say("marked right")}</strong></>}
           </li>
         ))}
       </ol>
 
-      {question.explanation && <p className="muted" style={{ margin: 0 }}>Why: {question.explanation}</p>}
+      {question.explanation && <p className="muted" style={{ margin: 0 }}>{say("Why: {explanation}", { explanation: question.explanation })}</p>}
 
-      <FloatingSelect id={"quiz-" + question.id} label="Add it to" value={chosen}
+      <FloatingSelect id={"quiz-" + question.id} label={say("Add it to")} value={chosen}
                       disabled={quizzes.length === 0 || busy} onChange={(e) => setQuizId(e.target.value)}>
         {quizzes.map((quiz) => (
           <option key={quiz.quizId} value={quiz.quizId}>
-            {quiz.title} ({quiz.questionCount} questions)
-          </option>
+            {say("{title} ({questionCount} questions)", { title: quiz.title, questionCount: quiz.questionCount })}</option>
         ))}
       </FloatingSelect>
 
       <FloatingInput id={"reason-" + question.id}
-                     label="Why not, if you turn it down (you can leave this blank)"
+                     label={say("Why not, if you turn it down (you can leave this blank)")}
                      type="text" maxLength={MAX_REASON} value={reason} disabled={busy}
                      onChange={(e) => setReason(e.target.value)} />
 
@@ -158,11 +158,9 @@ function Waiting({ question, quizzes, busy, onApprove, onReject }: {
           disabled={busy || chosen === ""}
           onClick={() => onApprove(chosen)}
         >
-          {busy ? "Saving…" : "Approve and add"}
+          {busy ? say("Saving…") : say("Approve and add")}
         </button>
-        <button type="button" className="btn btn-light" disabled={busy} onClick={() => onReject(reason)}>
-          Don&apos;t use it
-        </button>
+        <button type="button" className="btn btn-light" disabled={busy} onClick={() => onReject(reason)}>{say("Don't use it")}</button>
       </div>
     </section>
   );

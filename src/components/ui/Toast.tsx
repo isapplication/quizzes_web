@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleCheck, X } from "lucide-react";
+import { useSay } from "@/lib/say";
 import { useEffect, useRef, useState } from "react";
 
 const TOAST_EVENT = "quiz:toast";
@@ -21,6 +22,7 @@ type Item = { id: number; message: string };
  * (modern-web-guidance: persistent-toast-notifications). Mounted once, by AppFrame.
  */
 export function Toaster() {
+  const say = useSay();
   const [items, setItems] = useState<Item[]>([]);
   const next = useRef(1);
 
@@ -37,7 +39,7 @@ export function Toaster() {
   const remove = (id: number) => setItems((list) => list.filter((i) => i.id !== id));
 
   return (
-    <div role="region" aria-label="Notifications" className="toasts">
+    <div role="region" aria-label={say("Notifications")} className="toasts">
       {items.map((item) => <ToastItem key={item.id} item={item} onGone={() => remove(item.id)} />)}
       <div className="sr-only" aria-live="polite" id="toast-announcer" />
     </div>
@@ -45,6 +47,7 @@ export function Toaster() {
 }
 
 function ToastItem({ item, onGone }: { item: Item; onGone: () => void }) {
+  const say = useSay();
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -67,8 +70,8 @@ function ToastItem({ item, onGone }: { item: Item; onGone: () => void }) {
   return (
     <div ref={ref} popover="manual" className="toast">
       <CircleCheck aria-hidden="true" />
-      <span>{item.message}</span>
-      <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Close notification"
+      <span>{say.known(item.message)}</span>
+      <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label={say("Close notification")}
               onClick={() => { ref.current?.hidePopover(); setTimeout(onGone, 250); }}>
         <X aria-hidden="true" />
       </button>

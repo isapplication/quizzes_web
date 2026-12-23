@@ -1,4 +1,5 @@
 /** Assignments: a quiz done at each student's own pace, by link or for a class (starter-library plan, Step 3a). */
+import { pageTag } from "./pageTag";
 import { english, type Say } from "./say";
 import type { ReportQuestion } from "@/components/QuestionResult";
 import type { ArcadeTurn, ArcadeWorld, Game } from "@/lib/arcade";
@@ -352,7 +353,7 @@ export function dueSoonText(a: { dueAt: string | null; dueSoon?: boolean; status
 
 /** "Tue 4 Nov, 15:00" in the viewer's own time zone. */
 export function whenText(iso: string, say: Say = english): string {
-  return new Date(iso).toLocaleString(say.tag, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleString(say.tag ?? pageTag(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 /** "Due Tue 4 Nov, 15:00" in the viewer's own time zone, or null. */

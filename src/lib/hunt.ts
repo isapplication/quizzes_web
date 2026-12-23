@@ -1,3 +1,4 @@
+import { pageTag } from "./pageTag";
 import { english, type Say } from "./say";
 
 /**
@@ -354,12 +355,12 @@ export function afterHuntReveal(now: PlayerHunt, reveal: HuntReveal): PlayerHunt
 
 /** "25 fossils", "1 fossil". */
 export function fossils(n: number, say: Say = english): string {
-  return say(n === 1 ? "{n} fossil" : "{n} fossils", { n: n.toLocaleString() });
+  return say(n === 1 ? "{n} fossil" : "{n} fossils", { n: n.toLocaleString(pageTag()) });
 }
 
 /** "3 digs", "1 dig". */
 export function digsText(n: number, say: Say = english): string {
-  return say(n === 1 ? "{n} dig" : "{n} digs", { n: n.toLocaleString() });
+  return say(n === 1 ? "{n} dig" : "{n} digs", { n: n.toLocaleString(pageTag()) });
 }
 
 /** What a player holds, for the bar at the top of their screen: "120 fossils". */
@@ -445,7 +446,7 @@ export function standingGuess(guess: HuntGuess | null, say: Say = english): stri
 /** A Trickster's painted fossils so far. They wait for the reveal, and are not part of the holding yet. */
 export function paintedLine(h: Pick<PlayerHunt, "card" | "painted">, say: Say = english): string | null {
   if (h.card !== "TRICKSTER") return null;
-  return h.painted > 0 ? say("Painted fossils set aside so far: {n}. They wait for the reveal.", { n: h.painted.toLocaleString() })
+  return h.painted > 0 ? say("Painted fossils set aside so far: {n}. They wait for the reveal.", { n: h.painted.toLocaleString(pageTag()) })
     : say("No painted fossils set aside yet.");
 }
 
@@ -491,11 +492,11 @@ export function guessesLine(r: HuntReveal, say: Say = english): string {
   if (r.guesses === 0) return say("Nobody made a guess this round.");
   const one = r.guesses === 1;
   return say(r.tricksters.length > 1 ? (one ? "{n} of {total} guess found a Trickster." : "{n} of {total} guesses found a Trickster.")
-    : one ? "{n} of {total} guess found it." : "{n} of {total} guesses found it.", { n: r.right.toLocaleString(), total: r.guesses.toLocaleString() });
+    : one ? "{n} of {total} guess found it." : "{n} of {total} guesses found it.", { n: r.right.toLocaleString(pageTag()), total: r.guesses.toLocaleString(pageTag()) });
 }
 
 function paintWords(painted: number | null, say: Say = english): string {
-  return painted === null ? say("painted fossils") : say(painted === 1 ? "{n} painted fossil" : "{n} painted fossils", { n: painted.toLocaleString() });
+  return painted === null ? say("painted fossils") : say(painted === 1 ? "{n} painted fossil" : "{n} painted fossils", { n: painted.toLocaleString(pageTag()) });
 }
 
 /**
@@ -516,9 +517,9 @@ export function tricksterOutcome(t: RevealedTrickster, several: boolean, say: Sa
 }
 
 /** Every line of the reveal the class sees, in reading order. */
-export function revealLines(r: HuntReveal): string[] {
+export function revealLines(r: HuntReveal, say: Say = english): string[] {
   const several = r.tricksters.length > 1;
-  return [revealTitle(r), guessesLine(r), ...r.tricksters.map((t) => tricksterOutcome(t, several))];
+  return [revealTitle(r, say), guessesLine(r, say), ...r.tricksters.map((t) => tricksterOutcome(t, several, say))];
 }
 
 /** Was this device's own dinosaur a Trickster that was found? */
@@ -572,13 +573,13 @@ export function huntPicksInAll(h: ClassHunt): number {
 /** "12 of 20", or that there are none. */
 export function picksMade(h: ClassHunt): string {
   const all = huntPicksInAll(h);
-  return all === 0 ? "None this question" : `${h.opened.toLocaleString()} of ${all.toLocaleString()}`;
+  return all === 0 ? "None this question" : `${h.opened.toLocaleString(pageTag())} of ${all.toLocaleString(pageTag())}`;
 }
 
 /** "Picks made 12 of 20", for the pill beside the question number. */
 export function huntPicksText(h: ClassHunt): string {
   const all = huntPicksInAll(h);
-  return all === 0 ? "No picks this question" : `Picks made ${h.opened.toLocaleString()} of ${all.toLocaleString()}`;
+  return all === 0 ? "No picks this question" : `Picks made ${h.opened.toLocaleString(pageTag())} of ${all.toLocaleString(pageTag())}`;
 }
 
 /**
@@ -625,8 +626,8 @@ export function siteAnnouncement(h: ClassHunt): string {
   if (h.revealed && h.reveal) return revealLines(h.reveal).join(" ");
   const all = huntPicksInAll(h);
   if (all === 0) return `No picks this question. The class holds ${fossils(h.total)}.`;
-  if (h.waiting > 0) return `${all.toLocaleString()} ${all === 1 ? "pick" : "picks"} to make.`;
-  return `All ${all.toLocaleString()} ${all === 1 ? "pick is" : "picks are"} in. The dig site is up to date. The class holds ${fossils(h.total)}.`;
+  if (h.waiting > 0) return `${all.toLocaleString(pageTag())} ${all === 1 ? "pick" : "picks"} to make.`;
+  return `All ${all.toLocaleString(pageTag())} ${all === 1 ? "pick is" : "picks are"} in. The dig site is up to date. The class holds ${fossils(h.total)}.`;
 }
 
 /** The end of the game: what the class holds between them. */

@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { aiEnabled, aiOffMessage } from "@/lib/aiSettings";
 import { useAiStatus } from "@/components/AiOffNotice";
+import { useSay } from "@/lib/say";
 import { ReteachStarted, studioRunLink } from "@/lib/reports";
 
 /**
@@ -22,6 +23,7 @@ export function AiReteachButton({ path, hard, onError, className = "btn btn-ligh
   onError: (message: string) => void;
   className?: string;
 }) {
+  const say = useSay();
   const router = useRouter();
   const offId = useId();
   const status = useAiStatus();
@@ -34,7 +36,7 @@ export function AiReteachButton({ path, hard, onError, className = "btn btn-ligh
       const run = await api<ReteachStarted>(path, { method: "POST" });
       router.push(studioRunLink(run.runId));
     } catch (e) {
-      onError(e instanceof ApiError ? e.message : "AI Studio could not start the re-teach quiz. Please try again.");
+      onError(e instanceof ApiError ? e.message : say("AI Studio could not start the re-teach quiz. Please try again."));
       setBusy(false);
     }
   }
@@ -42,10 +44,10 @@ export function AiReteachButton({ path, hard, onError, className = "btn btn-ligh
   if (off && status) {
     return (
       <>
-        <button type="button" className={className} disabled aria-describedby={offId}>Re-teach with AI</button>
+        <button type="button" className={className} disabled aria-describedby={offId}>{say("Re-teach with AI")}</button>
         <span id={offId} className="hint ai-off-inline">
-          {aiOffMessage(status)}
-          {status.canManage && <> <Link href="/admin/ai">Open AI settings</Link></>}
+          {say.known(aiOffMessage(status))}
+          {status.canManage && <> <Link href="/admin/ai">{say("Open AI settings")}</Link></>}
         </span>
       </>
     );
@@ -53,8 +55,8 @@ export function AiReteachButton({ path, hard, onError, className = "btn btn-ligh
 
   return (
     <button type="button" className={className} onClick={start} disabled={busy || hard === 0}
-            title={hard === 0 ? "No question was under 35% right." : "AI drafts new questions like the hard ones, for you to review in AI Studio."}>
-      {busy ? "Starting…" : "Re-teach with AI"}
+            title={hard === 0 ? say("No question was under 35% right.") : say("AI drafts new questions like the hard ones, for you to review in AI Studio.")}>
+      {busy ? say("Starting…") : say("Re-teach with AI")}
     </button>
   );
 }

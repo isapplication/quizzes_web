@@ -21,6 +21,7 @@ const pct = (v: number) => Math.round(v * 100);
 
 /** The image box keeps the picture's proportions, so a share of its width and height is a place on the picture. */
 export function ImageBox({ image, children }: { image: QuestionImage; children?: ReactNode }) {
+  const say = useSay();
   const ratio = image.width && image.height ? `${image.width} / ${image.height}` : undefined;
   return (
     <div className="qimg" style={ratio ? { aspectRatio: ratio } : undefined}>
@@ -29,7 +30,7 @@ export function ImageBox({ image, children }: { image: QuestionImage; children?:
         <img src={image.url} alt={image.alt} draggable={false} />
       ) : (
         // Removed by its teacher (decision O3): the place stays, with its words.
-        <span className="picture-removed"><span className="picture-removed-label">{PICTURE_REMOVED}</span>
+        <span className="picture-removed"><span className="picture-removed-label">{say.known(PICTURE_REMOVED)}</span>
           <span className="picture-removed-alt">{image.alt}</span></span>
       )}
       {children}
@@ -144,7 +145,7 @@ export function PinForm({ image, onSubmit, busy = false, variant, submitLabel }:
         </ImageBox>
       </div>
       <button type="submit" className={submitClass(variant)} disabled={busy || !pin}>
-        {busy ? say("Sending…") : pin ? submitLabel ?? say("Submit my pin") : say("Place your pin first")}
+        {busy ? say("Sending…") : pin ? say.known(submitLabel) ?? say("Submit my pin") : say("Place your pin first")}
       </button>
     </form>
   );
@@ -161,6 +162,7 @@ export function PinResults({ image, areas = [], points = [], answered, inside }:
   answered: number;
   inside?: number;
 }) {
+  const say = useSay();
   const aspect = aspectOf(image);
   return (
     <figure className="qimg-figure">
@@ -172,8 +174,8 @@ export function PinResults({ image, areas = [], points = [], answered, inside }:
       </ImageBox>
       <figcaption className="qimg-note">
         {inside !== undefined
-          ? `${inside} of ${answered} pinned inside the right ${areas.length === 1 ? "area" : "areas"}.`
-          : `${answered} ${answered === 1 ? "pin" : "pins"} dropped.`}
+          ? say(areas.length === 1 ? "{inside} of {answered} pinned inside the right area." : "{inside} of {answered} pinned inside the right areas.", { inside, answered })
+          : say(answered === 1 ? "{n} pin dropped." : "{n} pins dropped.", { n: answered })}
       </figcaption>
     </figure>
   );
@@ -185,6 +187,7 @@ export function PinResults({ image, areas = [], points = [], answered, inside }:
  * picture's proportions, as players' pins are.
  */
 export function AreaEditor({ image, areas, onChange }: { image: QuestionImage; areas: PinArea[]; onChange: (areas: PinArea[]) => void }) {
+  const say = useSay();
   const box = useRef<HTMLDivElement | null>(null);
   const aspect = aspectOf(image);
   const [active, setActive] = useState<number | null>(null);
@@ -211,7 +214,7 @@ export function AreaEditor({ image, areas, onChange }: { image: QuestionImage; a
           {areas.map((a, i) => (
             <button key={i} type="button" className={"qimg-handle" + (active === i ? " dragging" : "")}
                     style={{ left: a.x * 100 + "%", top: a.y * 100 + "%" }}
-                    aria-label={`Right area ${i + 1}: drag or use the arrow keys to move, or use its number fields`}
+                    aria-label={say("Right area {n}: drag or use the arrow keys to move, or use its number fields", { n: i + 1 })}
                     onKeyDown={(e) => { const p = nudge(e.key, e.shiftKey, a); if (p) { e.preventDefault(); set(i, p); } }}
                     onPointerDown={(e) => { if (e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); setActive(i); } }}
                     onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) { const p = at(e); if (p) set(i, p); } }}
@@ -220,22 +223,21 @@ export function AreaEditor({ image, areas, onChange }: { image: QuestionImage; a
         </ImageBox>
       </div>
       <p className="hint" style={{ margin: 0 }}>
-        {areas.length < LIMITS.maxAreas ? "Click the picture to add a right area (up to 3)." : "Three areas: remove one to add another."}
-        {" "}A pin inside any of them is right.
-      </p>
+        {areas.length < LIMITS.maxAreas ? say("Click the picture to add a right area (up to 3).") : say("Three areas: remove one to add another.")}
+        {" "}{say("A pin inside any of them is right.")}</p>
       {areas.length < LIMITS.maxAreas && (
         <div className="row">
           <button type="button" className="btn btn-light btn-sm"
-                  onClick={() => onChange([...areas, { ...middleSpot(areas.length), r: 0.08 }])}>Add a right area in the middle</button>
+                  onClick={() => onChange([...areas, { ...middleSpot(areas.length), r: 0.08 }])}>{say("Add a right area in the middle")}</button>
         </div>
       )}
       {areas.map((a, i) => (
         <fieldset key={i} className="area-fields">
-          <legend>Right area {i + 1}</legend>
-          <AreaNumber label="Across (%)" value={a.x} onChange={(v) => set(i, { x: v })} />
-          <AreaNumber label="Down (%)" value={a.y} onChange={(v) => set(i, { y: v })} />
-          <AreaNumber label="Size (% of width)" value={a.r} min={0.01} max={0.5} onChange={(v) => set(i, { r: v })} />
-          <button type="button" className="btn btn-light" onClick={() => onChange(areas.filter((_, k) => k !== i))}>Remove</button>
+          <legend>{say("Right area {n}", { n: i + 1 })}</legend>
+          <AreaNumber label={say("Across (%)")} value={a.x} onChange={(v) => set(i, { x: v })} />
+          <AreaNumber label={say("Down (%)")} value={a.y} onChange={(v) => set(i, { y: v })} />
+          <AreaNumber label={say("Size (% of width)")} value={a.r} min={0.01} max={0.5} onChange={(v) => set(i, { r: v })} />
+          <button type="button" className="btn btn-light" onClick={() => onChange(areas.filter((_, k) => k !== i))}>{say("Remove")}</button>
         </fieldset>
       ))}
     </div>
@@ -243,10 +245,11 @@ export function AreaEditor({ image, areas, onChange }: { image: QuestionImage; a
 }
 
 function AreaNumber({ label, value, onChange, min = 0, max = 1 }: { label: string; value: number; onChange: (v: number) => void; min?: number; max?: number }) {
+  const say = useSay();
   const id = useId();
   return (
     <span className="field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{say.known(label)}</label>
       <input id={id} type="number" min={min * 100} max={max * 100} step={1} value={Math.round(value * 100)}
              onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) onChange(Math.max(min, Math.min(max, v / 100))); }} />
     </span>

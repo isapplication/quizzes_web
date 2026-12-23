@@ -92,7 +92,7 @@ function ChangePassword() {
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
           <span>{say("Show passwords")}</span>
         </label>
-        {error && <div className="alert alert-danger" role="alert"><CircleAlert aria-hidden="true" /><span>{error}</span></div>}
+        {error && <div className="alert alert-danger" role="alert"><CircleAlert aria-hidden="true" /><span>{say.known(error)}</span></div>}
         <div className="row">
           <button className="btn btn-primary" type="submit" disabled={busy || (!account && !current) || next.length < 8 || !again}>
             {busy ? say("Saving…") : say("Save new password")}

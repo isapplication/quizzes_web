@@ -1,5 +1,6 @@
 "use client";
 
+import { pageTag } from "@/lib/pageTag";
 import { Check, Sparkles, X } from "lucide-react";
 import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -19,6 +20,7 @@ import { useMe } from "@/lib/me";
 import { aiEnabled, aiName, type AiStatus, sourceAllowed, visibleSources } from "@/lib/aiSettings";
 import { AiOffNotice } from "@/components/AiOffNotice";
 import { EmptyState, PageHeader } from "@/components/ui/States";
+import { useSay } from "@/lib/say";
 import { changeType, keyText, missing, QTYPE_HINT, QTYPE_LABEL, type QType, scored } from "@/lib/questionTypes";
 
 interface Draft {
@@ -63,6 +65,7 @@ export default function StudioPage() {
 }
 
 function Studio() {
+  const say = useSay();
   const router = useRouter();
   const params = useSearchParams();
   const me = useMe();
@@ -302,180 +305,170 @@ function Studio() {
 
   return (
     <div className="stack">
-      <PageHeader title="AI Studio" description={<>
-        Draft a quiz or a lesson from a topic or your own material. Every question is checked twice before you see it,
-        and nothing is published until you approve it.
-      </>} />
+      <PageHeader title={say("AI Studio")} description={<>{say("Draft a quiz or a lesson from a topic or your own material. Every question is checked twice before you see it, and nothing is published until you approve it.")}</>} />
       {status && off && <AiOffNotice status={status} id={id + "-off"} />}
-      {status?.notice && !off && <div className="alert alert-warning">{status.notice}</div>}
+      {status?.notice && !off && <div className="alert alert-warning">{say.known(status.notice)}</div>}
 
       <div className="studio-layout">
       <form className="card stack" onSubmit={start} noValidate>
         <fieldset className="studio-choice">
-          <legend>What to draft</legend>
+          <legend>{say("What to draft")}</legend>
           <label className="check">
             <input type="radio" name="kind" value="QUIZ" checked={kind === "QUIZ"} onChange={() => setKind("QUIZ")} />
-            <span>A quiz <span className="muted">questions only</span></span>
+            <span>{say("A quiz")}{" "}<span className="muted">{say("questions only")}</span></span>
           </label>
           <label className="check">
             <input type="radio" name="kind" value="LESSON" checked={kind === "LESSON"} onChange={() => setKind("LESSON")} />
-            <span>A lesson <span className="muted">slides that teach, and questions that check</span></span>
+            <span>{say("A lesson")}{" "}<span className="muted">{say("slides that teach, and questions that check")}</span></span>
           </label>
         </fieldset>
 
         <fieldset className="studio-choice">
-          <legend>Draft from</legend>
+          <legend>{say("Draft from")}</legend>
           {visibleSources(SOURCES, status).map((s) => (
             <label key={s.kind} className="check">
               <input type="radio" name="source" value={s.kind} checked={sourceKind === s.kind}
                      aria-describedby={id + "-src-" + s.kind}
                      onChange={() => { setSourceKind(s.kind); setFiles([]); setError(null); }} />
-              <span>{s.label} <span className="muted" id={id + "-src-" + s.kind}>{s.hint}</span></span>
+              <span>{say.known(s.label)} <span className="muted" id={id + "-src-" + s.kind}>{say.known(s.hint)}</span></span>
             </label>
           ))}
         </fieldset>
 
         {sourceKind === "TEXT" && (
           <div className="field">
-            <FloatingTextarea id={id + "-text"} label="Text to draft from" rows={8} maxLength={20_000} value={text}
+            <FloatingTextarea id={id + "-text"} label={say("Text to draft from")} rows={8} maxLength={20_000} value={text}
                               aria-describedby={id + "-text-hint"} onChange={(e) => setText(e.target.value)} />
-            <p className="hint" id={id + "-text-hint"}>{text.trim().length.toLocaleString()} / 20,000 characters</p>
+            <p className="hint" id={id + "-text-hint"}>{say("{n} / 20,000 characters", { n: text.trim().length.toLocaleString(pageTag()) })}</p>
           </div>
         )}
         {sourceKind === "WIKIPEDIA" && (
           <div className="field">
-            <FloatingInput id={id + "-wiki"} label="Wikipedia article" type="text" maxLength={500} value={wikipedia}
+            <FloatingInput id={id + "-wiki"} label={say("Wikipedia article")} type="text" maxLength={500} value={wikipedia}
                            autoCorrect="off" autoCapitalize="off" spellCheck={false}
                            onChange={(e) => setWikipedia(e.target.value)} />
           </div>
         )}
         {(sourceKind === "PDF" || sourceKind === "PHOTOS") && (
           <div className="field">
-            <label htmlFor={id + "-files"}>{sourceKind === "PDF" ? "PDF" : "Photos of notes"}</label>
+            <label htmlFor={id + "-files"}>{sourceKind === "PDF" ? say("PDF") : say("Photos of notes")}</label>
             <input id={id + "-files"} type="file" multiple={sourceKind === "PHOTOS"} aria-describedby={id + "-files-hint"}
                    accept={sourceKind === "PDF" ? "application/pdf,.pdf" : "image/jpeg,image/png"}
                    onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
-            <p className="hint" id={id + "-files-hint"}>IS Quiz reads the file for this draft only and doesn&apos;t keep it.</p>
+            <p className="hint" id={id + "-files-hint"}>{say("IS Quiz reads the file for this draft only and doesn't keep it.")}</p>
           </div>
         )}
         <div className="field">
-          <FloatingTextarea id={id + "-topic"} label={sourceKind === "TOPIC" ? "Topic" : "What to focus on (optional)"}
+          <FloatingTextarea id={id + "-topic"} label={sourceKind === "TOPIC" ? say("Topic") : say("What to focus on (optional)")}
                             rows={2} maxLength={300} value={topic} onChange={(e) => setTopic(e.target.value)} />
         </div>
 
         <div className="row" style={{ flexWrap: "wrap" }}>
-          <label htmlFor={id + "-grade"}>Grade</label>
+          <label htmlFor={id + "-grade"}>{say("Grade")}</label>
           <select id={id + "-grade"} value={grade} onChange={(e) => pickGrade(Number(e.target.value))}>
-            {Array.from({ length: 13 }, (_, g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
+            {Array.from({ length: 13 }, (_, g) => <option key={g} value={g}>{say.known(gradeLabel(g, say))}</option>)}
           </select>
           {gradeCourses.length > 0 ? (
             <>
-              <label htmlFor={id + "-course"}>Course</label>
+              <label htmlFor={id + "-course"}>{say("Course")}</label>
               <select id={id + "-course"} value={courseId} onChange={(e) => pickCourse(e.target.value)}>
-                <option value="">Choose a course</option>
+                <option value="">{say("Choose a course")}</option>
                 {gradeCourses.map((c) => <option key={c.courseId} value={c.courseId}>{c.name}</option>)}
               </select>
             </>
           ) : (
             <>
-              <label htmlFor={id + "-subject"}>Subject</label>
+              <label htmlFor={id + "-subject"}>{say("Subject")}</label>
               <select id={id + "-subject"} value={subject} onChange={(e) => setSubject(e.target.value)}>
-                {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+                {SUBJECTS.map((s) => <option key={s}>{say.known(s)}</option>)}
               </select>
             </>
           )}
-          <label htmlFor={id + "-count"}>{kind === "LESSON" ? "Slides and questions" : "Questions"}</label>
+          <label htmlFor={id + "-count"}>{kind === "LESSON" ? say("Slides and questions") : say("Questions")}</label>
           <select id={id + "-count"} value={count} onChange={(e) => setCount(Number(e.target.value))}>
             {COUNTS.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           {me.classes.length > 0 && (
             <>
-              <label htmlFor={id + "-class"}>For</label>
+              <label htmlFor={id + "-class"}>{say("For")}</label>
               <select id={id + "-class"} value={classCode} onChange={(e) => setClassCode(e.target.value)}>
-                <option value="">My workspace</option>
-                {me.classes.map((c) => <option key={c} value={c}>Class {c}</option>)}
+                <option value="">{say("My workspace")}</option>
+                {me.classes.map((c) => <option key={c} value={c}>{say("Class {c}", { c })}</option>)}
               </select>
             </>
           )}
         </div>
         {(subject === "Math" || subject === "Science") && (
           <p className="hint" style={{ margin: 0 }}>
-            {subject} questions that need working out get a worked solution too. Students see it only after they answer.
-          </p>
+            {say("{subject} questions that need working out get a worked solution too. Students see it only after they answer.", { subject: say.known(subject) })}</p>
         )}
 
         <fieldset className="type-pick">
-          <legend>{kind === "LESSON" ? "Kinds of question in the lesson" : "Question types"}</legend>
+          <legend>{kind === "LESSON" ? say("Kinds of question in the lesson") : say("Question types")}</legend>
           <div className="type-pick-options">
             {WRITABLE.map((t) => (
-              <label key={t} title={QTYPE_HINT[t]}>
+              <label key={t} title={say.known(QTYPE_HINT[t])}>
                 <input type="checkbox" name="types" value={t} checked={types.includes(t)}
                        onChange={(e) => setTypes((now) => e.target.checked ? WRITABLE.filter((x) => x === t || now.includes(x))
                          : now.filter((x) => x !== t))} />
-                {QTYPE_LABEL[t]}
+                {say.known(QTYPE_LABEL[t])}
               </label>
             ))}
           </div>
           <p className="hint" id={id + "-types-hint"}>
-            {types.length === 0 ? "Pick at least one type." : aiName(status) + " mixes the types you pick. A poll has no right answer, "
-              + "so it gets the format check only."}{kind === "LESSON" && " The lesson adds slides between the questions."}
+            {types.length === 0 ? say("Pick at least one type.") : say("{status} mixes the types you pick. A poll has no right answer, so it gets the format check only.", { status: say.known(aiName(status)) })}{kind === "LESSON" && " " + say("The lesson adds slides between the questions.")}
           </p>
         </fieldset>
 
         {estimate && (
-          <p className={"studio-estimate" + (overAllowance(estimate) ? " over" : "")} role="status">{estimateText(estimate)}</p>
+          <p className={"studio-estimate" + (overAllowance(estimate) ? " over" : "")} role="status">{say.known(estimateText(estimate))}</p>
         )}
         <div className="row">
           <span className="spacer" />
           <button className="btn btn-primary" type="submit" disabled={busy || off}
                   aria-describedby={off ? id + "-off" : id + "-types-hint"}>
-            {busy && !run ? "Starting…" : kind === "LESSON" ? `Draft a lesson of ${count}` : `Draft ${count} questions`}
+            {busy && !run ? say("Starting…") : kind === "LESSON" ? say("Draft a lesson of {count}", { count }) : say("Draft {count} questions", { count })}
           </button>
         </div>
         {status && !off && status.model && (
           <p className="muted">
-            {status.providerName ? status.providerName + " · " : ""}Model: {status.model} · prompt {status.promptVersion}
+            {status.providerName ? status.providerName + " · " : ""}{say("Model: {model} · prompt {promptVersion}", { model: status.model, promptVersion: status.promptVersion })}
           </p>
         )}
       </form>
 
       <div className="studio-output stack" aria-live="polite">
       {!error && !working && !(run && run.received > 0) && run?.status !== "FAILED" && (
-        <EmptyState icon={Sparkles} title="Your drafts appear here">
-          Choose what to draft, then start. Questions that fail a check are dropped, so you only review good ones.
-        </EmptyState>
+        <EmptyState icon={Sparkles} title={say("Your drafts appear here")}>{say("Choose what to draft, then start. Questions that fail a check are dropped, so you only review good ones.")}</EmptyState>
       )}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {working && (
         <div className="alert" role="status">
-          {run.status === "DRAFTING" ? aiName(status) + " is drafting…" : "Checking each draft: format, then answering it without the key…"}
+          {run.status === "DRAFTING" ? say("{status} is drafting…", { status: say.known(aiName(status)) }) : say("Checking each draft: format, then answering it without the key…")}
         </div>
       )}
-      {run?.status === "FAILED" && <div className="alert alert-danger">{run.errorMessage}</div>}
+      {run?.status === "FAILED" && <div className="alert alert-danger">{say.known(run.errorMessage)}</div>}
       {run?.kind === "RETEACH" && (
-        <div className="alert" role="note">
-          Re-teach: new questions like the ones your class found hard, drafted from those questions and checked like any
-          draft. Keep, edit or remove each one, then publish.
-        </div>
+        <div className="alert" role="note">{say("Re-teach: new questions like the ones your class found hard, drafted from those questions and checked like any draft. Keep, edit or remove each one, then publish.")}</div>
       )}
 
       {run && run.received > 0 && (
         <div className="card stack">
           <div className="row" style={{ flexWrap: "wrap" }}>
-            <h2>Drafts</h2>
-            <span className="chip">{run.received} drafted</span>
-            <span className="chip chip-ok"><Check className="inline-icon" aria-hidden="true" />{run.passed} passed</span>
-            {run.dropped > 0 && <span className="chip chip-danger"><X className="inline-icon" aria-hidden="true" />{run.dropped} dropped</span>}
+            <h2>{say("Drafts")}</h2>
+            <span className="chip">{say("{received} drafted", { received: run.received })}</span>
+            <span className="chip chip-ok"><Check className="inline-icon" aria-hidden="true" />{say("{passed} passed", { passed: run.passed })}</span>
+            {run.dropped > 0 && <span className="chip chip-danger"><X className="inline-icon" aria-hidden="true" />{say("{dropped} dropped", { dropped: run.dropped })}</span>}
             <span className="spacer" />
             {run.status === "READY" && run.dropped > 0 && !fromSource && (
-              <button className="btn btn-light" onClick={more} disabled={busy}>Draft {run.dropped} more</button>
+              <button className="btn btn-light" onClick={more} disabled={busy}>{say("Draft {dropped} more", { dropped: run.dropped })}</button>
             )}
           </div>
           {fromSource && run.sourceTitle && (
             <p className="muted" style={{ margin: 0 }}>
-              From {run.sourceTitle}
-              {run.sourcePages ? ` (${run.sourcePages} ${run.sourceKind === "PHOTOS" ? "photo" : "page"}${run.sourcePages === 1 ? "" : "s"})` : ""}.
-              IS Quiz didn&apos;t keep it: to draft more from it, start a new draft.
+              {say("From {title}.", { title: run.sourceTitle })}{" "}
+              {run.sourcePages ? say(run.sourceKind === "PHOTOS" ? "Photos: {n}." : "Pages: {n}.", { n: run.sourcePages }) + " " : ""}
+              {say("IS Quiz didn't keep it: to draft more from it, start a new draft.")}
             </p>
           )}
 
@@ -484,9 +477,9 @@ function Studio() {
               <li key={(it.position ?? "copy") + "-" + index} className={"draft" + (it.removed ? " removed" : "")}>
                 {it.removed ? (
                   <div className="row">
-                    <span className="muted">Removed: {it.q.type === "SLIDE" ? it.q.payload.title : it.q.text}</span>
+                    <span className="muted">{say("Removed:")}{" "}{it.q.type === "SLIDE" ? it.q.payload.title : it.q.text}</span>
                     <span className="spacer" />
-                    <button className="btn btn-light" onClick={() => setRemoved(index, false)}>Put back</button>
+                    <button className="btn btn-light" onClick={() => setRemoved(index, false)}>{say("Put back")}</button>
                   </div>
                 ) : editing === index ? (
                   <div className="stack">
@@ -497,7 +490,7 @@ function Studio() {
                                   onMove={(by) => move(index, by)}
                                   onCopy={() => setItems((n) => [...n.slice(0, index + 1), { ...it, position: null }, ...n.slice(index + 1)])}
                                   onRemove={() => { setRemoved(index, true); setEditing(null); }} />
-                    <div className="row"><button className="btn btn-secondary" onClick={() => setEditing(null)}>Done</button></div>
+                    <div className="row"><button className="btn btn-secondary" onClick={() => setEditing(null)}>{say("Done")}</button></div>
                   </div>
                 ) : (
                   <ReviewCard item={it} onEdit={() => setEditing(index)} onRemove={() => setRemoved(index, true)} />
@@ -508,13 +501,13 @@ function Studio() {
 
           {dropped.length > 0 && (
             <details>
-              <summary>Why {dropped.length} {dropped.length === 1 ? "draft was" : "drafts were"} dropped</summary>
+              <summary>{say(dropped.length === 1 ? "Why {n} draft was dropped" : "Why {n} drafts were dropped", { n: dropped.length })}</summary>
               <ul>
                 {dropped.map((d) => (
                   <li key={d.position} style={{ margin: "8px 0" }}>
-                    <strong>{d.question.text}</strong>
+                    <strong><bdi>{d.question.text}</bdi></strong>
                     <br />
-                    <span className="muted">{d.detail}</span>
+                    <span className="muted">{say.known(d.detail)}</span>
                   </li>
                 ))}
               </ul>
@@ -522,13 +515,13 @@ function Studio() {
           )}
           {solutionNotes.length > 0 && (
             <details>
-              <summary>Worked solutions that were removed</summary>
+              <summary>{say("Worked solutions that were removed")}</summary>
               <ul>
                 {solutionNotes.map((d) => (
                   <li key={d.position} style={{ margin: "8px 0" }}>
-                    <strong>{d.question.text}</strong>
+                    <strong><bdi>{d.question.text}</bdi></strong>
                     <br />
-                    <span className="muted">{d.detail} The question itself passed and is kept.</span>
+                    <span className="muted">{say("{detail} The question itself passed and is kept.", { detail: say.known(d.detail) ?? "" })}</span>
                   </li>
                 ))}
               </ul>
@@ -537,20 +530,19 @@ function Studio() {
 
           {run.status === "READY" && (
             <div className="stack" style={{ borderTop: "1px solid var(--border)", paddingTop: 16 }}>
-              {unfinished && <p className="hint hint-danger" style={{ margin: 0 }}>Before publishing: {unfinished}</p>}
+              {unfinished && <p className="hint hint-danger" style={{ margin: 0 }}>{say("Before publishing: {unfinished}", { unfinished })}</p>}
               <div className="row" style={{ flexWrap: "wrap" }}>
-                <label htmlFor={id + "-title"}>{lessonRun ? "Lesson title" : "Quiz title"}</label>
+                <label htmlFor={id + "-title"}>{lessonRun ? say("Lesson title") : say("Quiz title")}</label>
                 <input id={id + "-title"} type="text" maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)}
                        style={{ flex: "1 1 220px", minWidth: 0 }} />
-                <button className="btn btn-primary" onClick={publish} disabled={busy || kept.length === 0 || !title.trim()}>
-                  Publish {kept.length} {lessonRun ? "items" : "questions"}
+                <button className="btn btn-primary" onClick={publish} disabled={busy || kept.length === 0 || !title.trim()}>{lessonRun ? say("Publish {n} items", { n: kept.length }) : say("Publish {n} questions", { n: kept.length })}
                 </button>
               </div>
             </div>
           )}
           {run.status === "PUBLISHED" && run.publishedQuizId && (
             <div className="alert alert-success">
-              Published. <a href={"/teacher/quiz/" + run.publishedQuizId}>Open it</a>
+              {say("Published.")} <a href={"/teacher/quiz/" + run.publishedQuizId}>{say("Open it")}</a>
             </div>
           )}
         </div>
@@ -563,47 +555,48 @@ function Studio() {
 
 /** A kept draft at a glance: its type, its text, its answer in words, and its worked solution if it has one. */
 function ReviewCard({ item, onEdit, onRemove }: { item: ReviewItem; onEdit: () => void; onRemove: () => void }) {
+  const say = useSay();
   const q = item.q;
   const slide = q.type === "SLIDE";
   const withChoices = q.type === "QUIZ" || q.type === "TRUE_FALSE" || q.type === "MULTI_SELECT" || q.type === "POLL";
   const answer = slide || withChoices ? null
     : keyText(q.type, { accept: q.payload.accept, answer: q.payload.answer ?? undefined, tol: q.payload.tol ?? undefined,
       unit: q.payload.unit, order: q.type === "PUZZLE" ? q.choices : undefined, categories: q.payload.categories,
-      catItems: q.payload.catItems, blanks: q.payload.blanks }, q.choices, q.correctIndexes, q.payload.step ?? 1);
+      catItems: q.payload.catItems, blanks: q.payload.blanks }, q.choices, q.correctIndexes, q.payload.step ?? 1, say);
   return (
     <div className="stack" style={{ gap: 6 }}>
       <div className="row" style={{ flexWrap: "wrap" }}>
-        <span className="chip">{QTYPE_LABEL[q.type] ?? q.type}</span>
-        <span className="chip chip-ok"><Check className="inline-icon" aria-hidden="true" />{scored(q.type) ? "Passed both checks" : "Passed the format check"}</span>
-        {q.solution && <span className="chip">Worked solution</span>}
+        <span className="chip">{say.known(QTYPE_LABEL[q.type]) ?? say.known(q.type)}</span>
+        <span className="chip chip-ok"><Check className="inline-icon" aria-hidden="true" />{scored(q.type) ? say("Passed both checks") : say("Passed the format check")}</span>
+        {q.solution && <span className="chip">{say("Worked solution")}</span>}
         <span className="spacer" />
-        <button className="btn btn-light" onClick={onEdit}>Edit</button>
-        <button className="btn btn-light" onClick={onRemove}>Remove</button>
+        <button className="btn btn-light" onClick={onEdit}>{say("Edit")}</button>
+        <button className="btn btn-light" onClick={onRemove}>{say("Remove")}</button>
       </div>
       {slide ? (
         <>
           <strong>{q.payload.title}</strong>
-          <p style={{ margin: 0 }}>{q.text}</p>
+          <p style={{ margin: 0 }}><bdi>{q.text}</bdi></p>
         </>
       ) : (
-        <strong>{q.text}</strong>
+        <strong><bdi>{q.text}</bdi></strong>
       )}
       {withChoices && (
         <ul className="review-choices">
           {q.choices.map((c, i) => (
             <li key={i} className={q.correctIndexes.includes(i) ? "correct" : ""}>
-              {c}{q.correctIndexes.includes(i) && <strong className="correct-label"> <Check className="inline-icon" aria-hidden="true" />Correct</strong>}
+              {c}{q.correctIndexes.includes(i) && <strong className="correct-label"> <Check className="inline-icon" aria-hidden="true" />{say("Correct")}</strong>}
             </li>
           ))}
         </ul>
       )}
-      {answer && <p style={{ margin: 0 }}>The answer: <strong>{answer}</strong></p>}
+      {answer && <p style={{ margin: 0 }}>{say.parts("The answer: {answer}", { answer: <strong>{answer}</strong> })}</p>}
       {q.explanation && <p className="muted" style={{ margin: 0 }}>{q.explanation}</p>}
       {q.solution && (
         <details>
-          <summary>The worked solution</summary>
+          <summary>{say("The worked solution")}</summary>
           <ol className="steps-list">
-            {q.solution.split("\n").map((l) => l.trim()).filter(Boolean).map((l, i) => <li key={i}>{l}</li>)}
+            {q.solution.split("\n").map((l) => l.trim()).filter(Boolean).map((l, i) => <li key={i}>{say.known(l)}</li>)}
           </ol>
         </details>
       )}

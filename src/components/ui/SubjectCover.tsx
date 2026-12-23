@@ -1,3 +1,4 @@
+import { useSay } from "@/lib/say";
 import {
   BookOpen, Calculator, FlaskConical, Landmark, Layers, Lightbulb, ListOrdered, Puzzle, type LucideIcon,
 } from "lucide-react";
@@ -19,11 +20,12 @@ export function subjectLook(subject: string | null | undefined): { key: string; 
 
 /** The coloured top of a quiz card: the subject's icon, and small labels (kind, grade) in the corner. */
 export function SubjectCover({ subject, format, labels = [] }: { subject: string; format?: ActivityFormat | null; labels?: string[] }) {
+  const say = useSay();
   const look = subjectLook(subject);
   const Icon = format ? FORMATS[format] : look.icon;
   return (
     <div className="subject-cover" data-subject={look.key} aria-hidden="true">
-      {labels.length > 0 && <span className="subject-cover-labels">{labels.map((l) => <span key={l}>{l}</span>)}</span>}
+      {labels.length > 0 && <span className="subject-cover-labels">{labels.map((l) => <span key={l}>{say.known(l)}</span>)}</span>}
       <Icon />
     </div>
   );

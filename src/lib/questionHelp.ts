@@ -1,3 +1,4 @@
+import { pageTag } from "./pageTag";
 import { LIMITS, type QType } from "@/lib/questionTypes";
 
 /** What a teacher needs to write one question type: shown under the type picker and in the question types guide. */
@@ -82,7 +83,7 @@ export const QTYPE_HELP: Record<QType, QuestionHelp> = {
   SLIDER: {
     does: "Players pick a number on a scale.",
     steps: ["Write the question.", "Enter the lowest value, the highest value and the step.", "Enter the right answer and how far off it may be (tolerance, 0 for exact).", "Add a unit if you want one."],
-    rules: ["The highest value is bigger than the lowest, and the step is bigger than 0.", "The step divides the range evenly.", `At most ${LIMITS.maxSteps.toLocaleString()} steps.`, "The right answer is between the lowest and highest values and sits on a step.", `The unit is up to ${LIMITS.unit} characters.`],
+    rules: ["The highest value is bigger than the lowest, and the step is bigger than 0.", "The step divides the range evenly.", `At most ${LIMITS.maxSteps.toLocaleString(pageTag())} steps.`, "The right answer is between the lowest and highest values and sits on a step.", `The unit is up to ${LIMITS.unit} characters.`],
     example: "How many degrees are in a right angle? From 0 to 180, step 5, answer 90, tolerance 0.",
     scoring: FULL("Full points inside the tolerance, none outside."),
   },

@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { Band } from "../../lib/gameLook";
+import { useSay } from "@/lib/say";
 import {
   type ClassCrew, type ClassCrewReveal, classRevealLines, crewFacts, CREW_LABEL, crewTitle, revealWaitNote, trust,
 } from "../../lib/crew";
@@ -17,13 +18,14 @@ import {
 
 /** A round's reveal for the class: each crew's Decoy alias and how many votes found it. */
 export function CrewRevealPanel({ reveal }: { reveal: ClassCrewReveal }) {
-  const lines = classRevealLines(reveal);
+  const say = useSay();
+  const lines = classRevealLines(reveal, say);
   const total = lines[lines.length - 1];
   return (
     <div className="hunt-reveal hunt-reveal-class">
-      <h2 className="hunt-reveal-title"><span aria-hidden="true">🎭 </span>The Decoy cards, revealed</h2>
+      <h2 className="hunt-reveal-title"><span aria-hidden="true">🎭 </span>{say("The Decoy cards, revealed")}</h2>
       <ul className="crew-reveal-list">
-        {lines.slice(0, -1).map((line, i) => <li key={i} className="hunt-reveal-line">{line}</li>)}
+        {lines.slice(0, -1).map((line, i) => <li key={i} className="hunt-reveal-line">{say.known(line)}</li>)}
       </ul>
       <p className="hunt-reveal-line">{total}</p>
     </div>
@@ -40,6 +42,7 @@ export function CrewSite({ crew, band, variant = "host" }: {
   band: Band;
   variant?: "host" | "lobby" | "final";
 }) {
+  const say = useSay();
   const titleId = useId();
   const facts = variant === "host" ? crewFacts(crew) : crewFacts(crew).slice(0, 1);
   const reveal = variant !== "lobby" && crew.revealed ? crew.reveal : null;
@@ -48,27 +51,27 @@ export function CrewSite({ crew, band, variant = "host" }: {
     <div className={"hunt-site crew-site crew-site-" + variant} data-band={band}>
       <div className="hunt-site-top">
         <span className="hunt-emblem" aria-hidden="true">🎭</span>
-        <dl className="hunt-facts" aria-label={CREW_LABEL + ", the class's numbers"}>
+        <dl className="hunt-facts" aria-label={say("{crew_label}, the class's numbers", { crew_label: say.known(CREW_LABEL) })}>
           {facts.map((f) => (
             <div key={f.label} className="hunt-fact">
-              <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
+              <dt>{say.known(f.label)}</dt>
+              <dd>{say.known(f.value)}</dd>
             </div>
           ))}
         </dl>
       </div>
       {reveal && <CrewRevealPanel reveal={reveal} />}
-      {wait && <p className="hunt-wait">{wait}</p>}
+      {wait && <p className="hunt-wait">{say.known(wait)}</p>}
       {variant === "host" && (
         <section className="hunt-dig" aria-labelledby={titleId}>
-          <h2 id={titleId} className="hunt-dig-title crew-title">The crews</h2>
+          <h2 id={titleId} className="hunt-dig-title crew-title">{say("The crews")}</h2>
           {crew.crews.length === 0 ? (
-            <p className="hunt-hint">The crews are dealt when a round starts.</p>
+            <p className="hunt-hint">{say("The crews are dealt when a round starts.")}</p>
           ) : (
             <ul className="crew-grid">
               {crew.crews.map((c) => (
                 <li key={c.crew} className="crew-card">
-                  <h3 className="crew-card-title">{crewTitle(c.crew)}</h3>
+                  <h3 className="crew-card-title">{crewTitle(c.crew, say)}</h3>
                   <ul className="crew-card-list">
                     {c.aliases.map((a) => <li key={a.key} className="hunt-dino-name">{a.name}</li>)}
                   </ul>
@@ -84,10 +87,11 @@ export function CrewSite({ crew, band, variant = "host" }: {
 
 /** A thin line for the question screen: what the class holds, so the game is on screen while a question is open. */
 export function CrewRail({ crew }: { crew: ClassCrew }) {
+  const say = useSay();
   return (
     <div className="hunt-rail">
-      <span className="hunt-rail-label">The class holds</span>
-      <b className="hunt-rail-n">{trust(crew.total)}</b>
+      <span className="hunt-rail-label">{say("The class holds")}</span>
+      <b className="hunt-rail-n">{trust(crew.total, say)}</b>
     </div>
   );
 }

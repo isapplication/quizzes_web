@@ -76,15 +76,16 @@ export function HotTextFields({ text, correctIndexes, onChange }: {
   correctIndexes: number[];
   onChange: (correctIndexes: number[]) => void;
 }) {
+  const say = useSay();
   const id = useId();
   const words = hotWords(text);
   return (
     <fieldset className="type-edits" aria-describedby={id + "-hint"}>
-      <legend>Which words are right</legend>
+      <legend>{say("Which words are right")}</legend>
       <p className="hint" id={id + "-hint"} style={{ marginTop: 0 }}>
         {words.length === 0
-          ? `Mark ${LIMITS.minChoices} to ${LIMITS.maxChoices} words hot in the passage above by wrapping each in one asterisk: *word*`
-          : "Tick every word that is a right answer. Leave at least one unticked."}
+          ? say("Mark {minChoices} to {maxChoices} words hot in the passage above by wrapping each in one asterisk: *word*", { minChoices: LIMITS.minChoices, maxChoices: LIMITS.maxChoices })
+          : say("Tick every word that is a right answer. Leave at least one unticked.")}
       </p>
       {words.length > 0 && (
         <ul className="edit-rows">

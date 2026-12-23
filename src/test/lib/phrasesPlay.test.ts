@@ -8,7 +8,7 @@ import { CHARACTERS } from "@/lib/characters";
 import { CREW_HEADING, HINTS_HEADING, SHARE_HINT, SKIP, YOU_ARE } from "@/lib/crew";
 import { keyText } from "@/lib/questionTypes";
 import { BACK_ONLINE, offlineText } from "@/lib/online";
-import { PHRASES } from "@/lib/phrases";
+import { words as PHRASES } from "@/lib/words/fr";
 import { SIZES } from "@/lib/readerPrefs";
 import { sayIn } from "@/lib/say";
 import { lastMoveText, PICK_PROMPT } from "@/lib/strike";

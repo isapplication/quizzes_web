@@ -45,7 +45,7 @@ export function SoloArcade({ heading = "Practise on my own" }: { heading?: strin
 
   return (
     <form className="card stack" onSubmit={start} aria-labelledby={id}>
-      <h2 id={id}>{heading}</h2>
+      <h2 id={id}>{say.known(heading)}</h2>
       <p className="muted">{say("Pick a skill and a game. You get up to 10 questions on it. It is just for you, and it counts towards My skills.")}</p>
       <FloatingInput id={id + "-s"} label={say("Skill (standard)")} type="text" value={standard} maxLength={30}
                      autoComplete="off"

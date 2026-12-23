@@ -30,7 +30,7 @@ export function ClassLeagueCard({ classCode, heading = "Class league" }: { class
   if (!leagues || leagues.length === 0) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>{heading}</h2>
+      <h2 id={id}>{say.known(heading)}</h2>
       <p className="muted">{say(LEAGUE_RULE)}</p>
       <FloatingSelect id={id + "-season"} label={say("Season")} value={season} onChange={(e) => setSeason(e.target.value)}>
         {months.map((m, i) => <option key={m} value={i === 0 ? "" : m}>{i === 0 ? say("This month") : seasonName(m, say)}</option>)}

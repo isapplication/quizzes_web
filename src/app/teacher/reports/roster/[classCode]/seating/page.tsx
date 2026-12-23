@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
+import { useSay } from "@/lib/say";
 import { toast } from "@/components/ui/Toast";
 
 interface RosterStudent {
@@ -37,6 +38,7 @@ export default function SeatingChartRoute() {
 }
 
 function SeatingEditor() {
+  const say = useSay();
   const { classCode } = useParams<{ classCode: string }>();
   const [roster, setRoster] = useState<Roster | null>(null);
   const [groupOf, setGroupOf] = useState<Record<string, number>>({});
@@ -71,38 +73,38 @@ function SeatingEditor() {
     }
     try {
       await api("/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/seating", { method: "PUT", body: { groups } });
-      toast("Seating chart saved.");
+      toast(say("Seating chart saved."));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quiz could not save this seating chart.");
     }
     setSaving(false);
   }
 
-  if (error && !roster) return <ErrorState message={error} />;
-  if (!roster) return <LoadingState rows={4} label="Loading the class" />;
-  if (roster.students.length === 0) return <EmptyState title="No students yet">This class has no students yet.</EmptyState>;
+  if (error && !roster) return <ErrorState message={say.known(error)} />;
+  if (!roster) return <LoadingState rows={4} label={say("Loading the class")} />;
+  if (roster.students.length === 0) return <EmptyState title={say("No students yet")}>{say("This class has no students yet.")}</EmptyState>;
 
   const groupCount = Math.max(1, ...Object.values(groupOf));
 
   return (
     <div className="stack">
       <PageHeader crumbs={[{ href: "/teacher/reports", label: "Reports" }, { href: "/teacher/reports/roster/" + encodeURIComponent(classCode), label: "Roster" }]}
-                  title={"Seating chart: " + roster.className}
-                  description="Group students by table or seat. The live-game host screen can build teams from these groups instead of random or manual picks."
-                  action={<button type="button" className="btn btn-primary" disabled={saving} onClick={save}>{saving ? "Saving…" : "Save"}</button>} />
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+                  title={say("Seating chart: {className}", { className: roster.className })}
+                  description={say("Group students by table or seat. The live-game host screen can build teams from these groups instead of random or manual picks.")}
+                  action={<button type="button" className="btn btn-primary" disabled={saving} onClick={save}>{saving ? say("Saving…") : say("Save")}</button>} />
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       <table className="table">
-        <thead><tr><th>Student</th><th>Group</th></tr></thead>
+        <thead><tr><th>{say("Student")}</th><th>{say("Group")}</th></tr></thead>
         <tbody>
           {roster.students.map((s) => (
             <tr key={s.userId}>
               <td>{s.name}</td>
               <td>
-                <select aria-label={"Group for " + s.name} value={groupOf[s.userId] ?? 0}
+                <select aria-label={say("Group for {name}", { name: s.name })} value={groupOf[s.userId] ?? 0}
                         onChange={(e) => setGroup(s.userId, Number(e.target.value))}>
-                  <option value={0}>Ungrouped</option>
+                  <option value={0}>{say("Ungrouped")}</option>
                   {Array.from({ length: Math.min(MAX_GROUPS, groupCount + 1) }, (_, i) => i + 1).map((g) => (
-                    <option key={g} value={g}>Group {g}</option>
+                    <option key={g} value={g}>{say("Group {g}", { g })}</option>
                   ))}
                 </select>
               </td>

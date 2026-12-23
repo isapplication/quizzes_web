@@ -59,6 +59,7 @@ interface Floater {
  * floats up for each new tap. Floating is motion, so it only runs where the person has not asked for less of it.
  */
 export function ReactionWall({ reactions }: { reactions: ReactionCounts }) {
+  const say = useSay();
   const [floaters, setFloaters] = useState<Floater[]>([]);
   const previous = useRef<number[]>(reactions.taps);
   const counter = useRef(0);
@@ -74,13 +75,13 @@ export function ReactionWall({ reactions }: { reactions: ReactionCounts }) {
   }, [reactions.taps]);
 
   return (
-    <section className="reaction-wall" aria-label="Reactions from the class">
+    <section className="reaction-wall" aria-label={say("Reactions from the class")}>
       <ul className="reaction-counts">
         {REACTIONS.map((r, i) => (
           <li key={i}>
             <span className="reaction-icon" aria-hidden="true">{r.icon}</span>
-            <span className="reaction-word">{r.word}</span>
-            <b className="reaction-count">{reactions.counts[i]}<span className="sr-only"> {reactions.counts[i] === 1 ? "student" : "students"}</span></b>
+            <span className="reaction-word">{say.known(r.word)}</span>
+            <b className="reaction-count">{reactions.counts[i]}<span className="sr-only"> {reactions.counts[i] === 1 ? say("student") : say("students")}</span></b>
           </li>
         ))}
       </ul>

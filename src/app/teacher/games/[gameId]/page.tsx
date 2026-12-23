@@ -1,5 +1,6 @@
 "use client";
 
+import { pageTag } from "@/lib/pageTag";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -13,6 +14,7 @@ import { fairPlayLine, heldGuestsLine, type FairPlay } from "@/lib/fairGame";
 import { Hourglass } from "lucide-react";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { filterQuery, gradeLabel, NO_FILTER, NOT_PROVIDED, type DetailFilter } from "@/lib/joinDetails";
+import { useSay } from "@/lib/say";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 interface Report {
@@ -55,6 +57,7 @@ export default function GameReportPage() {
 
 /** One game's results: how the class did, every player (guests marked) and each question's answers. */
 function GameReport() {
+  const say = useSay();
   const { gameId } = useParams<{ gameId: string }>();
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,8 +76,8 @@ function GameReport() {
     api<Calibration>("/api/v1/live/games/" + gameId + "/confidence").then(setSure).catch(() => setSure(null));
   }, [gameId]);
 
-  if (error && !report) return <ErrorState message={error} />;
-  if (!report) return <LoadingState rows={6} label="Loading the report" />;
+  if (error && !report) return <ErrorState message={say.known(error)} />;
+  if (!report) return <LoadingState rows={6} label={say("Loading the report")} />;
   const s = report.summary;
   const finished = report.status === "FINISHED";
   const ranked = report.ranked !== false;
@@ -85,83 +88,83 @@ function GameReport() {
   return (
     <div className="stack">
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={report.quizTitle}
-                  description={<>{report.startedAt ? new Date(report.startedAt).toLocaleString() : "Not started"}
-                    {" · "}{unplugged ? "Played together on the classroom screen"
-                      : report.requireSignIn ? "Signed-in students" + (report.classCode ? " of " + report.classCode : "") : "Anyone with the PIN"}
-                    {" · "}{GAME_MODES.find((m) => m.value === report.mode)?.label ?? "Classic"} game</>}
+                  description={<>{report.startedAt ? new Date(report.startedAt).toLocaleString(pageTag()) : say("Not started")}
+                    {" · "}{unplugged ? say("Played together on the classroom screen")
+                      : report.requireSignIn ? (report.classCode ? say("Signed-in students of {classCode}", { classCode: report.classCode }) : say("Signed-in students")) : say("Anyone with the PIN")}
+                    {" · "}{say("{mode} game", { mode: say.known(GAME_MODES.find((m) => m.value === report.mode)?.label) ?? say("Classic") })}</>}
                   action={finished && report.players.length > 0
                     ? <ReportActions filePath={{ csv: "/api/v1/live/games/" + gameId + "/report.csv", xlsx: "/api/v1/live/games/" + gameId + "/report.xlsx" }}
                                      fileName={report.quizTitle} reteachPath={"/api/v1/live/games/" + gameId + "/reteach"}
                                      aiReteachPath={"/api/v1/live/games/" + gameId + "/reteach-ai"}
                                      hard={hardQuestions(report.questions).length} onError={setError} /> : undefined} />
-      {error && <ErrorState message={error} />}
+      {error && <ErrorState message={say.known(error)} />}
       {!finished && (
-        <EmptyState title="This game hasn't finished yet" icon={Hourglass}>The report appears when the game reaches the podium.</EmptyState>
+        <EmptyState title={say("This game hasn't finished yet")} icon={Hourglass}>{say("The report appears when the game reaches the podium.")}</EmptyState>
       )}
       {finished && (
         <>
           {!unplugged && (
-            <div className="con-stats" role="group" aria-label="How the class did">
+            <div className="con-stats" role="group" aria-label={say("How the class did")}>
               <div className="con-stat">
-                <span className="con-stat-label">Players</span><strong className="con-stat-value">{s.players}</strong>
-                {s.guests > 0 && <span className="con-stat-note">{s.guests} with a nickname</span>}
+                <span className="con-stat-label">{say("Players")}</span><strong className="con-stat-value">{s.players}</strong>
+                {s.guests > 0 && <span className="con-stat-note">{say("{guests} with a nickname", { guests: s.guests })}</span>}
               </div>
-              <div className="con-stat"><span className="con-stat-label">Average correct</span><strong className="con-stat-value">{s.averageCorrectPercent}%</strong></div>
-              {ranked && <div className="con-stat"><span className="con-stat-label">Average score</span><strong className="con-stat-value">{s.averageScore}</strong></div>}
+              <div className="con-stat"><span className="con-stat-label">{say("Average correct")}</span><strong className="con-stat-value">{s.averageCorrectPercent}%</strong></div>
+              {ranked && <div className="con-stat"><span className="con-stat-label">{say("Average score")}</span><strong className="con-stat-value">{s.averageScore}</strong></div>}
               <div className="con-stat">
-                <span className="con-stat-label">Hardest question</span>
-                <strong className="con-stat-value">{s.hardestQuestion ? "Question " + s.hardestQuestion : "–"}</strong>
+                <span className="con-stat-label">{say("Hardest question")}</span>
+                <strong className="con-stat-value">{s.hardestQuestion ? say("Question {hardestQuestion}", { hardestQuestion: s.hardestQuestion }) : "–"}</strong>
               </div>
               <div className="con-stat">
-                <span className="con-stat-label">Fair play</span>
-                <strong className="con-stat-value">{fairPlayLine(report.fairPlay)}</strong>
+                <span className="con-stat-label">{say("Fair play")}</span>
+                <strong className="con-stat-value">{say.known(fairPlayLine(report.fairPlay))}</strong>
                 {report.fairPlay && report.fairPlay.players.length > 0 && (
                   <span className="con-stat-note">
                     {report.fairPlay.players.slice(0, 5).map((p) =>
-                      `${p.name} (${p.flags} too fast${p.suspected ? ", suspected bot" : ""})`).join(" · ")}
-                    {report.fairPlay.players.length > 5 ? ` · and ${report.fairPlay.players.length - 5} more` : ""}
+                      say(p.suspected ? "{name} ({n} too fast, suspected bot)" : "{name} ({n} too fast)", { name: p.name, n: p.flags })).join(" · ")}
+                    {report.fairPlay.players.length > 5 ? " " + say("· and {n} more", { n: report.fairPlay.players.length - 5 }) : ""}
                   </span>
                 )}
-                {heldGuestsLine(report.fairPlay) && <span className="con-stat-note">{heldGuestsLine(report.fairPlay)}</span>}
+                {heldGuestsLine(report.fairPlay) && <span className="con-stat-note">{say.known(heldGuestsLine(report.fairPlay))}</span>}
               </div>
             </div>
           )}
           {calibrationLine(sure) && (
             <section className="stack con-stack-sm" aria-labelledby="report-sure">
-              <h2 id="report-sure">How sure the class was</h2>
-              <p>{calibrationLine(sure)}</p>
+              <h2 id="report-sure">{say("How sure the class was")}</h2>
+              <p>{say.known(calibrationLine(sure))}</p>
               {misconceptions(sure).length > 0 ? (
                 <>
-                  <p className="muted">Many players were sure and wrong on these. They are worth teaching again.</p>
+                  <p className="muted">{say("Many players were sure and wrong on these. They are worth teaching again.")}</p>
                   <ul>
                     {misconceptions(sure).map((q) => (
-                      <li key={q.number}><strong>Question {q.number}</strong>: {q.text} ({q.sureWrong} sure and wrong, {q.sureRight} sure and right)</li>
+                      <li key={q.number}><strong>{say("Question {number}", { number: q.number })}</strong>: {q.text} ({say("{sureWrong} sure and wrong, {sureRight} sure and right", { sureWrong: q.sureWrong, sureRight: q.sureRight })})</li>
                     ))}
                   </ul>
                 </>
-              ) : <p className="muted">No question had many players who were sure and wrong.</p>}
+              ) : <p className="muted">{say("No question had many players who were sure and wrong.")}</p>}
             </section>
           )}
           {unplugged && report.players[0] && (
-            <div className="con-stats" role="group" aria-label="How the class did">
-              <div className="con-stat"><span className="con-stat-label">The class scored</span><strong className="con-stat-value">{report.players[0].score}</strong></div>
+            <div className="con-stats" role="group" aria-label={say("How the class did")}>
+              <div className="con-stat"><span className="con-stat-label">{say("The class scored")}</span><strong className="con-stat-value">{report.players[0].score}</strong></div>
               <div className="con-stat">
-                <span className="con-stat-label">Right answers</span>
-                <strong className="con-stat-value">{report.players[0].correct} of {report.players[0].questions}</strong>
+                <span className="con-stat-label">{say("Right answers")}</span>
+                <strong className="con-stat-value">{say("{correct} of {questions}", { correct: report.players[0].correct, questions: report.players[0].questions })}</strong>
               </div>
             </div>
           )}
 
           {report.teams.length > 0 && (
             <section className="stack con-stack-sm" aria-labelledby="report-teams">
-              <h2 id="report-teams">Teams</h2>
+              <h2 id="report-teams">{say("Teams")}</h2>
               <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="report-teams-caption">
                 <table>
-                  <caption id="report-teams-caption" className="sr-only">Teams by their average score</caption>
+                  <caption id="report-teams-caption" className="sr-only">{say("Teams by their average score")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col" className="num">Rank</th><th scope="col">Team</th><th scope="col" className="num">Players</th>
-                      <th scope="col" className="num">Average score</th>
+                      <th scope="col" className="num">{say("Rank")}</th><th scope="col">{say("Team")}</th><th scope="col" className="num">{say("Players")}</th>
+                      <th scope="col" className="num">{say("Average score")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -181,54 +184,52 @@ function GameReport() {
 
           {!unplugged && (
             <section className="stack con-stack-sm" aria-labelledby="report-players">
-              <h2 id="report-players">Players</h2>
+              <h2 id="report-players">{say("Players")}</h2>
               {hasDetails && (
-                <div className="report-filters" role="group" aria-label="Filter the players">
+                <div className="report-filters" role="group" aria-label={say("Filter the players")}>
                   {details.grades.length > 0 && (
-                    <FloatingSelect id="f-grade" label="Grade" value={filter.grade}
+                    <FloatingSelect id="f-grade" label={say("Grade")} value={filter.grade}
                                     onChange={(e) => setFilter({ ...filter, grade: e.target.value })}>
-                      <option value="">All grades</option>
-                      {details.grades.map((g) => <option key={g} value={String(g)}>{gradeLabel(g)}</option>)}
-                      <option value={NOT_PROVIDED}>Not provided</option>
+                      <option value="">{say("All grades")}</option>
+                      {details.grades.map((g) => <option key={g} value={String(g)}>{say.known(gradeLabel(g))}</option>)}
+                      <option value={NOT_PROVIDED}>{say("Not provided")}</option>
                     </FloatingSelect>
                   )}
                   {details.courses.length > 0 && (
-                    <FloatingSelect id="f-course" label="Course" value={filter.course}
+                    <FloatingSelect id="f-course" label={say("Course")} value={filter.course}
                                     onChange={(e) => setFilter({ ...filter, course: e.target.value })}>
-                      <option value="">All courses</option>
+                      <option value="">{say("All courses")}</option>
                       {details.courses.map((c) => <option key={c} value={c}>{c}</option>)}
-                      <option value={NOT_PROVIDED}>Not provided</option>
+                      <option value={NOT_PROVIDED}>{say("Not provided")}</option>
                     </FloatingSelect>
                   )}
                   {details.keys.length > 0 && (
-                    <FloatingSelect id="f-key" label="Extra detail" value={filter.key}
+                    <FloatingSelect id="f-key" label={say("Extra detail")} value={filter.key}
                                     onChange={(e) => setFilter({ ...filter, key: e.target.value })}>
-                      <option value="">All</option>
+                      <option value="">{say("All")}</option>
                       {details.keys.map((k) => <option key={k} value={k}>{k}</option>)}
-                      <option value={NOT_PROVIDED}>Not provided</option>
+                      <option value={NOT_PROVIDED}>{say("Not provided")}</option>
                     </FloatingSelect>
                   )}
                   {report.filtered && (
-                    <button type="button" className="btn btn-light" onClick={() => setFilter(NO_FILTER)}>Clear filters</button>
+                    <button type="button" className="btn btn-light" onClick={() => setFilter(NO_FILTER)}>{say("Clear filters")}</button>
                   )}
                 </div>
               )}
               {report.filtered && (
-                <p className="muted" role="status">
-                  Showing {report.players.length} of the game&apos;s players. The question figures below cover everyone.
-                </p>
+                <p className="muted" role="status">{say("Showing {n} of the game's players. The question figures below cover everyone.", { n: report.players.length })}</p>
               )}
               <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="report-players-caption">
                 <table>
-                  <caption id="report-players-caption" className="sr-only">{ranked ? "Players by rank" : "Players by name"}</caption>
+                  <caption id="report-players-caption" className="sr-only">{ranked ? say("Players by rank") : say("Players by name")}</caption>
                   <thead>
                     <tr>
-                      {ranked && <th scope="col" className="num">Rank</th>}<th scope="col">Name</th>
-                      {report.teams.length > 0 && <th scope="col">Team</th>}{ranked && <th scope="col" className="num">Score</th>}
-                      <th scope="col" className="num">Correct</th><th scope="col" className="num">Answered</th>
-                      {details.grades.length > 0 && <th scope="col">Grade</th>}
-                      {details.courses.length > 0 && <th scope="col">Course</th>}
-                      {details.keys.length > 0 && <th scope="col">Extra detail</th>}
+                      {ranked && <th scope="col" className="num">{say("Rank")}</th>}<th scope="col">{say("Name")}</th>
+                      {report.teams.length > 0 && <th scope="col">{say("Team")}</th>}{ranked && <th scope="col" className="num">{say("Score")}</th>}
+                      <th scope="col" className="num">{say("Correct")}</th><th scope="col" className="num">{say("Answered")}</th>
+                      {details.grades.length > 0 && <th scope="col">{say("Grade")}</th>}
+                      {details.courses.length > 0 && <th scope="col">{say("Course")}</th>}
+                      {details.keys.length > 0 && <th scope="col">{say("Extra detail")}</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -236,16 +237,16 @@ function GameReport() {
                       <tr key={i + p.name}>
                         {ranked && <td className="num">{p.rank}</td>}
                         <td>
-                          {p.name} {p.guest && <span className="chip">Guest</span>}
-                          {p.studentId && <span className="con-sub">Roll number {p.studentId}</span>}
+                          {p.name} {p.guest && <span className="chip">{say("Guest")}</span>}
+                          {p.studentId && <span className="con-sub">{say("Roll number {studentId}", { studentId: p.studentId })}</span>}
                           {p.members && p.members.length > 0 && <span className="con-sub">{p.members.join(", ")}</span>}
                         </td>
                         {report.teams.length > 0 && <td>{p.team
                           ? <TeamBadge team={p.team} name={report.teams.find((t) => t.team === p.team)?.name} /> : "–"}</td>}
                         {ranked && <td className="num">{p.score}</td>}
-                        <td className="num">{p.correct} of {p.questions}</td>
+                        <td className="num">{say("{correct} of {questions}", { correct: p.correct, questions: p.questions })}</td>
                         <td className="num">{p.answered}</td>
-                        {details.grades.length > 0 && <td>{gradeLabel(p.grade)}</td>}
+                        {details.grades.length > 0 && <td>{say.known(gradeLabel(p.grade))}</td>}
                         {details.courses.length > 0 && <td>{p.course ?? "–"}</td>}
                         {details.keys.length > 0 && <td>{p.key ?? "–"}</td>}
                       </tr>
@@ -256,7 +257,7 @@ function GameReport() {
             </section>
           )}
 
-          <h2>Questions</h2>
+          <h2>{say("Questions")}</h2>
           <ol className="question-list">
             {report.questions.map((q) => <QuestionResult key={q.number} q={q} people={s.players} />)}
           </ol>

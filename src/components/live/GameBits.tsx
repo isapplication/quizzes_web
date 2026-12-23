@@ -57,6 +57,7 @@ export function LastSecondsTicks({ until, serverNow, tick, from = 5 }: {
  * with the four answer shapes drifting behind it.
  */
 export function JoinHero({ brand, title, subtitle }: { brand?: ShownBrand | null; title: string; subtitle?: string }) {
+  const say = useSay();
   const school = brand?.owner === "school";
   return (
     <div className="gl-hero">
@@ -76,8 +77,8 @@ export function JoinHero({ brand, title, subtitle }: { brand?: ShownBrand | null
           <span className="logo-word gl-hero-word" aria-label={BRAND.name}>{BRAND.name}</span>
         </span>
       )}
-      <h1 className="gl-hero-title">{title}</h1>
-      {subtitle && <p className="gl-hero-sub">{subtitle}</p>}
+      <h1 className="gl-hero-title">{say.known(title)}</h1>
+      {subtitle && <p className="gl-hero-sub">{say.known(subtitle)}</p>}
     </div>
   );
 }

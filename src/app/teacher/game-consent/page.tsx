@@ -1,10 +1,12 @@
 "use client";
 
+import { pageTag } from "@/lib/pageTag";
 import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { CONSENT_CATEGORIES, type ConsentCategory, consentCategory, gamesList } from "@/lib/consentGames";
 import { useMe } from "@/lib/me";
+import { useSay } from "@/lib/say";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 
 export default function GameConsentPage() {
@@ -17,12 +19,13 @@ export default function GameConsentPage() {
 
 /** How many prizes the class has earned and opened: two counts, never who or what. */
 function PrizeCount({ classCode }: { classCode: string }) {
+  const say = useSay();
   const [count, setCount] = useState<{ earned: number; opened: number } | null>(null);
   useEffect(() => {
     api<{ earned: number; opened: number }>("/api/v1/prizes/classes/" + encodeURIComponent(classCode)).then(setCount).catch(() => undefined);
   }, [classCode]);
   if (!count) return null;
-  return <p>Prizes in this class: <strong>{count.earned}</strong> earned, <strong>{count.opened}</strong> opened.</p>;
+  return <p>{say.parts("Prizes in this class: {earned} earned, {opened} opened.", { earned: <strong>{count.earned}</strong>, opened: <strong>{count.opened}</strong> })}</p>;
 }
 
 /** One student of the class, with whether someone has said yes for them (consent-gated-games-plan.md C1.2). */
@@ -50,6 +53,7 @@ interface StudentConsent {
  * plays every question of the game; only their own device looks different, and only their own device is told.
  */
 function GameConsent() {
+  const say = useSay();
   const me = useMe();
   const [category, setCategory] = useState<ConsentCategory>(CONSENT_CATEGORIES[0].value);
   const info = consentCategory(category);
@@ -91,7 +95,7 @@ function GameConsent() {
   }
 
   async function revoke(s: StudentConsent) {
-    if (!window.confirm(`Take back the yes for ${s.name} for ${info.label}? They will still play every question.`)) return;
+    if (!window.confirm(say("Take back the yes for {name} for {label}? They will still play every question.", { name: s.name, label: say.known(info.label) }))) return;
     setBusy(s.userId);
     setError(null);
     try {
@@ -105,67 +109,55 @@ function GameConsent() {
   }
 
   if (me.classes.length === 0) {
-    return <EmptyState title="No classes yet">A yes for a consent game is recorded class by class, and you have no class yet.</EmptyState>;
+    return <EmptyState title={say("No classes yet")}>{say("A yes for a consent game is recorded class by class, and you have no class yet.")}</EmptyState>;
   }
 
   return (
     <div className="stack">
-      <PageHeader title="Consent games: who has said yes"
-                  description="Games a student sees only once someone has said yes for them. A yes is for one kind of game." />
-      <p className="muted">
-        Record a yes here when a parent tells you, or when a student old enough to decide for themselves says so. Those
-        students can also say yes themselves, under My yes or no on their home page. A yes can be taken back at any time,
-        by you or by the student. If you take it back, only staff can put it back. A yes for one kind of game is not a
-        yes for another.
-      </p>
+      <PageHeader title={say("Consent games: who has said yes")}
+                  description={say("Games a student sees only once someone has said yes for them. A yes is for one kind of game.")} />
+      <p className="muted">{say("Record a yes here when a parent tells you, or when a student old enough to decide for themselves says so. Those students can also say yes themselves, under My yes or no on their home page. A yes can be taken back at any time, by you or by the student. If you take it back, only staff can put it back. A yes for one kind of game is not a yes for another.")}</p>
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-        <label htmlFor="consent-category" style={{ fontWeight: 600 }}>Kind of game</label>
+        <label htmlFor="consent-category" style={{ fontWeight: 600 }}>{say("Kind of game")}</label>
         <select id="consent-category" value={category} aria-describedby="consent-category-about"
                 onChange={(e) => setCategory(consentCategory(e.target.value).value)}>
-          {CONSENT_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+          {CONSENT_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{say.known(c.label)}</option>)}
         </select>
-        <label htmlFor="consent-class" style={{ fontWeight: 600 }}>Class</label>
+        <label htmlFor="consent-class" style={{ fontWeight: 600 }}>{say("Class")}</label>
         <select id="consent-class" value={classCode} onChange={(e) => setClassCode(e.target.value)}>
           {me.classes.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
       </div>
       <p id="consent-category-about" className="muted">
-        {info.label}: {gamesList(info)}. {info.covers && <>{info.covers} </>}{info.withYes} {info.withoutYes}
+        {say.known(info.label)}: {say.known(gamesList(info))}. {info.covers && <>{say.known(info.covers)} </>}{say.known(info.withYes)} {say.known(info.withoutYes)}
       </p>
       {category === "RANDOM_REWARD" && classCode && <PrizeCount key={classCode} classCode={classCode} />}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!students && !error && <LoadingState rows={4} label="Loading the class" />}
-      {students && students.length === 0 && <EmptyState title="No students yet">This class has no students yet.</EmptyState>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {!students && !error && <LoadingState rows={4} label={say("Loading the class")} />}
+      {students && students.length === 0 && <EmptyState title={say("No students yet")}>{say("This class has no students yet.")}</EmptyState>}
       {students && students.length > 0 && (
         <ul className="card stack" style={{ listStyle: "none", margin: 0, padding: "12px 16px", gap: 10 }}>
           {students.map((s) => (
             <li key={s.userId} className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
               <span style={{ fontWeight: 600 }}>{s.name}</span>
-              <span className="muted">{s.grade === null ? "No grade" : s.grade === 0 ? "Kindergarten" : "Grade " + s.grade}</span>
+              <span className="muted">{s.grade === null ? say("No grade") : s.grade === 0 ? say("Kindergarten") : say("Grade {grade}", { grade: s.grade })}</span>
               <span className="spacer" style={{ flex: 1 }} />
               {s.consented ? (
                 <>
-                  <span className="muted" role="status">
-                    Yes, from {s.source === "SELF" ? "the student" : "a parent"}
-                    {s.recordedAt && <> on {new Date(s.recordedAt).toLocaleDateString()}</>}
+                  <span className="muted" role="status">{s.source === "SELF" ? say("Yes, from the student") : say("Yes, from a parent")}
+                    {s.recordedAt && <>{" "}{say("on {recordedAt}", { recordedAt: new Date(s.recordedAt).toLocaleDateString(pageTag()) })}</>}
                   </span>
                   <button type="button" className="btn btn-light" disabled={busy === s.userId} onClick={() => revoke(s)}
-                          aria-label={"Take back the yes for " + s.name + " for " + info.label}>
-                    Take it back
-                  </button>
+                          aria-label={say("Take back the yes for {name} for {label}", { name: s.name, label: say.known(info.label) })}>{say("Take it back")}</button>
                 </>
               ) : (
                 <>
-                  <span className="muted">Not yet</span>
+                  <span className="muted">{say("Not yet")}</span>
                   <button type="button" className="btn btn-secondary" disabled={busy === s.userId}
-                          onClick={() => record(s, "PARENT")} aria-label={"A parent said yes for " + s.name + " for " + info.label}>
-                    A parent said yes
-                  </button>
+                          onClick={() => record(s, "PARENT")} aria-label={say("A parent said yes for {name} for {label}", { name: s.name, label: say.known(info.label) })}>{say("A parent said yes")}</button>
                   {s.selfConsentAllowed && (
                     <button type="button" className="btn btn-secondary" disabled={busy === s.userId}
-                            onClick={() => record(s, "SELF")} aria-label={s.name + " said yes for themselves for " + info.label}>
-                      The student said yes
-                    </button>
+                            onClick={() => record(s, "SELF")} aria-label={say("{name} said yes for themselves for {label}", { name: s.name, label: say.known(info.label) })}>{say("The student said yes")}</button>
                   )}
                 </>
               )}

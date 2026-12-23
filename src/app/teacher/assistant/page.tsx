@@ -7,6 +7,7 @@ import { api, ApiError } from "@/lib/api";
 import { mcpConfig } from "@/lib/assistantConfig";
 import { isStaff, useMe } from "@/lib/me";
 import { LoadingState, PageHeader } from "@/components/ui/States";
+import { useSay } from "@/lib/say";
 import { liveTokens, ScimToken, tokenProblem, tokenState } from "@/lib/scim";
 
 export default function AssistantPage() {
@@ -22,6 +23,7 @@ export default function AssistantPage() {
  * personal token is shown once, when it is made.
  */
 function Assistant() {
+  const say = useSay();
   const me = useMe();
   const [tokens, setTokens] = useState<ScimToken[] | null>(null);
   const [label, setLabel] = useState("");
@@ -52,7 +54,7 @@ function Assistant() {
   }
 
   async function revoke(t: ScimToken) {
-    if (!window.confirm("Revoke \"" + t.label + "\"? The assistant using it stops working at once.")) return;
+    if (!window.confirm(say("Revoke \"{label}\"? The assistant using it stops working at once.", { label: t.label }))) return;
     setError(null);
     try {
       await api("/api/v1/assistant-tokens/" + t.tokenId, { method: "DELETE" });
@@ -63,51 +65,51 @@ function Assistant() {
     }
   }
 
-  if (!isStaff(me)) return <div className="alert alert-danger">Only teachers can connect an AI assistant.</div>;
-  if (!tokens) return error ? <div className="alert alert-danger" role="alert">{error}</div> : <LoadingState rows={3} label="Loading your tokens" />;
+  if (!isStaff(me)) return <div className="alert alert-danger">{say("Only teachers can connect an AI assistant.")}</div>;
+  if (!tokens) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState rows={3} label={say("Loading your tokens")} />;
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
   return (
     <div className="stack">
-      <PageHeader title="Connect an AI assistant"
-                  description="Let your AI assistant (Claude Desktop and others that use MCP) read your own quizzes. Read only." />
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <PageHeader title={say("Connect an AI assistant")}
+                  description={say("Let your AI assistant (Claude Desktop and others that use MCP) read your own quizzes. Read only.")} />
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
 
       <section className="card stack" aria-labelledby="as-how">
-        <h2 id="as-how">How it works</h2>
+        <h2 id="as-how">{say("How it works")}</h2>
         <ol>
-          <li>Make a token below. It acts as you, can only list and read your own quizzes, and never sees students.</li>
-          <li>Put the Quiz MCP server (<code>tools/mcp</code>, one file, needs Node 20) where your assistant can run it.</li>
-          <li>Add this to the assistant&apos;s MCP settings, with your token pasted where it says so:</li>
+          <li>{say("Make a token below. It acts as you, can only list and read your own quizzes, and never sees students.")}</li>
+          <li>{say.parts("Put the Quiz MCP server ({file}, one file, needs Node 20) where your assistant can run it.", { file: <code>{say("tools/mcp")}</code> })}</li>
+          <li>{say("Add this to the assistant's MCP settings, with your token pasted where it says so:")}</li>
         </ol>
-        <pre className="adm-mono" tabIndex={0} aria-label="Assistant settings">{mcpConfig(origin)}</pre>
-        <p className="muted">Answer keys are only sent when your assistant asks for them. Keep the token private, like a password.</p>
+        <pre className="adm-mono" tabIndex={0} aria-label={say("Assistant settings")}>{mcpConfig(origin)}</pre>
+        <p className="muted">{say("Answer keys are only sent when your assistant asks for them. Keep the token private, like a password.")}</p>
       </section>
 
       <section className="card stack" aria-labelledby="as-tokens">
-        <h2 id="as-tokens">Your tokens</h2>
+        <h2 id="as-tokens">{say("Your tokens")}</h2>
         {fresh?.token && (
           <div className="alert alert-success" role="status">
-            <strong>Copy this token now. It is shown only once.</strong>
+            <strong>{say("Copy this token now. It is shown only once.")}</strong>
             <p><code className="adm-mono">{fresh.token}</code></p>
           </div>
         )}
         <form className="row" onSubmit={make}>
-          <FloatingInput id="as-label" label="Name" type="text" value={label} maxLength={60}
+          <FloatingInput id="as-label" label={say("Name")} type="text" value={label} maxLength={60}
                          onChange={(e) => setLabel(e.target.value)} />
-          <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "Making…" : "Make a token"}</button>
+          <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? say("Making…") : say("Make a token")}</button>
         </form>
-        {tokens.length === 0 ? <p className="muted">No tokens yet.</p> : (
+        {tokens.length === 0 ? <p className="muted">{say("No tokens yet.")}</p> : (
           <ul className="stack">
             {tokens.map((t) => (
               <li key={t.tokenId} className="row">
-                <span><strong>{t.label}</strong> <span className="muted">· {tokenState(t)}</span></span>
-                {!t.revokedAt && <button className="btn btn-light" type="button" onClick={() => revoke(t)}>Revoke</button>}
+                <span><strong>{say.known(t.label)}</strong> <span className="muted">· {say.known(tokenState(t))}</span></span>
+                {!t.revokedAt && <button className="btn btn-light" type="button" onClick={() => revoke(t)}>{say("Revoke")}</button>}
               </li>
             ))}
           </ul>
         )}
-        <p className="muted">{liveTokens(tokens).length} of 5 live tokens in use.</p>
+        <p className="muted">{say("{n} of 5 live tokens in use.", { n: liveTokens(tokens).length })}</p>
       </section>
     </div>
   );
