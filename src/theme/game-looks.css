@@ -417,25 +417,7 @@
 .gl-compact .gl-result { padding: 8px; }
 .gl-compact .gl-result-icon { width: 36px; height: 36px; font-size: 20px; }
 
-/* ---------- Join page hero, player badge, waiting states ---------- */
-.gl-hero { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; padding: 8px 24px 4px; width: 100%; }
-.gl-hero-mark { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; }
-.gl-hero-mark svg { filter: drop-shadow(0 8px 16px color-mix(in oklab, var(--pc) 35%, transparent)); }
-.gl-hero-word { font-family: var(--font-display); font-size: 34px; color: var(--stage-ink); }
-.gl-hero-logo { max-height: 76px; max-width: 240px; object-fit: contain; background: var(--card); border-radius: 14px; padding: 8px 14px; box-shadow: 0 6px 18px color-mix(in oklab, var(--sc) 14%, transparent); }
-.gl-hero-name { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 24px; }
-.gl-hero-title { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 30px; line-height: 1.15; margin: 4px 0 0; text-wrap: balance; }
-.gl-hero-sub { margin: 0; opacity: 0.85; text-wrap: balance; }
-.gl-hero-shapes { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
-.gl-hero-shapes span { position: absolute; opacity: 0.9; }
-.gl-hero-shapes .s0 { top: 4%; left: 4%; rotate: -14deg; }
-.gl-hero-shapes .s1 { top: 0; right: 6%; rotate: 12deg; }
-.gl-hero-shapes .s2 { top: 46%; left: 0; rotate: 8deg; }
-.gl-hero-shapes .s3 { top: 44%; right: 0; rotate: -10deg; }
-.gl-hero + .gl-buddy { width: 96px; }
-.gl-join-card { padding: 18px 16px; }
-.gl-join-card.gl-form { max-width: 420px; }
-.gl[data-band="h912"] .gl-join-card { background: var(--card); box-shadow: 0 10px 30px color-mix(in oklab, var(--sc) 10%, transparent); }
+/* ---------- Player badge, waiting states ---------- */
 
 .gl-badge { position: relative; display: inline-grid; place-items: center; width: var(--s); height: var(--s); flex: none; }
 .gl-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -544,10 +526,6 @@
   .gl-confetti { display: block; }
   .gl-confetti i { animation: gl-fall var(--t, 3s) linear var(--d, 0s) infinite; }
   .gl-tile:not(:disabled):hover { translate: 0 -2px; }
-  .gl-hero-shapes span { animation: gl-float 6s ease-in-out infinite; }
-  .gl-hero-shapes .s1 { animation-delay: -1.5s; }
-  .gl-hero-shapes .s2 { animation-delay: -3s; }
-  .gl-hero-shapes .s3 { animation-delay: -4.5s; }
   .gl-dots i { animation: gl-blink 1.4s infinite both; }
   .gl-dots i:nth-child(2) { animation-delay: 0.2s; }
   .gl-dots i:nth-child(3) { animation-delay: 0.4s; }

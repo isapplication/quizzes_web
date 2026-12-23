@@ -6,6 +6,9 @@ import { clearTabKey, onSignedOutEverywhere, setTabKey, tabKey } from "./tab";
 import { useSay } from "@/lib/say";
 import { ErrorState, LoadingState } from "@/components/ui/States";
 
+/** How the page where students join a live game looks (the Quiz API's JoinLook), picked by the school's admin. */
+export type JoinLook = "SIDE_PANEL" | "CENTRE_STAGE";
+
 /** A school's own branding (Brand settings): file addresses are null when the school has not uploaded one. */
 export interface SchoolBrand {
   colors: { primary?: string; secondary?: string; accent?: string };
@@ -15,6 +18,8 @@ export interface SchoolBrand {
   termsName: string | null;
   /** The school's picture behind live game screens (wave2-plan.md, W27). */
   backgroundUrl?: string | null;
+  /** Missing means the side panel. */
+  joinLook?: JoinLook;
 }
 
 /** PLATFORM: a platform console session (no school, no other role). */
@@ -98,6 +103,8 @@ export interface ShownBrand {
   theme: Record<string, string>;
   /** The school's picture behind live game screens; null shows the look's own art. */
   backgroundUrl?: string | null;
+  /** Missing means the side panel. */
+  joinLook?: JoinLook;
 }
 
 const THEME_VARIABLES = /^--(pc|plc|pgc|sc|slc|tc|tlc|fc|flc|success|warning|danger)$/;

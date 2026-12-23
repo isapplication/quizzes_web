@@ -1128,4 +1128,9 @@ export const words: Record<keyof typeof french, string> = {
   "Quiz could not save your avatar. Try again.": "Quiz no pudo guardar tu avatar. Inténtalo de nuevo.",
   "Quiz could not send your picture. Try again.": "Quiz no pudo enviar tu foto. Inténtalo de nuevo.",
   "Quiz could not remove your picture. Try again.": "Quiz no pudo quitar tu foto. Inténtalo de nuevo.",
+  "Enter the PIN": "Escribe el PIN",
+  "Pick a name and character": "Elige un nombre y un personaje",
+  "Play with your class": "Juega con tu clase",
+  "Joining from your school": "Te unes desde tu escuela",
+  "Your school gives your name, so no nickname is needed.": "Tu escuela da tu nombre, así que no necesitas apodo.",
 };

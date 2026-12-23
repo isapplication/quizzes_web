@@ -2,11 +2,8 @@
 
 import { type CSSProperties, useEffect } from "react";
 import { AnswerShape } from "@/components/AnswerShape";
-import { LogoMark } from "@/components/Logo";
 import { useCountdown } from "@/components/Stage";
-import { BRAND } from "@/lib/brand";
 import { useSay } from "@/lib/say";
-import type { ShownBrand } from "@/lib/me";
 
 /** The sound switch on a game screen: a drawn speaker (emoji are missing on some devices) and the words. */
 export function SoundToggle({ muted, onToggle, compact = false }: { muted: boolean; onToggle: () => void; compact?: boolean }) {
@@ -52,36 +49,6 @@ export function LastSecondsTicks({ until, serverNow, tick, from = 5 }: {
   return null;
 }
 
-/**
- * The top of the join page: the hosting school's logo and name once the PIN is known, otherwise the IS Quiz mark,
- * with the four answer shapes drifting behind it.
- */
-export function JoinHero({ brand, title, subtitle }: { brand?: ShownBrand | null; title: string; subtitle?: string }) {
-  const say = useSay();
-  const school = brand?.owner === "school";
-  return (
-    <div className="gl-hero">
-      <div className="gl-hero-shapes" aria-hidden="true">
-        {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={"s" + i}><AnswerShape index={i} size={44} color={`var(--a${i + 1})`} /></span>
-        ))}
-      </div>
-      {school && brand?.logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="gl-hero-logo" src={brand.logoUrl} alt={brand.name ?? ""} />
-      ) : school ? (
-        <span className="gl-hero-name">{brand?.name}</span>
-      ) : (
-        <span className="gl-hero-mark">
-          <LogoMark size={88} />
-          <span className="logo-word gl-hero-word" aria-label={BRAND.name}>{BRAND.name}</span>
-        </span>
-      )}
-      <h1 className="gl-hero-title">{say.known(title)}</h1>
-      {subtitle && <p className="gl-hero-sub">{say.known(subtitle)}</p>}
-    </div>
-  );
-}
 /** Team talk: the question shows, answers open when this runs out. */
 export function TalkCountdown({ until, serverNow, host = false }: { until: number; serverNow: () => number; host?: boolean }) {
   const say = useSay();

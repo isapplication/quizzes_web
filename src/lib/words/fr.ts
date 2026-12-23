@@ -1131,4 +1131,9 @@ export const words = {
   "Quiz could not save your avatar. Try again.": "Quiz n'a pas pu enregistrer ton avatar. Réessaie.",
   "Quiz could not send your picture. Try again.": "Quiz n'a pas pu envoyer ta photo. Réessaie.",
   "Quiz could not remove your picture. Try again.": "Quiz n'a pas pu retirer ta photo. Réessaie.",
+  "Enter the PIN": "Entre le PIN",
+  "Pick a name and character": "Choisis un nom et un personnage",
+  "Play with your class": "Joue avec ta classe",
+  "Joining from your school": "Tu rejoins depuis ton école",
+  "Your school gives your name, so no nickname is needed.": "Ton école donne ton nom, donc pas besoin de pseudo.",
 };

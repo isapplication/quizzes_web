@@ -1,3 +1,5 @@
+export const PIN_DIGITS = 6;
+
 /** Game PINs are 6 digits. Players may type them with spaces ("482 915"). */
 export function normalizePin(input: string): string | null {
   const digits = input.replace(/\s+/g, "");

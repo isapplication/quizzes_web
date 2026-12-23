@@ -38,6 +38,7 @@ const SECTIONS: { id: string; title: string; faqs: Faq[] }[] = [
     title: "Your school",
     faqs: [
       { q: "Can we use our own logo and colours?", a: <>Yes. Your school admin sets the logo, browser icon, colours and terms in Brand settings.</> },
+      { q: "Can we choose how the join page looks?", a: <>Yes. In Brand settings, under Join page look, your school admin picks Side panel or Centre stage. Students see it once they type a game&apos;s PIN, or straight away when they are signed in or come from your school&apos;s link.</> },
     ],
   },
 ];

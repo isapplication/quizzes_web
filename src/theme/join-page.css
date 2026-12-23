@@ -1,0 +1,265 @@
+/*
+ * The join page (components/live/JoinStage.tsx): a school picks one of two looks in Brand settings, a side panel or a
+ * centre stage. Both are drawn as solid things under one light from the top left: characters on blocks, keys, raised
+ * buttons. Everything is mixed from the school's colours. Sizes follow the box the page is in (container queries), so the
+ * small pictures in Brand settings are the real thing.
+ */
+.j {
+  --j-light: #ffffff;
+  --j-dark: #000000;
+  /* The school's colours, kept dark enough for white words however light the school's own are. */
+  --j-act: color-mix(in oklab, var(--pc), var(--j-dark) 25%);
+  --j-wall: color-mix(in oklab, var(--sc), var(--j-dark) 15%);
+  --j-deep: color-mix(in oklab, var(--j-wall), var(--j-dark) 38%);
+  --j-hi: color-mix(in oklab, var(--j-wall) 50%, var(--j-act));
+  --j-line: color-mix(in oklab, var(--ink) 52%, var(--card));
+  --j-tint: color-mix(in oklab, var(--pc) 6%, var(--card));
+  --j-x: 0; --j-y: 0;
+  flex: 1; display: grid; container-type: inline-size; color: var(--ink); line-height: 1.5; text-align: start;
+}
+@supports (color: oklch(from red l c h)) {
+  .j {
+    --j-act: oklch(from var(--pc) min(l, 0.5) min(c, 0.19) h);
+    --j-wall: oklch(from var(--sc) min(l, 0.36) min(c, 0.14) h);
+  }
+}
+.j-defs { position: absolute; }
+.j-toy-edge { flood-color: color-mix(in oklab, var(--pc) 45%, var(--sc)); }
+.j-toy-rim { flood-color: #ffffff; }
+.j-toy-light { lighting-color: #ffffff; }
+.j p { margin: 0; }
+.j :focus-visible { outline: 3px solid var(--j-act); outline-offset: 2px; }
+.j-in { display: flex; flex-direction: column; min-width: 0; background: var(--j-tint); }
+
+/* ---------- The panel ---------- */
+.j-panel {
+  position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; gap: 12px; padding: 12px 20px 30px;
+  color: var(--j-light); border-top: 4px solid var(--season-1, var(--j-deep));
+  background: linear-gradient(170deg, var(--j-deep), var(--j-wall) 45%, var(--j-hi));
+}
+/* A lamp above and its pool of light on the floor. */
+.j-panel::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(38% 60% at 50% -8%, color-mix(in oklab, var(--j-light) 26%, transparent), transparent),
+    radial-gradient(70% 34% at 50% 100%, var(--j-act), transparent 74%);
+}
+/* The floor: rings around the stand, fading out. */
+.j-panel::after {
+  content: ""; position: absolute; inset: auto 0 0; height: min(40%, 280px); z-index: -1; pointer-events: none; opacity: 0.22;
+  background: repeating-radial-gradient(ellipse 60% 100% at 50% 100%, transparent 0 22px, var(--j-light) 22px 23px);
+  mask-image: radial-gradient(60% 90% at 50% 100%, #000, transparent);
+}
+.j-panel .gl-snowflake { color: var(--j-light); text-shadow: none; opacity: 0.55; }
+.j-panel :focus-visible { outline-color: var(--j-light); }
+.j-top { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.j-top .brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700; color: inherit; }
+.j-top .brand > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.j-top .logo-word { color: inherit; font-weight: 700; }
+.j-top .logo svg, .j-top .school-logo {
+  box-sizing: content-box; background: var(--card); border-radius: 9px; padding: 4px 8px;
+  box-shadow: 0 4px 0 var(--j-hi), 0 8px 12px color-mix(in oklab, var(--j-dark) 35%, transparent);
+}
+.j-top .school-logo { height: 32px; max-width: 130px; object-fit: contain; }
+.j-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 12px; }
+.j-actions a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-size: 15px; font-weight: 600; text-underline-offset: 3px; }
+.j-title { display: grid; gap: 8px; justify-items: start; }
+.j-title p { opacity: 0.88; }
+.j .j-h1 {
+  opacity: 1; font-family: var(--font-display, inherit); font-size: 27px; font-weight: 800; line-height: 1.18; letter-spacing: -0.02em; color: inherit; text-wrap: balance;
+  overflow-wrap: anywhere; text-shadow: 0 3px 0 var(--j-deep), 0 9px 16px color-mix(in oklab, var(--j-dark) 40%, transparent);
+}
+.j-pill {
+  padding: 3px 11px; border-radius: 9px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--j-deep); border: 1px solid color-mix(in oklab, var(--j-light) 38%, transparent);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--j-dark) 28%, transparent);
+}
+
+/* ---------- Characters on blocks ---------- */
+.j-podium { display: flex; justify-content: center; align-items: flex-end; gap: 5px; margin-top: auto; }
+.j-fig {
+  --w: 56px; --h: 26px; --c: 52px; --d: 3; display: grid; justify-items: center; flex: none;
+  translate: calc(var(--j-x) * var(--d) * 1px) calc(var(--j-y) * var(--d) * 0.6px);
+}
+.j-podium > :nth-child(2) { --h: 40px; --d: 5; }
+.j-podium > :nth-child(3) { --w: 80px; --h: 60px; --c: 82px; --d: 8; z-index: 1; }
+.j-podium > :nth-child(4) { --h: 36px; --d: 5; }
+.j-podium > :nth-child(5) { --h: 22px; }
+.j-toy { position: relative; z-index: 1; display: grid; width: var(--c); height: var(--c); margin-bottom: -10px; }
+.j-toy .gl-char { width: 100%; height: 100%; background: none; border-radius: 0; filter: url(#j-toy); }
+.j-nobody {
+  place-items: center; border-radius: 50%; font-size: calc(var(--c) * 0.5); font-weight: 800; color: var(--j-act);
+  background: radial-gradient(circle at 34% 24%, var(--j-light) 0 20%, color-mix(in oklab, var(--pc) 14%, var(--j-light)) 58%, color-mix(in oklab, var(--j-wall) 36%, var(--j-light)));
+  box-shadow: inset 0 -5px 9px color-mix(in oklab, var(--j-wall) 28%, transparent);
+}
+.j-block {
+  position: relative; width: var(--w); height: var(--h); margin-top: 6px; border-radius: 0 0 50% 50% / 0 0 10px 10px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--pc), var(--j-dark) 48%), color-mix(in oklab, var(--pc), var(--j-light) 18%) 32%, var(--pc) 52%, color-mix(in oklab, var(--pc), var(--j-dark) 55%));
+  box-shadow: 0 14px 20px color-mix(in oklab, var(--j-dark) 34%, transparent);
+}
+/* Its round top, with the shadow of whoever stands there. */
+.j-block::before {
+  content: ""; position: absolute; inset: -9px 0 auto; height: 18px; border-radius: 50%;
+  background: radial-gradient(48% 62% at 50% 52%, color-mix(in oklab, var(--j-dark) 55%, transparent), transparent),
+    linear-gradient(100deg, color-mix(in oklab, var(--pc), var(--j-light) 58%), color-mix(in oklab, var(--pc), var(--j-light) 18%));
+}
+.j-me { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.j-me > div { min-width: 0; }
+.j-me b { display: block; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+.j-me div > span { font-size: 15px; opacity: 0.88; }
+.j-solo { --w: 100px; --h: 14px; --c: 84px; --d: 6; }
+
+/* ---------- The form ---------- */
+.j-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 14px 22px; perspective: 1100px; }
+.j-main > * { width: 100%; max-width: 560px; margin-inline: auto; }
+.j-sheet {
+  display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 18px; border-radius: 18px; background: var(--card);
+  transform: rotateX(calc(var(--j-y) * -1.2deg)) rotateY(calc(var(--j-x) * 1.6deg)); transition: transform 250ms ease-out;
+  box-shadow: 0 7px 0 color-mix(in oklab, var(--j-wall) 15%, var(--card)), 0 8px 0 color-mix(in oklab, var(--j-wall) 26%, var(--card)),
+    0 24px 38px color-mix(in oklab, var(--j-wall) 22%, transparent), 0 0 0 1px color-mix(in oklab, var(--j-wall) 7%, transparent);
+}
+.j-field { display: grid; gap: 8px; }
+.j-field label, .j .gl-field, .j .gl-chars legend { font-size: 16px; font-weight: 700; }
+.j-pin { position: relative; border-radius: 12px; }
+.j-keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding-bottom: 6px; }
+.j-key {
+  display: grid; place-items: center; height: 56px; border-radius: 12px; border: 1px solid var(--j-line); font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums;
+  background: linear-gradient(var(--card), color-mix(in oklab, var(--pc) 9%, var(--card)));
+  box-shadow: 0 5px 0 color-mix(in oklab, var(--j-wall) 30%, var(--card)), 0 10px 12px color-mix(in oklab, var(--j-wall) 15%, transparent);
+}
+.j-key:nth-child(3) { margin-inline-end: 5px; }
+.j-key:nth-child(4) { margin-inline-start: 5px; }
+.j-key.is-full { color: var(--j-act); border-color: var(--j-act); box-shadow: 0 5px 0 var(--j-act), 0 10px 12px color-mix(in oklab, var(--j-act) 24%, transparent); }
+.j-pin:focus-within .is-next { border: 2px solid var(--j-act); translate: 0 4px; box-shadow: inset 0 4px 8px color-mix(in oklab, var(--j-act) 22%, transparent), 0 1px 0 var(--j-act); }
+.j-pin:focus-within { outline: 3px solid color-mix(in oklab, var(--j-act) 45%, transparent); outline-offset: 5px; }
+.j-pin input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: text; }
+
+.gl .j .gl-btn {
+  --bg: var(--j-act); width: 100%; min-height: 54px; margin-bottom: 6px; padding: 10px 18px; border-radius: 14px; font-size: 18px; text-align: center;
+  background: linear-gradient(color-mix(in oklab, var(--bg), var(--j-light) 12%), var(--bg) 60%); color: var(--j-light);
+  box-shadow: inset 0 1.5px 0 color-mix(in oklab, var(--j-light) 45%, transparent), 0 6px 0 color-mix(in oklab, var(--bg), var(--j-dark) 42%), 0 14px 18px color-mix(in oklab, var(--bg) 32%, transparent);
+  transition: translate 90ms, box-shadow 90ms;
+}
+@media (hover: hover) { .gl .j .gl-btn:not(:disabled):hover { background: linear-gradient(var(--bg), color-mix(in oklab, var(--bg), var(--j-dark) 14%)); } }
+.gl .j .gl-btn:not(:disabled):active { translate: 0 5px; box-shadow: 0 1px 0 color-mix(in oklab, var(--bg), var(--j-dark) 42%); }
+.gl .j .gl-btn:disabled { opacity: 1; background: color-mix(in oklab, var(--ink) 11%, var(--card)); color: var(--muted); box-shadow: 0 5px 0 color-mix(in oklab, var(--ink) 24%, var(--card)); }
+.gl .j .gl-quiet {
+  justify-content: center; min-height: 44px; padding: 6px 14px; border-radius: 11px; font-size: 15px; font-weight: 600; color: var(--ink); border: 1px solid var(--j-line);
+  background: linear-gradient(var(--card), color-mix(in oklab, var(--ink) 7%, var(--card))); box-shadow: 0 4px 0 color-mix(in oklab, var(--ink) 32%, var(--card)); transition: translate 90ms, box-shadow 90ms;
+}
+.gl .j .gl-quiet:active { translate: 0 3px; box-shadow: 0 1px 0 color-mix(in oklab, var(--ink) 32%, var(--card)); }
+.gl .j .gl-field :is(input:not([type="radio"]), select) {
+  width: 100%; min-width: 0; min-height: 50px; padding: 8px 14px; border: 1px solid var(--j-line); border-radius: 12px; font: inherit; font-size: 17px; font-weight: 600; letter-spacing: 0; text-align: start;
+  background: var(--card); color: var(--ink); box-shadow: inset 0 3px 6px color-mix(in oklab, var(--ink) 14%, transparent);
+}
+.j fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.j fieldset.gl-field { gap: 10px; }
+.j legend { padding: 0; }
+.gl .j .gl-pattern-key { border: 1px solid var(--j-line); border-radius: 12px; background: linear-gradient(var(--card), color-mix(in oklab, var(--pc) 9%, var(--card))); box-shadow: 0 5px 0 color-mix(in oklab, var(--j-wall) 30%, var(--card)); transition: translate 90ms, box-shadow 90ms; }
+.gl .j .gl-pattern-key:not(:disabled):active { translate: 0 4px; box-shadow: 0 1px 0 color-mix(in oklab, var(--j-wall) 30%, var(--card)); }
+.j .hint { font-size: 14px; color: var(--muted); opacity: 1; }
+.j-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.gl .j .j-row input { flex: 1 1 120px; width: auto; }
+
+/* The characters to pick: tiles that rise when chosen. */
+.j .gl-char-grid { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 11px 9px; padding: 4px 0 8px; }
+.j .gl-char-opt { min-height: 0; }
+.gl .j .gl-char-face {
+  border: 0; border-radius: 14px; background: radial-gradient(circle at 35% 22%, var(--card), color-mix(in oklab, var(--pc) 13%, var(--card)));
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--pc) 30%, color-mix(in oklab, var(--j-wall) 18%, var(--card))), 0 8px 9px color-mix(in oklab, var(--j-wall) 14%, transparent);
+  transition: translate 130ms ease-out, box-shadow 130ms;
+}
+.j .gl-char-face .gl-char { filter: drop-shadow(0 2px 1px color-mix(in oklab, var(--j-wall) 35%, transparent)); }
+@media (hover: hover) { .j .gl-char-opt:hover .gl-char-face { translate: 0 -3px; } }
+.gl .j .gl-char-opt:has(input:checked) .gl-char-face { translate: 0 -4px; outline: 3px solid var(--j-act); box-shadow: 0 8px 0 color-mix(in oklab, var(--j-act), var(--j-dark) 20%), 0 15px 14px color-mix(in oklab, var(--j-act) 34%, transparent); }
+.gl .j .gl-char-opt:has(input:checked)::after { top: -11px; right: -6px; background: var(--j-act); }
+.gl .j .gl-char-opt:has(input:focus-visible) .gl-char-face { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* The panel shows who was picked; the words here stay for a screen reader. */
+.j .gl-char-status { min-height: 0; }
+.j .gl-char-status > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.j-foot { display: grid; gap: 10px; }
+.j-link { align-self: center; width: auto; min-height: 44px; padding: 0 12px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--j-act); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.j-note { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; border-radius: 14px; font-size: 15px; background: var(--card); box-shadow: 0 5px 0 color-mix(in oklab, var(--j-wall) 16%, var(--card)), 0 0 0 1px color-mix(in oklab, var(--j-wall) 10%, transparent); }
+.j-from { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; font-size: 15px; background: color-mix(in oklab, var(--pc) 9%, var(--card)); }
+.j-from b { display: block; font-size: 16px; }
+.j-tick { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; color: var(--on-success); background: var(--success); box-shadow: 0 3px 0 color-mix(in oklab, var(--success), var(--j-dark) 40%); }
+.j summary { padding: 11px 0; font-size: 15px; font-weight: 600; cursor: pointer; }
+.j .gl-keyboard-help { font-size: 15px; color: var(--muted); }
+.j .gl-keyboard-help summary { color: var(--ink); }
+.j-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-block: 0; padding: 0; list-style: none; text-align: center; font-size: 14px; color: var(--muted); }
+.j-steps b { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 auto 7px; border-radius: 50%; color: var(--j-act); background: radial-gradient(circle at 35% 25%, var(--card), color-mix(in oklab, var(--pc) 24%, var(--card))); box-shadow: 0 3px 0 color-mix(in oklab, var(--pc) 45%, var(--card)); }
+
+/* On a phone the join button stays in reach while the characters scroll under it. */
+@container (max-width: 640px) {
+  .j-foot { position: sticky; bottom: 0; z-index: 2; margin: 0 -18px -20px; padding: 10px 18px 14px; background: var(--card); border-top: 1px solid color-mix(in oklab, var(--ink) 14%, var(--card)); border-radius: 0 0 18px 18px; }
+  .j-sheet :is(input, select, button) { scroll-margin-block-end: 110px; }
+}
+
+/* ---------- Side panel, with room beside the form ---------- */
+@container (min-width: 641px) {
+  .j-key { height: 64px; font-size: 32px; }
+  .j-keys { gap: 9px; }
+  .j-sheet { padding: 28px; }
+  .j .gl-char-grid { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); }
+  .j[data-look="side"] .j-in { flex-direction: row; }
+  .j[data-look="side"] .j-panel { width: 40%; max-width: 640px; padding: 24px 28px 34px; border-top: 0; border-inline-end: 4px solid var(--season-1, transparent); }
+  .j[data-look="side"] .j-title { margin-top: 9vh; gap: 12px; }
+  .j[data-look="side"] .j-h1 { font-size: clamp(30px, 3.6cqi, 46px); }
+  .j[data-look="side"] .j-main { justify-content: center; padding: 28px 34px; }
+  .j[data-look="side"] .j-me { flex-direction: column; margin-block: auto; text-align: center; gap: 22px; }
+  .j[data-look="side"] .j-me b { font-size: 26px; }
+  .j[data-look="side"] .j-solo { --c: 170px; --w: 190px; --h: 28px; }
+}
+/* Five blocks are 324px wide: they shrink and grow with the panel. */
+@container (min-width: 641px) { .j[data-look="side"] .j-podium { zoom: 0.6; } }
+@container (min-width: 740px) { .j[data-look="side"] .j-podium { zoom: 0.74; } }
+@container (min-width: 800px) { .j[data-look="side"] .j-podium { zoom: 0.8; } }
+@container (min-width: 960px) { .j[data-look="side"] .j-podium { zoom: 1; } }
+@container (min-width: 1240px) { .j[data-look="side"] .j-podium { zoom: 1.35; } }
+
+/* ---------- Centre stage: the panel above, the form on its edge ---------- */
+.j[data-look="centre"] .j-panel { align-items: center; padding-bottom: 66px; border-radius: 0 0 50% 50% / 0 0 34px 34px; text-align: center; }
+.j[data-look="centre"] .j-top { width: 100%; text-align: start; }
+.j[data-look="centre"] .j-title { justify-items: center; }
+.j[data-look="centre"] .j-main { position: relative; margin-top: -48px; padding-top: 0; }
+.j[data-look="centre"] .j-me { flex-direction: column; gap: 12px; }
+.j[data-look="centre"] .j-podium { margin-top: 4px; }
+@container (min-width: 641px) {
+  .j[data-look="centre"] .j-panel { padding: 16px 30px 72px; }
+  .j[data-look="centre"] .j-h1 { font-size: 36px; }
+  .j[data-look="centre"] .j-solo { --c: 112px; --w: 134px; --h: 18px; }
+}
+
+/* ---------- The small pictures in Brand settings ---------- */
+.j-thumb { width: 700px; height: 460px; overflow: hidden; flex: none; zoom: 0.31; }
+.join-looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin-inline: 0; padding: 0; border: 0; min-width: 0; }
+.join-look { display: grid; gap: 10px; align-content: start; min-width: 0; padding: 12px; border: 2px solid var(--border); border-radius: var(--radius-lg); cursor: pointer; }
+.join-look:has(input:checked) { border-color: var(--pc-ink); background: var(--pc-soft); }
+.join-look:has(input:focus-visible) { outline: 3px solid var(--pc-ink); outline-offset: 3px; }
+.join-look-picture { display: flex; justify-content: center; min-width: 0; background: var(--sc-soft); overflow: hidden; border-radius: var(--radius); pointer-events: none; }
+.join-look-name { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.join-look-name input { width: 20px; height: 20px; margin: 0; accent-color: var(--pc-ink); }
+
+/* ---------- Movement, only for people who have not asked for less ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .j:not(.j-thumb) .j-toy { animation: j-land 620ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+  .j:not(.j-thumb) .j-podium > :nth-child(2) .j-toy { animation-delay: 80ms; }
+  .j:not(.j-thumb) .j-podium > :nth-child(3) .j-toy { animation-delay: 160ms; }
+  .j:not(.j-thumb) .j-podium > :nth-child(4) .j-toy { animation-delay: 240ms; }
+  .j:not(.j-thumb) .j-podium > :nth-child(5) .j-toy { animation-delay: 320ms; }
+  .j:not(.j-thumb) .j-podium .is-up .j-toy { animation: j-hop 480ms ease-out; }
+  .j:not(.j-thumb) .j-podium[data-ready] .j-toy { animation: j-cheer 560ms ease-out; }
+}
+@keyframes j-land { from { opacity: 0; transform: translateY(-46px) scale(0.86); } }
+@keyframes j-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-16px) rotate(-5deg); } 75% { transform: scale(1.05, 0.93); } }
+@keyframes j-cheer { 0%, 100% { transform: none; } 35% { transform: translateY(-20px) rotate(6deg); } 75% { transform: scale(1.06, 0.92); } }
+@media (prefers-reduced-motion: reduce) {
+  .j-sheet { transform: none; }
+  .j-fig { translate: none; }
+  .j, .j * { transition: none !important; }
+}
+@media (forced-colors: active) {
+  .j-key, .j-sheet, .j-note, .j .gl-char-face, .j .gl-btn, .j-block { border: 1px solid CanvasText; }
+  .j-pin:focus-within .is-next { border: 3px solid Highlight; }
+  .j .gl-char-opt:has(input:checked) .gl-char-face { outline: 3px solid Highlight; }
+}

@@ -1128,4 +1128,9 @@ export const words: Record<keyof typeof french, string> = {
   "Quiz could not save your avatar. Try again.": "Quiz 无法保存你的头像。请重试。",
   "Quiz could not send your picture. Try again.": "Quiz 无法发送你的图片。请重试。",
   "Quiz could not remove your picture. Try again.": "Quiz 无法移除你的图片。请重试。",
+  "Enter the PIN": "输入 PIN",
+  "Pick a name and character": "选择名字和角色",
+  "Play with your class": "和全班一起玩",
+  "Joining from your school": "从你的学校加入",
+  "Your school gives your name, so no nickname is needed.": "学校会提供你的名字，所以不需要昵称。",
 };

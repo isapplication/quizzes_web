@@ -23,7 +23,7 @@ const FONTS = [andika, fredoka, lexend, spaceGrotesk, inter].map((f) => f.variab
  * school's colours. {@code kind} "host" is the classroom screen (scales with its width up to a projector), "player"
  * a phone, "compact" the class simulator's small frames (no scene).
  */
-export function GameLook({ grade, kind, className = "", background = null, skin = null, quiet = false, children }: {
+export function GameLook({ grade, kind, className = "", background = null, skin = null, quiet = false, scene = true, children }: {
   grade: number | null | undefined;
   /** Gap 42: the host's cosmetic skin (colours and backdrop only); null is the look's own colours. */
   skin?: Skin | null;
@@ -33,6 +33,8 @@ export function GameLook({ grade, kind, className = "", background = null, skin 
   background?: string | null;
   /** New gaps run N1: skip the decorative scene/background for a plain, quiet screen. */
   quiet?: boolean;
+  /** False when the screen draws its own background and seasonal accent (the join page). */
+  scene?: boolean;
   children: ReactNode;
 }) {
   const g = lookGrade(grade);
@@ -42,9 +44,9 @@ export function GameLook({ grade, kind, className = "", background = null, skin 
     <div className={`gl gl-${kind} ${FONTS} ${className}${own ? " has-background" : ""}`} data-band={lookBand(g)} data-grade={g} data-skin={skin ?? undefined}
          data-quiet={quiet || undefined} data-site-theme={theme.id}
          style={own ? ({ "--gl-background": `url("${background}")` } as CSSProperties) : undefined}>
-      {kind !== "compact" && !own && !quiet && <Scene grade={g} tall={kind === "player"} />}
+      {scene && kind !== "compact" && !own && !quiet && <Scene grade={g} tall={kind === "player"} />}
       {own && <div className="gl-school-background" aria-hidden="true" />}
-      {kind !== "compact" && !quiet && <GameSeasonAccent decoration={theme.decoration} />}
+      {scene && kind !== "compact" && !quiet && <GameSeasonAccent decoration={theme.decoration} />}
       {children}
     </div>
   );

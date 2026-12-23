@@ -7,12 +7,11 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { PlayerGame } from "@/components/PlayerGame";
 import { api, ApiError } from "@/lib/api";
-import type { ShownBrand } from "@/lib/me";
+import type { JoinLook, ShownBrand } from "@/lib/me";
 import { formatPin, normalizePin } from "@/lib/pin";
-import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
+import { useOwnerBrand } from "@/components/OwnerBrand";
 import { GameLook } from "@/components/live/GameLook";
-import { Buddy } from "@/components/live/LookArt";
-import { JoinHero } from "@/components/live/GameBits";
+import { ChosenCharacter, JoinStage, PinBoxes, Podium, ToyFilter } from "@/components/live/JoinStage";
 import { identityOf, recallGame, rememberGame, type Seat } from "@/lib/playResume";
 import { unlockGameSound } from "@/lib/gameSound";
 import { suggestNickname } from "@/lib/nicknames";
@@ -118,6 +117,7 @@ function Play() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [backUrl, setBackUrl] = useState<string | null>(null);
+  const [ownLook, setOwnLook] = useState<JoinLook>();
   const [pattern, setPattern] = useState<number[]>([]);
   const [team, setTeam] = useState<number | null>(null);
   const [members, setMembers] = useState<string[]>(["", ""]);
@@ -218,7 +218,10 @@ function Play() {
       });
     }
     // Someone who came from their school's own system goes back to their dashboard there at the end.
-    api<{ schoolSystemUrl: string | null }>("/api/v1/me").then((m) => setBackUrl(m.schoolSystemUrl)).catch(() => undefined);
+    api<{ schoolSystemUrl: string | null; school: { brand: { joinLook?: JoinLook } | null } | null }>("/api/v1/me").then((m) => {
+      setBackUrl(m.schoolSystemUrl);
+      setOwnLook(m.school?.brand?.joinLook);
+    }).catch(() => undefined);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ?auto=1 (the "Join" in a student's school system): a signed-in student of the game's school joins at once.
@@ -242,30 +245,28 @@ function Play() {
                        onRejected={(message) => { setJoined(null); setInfo(null); setError(message); }} /></SayProvider>;
   }
 
-  return (
-    <SayProvider locale={locale}>
-    <GameLook grade={info?.lookGrade} kind="player">
-      <header className="gl-bar">
-        <OwnerBrandMark brand={info?.brand} />
-        <span className="gl-spacer" />
-        <LanguagePicker locale={locale} onChange={setLocale} label={t("language")} />
-        <Link className="gl-quiet" href="/">{t("leave")}</Link>
-      </header>
-      <main className="gl-main">
-        <div className="gl-center gl-in">
-          {!info ? (
-            <>
-              <JoinHero title={t("joinTitle")} subtitle={t("joinSubtitle")} />
-              <form className="gl-card gl-join-card gl-form" onSubmit={(e) => { e.preventDefault(); lookUp(pin); }}>
-                <div className="gl-field">
-                  <label htmlFor="pin">{t("gamePin")}</label>
-                  <input id="pin" type="text" inputMode="numeric" autoComplete="off" value={pin} autoFocus
-                         onChange={(e) => { setPin(e.target.value.replace(/[^\d ]/g, "")); setError(null); }}
-                         placeholder="123 456" maxLength={7} aria-describedby={error ? "join-error" : undefined} />
-                </div>
-                <button className="gl-btn gl-btn-big" type="submit" disabled={busy}>{busy ? t("looking") : t("enter")}</button>
-              </form>
-              <details className="gl-card gl-keyboard-help">
+  const problem = error && <div id="join-error" className="gl-alert danger" role="alert">{say.known(error)}</div>;
+  const leave = (
+    <>
+      <LanguagePicker locale={locale} onChange={setLocale} label={t("language")} />
+      <Link href="/">{t("leave")}</Link>
+    </>
+  );
+
+  if (!info) {
+    return (
+      <SayProvider locale={locale}>
+        <GameLook grade={null} kind="player" scene={false}>
+          <ToyFilter />
+          {/* Until the PIN is known only a signed-in visitor's own school can be asked how the page should look. */}
+          <JoinStage look={ownLook} title={t("joinTitle")} note={t("joinSubtitle")} actions={leave}
+                     show={<Podium digits={pin.replace(/\D/g, "").length} />}>
+            <form className="j-sheet" onSubmit={(e) => { e.preventDefault(); lookUp(pin); }}>
+              <PinBoxes value={pin} onChange={(v) => { setPin(v); setError(null); }} label={t("gamePin")} invalid={!!error}
+                        describedBy={error ? "join-error" : undefined} />
+              {problem}
+              <button className="gl-btn gl-btn-big" type="submit" disabled={busy}>{busy ? t("looking") : t("enter")}</button>
+              <details className="gl-keyboard-help">
                 <summary>{t("keyboardNote")}</summary>
                 <ul>
                   <li>{say.parts("Type the PIN and press {enter} to join.", { enter: <kbd>{say("Enter")}</kbd> })}</li>
@@ -275,97 +276,139 @@ function Play() {
                   <li>{say.parts("In a pin question, use the arrow keys to move your pin, then press {enter}.", { enter: <kbd>{say("Enter")}</kbd> })}</li>
                 </ul>
               </details>
-            </>
-          ) : (
-            <>
-              <JoinHero brand={info.brand} title={info.quizTitle} subtitle={say("{workspaceName} · PIN {pin}", { workspaceName: info.workspaceName, pin: formatPin(info.pin) })} />
-              <Buddy grade={info.lookGrade} />
-              {info.joinAs === "SIGNED_IN" && (
-                <div className="gl-card gl-join-card gl-form">
-                  <p style={{ margin: 0 }}>{t("playingAs", { name: info.name ?? "" })}</p>
-                  {prompt && !linkToken && info.teamDevices !== "SHARED" && <JoinDetailsFields prompt={prompt} value={typed} onChange={setTyped} />}
-                  <CharacterPicker value={character} onChange={pickCharacter} banned={banned} />
-                  <button className="gl-btn gl-btn-big" type="button" disabled={busy} onClick={join} autoFocus>
-                    {busy ? t("joining") : t("joinGame")}
-                  </button>
-                </div>
-              )}
-              {info.joinAs === "GUEST" && info.signInUrl && (
-                <div className="gl-form">
-                  <a className="gl-btn gl-btn-big" href={info.signInUrl}>{t("signInSchool")}</a>
-                  <p className="gl-sub" style={{ margin: 0, textAlign: "center" }}>{say("A student of {workspaceName}? Sign in to play as yourself and keep your result. Or join with a nickname:", { workspaceName: info.workspaceName })}</p>
-                </div>
-              )}
-              {info.teamDevices === "SHARED" && info.teams && (
-                <form className="gl-card gl-join-card gl-form" onSubmit={(e) => { e.preventDefault(); join(); }}>
-                  <fieldset className="gl-field gl-team-pick">
-                    <legend>{say("Your team")}</legend>
-                    {info.teams.map((name, i) => (
-                      <label key={i} className={"gl-team-option" + (team === i + 1 ? " is-chosen" : "")}>
-                        <input type="radio" name="team" checked={team === i + 1}
-                               onChange={() => { setTeam(i + 1); setError(null); }} />
-                        <span className={"team-badge team-" + (i + 1)}>{name}</span>
-                      </label>
-                    ))}
-                  </fieldset>
-                  <fieldset className="gl-field">
-                    <legend>{say("Who is playing on this device?")}</legend>
-                    <span id="members-hint" className="hint">{say("First names only, up to {max_members}. Only your teacher sees them.", { max_members: MAX_MEMBERS })}</span>
-                    {members.map((m, i) => (
-                      <input key={i} type="text" value={m} maxLength={20} autoComplete="off" aria-describedby="members-hint"
-                             aria-label={say("First name {n}", { n: (i + 1) })}
-                             onChange={(e) => { const next = [...members]; next[i] = e.target.value; setMembers(next); setError(null); }} />
-                    ))}
-                    {members.length < MAX_MEMBERS && (
-                      <button type="button" className="gl-quiet" onClick={() => setMembers([...members, ""])}>{say("Add a name")}</button>
-                    )}
-                  </fieldset>
-                  {info.roomCheck && <PatternPad value={pattern} onChange={(update) => { setPattern(update); setError(null); }} />}
-                  <button className="gl-btn gl-btn-big" type="submit"
-                          disabled={busy || team === null || !members.some((m) => m.trim().length >= 2)
-                            || (!!info.roomCheck && pattern.length < 4)}>
-                    {busy ? say("Joining…") : say("Join as this team")}
-                  </button>
-                </form>
-              )}
-              {info.joinAs === "GUEST" && info.teamDevices !== "SHARED" && (
-                <form className="gl-card gl-join-card gl-form" onSubmit={(e) => { e.preventDefault(); join(); }}>
-                  <div className="gl-field">
-                    <label htmlFor="nickname">{t("nickname")}</label>
-                    <input id="nickname" type="text" autoComplete="nickname" value={nickname} maxLength={20} autoFocus
-                           onChange={(e) => { setNickname(e.target.value); setError(null); }} placeholder={say("e.g. Sam")}
-                           aria-describedby="nickname-hint" />
-                    <span id="nickname-hint" className="hint">
-                      {linkToken ? say("Not needed when you come from your school's link. Fill it in only if joining fails.") : t("nicknameHint")}
-                    </span>
-                    <button type="button" className="gl-quiet" onClick={() => { setNickname(suggestNickname()); setError(null); }}>
-                      {t("suggestName")}
-                    </button>
-                  </div>
-                  {prompt && !linkToken && <JoinDetailsFields prompt={prompt} value={typed} onChange={setTyped} />}
-                  <CharacterPicker value={character} onChange={pickCharacter} banned={banned} />
-                  {info.roomCheck && <PatternPad value={pattern} onChange={(update) => { setPattern(update); setError(null); }} />}
-                  <button className="gl-btn gl-btn-big" type="submit"
-                          disabled={busy || (!linkToken && nickname.trim().length < 2) || (!!info.roomCheck && pattern.length < 4)}>
-                    {busy ? t("joining") : t("joinGame")}
-                  </button>
-                </form>
-              )}
-              {info.joinAs === "SIGN_IN_FIRST" && (
-                <div className="gl-form">
-                  <div className="gl-alert">{say("This game is for signed-in students of {workspaceName}. Sign in, and you'll come straight back to it.", { workspaceName: info.workspaceName })}</div>
-                  {info.signInUrl && <a className="gl-btn gl-btn-big" href={info.signInUrl}>{t("signInSchool")}</a>}
-                </div>
-              )}
-              <button type="button" className="gl-quiet" onClick={() => { setInfo(null); setError(null); }}>
-                {t("anotherPin")}
-              </button>
-            </>
+            </form>
+            <ol className="j-steps">
+              {[say("Enter the PIN"), say("Pick a name and character"), say("Play with your class")].map((step, i) => (
+                <li key={i}><b aria-hidden="true">{i + 1}</b>{step}</li>
+              ))}
+            </ol>
+          </JoinStage>
+        </GameLook>
+      </SayProvider>
+    );
+  }
+
+  const shared = info.teamDevices === "SHARED";
+  const asGuest = info.joinAs === "GUEST" && !shared;
+  const nicknameField = (
+    <div className="gl-field">
+      <label htmlFor="nickname">{t("nickname")}</label>
+      <div className="j-row">
+        <input id="nickname" name="nickname" type="text" autoComplete="nickname" value={nickname} maxLength={20} autoFocus={!linkToken}
+               onChange={(e) => { setNickname(e.target.value); setError(null); }} placeholder={say("e.g. Sam")}
+               aria-describedby="nickname-hint" />
+        <button type="button" className="gl-quiet" onClick={() => { setNickname(suggestNickname()); setError(null); }}>
+          {t("suggestName")}
+        </button>
+      </div>
+      <span id="nickname-hint" className="hint">
+        {linkToken ? say("Not needed when you come from your school's link. Fill it in only if joining fails.") : t("nicknameHint")}
+      </span>
+    </div>
+  );
+  const picker = <CharacterPicker value={character} onChange={pickCharacter} banned={banned} />;
+  const room = info.roomCheck && <PatternPad value={pattern} onChange={(update) => { setPattern(update); setError(null); }} />;
+  const game = t("gamePin") + " " + formatPin(info.pin);
+
+  return (
+    <SayProvider locale={locale}>
+      <GameLook grade={info.lookGrade} kind="player" scene={false}>
+        <ToyFilter />
+        <JoinStage look={info.brand.joinLook} brand={info.brand} title={info.quizTitle} actions={leave}
+                   note={info.brand.owner === "school" && !info.brand.logoUrl ? undefined : info.workspaceName} pill={game}
+                   show={info.joinAs === "SIGNED_IN" || asGuest
+                     ? <ChosenCharacter character={character}
+                                        name={info.joinAs === "SIGNED_IN" ? info.name ?? "" : nickname.trim() || (linkToken ? say("You") : t("nickname"))} />
+                     : <Podium />}>
+          {info.joinAs === "GUEST" && info.signInUrl && (
+            <div className="j-note">
+              <p>{say("A student of {workspaceName}? Sign in to play as yourself and keep your result. Or join with a nickname:", { workspaceName: info.workspaceName })}</p>
+              <a className="gl-quiet" href={info.signInUrl}>{t("signInSchool")}</a>
+            </div>
           )}
-          {error && <div id="join-error" className="gl-alert danger" role="alert">{say.known(error)}</div>}
-        </div>
-      </main>
-    </GameLook>
+          {info.joinAs === "SIGNED_IN" && (
+            <form className="j-sheet" onSubmit={(e) => { e.preventDefault(); join(); }}>
+              <p className="j-as">{t("playingAs", { name: info.name ?? "" })}</p>
+              {prompt && !linkToken && !shared && <JoinDetailsFields prompt={prompt} value={typed} onChange={setTyped} />}
+              {picker}
+              <div className="j-foot">
+                {problem}
+                <button className="gl-btn gl-btn-big" type="submit" disabled={busy} autoFocus>{busy ? t("joining") : t("joinGame")}</button>
+              </div>
+            </form>
+          )}
+          {shared && info.teams && (
+            <form className="j-sheet" onSubmit={(e) => { e.preventDefault(); join(); }}>
+              <fieldset className="gl-field gl-team-pick">
+                <legend>{say("Your team")}</legend>
+                {info.teams.map((name, i) => (
+                  <label key={i} className={"gl-team-option" + (team === i + 1 ? " is-chosen" : "")}>
+                    <input type="radio" name="team" checked={team === i + 1}
+                           onChange={() => { setTeam(i + 1); setError(null); }} />
+                    <span className={"team-badge team-" + (i + 1)}>{name}</span>
+                  </label>
+                ))}
+              </fieldset>
+              <fieldset className="gl-field">
+                <legend>{say("Who is playing on this device?")}</legend>
+                <span id="members-hint" className="hint">{say("First names only, up to {max_members}. Only your teacher sees them.", { max_members: MAX_MEMBERS })}</span>
+                {members.map((m, i) => (
+                  <input key={i} type="text" value={m} maxLength={20} autoComplete="off" aria-describedby="members-hint"
+                         aria-label={say("First name {n}", { n: (i + 1) })}
+                         onChange={(e) => { const next = [...members]; next[i] = e.target.value; setMembers(next); setError(null); }} />
+                ))}
+                {members.length < MAX_MEMBERS && (
+                  <button type="button" className="gl-quiet" onClick={() => setMembers([...members, ""])}>{say("Add a name")}</button>
+                )}
+              </fieldset>
+              {room}
+              <div className="j-foot">
+                {problem}
+                <button className="gl-btn gl-btn-big" type="submit"
+                        disabled={busy || team === null || !members.some((m) => m.trim().length >= 2)
+                          || (!!info.roomCheck && pattern.length < 4)}>
+                  {busy ? say("Joining…") : say("Join as this team")}
+                </button>
+              </div>
+            </form>
+          )}
+          {asGuest && (
+            <form className="j-sheet" onSubmit={(e) => { e.preventDefault(); join(); }}>
+              {linkToken ? (
+                <>
+                  <div className="j-from">
+                    <span className="j-tick" aria-hidden="true">✓</span>
+                    <p><b>{say("Joining from your school")}</b> {say("Your school gives your name, so no nickname is needed.")}</p>
+                  </div>
+                  {/* Kept for a link the school system sent without a name: it opens when joining fails. */}
+                  <details className="j-more" open={!!error || !!nickname}>
+                    <summary>{t("nickname")}</summary>
+                    {nicknameField}
+                  </details>
+                </>
+              ) : nicknameField}
+              {prompt && !linkToken && <JoinDetailsFields prompt={prompt} value={typed} onChange={setTyped} />}
+              {picker}
+              {room}
+              <div className="j-foot">
+                {problem}
+                <button className="gl-btn gl-btn-big" type="submit"
+                        disabled={busy || (!linkToken && nickname.trim().length < 2) || (!!info.roomCheck && pattern.length < 4)}>
+                  {busy ? t("joining") : t("joinGame")}
+                </button>
+              </div>
+            </form>
+          )}
+          {info.joinAs === "SIGN_IN_FIRST" && (
+            <div className="j-sheet">
+              <div className="gl-alert">{say("This game is for signed-in students of {workspaceName}. Sign in, and you'll come straight back to it.", { workspaceName: info.workspaceName })}</div>
+              {problem}
+              {info.signInUrl && <a className="gl-btn gl-btn-big" href={info.signInUrl}>{t("signInSchool")}</a>}
+            </div>
+          )}
+          <button type="button" className="j-link" onClick={() => { setInfo(null); setError(null); }}>{t("anotherPin")}</button>
+        </JoinStage>
+      </GameLook>
     </SayProvider>
   );
 }

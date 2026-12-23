@@ -3644,4 +3644,12 @@ export const words: Record<keyof typeof french, string> = {
   "IS Quiz could not load this request from your LMS.": "IS Quiz no pudo cargar esta solicitud de su LMS.",
   "Choose a quiz to add to the course.": "Elija un quiz para agregar al curso.",
   "IS Quiz could not add this quiz to the course.": "IS Quiz no pudo agregar este quiz al curso.",
+  "Join page look": "Aspecto de la página para unirse",
+  "What students see when they join your live games. Your logo and colours are used in both. Someone who isn't signed in sees Side panel until they type the PIN.": "Lo que ven los estudiantes al unirse a sus juegos en vivo. Su logotipo y sus colores se usan en ambos. Quien no ha iniciado sesión ve Panel lateral hasta que escribe el PIN.",
+  "Side panel": "Panel lateral",
+  "Clean and tidy. The form sits beside the characters.": "Limpio y ordenado. El formulario está junto a los personajes.",
+  "Centre stage": "Escenario central",
+  "More playful. Good for younger students.": "Más divertido. Bueno para estudiantes más pequeños.",
+  "Save join page look": "Guardar el aspecto",
+  "Join page look saved. Students see it in your next game.": "Aspecto guardado. Los estudiantes lo verán en su próximo juego.",
 };
