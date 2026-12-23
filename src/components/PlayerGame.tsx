@@ -70,6 +70,7 @@ import {
 import {
   afterStrikePick, parsePlayerStrike, parseStrikeAck, type PlayerStrike, type StrikeAck, strikeGave,
 } from "@/lib/strike";
+import { hasLongWord } from "@/lib/longWords";
 import { type Say, useSay } from "@/lib/say";
 
 interface Question {
@@ -1215,6 +1216,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             )}
             {pick === "one" && (
               <div className="gl-tiles gl-in" data-count={question.choices.length - (question.hide !== undefined ? 1 : 0)}
+                   data-long={!compact && !question.choiceImages && hasLongWord(withHeld(question.choices, question.heldTexts)) ? "" : undefined}
                    data-answer-ms={question.closesAt - (question.talkEndsAt ?? question.openedAt)}>
                 {question.choices.map((c, i) => i === question.hide ? null : question.hold && !question.hold.includes(i) ? (
                   // Gap 44, Team relay: an option a teammate holds. Its words stay hidden, so the team has to talk.

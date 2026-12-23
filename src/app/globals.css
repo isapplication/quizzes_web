@@ -625,6 +625,7 @@ input[type=email], input[type=tel], input[type=password], input[type=search] {
 .site-logo { color: var(--ink); text-decoration: none; }
 .site-logo .logo-word { color: var(--pc-word, var(--pc)); }
 .site-nav { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+.site-nav a { white-space: nowrap; }
 .site-nav a:not(.btn) { color: var(--muted); font-weight: 500; text-decoration: none; }
 .site-nav a:not(.btn):hover { color: var(--pc-word, var(--pc)); }
 .site-nav .btn { padding: 7px 16px; }
@@ -691,10 +692,15 @@ input[type=email], input[type=tel], input[type=password], input[type=search] {
 .legal p, .legal li { line-height: 1.7; margin-top: 10px; }
 .legal .draft-note { margin: 16px 0; }
 
-@media (max-width: 760px) {
+/* The public menu folds as soon as its nine links no longer fit on one line. */
+@media (max-width: 960px) {
   .site-menu-button { display: grid; place-items: center; }
-  .site-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; background: var(--sc); padding: 12px 16px 18px; gap: 12px; }
+  .site-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; background: var(--sc); padding: 8px 16px 18px; gap: 0; }
   .site-nav.open { display: flex; }
+  .site-nav a { display: flex; align-items: center; min-height: 44px; }
+  .site-nav .btn { justify-content: center; margin-top: 8px; }
+}
+@media (max-width: 760px) {
   .site-footer-in { grid-template-columns: 1fr 1fr; }
   .site-footer-brand { grid-column: 1 / -1; }
   .status-card { padding: 28px 18px; }
@@ -1168,6 +1174,7 @@ button.hand-in-row:hover { background: color-mix(in oklab, var(--on-dark) 18%, t
 .mastery-developing { background: var(--warning-soft); color: var(--warning-ink); }
 .mastery-beginning { background: var(--danger-soft); color: var(--danger-ink); }
 .assignment-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.stack > * + .assignment-list { margin-top: var(--space-3); }
 .assignment-list li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between;
   padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
 

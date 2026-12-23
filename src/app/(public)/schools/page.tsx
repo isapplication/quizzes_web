@@ -83,7 +83,7 @@ export default function Schools() {
           </div>
           <div className="plans">
             <div className="plan"><h3>Teacher</h3><div className="price">Free</div><ul><li>Live games, homework, practice, Oasis</li><li>AI Studio and the K–12 library</li><li>Reports, CSV and Excel</li><li>Students join with a nickname</li></ul><Link className="btn btn-light" href="/sign-up/teacher">Sign up as a teacher</Link></div>
-            <div className="plan hot"><h3>School</h3><div className="price">Free <small>for International Schooling partners</small></div><ul><li>Everything in Teacher</li><li>Own page, colours and logo</li><li>Portal sign-in, rosters, gradebook, LTI</li><li>School reports and the admin console</li></ul><Link className="btn btn-primary" href="/sign-up/school">Sign up your school</Link></div>
+            <div className="plan hot"><h3>School</h3><div className="price">Free <small>for partner schools</small></div><ul><li>Everything in Teacher</li><li>Own page, colours and logo</li><li>Portal sign-in, rosters, gradebook, LTI</li><li>School reports and the admin console</li></ul><Link className="btn btn-primary" href="/sign-up/school">Sign up your school</Link></div>
           </div>
         </div>
       </section>

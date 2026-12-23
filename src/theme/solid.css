@@ -162,6 +162,8 @@ th { background: color-mix(in oklab, var(--j-wall) 8%, var(--card)); color: var(
 
 /* ---------- Public pages: the heading's stage across the page, the card on its edge ---------- */
 .site-header .logo-word, .site-nav a:not(.btn), .site-nav a:not(.btn):hover { color: var(--bar-ink); }
+/* Folded, the menu hangs below the bar on the bar's own colour, so its words read in every theme. */
+@media (max-width: 960px) { .site-nav { background: var(--lk-bar, var(--wall)); box-shadow: 0 14px 24px -12px color-mix(in oklab, var(--j-dark) 40%, transparent); } }
 .site-nav a:not(.btn):hover { text-decoration: underline; text-underline-offset: 5px; }
 .site-header .logo svg { box-sizing: content-box; padding: 4px; border-radius: 9px; background: var(--j-light); box-shadow: 0 4px 0 var(--j-hi); }
 .site-menu-button { width: 44px; height: 44px; color: var(--bar-ink); border-color: color-mix(in oklab, var(--bar-ink) 60%, transparent); }

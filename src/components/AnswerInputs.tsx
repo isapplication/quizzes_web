@@ -6,6 +6,7 @@ import { GameCheckTile } from "./Stage";
 import { Picture } from "./Picture";
 import { type ShownPicture, visibleText } from "@/lib/media";
 import { MathText } from "./MathText";
+import { hasLongWord } from "@/lib/longWords";
 import { useSay } from "@/lib/say";
 import { formatNumber, LIMITS, sentenceParts, sliderStart, snap, toggle } from "@/lib/questionTypes";
 
@@ -37,7 +38,7 @@ export function MultiSelectForm({ choices, onSubmit, busy = false, variant, comp
           onSubmit={(e) => { e.preventDefault(); if (picked.length) onSubmit(picked); }}>
       <p id={id} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>{say("Pick every right answer, then submit.")}</p>
       {variant === "game" ? (
-        <div className="gl-tiles gl-in" data-count={choices.length}>
+        <div className="gl-tiles gl-in" data-count={choices.length} data-long={!compact && !pictures && hasLongWord(choices) ? "" : undefined}>
           {choices.map((c, i) => (
             <GameCheckTile key={i} index={i} text={compact ? "" : c} picture={pictures?.[i]} checked={picked.includes(i)} disabled={busy} onChange={() => set(i)} />
           ))}

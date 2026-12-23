@@ -513,6 +513,11 @@
 @media (max-width: 360px) {
   .gl-player .gl-tiles { grid-template-columns: 1fr; }
 }
+/* An answer with a long word (lib/longWords.ts) gets the phone's whole width, so the word is never broken in two. */
+@media (max-width: 560px) {
+  .gl-player .gl-tiles[data-long] { grid-template-columns: 1fr; grid-auto-rows: minmax(64px, 1fr); }
+  .gl-player[data-band="k2"] .gl-tiles[data-long] .gl-tile { flex-direction: row; justify-content: flex-start; text-align: start; gap: 0.55em; }
+}
 
 /* ---------- Motion: off unless the device allows it; reduced motion keeps only short fades ---------- */
 @media (prefers-reduced-motion: no-preference) {
