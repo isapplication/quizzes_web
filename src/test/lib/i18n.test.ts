@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { FEATURE_GROUPS, STATS } from "../../lib/siteFeatures";
 import { describe, expect, it } from "vitest";
 import { dirOf, LOCALES, MESSAGES, missingKeys, parseLocale, translate } from "../../lib/i18n";
 
@@ -8,13 +10,16 @@ describe("interface languages", () => {
   it("reads a language from a stored or browser value", () => {
     expect(parseLocale("es-MX")).toBe("es");
     expect(parseLocale("AR")).toBe("ar");
-    expect(parseLocale("fr")).toBeNull();
+    expect(parseLocale("fr-CA")).toBe("fr");
+    expect(parseLocale("pt-BR")).toBe("pt");
+    expect(parseLocale("zh-CN")).toBe("zh");
+    expect(parseLocale("de")).toBeNull();
     expect(parseLocale(null)).toBeNull();
   });
   it("writes Arabic right to left and the rest left to right", () => {
     expect(dirOf("ar")).toBe("rtl");
     expect(dirOf("en")).toBe("ltr");
-    expect(dirOf("hi")).toBe("ltr");
+    expect(dirOf("es")).toBe("ltr");
   });
   it("fills in names and keeps an unknown placeholder visible", () => {
     expect(translate("en", "playingAs", { name: "Sam" })).toBe("You're playing as Sam: your result is saved.");
@@ -67,5 +72,35 @@ describe("interface languages", () => {
       expect(translate(l.code, "backToQuizzes")).toBeTruthy();
       expect(translate(l.code, "openSharedBoard")).toBeTruthy();
     }
+  });
+
+  it("leaves no French, Chinese or Portuguese text in English by mistake", () => {
+    const same: Record<string, string[]> = {
+      fr: ["correct", "questionCount", "plusPoints", "pointsCount", "points", "questionsNav", "stepLabel", "prizeItem", "prizeRare"],
+      zh: [], pt: ["points", "prizeItem"],
+    };
+    for (const [code, allowed] of Object.entries(same)) {
+      const words = MESSAGES[code as "fr"];
+      const left = (Object.keys(MESSAGES.en) as (keyof typeof MESSAGES.en)[]).filter((k) => words[k] === MESSAGES.en[k]);
+      expect(left.filter((k) => !allowed.includes(k)), code).toEqual([]);
+    }
+  });
+
+  it("starts in English, never in the browser's own language", () => {
+    const hook = readFileSync("src/lib/useLocale.ts", "utf8");
+    expect(hook).toContain('parseLocale(stored) ?? "en"');
+    expect(hook).not.toContain("navigator");
+  });
+
+  it("does not serve Hindi: no menu line, and a saved choice of it falls back", () => {
+    expect(LOCALES.map((l) => l.code)).toEqual(["en", "fr", "zh", "pt", "es", "ar"]);
+    expect(parseLocale("hi")).toBeNull();
+    expect(parseLocale("hi-IN")).toBeNull();
+  });
+
+  it("is not advertised in Hindi on the public site, which counts the languages from the list", () => {
+    expect(STATS.find((x) => x.t.startsWith("Languages"))?.n).toBe(String(LOCALES.length));
+    const site = JSON.stringify(FEATURE_GROUPS) + readFileSync("src/app/(public)/compare/page.tsx", "utf8");
+    expect(site).not.toMatch(/Hindi|हिन्दी/);
   });
 });

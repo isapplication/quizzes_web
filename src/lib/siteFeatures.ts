@@ -10,6 +10,7 @@
  * Pure data: no JSX, no imports from components, so the test reaches it with a relative path.
  */
 import { consentCategory } from "./consentGames";
+import { LOCALES } from "./i18n";
 import { QTYPES, type QType } from "./questionTypes";
 
 /* ---------- live game modes ---------- */
@@ -213,7 +214,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       "Larger text, wider spacing and a plain legible font, chosen per device",
       "Questions and answers read aloud",
       "Quiet adjustments per student: extra time, fewer choices, no timer",
-      "English, Español, العربية and हिन्दी, right-to-left included",
+      LOCALES.map((l) => l.name).join(", ") + ", right-to-left included",
       "Every answer has a shape, so colour is never the only cue",
       "An on-screen calculator and graph paper",
       "Visible focus everywhere, and motion that respects the device setting",
@@ -248,6 +249,6 @@ export const STATS: Stat[] = [
   { n: "K–12", t: "Every grade, each with its own look, sound and pace" },
   { n: String(GAME_MODE_COUNT), t: "Ways to host a live game, " + CONSENT_GAME_COUNT + " of them behind a school switch" },
   { n: String(QUESTION_TYPE_NAMES.length), t: "Question types, every one scored on the server" },
-  { n: "4", t: "Languages, including right-to-left Arabic" },
+  { n: String(LOCALES.length), t: "Languages, including right-to-left Arabic" },
   { n: "1 min", t: "From signing up to a PIN on the board" },
 ];

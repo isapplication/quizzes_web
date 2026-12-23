@@ -4,15 +4,24 @@
  * browser only. English is the fallback for anything missing, so a new language can grow one screen at a time. These texts were
  * written by Quiz's developers and should be read over by a native speaker of each language before a school relies on them.
  */
+import { fr } from "./i18nFr";
+import { pt } from "./i18nPt";
+import { zh } from "./i18nZh";
 import { studentAr, studentEn, studentEs, studentHi } from "./i18nStudent";
 
-export type Locale = "en" | "es" | "ar" | "hi";
+export type Locale = "en" | "fr" | "zh" | "pt" | "es" | "ar" | "hi";
 
+/**
+ * The languages people can choose. Hindi ("hi") is written but not served (product owner, 2026-12-23), so it is not here:
+ * no menu shows it, and a saved choice of it reads as none. Adding its line back turns it on.
+ */
 export const LOCALES: { code: Locale; name: string; dir: "ltr" | "rtl" }[] = [
   { code: "en", name: "English", dir: "ltr" },
+  { code: "fr", name: "Français", dir: "ltr" },
+  { code: "zh", name: "中文", dir: "ltr" },
+  { code: "pt", name: "Português", dir: "ltr" },
   { code: "es", name: "Español", dir: "ltr" },
   { code: "ar", name: "العربية", dir: "rtl" },
-  { code: "hi", name: "हिन्दी", dir: "ltr" },
 ];
 
 export const KEY = "qp:locale";
@@ -107,9 +116,9 @@ const hi: Record<Key, string> = {
   ...studentHi,
 };
 
-export const MESSAGES: Record<Locale, Record<Key, string>> = { en, es, ar, hi };
+export const MESSAGES: Record<Locale, Record<Key, string>> = { en, fr, zh, pt, es, ar, hi };
 
-/** The locale a stored or browser value names ("es-MX" is Spanish); null when it is none we have. */
+/** The locale a stored value names ("es-MX" is Spanish); null when it is none we have. */
 export function parseLocale(raw: string | null | undefined): Locale | null {
   if (!raw) return null;
   const base = raw.toLowerCase().split(/[-_]/)[0];

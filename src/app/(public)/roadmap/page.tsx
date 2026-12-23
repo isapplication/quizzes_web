@@ -43,7 +43,7 @@ const TIER_2: RoadmapItem[] = [
 const TIER_4: RoadmapItem[] = [
   {
     title: "More interface languages",
-    text: `French, Urdu, Portuguese and more. ${LOCALES.length} ship today — ${LOCALES.map((l) => l.name).join(", ")} — with right-to-left already handled.`,
+    text: `Urdu and more. ${LOCALES.length} ship today — ${LOCALES.map((l) => l.name).join(", ")} — with right-to-left already handled.`,
   },
   {
     title: "Desktop and mobile apps",
