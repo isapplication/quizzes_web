@@ -1,0 +1,132 @@
+/*
+ * The live game's solid look, over game-looks.css: every grade plays on the same lit stage as the join page
+ * (theme/toys.css holds the --j- colours), mixed from the school's own. A grade keeps its fonts, shapes, motion and
+ * scene; a teacher's skin recolours the wall. Words on the stage are light. Anything drawn on paper (the list below)
+ * turns the same names back to dark words, so a rule in game-looks.css never has to know which one it stands on.
+ */
+.gl[data-band] {
+  --stage-ink: var(--j-light);
+  --pc-ink: var(--j-light);
+  --soft: color-mix(in oklab, var(--j-light) 15%, transparent);
+  --line: color-mix(in oklab, var(--j-light) 34%, transparent);
+  --dim-base: var(--j-wall);
+  --card-bg: var(--card);
+  --card-edge: color-mix(in oklab, var(--pc) 30%, var(--j-light));
+  --card-edge-2: color-mix(in oklab, var(--pc) 45%, var(--j-wall));
+  --paper: 0 6px 0 var(--card-edge), 0 7px 0 var(--card-edge-2), 0 16px 24px color-mix(in oklab, var(--j-dark) 32%, transparent);
+  --stage-bg: radial-gradient(38% 46% at 50% -8%, color-mix(in oklab, var(--j-light) 24%, transparent), transparent),
+    radial-gradient(70% 34% at 50% 108%, var(--j-act), transparent 76%), linear-gradient(180deg, var(--j-deep), var(--j-wall) 50%, var(--j-hi));
+}
+.gl[data-band="m68"] { --card-radius: 18px; --tile-radius: 16px; }
+.gl[data-band="h912"] { --card-radius: 14px; --tile-radius: 12px; }
+/* A skin is the teacher's choice of wall: its own two colours, kept dark enough for light words. */
+.gl[data-skin][data-band] {
+  --j-act: color-mix(in oklab, var(--g1), var(--j-dark) 40%);
+  --j-wall: color-mix(in oklab, var(--g2), var(--j-dark) 62%);
+  --j-deep: color-mix(in oklab, var(--j-wall), var(--j-dark) 38%);
+  --j-hi: color-mix(in oklab, var(--j-wall) 50%, var(--j-act));
+  --stage-bg: radial-gradient(38% 46% at 50% -8%, color-mix(in oklab, var(--j-light) 24%, transparent), transparent),
+    radial-gradient(70% 34% at 50% 108%, var(--j-act), transparent 76%), linear-gradient(180deg, var(--j-deep), var(--j-wall) 50%, var(--j-hi));
+}
+@supports (color: oklch(from red l c h)) {
+  .gl[data-skin][data-band] { --j-act: oklch(from var(--g1) min(l, 0.45) min(c, 0.19) h); --j-wall: oklch(from var(--g2) min(l, 0.36) min(c, 0.14) h); }
+}
+.gl.has-background[data-band] { --soft: color-mix(in oklab, var(--j-dark) 45%, transparent); --line: color-mix(in oklab, var(--j-light) 45%, transparent); }
+
+/* Paper: light surfaces, with dark words again. */
+.gl[data-band] :is(.gl-card, .gl-chip, .gl-board li, .team-standings li, .gl-wall li, .gl-alert, .gl-powerup, .reaction-button, .scale-point:not(.is-chosen),
+  .take-opt, .take-fact, .hunt-opt, .hunt-dino, .hunt-back, .hunt-reveal, .hunt-fact, .hunt-dig-row, .hunt-status, .hunt-dig-title, .hunt-hint,
+  .strike-opt, .strike-wall, .crew-hint, .crew-alias, .crew-card, .crew-status, .crew-title, .oasis-land, .j, .how, .popover-panel, dialog, .calculator, .reader-settings[open]) {
+  --stage-ink: var(--card-ink);
+  --pc-ink: var(--j-act);
+  --soft: color-mix(in oklab, var(--sc) 8%, var(--card));
+  --line: color-mix(in oklab, var(--sc) 16%, transparent);
+  --stage-solid: var(--card);
+}
+.gl[data-band] .oasis-land { color: var(--card-ink); }
+
+.gl[data-band] :is(.gl-card, .gl-chip, .gl-board li, .gl-wall li) { background: var(--card); color: var(--card-ink); border: 0; box-shadow: var(--paper); }
+.gl[data-band] .gl-card { border-radius: var(--card-radius); }
+.gl[data-band] details.gl-card > summary { padding: 0.5em 0.9em; }
+.gl[data-band] :is(.gl-chip, .gl-board li) { border-radius: 14px; }
+.gl[data-band] .gl-board .rk { border-radius: 50%; background: var(--j-act); color: var(--j-light); font-size: 1em; }
+.gl[data-band] :is(.take-opt, .take-fact, .hunt-opt, .hunt-dino, .hunt-back, .hunt-reveal, .hunt-fact, .hunt-dig-row, .strike-opt, .strike-wall, .crew-hint, .crew-alias, .crew-card) {
+  background: var(--card); color: var(--card-ink); border-radius: var(--card-radius);
+}
+.gl[data-band] :is(.gl-chip, .gl-board) .gl-char { filter: drop-shadow(0 3px 0 color-mix(in oklab, var(--j-wall) 28%, var(--card))); }
+
+/* The scene stays, as shapes in the dark, with the rings of the stage floor in front. */
+.gl[data-band] .gl-scene > * { opacity: 0.16; }
+.gl[data-band]:not([data-grade="8"]) .gl-scene::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 300px; opacity: 0.16;
+  background: repeating-radial-gradient(ellipse 52% 100% at 50% 100%, transparent 0 26px, var(--j-light) 26px 27px);
+  mask-image: radial-gradient(56% 95% at 50% 100%, #000, transparent);
+}
+.gl-player[data-band] .gl-scene::after { height: 150px; }
+.gl[data-band] .gl-result.partial .gl-result-icon { color: var(--card-ink); }
+.gl :focus-visible, .gl[data-band="m68"] :focus-visible { outline-color: var(--pc-ink); }
+
+/* The one button to press is gold: the third answer colour, which every school has chosen words for. (The join page keeps its own.) */
+.gl[data-band] .gl-btn:not(.j *) {
+  --bg: var(--a3); color: var(--a3-text); border-radius: 14px; background: linear-gradient(color-mix(in oklab, var(--bg), var(--j-light) 26%), var(--bg) 62%);
+  box-shadow: 0 6px 0 color-mix(in oklab, var(--bg), var(--j-dark) 42%), 0 14px 20px color-mix(in oklab, var(--j-dark) 32%, transparent), inset 0 2px 0 color-mix(in oklab, var(--j-light) 50%, transparent);
+}
+.gl[data-band] .gl-btn:not(.j *):not(:disabled):active { translate: 0 4px; box-shadow: 0 2px 0 color-mix(in oklab, var(--bg), var(--j-dark) 42%); }
+.gl[data-band] .gl-btn:not(.j *):disabled { opacity: 0.7; }
+.gl[data-band] .gl-quiet:not(.j *) { border-radius: 11px; box-shadow: 0 3px 0 color-mix(in oklab, var(--j-dark) 34%, transparent); }
+.gl[data-band] .gl-pill { border-radius: 11px; border: 1px solid var(--line); background: var(--soft); }
+
+/* The second answer is the school's dark colour, like the wall behind it: a little light in it keeps it a tile. */
+.gl[data-band] .gl-tile[data-n="2"] { --bg: color-mix(in oklab, var(--a2), var(--j-light) 14%); }
+.gl[data-band] .gl-tile {
+  border-radius: 20px; background: linear-gradient(var(--bg) 45%, color-mix(in oklab, var(--bg), var(--j-dark) 9%));
+  box-shadow: 0 8px 0 color-mix(in oklab, var(--bg), var(--j-dark) 45%), 0 18px 22px color-mix(in oklab, var(--j-dark) 30%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--j-light) 42%, transparent), inset 0 3px 0 color-mix(in oklab, var(--j-light) 34%, transparent);
+}
+.gl-compact[data-band] .gl-tile { border-radius: 10px; }
+.gl[data-band] .gl-tile.is-dim { background: color-mix(in oklab, var(--bg) 26%, var(--dim-base)); color: color-mix(in oklab, var(--j-light) 82%, transparent); box-shadow: 0 4px 0 color-mix(in oklab, var(--j-dark) 40%, transparent); }
+.gl[data-band] .gl-tile:not(:disabled):active { translate: 0 6px; box-shadow: 0 2px 0 color-mix(in oklab, var(--bg), var(--j-dark) 45%); }
+
+/* The youngest: a long word fits a phone's tile, and shape, word and count stay inside once the count shows. */
+.gl-player[data-band="k2"] .gl-tile { padding-inline: 0.35em; }
+.gl-player[data-band="h912"] .gl-tiles { font-size: 16px; }
+.gl-player[data-band="m68"] .gl-tiles { font-size: 15px; }
+.gl-player .gl-tile { gap: 0.35em; padding-inline: 0.5em; }
+.gl-player[data-band="h912"] .gl-tile { padding: 0; }
+.gl-player[data-band="h912"] .gl-shape { padding: 0 0.35em; }
+/* A set of choices on paper keeps its question inside the card, not on its edge. */
+.gl fieldset.gl-card > legend { float: inline-start; inline-size: 100%; }
+.gl fieldset.gl-card > legend + * { clear: both; }
+.gl .gl-host-link { align-self: center; }
+.gl-compact[data-band="k2"] .gl-tile { flex-direction: row; gap: 0.35em; }
+.gl-compact[data-band="k2"] .gl-shape svg { width: 1.5em; height: 1.5em; }
+.gl-host[data-band="k2"] .gl-tile:has(.gl-count) { flex-direction: row; gap: 0.5em; }
+.gl-host[data-band="k2"] .gl-tile:has(.gl-count) .gl-shape svg { width: 1.6em; height: 1.6em; }
+
+/* The reader's settings and the calculator open as paper. */
+.gl :is(.reader-settings, .calculator-pop) { color: var(--stage-ink); }
+.gl :is(.reader-settings, .calculator-pop) > summary { color: inherit; }
+.gl .reader-settings[open] { padding: 12px 14px; border-radius: 14px; background: var(--card); color: var(--card-ink); box-shadow: var(--paper); }
+.gl .reader-settings > .stack { margin-top: 16px; }
+.gl .calculator { color: var(--card-ink); }
+
+.gl[data-band] :is(.gl-ring .left) { stroke: color-mix(in oklab, var(--pc), var(--j-light) 35%); }
+.gl[data-band] .gl-line .bar > div { background: color-mix(in oklab, var(--pc), var(--j-light) 35%); }
+.gl[data-band] :is(.gl-ring.low .left) { stroke: var(--warning); }
+.gl[data-band] .gl-line.low .bar > div { background: var(--warning); }
+
+/* The winners' stand: gold in the middle, round-topped like the join page's blocks. */
+.gl[data-band] .gl-podium .block {
+  border: 0; border-radius: 16px 16px 0 0; font-weight: 800; font-size: clamp(36px, 5cqi, 96px); color: var(--j-light);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--bg), var(--j-dark) 35%), var(--bg) 34%, var(--bg) 60%, color-mix(in oklab, var(--bg), var(--j-dark) 40%));
+  box-shadow: inset 0 5px 0 color-mix(in oklab, var(--bg), var(--j-light) 40%), 0 14px 20px color-mix(in oklab, var(--j-dark) 34%, transparent);
+}
+.gl[data-band] .gl-podium .block { --bg: var(--j-act); }
+.gl[data-band] .gl-podium .p1 .block { --bg: var(--a3); color: var(--a3-text); }
+.gl[data-band] .gl-podium .p3 .block { --bg: color-mix(in oklab, var(--tc), var(--j-dark) 30%); }
+
+@media print { .gl[data-band] { --stage-ink: var(--card-ink); background: none; } }
+@media (forced-colors: active) {
+  .gl :is(.gl-card, .gl-chip, .gl-board li, .gl-btn, .gl-quiet, .gl-pill, .gl-tile, .gl-podium .block, .take-opt, .hunt-opt, .hunt-dino, .hunt-back, .strike-opt, .crew-card) { border: 1px solid CanvasText; }
+  .gl .gl-tile.is-chosen { outline: 4px solid Highlight; }
+}

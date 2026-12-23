@@ -8,6 +8,7 @@ import { useSiteTheme } from "@/theme/ThemeProvider";
 import { GameSeasonAccent } from "./GameSeasonAccent";
 import { Scene } from "./LookArt";
 import "@/theme/game-looks.css";
+import "@/theme/live-solid.css";
 
 // Bundled with the app at build time, so no font loads from Google during a game. Not preloaded: a screen only
 // downloads the family its look uses.
