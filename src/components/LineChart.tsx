@@ -9,6 +9,7 @@
  * is also in a table under "Show the numbers". Nothing animates, so reduced-motion needs no special case.
  */
 import { useId, useState } from "react";
+import { useSay } from "@/lib/say";
 import { niceMax, weekLabel } from "@/lib/trends";
 
 export interface ChartSeries {
@@ -34,6 +35,7 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
   guide?: number;
   guideLabel?: string;
 }) {
+  const say = useSay();
   const id = useId();
   const [active, setActive] = useState<number | null>(null);
   const n = weeks.length;
@@ -56,10 +58,10 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
     return d.trim();
   };
 
-  const readout = (i: number) => "Week of " + weekLabel(weeks[i]) + ": " + series.map((s) => {
+  const readout = (i: number) => say("Week of {date}: {values}", { date: weekLabel(weeks[i], say), values: series.map((s) => {
     const v = s.values[i];
-    return s.name + " " + (v === null ? "no data" : v + suffix);
-  }).join(", ");
+    return s.name + " " + (v === null ? say("no data") : v + suffix);
+  }).join(", ") });
 
   function keys(e: React.KeyboardEvent) {
     const to = e.key === "ArrowRight" ? (active === null ? 0 : Math.min(n - 1, active + 1))
@@ -72,14 +74,15 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
 
   const summary = title + ". " + series.map((s, i) => {
     const last = [...s.values].reverse().find((v) => v !== null);
-    return s.name + ": " + withData[i] + " of " + n + " weeks with data" + (last === undefined ? "" : ", latest " + last + suffix);
+    const seen = { name: s.name, n: withData[i], total: n };
+    return last === undefined ? say("{name}: {n} of {total} weeks with data", seen) : say("{name}: {n} of {total} weeks with data, latest {last}", { ...seen, last: last + suffix });
   }).join("; ") + ".";
   const step = n <= 1 ? W : (W - PAD.left - PAD.right) / (n - 1);
 
   return (
     <figure className="linechart">
       <figcaption className="linechart-title">{title}</figcaption>
-      <ul className="linechart-legend" aria-label="Lines in this chart">
+      <ul className="linechart-legend" aria-label={say("Lines in this chart")}>
         {series.map((s, i) => (
           <li key={s.name}>
             <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true" focusable="false">
@@ -90,7 +93,7 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
           </li>
         ))}
       </ul>
-      <div className="linechart-frame" tabIndex={0} role="group" aria-label={title + ". Use the left and right arrow keys to read each week."}
+      <div className="linechart-frame" tabIndex={0} role="group" aria-label={say("{title}. Use the left and right arrow keys to read each week.", { title })}
            onKeyDown={keys} onBlur={() => setActive(null)} onMouseLeave={() => setActive(null)}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} focusable="false" className="linechart-svg">
           {ticks.map((t) => (
@@ -106,7 +109,7 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
             </g>
           )}
           {weeks.map((w, i) => i % labelEvery === 0 && (
-            <text key={w} x={x(i)} y={H - 8} textAnchor="middle" className="lc-axis">{weekLabel(w)}</text>
+            <text key={w} x={x(i)} y={H - 8} textAnchor="middle" className="lc-axis">{weekLabel(w, say)}</text>
           ))}
           {active !== null && <line x1={x(active)} x2={x(active)} y1={PAD.top} y2={H - PAD.bottom} className="lc-cursor" />}
           {series.map((s, i) => (
@@ -124,18 +127,18 @@ export function LineChart({ title, weeks, series, unit = "", percent = false, gu
         </svg>
       </div>
       <p className="linechart-readout muted" aria-live="polite">
-        {active === null ? "Move over the chart, or press the arrow keys, to read a week." : readout(active)}
+        {active === null ? say("Move over the chart, or press the arrow keys, to read a week.") : readout(active)}
       </p>
       <details className="linechart-table">
-        <summary>Show the numbers</summary>
+        <summary>{say("Show the numbers")}</summary>
         <div className="table-scroll" tabIndex={0} role="region" aria-labelledby={id}>
           <table>
-            <caption id={id} className="sr-only">{title}, one row per week</caption>
-            <thead><tr><th scope="col">Week of</th>{series.map((s) => <th key={s.name} scope="col" className="num">{s.name}</th>)}</tr></thead>
+            <caption id={id} className="sr-only">{say("{title}, one row per week", { title })}</caption>
+            <thead><tr><th scope="col">{say("Week of")}</th>{series.map((s) => <th key={s.name} scope="col" className="num">{s.name}</th>)}</tr></thead>
             <tbody>
               {weeks.map((w, i) => (
                 <tr key={w}>
-                  <th scope="row">{weekLabel(w)}</th>
+                  <th scope="row">{weekLabel(w, say)}</th>
                   {series.map((s) => <td key={s.name} className="num">{s.values[i] === null ? "–" : s.values[i] + suffix}</td>)}
                 </tr>
               ))}

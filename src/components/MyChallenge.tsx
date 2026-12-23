@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { useSay } from "@/lib/say";
 import { Challenge, challengeFill, challengeText, monthLabel, themeMark } from "@/lib/challenge";
 
 /**
@@ -10,6 +11,7 @@ import { Challenge, challengeFill, challengeText, monthLabel, themeMark } from "
  */
 /** {@code heading}: Part run P23 phase 2, the challenge's name worked into the card's title for the student's language. */
 export function MyChallenge({ heading = (name: string) => name + " challenge" }: { heading?: (name: string) => string } = {}) {
+  const say = useSay();
   const id = useId();
   const [c, setC] = useState<Challenge | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -18,19 +20,19 @@ export function MyChallenge({ heading = (name: string) => name + " challenge" }:
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load this month's challenge."));
   }, []);
 
-  if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
+  if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
   if (!c) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>{heading(c.name)} {themeMark(c.theme) && <span className="challenge-mark" aria-hidden="true">{themeMark(c.theme)}</span>}</h2>
-      <p className="muted">{monthLabel(c.month)}: answer {c.goal} questions this month.</p>
-      <progress max={100} value={challengeFill(c)} aria-label={"Progress in the " + c.name + " challenge"} style={{ width: "100%" }} />
-      <p role="status">{challengeText(c)}</p>
+      <h2 id={id}>{heading(say.known(c.name))} {themeMark(c.theme) && <span className="challenge-mark" aria-hidden="true">{themeMark(c.theme)}</span>}</h2>
+      <p className="muted">{say("{month}: answer {n} questions this month.", { month: monthLabel(c.month, say), n: c.goal })}</p>
+      <progress max={100} value={challengeFill(c)} aria-label={say("Progress in the {name} challenge", { name: say.known(c.name) })} style={{ width: "100%" }} />
+      <p role="status">{challengeText(c, say)}</p>
       {c.earned.length > 0 && (
         <div>
-          <strong>Months you finished</strong>
+          <strong>{say("Months you finished")}</strong>
           <ul className="row">
-            {c.earned.map((e) => <li key={e.month} className="chip chip-ok">{e.name} · {monthLabel(e.month)}</li>)}
+            {c.earned.map((e) => <li key={e.month} className="chip chip-ok">{say.known(e.name)} · {monthLabel(e.month, say)}</li>)}
           </ul>
         </div>
       )}

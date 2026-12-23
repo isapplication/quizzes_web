@@ -2,6 +2,8 @@
  * Part run P13: per-answer grading. The teacher gives one answer its own points and a note; the Quiz API sets the
  * attempt's score from them. These shape the request and the words; the API checks again.
  */
+import { english, type Say } from "./say";
+
 export interface MarkedAnswer { number: number; text: string; type: string | null; correct: boolean | null; earned: number;
   mark: number | null; note: string | null; given: string | null }
 export interface AnswerSheet { name: string; earned: number; score: number; answers: MarkedAnswer[] }
@@ -21,7 +23,7 @@ export function markRequest(points: string, note: string):
 }
 
 /** "Right, 600 points" / "Not right, 0 points" / "Not answered". */
-export function earnedLine(a: Pick<MarkedAnswer, "correct" | "earned">): string {
-  if (a.correct === null) return "Not answered";
-  return (a.correct ? "Right" : "Not right") + ", " + a.earned + " points";
+export function earnedLine(a: Pick<MarkedAnswer, "correct" | "earned">, say: Say = english): string {
+  if (a.correct === null) return say("Not answered");
+  return say(a.correct ? "Right, {n} points" : "Not right, {n} points", { n: a.earned });
 }

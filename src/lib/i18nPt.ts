@@ -234,7 +234,6 @@ export const pt: Record<Key, string> = {
   choiceRewardAbout: "Depois de um jogo ao vivo, você pode ganhar um prêmio grátis para usar, escolhido por sorteio. Os prêmios nunca são comprados e nunca mudam seus pontos.",
   choiceProfile: "Perfil de estudante",
   choiceProfileAbout: "Uma pequena página sobre você. Ela fica oculta até você escolher compartilhar; depois disso, qualquer pessoa da sua escola que entrou na conta pode ver.",
-  moreSoon: "Os títulos abaixo estão no seu idioma; o conteúdo de cada cartão virá depois.",
   // Prize packs and the prize wheel
   prizeHeading: "Prêmios",
   prizeFor: "Por terminar {quiz}",

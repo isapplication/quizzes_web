@@ -1,4 +1,6 @@
 /** Gap 39: the monthly challenge. The Quiz API counts the answers; these only shape what the student reads. */
+import { english, type Say } from "./say";
+
 export interface Earned { month: string; name: string }
 export interface Challenge { month: string; name: string; goal: number; answered: number; done: boolean; earned: Earned[];
   /** Part run P11: the month's picture theme (the school's own, or built in). */
@@ -36,16 +38,18 @@ export function monthProblem(name: string, goal: number, min: number, max: numbe
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /** "2026-11" as "November 2026"; the text as it came when it is not a month. */
-export function monthLabel(month: string): string {
+export function monthLabel(month: string, say: Say = english): string {
   const m = /^(\d{4})-(\d{2})$/.exec(month);
   const index = m ? Number(m[2]) - 1 : -1;
-  return m && index >= 0 && index < 12 ? MONTHS[index] + " " + m[1] : month;
+  if (!m || index < 0 || index > 11) return month;
+  if (say.tag) return new Date(Date.UTC(Number(m[1]), index, 1)).toLocaleDateString(say.tag, { month: "long", year: "numeric", timeZone: "UTC" });
+  return MONTHS[index] + " " + m[1];
 }
 
-export function challengeText(c: Challenge): string {
-  if (c.done) return "Done! You answered " + c.answered + " questions this month.";
+export function challengeText(c: Challenge, say: Say = english): string {
+  if (c.done) return say("Done! You answered {n} questions this month.", { n: c.answered });
   const left = c.goal - c.answered;
-  return c.answered + " of " + c.goal + " questions answered. " + left + " more to finish.";
+  return say("{n} of {goal} questions answered. {left} more to finish.", { n: c.answered, goal: c.goal, left });
 }
 
 /** How full the bar is, 0 to 100. */

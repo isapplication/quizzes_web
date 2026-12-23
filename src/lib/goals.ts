@@ -1,4 +1,6 @@
 /** Gap 34: a student's own learning goals ("reach N percent right on this standard"). The API works out the progress. */
+import { english, type Say } from "./say";
+
 export interface Goal {
   standard: string;
   target: number;
@@ -12,10 +14,10 @@ export interface Goal {
 export const TARGETS = [60, 70, 80, 90, 100] as const;
 export const MAX_GOALS = 5;
 
-export function goalText(g: Goal): string {
-  if (g.percent === null) return "No answers yet. Aim for " + g.target + "% right.";
-  if (g.reached) return "Reached: " + g.percent + "% right (goal " + g.target + "%).";
-  return g.percent + "% right so far, " + (g.target - g.percent) + " points to go (goal " + g.target + "%).";
+export function goalText(g: Goal, say: Say = english): string {
+  if (g.percent === null) return say("No answers yet. Aim for {goal}% right.", { goal: g.target });
+  if (g.reached) return say("Reached: {percent}% right (goal {goal}%).", { percent: g.percent, goal: g.target });
+  return say("{percent}% right so far, {left} points to go (goal {goal}%).", { percent: g.percent, left: g.target - g.percent, goal: g.target });
 }
 
 /** How full the progress bar is: the percent right as a share of the goal, at most 100. */

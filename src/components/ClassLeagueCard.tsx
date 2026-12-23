@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
+import { useSay } from "@/lib/say";
 import { League, LEAGUE_RULE, pastSeasons, periodText, placeLine, seasonName, streakLine } from "@/lib/league";
 
 /**
@@ -11,6 +12,7 @@ import { League, LEAGUE_RULE, pastSeasons, periodText, placeLine, seasonName, st
  */
 /** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
 export function ClassLeagueCard({ classCode, heading = "Class league" }: { classCode?: string; heading?: string }) {
+  const say = useSay();
   const id = useId();
   const [leagues, setLeagues] = useState<League[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -24,27 +26,27 @@ export function ClassLeagueCard({ classCode, heading = "Class league" }: { class
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the league."));
   }, [classCode, season]);
 
-  if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
+  if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
   if (!leagues || leagues.length === 0) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
       <h2 id={id}>{heading}</h2>
-      <p className="muted">{LEAGUE_RULE}</p>
-      <FloatingSelect id={id + "-season"} label="Season" value={season} onChange={(e) => setSeason(e.target.value)}>
-        {months.map((m, i) => <option key={m} value={i === 0 ? "" : m}>{i === 0 ? "This month" : seasonName(m)}</option>)}
+      <p className="muted">{say(LEAGUE_RULE)}</p>
+      <FloatingSelect id={id + "-season"} label={say("Season")} value={season} onChange={(e) => setSeason(e.target.value)}>
+        {months.map((m, i) => <option key={m} value={i === 0 ? "" : m}>{i === 0 ? say("This month") : seasonName(m, say)}</option>)}
       </FloatingSelect>
       {leagues.map((l, i) => (
         <div key={i} className="stack">
-          <p role="status">{classCode ? (l.mine ? "This class is " + l.mine.rank + " of " + l.standings.length + "." : l.note) : placeLine(l)}</p>
-          {streakLine(l) && <p className="chip chip-ok">{streakLine(l)}</p>}
+          <p role="status">{classCode ? (l.mine ? say("This class is {rank} of {total}.", { rank: l.mine.rank, total: l.standings.length }) : say.known(l.note ?? "")) : placeLine(l, undefined, say)}</p>
+          {streakLine(l, say) && <p className="chip chip-ok">{streakLine(l, say)}</p>}
           {l.standings.length > 0 && (
             <table className="table">
-              <caption className="sr-only">Classes of grade {l.grade}, by questions answered per student {periodText(l)}</caption>
-              <thead><tr><th scope="col">Place</th><th scope="col">Class</th><th scope="col">Students</th><th scope="col">Per student</th></tr></thead>
+              <caption className="sr-only">{say("Classes of grade {grade}, by questions answered per student {period}", { grade: String(l.grade), period: periodText(l, say) })}</caption>
+              <thead><tr><th scope="col">{say("Place")}</th><th scope="col">{say("Class")}</th><th scope="col">{say("Students")}</th><th scope="col">{say("Per student")}</th></tr></thead>
               <tbody>
                 {l.standings.map((r) => (
                   <tr key={r.code} aria-current={l.mine?.code === r.code ? "true" : undefined}>
-                    <td>{r.rank}</td><td>{r.name}{l.mine?.code === r.code ? " (this class)" : ""}</td><td>{r.students}</td><td>{r.score}</td>
+                    <td>{r.rank}</td><td>{r.name}{l.mine?.code === r.code ? " " + say("(this class)") : ""}</td><td>{r.students}</td><td>{r.score}</td>
                   </tr>
                 ))}
               </tbody>

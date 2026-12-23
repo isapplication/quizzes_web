@@ -8,6 +8,7 @@ import { CHARACTERS } from "@/lib/characters";
 import { type Key, translate } from "@/lib/i18n";
 import { cannotWear, prizeName } from "@/lib/prizeItems";
 import { PrizeArt } from "@/components/Prizes";
+import { useSay } from "@/lib/say";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 
 /**
@@ -21,6 +22,7 @@ import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 export function MyAvatar({ heading = "My avatar", refresh = 0, t = (key, vars) => translate("en", key, vars) }: {
   heading?: string; refresh?: number; t?: (key: Key, vars?: Record<string, string>) => string;
 } = {}) {
+  const say = useSay();
   const id = useId();
   const [saved, setSaved] = useState<Avatar | null>(null);
   const [character, setCharacter] = useState(0);
@@ -100,33 +102,33 @@ export function MyAvatar({ heading = "My avatar", refresh = 0, t = (key, vars) =
       <h2 id={id}>{heading}</h2>
       {photo
         /* eslint-disable-next-line @next/next/no-img-element */
-        ? <img src={photo} alt="Your avatar, your own picture" width={96} height={96} style={{ objectFit: "cover", borderRadius: 12 }} />
+        ? <img src={photo} alt={say("Your avatar, your own picture")} width={96} height={96} style={{ objectFit: "cover", borderRadius: 12 }} />
         : <CharacterAvatar character={character} item={item} size={96} />}
       {saved && (
         <>
           <fieldset className="practice-choices">
-            <legend>Character</legend>
+            <legend>{say("Character")}</legend>
             <div className="row">
               {CHARACTERS.map((c, i) => (
-                <label key={c.name} className="check" title={c.name}>
+                <label key={c.name} className="check" title={say.known(c.name)}>
                   <input type="radio" name={id + "-c"} checked={character === i} onChange={() => { setCharacter(i); setNote(null); }} />
-                  <span className="sr-only">{c.name}</span>
+                  <span className="sr-only">{say.known(c.name)}</span>
                   <CharacterAvatar character={i} size={32} />
                 </label>
               ))}
             </div>
           </fieldset>
           <fieldset className="practice-choices">
-            <legend>Earned items (never bought)</legend>
+            <legend>{say("Earned items (never bought)")}</legend>
             <label className="check">
               <input type="radio" name={id + "-i"} checked={item === null} onChange={() => { setItem(null); setNote(null); }} />
-              <span>No item</span>
+              <span>{say("No item")}</span>
             </label>
             {saved.items.map((i) => (
               <label key={i.key} className="check">
                 <input type="radio" name={id + "-i"} checked={item === i.key} disabled={!i.unlocked}
                        onChange={() => { setItem(i.key); setNote(null); }} />
-                <span>{lockedText(i)}</span>
+                <span>{lockedText(i, say)}</span>
               </label>
             ))}
           </fieldset>
@@ -146,23 +148,23 @@ export function MyAvatar({ heading = "My avatar", refresh = 0, t = (key, vars) =
             </fieldset>
           )}
           <p role="status" className="prize-note">
-            {cannotWear(item, CHARACTERS[character].name) && t("prizeNoGlasses", { character: CHARACTERS[character].name })}
+            {cannotWear(item, CHARACTERS[character].name) && t("prizeNoGlasses", { character: say.known(CHARACTERS[character].name) })}
           </p>
         </>
       )}
       {saved && (
         <div className="stack">
-          <label htmlFor={id + "-p"}>Use my own picture (a teacher has to approve it)</label>
+          <label htmlFor={id + "-p"}>{say("Use my own picture (a teacher has to approve it)")}</label>
           <input id={id + "-p"} type="file" accept="image/jpeg,image/png" disabled={busy}
                  onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
-          {status && <p className="muted" role="status">{photoText(status)}</p>}
-          {status && <button type="button" className="btn" disabled={busy} onClick={() => void removePhoto()}>Remove my picture</button>}
+          {status && <p className="muted" role="status">{say.known(photoText(status))}</p>}
+          {status && <button type="button" className="btn" disabled={busy} onClick={() => void removePhoto()}>{say("Remove my picture")}</button>}
         </div>
       )}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {note && <div className="alert alert-success" role="status">{note}</div>}
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {note && <div className="alert alert-success" role="status">{say.known(note)}</div>}
       <div className="row">
-        <button type="button" className="btn btn-primary" disabled={busy || !saved} onClick={() => void save()}>Save my avatar</button>
+        <button type="button" className="btn btn-primary" disabled={busy || !saved} onClick={() => void save()}>{say("Save my avatar")}</button>
       </div>
     </section>
   );

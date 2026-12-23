@@ -7,6 +7,7 @@ import { climbText, learnPath, nextStep, practiseNow, Step, stepText } from "@/l
 import { SOLO_GAMES } from "@/lib/goals";
 import type { PracticeMade } from "@/lib/standardSets";
 import { isoDay } from "@/lib/reports";
+import { useSay } from "@/lib/say";
 import type { StudentStandards } from "@/lib/trends";
 
 const SHOWN = 5;
@@ -18,6 +19,7 @@ const SHOWN = 5;
  */
 /** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
 export function LearnPath({ heading = "My learn path" }: { heading?: string } = {}) {
+  const say = useSay();
   const id = useId();
   const [path, setPath] = useState<Step[] | null>(null);
   const [text, setText] = useState<StudentStandards["texts"]>();
@@ -34,7 +36,7 @@ export function LearnPath({ heading = "My learn path" }: { heading?: string } = 
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your learn path."));
   }, []);
 
-  if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
+  if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
   if (!path || path.length === 0) return null;
   const next = nextStep(path);
   const practise = practiseNow(path);
@@ -57,26 +59,26 @@ export function LearnPath({ heading = "My learn path" }: { heading?: string } = 
   return (
     <section className="card stack" aria-labelledby={id}>
       <h2 id={id}>{heading}</h2>
-      <p className="muted">{next ? "Work on " + next.standard + " next." : "Every skill so far is mastered. Keep them fresh."}</p>
+      <p className="muted">{next ? say("Work on {standard} next.", { standard: next.standard }) : say("Every skill so far is mastered. Keep them fresh.")}</p>
       {practise && (
         <div className="row">
           <button type="button" className="btn btn-primary" disabled={starting} onClick={() => void start()}>
-            {starting ? "Starting…" : "Practise " + practise.standard + " now"}
+            {starting ? say("Starting…") : say("Practise {standard} now", { standard: practise.standard })}
           </button>
         </div>
       )}
-      {startError && <div className="alert alert-danger" role="alert">{startError}</div>}
+      {startError && <div className="alert alert-danger" role="alert">{say.known(startError)}</div>}
       <ol className="stack">
         {path.slice(0, SHOWN).map((s) => (
           <li key={s.standard}>
-            <strong>{s.standard}</strong>{s === next && <span className="badge"> Next</span>}
+            <strong>{s.standard}</strong>{s === next && <span className="badge"> {say("Next")}</span>}
             {text?.[s.standard] && <span className="muted"> · {text[s.standard].text}</span>}
-            <div className="muted">{stepText(s)}</div>
-            {s.kind !== "TRY" && goal > 0 && <div className="muted">{climbText(s.answered, s.percent, goal)}</div>}
+            <div className="muted">{stepText(s, say)}</div>
+            {s.kind !== "TRY" && goal > 0 && <div className="muted">{climbText(s.answered, s.percent, goal, say)}</div>}
           </li>
         ))}
       </ol>
-      {path.length > SHOWN && <p className="muted">{path.length - SHOWN} more skills are in My skills below.</p>}
+      {path.length > SHOWN && <p className="muted">{say("{n} more skills are in My skills below.", { n: path.length - SHOWN })}</p>}
     </section>
   );
 }

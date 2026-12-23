@@ -5,11 +5,13 @@ import { FloatingInput } from "@/components/ui/FloatingField";
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { AssignmentSummary } from "@/lib/assignments";
+import { useSay } from "@/lib/say";
 import { type Course, courseProblem, lockedText, MAX_STEPS, nextText, orderText, progressText } from "@/lib/courseSequence";
 
 /** Gap 53, for a student: the courses their class assignments belong to, each step done or not, and the next one. */
 /** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
 export function MyCourses({ heading = "My courses" }: { heading?: string } = {}) {
+  const say = useSay();
   const id = useId();
   const [list, setList] = useState<Course[] | null>(null);
   useEffect(() => {
@@ -21,17 +23,17 @@ export function MyCourses({ heading = "My courses" }: { heading?: string } = {})
       <h2 id={id}>{heading}</h2>
       {list.map((c) => (
         <div key={c.courseId} className="stack">
-          <strong>{c.title}</strong> <span className="muted">{progressText(c)}</span>
+          <strong>{c.title}</strong> <span className="muted">{progressText(c, say)}</span>
           <ol>
             {c.steps.map((s, i) => (
               <li key={s.assignmentId}>
-                {s.done ? <span>{s.title} <span className="chip chip-ok">Done</span></span>
-                  : s.locked ? <span className="muted">{s.title} <span className="chip">Locked</span> {lockedText(c, i)}</span>
-                  : <Link href={"/a/" + s.code}>{s.title}{i === c.next && <span className="badge"> Next</span>}</Link>}
+                {s.done ? <span>{s.title} <span className="chip chip-ok">{say("Done")}</span></span>
+                  : s.locked ? <span className="muted">{s.title} <span className="chip">{say("Locked")}</span> {lockedText(c, i, say)}</span>
+                  : <Link href={"/a/" + s.code}>{s.title}{i === c.next && <span className="badge"> {say("Next")}</span>}</Link>}
               </li>
             ))}
           </ol>
-          <p className="muted">{nextText(c)}</p>
+          <p className="muted">{nextText(c, say)}</p>
         </div>
       ))}
     </section>

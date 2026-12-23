@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { CircleCheck, CircleDot, Minus, TriangleAlert, type LucideIcon } from "lucide-react";
 import { EmptyState, LoadingState } from "@/components/ui/States";
+import { useSay } from "@/lib/say";
 import { LineChart } from "@/components/LineChart";
 import { Trend } from "@/components/Trend";
 import { api, ApiError } from "@/lib/api";
@@ -27,13 +28,14 @@ const TONE: Record<Level, string> = { MASTERED: "chip-ok", DEVELOPING: "chip-war
 
 /** A level as icon + word (+ the percent when there is one). */
 export function LevelBadge({ level, percent, answered, compact }: { level: Level; percent?: number; answered?: number; compact?: boolean }) {
+  const say = useSay();
   const Icon = ICON[level];
   const has = percent !== undefined && (answered ?? 1) > 0;
   return (
     <span className={"chip level-badge " + TONE[level]}>
       <Icon aria-hidden="true" />
       {has && <span className="num">{percent}%</span>}
-      {compact ? <span className="sr-only">{LEVEL_LABEL[level]}</span> : <span>{LEVEL_LABEL[level]}</span>}
+      {compact ? <span className="sr-only">{say(LEVEL_LABEL[level])}</span> : <span>{say(LEVEL_LABEL[level])}</span>}
     </span>
   );
 }
@@ -151,6 +153,7 @@ function StandardWeeks({ standard, text }: { standard: StandardSummary; text?: S
  */
 export function StudentStandardsList({ studentId, from, to, own, hideWhenEmpty, heading, compare }: {
   studentId?: string; from: string; to: string; own?: boolean; hideWhenEmpty?: boolean; heading?: string; compare?: boolean }) {
+  const say = useSay();
   const [data, setData] = useState<StudentStandards | null>(null);
   const [before, setBefore] = useState<StudentStandards | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -166,45 +169,46 @@ export function StudentStandardsList({ studentId, from, to, own, hideWhenEmpty, 
     if (prev) api<StudentStandards>(withQuery(path, rangeQuery(prev))).then(setBefore).catch(() => setBefore(null));
   }, [studentId, own, from, to, compare]);
 
-  if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
-  if (!data) return <LoadingState rows={2} label="Loading standards" />;
+  if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
+  if (!data) return <LoadingState rows={2} label={say("Loading standards")} />;
   const earlier = before ? new Map(before.standards.map((s) => [s.standard, s])) : null;
   const gone = before ? onlyLastYear(data.standards, before.standards) : [];
+  const lastList = gone.map((s) => s.standard + " (" + lastYearText(s, say) + ")").join(", ");
   if (data.standards.length === 0 && gone.length === 0 && hideWhenEmpty) return null;
   if (data.standards.length === 0) {
     return (
       <div className="stack">
         {heading && gone.length > 0 && <h2>{heading}</h2>}
-        <p className="muted">No standard codes in these results yet, so there is nothing to show by standard.</p>
-        {gone.length > 0 && <p className="muted">From last year: {gone.map((x) => x.standard + " (" + lastYearText(x) + ")").join(", ")}.</p>}
+        <p className="muted">{say("No standard codes in these results yet, so there is nothing to show by standard.")}</p>
+        {gone.length > 0 && <p className="muted">{say("From last year: {list}.", { list: lastList })}</p>}
       </div>
     );
   }
   return (
     <div className="stack">
       {heading && <h2>{heading}</h2>}
-      <div className="table-scroll" tabIndex={0} role="region" aria-label="Standards">
+      <div className="table-scroll" tabIndex={0} role="region" aria-label={say("Standards")}>
         <table>
-          <caption className="sr-only">Standards, needs help first</caption>
-          <thead><tr><th scope="col">Standard</th><th scope="col">Level</th>{earlier && <th scope="col">Last year</th>}<th scope="col" className="num">Answers</th><th scope="col">By week</th></tr></thead>
+          <caption className="sr-only">{say("Standards, needs help first")}</caption>
+          <thead><tr><th scope="col">{say("Standard")}</th><th scope="col">{say("Level")}</th>{earlier && <th scope="col">{say("Last year")}</th>}<th scope="col" className="num">{say("Answers")}</th><th scope="col">{say("By week")}</th></tr></thead>
           <tbody>
             {data.standards.map((s) => (
               <tr key={s.standard}>
                 <th scope="row">{s.standard}{data.texts?.[s.standard] && <StandardWords text={data.texts[s.standard]} />}
-                  {s.due && <span className="chip chip-warn" title="One of this skill's questions is due for review">Review soon</span>}</th>
+                  {s.due && <span className="chip chip-warn" title={say("One of this skill's questions is due for review")}>{say("Review soon")}</span>}</th>
                 <td><LevelBadge level={s.level} percent={s.percent} answered={s.answered} /></td>
-                {earlier && <td className="muted">{lastYearText(earlier.get(s.standard))}</td>}
+                {earlier && <td className="muted">{lastYearText(earlier.get(s.standard), say)}</td>}
                 <td className="num">{s.answered}</td>
-                <td><Trend values={sparkValues(s.weekly)} label={"Fully right on " + s.standard} width={120} height={30} /></td>
+                <td><Trend values={sparkValues(s.weekly)} label={say("Fully right on {standard}", { standard: s.standard })} width={120} height={30} /></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       {gone.length > 0 && (
-        <p className="muted">From last year, not answered yet this year: {gone.map((s) => s.standard + " (" + lastYearText(s) + ")").join(", ")}.</p>
+        <p className="muted">{say("From last year, not answered yet this year: {list}.", { list: lastList })}</p>
       )}
-      <p className="muted">{levelRule(data)}</p>
+      <p className="muted">{levelRule(data, say)}</p>
     </div>
   );
 }

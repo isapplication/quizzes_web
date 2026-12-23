@@ -2,6 +2,8 @@
  * Gap 53: courses, several assignments in sequence. The Quiz API decides who sees which course and which step is next; this
  * file holds the shapes and the words, and what a teacher's form needs to check before it sends.
  */
+import { english, type Say } from "./say";
+
 export interface CourseStep {
   assignmentId: string;
   /** The link code students open: /a/<code>. */
@@ -35,16 +37,16 @@ export function courseProblem(title: string, picked: string[]): string | null {
 }
 
 /** "2 of 4 done": where a student is in a course. */
-export function progressText(c: Course): string {
+export function progressText(c: Course, say: Say = english): string {
   const done = c.steps.filter((s) => s.done).length;
-  return `${done} of ${c.steps.length} done`;
+  return say("{n} of {total} done", { n: done, total: c.steps.length });
 }
 
 /** Part run P3: the words beside a locked step ("Opens when you finish Fractions 1"), or null when it is open. */
-export function lockedText(c: Course, place: number): string | null {
+export function lockedText(c: Course, place: number, say: Say = english): string | null {
   const step = c.steps[place];
   if (!step?.locked || c.next < 0) return null;
-  return `Opens when you finish ${c.steps[c.next].title}`;
+  return say("Opens when you finish {title}", { title: c.steps[c.next].title });
 }
 
 /** Part run P3: how a teacher's course runs, for their list. */
@@ -53,8 +55,8 @@ export function orderText(c: Course): string {
 }
 
 /** The sentence under a course: what to do next, or that it is finished. */
-export function nextText(c: Course): string {
+export function nextText(c: Course, say: Say = english): string {
   if (c.steps.length === 0) return "";
-  if (c.next < 0) return "You finished every step.";
-  return `Next: ${c.steps[c.next].title}`;
+  if (c.next < 0) return say("You finished every step.");
+  return say("Next: {title}", { title: c.steps[c.next].title });
 }

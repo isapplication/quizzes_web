@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { lookOf, parts, Scene, WORLD_LOOKS, type WorldLook, worldLine } from "@/lib/classWorld";
+import { useSay } from "@/lib/say";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 
 /** The scene of a class's world: ground, sprouts, flowers, trees, a pond and birds, each stage adding to the last. */
@@ -104,6 +105,7 @@ function WorldPicture({ look, level, label }: { look: WorldLook; level: number; 
 export function ClassWorldCard({ classCode, singular = "Class world", plural = "Class worlds" }: {
   classCode?: string; singular?: string; plural?: string;
 }) {
+  const say = useSay();
   const id = useId();
   const [scenes, setScenes] = useState<Scene[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -126,14 +128,14 @@ export function ClassWorldCard({ classCode, singular = "Class world", plural = "
     }
   }
 
-  if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
+  if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
   if (!scenes || scenes.length === 0) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
       <h2 id={id}>{scenes.length === 1 ? singular : plural}</h2>
       {scenes.map((s) => (
         <div key={s.code} className="stack">
-          <WorldPicture look={lookOf(s)} level={s.level} label={s.name + " world, stage " + s.level + " of 7: " + s.stage} />
+          <WorldPicture look={lookOf(s)} level={s.level} label={say("{name} world, stage {n} of 7: {stage}", { name: s.name, n: s.level, stage: say.known(s.stage) })} />
           {classCode && (
             <>
               <FloatingSelect id={id + "-look"} label="Picture for this class" value={lookOf(s)}
@@ -143,8 +145,8 @@ export function ClassWorldCard({ classCode, singular = "Class world", plural = "
               {lookError && <p className="field-error" role="alert">{lookError}</p>}
             </>
           )}
-          <p>{worldLine(s)}</p>
-          {s.nextName && <progress max={100} value={s.progress} aria-label={"Progress towards " + s.nextName} style={{ width: "100%" }} />}
+          <p>{worldLine(s, say)}</p>
+          {s.nextName && <progress max={100} value={s.progress} aria-label={say("Progress towards {name}", { name: say.known(s.nextName) })} style={{ width: "100%" }} />}
         </div>
       ))}
     </section>

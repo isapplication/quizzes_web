@@ -3,6 +3,7 @@
  * standard and the school's usage, and the small pure helpers the charts and grids share. The API decides every number
  * and every level; these only shape what people see.
  */
+import { english, type Phrase, type Say } from "./say";
 import type { StandardText } from "./standardSets";
 
 /** One week (Monday) of a student's work. {@code percent} is null in a quiet week (a gap, not 0%). */
@@ -55,7 +56,7 @@ export interface Usage {
   kpis: UsageKpis; weekly: WeekUsage[]; teachers: TeacherUsage[]; topQuizzes: TopQuiz[];
 }
 
-export const LEVEL_LABEL: Record<Level, string> = {
+export const LEVEL_LABEL: Record<Level, Phrase> = {
   MASTERED: "Mastered", DEVELOPING: "Developing", NEEDS_HELP: "Needs help", NOT_ENOUGH_DATA: "Not enough data",
 };
 
@@ -64,15 +65,15 @@ export const ADOPTION_LABEL: Record<Adoption, string> = {
 };
 
 /** The first of a week as people read it: "2 Nov". Parsed as a plain date so a time zone never moves the day. */
-export function weekLabel(iso: string): string {
+export function weekLabel(iso: string, say: Say = english): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  return new Date(y, m - 1, d).toLocaleDateString(say.tag, { day: "numeric", month: "short" });
 }
 
 /** The rule behind the levels, in words, for the page to show (the numbers come from the API). */
-export function levelRule(r: { minAnswers: number; masteredAt: number; needsHelpBelow: number }): string {
-  return "Mastered is " + r.masteredAt + "% or more of answers fully right, needs help is under " + r.needsHelpBelow
-    + "%, and anything in between is developing. A level needs at least " + r.minAnswers + " answers on the standard, so a few answers never label a student.";
+export function levelRule(r: { minAnswers: number; masteredAt: number; needsHelpBelow: number }, say: Say = english): string {
+  return say("Mastered is {mastered}% or more of answers fully right, needs help is under {help}%, and anything in between is developing. A level needs at least {n} answers on the standard, so a few answers never label a student.",
+    { mastered: r.masteredAt, help: r.needsHelpBelow, n: r.minAnswers });
 }
 
 /** The weekly percents that exist, for a small trend line (quiet weeks left out). */

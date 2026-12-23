@@ -220,7 +220,6 @@ export const studentEn = {
   choiceRewardAbout: "After a live game you may get a free prize to wear, picked by chance. Prizes are never bought and never change your points.",
   choiceProfile: "Student profile",
   choiceProfileAbout: "A small page about you. It stays hidden until you choose to share it, and then anyone signed in at your school can see it.",
-  moreSoon: "The headings below are in your language; what is inside each card will follow.",
   // Prize packs and the prize wheel (lib/prizes.ts), then the items and their colours by code (lib/prizeItems.ts)
   prizeHeading: "Prizes",
   prizeFor: "For finishing {quiz}",
@@ -490,7 +489,6 @@ export const studentEs: Record<StudentKey, string> = {
   choiceRewardAbout: "Después de un juego en vivo puedes recibir un premio gratis para ponerte, elegido al azar. Los premios nunca se compran y nunca cambian tus puntos.",
   choiceProfile: "Perfil de estudiante",
   choiceProfileAbout: "Una pequeña página sobre ti. Queda oculta hasta que decidas compartirla, y entonces puede verla cualquier persona que haya iniciado sesión en tu escuela.",
-  moreSoon: "Los títulos de abajo están en tu idioma; el resto de cada tarjeta vendrá después.",
   // Prize packs and the prize wheel (lib/prizes.ts), then the items and their colours by code (lib/prizeItems.ts)
   prizeHeading: "Premios",
   prizeFor: "Por terminar {quiz}",
@@ -758,7 +756,6 @@ export const studentAr: Record<StudentKey, string> = {
   choiceRewardAbout: "بعد لعبة مباشرة قد تحصل على جائزة مجانية ترتديها، تُختار بالحظ. الجوائز لا تُشترى أبدًا ولا تغيّر نقاطك.",
   choiceProfile: "الملف الشخصي للطالب",
   choiceProfileAbout: "صفحة صغيرة عنك. تبقى مخفية حتى تختار مشاركتها، وعندها يمكن لأي شخص سجّل الدخول في مدرستك رؤيتها.",
-  moreSoon: "العناوين أدناه بلغتك؛ ما بداخل كل بطاقة سيأتي لاحقًا.",
   // Prize packs and the prize wheel (lib/prizes.ts), then the items and their colours by code (lib/prizeItems.ts)
   prizeHeading: "الجوائز",
   prizeFor: "لإنهائك {quiz}",
@@ -1026,7 +1023,6 @@ export const studentHi: Record<StudentKey, string> = {
   choiceRewardAbout: "लाइव गेम के बाद आपको पहनने के लिए एक मुफ़्त इनाम मिल सकता है, जो किस्मत से चुना जाता है। इनाम कभी खरीदे नहीं जाते और आपके अंक कभी नहीं बदलते।",
   choiceProfile: "छात्र प्रोफ़ाइल",
   choiceProfileAbout: "आपके बारे में एक छोटा पेज। यह तब तक छिपा रहता है जब तक आप इसे साझा न करें, और फिर आपके स्कूल में साइन इन किया हुआ कोई भी इसे देख सकता है।",
-  moreSoon: "नीचे के शीर्षक आपकी भाषा में हैं; हर कार्ड के अंदर का हिस्सा बाद में आएगा।",
   // Prize packs and the prize wheel (lib/prizes.ts), then the items and their colours by code (lib/prizeItems.ts)
   prizeHeading: "इनाम",
   prizeFor: "{quiz} पूरा करने के लिए",

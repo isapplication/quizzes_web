@@ -3,6 +3,7 @@
  * the order to work on them: the weakest first, then the ones still building, then the ones with too few answers, and the
  * mastered ones last, as kept-up. Pure, so the order is tested.
  */
+import { english, type Say } from "./say";
 import type { Level, StandardLine } from "./trends";
 
 export type StepKind = "FIX" | "BUILD" | "TRY" | "KEEP";
@@ -31,12 +32,12 @@ export function nextStep(path: Step[]): Step | null {
   return path.find((s) => s.kind !== "KEEP") ?? null;
 }
 
-export function stepText(s: Step): string {
+export function stepText(s: Step, say: Say = english): string {
   switch (s.kind) {
-    case "FIX": return "Needs help: " + s.percent + "% right. Start here.";
-    case "BUILD": return "Getting there: " + s.percent + "% right.";
-    case "TRY": return "Only " + s.answered + (s.answered === 1 ? " answer" : " answers") + " so far. Answer a few more to see a level.";
-    default: return "Mastered: " + s.percent + "% right. Keep it fresh.";
+    case "FIX": return say("Needs help: {percent}% right. Start here.", { percent: s.percent });
+    case "BUILD": return say("Getting there: {percent}% right.", { percent: s.percent });
+    case "TRY": return say(s.answered === 1 ? "Only {n} answer so far. Answer a few more to see a level." : "Only {n} answers so far. Answer a few more to see a level.", { n: s.answered });
+    default: return say("Mastered: {percent}% right. Keep it fresh.", { percent: s.percent });
   }
 }
 
@@ -54,11 +55,11 @@ export function rightInARowToGoal(answered: number, percent: number, goalPercent
 }
 
 /** The climb in words: "5 right in a row reaches 80%", "At the 80% goal", or "" when there is nothing to say. */
-export function climbText(answered: number, percent: number, goalPercent: number): string {
+export function climbText(answered: number, percent: number, goalPercent: number, say: Say = english): string {
   const n = rightInARowToGoal(answered, percent, goalPercent);
   if (n === null) return "";
-  if (n === 0) return "At the " + goalPercent + "% goal. Keep it fresh.";
-  return n + (n === 1 ? " right answer" : " right answers") + " in a row reaches " + goalPercent + "%.";
+  if (n === 0) return say("At the {goal}% goal. Keep it fresh.", { goal: goalPercent });
+  return say(n === 1 ? "{n} right answer in a row reaches {goal}%." : "{n} right answers in a row reaches {goal}%.", { n, goal: goalPercent });
 }
 
 /**

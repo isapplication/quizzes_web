@@ -3,6 +3,7 @@
  * shown (a year before a year), and each skill shows both, so what a student mastered last year is not lost in a new one.
  * Pure, so it is tested.
  */
+import { english, type Say } from "./say";
 import { LEVEL_LABEL, type StandardLine } from "./trends";
 
 const DAY = 86_400_000;
@@ -18,10 +19,10 @@ export function previousRange(from: string, to: string): { from: string; to: str
 }
 
 /** "Developing, 62%" for last year's line of a skill, or "Not answered" when there was none. */
-export function lastYearText(line: StandardLine | undefined): string {
-  if (!line) return "Not answered";
-  if (line.level === "NOT_ENOUGH_DATA") return LEVEL_LABEL.NOT_ENOUGH_DATA;
-  return LEVEL_LABEL[line.level] + ", " + line.percent + "%";
+export function lastYearText(line: StandardLine | undefined, say: Say = english): string {
+  if (!line) return say("Not answered");
+  if (line.level === "NOT_ENOUGH_DATA") return say(LEVEL_LABEL.NOT_ENOUGH_DATA);
+  return say(LEVEL_LABEL[line.level]) + ", " + line.percent + "%";
 }
 
 /** The skills from last year with no answers this year, in code order: kept so they are not forgotten. */

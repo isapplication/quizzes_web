@@ -1,4 +1,6 @@
 /** Gap 41: the class world. The Quiz API works out the stage; these only decide what is drawn and said. */
+import { english, type Say } from "./say";
+
 export interface Scene {
   code: string; name: string; level: number; stage: string; perStudent: number; progress: number;
   nextName: string | null; nextAt: number; students: number; answers: number;
@@ -34,7 +36,10 @@ export function parts(level: number): { sprouts: number; flowers: number; trees:
   };
 }
 
-export function worldLine(s: Scene): string {
-  const next = s.nextName ? " " + Math.max(0, Math.round((s.nextAt - s.perStudent) * 10) / 10) + " more questions for each student reaches " + s.nextName + "." : " It is fully grown.";
-  return s.name + ": " + s.stage + "." + next;
+export function worldLine(s: Scene, say: Say = english): string {
+  const stage = say.known(s.stage);
+  if (!s.nextName) return say("{name}: {stage}. It is fully grown.", { name: s.name, stage });
+  return say("{name}: {stage}. {n} more questions for each student reaches {next}.", {
+    name: s.name, stage, n: Math.max(0, Math.round((s.nextAt - s.perStudent) * 10) / 10), next: say.known(s.nextName),
+  });
 }

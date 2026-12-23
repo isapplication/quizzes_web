@@ -36,6 +36,7 @@ import { TemplateSelector } from "@/components/TemplateSelector";
 import { normalizePin } from "@/lib/pin";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { dirOf, type Key } from "@/lib/i18n";
+import { SayProvider, sayIn, useSay } from "@/lib/say";
 import { useLocale } from "@/lib/useLocale";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel, QuizSummary } from "@/lib/content";
@@ -722,6 +723,7 @@ function TeacherAssignments() {
 
 /** A student's own class assignments, with where they are in each. */
 function MyAssignments({ t }: { t: (key: Key, vars?: Record<string, string>) => string }) {
+  const say = useSay();
   const [list, setList] = useState<MyAssignment[] | null>(null);
   // New gaps run N6: the finished assignment whose answers (and any teacher note) are expanded open, if any.
   const [reviewing, setReviewing] = useState<string | null>(null);
@@ -740,8 +742,8 @@ function MyAssignments({ t }: { t: (key: Key, vars?: Record<string, string>) => 
             <div style={{ width: "100%" }}>
               <strong>{a.title}</strong>
               <div className="muted" style={{ fontSize: 14 }}>
-                {t("questionCount", { n: String(a.questions) })}{a.dueAt && <> · {dueText(a.dueAt)}</>}
-                {a.status === "DONE" && <> · {[a.scored !== undefined ? rightText(a) : t("rightCount", { n: String(a.correct) }), t("pointsCount", { n: String(a.score) })]
+                {t("questionCount", { n: String(a.questions) })}{a.dueAt && <> · {dueText(a.dueAt, say)}</>}
+                {a.status === "DONE" && <> · {[a.scored !== undefined ? rightText(a, say) : t("rightCount", { n: String(a.correct) }), t("pointsCount", { n: String(a.score) })]
                   .filter(Boolean).join(", ")}</>}
               </div>
               {a.status === "DONE" && a.assignmentId && a.attemptId && reviewing === a.code && (
@@ -753,13 +755,13 @@ function MyAssignments({ t }: { t: (key: Key, vars?: Record<string, string>) => 
                 <span className="chip chip-ok">{t("done")}</span>
                 {a.assignmentId && a.attemptId && (
                   <button type="button" className="btn btn-sm" onClick={() => setReviewing(reviewing === a.code ? null : a.code)}>
-                    {reviewing === a.code ? "Hide" : "Review"}
+                    {reviewing === a.code ? say("Hide") : say("Review")}
                   </button>
                 )}
               </span>
             ) : !a.open ? <span className="chip">{t("closed")}</span>
               : <span className="row" style={{ gap: 8 }}>
-                  {dueSoonText(a) && <span className="chip chip-warn">{dueSoonText(a)}</span>}
+                  {dueSoonText(a, undefined, say) && <span className="chip chip-warn">{dueSoonText(a, undefined, say)}</span>}
                   {a.late && <span className="chip chip-warn">{t("late")}</span>}
                   <Link className="btn btn-primary" href={"/a/" + a.code}>{a.status === "IN_PROGRESS" ? t("carryOn") : t("start")}<span className="sr-only"> {a.title}</span></Link>
                 </span>}
@@ -795,6 +797,7 @@ function StudentHome() {
   }
 
   return (
+    <SayProvider locale={locale}>
     <div className="stack" style={{ maxWidth: 620, margin: "0 auto", width: "100%" }} lang={locale} dir={dirOf(locale)}>
       <LanguagePicker locale={locale} onChange={setLocale} label={t("language")} />
       <h1>{t("hi", { name: me.name })}</h1>
@@ -803,7 +806,6 @@ function StudentHome() {
         {me.grade !== null && <> · {t("gradeIs", { grade: me.grade === 0 ? "K" : String(me.grade) })}</>}
         {me.classes.length > 0 && <> · {t("classIs", { list: me.classes.join(", ") })}</>}
       </p>
-      {locale !== "en" && <p className="muted">{t("moreSoon")}</p>}
       <form className="card stack" onSubmit={join}>
         <h2>{t("joinLive")}</h2>
         <FloatingInput id="pin" label={t("gamePin")} type="text" inputMode="numeric" autoComplete="off"
@@ -843,7 +845,7 @@ function StudentHome() {
               <li key={r.gameId} className="card">
                 <div>
                   <strong>{r.quizTitle}</strong>
-                  <div className="muted">{new Date(r.playedAt).toLocaleDateString()}</div>
+                  <div className="muted">{new Date(r.playedAt).toLocaleDateString(sayIn(locale).tag)}</div>
                 </div>
                 <div className="result-numbers">
                   <span>{t("placeOf", { place: locale === "en" ? ordinalPlace(r.rank) : "#" + r.rank, n: String(r.players) })}</span>
@@ -856,6 +858,7 @@ function StudentHome() {
         )}
       </section>
     </div>
+    </SayProvider>
   );
 }
 
@@ -877,40 +880,40 @@ function MySkills({ t }: { t: (key: Key, vars?: Record<string, string>) => strin
 
 function MyProgress({ t }: { t: (key: Key, vars?: Record<string, string>) => string }) {
   const [report, setReport] = useState<StudentReport | null | undefined>(undefined);
-  const say = t;
+  const say = useSay();
 
   useEffect(() => {
     api<StudentReport>("/api/v1/reports/me").then(setReport).catch(() => setReport(null));
   }, []);
 
-  if (report === undefined) return <LoadingState rows={2} label="Loading your progress" />;
+  if (report === undefined) return <LoadingState rows={2} label={say("Loading your progress")} />;
   if (report === null || report.sessions === 0) return null;
   return (
     <section className="stack" aria-labelledby="my-progress">
-      <h2 id="my-progress">{say("myProgress")}</h2>
+      <h2 id="my-progress">{t("myProgress")}</h2>
       <div className="card progress-card">
         <div>
-          <span className="muted">{say("right90Days")}</span>
+          <span className="muted">{t("right90Days")}</span>
           <strong className="progress-number">{report.percent}%</strong>
         </div>
         <div>
-          <span className="muted">{say("last5Games")}</span>
+          <span className="muted">{t("last5Games")}</span>
           <strong className="progress-number">{report.recentPercent}%</strong>
         </div>
         <div>
-          <span className="muted">{say("overTime")}</span>
-          <Trend values={report.trend} label={say("yourAccuracy")} width={140} height={40} />
+          <span className="muted">{t("overTime")}</span>
+          <Trend values={report.trend} label={t("yourAccuracy")} width={140} height={40} />
         </div>
       </div>
-      <StudentProgress weekly={report.weekly} name="You" own />
+      <StudentProgress weekly={report.weekly} name={say("You")} own />
       <ul className="result-list">
         {report.timeline.slice(0, 5).map((s, i) => (
           <li key={i} className="card">
             <div>
               <strong>{s.title}</strong>
-              <div className="muted">{s.source === "GAME" ? "Game" : "Assignment"} · {new Date(s.at).toLocaleDateString()}</div>
+              <div className="muted">{s.source === "GAME" ? say("Game") : say("Assignment")} · {new Date(s.at).toLocaleDateString(say.tag)}</div>
             </div>
-            <div className="result-numbers"><span>{s.percent}% right</span></div>
+            <div className="result-numbers"><span>{say("{n}% right", { n: s.percent })}</span></div>
           </li>
         ))}
       </ul>

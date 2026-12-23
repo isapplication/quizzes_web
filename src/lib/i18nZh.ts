@@ -234,7 +234,6 @@ export const zh: Record<Key, string> = {
   choiceRewardAbout: "现场游戏结束后，你可能会随机获得一件可以佩戴的免费奖品。奖品绝不出售，也绝不会改变你的得分。",
   choiceProfile: "学生资料页",
   choiceProfileAbout: "关于你的一个小页面。在你选择分享之前，它一直是隐藏的；分享后，学校里任何已登录的人都能看到。",
-  moreSoon: "下面的标题已是你的语言；每张卡片里的内容会陆续翻译。",
   // Prize packs and the prize wheel
   prizeHeading: "奖品",
   prizeFor: "完成 {quiz} 的奖励",

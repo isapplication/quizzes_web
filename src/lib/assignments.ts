@@ -1,4 +1,5 @@
 /** Assignments: a quiz done at each student's own pace, by link or for a class (starter-library plan, Step 3a). */
+import { english, type Say } from "./say";
 import type { ReportQuestion } from "@/components/QuestionResult";
 import type { ArcadeTurn, ArcadeWorld, Game } from "@/lib/arcade";
 import type { QuestionAudio, ShownPicture } from "@/lib/media";
@@ -105,11 +106,11 @@ export interface AssignmentResults {
  * and there are no cards (only polls or slides), so no screen says "0 of 0 right".
  */
 export function rightText(r: { correct: number | null; scored?: number | null; cards?: number | null;
-  cardsKnown?: number | null; questions?: number }): string | null {
+  cardsKnown?: number | null; questions?: number }, say: Say = english): string | null {
   const cards = r.cards ?? 0;
   const scored = r.scored ?? r.questions ?? 0;
-  const knew = cards > 0 ? "knew " + (r.cardsKnown ?? 0) + " of " + cards + " cards" : null;
-  const right = scored > 0 ? (r.correct ?? 0) + " of " + scored + " right" : null;
+  const knew = cards > 0 ? say("knew {n} of {total} cards", { n: r.cardsKnown ?? 0, total: cards }) : null;
+  const right = scored > 0 ? say("{n} of {total} right", { n: r.correct ?? 0, total: scored }) : null;
   return [right, knew].filter(Boolean).join(" · ") || null;
 }
 
@@ -343,21 +344,21 @@ export const ACTIVITY_TYPES = ["PUZZLE", "MATCH", "CARD"];
  * The notice on a student's home page for an assignment due within 24 hours: "Due today" when the due time falls on
  * the viewer's own today, else "Due tomorrow". Null when it is not {@code dueSoon} (or has no due time).
  */
-export function dueSoonText(a: { dueAt: string | null; dueSoon?: boolean; status?: string }, now: Date = new Date()): string | null {
+export function dueSoonText(a: { dueAt: string | null; dueSoon?: boolean; status?: string }, now: Date = new Date(), say: Say = english): string | null {
   if (!a.dueSoon || !a.dueAt || a.status === "DONE") return null;
   const due = new Date(a.dueAt);
-  return due.toDateString() === now.toDateString() ? "Due today" : "Due tomorrow";
+  return due.toDateString() === now.toDateString() ? say("Due today") : say("Due tomorrow");
 }
 
 /** "Tue 4 Nov, 15:00" in the viewer's own time zone. */
-export function whenText(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+export function whenText(iso: string, say: Say = english): string {
+  return new Date(iso).toLocaleString(say.tag, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 /** "Due Tue 4 Nov, 15:00" in the viewer's own time zone, or null. */
-export function dueText(dueAt: string | null): string | null {
+export function dueText(dueAt: string | null, say: Say = english): string | null {
   if (!dueAt) return null;
-  return "Due " + whenText(dueAt);
+  return say("Due {when}", { when: whenText(dueAt, say) });
 }
 
 /** "Opens Tue 4 Nov, 15:00" while it has not opened yet, else null. */

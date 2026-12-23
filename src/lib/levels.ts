@@ -1,4 +1,6 @@
 /** XP and levels (Part item L3): the shape the API returns and the sentences the card says. */
+import { english, type Say } from "./say";
+
 export interface Level {
   xp: number;
   level: number;
@@ -14,10 +16,10 @@ export interface Level {
 }
 
 /** One sentence on how far the student is, in words (the bar repeats it for the eye). */
-export function levelLine(l: Level): string {
-  if (l.top) return "Top level reached with " + l.xp.toLocaleString() + " XP.";
-  if (l.answers === 0) return "Answer questions in games and assignments to earn XP.";
-  return l.xpToNext + " XP to level " + (l.level + 1) + ".";
+export function levelLine(l: Level, say: Say = english): string {
+  if (l.top) return say("Top level reached with {xp} XP.", { xp: l.xp.toLocaleString(say.tag) });
+  if (l.answers === 0) return say("Answer questions in games and assignments to earn XP.");
+  return say("{xp} XP to level {n}.", { xp: l.xpToNext ?? 0, n: l.level + 1 });
 }
 
 /** How XP is earned, said once on the card so a student is never left guessing. */

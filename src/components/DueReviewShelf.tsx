@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { DueShelf, SHELF_RULE, shelfLine } from "@/lib/reviewShelf";
+import { useSay } from "@/lib/say";
 import type { PracticeMade } from "@/lib/standardSets";
 
 /**
@@ -12,6 +13,7 @@ import type { PracticeMade } from "@/lib/standardSets";
  */
 /** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
 export function DueReviewShelf({ heading = "Due for review" }: { heading?: string } = {}) {
+  const say = useSay();
   const id = useId();
   const router = useRouter();
   const [shelf, setShelf] = useState<DueShelf | null>(null);
@@ -21,7 +23,7 @@ export function DueReviewShelf({ heading = "Due for review" }: { heading?: strin
     api<DueShelf>("/api/v1/me/review").then(setShelf).catch(() => setShelf(null));
   }, []);
 
-  const line = shelf ? shelfLine(shelf) : null;
+  const line = shelf ? shelfLine(shelf, say) : null;
   if (!line) return null;
 
   async function start() {
@@ -40,9 +42,9 @@ export function DueReviewShelf({ heading = "Due for review" }: { heading?: strin
     <section className="card stack" aria-labelledby={id}>
       <h2 id={id}>{heading}</h2>
       <p>{line}</p>
-      <p className="muted">{SHELF_RULE}</p>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      <div><button type="button" className="btn btn-primary" onClick={start} disabled={busy}>{busy ? "Starting…" : "Review now"}</button></div>
+      <p className="muted">{say(SHELF_RULE)}</p>
+      {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      <div><button type="button" className="btn btn-primary" onClick={start} disabled={busy}>{busy ? say("Starting…") : say("Review now")}</button></div>
     </section>
   );
 }

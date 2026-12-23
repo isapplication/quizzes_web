@@ -3,6 +3,7 @@
  * colour slots). They are earned by learning and never bought; the Quiz API decides which are earned and refuses the rest.
  * The keys here must match the API's list (`AvatarItems`).
  */
+import { english, type Say } from "./say";
 import type { Piece } from "./characters";
 import type { Prize } from "./prizes";
 
@@ -30,6 +31,7 @@ export function itemPieces(key: string | null | undefined): Piece[] {
   return key && Object.hasOwn(ITEM_ART, key) ? ITEM_ART[key] : [];
 }
 
-export function lockedText(i: ItemView): string {
-  return i.unlocked ? i.name + ": earned." : i.name + ": " + i.how;
+export function lockedText(i: ItemView, say: Say = english): string {
+  const name = say.known(i.name);
+  return i.unlocked ? say("{name}: earned.", { name }) : say("{name}: {how}", { name, how: say.known(i.how) });
 }

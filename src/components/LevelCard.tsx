@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { useSay } from "@/lib/say";
 import { type Level, levelLine, XP_RULE } from "@/lib/levels";
 
 /**
@@ -10,6 +11,7 @@ import { type Level, levelLine, XP_RULE } from "@/lib/levels";
  * shows nothing until they have answered something.
  */
 export function LevelCard({ url, title, hideWhenEmpty = false }: { url: string; title: string; hideWhenEmpty?: boolean }) {
+  const say = useSay();
   const [level, setLevel] = useState<Level | null | undefined>(undefined);
 
   useEffect(() => {
@@ -22,23 +24,23 @@ export function LevelCard({ url, title, hideWhenEmpty = false }: { url: string; 
     <section className="card stack level-card" aria-labelledby="level-title">
       <div className="level-head">
         <h2 id="level-title" style={{ margin: 0 }}>{title}</h2>
-        <strong className="xp-level-badge" aria-label={"Level " + level.level}>Level {level.level}</strong>
+        <strong className="xp-level-badge" >{say("Level {n}", { n: level.level })}</strong>
       </div>
       {!level.top && level.xpForLevel !== null && (
         <progress className="level-bar" max={level.xpForLevel} value={level.xpIntoLevel}
-                  aria-label={"Progress to level " + (level.level + 1)}>{level.percentToNext}%</progress>
+                  aria-label={say("Progress to level {n}", { n: level.level + 1 })}>{level.percentToNext}%</progress>
       )}
       <p style={{ margin: 0 }}>
-        {showXp && <strong>{level.xp.toLocaleString()} XP · </strong>}{levelLine(level)}
+        {showXp && <strong>{level.xp.toLocaleString(say.tag)} XP · </strong>}{levelLine(level, say)}
       </p>
       {level.rewardType === "stickers" && (
         level.stickers.length > 0 ? (
-          <ul className="level-stickers" aria-label="Stickers earned">
-            {level.stickers.map((s, i) => <li key={i} className="chip chip-ok">{s}</li>)}
+          <ul className="level-stickers" aria-label={say("Stickers earned")}>
+            {level.stickers.map((s, i) => <li key={i} className="chip chip-ok">{say.known(s)}</li>)}
           </ul>
-        ) : <p className="muted" style={{ margin: 0 }}>Your first sticker comes at level 2.</p>
+        ) : <p className="muted" style={{ margin: 0 }}>{say("Your first sticker comes at level 2.")}</p>
       )}
-      <p className="muted" style={{ margin: 0 }}>{XP_RULE}</p>
+      <p className="muted" style={{ margin: 0 }}>{say(XP_RULE)}</p>
     </section>
   );
 }
