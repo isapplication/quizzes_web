@@ -1,5 +1,6 @@
 "use client";
 
+import { StageHead } from "@/components/ui/PublicStage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
@@ -90,13 +91,12 @@ export default function InvitePage() {
 
   return (
     <PublicShell narrow>
+      <StageHead title={<>Join {invitation.schoolName} on IS Quiz</>}>
+        <p>
+        {invitation.schoolName} invited <strong>{invitation.email}</strong> to join as {ROLE_WORDS[invitation.role] ?? "staff"}.
+        </p>
+      </StageHead>
       <div className="card stack auth-card pub-auth">
-        <div className="pub-auth-head">
-          <h1>Join {invitation.schoolName} on IS Quiz</h1>
-          <p>
-            {invitation.schoolName} invited <strong>{invitation.email}</strong> to join as {ROLE_WORDS[invitation.role] ?? "staff"}.
-          </p>
-        </div>
         <Accept token={token} invitation={invitation} signed={signed} />
       </div>
     </PublicShell>

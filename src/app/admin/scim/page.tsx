@@ -78,7 +78,7 @@ function Scim() {
 
       <section className="card stack" aria-labelledby="sc-how">
         <h2 id="sc-how">{say("What to enter in your identity provider")}</h2>
-        <dl className="adm-dl">
+        <dl className="detail-grid">
           <dt>{say("SCIM base address")}</dt>
           <dd><code>{address}</code></dd>
           <dt>{say("Sign in with")}</dt>

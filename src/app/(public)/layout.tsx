@@ -1,3 +1,4 @@
+import { ToyFilter } from "@/components/ui/Toys";
 import { Bricolage_Grotesque } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/ui/SiteChrome";
 import { SeasonalDecor } from "@/components/theme/SeasonalDecor";
@@ -15,6 +16,7 @@ const display = Bricolage_Grotesque({
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={"ps " + display.variable}>
+      <ToyFilter />
       <SeasonalDecor />
       <SiteHeader />
       <main>{children}</main>

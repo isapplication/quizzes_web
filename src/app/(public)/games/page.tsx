@@ -1,3 +1,4 @@
+import { Podium } from "@/components/ui/Toys";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ModeGrid } from "@/components/site/SiteBits";
@@ -33,6 +34,7 @@ export default function Games() {
             <p className="lead">Classic speed rounds, collaborative building, team relay, solo arcade, and consent-gated games for schools that want them. Every mode scores on the server, and every result lands in the report.</p>
             <div className="cta"><Link className="btn btn-gold btn-big" href="/sign-up/teacher">Sign up free</Link><Link className="btn btn-ghost btn-big" href="#consent">How consent works</Link></div>
           </div>
+          <Podium />
         </div>
       </div>
 
@@ -84,7 +86,7 @@ export default function Games() {
           <div className="cards">{GAME_ROADMAP.map((item) => (
             <div key={item.title} className="card"><h3>{item.title}</h3><p>{item.text}</p></div>
           ))}</div>
-          <p style={{ marginTop: 20 }}><Link href="/roadmap" className="btn btn-outline">See the full roadmap →</Link></p>
+          <p style={{ marginTop: 20 }}><Link href="/roadmap" className="btn btn-light">See the full roadmap →</Link></p>
         </div>
       </section>
 
@@ -93,6 +95,7 @@ export default function Games() {
           <h1>Start a game <em>now</em></h1>
           <p className="lead">Every mode is free. Sign up, pick a quiz, and host in a minute.</p>
           <div className="cta"><Link className="btn btn-gold btn-big" href="/sign-up/teacher">Sign up free</Link></div>
+          <Podium />
         </div>
       </div>
     </>

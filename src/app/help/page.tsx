@@ -1,3 +1,4 @@
+import { StageHead } from "@/components/ui/PublicStage";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicShell } from "@/components/ui/SiteChrome";
@@ -46,9 +47,10 @@ const SECTIONS: { id: string; title: string; faqs: Faq[] }[] = [
 export default function HelpPage() {
   return (
     <PublicShell narrow>
+      <StageHead title="Help & contact">
+        <p>Answers to common questions, and how to reach us.</p>
+      </StageHead>
       <article className="card pub-legal">
-        <h1>Help &amp; contact</h1>
-        <p className="pub-lead">Answers to common questions, and how to reach us.</p>
         <nav className="pub-toc" aria-labelledby="help-toc-title">
           <h2 id="help-toc-title">On this page</h2>
           <ul>

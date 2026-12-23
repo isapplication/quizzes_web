@@ -1,5 +1,6 @@
 "use client";
 
+import { StageHead } from "@/components/ui/PublicStage";
 import Link from "next/link";
 import { useState } from "react";
 import { Mail } from "lucide-react";
@@ -65,12 +66,10 @@ export default function SignIn() {
 
   return (
     <PublicShell narrow>
+      <StageHead title="Sign in">
+        <p>For teachers and school admins.</p>
+      </StageHead>
       <div className="card stack auth-card pub-auth">
-        <div className="pub-auth-head">
-          <h1>Sign in</h1>
-          <p>For teachers and school admins.</p>
-        </div>
-
         {mode === "password" && (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
             <FloatingInput id="in-email" label="Email" name="email" type="email" autoComplete="username" spellCheck={false}

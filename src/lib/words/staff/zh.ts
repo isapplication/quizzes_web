@@ -777,6 +777,8 @@ export const words: Record<keyof typeof french, string> = {
   "Back to the library": "返回题库",
   "Loading the quiz": "正在加载测验",
   "Library": "题库",
+  "Edit your quiz": "编辑您的测验",
+  "Write the questions, check them, then publish.": "编写题目，检查无误后发布。",
   "Print a worksheet": "打印练习卷",
   "Edit a copy": "编辑副本",
   "Activities are done at each student's own pace, so they aren't played live. Assign it to a class or share its link.": "活动由学生按各自节奏完成，因此不进行实时游戏。可以布置给班级或分享链接。",

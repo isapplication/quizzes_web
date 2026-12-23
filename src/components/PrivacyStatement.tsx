@@ -1,20 +1,25 @@
 import { dpaBlocks, PrivacyPage, shortDate } from "@/lib/privacy";
 
+/** Its title, for a page that shows it above the statement. */
+export const privacyTitle = (page: PrivacyPage) => "How " + page.schoolName + " uses student data in Quiz";
+
 /**
  * The school's privacy page (differentiators-wave1-plan.md, F8b), as the API wrote it from the school's real settings.
  * The same component shows it to the school's admins and on the public page; it prints on its own.
  */
-export function PrivacyStatement({ page, children, inPage = false }: {
+export function PrivacyStatement({ page, children, inPage = false, titled = true }: {
   page: PrivacyPage; children?: React.ReactNode;
   /** Inside a page that already has its own h1: the title becomes an h2 and the sections h3. */
   inPage?: boolean;
+  /** False where the page shows the title itself, with the id "privacy-title". */
+  titled?: boolean;
 }) {
   const Title = inPage ? "h2" : "h1";
   const Heading = inPage ? "h3" : "h2";
   return (
     <article className="card stack privacy-doc" aria-labelledby="privacy-title">
       <div className="stack">
-        <Title id="privacy-title">How {page.schoolName} uses student data in Quiz</Title>
+        {titled && <Title id="privacy-title">{privacyTitle(page)}</Title>}
         <p className="privacy-meta">Written from the school&apos;s settings on {shortDate(page.writtenAt)}.</p>
       </div>
       {page.sections.map((s) => (

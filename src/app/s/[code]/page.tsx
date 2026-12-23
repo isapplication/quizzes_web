@@ -1,5 +1,6 @@
 "use client";
 
+import { StageHead } from "@/components/ui/PublicStage";
 import { use, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { applyIcon, applyTheme, SchoolBrand } from "@/lib/me";
@@ -49,15 +50,13 @@ export default function SchoolSignIn({ params }: { params: Promise<{ code: strin
         )}
         {!error && !school && <LoadingState rows={4} label="Loading the school" />}
         {school && (
+          <>
+          <StageHead title={school.name}
+                     // eslint-disable-next-line @next/next/no-img-element
+                     logo={school.brand?.logoUrl && <img className="school-hero-logo" src={school.brand.logoUrl} alt={school.name + " logo"} />}>
+            <p>{school.city ? school.city + " · " : ""}IS Quiz</p>
+          </StageHead>
           <div className="stack pub-school">
-            <div className="school-hero">
-              {school.brand?.logoUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img className="school-hero-logo" src={school.brand.logoUrl} alt={school.name + " logo"} />
-              )}
-              <h1>{school.name}</h1>
-              <p className="pub-school-sub">{school.city ? school.city + " · " : ""}IS Quiz</p>
-            </div>
             <div className="card stack pub-school-card">
               {school.status === "SUSPENDED" ? (
                 <div className="alert alert-warning">IS Quiz is paused for {school.name}. Please contact your school.</div>
@@ -75,6 +74,7 @@ export default function SchoolSignIn({ params }: { params: Promise<{ code: strin
               </p>
             )}
           </div>
+          </>
         )}
     </PublicShell>
   );

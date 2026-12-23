@@ -1,5 +1,6 @@
 "use client";
 
+import { Podium } from "@/components/ui/Toys";
 import { useState, useEffect, useCallback, type ReactElement } from "react";
 import Link from "next/link";
 import { LOOKS } from "@/components/site/SiteBits";
@@ -151,6 +152,7 @@ function GradePicker({ grades, onPick }: { grades: DemoGrade[]; onPick: (g: numb
           <span className="eyebrow">Try it now</span>
           <h1>Pick your grade</h1>
           <p className="lead">Play a real quiz — no sign-up needed.</p>
+          <Podium />
         </div>
       </div>
       <div className="wrap demo-body">

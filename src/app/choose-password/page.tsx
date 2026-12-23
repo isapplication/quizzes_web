@@ -1,5 +1,6 @@
 "use client";
 
+import { StageHead } from "@/components/ui/PublicStage";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
 import { Started, startTab } from "@/lib/auth";
@@ -70,11 +71,11 @@ export default function ChoosePasswordPage() {
         </StatusCard>
       )}
       {lookup && lookup.state === "OK" && (
+        <>
+        <StageHead titleId="choose-title" title={<>Hello, {lookup.name}</>}>
+          <p>Choose your password for IS Quiz at <strong>{lookup.schoolName}</strong>. Your username is <strong>{lookup.username}</strong>.</p>
+        </StageHead>
         <form className="card stack auth-card pub-auth" onSubmit={choose} aria-labelledby="choose-title">
-          <div className="pub-auth-head">
-            <h1 id="choose-title">Hello, {lookup.name}</h1>
-            <p>Choose your password for IS Quiz at <strong>{lookup.schoolName}</strong>. Your username is <strong>{lookup.username}</strong>.</p>
-          </div>
           {error && <div className="alert alert-danger" role="alert">{error}</div>}
           <div className="field">
             <label htmlFor="choose-password">Your new password</label>
@@ -89,6 +90,7 @@ export default function ChoosePasswordPage() {
             {busy ? "Saving…" : "Save and open IS Quiz"}
           </button>
         </form>
+        </>
       )}
     </PublicShell>
   );

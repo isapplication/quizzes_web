@@ -1,3 +1,4 @@
+import { StageHead } from "@/components/ui/PublicStage";
 import type { Metadata } from "next";
 import { TriangleAlert } from "lucide-react";
 import { PublicShell } from "@/components/ui/SiteChrome";
@@ -9,8 +10,8 @@ export const metadata: Metadata = { title: "Terms" };
 export default function TermsPage() {
   return (
     <PublicShell narrow>
+      <StageHead title="Terms of use" />
       <article className="card pub-legal">
-        <h1>Terms of use</h1>
         <div className="alert alert-warning draft-note">
           <TriangleAlert aria-hidden="true" />
           <span>Draft: this page is a placeholder. The final terms will replace this text before {BRAND.name} opens to schools.</span>

@@ -1,3 +1,4 @@
+import { Podium } from "@/components/ui/Toys";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { GAME_ROADMAP, type RoadmapItem } from "@/lib/roadmap";
@@ -84,6 +85,7 @@ export default function Roadmap() {
           <p className="fine">
             Everything already built is on the <Link href="/features">features page</Link> — and all of it is free.
           </p>
+          <Podium />
         </div>
       </div>
 
@@ -134,6 +136,7 @@ export default function Roadmap() {
           <h1>Start using IS Quiz <em>today</em></h1>
           <p className="lead">Everything built so far is free. No paid tier, no feature gates, no ads.</p>
           <div className="cta"><Link className="btn btn-gold btn-big" href="/sign-up/teacher">Sign up free</Link><Link className="btn btn-ghost btn-big" href="/features">See what&apos;s built</Link></div>
+          <Podium />
         </div>
       </div>
     </>

@@ -1,5 +1,6 @@
 "use client";
 
+import { StageHead } from "@/components/ui/PublicStage";
 import { useState } from "react";
 import { FloatingInput } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
@@ -43,13 +44,12 @@ export default function PlatformSignIn() {
 
   return (
     <PublicShell narrow>
+      <StageHead title="Platform console">
+        <p>
+        For the IS Quiz platform team. Enter your email; we&apos;ll send you a 6-digit code.
+        </p>
+      </StageHead>
       <div className="card stack auth-card pub-auth">
-        <div className="pub-auth-head">
-          <h1>Platform console</h1>
-          <p>
-            For the IS Quiz platform team. Enter your email; we&apos;ll send you a 6-digit code.
-          </p>
-        </div>
         {step === "email" ? (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
             <FloatingInput id="ps-email" label="Email" type="email" autoComplete="email" spellCheck={false} required

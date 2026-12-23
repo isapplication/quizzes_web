@@ -1,5 +1,7 @@
 "use client";
 
+import { ToyFilter } from "@/components/ui/Toys";
+import { OnPublicPage, StatusFigure } from "@/components/ui/PublicStage";
 import { Info } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LoadingState, StatusCard } from "@/components/ui/States";
@@ -33,10 +35,14 @@ export default function LtiOpening() {
   }, []);
 
   return (
+    <OnPublicPage value={true}>
     <main className="site-main narrow lti-opening">
+      <ToyFilter />
       {!state ? (
         <LoadingState rows={2} label="Opening IS Quiz" />
       ) : state.code ? (
+        <>
+        <StatusFigure />
         <section className="status-card status-info" aria-live="polite">
           <div className="status-icon" aria-hidden="true"><Info /></div>
           <h1>Opening IS Quiz</h1>
@@ -50,11 +56,13 @@ export default function LtiOpening() {
           </div>
           <p className="muted">The button works once, for one minute. After that, open IS Quiz from your course again.</p>
         </section>
+        </>
       ) : (
         <StatusCard tone="problem" title="IS Quiz could not open">
           <p>This link from your LMS is incomplete or has already been used. Open IS Quiz from your course again.</p>
         </StatusCard>
       )}
     </main>
+    </OnPublicPage>
   );
 }

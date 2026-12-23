@@ -5,7 +5,8 @@ import { api, ApiError } from "@/lib/api";
 import { applyIcon, applyTheme, SchoolBrand } from "@/lib/me";
 import { PublicShell } from "@/components/ui/SiteChrome";
 import { LoadingState, StatusCard } from "@/components/ui/States";
-import { PrivacyStatement } from "@/components/PrivacyStatement";
+import { StageHead } from "@/components/ui/PublicStage";
+import { PrivacyStatement, privacyTitle } from "@/components/PrivacyStatement";
 import { PrivacyPage } from "@/lib/privacy";
 
 interface SchoolLook { theme: Record<string, string>; brand: SchoolBrand }
@@ -37,11 +38,14 @@ export default function PublicPrivacy({ params }: { params: Promise<{ code: stri
       )}
       {!error && !page && <LoadingState rows={6} label="Loading the privacy page" />}
       {page && (
-        <PrivacyStatement page={page}>
+        <>
+        <StageHead title={privacyTitle(page)} titleId="privacy-title" />
+        <PrivacyStatement page={page} titled={false}>
           <div className="row no-print">
             <button type="button" className="btn btn-light" onClick={() => window.print()}>Print</button>
           </div>
         </PrivacyStatement>
+        </>
       )}
     </PublicShell>
   );

@@ -775,6 +775,8 @@ export const words = {
   "Back to the library": "Retour à la bibliothèque",
   "Loading the quiz": "Chargement du quiz",
   "Library": "Bibliothèque",
+  "Edit your quiz": "Modifier votre quiz",
+  "Write the questions, check them, then publish.": "Écrivez les questions, vérifiez-les, puis publiez.",
   "Print a worksheet": "Imprimer une fiche d'exercices",
   "Edit a copy": "Modifier une copie",
   "Activities are done at each student's own pace, so they aren't played live. Assign it to a class or share its link.": "Les activités se font au rythme de chaque élève et ne se jouent donc pas en direct. Donnez-les en devoir à une classe ou partagez leur lien.",

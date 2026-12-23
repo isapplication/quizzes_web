@@ -1,5 +1,6 @@
 "use client";
 
+import { Podium, ToyFilter } from "@/components/ui/Toys";
 import Link from "next/link";
 import { DiscussionBox } from "@/components/DiscussionBox";
 import { WhileYouWait } from "@/components/WhileYouWait";
@@ -390,6 +391,9 @@ export default function AssignmentPage() {
         {!info && !error && <LoadingState rows={3} label={t("openingAssignment")} />}
 
         {info && !state && (
+          <>
+          <ToyFilter />
+          <Podium />
           <div className="pin-box stack pub-start">
             <div>
               <LanguagePicker locale={locale} onChange={setLocale} label={t("language")} />
@@ -451,6 +455,7 @@ export default function AssignmentPage() {
               </>
             )}
           </div>
+          </>
         )}
 
         {state && inBreak && state.arcade && (

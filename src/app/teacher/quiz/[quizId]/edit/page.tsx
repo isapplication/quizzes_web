@@ -22,7 +22,7 @@ import { QuestionForm } from "@/components/QuestionForm";
 import { QuestionGuide } from "@/components/QuestionHelp";
 import { QuizVersionHistory } from "@/components/QuizVersionHistory";
 import { GRADES } from "@/lib/school";
-import { LoadingState } from "@/components/ui/States";
+import { LoadingState, PageHeader } from "@/components/ui/States";
 import { useSay } from "@/lib/say";
 import { endOfRun, type PartPlace, partsOf, partText } from "@/lib/questionParts";
 
@@ -227,6 +227,7 @@ function Editor() {
 
   return (
     <div className="stack">
+      <PageHeader title={say("Edit your quiz")} description={say("Write the questions, check them, then publish.")} />
       <div className="editor-head card">
         <div style={{ flex: "2 1 280px" }}>
           <FloatingInput id="ed-title" label={say("Quiz title")} type="text" maxLength={120} value={quiz.title}

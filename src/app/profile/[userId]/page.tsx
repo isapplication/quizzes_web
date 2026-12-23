@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { ProfileCard } from "@/components/ProfileCard";
-import { ErrorState, LoadingState } from "@/components/ui/States";
+import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { dirOf, type Key, translate } from "@/lib/i18n";
 import { isSchoolAdmin, useMe } from "@/lib/me";
@@ -45,8 +45,7 @@ function OneProfile() {
   if (!profile) return <LoadingState rows={3} label="Loading the profile" />;
   return (
     <div className="stack" style={{ maxWidth: 620, margin: "0 auto", width: "100%" }}>
-      <h1 className="sr-only">{profile.name}</h1>
-      {!staff && <p style={{ margin: 0 }} lang={locale} dir={dirOf(locale)}><Link href="/home">{t("profileBack")}</Link></p>}
+      <PageHeader title={profile.name} crumbs={staff ? undefined : [{ href: "/home", label: t("profileBack") }]} />
       <div lang={locale} dir={dirOf(locale)}><ProfileCard profile={profile} t={t} /></div>
       {staff && <StaffControls userId={userId} name={profile.name} onChanged={load} />}
     </div>

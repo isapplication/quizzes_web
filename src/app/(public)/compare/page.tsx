@@ -1,3 +1,4 @@
+import { Podium } from "@/components/ui/Toys";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { GAME_MODE_COUNT, QUESTION_TYPE_NAMES } from "@/lib/siteFeatures";
@@ -110,6 +111,7 @@ export default function Compare() {
           <p className="kicker"><i />Compare</p>
           <h1>IS Quiz vs <em>the rest</em></h1>
           <p className="lead">An honest, side-by-side comparison with Kahoot, Blooket and Wayground. Where we lead, where they lead, and what is coming.</p>
+          <Podium />
         </div>
       </div>
 
@@ -158,7 +160,7 @@ export default function Compare() {
           <div className="cards">{THEY_LEAD.map((t) => (
             <div key={t.title} className="card"><h3>{t.title}</h3><p>{t.text}</p>{t.planned && <span className="pill pill-sm">On the roadmap</span>}</div>
           ))}</div>
-          <p style={{ textAlign: "center", marginTop: 32 }}><Link href="/roadmap" className="btn btn-outline">See the full roadmap →</Link></p>
+          <p style={{ textAlign: "center", marginTop: 32 }}><Link href="/roadmap" className="btn btn-light">See the full roadmap →</Link></p>
         </div>
       </section>
 
@@ -167,6 +169,7 @@ export default function Compare() {
           <h1>Try IS Quiz <em>free</em></h1>
           <p className="lead">Every feature, every game mode, every integration — free for every teacher and student.</p>
           <div className="cta"><Link className="btn btn-gold btn-big" href="/sign-up/teacher">Sign up free</Link></div>
+          <Podium />
         </div>
       </div>
     </>

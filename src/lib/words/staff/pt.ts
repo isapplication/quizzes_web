@@ -777,6 +777,8 @@ export const words: Record<keyof typeof french, string> = {
   "Back to the library": "Voltar à biblioteca",
   "Loading the quiz": "Carregando o quiz",
   "Library": "Biblioteca",
+  "Edit your quiz": "Editar o seu quiz",
+  "Write the questions, check them, then publish.": "Escreva as perguntas, confira e depois publique.",
   "Print a worksheet": "Imprimir uma folha de atividades",
   "Edit a copy": "Editar uma cópia",
   "Activities are done at each student's own pace, so they aren't played live. Assign it to a class or share its link.": "As atividades são feitas no ritmo de cada estudante, por isso não são jogadas ao vivo. Passe como tarefa a uma turma ou compartilhe o link.",

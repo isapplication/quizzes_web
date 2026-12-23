@@ -1,11 +1,13 @@
 "use client";
 
+import { StatusFigure } from "@/components/ui/PublicStage";
 import { PublicShell } from "@/components/ui/SiteChrome";
 
 /** Shown when a page fails unexpectedly; offers to try again. */
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (
     <PublicShell narrow>
+      <StatusFigure />
       <section className="status-card status-problem" role="alert">
         <div className="status-icon" aria-hidden="true">!</div>
         <h1>Something went wrong on this page</h1>

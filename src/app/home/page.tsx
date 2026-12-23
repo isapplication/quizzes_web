@@ -1,5 +1,6 @@
 "use client";
 
+import { PinBoxes } from "@/components/live/JoinStage";
 import { pageTag } from "@/lib/pageTag";
 import Link from "next/link";
 import { FloatingInput } from "@/components/ui/FloatingField";
@@ -808,18 +809,16 @@ function StudentHome() {
     <SayProvider locale={locale}>
     <div className="stack" style={{ maxWidth: 620, margin: "0 auto", width: "100%" }} lang={locale} dir={dirOf(locale)}>
       <LanguagePicker locale={locale} onChange={setLocale} label={t("language")} />
-      <h1>{t("hi", { name: me.name })}</h1>
-      <p className="muted">
+      <PageHeader big title={t("hi", { name: me.name })} description={<>
         {me.school.name}
         {me.grade !== null && <> · {t("gradeIs", { grade: me.grade === 0 ? "K" : String(me.grade) })}</>}
         {me.classes.length > 0 && <> · {t("classIs", { list: me.classes.join(", ") })}</>}
-      </p>
+      </>} />
       <form className="card stack" onSubmit={join}>
         <h2>{t("joinLive")}</h2>
-        <FloatingInput id="pin" label={t("gamePin")} type="text" inputMode="numeric" autoComplete="off"
-                       value={pin} onChange={(e) => { setPin(e.target.value); setError(null); }}
-                       className="code-input" />
-        {error && <div className="alert alert-danger">{say.known(error)}</div>}
+        <PinBoxes value={pin} onChange={(digits) => { setPin(digits); setError(null); }} label={t("gamePin")} autoFocus={false}
+                  invalid={error !== null} describedBy={error ? "pin-problem" : undefined} />
+        {error && <div className="alert alert-danger" id="pin-problem" role="alert">{say.known(error)}</div>}
         <button className="btn btn-primary" type="submit">{t("enter")}</button>
         <p className="muted">{t("signedInSaves", { school: me.school.name })}</p>
       </form>

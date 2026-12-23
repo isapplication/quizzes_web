@@ -117,11 +117,7 @@ function GameCard({ game, onEnded }: { game: ActiveGame; onEnded: () => void }) 
             {game.mode && <> · {say.known(formatMode(game.mode))}</>}
           </p>
         </div>
-        <span className={`badge ${game.status === "RUNNING" ? "badge-warning" : "badge-info"}`} style={{
-          padding: "2px 8px", borderRadius: 4, fontSize: "0.75rem", fontWeight: 600,
-          background: game.status === "RUNNING" ? "var(--warning, #f59e0b)" : "var(--info, #3b82f6)",
-          color: "#fff",
-        }}>
+        <span className={game.status === "RUNNING" ? "chip chip-ok" : "chip"}>
           {say.known(statusLabel)}
         </span>
       </div>
