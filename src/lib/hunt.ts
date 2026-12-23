@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /**
  * Fossil Hunt (quiz-docs/docs/consent-gated-games-plan.md C4): the words the screens show, and how the game server's
  * messages are read. The server decides every number, every name and every card; this file only reads its `hunt`
@@ -351,41 +353,40 @@ export function afterHuntReveal(now: PlayerHunt, reveal: HuntReveal): PlayerHunt
 }
 
 /** "25 fossils", "1 fossil". */
-export function fossils(n: number): string {
-  return `${n.toLocaleString()} ${n === 1 ? "fossil" : "fossils"}`;
+export function fossils(n: number, say: Say = english): string {
+  return say(n === 1 ? "{n} fossil" : "{n} fossils", { n: n.toLocaleString() });
 }
 
 /** "3 digs", "1 dig". */
-export function digsText(n: number): string {
-  return `${n.toLocaleString()} ${n === 1 ? "dig" : "digs"}`;
+export function digsText(n: number, say: Say = english): string {
+  return say(n === 1 ? "{n} dig" : "{n} digs", { n: n.toLocaleString() });
 }
 
 /** What a player holds, for the bar at the top of their screen: "120 fossils". */
-export function huntHoldingText(h: PlayerHunt): string {
-  return fossils(h.holding);
+export function huntHoldingText(h: PlayerHunt, say: Say = english): string {
+  return fossils(h.holding, say);
 }
 
 /** "Fossil Hunt · …" (lobby). */
-export function huntLobbyLine(): string {
-  return `${HUNT_LABEL} · every right answer is a dig, and each round one dinosaur holds the Trickster card`;
+export function huntLobbyLine(say: Say = english): string {
+  return `${HUNT_LABEL} · ${say("every right answer is a dig, and each round one dinosaur holds the Trickster card")}`;
 }
 
 /** The words before a player's dinosaur name, which the screen puts in bold after them. */
 export const YOU_ARE = "This round you are";
 
 /** A player's card in one line. It is a card the game dealt, said as that and never as something about the player. */
-export function cardLine(card: HuntCard | null): string | null {
-  if (card === "DIGGER") return "You are a digger.";
-  if (card === "TRICKSTER") return "You hold the Trickster card this round.";
+export function cardLine(card: HuntCard | null, say: Say = english): string | null {
+  if (card === "DIGGER") return say("You are a digger.");
+  if (card === "TRICKSTER") return say("You hold the Trickster card this round.");
   return null;
 }
 
 /** What the card means, in one more line. */
-export function cardAbout(card: HuntCard | null): string | null {
-  if (card === "DIGGER") return "One dinosaur on the dig site holds the Trickster card. Dig for fossils, or guess which one.";
+export function cardAbout(card: HuntCard | null, say: Say = english): string | null {
+  if (card === "DIGGER") return say("One dinosaur on the dig site holds the Trickster card. Dig for fossils, or guess which one.");
   if (card === "TRICKSTER") {
-    return `The game dealt it to you, and it moves to someone else next round. Dig as usual, or dig and paint for ${PAINT_EACH} more `
-      + "fossils that count if your dinosaur is not found.";
+    return say("The game dealt it to you, and it moves to someone else next round. Dig as usual, or dig and paint for {n} more fossils that count if your dinosaur is not found.", { n: PAINT_EACH });
   }
   return null;
 }
@@ -394,26 +395,26 @@ export function cardAbout(card: HuntCard | null): string | null {
  * For a player who joined after the round was dealt: they have no dinosaur until the next round, so there is nothing
  * to guess with and their pick is a dig.
  */
-export function noCardNote(): string {
-  return "You join the dig site when the next round starts. Until then your pick is a dig.";
+export function noCardNote(say: Say = english): string {
+  return say("You join the dig site when the next round starts. Until then your pick is a dig.");
 }
 
 /** The heading over a waiting pick. */
-export function huntPrompt(): string {
-  return "Make your pick";
+export function huntPrompt(say: Say = english): string {
+  return say("Make your pick");
 }
 
 /**
  * The buttons of a waiting pick, in the order the server numbers them: 0, then 1. A player with no card yet (they
  * joined after the round was dealt) has the dig alone.
  */
-export function huntOptions(card: HuntCard | null): { label: string; text: string }[] {
-  const dig = { label: "Dig", text: `10 to ${DIG_MOST} fossils` };
+export function huntOptions(card: HuntCard | null, say: Say = english): { label: string; text: string }[] {
+  const dig = { label: say("Dig"), text: say("10 to {n} fossils", { n: DIG_MOST }) };
   if (card === null) return [dig];
   if (card === "TRICKSTER") {
-    return [dig, { label: "Dig and paint", text: `The dig, and ${PAINT_EACH} painted fossils set aside until the reveal` }];
+    return [dig, { label: say("Dig and paint"), text: say("The dig, and {n} painted fossils set aside until the reveal", { n: PAINT_EACH }) }];
   }
-  return [dig, { label: "Guess the Trickster", text: "Name a dinosaur, in place of this dig" }];
+  return [dig, { label: say("Guess the Trickster"), text: say("Name a dinosaur, in place of this dig") }];
 }
 
 /** The dinosaurs a player may guess: everyone on the site but their own. */
@@ -422,94 +423,96 @@ export function guessTargets(h: PlayerHunt): SiteRow[] {
 }
 
 /** The heading over the list of dinosaurs. */
-export function guessPrompt(): string {
-  return "Which dinosaur holds the Trickster card?";
+export function guessPrompt(say: Say = english): string {
+  return say("Which dinosaur holds the Trickster card?");
 }
 
 /** "3 digs · 70 fossils", under a dinosaur's name. */
-export function siteRowText(r: SiteRow): string {
-  return `${digsText(r.digs)} · ${fossils(r.pile)}`;
+export function siteRowText(r: SiteRow, say: Say = english): string {
+  return `${digsText(r.digs, say)} · ${fossils(r.pile, say)}`;
 }
 
 /** The clue, said the same way on every screen. */
-export function digHint(): string {
-  return `An ordinary dig is never more than ${DIG_MOST} fossils.`;
+export function digHint(say: Say = english): string {
+  return say("An ordinary dig is never more than {n} fossils.", { n: DIG_MOST });
 }
 
 /** "Your guess this round: Bold Bronto. A new guess replaces it." */
-export function standingGuess(guess: HuntGuess | null): string | null {
-  return guess ? `Your guess this round: ${guess.name}. A new guess replaces it.` : null;
+export function standingGuess(guess: HuntGuess | null, say: Say = english): string | null {
+  return guess ? say("Your guess this round: {name}. A new guess replaces it.", { name: guess.name }) : null;
 }
 
 /** A Trickster's painted fossils so far. They wait for the reveal, and are not part of the holding yet. */
-export function paintedLine(h: Pick<PlayerHunt, "card" | "painted">): string | null {
+export function paintedLine(h: Pick<PlayerHunt, "card" | "painted">, say: Say = english): string | null {
   if (h.card !== "TRICKSTER") return null;
-  return h.painted > 0 ? `Painted fossils set aside so far: ${h.painted.toLocaleString()}. They wait for the reveal.`
-    : "No painted fossils set aside yet.";
+  return h.painted > 0 ? say("Painted fossils set aside so far: {n}. They wait for the reveal.", { n: h.painted.toLocaleString() })
+    : say("No painted fossils set aside yet.");
 }
 
 /** What a pick did, in one line for the student who made it (or whose pick opened itself). */
-export function ackText(ack: HuntAck): string | null {
+export function ackText(ack: HuntAck, say: Say = english): string | null {
   if (!ack.accepted || !ack.kind) return null;
   if (ack.auto) {
-    return ack.kind === "GUESS" ? "Your pick was made for you. Nothing lost."
-      : `Your pick opened itself as a dig: ${fossils(ack.gained)}.`;
+    return ack.kind === "GUESS" ? say("Your pick was made for you. Nothing lost.")
+      : say("Your pick opened itself as a dig: {fossils}.", { fossils: fossils(ack.gained, say) });
   }
   switch (ack.kind) {
-    case "DIG": return `You dug ${fossils(ack.gained)}.`;
-    case "PAINT": return `You dug ${fossils(ack.gained)} and painted ${PAINT_EACH}. The painted ones wait for the reveal.`;
-    case "GUESS": return ack.guess ? `Your guess is in: ${ack.guess.name}. It stays secret until the round ends.`
-      : "Your guess is in. It stays secret until the round ends.";
+    case "DIG": return say("You dug {fossils}.", { fossils: fossils(ack.gained, say) });
+    case "PAINT": return say("You dug {fossils} and painted {n}. The painted ones wait for the reveal.", { fossils: fossils(ack.gained, say), n: PAINT_EACH });
+    case "GUESS": return ack.guess ? say("Your guess is in: {name}. It stays secret until the round ends.", { name: ack.guess.name })
+      : say("Your guess is in. It stays secret until the round ends.");
   }
 }
 
 /** A pick the server refused: its own reason as written, or what happened and what to do when it sent none. */
-export function pickRefused(ack: HuntAck): string {
-  return ack.message ?? "Your pick did not reach the game. Press it once more.";
+export function pickRefused(ack: HuntAck, say: Say = english): string {
+  return say.known(ack.message ?? say("Your pick did not reach the game. Press it once more."));
 }
 
 /** A slow student loses nothing: said under a waiting pick. */
-export function waitingNote(): string {
-  return "Take your time: if the class moves on, your pick opens itself as a dig and you lose nothing.";
+export function waitingNote(say: Say = english): string {
+  return say("Take your time: if the class moves on, your pick opens itself as a dig and you lose nothing.");
 }
 
-function listOf(names: string[]): string {
+function listOf(names: string[], say: Say = english): string {
   if (names.length <= 1) return names.join("");
-  return names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+  return say.tag ? names.join(", ") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
 }
 
 /** "The Trickster was Swift Stego." The dinosaur's name only: nobody is told which student held it. */
-export function revealTitle(r: HuntReveal): string {
-  if (r.tricksters.length === 0) return "The round is over.";
-  if (r.tricksters.length === 1) return `The Trickster was ${r.tricksters[0].name}.`;
-  return `The Tricksters were ${listOf(r.tricksters.map((t) => t.name))}.`;
+export function revealTitle(r: HuntReveal, say: Say = english): string {
+  if (r.tricksters.length === 0) return say("The round is over.");
+  if (r.tricksters.length === 1) return say("The Trickster was {name}.", { name: r.tricksters[0].name });
+  return say("The Tricksters were {names}.", { names: listOf(r.tricksters.map((t) => t.name), say) });
 }
 
 /** "4 of 9 guesses found it." A count of right guesses, and nothing about any other dinosaur. */
-export function guessesLine(r: HuntReveal): string {
-  if (r.guesses === 0) return "Nobody made a guess this round.";
-  const what = r.tricksters.length > 1 ? "a Trickster" : "it";
-  return `${r.right.toLocaleString()} of ${r.guesses.toLocaleString()} ${r.guesses === 1 ? "guess" : "guesses"} found ${what}.`;
+export function guessesLine(r: HuntReveal, say: Say = english): string {
+  if (r.guesses === 0) return say("Nobody made a guess this round.");
+  const one = r.guesses === 1;
+  return say(r.tricksters.length > 1 ? (one ? "{n} of {total} guess found a Trickster." : "{n} of {total} guesses found a Trickster.")
+    : one ? "{n} of {total} guess found it." : "{n} of {total} guesses found it.", { n: r.right.toLocaleString(), total: r.guesses.toLocaleString() });
 }
 
-function paintWords(painted: number | null): string {
-  return painted === null ? "painted fossils" : `${painted.toLocaleString()} painted ${painted === 1 ? "fossil" : "fossils"}`;
+function paintWords(painted: number | null, say: Say = english): string {
+  return painted === null ? say("painted fossils") : say(painted === 1 ? "{n} painted fossil" : "{n} painted fossils", { n: painted.toLocaleString() });
 }
 
 /**
  * What became of one Trickster dinosaur's paint. Found: it crumbled. Not found: it counts. With several Tricksters each
  * line starts with its dinosaur's name.
  */
-export function tricksterOutcome(t: RevealedTrickster, several: boolean): string {
+export function tricksterOutcome(t: RevealedTrickster, several: boolean, say: Say = english): string {
+  const name = t.name;
   if (t.painted === 0) {
-    return several ? `${t.name} was ${t.found ? "found" : "not found"}. It painted no fossils this round.`
-      : `${t.found ? "Found!" : "Not found this round."} It painted no fossils.`;
+    return several ? say(t.found ? "{name} was found. It painted no fossils this round." : "{name} was not found. It painted no fossils this round.", { name })
+      : say(t.found ? "Found! It painted no fossils." : "Not found this round. It painted no fossils.");
   }
-  const paint = paintWords(t.painted);
-  if (several) {
-    return t.found ? `${t.name} was found: its ${paint} crumbled.` : `${t.name} was not found: its ${paint} ${t.painted === 1 ? "counts" : "count"}.`;
-  }
-  return t.found ? `Found! Its ${paint} crumbled.` : `Not found this round. Its ${paint} ${t.painted === 1 ? "counts" : "count"}.`;
+  const paint = paintWords(t.painted, say);
+  if (t.found) return several ? say("{name} was found: its {paint} crumbled.", { name, paint }) : say("Found! Its {paint} crumbled.", { paint });
+  const one = t.painted === 1;
+  return several ? say(one ? "{name} was not found: its {paint} counts." : "{name} was not found: its {paint} count.", { name, paint })
+    : say(one ? "Not found this round. Its {paint} counts." : "Not found this round. Its {paint} count.", { paint });
 }
 
 /** Every line of the reveal the class sees, in reading order. */
@@ -528,36 +531,37 @@ function ownFound(r: HuntReveal, own: OwnReveal): boolean {
  * How the round came out for this one player. A right guess earns its bonus; a wrong one is "not this time" and costs
  * nothing more; a Trickster keeps every fossil they dug, found or not.
  */
-export function ownOutcome(r: HuntReveal): string | null {
+export function ownOutcome(r: HuntReveal, say: Say = english): string | null {
   const own = r.own;
   if (!own) return null;
   if (own.card === "TRICKSTER") {
     if (ownFound(r, own)) {
       return own.crumbled > 0
-        ? `Your dinosaur was found, so your ${paintWords(own.crumbled)} crumbled. You keep everything you dug.`
-        : "Your dinosaur was found. You painted no fossils, and you keep everything you dug.";
+        ? say("Your dinosaur was found, so your {paint} crumbled. You keep everything you dug.", { paint: paintWords(own.crumbled, say) })
+        : say("Your dinosaur was found. You painted no fossils, and you keep everything you dug.");
     }
     return own.gained > 0
-      ? `Your dinosaur was not found, so your ${paintWords(own.gained)} ${own.gained === 1 ? "is" : "are"} yours to keep.`
-      : "Your dinosaur was not found. You painted no fossils this round.";
+      ? say(own.gained === 1 ? "Your dinosaur was not found, so your {paint} is yours to keep." : "Your dinosaur was not found, so your {paint} are yours to keep.",
+        { paint: paintWords(own.gained, say) })
+      : say("Your dinosaur was not found. You painted no fossils this round.");
   }
   if (own.guess) {
     return own.guess.right
-      ? `Your guess was right: ${own.guess.name} held the Trickster card. +${fossils(own.gained)}.`
-      : `Not this time: ${own.guess.name} was a digger. You keep everything you hold.`;
+      ? say("Your guess was right: {name} held the Trickster card. +{fossils}.", { name: own.guess.name, fossils: fossils(own.gained, say) })
+      : say("Not this time: {name} was a digger. You keep everything you hold.", { name: own.guess.name });
   }
-  return "You made no guess this round.";
+  return say("You made no guess this round.");
 }
 
 /** "You now hold 160 fossils." */
-export function ownHolding(r: HuntReveal): string | null {
-  return r.own ? `You now hold ${fossils(r.own.holding)}.` : null;
+export function ownHolding(r: HuntReveal, say: Say = english): string | null {
+  return r.own ? say("You now hold {what}.", { what: fossils(r.own.holding, say) }) : null;
 }
 
 /** The reveal in one short line, for the end of a game that stopped inside a round. */
-export function finalRevealLine(r: HuntReveal): string {
-  const own = ownOutcome(r);
-  return own ? `${revealTitle(r)} ${own}` : revealTitle(r);
+export function finalRevealLine(r: HuntReveal, say: Say = english): string {
+  const own = ownOutcome(r, say);
+  return own ? `${revealTitle(r, say)} ${own}` : revealTitle(r, say);
 }
 
 /** How many picks this question has in all. */

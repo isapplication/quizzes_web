@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { BOARD, boardPoint, type Stroke, strokePath } from "@/lib/board";
+import { useSay } from "@/lib/say";
 import { canAddWorkPoint, penWidth, toPicture, WORK_PICTURE } from "@/lib/workDrawing";
 
 /** Draws the strokes on a white square and gives it back as a PNG. */
@@ -40,6 +41,7 @@ function picture(strokes: Stroke[]): Promise<Blob | null> {
  * drawing turns it into a picture for them to check and send, like a photo.
  */
 export function WorkDrawPad({ onDone, onCancel }: { onDone: (png: Blob) => void; onCancel: () => void }) {
+  const say = useSay();
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const drawing = useRef(false);
@@ -71,15 +73,15 @@ export function WorkDrawPad({ onDone, onCancel }: { onDone: (png: Blob) => void;
   return (
     <div className="board-pad work-draw">
       <svg ref={box} viewBox={`0 0 ${BOARD} ${BOARD}`} className="board-surface" role="img"
-           aria-label="Drawing pad: draw your working here with a finger, pen or mouse"
+           aria-label={say("Drawing pad: draw your working here with a finger, pen or mouse")}
            onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {strokes.map((s, i) => <path key={i} d={strokePath(s)} className="board-ink" />)}
       </svg>
       <div className="row">
-        <button type="button" className="btn btn-light" disabled={strokes.length === 0} onClick={() => setStrokes((s) => s.slice(0, -1))}>Undo</button>
-        <button type="button" className="btn btn-light" disabled={strokes.length === 0} onClick={() => { setStrokes([]); setProblem(null); }}>Clear</button>
-        <button type="button" className="btn btn-primary" disabled={strokes.length === 0} onClick={() => void done()}>Use this drawing</button>
-        <button type="button" className="btn btn-light" onClick={onCancel}>Cancel</button>
+        <button type="button" className="btn btn-light" disabled={strokes.length === 0} onClick={() => setStrokes((s) => s.slice(0, -1))}>{say("Undo")}</button>
+        <button type="button" className="btn btn-light" disabled={strokes.length === 0} onClick={() => { setStrokes([]); setProblem(null); }}>{say("Clear")}</button>
+        <button type="button" className="btn btn-primary" disabled={strokes.length === 0} onClick={() => void done()}>{say("Use this drawing")}</button>
+        <button type="button" className="btn btn-light" onClick={onCancel}>{say("Cancel")}</button>
       </div>
       {problem && <p className="field-error" role="alert">{problem}</p>}
     </div>

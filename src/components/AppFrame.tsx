@@ -16,6 +16,8 @@ import { closePopoverOf, placeNextTo } from "@/lib/popover";
 import { Toaster } from "@/components/ui/Toast";
 import { announceSignedOutEverywhere, clearTabKey, signInAsSomeoneElse } from "@/lib/tab";
 import { SeasonalDecor } from "@/components/theme/SeasonalDecor";
+import { SayProvider, useSay } from "@/lib/say";
+import { useLocale } from "@/lib/useLocale";
 
 /**
  * The frame of every signed-in page. Teachers and admins get a sidebar (an icon rail on tablets, a drawer on phones);
@@ -40,26 +42,30 @@ export const COMMUNICATION_CHANGED = "quiz:communication-changed";
 function Shell({ children, wide }: { children: React.ReactNode; wide: boolean }) {
   const me = useMe();
   const unread = useUnread(!isConsoleSession(me));
+  // A student's page speaks the language they chose; staff pages are in English.
+  const { locale } = useLocale({ applyToPage: false });
   const main = <main id="main" className={wide ? "app-main wide" : "app-main"}>{children}</main>;
 
   if (isConsoleSession(me) || !isStaff(me)) {
     return (
-      <div className="app-plain">
-        <SeasonalDecor />
-        <a className="skip-link" href="#main">Skip to content</a>
-        {isConsoleSession(me) ? <ConsoleTopBar /> : <PlainTopBar unread={unread} />}
-        <ConfirmEmailBanner />
-        {main}
-        <Footer />
-        <Toaster />
-      </div>
+      <SayProvider locale={me.role === "STUDENT" ? locale : "en"}>
+        <div className="app-plain">
+          <SeasonalDecor />
+          <SkipLink />
+          {isConsoleSession(me) ? <ConsoleTopBar /> : <PlainTopBar unread={unread} />}
+          <ConfirmEmailBanner />
+          {main}
+          <Footer />
+          <Toaster />
+        </div>
+      </SayProvider>
     );
   }
 
   return (
     <div className="app-shell">
       <SeasonalDecor />
-      <a className="skip-link" href="#main">Skip to content</a>
+      <SkipLink />
       <aside className="app-sidebar">
         <SideNav unread={unread} where="sidebar" />
       </aside>
@@ -72,6 +78,11 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
       <Toaster />
     </div>
   );
+}
+
+function SkipLink() {
+  const say = useSay();
+  return <a className="skip-link" href="#main">{say("Skip to content")}</a>;
 }
 
 /** Communication's unread count: on load, and whenever something says it may have changed. */
@@ -307,15 +318,16 @@ function closeDrawer(dialog: HTMLDialogElement | null) {
 
 /** Students and anyone else without the sidebar: the school, "Join a game", Communication and the account menu. */
 function PlainTopBar({ unread }: { unread: number }) {
+  const say = useSay();
   const me = useMe();
   return (
     <header className="plain-bar">
       <Link href="/home" className="phone-bar-school"><SchoolMark me={me} /><span>{me.school.name}</span></Link>
       <div className="plain-bar-actions">
-        {!me.platformTeam && <Link className="btn btn-primary btn-sm" href="/play"><Play aria-hidden="true" />Join a game</Link>}
+        {!me.platformTeam && <Link className="btn btn-primary btn-sm" href="/play"><Play aria-hidden="true" />{say("Join a game")}</Link>}
         {me.platformTeam && <Link className="btn btn-sm" href="/platform"><ShieldCheck aria-hidden="true" />Platform console</Link>}
         <Link href="/communication" className="btn btn-ghost btn-icon icon-count"
-              aria-label={unread > 0 ? `Communication, ${unread} unread` : "Communication"}>
+              aria-label={unread > 0 ? say("Communication, {unread} unread", { unread }) : say("Communication")}>
           <Inbox aria-hidden="true" />{unread > 0 && <span className="nav-count" aria-hidden="true">{unread}</span>}
         </Link>
         <UserMenu placement="below" variant="bar" />
@@ -344,6 +356,7 @@ function ConsoleTopBar() {
 
 /** The account menu: who you are, your workspaces, Communication, password, help, and signing out. A native popover. */
 function UserMenu({ placement, variant, console = false }: { placement: "above" | "below"; variant: "sidebar" | "bar"; console?: boolean }) {
+  const say = useSay();
   const me = useMe();
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -366,12 +379,12 @@ function UserMenu({ placement, variant, console = false }: { placement: "above" 
   }, [placement]);
 
   const close = () => panel.current?.hidePopover();
-  const role = console ? ROLE_WORDS.PLATFORM : `${ROLE_WORDS[me.role] ?? me.role} · ${me.school.name}`;
+  const role = console ? ROLE_WORDS.PLATFORM : `${say.known(ROLE_WORDS[me.role] ?? me.role)} · ${me.school.name}`;
 
   return (
     <div className={"user-menu user-menu-" + variant}>
       <button ref={trigger} type="button" className="user-menu-button" popoverTarget={id} aria-expanded={open}
-              aria-label={`Account: ${me.name}`}>
+              aria-label={say("Account: {name}", { name: me.name })}>
         <span className="user-avatar" aria-hidden="true">{initials(me.name)}</span>
         <span className="user-menu-text">
           <span className="user-name">{me.name}</span>
@@ -385,30 +398,26 @@ function UserMenu({ placement, variant, console = false }: { placement: "above" 
           <span className="muted">{role}</span>
         </div>
         {!console && me.account && <Workspaces onDone={close} />}
-        {!console && <Link href="/home" onClick={close}>Home</Link>}
-        {!console && <Link href="/communication" onClick={close}>Communication</Link>}
-        {!console && me.schoolSystemUrl && <a href={me.schoolSystemUrl}>Back to your school&apos;s system</a>}
+        {!console && <Link href="/home" onClick={close}>{say("Home")}</Link>}
+        {!console && <Link href="/communication" onClick={close}>{say("Communication")}</Link>}
+        {!console && me.schoolSystemUrl && <a href={me.schoolSystemUrl}>{say("Back to your school's system")}</a>}
         {!console && (me.account || me.signedInWith === "PASSWORD") && (
-          <Link href="/account/password" onClick={close}>Change password</Link>
+          <Link href="/account/password" onClick={close}>{say("Change password")}</Link>
         )}
         {!console && me.role === "TEACHER" && (
-          <Link href="/account/notifications" onClick={close}>Email notifications</Link>
+          <Link href="/account/notifications" onClick={close}>{say("Email notifications")}</Link>
         )}
-        <Link href="/help" onClick={close}>Help</Link>
+        <Link href="/help" onClick={close}>{say("Help")}</Link>
         <hr className="user-menu-sep" />
         {!console && (
           <>
-            <button type="button" onClick={() => { close(); signInAsSomeoneElse(someoneElsePage(me)); }}>
-              Sign in as someone else
-              <span className="user-menu-hint">Opens a new tab. This tab stays signed in as you.</span>
+            <button type="button" onClick={() => { close(); signInAsSomeoneElse(someoneElsePage(me)); }}>{say("Sign in as someone else")}<span className="user-menu-hint">{say("Opens a new tab. This tab stays signed in as you.")}</span>
             </button>
             <hr className="user-menu-sep" />
           </>
         )}
-        <button type="button" onClick={() => signOut(false)}>Sign out</button>
-        <button type="button" onClick={() => signOut(true)}>
-          Sign out everywhere
-          <span className="user-menu-hint">Every person signed in on this browser.</span>
+        <button type="button" onClick={() => signOut(false)}>{say("Sign out")}</button>
+        <button type="button" onClick={() => signOut(true)}>{say("Sign out everywhere")}<span className="user-menu-hint">{say("Every person signed in on this browser.")}</span>
         </button>
       </div>
     </div>
@@ -521,17 +530,18 @@ function initials(name: string): string {
 }
 
 function Footer() {
+  const say = useSay();
   const me = useMe();
   const ownBrand = !!me.school.brand?.logoUrl;
   return (
     <footer className="app-footer">
-      <span>© {BRAND.year} {BRAND.name}. All rights reserved.{ownBrand ? ` · Powered by ${BRAND.name}` : ""}</span>
-      <nav aria-label="Footer" className="app-footer-links">
-        <Link href="/help">Help</Link>
-        <Link href="/privacy">Privacy</Link>
-        <Link href="/terms">Terms</Link>
+      <span>{say("© {year} {name}. All rights reserved.", { year: BRAND.year, name: BRAND.name })}{ownBrand ? " · " + say("Powered by {name}", { name: BRAND.name }) : ""}</span>
+      <nav aria-label={say("Footer")} className="app-footer-links">
+        <Link href="/help">{say("Help")}</Link>
+        <Link href="/privacy">{say("Privacy")}</Link>
+        <Link href="/terms">{say("Terms")}</Link>
         {me.school.brand?.termsUrl && (
-          <a href={me.school.brand.termsUrl} target="_blank" rel="noopener">{me.school.name} terms</a>
+          <a href={me.school.brand.termsUrl} target="_blank" rel="noopener">{say("{name} terms", { name: me.school.name })}</a>
         )}
       </nav>
     </footer>

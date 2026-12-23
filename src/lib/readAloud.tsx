@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 // Relative, not "@/lib/math": the unit tests run without the tsconfig path alias, and this is a value import.
 import { textSpeech } from "./math";
+import { useSay } from "./say";
 
 /**
  * Read-aloud (wave2-plan.md, W25): the browser's own speech (speechSynthesis) on the device that asks. Nothing is sent to a
@@ -96,14 +97,15 @@ export function ReadAloudButton({ text, what = "the question", locale, className
   locale?: string | null;
   className?: string;
 }) {
-  const { ready, speaking, say, stop } = useSpeech(locale);
+  const { ready, speaking, say: speak, stop } = useSpeech(locale);
+  const say = useSay();
   // Another question arrived: stop reading the old one.
   useEffect(() => stop, [text, stop]);
   if (!ready) return null;
   return (
     <button type="button" className={"read-aloud " + className} aria-pressed={speaking}
-            aria-label={(speaking ? "Stop reading " : "Read aloud: ") + what}
-            onClick={() => (speaking ? stop() : say(text))}>
+            aria-label={say(speaking ? "Stop reading {what}" : "Read aloud: {what}", { what: say.known(what) })}
+            onClick={() => (speaking ? stop() : speak(text))}>
       {speaking ? (
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" /></svg>
       ) : (

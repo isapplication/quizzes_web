@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useSay } from "@/lib/say";
 import { check, LANTERNS, MAX_ROUNDS, resultText, sequence, sequenceText } from "@/lib/echo";
 
 type Phase = "idle" | "show" | "play" | "over";
@@ -10,6 +11,7 @@ type Phase = "idle" | "show" | "play" | "over";
  * Closed until they open it; nothing is saved or sent. With reduced motion the order is written out instead of flashed.
  */
 export function LanternEcho({ onClose }: { onClose?: () => void } = {}) {
+  const say = useSay();
   const id = useId();
   const [open, setOpen] = useState(onClose !== undefined);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -69,34 +71,34 @@ export function LanternEcho({ onClose }: { onClose?: () => void } = {}) {
   }
 
   if (!open) {
-    return <button type="button" className="btn" onClick={() => setOpen(true)}>Play while you wait</button>;
+    return <button type="button" className="btn" onClick={() => setOpen(true)}>{say("Play while you wait")}</button>;
   }
   const done = phase === "over" ? round - 1 : 0;
   return (
     <section className="stack" aria-labelledby={id}>
-      <h3 id={id} style={{ color: "var(--sc)" }}>Lantern echo</h3>
-      <p className="pub-fb-small" style={{ color: "var(--sc)" }}>Watch the lanterns light up, then tap them in the same order. Each round adds one. It is only for fun: nothing is saved.</p>
-      {phase === "idle" && <button type="button" className="btn btn-primary" onClick={begin}>Start</button>}
+      <h3 id={id} style={{ color: "var(--sc)" }}>{say("Lantern echo")}</h3>
+      <p className="pub-fb-small" style={{ color: "var(--sc)" }}>{say("Watch the lanterns light up, then tap them in the same order. Each round adds one. It is only for fun: nothing is saved.")}</p>
+      {phase === "idle" && <button type="button" className="btn btn-primary" onClick={begin}>{say("Start")}</button>}
       {phase !== "idle" && (
         <>
           <p role="status" className="pub-fb-note">
-            {phase === "show" && "Round " + round + ": watch…"}
-            {phase === "play" && "Round " + round + ": your turn. " + taps.length + " of " + seq.length + "."}
-            {phase === "over" && resultText(done) + (best > 0 ? " Best this visit: " + best + "." : "")}
+            {phase === "show" && say("Round {round}: watch…", { round })}
+            {phase === "play" && say("Round {round}: your turn. {n} of {n2}.", { round, n: taps.length, n2: seq.length })}
+            {phase === "over" && resultText(done, say) + (best > 0 ? " " + say("Best this visit: {best}.", { best }) : "")}
           </p>
-          {reduced && phase === "play" && taps.length === 0 && <p>Order to repeat: {sequenceText(seq)}</p>}
-          <div className="row" role="group" aria-label="Lanterns">
+          {reduced && phase === "play" && taps.length === 0 && <p>{say("Order to repeat: {seq}", { seq: sequenceText(seq, say) })}</p>}
+          <div className="row" role="group" aria-label={say("Lanterns")}>
             {LANTERNS.map((l) => (
               <button key={l.id} type="button" className={"btn" + (lit === l.id ? " btn-primary" : "")} disabled={phase !== "play"}
-                      aria-label={l.name} aria-pressed={lit === l.id} onClick={() => tap(l.id)}>
-                <span aria-hidden="true">{l.shape}</span> {l.name}
+                      aria-label={say.known(l.name)} aria-pressed={lit === l.id} onClick={() => tap(l.id)}>
+                <span aria-hidden="true">{l.shape}</span> {say.known(l.name)}
               </button>
             ))}
           </div>
-          {phase === "over" && <button type="button" className="btn btn-primary" onClick={begin}>Play again</button>}
+          {phase === "over" && <button type="button" className="btn btn-primary" onClick={begin}>{say("Play again")}</button>}
         </>
       )}
-      <button type="button" className="btn" onClick={() => (onClose ? onClose() : setOpen(false))}>Close the game</button>
+      <button type="button" className="btn" onClick={() => (onClose ? onClose() : setOpen(false))}>{say("Close the game")}</button>
     </section>
   );
 }

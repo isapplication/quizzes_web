@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /**
  * The Combat games (quiz-docs/docs/consent-gated-games-plan.md C2): the words and sizes the screens show for Monster
  * Brawl and Laser Tag. The game server decides every number; this file only reads its `combat` field and turns it into
@@ -117,8 +119,8 @@ export function monsterLabel(kind: MonsterKind): string {
   return MONSTERS.find((m) => m.value === kind)?.label ?? "Blobby";
 }
 
-const energy = (n: number) => `${n.toLocaleString()} energy`;
-const targets = (n: number) => `${n.toLocaleString()} ${n === 1 ? "target" : "targets"}`;
+const energy = (n: number, say: Say = english) => say("{n} energy", { n: n.toLocaleString() });
+export const targets = (n: number, say: Say = english) => say(n === 1 ? "{n} target" : "{n} targets", { n: n.toLocaleString() });
 
 /** How much of the monster's energy is left, 0 to 100, for its bar. */
 export function energyPercent(b: BrawlState): number {
@@ -145,9 +147,9 @@ export function brawlAnnouncement(b: BrawlState): string {
 }
 
 /** The class outcome at the end: a win, or a kind word, never a loss. */
-export function brawlOutcome(b: BrawlState): string {
-  return b.beaten ? `The class beat ${b.monsterLabel}!`
-    : `So close: the class took ${energy(b.taken)} off ${b.monsterLabel}, ${b.left.toLocaleString()} to go`;
+export function brawlOutcome(b: BrawlState, say: Say = english): string {
+  return b.beaten ? say("The class beat {monster}!", { monster: b.monsterLabel })
+    : say("So close: the class took {energy} off {monster}, {left} to go", { energy: energy(b.taken, say), monster: b.monsterLabel, left: b.left.toLocaleString() });
 }
 
 /** "Monster Brawl · Blobby, 40 energy (Normal, 70%)" (lobby). */
@@ -157,10 +159,10 @@ export function brawlLobbyLine(b: BrawlState): string {
 }
 
 /** A player's line after a question. The class's doing, not theirs: a wrong answer is never called out here. */
-export function brawlPlayerText(b: BrawlState): string | null {
+export function brawlPlayerText(b: BrawlState, say: Say = english): string | null {
   if (!b.scored) return null;
-  if (b.beaten) return `${b.monsterLabel} is beaten!`;
-  return b.hit > 0 ? `The class took ${energy(b.hit)} off ${b.monsterLabel}` : `${b.monsterLabel} held on this round`;
+  if (b.beaten) return say("{monster} is beaten!", { monster: b.monsterLabel });
+  return b.hit > 0 ? say("The class took {energy} off {monster}", { energy: energy(b.hit, say), monster: b.monsterLabel }) : say("{monster} held on this round", { monster: b.monsterLabel });
 }
 
 /** The most targets a team's board is drawn with; above it each lamp stands for several targets. */
@@ -176,8 +178,8 @@ export function lampUnits(t: TagTeam, all: TagState): { old: number; fresh: numb
 }
 
 /** "Falcons, 23 targets": every board's label, so colour is never the only cue. */
-export function tagTeamLabel(t: TagTeam): string {
-  return `${t.name}, ${targets(t.total)}`;
+export function tagTeamLabel(t: TagTeam, say: Say = english): string {
+  return `${t.name}, ${targets(t.total, say)}`;
 }
 
 /** A team's board height as a share (0 to 100) of the leading team's. */
@@ -207,10 +209,10 @@ export function tagLobbyLine(t: TagState): string {
 }
 
 /** A player's line after a question: their team's targets, never their own answer held up to the class. */
-export function tagPlayerText(t: TagState, team: number): string | null {
+export function tagPlayerText(t: TagState, team: number, say: Say = english): string | null {
   const mine = t.teams.find((x) => x.team === team);
   if (!mine || !t.scored) return null;
-  return mine.lit > 0 ? `Your team lit ${targets(mine.lit)}` : "No targets this time: the ones you lit stay lit";
+  return mine.lit > 0 ? say("Your team lit {targets}", { targets: targets(mine.lit, say) }) : say("No targets this time: the ones you lit stay lit");
 }
 
 /** The lobby line for whichever Combat game is being hosted. */

@@ -2,6 +2,7 @@ import type { Band } from "../../lib/gameLook";
 import {
   kindLabel, type PickAck, pickGave, type PickKind, pickOptions, pickPrompt, revealText, type TakeGame, type TakeUnit,
 } from "../../lib/take";
+import { useSay } from "@/lib/say";
 
 /*
  * The pick a student makes after a fully right answer in a collect-and-take game (consent-gated-games-plan.md C3.4):
@@ -87,14 +88,15 @@ export function TakePick({ game, unit, band, sent, ack, onPick }: {
   ack: PickAck | null;
   onPick: (choice: number) => void;
 }) {
-  const options = pickOptions(game);
+  const say = useSay();
+  const options = pickOptions(game, say);
   const chosen = ack ? ack.choice : sent;
   const locked = sent !== null || ack !== null;
-  const others = ack ? revealText(game, ack) : null;
+  const others = ack ? revealText(game, ack, say) : null;
   return (
-    <section className={"take-pick" + (ack ? " is-done" : "")} data-band={band} data-game={game} aria-label={pickPrompt(game)}>
-      <h2 className="take-pick-title">{ack ? "Your pick" : pickPrompt(game)}</h2>
-      <div className="take-pick-row" role="group" aria-label={pickPrompt(game)}>
+    <section className={"take-pick" + (ack ? " is-done" : "")} data-band={band} data-game={game} aria-label={pickPrompt(game, say)}>
+      <h2 className="take-pick-title">{ack ? say("Your pick") : pickPrompt(game, say)}</h2>
+      <div className="take-pick-row" role="group" aria-label={pickPrompt(game, say)}>
         {options.map((o, i) => {
           // What this one held, once the server has said: every chest and code, or only the student's own choice.
           const held = ack ? (ack.reveal ? ack.reveal[i] : i === ack.choice ? ack.kind : null) : null;
@@ -103,16 +105,16 @@ export function TakePick({ game, unit, band, sent, ack, onPick }: {
                     disabled={locked} aria-pressed={chosen === i} onClick={() => onPick(i)}>
               <Art game={game} choice={i} kind={held} />
               <span className="take-opt-label">{o.label}</span>
-              <span className="take-opt-text">{held && game !== "GEM_RUSH" ? kindLabel(held) : o.text}</span>
-              {chosen === i && <span className="take-opt-mine">Your pick</span>}
+              <span className="take-opt-text">{held && game !== "GEM_RUSH" ? kindLabel(held, say) : o.text}</span>
+              {chosen === i && <span className="take-opt-mine">{say("Your pick")}</span>}
             </button>
           );
         })}
       </div>
-      {sent !== null && !ack && <p className="take-pick-note" role="status">One moment…</p>}
-      {ack && ack.kind && <p className="take-pick-gave" role="status">{pickGave(ack.kind, ack.gained, unit)}</p>}
+      {sent !== null && !ack && <p className="take-pick-note" role="status">{say("One moment…")}</p>}
+      {ack && ack.kind && <p className="take-pick-gave" role="status">{pickGave(ack.kind, ack.gained, unit, say)}</p>}
       {others && <p className="take-pick-note">{others}</p>}
-      {!locked && <p className="take-pick-note">Take your time: if the class moves on, your pick is made for you and you lose nothing.</p>}
+      {!locked && <p className="take-pick-note">{say("Take your time: if the class moves on, your pick is made for you and you lose nothing.")}</p>}
     </section>
   );
 }

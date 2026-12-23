@@ -1,3 +1,4 @@
+
 /**
  * Gap 23: the discussion board on a question. A comment is plain text up to 300 characters with no links; the server
  * holds the same rules, so this only saves a round trip and words the problem for the person typing.

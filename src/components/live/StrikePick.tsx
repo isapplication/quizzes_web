@@ -2,6 +2,7 @@ import type { Band } from "../../lib/gameLook";
 import {
   lastMoveText, PICK_OPTIONS, PICK_PROMPT, type PlayerStrike, type StrikeAck, strikeGave,
 } from "../../lib/strike";
+import { useSay } from "@/lib/say";
 
 /*
  * The pick a student makes after a fully right answer in Strike and Shield (consent-gated-games-plan.md C5.4):
@@ -39,13 +40,14 @@ function ShieldArt() {
 
 /** The wall of the student's own team, as blocks and shields in a row. Words say the same thing beside it. */
 function OwnWall({ strike }: { strike: PlayerStrike }) {
+  const say = useSay();
   const standing = strike.wall ?? 0;
   const cells = Array.from({ length: strike.of }, (_, i) => i < standing);
   return (
     <div className="strike-own">
       <p className="strike-own-text">
-        Your wall: {standing} of {strike.of} blocks
-        {strike.shields > 0 && `, and ${strike.shields === 1 ? "one shield" : strike.shields + " shields"}`}
+        {say(strike.shields === 0 ? "Your wall: {n} of {total} blocks" : strike.shields === 1 ? "Your wall: {n} of {total} blocks, and one shield"
+          : "Your wall: {n} of {total} blocks, and {shields} shields", { n: standing, total: strike.of, shields: strike.shields })}
       </p>
       <div className="strike-own-row" aria-hidden="true">
         {cells.map((up, i) => <span key={i} className={"strike-cell" + (up ? "" : " is-gone")} />)}
@@ -66,35 +68,34 @@ export function StrikePick({ strike, band, sent, ack, onPick }: {
   ack: StrikeAck | null;
   onPick: (choice: number) => void;
 }) {
+  const say = useSay();
   const chosen = ack ? ack.choice : sent;
   const locked = sent !== null || ack !== null;
   // The walls move when every pick is in, so what this one did only arrives with the next `strike` message.
   const moved = ack && strike.last && strike.last.index === ack.index &&
     (strike.last.kind === "SHIELD" || strike.last.reached > 0)
-    ? lastMoveText(strike.last)
+    ? lastMoveText(strike.last, say)
     : null;
   return (
-    <section className={"strike-pick" + (ack ? " is-done" : "")} data-band={band} aria-label={PICK_PROMPT}>
-      <h2 className="strike-pick-title">{ack ? "Your pick" : PICK_PROMPT}</h2>
-      <div className="strike-pick-row" role="group" aria-label={PICK_PROMPT}>
+    <section className={"strike-pick" + (ack ? " is-done" : "")} data-band={band} aria-label={say(PICK_PROMPT)}>
+      <h2 className="strike-pick-title">{ack ? say("Your pick") : say(PICK_PROMPT)}</h2>
+      <div className="strike-pick-row" role="group" aria-label={say(PICK_PROMPT)}>
         {PICK_OPTIONS.map((o, i) => (
           <button key={i} type="button" className={"strike-opt" + (chosen === i ? " is-mine" : "")}
                   disabled={locked} aria-pressed={chosen === i} onClick={() => onPick(i)}>
             {i === 0 ? <StrikeArt /> : <ShieldArt />}
-            <span className="strike-opt-label">{o.label}</span>
-            <span className="strike-opt-text">{o.text}</span>
-            {chosen === i && <span className="strike-opt-mine">Your pick</span>}
+            <span className="strike-opt-label">{say.known(o.label)}</span>
+            <span className="strike-opt-text">{say.known(o.text)}</span>
+            {chosen === i && <span className="strike-opt-mine">{say("Your pick")}</span>}
           </button>
         ))}
       </div>
-      {sent !== null && !ack && <p className="strike-pick-note" role="status">One moment…</p>}
-      {ack && <p className="strike-pick-gave" role="status">{strikeGave(ack)}</p>}
+      {sent !== null && !ack && <p className="strike-pick-note" role="status">{say("One moment…")}</p>}
+      {ack && <p className="strike-pick-gave" role="status">{strikeGave(ack, say)}</p>}
       {moved && <p className="strike-pick-note">{moved}</p>}
       <OwnWall strike={strike} />
       {!locked && (
-        <p className="strike-pick-note">
-          Take your time: if the class moves on, a shield goes up for you. Nobody&apos;s score changes either way.
-        </p>
+        <p className="strike-pick-note">{say("Take your time: if the class moves on, a shield goes up for you. Nobody's score changes either way.")}</p>
       )}
     </section>
   );

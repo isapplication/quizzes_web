@@ -1,7 +1,8 @@
 import { Check, Droplet, Gem, Package } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Band } from "../../lib/gameLook";
-import { type ArcadeItem, type ArcadeWorld, builtText, type Game, itemCardText, itemStatus, wordsOf } from "../../lib/arcade";
+import { type ArcadeItem, type ArcadeWorld, builtText, type Game, itemCardText, itemStatus, waterLabel, worldLabel } from "../../lib/arcade";
+import { useSay } from "@/lib/say";
 
 /** Part run P26: the resource's icon: a drop of water, a pearl (a gem), or Caravan's supplies (a pack). */
 export function ResourceIcon({ game }: { game?: Game }) {
@@ -294,8 +295,8 @@ export function Oasis({ world, band, variant = "break", fresh = null }: {
   variant?: "break" | "finish" | "mini";
   fresh?: string | null;
 }) {
-  const label = "Your " + wordsOf(world.game).world + ": " + world.built + " of " + world.total + " built"
-    + (world.built > 0 ? ". " + world.items.filter((i) => i.built).map((i) => i.name).join(", ") : "");
+  const say = useSay();
+  const label = worldLabel(world, say);
   return (
     <figure className={"oasis oasis-" + variant} data-band={band} aria-label={label}>
       <div className="oasis-land">
@@ -308,13 +309,13 @@ export function Oasis({ world, band, variant = "break", fresh = null }: {
                 <svg className="oa-art" viewBox="0 0 48 48" focusable="false"><ItemArt code={i.code} /></svg>
               ) : <span className="oasis-empty" />}
               <span className="oasis-name">
-                {i.name}{i.built && !world.auto && <b> +{i.bonus}</b>}
+                {say.known(i.name)}{i.built && !world.auto && <b> +{i.bonus}</b>}
               </span>
             </li>
           ))}
         </ol>
       </div>
-      <figcaption className="oasis-caption">{builtText(world)}</figcaption>
+      <figcaption className="oasis-caption">{builtText(world, say)}</figcaption>
     </figure>
   );
 }
@@ -329,22 +330,23 @@ export function BuildCards({ world, busy, onBuild }: {
   busy: boolean;
   onBuild: (item: ArcadeItem) => void;
 }) {
+  const say = useSay();
   return (
-    <ul className="oasis-cards" aria-label="Things to build">
+    <ul className="oasis-cards" aria-label={say("Things to build")}>
       {world.items.map((i) => {
-        const status = itemStatus(i, world.game);
+        const status = itemStatus(i, world.game, say);
         return (
           <li key={i.code}>
             <button type="button" className={"oasis-card" + (i.built ? " is-built" : status.can ? " can-build" : " needs-more")}
-                    aria-disabled={!status.can || busy} aria-label={itemCardText(i, world.game) + ". " + status.text}
+                    aria-disabled={!status.can || busy} aria-label={itemCardText(i, world.game, say) + ". " + status.text}
                     onClick={() => status.can && !busy && onBuild(i)}>
               <svg className="oa-art oasis-card-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
                 <ItemArt code={i.code} />
               </svg>
               <span className="oasis-card-text">
-                <strong>{i.name}</strong>
+                <strong>{say.known(i.name)}</strong>
                 <span>
-                  <ResourceIcon game={world.game} /> {i.cost} {wordsOf(world.game).resource} · +{i.bonus} per right answer
+                  <ResourceIcon game={world.game} /> {waterLabel(i.cost, world.game, say)} · {say("+{bonus} per right answer", { bonus: i.bonus })}
                 </span>
                 <span className="oasis-card-status">
                   {i.built && <Check className="inline-icon" aria-hidden="true" />}{status.text}

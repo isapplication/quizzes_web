@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { AnswerShape, SHAPE_NAMES } from "@/components/AnswerShape";
 import { api } from "@/lib/api";
+import { useSay } from "@/lib/say";
 import { formatPin } from "@/lib/pin";
 
 /** A QR code that opens the join page with the PIN filled in, drawn in the browser. */
@@ -63,24 +64,25 @@ export function RoomPatternCard({ pin }: { pin: string }) {
  * {@code onChange} gets an update function, so quick taps each count.
  */
 export function PatternPad({ value, onChange }: { value: number[]; onChange: (update: (v: number[]) => number[]) => void }) {
+  const say = useSay();
   return (
     <div className="gl-field">
-      <span id="pattern-label">Tap the four shapes on your teacher&apos;s screen, in order</span>
+      <span id="pattern-label">{say("Tap the four shapes on your teacher's screen, in order")}</span>
       <div className="gl-pattern-entered" aria-live="polite">
         {[0, 1, 2, 3].map((i) => (
           <span key={i} className="gl-pattern-slot">{value[i] !== undefined && <AnswerShape index={value[i]} size={28} />}</span>
         ))}
-        <span className="sr-only">{value.length} of 4 shapes tapped{value.length ? ": " + value.map((s) => SHAPE_NAMES[s]).join(", ") : ""}</span>
+        <span className="sr-only">{say("{n} of 4 shapes tapped", { n: value.length })}{value.length ? ": " + value.map((s) => say.known(SHAPE_NAMES[s])).join(", ") : ""}</span>
       </div>
       <div className="gl-pattern-pad" role="group" aria-labelledby="pattern-label">
         {[0, 1, 2, 3].map((s) => (
           <button key={s} type="button" className="gl-pattern-key" disabled={value.length >= 4}
-                  aria-label={SHAPE_NAMES[s]} onClick={() => onChange((v) => (v.length < 4 ? [...v, s] : v))}>
+                  aria-label={say.known(SHAPE_NAMES[s])} onClick={() => onChange((v) => (v.length < 4 ? [...v, s] : v))}>
             <AnswerShape index={s} size={36} />
           </button>
         ))}
       </div>
-      {value.length > 0 && <button type="button" className="gl-quiet" onClick={() => onChange(() => [])}>Clear</button>}
+      {value.length > 0 && <button type="button" className="gl-quiet" onClick={() => onChange(() => [])}>{say("Clear")}</button>}
     </div>
   );
 }

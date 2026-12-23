@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /**
  * Trust No One (quiz-docs/docs/consent-gated-games-plan.md C6): the words the screens show, and how the game server's
  * messages are read. The server decides every number, every alias and every card; this file only reads its `crew`
@@ -402,110 +404,109 @@ export function applyClassCrewReveal(now: ClassCrew | null, m: Record<string, un
 }
 
 /** "40 trust", "1 trust". Trust has no plural. */
-export function trust(n: number): string {
-  return `${n.toLocaleString()} trust`;
+export function trust(n: number, say: Say = english): string {
+  return say("{n} trust", { n: n.toLocaleString() });
 }
 
 /** What a player holds, for the pill at the top of their screen: "120 trust". */
-export function crewHoldingText(c: PlayerCrew): string {
-  return trust(c.holding);
+export function crewHoldingText(c: PlayerCrew, say: Say = english): string {
+  return trust(c.holding, say);
 }
 
 /** "Trust No One · …" (lobby). */
-export function crewLobbyLine(): string {
-  return `${CREW_LABEL} · each round you join a small crew under an alias. Share hints, then vote on which alias holds the Decoy card`;
+export function crewLobbyLine(say: Say = english): string {
+  return `${CREW_LABEL} · ${say("each round you join a small crew under an alias. Share hints, then vote on which alias holds the Decoy card")}`;
 }
 
 /** The words before a player's alias, which the screen puts in bold after them. */
 export const YOU_ARE = "This round you are";
 
 /** A player's card in one line. A card the game dealt, said as that and never as something about the player. */
-export function cardLine(card: CrewCard | null): string | null {
-  if (card === "HONEST") return "You hold the Honest card this round.";
-  if (card === "DECOY") return "You hold the Decoy card this round.";
+export function cardLine(card: CrewCard | null, say: Say = english): string | null {
+  if (card === "HONEST") return say("You hold the Honest card this round.");
+  if (card === "DECOY") return say("You hold the Decoy card this round.");
   return null;
 }
 
 /** What the card means, in one more line. */
-export function cardAbout(card: CrewCard | null): string | null {
-  if (card === "HONEST") return "A hint you send is the option you picked, right or wrong. It is your opinion, not a fact.";
+export function cardAbout(card: CrewCard | null, say: Say = english): string | null {
+  if (card === "HONEST") return say("A hint you send is the option you picked, right or wrong. It is your opinion, not a fact.");
   if (card === "DECOY") {
-    return "The game dealt it to you, like a part in a play, and it moves on next round. The game chooses the hint you send: "
-      + "it is never the right answer. You lose nothing.";
+    return say("The game dealt it to you, like a part in a play, and it moves on next round. The game chooses the hint you send: it is never the right answer. You lose nothing.");
   }
   return null;
 }
 
 /** For a player who joined after the round was dealt: no alias until the next round, so no crew, no hints and no vote. */
-export function noAliasNote(): string {
-  return "You join a crew when the next round starts. Until then you play the quiz on your own.";
+export function noAliasNote(say: Say = english): string {
+  return say("You join a crew when the next round starts. Until then you play the quiz on your own.");
 }
 
 /** "Your crew" heading, and one row of the list: their own alias is marked in words. */
 export const CREW_HEADING = "Your crew";
-export function crewMember(a: Alias, own: boolean): string {
-  return own ? `${a.name} (you)` : a.name;
+export function crewMember(a: Alias, own: boolean, say: Say = english): string {
+  return own ? say("{name} (you)", { name: a.name }) : a.name;
 }
 
 /** The heading over the hints on a question. */
 export const HINTS_HEADING = "Hints from your crew";
 
 /** "Cosmic Koala suggests option 2". Options are counted from 1, as the numbers on the answer tiles are. */
-export function hintLine(h: Pick<CrewHint, "name" | "option">): string {
-  return `${h.name} suggests option ${h.option + 1}`;
+export function hintLine(h: Pick<CrewHint, "name" | "option">, say: Say = english): string {
+  return say("{name} suggests option {n}", { name: h.name, n: h.option + 1 });
 }
 
 /** What a hint is, said wherever hints are: a suggestion, never the answer. */
-export function hintNote(): string {
-  return "A hint is only a suggestion. It may be right or wrong, and the answer shown after the question is the real one.";
+export function hintNote(say: Say = english): string {
+  return say("A hint is only a suggestion. It may be right or wrong, and the answer shown after the question is the real one.");
 }
 
 /** The button that sends a player's hint. */
 export const SHARE_HINT = "Share my hint";
 
 /** What sharing does, under the button. No option is chosen by the player. */
-export function shareHintAbout(): string {
-  return "Your crew sees one option number under your alias. You send it once on a question, and it is only a suggestion.";
+export function shareHintAbout(say: Say = english): string {
+  return say("Your crew sees one option number under your alias. You send it once on a question, and it is only a suggestion.");
 }
 
 /** After a hint was sent: "Hint sent: option 2." */
-export function hintSentLine(option: number): string {
-  return `Hint sent: option ${option + 1}.`;
+export function hintSentLine(option: number, say: Say = english): string {
+  return say("Hint sent: option {n}.", { n: option + 1 });
 }
 
 /** A hint the server refused: its own reason as written, or what happened and what to do when it sent none. */
-export function hintRefused(ack: HintAck): string {
-  return ack.message ?? "Your hint did not reach the game. Press it once more.";
+export function hintRefused(ack: HintAck, say: Say = english): string {
+  return say.known(ack.message ?? say("Your hint did not reach the game. Press it once more."));
 }
 
 /** The heading over the vote list. */
-export function votePrompt(): string {
-  return "Which alias holds the Decoy card?";
+export function votePrompt(say: Say = english): string {
+  return say("Which alias holds the Decoy card?");
 }
 
 /** What a vote is. It is about an alias. */
-export function voteAbout(): string {
-  return "Choose one alias in your crew, or skip. Your vote stays secret until the reveal, and you can change it until then.";
+export function voteAbout(say: Say = english): string {
+  return say("Choose one alias in your crew, or skip. Your vote stays secret until the reveal, and you can change it until then.");
 }
 
 /** The button that skips. */
 export const SKIP = "Skip";
 
 /** The vote that stands, or that a skip does. */
-export function standingVote(c: Pick<PlayerCrew, "vote" | "skipped">): string | null {
-  if (c.vote) return `Your vote: ${c.vote.name}. You can change it until the reveal.`;
-  if (c.skipped) return "You skipped. You can still choose an alias before the reveal.";
+export function standingVote(c: Pick<PlayerCrew, "vote" | "skipped">, say: Say = english): string | null {
+  if (c.vote) return say("Your vote: {name}. You can change it until the reveal.", { name: c.vote.name });
+  if (c.skipped) return say("You skipped. You can still choose an alias before the reveal.");
   return null;
 }
 
 /** A vote the server refused: its own reason as written, or what happened and what to do when it sent none. */
-export function voteRefused(ack: VoteAck): string {
-  return ack.message ?? "Your vote did not reach the game. Press it once more.";
+export function voteRefused(ack: VoteAck, say: Say = english): string {
+  return say.known(ack.message ?? say("Your vote did not reach the game. Press it once more."));
 }
 
 /** No other alias to vote for. */
-export function noTargetsNote(): string {
-  return "There is no other alias in your crew yet. You can skip.";
+export function noTargetsNote(say: Say = english): string {
+  return say("There is no other alias in your crew yet. You can skip.");
 }
 
 /** The vote's confirmation, in one line. */
@@ -520,41 +521,41 @@ function listOf(names: string[]): string {
 }
 
 /** "The Decoy was Cosmic Koala." The alias only: nobody is told which student held it. */
-export function revealTitle(r: Pick<CrewReveal, "decoy">): string {
-  return r.decoy ? `The Decoy was ${r.decoy.name}.` : "The round is over.";
+export function revealTitle(r: Pick<CrewReveal, "decoy">, say: Say = english): string {
+  return r.decoy ? say("The Decoy was {name}.", { name: r.decoy.name }) : say("The round is over.");
 }
 
 /** "3 of 5 found it." The votes cast in the crew and the ones that found it, and nothing about any other alias. */
-export function votesLine(r: { votes: number; right: number }): string {
-  if (r.votes === 0) return "Nobody voted in this crew this round.";
-  return `${r.right.toLocaleString()} of ${r.votes.toLocaleString()} found it.`;
+export function votesLine(r: { votes: number; right: number }, say: Say = english): string {
+  if (r.votes === 0) return say("Nobody voted in this crew this round.");
+  return say("{n} of {total} found it.", { n: r.right.toLocaleString(), total: r.votes.toLocaleString() });
 }
 
 /** How the round came out for this one player. A right vote earns its trust; a wrong one costs nothing and the Decoy loses nothing. */
-export function ownOutcome(r: CrewReveal): string | null {
+export function ownOutcome(r: CrewReveal, say: Say = english): string | null {
   const own = r.own;
   if (!own) return null;
   const vote = own.vote;
   let line: string;
   if (vote) {
     line = vote.right
-      ? `Your vote was right: ${vote.name} held the Decoy card. +${trust(own.gained)}.`
-      : `Not this time: ${vote.name} did not hold the Decoy card. Nothing is lost.`;
+      ? say("Your vote was right: {name} held the Decoy card. +{trust}.", { name: vote.name, trust: trust(own.gained, say) })
+      : say("Not this time: {name} did not hold the Decoy card. Nothing is lost.", { name: vote.name });
   } else {
-    line = "You skipped this round. Nothing is lost.";
+    line = say("You skipped this round. Nothing is lost.");
   }
-  return own.card === "DECOY" ? `${line} You held the Decoy card, and it cost you nothing.` : line;
+  return own.card === "DECOY" ? `${line} ${say("You held the Decoy card, and it cost you nothing.")}` : line;
 }
 
 /** "You now hold 160 trust." */
-export function ownHolding(r: CrewReveal): string | null {
-  return r.own ? `You now hold ${trust(r.own.holding)}.` : null;
+export function ownHolding(r: CrewReveal, say: Say = english): string | null {
+  return r.own ? say("You now hold {what}.", { what: trust(r.own.holding, say) }) : null;
 }
 
 /** The reveal in one short line, for the end of a game that stopped inside a round. */
-export function finalRevealLine(r: CrewReveal): string {
-  const own = ownOutcome(r);
-  return own ? `${revealTitle(r)} ${votesLine(r)} ${own}` : `${revealTitle(r)} ${votesLine(r)}`;
+export function finalRevealLine(r: CrewReveal, say: Say = english): string {
+  const own = ownOutcome(r, say);
+  return own ? `${revealTitle(r, say)} ${votesLine(r, say)} ${own}` : `${revealTitle(r, say)} ${votesLine(r, say)}`;
 }
 
 /** "Crew 3". Crews are numbered from 1 and say nothing about their students. */

@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /**
  * Students write the questions: a student sends their teacher one multiple-choice question, and the teacher approves
  * it into one of their quizzes or rejects it with a short reason.
@@ -70,39 +72,39 @@ export function toSubmission(written: WrittenQuestion): StudentQuestionSubmissio
 }
 
 /** What is still wrong with the question, in words the student can act on; empty means it is ready to send. */
-export function problems(written: WrittenQuestion): string[] {
+export function problems(written: WrittenQuestion, say: Say = english): string[] {
   const found: string[] = [];
   const sent = toSubmission(written);
   if (sent.text === "") {
-    found.push("Write your question in the first box.");
+    found.push(say("Write your question in the first box."));
   } else if (sent.text.length > MAX_TEXT) {
-    found.push(`Your question is ${sent.text.length} characters. Shorten it to ${MAX_TEXT} or fewer.`);
+    found.push(say("Your question is {n} characters. Shorten it to {max} or fewer.", { n: sent.text.length, max: MAX_TEXT }));
   }
   if (sent.choices.length < MIN_ANSWERS) {
-    found.push(`Write at least ${MIN_ANSWERS} answers to choose between.`);
+    found.push(say("Write at least {n} answers to choose between.", { n: MIN_ANSWERS }));
   } else if (sent.choices.length > MAX_ANSWERS) {
-    found.push(`A question can have up to ${MAX_ANSWERS} answers.`);
+    found.push(say("A question can have up to {n} answers.", { n: MAX_ANSWERS }));
   }
   if (sent.choices.some((choice) => choice.length > MAX_ANSWER)) {
-    found.push(`Each answer can be up to ${MAX_ANSWER} characters. Shorten the long one.`);
+    found.push(say("Each answer can be up to {n} characters. Shorten the long one.", { n: MAX_ANSWER }));
   }
   if (new Set(sent.choices).size !== sent.choices.length) {
-    found.push("Two answers are the same. Make every answer different.");
+    found.push(say("Two answers are the same. Make every answer different."));
   }
   if (sent.correctIndex < 0 && sent.choices.length >= MIN_ANSWERS) {
-    found.push("Mark which answer is the right one.");
+    found.push(say("Mark which answer is the right one."));
   }
   if (sent.explanation.length > MAX_EXPLANATION) {
-    found.push(`Your explanation is ${sent.explanation.length} characters. Shorten it to ${MAX_EXPLANATION} or fewer.`);
+    found.push(say("Your explanation is {n} characters. Shorten it to {max} or fewer.", { n: sent.explanation.length, max: MAX_EXPLANATION }));
   }
   return found;
 }
 
 /** What a student sees next to one of their own questions. */
-export function statusText(question: Pick<StudentQuestion, "status" | "decisionNote">): string {
-  if (question.status === "PENDING") return "Waiting for your teacher";
-  if (question.status === "APPROVED") return "Your teacher used it";
-  return question.decisionNote ? `Not used: ${question.decisionNote}` : "Your teacher did not use it";
+export function statusText(question: Pick<StudentQuestion, "status" | "decisionNote">, say: Say = english): string {
+  if (question.status === "PENDING") return say("Waiting for your teacher");
+  if (question.status === "APPROVED") return say("Your teacher used it");
+  return question.decisionNote ? say("Not used: {note}", { note: question.decisionNote }) : say("Your teacher did not use it");
 }
 
 /** The chip class that matches the status, so it does not read by colour alone. */

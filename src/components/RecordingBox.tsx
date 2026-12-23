@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { BITS, clock, deviceProblem, kindLabel, MAX_SECONDS, pickMime, type RecordingKind, sizeProblem } from "@/lib/recorder";
+import { useSay } from "@/lib/say";
 import { WorkDrawPad } from "@/components/WorkDrawPad";
 
 /**
@@ -16,6 +17,7 @@ export function RecordingBox({ code, attemptKey, index, onSent, required = false
   /** Part run P16: this question needs a recording, so the words say so. */
   required?: boolean;
 }) {
+  const say = useSay();
   const [recording, setRecording] = useState<"AUDIO" | "VIDEO" | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [taken, setTaken] = useState<{ kind: RecordingKind; blob: Blob; url: string } | null>(null);
@@ -58,7 +60,7 @@ export function RecordingBox({ code, attemptKey, index, onSent, required = false
       return;
     }
     const mime = pickMime(kind, (m) => MediaRecorder.isTypeSupported(m));
-    if (!mime) { setProblem("This browser cannot record a " + kind.toLowerCase() + ". Try another browser."); return; }
+    if (!mime) { setProblem(kind === "AUDIO" ? "This browser cannot record audio. Try another browser." : "This browser cannot record a video. Try another browser."); return; }
     try {
       const media = await navigator.mediaDevices.getUserMedia(kind === "AUDIO" ? { audio: true } : { audio: true, video: { facingMode: "user" } });
       stream.current = media;
@@ -71,7 +73,7 @@ export function RecordingBox({ code, attemptKey, index, onSent, required = false
         stopTracks();
         setRecording(null);
         const blob = new Blob(chunks, { type: r.mimeType || mime });
-        const bad = sizeProblem(kind, blob.size);
+        const bad = sizeProblem(kind, blob.size, say);
         if (bad) { setProblem(bad); return; }
         keep(kind, blob);
       };
@@ -86,7 +88,7 @@ export function RecordingBox({ code, attemptKey, index, onSent, required = false
       }, 1000);
     } catch (e) {
       stopTracks();
-      setProblem(deviceProblem(e instanceof DOMException ? e.name : undefined, kind));
+      setProblem(deviceProblem(e instanceof DOMException ? e.name : undefined, kind, say));
     }
   }
 
@@ -95,7 +97,7 @@ export function RecordingBox({ code, attemptKey, index, onSent, required = false
     setSent(null);
     if (!file) return;
     if (!file.type.startsWith("image/")) { setProblem("Choose a photo (a JPEG or PNG picture)."); return; }
-    const bad = sizeProblem("PHOTO", file.size);
+    const bad = sizeProblem("PHOTO", file.size, say);
     if (bad) { setProblem(bad); return; }
     keep("PHOTO", file);
   }
@@ -123,50 +125,48 @@ export function RecordingBox({ code, attemptKey, index, onSent, required = false
 
   return (
     <div className="stack recording-box">
-      <p className="hint">{required ? "Your teacher asks for a recording here: add a sound, a video, a photo or a drawing. Only your teacher can hear or see it."
-        : "Or add a sound, a video, a photo or a drawing. Only your teacher can hear or see it."}</p>
+      <p className="hint">{required ? say("Your teacher asks for a recording here: add a sound, a video, a photo or a drawing. Only your teacher can hear or see it.")
+        : say("Or add a sound, a video, a photo or a drawing. Only your teacher can hear or see it.")}</p>
       {drawingOpen && !taken && (
         <WorkDrawPad onCancel={() => setDrawingOpen(false)} onDone={(png) => {
           setDrawingOpen(false);
           setSent(null);
-          const bad = sizeProblem("PHOTO", png.size);
+          const bad = sizeProblem("PHOTO", png.size, say);
           if (bad) { setProblem(bad); return; }
           keep("PHOTO", png);
         }} />
       )}
       {!recording && !taken && !drawingOpen && (
         <div className="row">
-          <button type="button" className="btn btn-light" onClick={() => void start("AUDIO")}>Record a sound</button>
-          <button type="button" className="btn btn-light" onClick={() => void start("VIDEO")}>Record a video</button>
-          <label className="btn btn-light">
-            Add a photo
-            <input type="file" accept="image/*" className="sr-only" onChange={(e) => { photo(e.target.files?.[0]); e.target.value = ""; }} />
+          <button type="button" className="btn btn-light" onClick={() => void start("AUDIO")}>{say("Record a sound")}</button>
+          <button type="button" className="btn btn-light" onClick={() => void start("VIDEO")}>{say("Record a video")}</button>
+          <label className="btn btn-light">{say("Add a photo")}<input type="file" accept="image/*" className="sr-only" onChange={(e) => { photo(e.target.files?.[0]); e.target.value = ""; }} />
           </label>
-          <button type="button" className="btn btn-light" onClick={() => { setProblem(null); setSent(null); setDrawingOpen(true); }}>Draw it</button>
+          <button type="button" className="btn btn-light" onClick={() => { setProblem(null); setSent(null); setDrawingOpen(true); }}>{say("Draw it")}</button>
         </div>
       )}
-      <video ref={preview} muted playsInline className="recording-preview" hidden={recording !== "VIDEO"} aria-label="Your camera" />
+      <video ref={preview} muted playsInline className="recording-preview" hidden={recording !== "VIDEO"} aria-label={say("Your camera")} />
       {recording && (
         <div className="row" role="status">
-          <strong>Recording… {clock(seconds, MAX_SECONDS[recording])}</strong>
-          <button type="button" className="btn btn-primary" onClick={() => recorder.current?.stop()}>Stop</button>
+          <strong>{say("Recording… {time}", { time: clock(seconds, MAX_SECONDS[recording], say) })}</strong>
+          <button type="button" className="btn btn-primary" onClick={() => recorder.current?.stop()}>{say("Stop")}</button>
         </div>
       )}
       {taken && (
         <div className="stack">
-          <strong>{kindLabel(taken.kind)}: check it, then send</strong>
+          <strong>{say("{kind}: check it, then send", { kind: say.known(kindLabel(taken.kind)) })}</strong>
           {taken.kind === "AUDIO" && <audio controls src={taken.url} />}
           {taken.kind === "VIDEO" && <video controls playsInline src={taken.url} className="recording-preview" />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {taken.kind === "PHOTO" && <img src={taken.url} alt="Your photo, to check before sending" className="recording-preview" />}
+          {taken.kind === "PHOTO" && <img src={taken.url} alt={say("Your photo, to check before sending")} className="recording-preview" />}
           <div className="row">
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void send()}>{busy ? "Sending…" : "Send to my teacher"}</button>
-            <button type="button" className="btn btn-light" disabled={busy} onClick={forget}>Try again</button>
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void send()}>{busy ? say("Sending…") : say("Send to my teacher")}</button>
+            <button type="button" className="btn btn-light" disabled={busy} onClick={forget}>{say("Try again")}</button>
           </div>
         </div>
       )}
-      {sent && <p role="status">Sent. Your teacher can see it. Adding another replaces this one.</p>}
-      {problem && <p className="field-error" role="alert">{problem}</p>}
+      {sent && <p role="status">{say("Sent. Your teacher can see it. Adding another replaces this one.")}</p>}
+      {problem && <p className="field-error" role="alert">{say.known(problem)}</p>}
     </div>
   );
 }

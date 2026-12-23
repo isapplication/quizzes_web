@@ -5,6 +5,7 @@ import { ImageBox } from "@/components/ImageQuestion";
 import { type DiagramLabel, LIMITS, type QuestionImage } from "@/lib/questionTypes";
 import { allPlaced, answerOf, labelOn, nonePlaced, place, rightOnSpot, unplace } from "@/lib/labelDiagram";
 import { middleSpot, nudge } from "@/lib/keyNudge";
+import { useSay } from "@/lib/say";
 
 /**
  * Gap 7, label a diagram: the teacher's spots on the picture, the player's form (put each label on its numbered spot)
@@ -120,6 +121,7 @@ export function DiagramForm({ image, data, onSubmit, busy = false, variant }: {
   busy?: boolean;
   variant: Variant;
 }) {
+  const say = useSay();
   const id = useId();
   const [placed, setPlaced] = useState<number[]>(() => nonePlaced(data.labels.length));
   const [chosen, setChosen] = useState<number | null>(null);
@@ -128,32 +130,33 @@ export function DiagramForm({ image, data, onSubmit, busy = false, variant }: {
   const done = allPlaced(placed);
   const bank = data.labels.map((_, i) => i).filter((i) => placed[i] < 0);
 
-  function say(text: string) {
+  function announce(text: string) {
     // Cleared first, so the same words twice in a row are still read out.
     setSaid("");
     window.setTimeout(() => setSaid(text), 50);
   }
   function chooseLabel(label: number) {
     if (busy) return;
-    if (chosen === label) { setChosen(null); say(data.labels[label] + " put down."); return; }
+    if (chosen === label) { setChosen(null); announce(say("{word} put down.", { word: data.labels[label] })); return; }
     setChosen(label);
-    say(data.labels[label] + " chosen. Now choose its spot.");
+    announce(say("{word} chosen. Now choose its spot.", { word: data.labels[label] }));
   }
   function chooseSpot(spot: number) {
     if (busy) return;
     const there = labelOn(placed, spot);
     if (chosen === null) {
-      if (there < 0) { say(`Spot ${spot + 1} is empty. Choose a label first.`); return; }
+      if (there < 0) { announce(say("Spot {n} is empty. Choose a label first.", { n: spot + 1 })); return; }
       setChosen(there);
-      say(`${data.labels[there]} picked up from spot ${spot + 1}. Choose another spot, or spot ${spot + 1} again to send it back.`);
+      announce(say("{word} picked up from spot {n}. Choose another spot, or spot {n} again to send it back.", { word: data.labels[there], n: spot + 1 }));
       return;
     }
     if (there === chosen) {
       setPlaced(unplace(placed, chosen));
-      say(`${data.labels[chosen]} sent back to the labels.`);
+      announce(say("{word} sent back to the labels.", { word: data.labels[chosen] }));
     } else {
       setPlaced(place(placed, chosen, spot));
-      say(`${data.labels[chosen]} on spot ${spot + 1}.` + (there >= 0 ? ` ${data.labels[there]} swapped out.` : ""));
+      announce(say("{word} on spot {n}.", { word: data.labels[chosen], n: spot + 1 })
+        + (there >= 0 ? " " + say("{word} swapped out.", { word: data.labels[there] }) : ""));
     }
     setChosen(null);
   }
@@ -165,15 +168,14 @@ export function DiagramForm({ image, data, onSubmit, busy = false, variant }: {
     const there = labelOn(placed, spot);
     setPlaced(place(placed, label, spot));
     setChosen(null);
-    say(`${data.labels[label]} on spot ${spot + 1}.` + (there >= 0 && there !== label ? ` ${data.labels[there]} swapped out.` : ""));
+    announce(say("{word} on spot {n}.", { word: data.labels[label], n: spot + 1 })
+      + (there >= 0 && there !== label ? " " + say("{word} swapped out.", { word: data.labels[there] }) : ""));
   }
 
   return (
     <form className={variant === "game" ? "gl-form gl-card dg-form" : "activity-panel stack dg-form"} aria-describedby={id + "-how"}
           onSubmit={(e) => { e.preventDefault(); if (done) onSubmit(answerOf(placed)); }}>
-      <p id={id + "-how"} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>
-        Choose a label, then the numbered spot it belongs on.
-      </p>
+      <p id={id + "-how"} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>{say("Choose a label, then the numbered spot it belongs on.")}</p>
       <div className="qimg-target dg-picture">
         <ImageBox image={image}>
           {data.spots.map((s, spot) => {
@@ -190,23 +192,23 @@ export function DiagramForm({ image, data, onSubmit, busy = false, variant }: {
           })}
         </ImageBox>
       </div>
-      <ol className="dg-spots" aria-label="Spots">
+      <ol className="dg-spots" aria-label={say("Spots")}>
         {data.spots.map((_, spot) => {
           const there = labelOn(placed, spot);
           return (
             <li key={spot}>
               <button type="button" className={"dg-spot-row" + (there >= 0 ? " filled" : "") + (there >= 0 && there === chosen ? " chosen" : "")}
-                      aria-label={`Spot ${spot + 1}: ${there >= 0 ? data.labels[there] : "empty"}`}
+                      aria-label={say("Spot {n}: {word}", { n: spot + 1, word: there >= 0 ? data.labels[there] : say("empty") })}
                       disabled={busy} onClick={() => chooseSpot(spot)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e, spot)}>
                 <span className="dg-num" aria-hidden="true">{spot + 1}</span>
-                <span className={there >= 0 ? "" : "dg-quiet"} aria-hidden="true">{there >= 0 ? data.labels[there] : "empty"}</span>
+                <span className={there >= 0 ? "" : "dg-quiet"} aria-hidden="true">{there >= 0 ? data.labels[there] : say("empty")}</span>
               </button>
             </li>
           );
         })}
       </ol>
       {bank.length > 0 && (
-        <div className="cat-items dg-bank" role="group" aria-label="Labels to place">
+        <div className="cat-items dg-bank" role="group" aria-label={say("Labels to place")}>
           {bank.map((label) => (
             <button key={label} type="button" draggable disabled={busy} aria-pressed={chosen === label}
                     className={"cat-chip" + (chosen === label ? " cat-chip-selected" : "")}
@@ -218,7 +220,7 @@ export function DiagramForm({ image, data, onSubmit, busy = false, variant }: {
       )}
       <p className="sr-only" role="status">{said}</p>
       <button type="submit" className={submitClass(variant)} disabled={busy || !done}>
-        {busy ? "Sending…" : done ? "Submit" : `Place ${bank.length} more`}
+        {busy ? say("Sending…") : done ? say("Submit") : say("Place {n} more", { n: bank.length })}
       </button>
     </form>
   );

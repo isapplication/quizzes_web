@@ -1,4 +1,5 @@
 "use client";
+import { useSay } from "@/lib/say";
 import { useEffect, useRef, useCallback } from "react";
 
 const TILE = 36;
@@ -24,6 +25,7 @@ export default function WorldGame({
   onMove: (x: number, y: number) => void;
   onEnterDoor: (doorId: string) => void;
 }) {
+  const say = useSay();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const posRef = useRef(positions);
   posRef.current = positions;
@@ -119,24 +121,24 @@ export default function WorldGame({
         <div style={{ background: "var(--pc, #4A90E2)", color: "#fff", borderRadius: 12,
                       padding: "12px 24px", fontWeight: 700, fontSize: 18, textAlign: "center" }}>
           {ended.winnerId === myUserId
-            ? "🎉 You reached the exit!"
-            : `${ended.winnerName} reached the exit first!`}
+            ? say("🎉 You reached the exit!")
+            : say("{name} reached the exit first!", { name: ended.winnerName })}
         </div>
       )}
       <div style={{ overflowX: "auto", maxWidth: "100%" }}>
         <canvas ref={canvasRef} width={COLS * TILE} height={ROWS * TILE}
                 style={{ border: "2px solid #ccc", borderRadius: 8, display: "block" }} />
       </div>
-      <div role="group" aria-label="Movement controls"
+      <div role="group" aria-label={say("Movement controls")}
            style={{ display: "grid", gridTemplateColumns: "repeat(3, 52px)", gridTemplateRows: "repeat(3, 52px)", gap: 6 }}>
         <span />
-        <JoyBtn label="▲" aria-label="Move up" onClick={() => joyMove(0, -1)} />
+        <JoyBtn label="▲" aria-label={say("Move up")} onClick={() => joyMove(0, -1)} />
         <span />
-        <JoyBtn label="◄" aria-label="Move left" onClick={() => joyMove(-1, 0)} />
+        <JoyBtn label="◄" aria-label={say("Move left")} onClick={() => joyMove(-1, 0)} />
         <span />
-        <JoyBtn label="►" aria-label="Move right" onClick={() => joyMove(1, 0)} />
+        <JoyBtn label="►" aria-label={say("Move right")} onClick={() => joyMove(1, 0)} />
         <span />
-        <JoyBtn label="▼" aria-label="Move down" onClick={() => joyMove(0, 1)} />
+        <JoyBtn label="▼" aria-label={say("Move down")} onClick={() => joyMove(0, 1)} />
         <span />
       </div>
     </div>

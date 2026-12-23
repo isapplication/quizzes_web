@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /**
  * Part run P5: two more "While you wait" games for a student who has finished early, beside Lantern echo (gap 36). Both are
  * Quiz's own designs, keep nothing on the server and send nothing anywhere. Pure rules, so they are tested; the
@@ -52,8 +54,9 @@ export function makesTarget(a: number, b: number, target: number): boolean {
 }
 
 /** What the student is told after picking two. */
-export function pairText(a: number, b: number, target: number): string {
-  return makesTarget(a, b, target) ? a + " + " + b + " = " + target + ". A pair!" : a + " + " + b + " = " + (a + b) + ", not " + target + ". Try another two.";
+export function pairText(a: number, b: number, target: number, say: Say = english): string {
+  return makesTarget(a, b, target) ? say("{a} + {b} = {target}. A pair!", { a, b, target })
+    : say("{a} + {b} = {sum}, not {target}. Try another two.", { a, b, sum: a + b, target });
 }
 
 // ---------------------------------------------------------------- Stepping stones
@@ -81,13 +84,13 @@ export function stoneRound(round: number, rng: Rng = Math.random): StoneRound {
 }
 
 /** The row read out, the hidden stone as "what?". */
-export function stonesText(stones: (number | null)[]): string {
-  return stones.map((s) => (s === null ? "what?" : String(s))).join(", ");
+export function stonesText(stones: (number | null)[], say: Say = english): string {
+  return stones.map((s) => (s === null ? say("what?") : String(s))).join(", ");
 }
 
 /** The end of a game, for any of the two. */
-export function finishText(done: number, of: number, what: string): string {
-  if (done >= of) return "You " + what + "!";
-  if (done === 0) return "Not this time. Have another go.";
-  return done + " of " + of + " rounds. Well done.";
+export function finishText(done: number, of: number, won: "You crossed the river!" | "You cleared the whole garden!", say: Say = english): string {
+  if (done >= of) return say(won);
+  if (done === 0) return say("Not this time. Have another go.");
+  return say("{n} of {total} rounds. Well done.", { n: done, total: of });
 }

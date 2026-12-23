@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Band } from "../../lib/gameLook";
-import { lampUnits, type TagState, type TagTeam, tagPercent, tagTeamLabel } from "../../lib/combat";
+import { useSay } from "@/lib/say";
+import { lampUnits, type TagState, type TagTeam, tagPercent, tagTeamLabel, targets } from "../../lib/combat";
 
 /*
  * Laser Tag's screen (consent-gated-games-plan.md C2): each team lights targets on its own board, and the class watches
@@ -47,18 +48,19 @@ export function LaserTag({ tag, band, variant = "host", team, lit = false, capti
   /** Extra words under each board (the podium's line). */
   caption?: (t: TagTeam) => ReactNode;
 }) {
+  const say = useSay();
   const teams = variant === "mine" ? tag.teams.filter((t) => t.team === team) : tag.teams;
   return (
     <div className={"tag tag-" + variant} data-band={band} style={{ "--teams": Math.max(1, teams.length) } as CSSProperties}>
-      <ol className="tag-row" aria-label="Team target boards">
+      <ol className="tag-row" aria-label={say("Team target boards")}>
         {teams.map((t, i) => (
           <li key={t.team} className={"tag-slot team-" + t.team}>
-            <figure className="tag-fig" aria-label={tagTeamLabel(t)}>
+            <figure className="tag-fig" aria-label={tagTeamLabel(t, say)}>
               <Board team={t} all={tag} order={i} lit={lit} />
               <figcaption className="tag-cap">
                 <span className={"team-badge team-" + t.team}>{t.name}</span>
                 {lit && tag.scored && t.lit > 0 && <b className="tag-added">+{t.lit}</b>}
-                <span className="tag-total">{t.total.toLocaleString()} {t.total === 1 ? "target" : "targets"}</span>
+                <span className="tag-total">{targets(t.total, say)}</span>
                 {caption?.(t)}
               </figcaption>
             </figure>

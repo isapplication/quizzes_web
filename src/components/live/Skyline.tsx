@@ -6,8 +6,9 @@ import { Steps } from "./Steps";
 import { Towers } from "./Towers";
 import { Vault } from "./Vault";
 import {
-  blockUnits, buildingLabel, type BuildState, type BuildTeam, goalLinePercent, heightPercent, isStepTheme, progressText,
+  blockUnits, buildingLabel, type BuildState, blocks, type BuildTeam, goalLinePercent, heightPercent, isStepTheme, progressText,
 } from "../../lib/build";
+import { useSay } from "@/lib/say";
 
 /*
  * Build Together's first theme, Skyline (build-together-plan.md B9–B11): one building per team against the class goal
@@ -95,29 +96,30 @@ export function Skyline({ build, band, variant = "host", team, lit = false, capt
   /** Extra words under each building (the podium's badge). */
   caption?: (t: BuildTeam) => ReactNode;
 }) {
+  const say = useSay();
   if (build.theme === "VAULT") return <Vault build={build} variant={variant} team={team} />;
   if (build.theme === "CLIMB") return <Climb build={build} variant={variant} team={team} />;
   if (build.theme === "MARKET") return <Market build={build} variant={variant} team={team} />;
   if (build.theme === "TOWER") return <Towers build={build} variant={variant} team={team} />;
   if (isStepTheme(build.theme)) return <Steps theme={build.theme} build={build} variant={variant} team={team} />;
   const teams = variant === "mine" ? build.teams.filter((t) => t.team === team) : build.teams;
-  const goalText = `Class goal: ${progressText(build)} blocks`;
+  const goalText = say("Class goal: {progress} blocks", { progress: progressText(build) });
   return (
     <div className={"sky sky-" + variant} data-band={band}
          style={{ "--goal": goalLinePercent(build) + "%", "--teams": Math.max(1, teams.length) } as CSSProperties}>
       <div className="sky-air">
         <div className="sky-goal" aria-hidden="true">
-          <span className="sky-goal-label">Goal line</span>
+          <span className="sky-goal-label">{say("Goal line")}</span>
         </div>
-        <ol className="sky-row" aria-label={"Team buildings. " + goalText}>
+        <ol className="sky-row" aria-label={say("Team buildings.") + " " + goalText}>
           {teams.map((t, i) => (
             <li key={t.team} className={"sky-plot team-" + t.team}>
-              <figure className="sky-fig" aria-label={buildingLabel(t)}>
+              <figure className="sky-fig" aria-label={buildingLabel(t, say)}>
                 <Building team={t} build={build} band={band} order={i} lit={lit} />
                 <figcaption className="sky-cap-text">
                   <span className={"team-badge team-" + t.team}>{t.name}</span>
                   {lit && build.scored && <b className="sky-added">+{t.added}</b>}
-                  <span className="sky-total">{t.total.toLocaleString()} {t.total === 1 ? "block" : "blocks"}</span>
+                  <span className="sky-total">{blocks(t.total, say)}</span>
                   {caption?.(t)}
                 </figcaption>
               </figure>

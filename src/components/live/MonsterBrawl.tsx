@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Band } from "../../lib/gameLook";
+import { useSay } from "@/lib/say";
 import { type BrawlState, energyPercent, energyText, type MonsterKind } from "../../lib/combat";
 
 /*
@@ -75,12 +76,13 @@ export function MonsterBrawl({ brawl, band, variant = "host", lit = false }: {
   variant?: "host" | "lobby" | "mine";
   lit?: boolean;
 }) {
+  const say = useSay();
   const left = energyPercent(brawl);
   return (
     <div className={"brawl brawl-" + variant} data-band={band} data-monster={brawl.monster}
          style={{ "--left": left + "%" } as CSSProperties}>
       <figure className={"brawl-fig" + (brawl.beaten ? " is-beaten" : "") + (lit && brawl.hit > 0 ? " is-hit" : "")}
-              aria-label={`${brawl.monsterLabel}, ${energyText(brawl)} energy left`}>
+              aria-label={say("{monster}, {energy} energy left", { monster: brawl.monsterLabel, energy: energyText(brawl) })}>
         <Face kind={brawl.monster} resting={brawl.beaten} />
         <figcaption className="brawl-cap">
           <span className="brawl-name">{brawl.monsterLabel}</span>

@@ -70,6 +70,7 @@ import {
 import {
   afterStrikePick, parsePlayerStrike, parseStrikeAck, type PlayerStrike, type StrikeAck, strikeGave,
 } from "@/lib/strike";
+import { type Say, useSay } from "@/lib/say";
 
 interface Question {
   index: number;
@@ -205,6 +206,9 @@ interface ClosedKey {
   solution: string | null;
 }
 
+/** A place in the order: "2nd" in English, the number alone elsewhere. */
+const placeIn = (n: number, say: Say) => (say.tag ? String(n) : ordinal(n));
+
 /** What this player sent, shown while they wait: a shape for a single choice, otherwise words. */
 interface Sent {
   shape: number | null;
@@ -270,6 +274,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
    */
   t?: (key: Key, vars?: Record<string, string>) => string;
 }) {
+  const say = useSay();
   useOwnerBrand(brand);
   const rejected = useRef(onRejected);
   rejected.current = onRejected;
@@ -375,7 +380,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const sentText = useRef("");
   const band = lookBand(lookGrade);
   const skin = useGameSkin(compact ? null : pin);
-  const words = lookWords(band);
+  const words = lookWords(band, say);
   const { sound: playSound, buzz, muted, toggle } = useGameSound(band);
   // The class simulator shows many players on one screen: they stay silent.
   const sound = useCallback((name: GameSoundName) => { if (!compact) playSound(name); }, [compact, playSound]);
@@ -1019,7 +1024,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   // A collect-and-take game (C3). A plain-look device is sent no `take` at all, and this guard keeps it that way: it
   // shows points, never the game, and no word about why.
   const shownTake: PlayerTake | null = plain ? null : take;
-  const given = shownTake ? givenLine(shownTake) : null;
+  const given = shownTake ? givenLine(shownTake, say) : null;
   // The pick on screen: one that is waiting, or the one just answered. It follows the question that just closed.
   const pickIndex = shownTake ? shownTake.pick ?? pickAck?.index ?? null : null;
   const pickPanel = shownTake && pickIndex !== null && (
@@ -1039,9 +1044,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 sent={strikeSent && strikeSent.index === strikeIndex ? strikeSent.choice : null}
                 ack={strikeAck && strikeAck.index === strikeIndex ? strikeAck : null} onPick={chooseStrikePick} />
   );
-  const holding: string | null = shownTake ? holdingText(shownTake) : shownHunt ? huntHoldingText(shownHunt) : null;
+  const holding: string | null = shownTake ? holdingText(shownTake, say) : shownHunt ? huntHoldingText(shownHunt, say) : null;
   // A pick that opened itself as the class moved on (C4.2), said once above the next question and at the end.
-  const huntOpened = shownHunt && huntAck?.auto ? ackText(huntAck) : null;
+  const huntOpened = shownHunt && huntAck?.auto ? ackText(huntAck, say) : null;
   const huntPanel = shownHunt && (
     <HuntPick hunt={shownHunt} band={band} guessing={huntGuessing} reveal={huntReveal}
               sent={huntSent && huntSent.index === shownHunt.pick ? huntSent : null}
@@ -1065,21 +1070,23 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const key = result && closedKey && question && closedKey.index === result.index && question.index === result.index ? closedKey : null;
   const oneRight = key && key.correctIndexes.length === 1 && pickOf(key.qtype) === "one" ? key.correctIndexes[0] : null;
   const shownAnswer = key && question && (outcome === "wrong" || outcome === "partial" || outcome === "none")
-    ? keyText(key.qtype, key.key, question.choices, key.correctIndexes, question.slider?.step ?? 1) : null;
+    ? keyText(key.qtype, key.key, question.choices, key.correctIndexes, question.slider?.step ?? 1, say) : null;
+  /** What they hold in a collecting game, else their points. */
+  const pointsText = (n: number) => holding ?? say("{n} points", { n: n.toLocaleString() });
 
   return (
     <GameLook grade={lookGrade} kind={compact ? "compact" : "player"} background={brand?.backgroundUrl} skin={skin}>
       <header className="gl-bar">
         {compact ? <span className="brand">{shownName}</span> : <OwnerBrandMark brand={brand} />}
         <span className="gl-spacer" />
-        {!compact && <span className="gl-who">{shownName}</span>}
+        {!compact && <span className="gl-who" dir="auto">{shownName}</span>}
         {team > 0 && <TeamBadge team={team} name={teamName} />}
-        {ranked && !holding && <span className="gl-pill">{score.toLocaleString()} pts</span>}
-        {shownHunt && <span className="gl-pill hunt-hold">{huntHoldingText(shownHunt)}</span>}
-        {shownCrew && <span className="gl-pill hunt-hold crew-hold">{crewHoldingText(shownCrew)}</span>}
-        {shownTake && <span className="gl-pill take-hold">{holdingText(shownTake)}</span>}
-        {shownTake && shieldText(shownTake) && (
-          <span className="gl-pill take-shield"><span aria-hidden="true">🛡</span><span className="take-shield-words"> {shieldText(shownTake)}</span></span>
+        {ranked && !holding && <span className="gl-pill">{say("{n} pts", { n: score.toLocaleString() })}</span>}
+        {shownHunt && <span className="gl-pill hunt-hold">{huntHoldingText(shownHunt, say)}</span>}
+        {shownCrew && <span className="gl-pill hunt-hold crew-hold">{crewHoldingText(shownCrew, say)}</span>}
+        {shownTake && <span className="gl-pill take-hold">{holdingText(shownTake, say)}</span>}
+        {shownTake && shieldText(shownTake, say) && (
+          <span className="gl-pill take-shield"><span aria-hidden="true">🛡</span><span className="take-shield-words"> {shieldText(shownTake, say)}</span></span>
         )}
         {status === "reconnecting" && <span className="gl-pill" role="status">{t("reconnecting")}</span>}
         {!compact && view !== "final" && (
@@ -1097,7 +1104,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       {view === "final" && final && (finalBuild ? finalBuild.reached : final.ranked !== false && final.rank <= 3) && <Confetti band={band} />}
       <main className="gl-main">
         <OfflineBanner where="game" />
-        {message && <div className="gl-alert" role="alert">{message}</div>}
+        {message && <div className="gl-alert" role="alert">{say.known(message)}</div>}
         {sharedBoard !== null && (
           <SharedBoard strokes={sharedBoard} label={t("sharedBoard")}
                        onStroke={(stroke) => live.current?.send({ type: "sharedDraw", stroke })} />
@@ -1115,7 +1122,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               : lookGrade !== null && lookGrade <= 5 ? <Buddy grade={lookGrade} /> : <PlayerBadge name={shownName} size={96} />}
             <div>
               <div className="gl-sub">{t("youreIn")}</div>
-              <div className="gl-big gl-name">{shownName}</div>
+              <div className="gl-big gl-name" dir="auto">{shownName}</div>
             </div>
             {team > 0 && <TeamBadge team={team} name={teamName} big />}
             <div className="gl-card gl-waiting">
@@ -1136,12 +1143,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {shownCombat?.game === "LASER_TAG" && team > 0 && (
               <LaserTag tag={shownCombat} band={band} variant="mine" team={team} />
             )}
-            {shownTake && !pickPanel && <p className="gl-card gl-boost-rule">{takeLobbyLine(shownTake.game)}</p>}
+            {shownTake && !pickPanel && <p className="gl-card gl-boost-rule">{takeLobbyLine(shownTake.game, say)}</p>}
             {/* Rejoined after a question closed, with a pick still waiting (C3.4). */}
             {pickPanel}
-            {shownHunt && <p className="gl-card gl-boost-rule">{huntLobbyLine()}</p>}
+            {shownHunt && <p className="gl-card gl-boost-rule">{huntLobbyLine(say)}</p>}
             {huntPanel}
-            {shownCrew && <p className="gl-card gl-boost-rule">{crewLobbyLine()}</p>}
+            {shownCrew && <p className="gl-card gl-boost-rule">{crewLobbyLine(say)}</p>}
             {/* Rejoined during a round, or after its last question, with a vote still to make (C6.3). */}
             {crewPanel(null)}
             {/* Rejoined after a question closed, with a strike or a shield still to pick (C5.4). */}
@@ -1158,20 +1165,20 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               )}
             </div>
             {shownTake && selfOpened && !compact && (
-              <p className="take-note" role="status">{openedItself(shownTake.game, selfOpened, shownTake.unit)}</p>
+              <p className="take-note" role="status">{openedItself(shownTake.game, selfOpened, shownTake.unit, say)}</p>
             )}
             {given && !compact && <p className="take-note" role="status">{given}</p>}
             {/* Fossil Hunt: the dinosaur name only. The card stays off the question screen, which a neighbour can see. */}
-            {shownHunt?.name && !compact && <p className="hunt-note">{YOU_ARE} <b>{shownHunt.name}</b></p>}
+            {shownHunt?.name && !compact && <p className="hunt-note">{say(YOU_ARE)} <b>{shownHunt.name}</b></p>}
             {huntOpened && !compact && <p className="hunt-note" role="status">{huntOpened}</p>}
             {/* Trust No One: the alias only, never the card (a neighbour can see this screen), and the hints that have come. */}
-            {shownCrew?.name && !compact && <p className="hunt-note">{CREW_YOU_ARE} <b>{shownCrew.name}</b></p>}
+            {shownCrew?.name && !compact && <p className="hunt-note">{say(CREW_YOU_ARE)} <b>{shownCrew.name}</b></p>}
             {!compact && <CrewHints hints={hintsHere(question.index)} band={band} />}
             {talking && question.talkEndsAt && (
               <TalkUntil until={question.talkEndsAt} serverNow={serverNow} onDone={() => setTalking(false)} />
             )}
             {!talking && (question.readingMs ?? 0) > 0 && (
-              <ReadingTime key={question.index} from={question.talkEndsAt ?? question.openedAt}
+              <ReadingTime key={"reading" + question.index} from={question.talkEndsAt ?? question.openedAt}
                            ms={question.readingMs ?? 0} serverNow={serverNow} />
             )}
             {question.timed !== false && !compact && !hideTimer && <LastSecondsTicks until={question.closesAt} serverNow={serverNow} tick={() => sound("tick")} />}
@@ -1197,13 +1204,13 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             )}
             {pick === "point" && question.image && (
               <PinForm key={question.index} variant="game" image={question.image}
-                       onSubmit={(point) => send({ answer: { point } }, { shape: null, text: `Pin at ${Math.round(point.x * 100)}% across, ${Math.round(point.y * 100)}% down` })} />
+                       onSubmit={(point) => send({ answer: { point } }, { shape: null, text: say("Pin at {x}% across, {y}% down", { x: Math.round(point.x * 100), y: Math.round(point.y * 100) }) })} />
             )}
             {pick === "one" && question.hold && !compact && (
               <p className="gl-sub" role="status">
-                {question.hold.length === 0 ? "You hold no answers this time. Help your team decide who should answer."
-                  : "Team relay: you hold " + question.hold.length + (question.hold.length === 1 ? " answer" : " answers")
-                    + ". Talk with your team, and answer only if you think one of yours is right."}
+                {question.hold.length === 0 ? say("You hold no answers this time. Help your team decide who should answer.")
+                  : say(question.hold.length === 1 ? "Team relay: you hold {n} answer. Talk with your team, and answer only if you think one of yours is right."
+                    : "Team relay: you hold {n} answers. Talk with your team, and answer only if you think one of yours is right.", { n: question.hold.length })}
               </p>
             )}
             {pick === "one" && (
@@ -1211,7 +1218,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                    data-answer-ms={question.closesAt - (question.talkEndsAt ?? question.openedAt)}>
                 {question.choices.map((c, i) => i === question.hide ? null : question.hold && !question.hold.includes(i) ? (
                   // Gap 44, Team relay: an option a teammate holds. Its words stay hidden, so the team has to talk.
-                  <GameTile key={i} index={i} text={compact ? "" : "A teammate holds this"} picture={null} state="crossed" />
+                  <GameTile key={i} index={i} text={compact ? "" : say("A teammate holds this")} picture={null} state="crossed" />
                 ) : i === question.crossOut ? (
                   // Gap 6: Cross out keeps the answer in its place, crossed out and not to be picked.
                   <GameTile key={i} index={i} text={compact ? "" : c} picture={compact ? null : question.choiceImages?.[i]}
@@ -1237,7 +1244,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             )}
             {!talking && pick === "order" && (
               <OrderList key={question.index} items={question.choices} busy={false} className="gl-card gl-order stack"
-                         submitLabel="Lock in my order"
+                         submitLabel={say("Lock in my order")}
                          onSubmit={(order) => send({ answer: { order } }, { shape: null, text: order.map((i) => question.choices[i]).join(" → ") })} />
             )}
             {pick === "scale" && question.scale && (
@@ -1247,7 +1254,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {pick === "ideas" && !votes && (
               <IdeasForm key={question.index + (refused ? ":" + refused.message : "")} variant="game"
                          max={question.brainstorm?.maxIdeas ?? 3} maxLength={question.brainstorm?.maxLength ?? 40}
-                         error={refused?.message ?? null} initial={refused ? refused.text.split("\n") : []}
+                         error={refused ? say.known(refused.message) : null} initial={refused ? refused.text.split("\n") : []}
                          onSubmit={(ideas) => send({ answer: { ideas } }, { shape: null, text: ideas.join("\n") })} />
             )}
             {pick === "ideas" && votes && (
@@ -1259,18 +1266,18 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {(pick === "word" || pick === "long") && (
               <FreeTextForm key={question.index + (refused ? ":" + refused.message + refused.text : "")} variant="game"
                             long={pick === "long"} max={question.maxLength ?? (pick === "long" ? 250 : 20)}
-                            error={refused?.message ?? null} initial={refused?.text ?? ""}
+                            error={refused ? say.known(refused.message) : null} initial={refused?.text ?? ""}
                             onSubmit={(text) => send({ answer: { text } }, { shape: null, text })} />
             )}
             {!talking && pick === "categorise" && question.categorise && (
               <CategoriseForm key={"cat" + question.index} variant="game" data={question.categorise}
                               onSubmit={(categories) => send({ answer: { categories } },
-                                { shape: null, text: Object.keys(categories).length + " items sorted" })} />
+                                { shape: null, text: say("{n} items sorted", { n: Object.keys(categories).length }) })} />
             )}
             {!talking && pick === "label" && question.diagram && question.image && (
               <DiagramForm key={"label" + question.index} variant="game" image={question.image} data={question.diagram}
                            onSubmit={(categories) => send({ answer: { categories } },
-                             { shape: null, text: Object.keys(categories).length + " labels placed" })} />
+                             { shape: null, text: say("{n} labels placed", { n: Object.keys(categories).length }) })} />
             )}
             {!talking && pick === "words" && question.dragWords && (
               <DragWordsForm key={"words" + question.index} variant="game" passage={question.text} data={question.dragWords}
@@ -1290,7 +1297,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {view === "slide" && question && (
           <div className="gl-center gl-in">
             <Buddy grade={lookGrade} />
-            <div className="gl-big">Look at the screen</div>
+            <div className="gl-big">{say("Look at the screen")}</div>
             {question.title && <div className="gl-card gl-waiting"><span className="gl-waiting-title">{question.title}</span></div>}
             {!compact && (
               <ReactionButtons current={reaction} onReact={(r) => {
@@ -1299,16 +1306,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               }} />
             )}
             {!compact && <BoardPad key={"board" + question.index} onSend={(strokes) => live.current?.send({ type: "draw", index: question.index, strokes })} />}
-            <div className="gl-sub">Your teacher moves on when everyone has read it.</div>
+            <div className="gl-sub">{say("Your teacher moves on when everyone has read it.")}</div>
           </div>
         )}
         {view === "answered" && (
           <div className="gl-center gl-in">
             <Buddy grade={lookGrade} />
-            <div className="gl-big">Answer in!</div>
+            <div className="gl-big">{say("Answer in!")}</div>
             {sent && (
               <div className="gl-card gl-chosen">
-                <span className="gl-sub">Your answer</span>
+                <span className="gl-sub">{say("Your answer")}</span>
                 <span className="gl-answer">
                   {sent.shape !== null && <AnswerShape index={sent.shape} color={`var(--a${shapeNumber(sent.shape)})`} />}{sent.text}
                 </span>
@@ -1316,19 +1323,18 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             )}
             {boostPending && question?.boosts && question.boosts.length > 0 && (
               <fieldset className="gl-card gl-boost">
-                <legend className="gl-sub">How sure are you?</legend>
-                <p id="boost-rule" className="gl-boost-rule">Bet extra points: you win them if you&apos;re right, and lose them if you&apos;re wrong.
-                  <span className="gl-key-hint"> With a keyboard, press 1 to {question.boosts.length} for a bet, or 0 for No boost.</span></p>
+                <legend className="gl-sub">{say("How sure are you?")}</legend>
+                <p id="boost-rule" className="gl-boost-rule">{say("Bet extra points: you win them if you're right, and lose them if you're wrong.")}<span className="gl-key-hint">{" "}{say("With a keyboard, press 1 to {n} for a bet, or 0 for No boost.", { n: question.boosts.length })}</span></p>
                 <div className="gl-row center" style={{ flexWrap: "wrap" }}>
                   {question.boosts.map((b) => (
                     <button key={b} type="button" className="gl-btn gl-btn-big" aria-describedby="boost-rule"
                             onClick={() => chooseBoost(b)}>+{b}</button>
                   ))}
-                  <button type="button" className="gl-quiet" onClick={() => chooseBoost(0)}>No boost</button>
+                  <button type="button" className="gl-quiet" onClick={() => chooseBoost(0)}>{say("No boost")}</button>
                 </div>
               </fieldset>
             )}
-            {boost !== null && boost > 0 && <div className="gl-pill" role="status">Boost: {boost} points at stake</div>}
+            {boost !== null && boost > 0 && <div className="gl-pill" role="status">{say("Boost: {boost} points at stake", { boost })}</div>}
             {/* Trust No One: once the answer is locked a player may share one hint (C6.2); any that came are shown. */}
             {shownCrew && question && (
               <>
@@ -1340,7 +1346,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               </>
             )}
             {!boostPending && (
-              <div className="gl-sub">Waiting for the others<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></div>
+              <div className="gl-sub">{say("Waiting for the others")}<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></div>
             )}
           </div>
         )}
@@ -1353,60 +1359,61 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 {outcome === "correct" ? "✓" : outcome === "partial" ? "◐" : outcome === "vote" ? "★" : outcome === "wrong" ? "✕" : "⏱"}
               </div>
               <div className="gl-big">
-                {outcome === "correct" ? words.correct : outcome === "partial" ? "Partly right"
-                  : outcome === "vote" ? (question && pickFor(question) !== "one" ? "Thanks for sharing" : "Thanks for voting")
+                {outcome === "correct" ? words.correct : outcome === "partial" ? say("Partly right")
+                  : outcome === "vote" ? (question && pickFor(question) !== "one" ? say("Thanks for sharing") : say("Thanks for voting"))
                   : outcome === "wrong" ? words.wrong : words.timeUp}
               </div>
               {outcome === "partial" && result.fraction !== undefined && (
-                <div className="gl-sub">{Math.round(result.fraction * 100)}% of the way there</div>
+                <div className="gl-sub">{say("{n}% of the way there", { n: Math.round(result.fraction * 100) })}</div>
               )}
-              {resultBuild && teamAddedText(resultBuild, team) && (
-                <div className="pts">{teamAddedText(resultBuild, team)}</div>
+              {resultBuild && teamAddedText(resultBuild, team, say) && (
+                <div className="pts">{teamAddedText(resultBuild, team, say)}</div>
               )}
               {result.tooFast && (
-                <div className="gl-sub">Too quick to count: read the question before you answer.</div>
+                <div className="gl-sub">{say("Too quick to count: read the question before you answer.")}</div>
               )}
-              {stars && outcome === "correct" && !result.tooFast && <div className="pts">⭐ You earned a star!</div>}
+              {stars && outcome === "correct" && !result.tooFast && <div className="pts">{say("⭐ You earned a star!")}</div>}
               {(outcome === "correct" || outcome === "partial") && result.ranked !== false && !holding && (
                 <>
-                  <div className="pts">+{result.points.toLocaleString()} points</div>
-                  {result.streakBonus > 0 && <div>🔥 Streak {result.streak} · +{result.streakBonus} bonus</div>}
+                  <div className="pts">{say("+{n} points", { n: result.points.toLocaleString() })}</div>
+                  {result.streakBonus > 0 && <div>🔥 {say("Streak {n} · +{bonus} bonus", { n: result.streak, bonus: result.streakBonus })}</div>}
                 </>
               )}
               {shownAnswer && (
                 <div className="gl-sub">
-                  The answer was{" "}
-                  <span className="gl-answer">
-                    {oneRight !== null && <AnswerShape index={oneRight} color={`var(--a${shapeNumber(oneRight)})`} />}{shownAnswer}
-                  </span>
+                  {say.parts("The answer was {answer}", { answer: (
+                    <span className="gl-answer">
+                      {oneRight !== null && <AnswerShape index={oneRight} color={`var(--a${shapeNumber(oneRight)})`} />}{shownAnswer}
+                    </span>
+                  ) })}
                 </div>
               )}
-              {powerUpsOn && powerUpResult(powerUpHere, result.boost ?? 0, result.correct === true) && (
+              {powerUpsOn && powerUpResult(powerUpHere, result.boost ?? 0, result.correct === true, say) && (
                 <div className={"gl-boost-result " + (result.correct ? "won" : "kept")}>
-                  {powerUpResult(powerUpHere, result.boost ?? 0, result.correct === true)}
+                  {powerUpResult(powerUpHere, result.boost ?? 0, result.correct === true, say)}
                 </div>
               )}
               {!powerUpsOn && result.boost !== undefined && result.boost !== 0 && (
                 <div className={"gl-boost-result " + (result.boost > 0 ? "won" : "lost")}>
-                  {result.boost > 0 ? `Boost won: +${result.boost}` : `Boost lost: ${result.boost}`}
+                  {result.boost > 0 ? say("Boost won: +{boost}", { boost: result.boost }) : say("Boost lost: {boost}", { boost: result.boost })}
                 </div>
               )}
               {result.ranked !== false && result.rankShown !== false && (
-                <div className="gl-sub">You are {ordinal(result.rank)} of {result.players} · {holding ?? result.score.toLocaleString() + " points"}</div>
+                <div className="gl-sub">{say("You are {place} of {players} · {points}", { place: placeIn(result.rank, say), players: result.players, points: pointsText(result.score) })}</div>
               )}
               {result.ranked !== false && result.rankShown === false && (
-                <div className="gl-sub">{holding ?? result.score.toLocaleString() + " points"} · keep going!</div>
+                <div className="gl-sub">{say("{points} · keep going!", { points: pointsText(result.score) })}</div>
               )}
               {given && <div className="gl-sub take-note">{given}</div>}
               {result.team && result.teamRank && (
-                <div className="gl-sub"><TeamBadge team={result.team} name={result.teamName} /> is {ordinal(result.teamRank)} of {result.teams} teams</div>
+                <div className="gl-sub">{say.parts("{team} is {place} of {teams} teams", { team: <TeamBadge team={result.team} name={result.teamName} />, place: placeIn(result.teamRank, say), teams: result.teams })}</div>
               )}
-              {resultBuild && <div className="gl-sub">Class: {progressText(resultBuild)} blocks</div>}
-              {resultCombat?.game === "MONSTER_BRAWL" && brawlPlayerText(resultCombat) && (
-                <div className="pts">{brawlPlayerText(resultCombat)}</div>
+              {resultBuild && <div className="gl-sub">{say("Class: {resultBuild} blocks", { resultBuild: progressText(resultBuild) })}</div>}
+              {resultCombat?.game === "MONSTER_BRAWL" && brawlPlayerText(resultCombat, say) && (
+                <div className="pts">{brawlPlayerText(resultCombat, say)}</div>
               )}
-              {resultCombat?.game === "LASER_TAG" && tagPlayerText(resultCombat, team) && (
-                <div className="pts">{tagPlayerText(resultCombat, team)}</div>
+              {resultCombat?.game === "LASER_TAG" && tagPlayerText(resultCombat, team, say) && (
+                <div className="pts">{tagPlayerText(resultCombat, team, say)}</div>
               )}
             </div>
             {resultBuild && team > 0 && <Skyline build={resultBuild} band={band} variant="mine" team={team} lit />}
@@ -1420,7 +1427,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {strikeIndex === result.index && strikePanel}
             {key?.solution && (
               <details className="gl-card steps">
-                <summary>Show the steps</summary>
+                <summary>{say("Show the steps")}</summary>
                 <ol className="steps-list">
                   {key.solution.split("\n").map((line) => line.trim()).filter(Boolean).map((line, i) => <li key={i}>{line}</li>)}
                 </ol>
@@ -1432,43 +1439,43 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           <div className="gl-center gl-in">
             {myCharacter !== null ? <CharacterAvatar character={myCharacter} item={myItem} size={96} className="gl-char-big" />
               : <Buddy grade={lookGrade} mood="happy" />}
-            <div className="gl-sub">You finished</div>
+            <div className="gl-sub">{say("You finished")}</div>
             {finalBuild ? (
               <>
-                <p className="sky-outcome" role="status">{goalOutcome(finalBuild)}</p>
+                <p className="sky-outcome" role="status">{goalOutcome(finalBuild, say)}</p>
                 {myBadge?.badgeLabel && (
-                  <div className="gl-pill"><span aria-hidden="true">🏅</span> Your team: {myBadge.badgeLabel} · {badgeText(myBadge.badge)}</div>
+                  <div className="gl-pill"><span aria-hidden="true">🏅</span> {say("Your team: {badge}", { badge: say.known(myBadge.badgeLabel) })} · {badgeText(myBadge.badge, say)}</div>
                 )}
-                <div className="gl-sub">You got {final.correct} of {final.questions} right</div>
+                <div className="gl-sub">{say("You got {n} of {total} right", { n: final.correct, total: final.questions })}</div>
                 {team > 0 && <Skyline build={finalBuild} band={band} variant="mine" team={team} />}
               </>
             ) : final.ranked === false && stars ? (
               <>
                 <div className="gl-big">{"⭐".repeat(Math.min(final.correct, 10))}</div>
-                <div className="gl-sub">You earned {final.correct} {final.correct === 1 ? "star" : "stars"}</div>
+                <div className="gl-sub">{say(final.correct === 1 ? "You earned {n} star" : "You earned {n} stars", { n: final.correct })}</div>
               </>
             ) : final.ranked === false ? (
-              <div className="gl-big">{final.correct} of {final.questions} right</div>
+              <div className="gl-big">{say("{n} of {total} right", { n: final.correct, total: final.questions })}</div>
             ) : final.rankShown === false ? (
               <>
-                <div className="gl-big">{final.correct} of {final.questions} right</div>
-                <div className="gl-sub">{holding ?? final.score.toLocaleString() + " points"}</div>
+                <div className="gl-big">{say("{n} of {total} right", { n: final.correct, total: final.questions })}</div>
+                <div className="gl-sub">{pointsText(final.score)}</div>
               </>
             ) : (
               <>
-                <div className="gl-place">{ordinal(final.rank)}</div>
-                <div className="gl-sub">of {final.players} · {holding ?? final.score.toLocaleString() + " points"} · {final.correct} of {final.questions} correct</div>
-                {final.rank <= 3 && band !== "h912" && <span className="gl-pill">🏅 On the podium!</span>}
+                <div className="gl-place">{placeIn(final.rank, say)}</div>
+                <div className="gl-sub">{say("of {players} · {points} · {n} of {total} correct", { players: final.players, points: pointsText(final.score), n: final.correct, total: final.questions })}</div>
+                {final.rank <= 3 && band !== "h912" && <span className="gl-pill">{say("🏅 On the podium!")}</span>}
               </>
             )}
             {!finalBuild && final.team && final.teamRank && (
               <div className="gl-sub">
-                <TeamBadge team={final.team} name={final.teamName} /> finished {ordinal(final.teamRank)} of {final.teams} teams{final.teamRank === 1 ? " 🏆" : ""}
+                {say.parts("{team} finished {place} of {teams} teams", { team: <TeamBadge team={final.team} name={final.teamName} />, place: placeIn(final.teamRank, say), teams: final.teams })}{final.teamRank === 1 ? " 🏆" : ""}
               </div>
             )}
             {finalCombat?.game === "MONSTER_BRAWL" && (
               <>
-                <p className="brawl-outcome" role="status">{brawlOutcome(finalCombat)}</p>
+                <p className="brawl-outcome" role="status">{brawlOutcome(finalCombat, say)}</p>
                 <MonsterBrawl brawl={finalCombat} band={band} variant="mine" />
               </>
             )}
@@ -1476,29 +1483,29 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <LaserTag tag={finalCombat} band={band} variant="mine" team={team} />
             )}
             {shownTake && selfOpened && (
-              <p className="take-note" role="status">{openedItself(shownTake.game, selfOpened, shownTake.unit)}</p>
+              <p className="take-note" role="status">{openedItself(shownTake.game, selfOpened, shownTake.unit, say)}</p>
             )}
             {/* Fossil Hunt: a game that ended inside a round says how that round came out, in one line (C4.6). */}
-            {shownHunt && huntFinal && <p className="hunt-note" role="status">{finalRevealLine(huntFinal)}</p>}
+            {shownHunt && huntFinal && <p className="hunt-note" role="status">{finalRevealLine(huntFinal, say)}</p>}
             {huntOpened && <p className="hunt-note" role="status">{huntOpened}</p>}
             {/* Trust No One: a game that ended inside a round says how that round came out, in one line (C6.6). */}
-            {shownCrew && crewFinal && <p className="hunt-note" role="status">{crewFinalLine(crewFinal)}</p>}
+            {shownCrew && crewFinal && <p className="hunt-note" role="status">{crewFinalLine(crewFinal, say)}</p>}
             {prizeGameId && !compact && <GamePrize gameId={prizeGameId} t={t} />}
-            {backUrl && <a className="gl-btn gl-btn-big" href={backUrl}>Back to my dashboard</a>}
+            {backUrl && <a className="gl-btn gl-btn-big" href={backUrl}>{say("Back to my dashboard")}</a>}
           </div>
         )}
         {view === "held" && (
           <div className="gl-center gl-in">
             <div className="gl-card gl-waiting">
-              <span className="gl-waiting-title">Almost in</span>
-              <span>Your teacher will let you in in a moment<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
+              <span className="gl-waiting-title">{say("Almost in")}</span>
+              <span>{say("Your teacher will let you in in a moment")}<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
             </div>
           </div>
         )}
         {view === "out" && !message && (
           <div className="gl-center">
-            <div className="gl-big">This game has ended.</div>
-            {backUrl && <a className="gl-btn gl-btn-big" href={backUrl}>Back to my dashboard</a>}
+            <div className="gl-big">{say("This game has ended.")}</div>
+            {backUrl && <a className="gl-btn gl-btn-big" href={backUrl}>{say("Back to my dashboard")}</a>}
           </div>
         )}
       </main>
@@ -1512,12 +1519,13 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
  * there is no rush. A quiet bar that empties, then it goes away; no sound.
  */
 function ReadingTime({ from, ms, serverNow }: { from: number; ms: number; serverNow: () => number }) {
+  const say = useSay();
   const left = useCountdown(from + ms, serverNow);
   const [remaining] = useState(() => Math.max(0, from + ms - serverNow()));
   if (left <= 0) return null;
   return (
     <div className="gl-reading" role="status">
-      <span>Take your time: any right answer earns full points</span>
+      <span>{say("Take your time: any right answer earns full points")}</span>
       <span className="gl-reading-bar" aria-hidden="true" style={{ animationDuration: remaining + "ms" }} />
     </div>
   );
@@ -1536,6 +1544,7 @@ function IntroCountdown({ intro, serverNow, tick }: {
   serverNow: () => number;
   tick: () => void;
 }) {
+  const say = useSay();
   const left = useCountdown(intro.startsAt ?? 0, serverNow);
   useEffect(() => {
     if (left > 0) tick();
@@ -1544,16 +1553,16 @@ function IntroCountdown({ intro, serverNow, tick }: {
   if (intro.clip) {
     return (
       <div className="gl-intro gl-in">
-        <h2>Question {intro.index + 1} of {intro.total}</h2>
-        <p style={{ margin: 0 }}>Watch the class screen</p>
+        <h2>{say("Question {n} of {total}", { n: intro.index + 1, total: intro.total })}</h2>
+        <p style={{ margin: 0 }}>{say("Watch the class screen")}</p>
       </div>
     );
   }
   return (
     <div className="gl-intro gl-in">
-      <h2>Question {intro.index + 1} of {intro.total}</h2>
+      <h2>{say("Question {n} of {total}", { n: intro.index + 1, total: intro.total })}</h2>
       <div className="n" aria-live="polite">{left || "…"}</div>
-      <p style={{ margin: 0 }}>Get ready</p>
+      <p style={{ margin: 0 }}>{say("Get ready")}</p>
     </div>
   );
 }

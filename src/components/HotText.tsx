@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { MathText } from "@/components/MathText";
+import { useSay } from "@/lib/say";
 import { hotTextParts, hotWords, LIMITS, toggle } from "@/lib/questionTypes";
 
 /**
@@ -52,19 +53,18 @@ export function HotTextForm({ passage, choices, onSubmit, busy = false, variant 
   busy?: boolean;
   variant: Variant;
 }) {
+  const say = useSay();
   const id = useId();
   const [picked, setPicked] = useState<number[]>([]);
   return (
     <form className={variant === "game" ? "gl-form gl-card gl-answer-form ht-form" : "activity-panel stack ht-form"}
           aria-describedby={id + "-how"}
           onSubmit={(e) => { e.preventDefault(); if (picked.length > 0) onSubmit(picked); }}>
-      <p id={id + "-how"} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>
-        Tap every word you think is right.
-      </p>
+      <p id={id + "-how"} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>{say("Tap every word you think is right.")}</p>
       <HotTextPassage text={passage} words={choices} picked={picked} disabled={busy}
                       onToggle={(i) => setPicked(toggle(picked, i))} />
       <button type="submit" className={submitClass(variant)} disabled={busy || picked.length === 0}>
-        {busy ? "Sending…" : picked.length === 0 ? "Tap a word" : "Submit"}
+        {busy ? say("Sending…") : picked.length === 0 ? say("Tap a word") : say("Submit")}
       </button>
     </form>
   );

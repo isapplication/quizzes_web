@@ -2,6 +2,7 @@
 
 import { CHARACTERS, characterName } from "@/lib/characters";
 import { CharacterAvatar } from "./CharacterAvatar";
+import { useSay } from "@/lib/say";
 
 /**
  * "Pick a character" on the join page: the animals as one radio group, so the keyboard (Tab to the group, then the
@@ -18,14 +19,15 @@ export function CharacterPicker({ value, onChange, banned = [] }: {
   onChange: (character: number | null) => void;
   banned?: number[];
 }) {
+  const say = useSay();
   const name = characterName(value);
   const offered = CHARACTERS.map((c, i) => ({ c, i })).filter(({ i }) => !banned.includes(i));
   return (
     <fieldset className="gl-chars">
-      <legend>Pick a character <span className="hint">(optional)</span></legend>
+      <legend>{say("Pick a character")}{" "}<span className="hint">{say("(optional)")}</span></legend>
       {banned.length > 0 && (
         <p className="hint">
-          Your teacher has taken {banned.length === 1 ? "one character" : banned.length + " characters"} out of this game.
+          {banned.length === 1 ? say("Your teacher has taken one character out of this game.") : say("Your teacher has taken {n} characters out of this game.", { n: banned.length })}
         </p>
       )}
       <div className="gl-char-grid">
@@ -33,18 +35,18 @@ export function CharacterPicker({ value, onChange, banned = [] }: {
           <label key={c.name} className="gl-char-opt">
             <input type="radio" name="character" value={i} checked={value === i} onChange={() => onChange(i)} />
             <span className="gl-char-face"><CharacterAvatar character={i} size={44} /></span>
-            <span className="sr-only">{c.name}</span>
+            <span className="sr-only">{say.known(c.name)}</span>
           </label>
         ))}
       </div>
       <div className="gl-char-status" role="status">
         {name ? (
           <>
-            <span>You&apos;re the <b>{name}</b>.</span>
-            <button type="button" className="gl-quiet" onClick={() => onChange(null)}>No character</button>
+            <span>{say.parts("You're the {name}.", { name: <b>{say.known(name)}</b> })}</span>
+            <button type="button" className="gl-quiet" onClick={() => onChange(null)}>{say("No character")}</button>
           </>
         ) : (
-          <span>No character picked.</span>
+          <span>{say("No character picked.")}</span>
         )}
       </div>
     </fieldset>

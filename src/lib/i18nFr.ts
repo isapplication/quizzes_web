@@ -82,7 +82,7 @@ export const fr: Record<Key, string> = {
   skip: "Passer",
   reviewHandIn: "Relire et rendre",
   answerSaved: "Réponse enregistrée. Réponds à nouveau pour la changer.",
-  answeredOf: "{n} réponses sur {total}",
+  answeredOf: "Réponses : {n} sur {total}",
   checkAnswers: "Vérifie tes réponses",
   needRecording: "Ton enseignant demande un enregistrement pour la question {list}. Reviens en arrière pour l'ajouter avant de rendre ton travail.",
   answered: "Répondue",
@@ -126,7 +126,7 @@ export const fr: Record<Key, string> = {
   loadingResults: "Chargement de tes résultats",
   noGames: "Aucune partie pour l'instant. Tes résultats apparaîtront ici après avoir joué.",
   placeOf: "{place} sur {n}",
-  correctOf: "{n} bonnes réponses sur {total}",
+  correctOf: "Bonnes réponses : {n} sur {total}",
   // The cards further down the home page
   myCourses: "Mes cours",
   dueReview: "À réviser",

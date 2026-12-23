@@ -5,6 +5,7 @@ import {
   type HuntReveal, noCardNote, ownHolding, ownOutcome, paintedLine, type PlayerHunt, revealTitle, siteRowText, standingGuess,
   tricksterOutcome, waitingNote, YOU_ARE,
 } from "../../lib/hunt";
+import { useSay } from "@/lib/say";
 
 /*
  * A student's own screen in Fossil Hunt (consent-gated-games-plan.md C4): the dinosaur name and the card the game dealt
@@ -28,15 +29,16 @@ export interface HuntSent {
 
 /** The reveal, for the one student this device belongs to. */
 function OwnRevealCard({ reveal }: { reveal: HuntReveal }) {
+  const say = useSay();
   const several = reveal.tricksters.length > 1;
-  const mine = ownOutcome(reveal);
-  const holding = ownHolding(reveal);
+  const mine = ownOutcome(reveal, say);
+  const holding = ownHolding(reveal, say);
   return (
     <div className="hunt-reveal">
-      <h2 className="hunt-pick-title">The reveal</h2>
-      <p className="hunt-reveal-title">{revealTitle(reveal)}</p>
-      <p className="hunt-reveal-line">{guessesLine(reveal)}</p>
-      {reveal.tricksters.map((t) => <p key={t.key} className="hunt-reveal-line">{tricksterOutcome(t, several)}</p>)}
+      <h2 className="hunt-pick-title">{say("The reveal")}</h2>
+      <p className="hunt-reveal-title">{revealTitle(reveal, say)}</p>
+      <p className="hunt-reveal-line">{guessesLine(reveal, say)}</p>
+      {reveal.tricksters.map((t) => <p key={t.key} className="hunt-reveal-line">{tricksterOutcome(t, several, say)}</p>)}
       {mine && <p className="hunt-gave">{mine}</p>}
       {holding && <p className="hunt-reveal-line">{holding}</p>}
     </div>
@@ -59,6 +61,7 @@ export function HuntPick({ hunt, band, sent, ack, guessing, reveal, onPick, onGu
   onPick: (choice: number, target?: string) => void;
   onGuessing: (open: boolean) => void;
 }) {
+  const say = useSay();
   const listTitle = useRef<HTMLHeadingElement>(null);
   const guessButton = useRef<HTMLButtonElement>(null);
   const wasGuessing = useRef(guessing);
@@ -78,28 +81,28 @@ export function HuntPick({ hunt, band, sent, ack, guessing, reveal, onPick, onGu
 
   const locked = sent !== null;
   const digger = card === "DIGGER";
-  const options = huntOptions(card);
+  const options = huntOptions(card, say);
   const targets = guessTargets(hunt);
   // After the reveal the round's card is behind them: the reveal says how it came out.
-  const role = reveal ? null : cardLine(card);
-  const about = card === null ? noCardNote() : cardAbout(card);
-  const stands = reveal ? null : standingGuess(hunt.guess);
-  const painted = reveal ? null : paintedLine(hunt);
-  const said = ack ? ackText(ack) : null;
+  const role = reveal ? null : cardLine(card, say);
+  const about = card === null ? noCardNote(say) : cardAbout(card, say);
+  const stands = reveal ? null : standingGuess(hunt.guess, say);
+  const painted = reveal ? null : paintedLine(hunt, say);
+  const said = ack ? ackText(ack, say) : null;
 
   return (
     <section className={"hunt-pick" + (ack || reveal ? " is-done" : "")} data-band={band} aria-label="Fossil Hunt">
       {name && (
         <p className="hunt-you">
-          <span aria-hidden="true">🦕 </span>{YOU_ARE} <b>{name}</b>
+          <span aria-hidden="true">🦕 </span>{say(YOU_ARE)} <b>{name}</b>
         </p>
       )}
       {role && <p className="hunt-role">{role}</p>}
       {waiting && !guessing && (
         <>
           {about && <p className="hunt-note">{about}</p>}
-          <h2 className="hunt-pick-title">{huntPrompt()}</h2>
-          <div className="hunt-pick-row" role="group" aria-label={huntPrompt()}>
+          <h2 className="hunt-pick-title">{huntPrompt(say)}</h2>
+          <div className="hunt-pick-row" role="group" aria-label={huntPrompt(say)}>
             {options.map((o, i) => {
               // A digger's second button opens the list of dinosaurs; everything else is the pick itself.
               const opensList = digger && i === 1;
@@ -111,7 +114,7 @@ export function HuntPick({ hunt, band, sent, ack, guessing, reveal, onPick, onGu
                   <span className="hunt-opt-art" aria-hidden="true">{i === 0 ? "🦴" : digger ? "🔎" : "🎨"}</span>
                   <span className="hunt-opt-label">{o.label}</span>
                   <span className="hunt-opt-text">{o.text}</span>
-                  {sent?.choice === i && <span className="hunt-opt-mine">Your pick</span>}
+                  {sent?.choice === i && <span className="hunt-opt-mine">{say("Your pick")}</span>}
                 </button>
               );
             })}
@@ -120,10 +123,10 @@ export function HuntPick({ hunt, band, sent, ack, guessing, reveal, onPick, onGu
       )}
       {waiting && guessing && (
         <div className="hunt-guess">
-          <h2 className="hunt-pick-title" ref={listTitle} tabIndex={-1}>{guessPrompt()}</h2>
-          <p className="hunt-note">{digHint()}</p>
+          <h2 className="hunt-pick-title" ref={listTitle} tabIndex={-1}>{guessPrompt(say)}</h2>
+          <p className="hunt-note">{digHint(say)}</p>
           {targets.length === 0 ? (
-            <p className="hunt-note">There is no other dinosaur on the dig site yet. Go back and dig.</p>
+            <p className="hunt-note">{say("There is no other dinosaur on the dig site yet. Go back and dig.")}</p>
           ) : (
             <ul className="hunt-guess-list">
               {targets.map((r) => (
@@ -131,26 +134,24 @@ export function HuntPick({ hunt, band, sent, ack, guessing, reveal, onPick, onGu
                   <button type="button" className={"hunt-dino" + (sent?.target === r.key ? " is-mine" : "")} disabled={locked}
                           aria-pressed={sent?.target === r.key} onClick={() => onPick(1, r.key)}>
                     <span className="hunt-dino-name">{r.name}</span>
-                    <span className="hunt-dino-nums">{siteRowText(r)}</span>
-                    {sent?.target === r.key && <span className="hunt-opt-mine">Your guess</span>}
+                    <span className="hunt-dino-nums">{siteRowText(r, say)}</span>
+                    {sent?.target === r.key && <span className="hunt-opt-mine">{say("Your guess")}</span>}
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          <button type="button" className="hunt-back" disabled={locked} onClick={() => onGuessing(false)}>
-            Back to dig or guess
-          </button>
+          <button type="button" className="hunt-back" disabled={locked} onClick={() => onGuessing(false)}>{say("Back to dig or guess")}</button>
         </div>
       )}
       <div className="hunt-live" aria-live="polite">
-        {locked && !ack && !reveal && <p className="hunt-note">One moment…</p>}
+        {locked && !ack && !reveal && <p className="hunt-note">{say("One moment…")}</p>}
         {said && !reveal && <p className="hunt-gave">{said}</p>}
         {reveal && <OwnRevealCard reveal={reveal} />}
       </div>
       {stands && <p className="hunt-note">{stands}</p>}
       {painted && <p className="hunt-note">{painted}</p>}
-      {waiting && !locked && <p className="hunt-note">{waitingNote()}</p>}
+      {waiting && !locked && <p className="hunt-note">{waitingNote(say)}</p>}
     </section>
   );
 }

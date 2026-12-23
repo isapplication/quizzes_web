@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /**
  * Power-ups in a live game (gap 6): our own four. With the host's Power-ups option on, every player holds one of each
  * for the whole game and may use at most one per question, before answering. The game server decides what each does;
@@ -57,8 +59,10 @@ export function onText(name: string): string {
  * The line on the result for the power-up used on that question ({@code bonus}: the star's extra points, sent as the
  * result's boost; {@code correct}: whether the answer was right); null when nothing needs saying.
  */
-export function resultText(name: string | null, bonus: number, correct: boolean): string | null {
-  if (name === "STAR") return correct && bonus > 0 ? `Star answer: +${bonus.toLocaleString()}` : "Star answer: no points lost";
-  if (name === "SAFETY_NET") return correct ? null : "Safety net: your streak is safe";
+export function resultText(name: string | null, bonus: number, correct: boolean, say: Say = english): string | null {
+  if (name === "STAR") {
+    return correct && bonus > 0 ? say("Star answer: +{bonus}", { bonus: bonus.toLocaleString() }) : say("Star answer: no points lost");
+  }
+  if (name === "SAFETY_NET") return correct ? null : say("Safety net: your streak is safe");
   return null;
 }

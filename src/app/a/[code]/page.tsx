@@ -6,10 +6,10 @@ import { WhileYouWait } from "@/components/WhileYouWait";
 import { WorkBox } from "@/components/WorkBox";
 import { Check, Sprout, Volume2, VolumeX, X } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { GameLook } from "@/components/live/GameLook";
 import { BuildCards, Oasis, ResourceIcon } from "@/components/live/Oasis";
-import { type ArcadeItem, type ArcadeWorld, breakTimeText, builtText, plantedItem, showBreak, waterLabel } from "@/lib/arcade";
+import { type ArcadeItem, type ArcadeWorld, breakTimeText, builtText, plantedItem, showBreak, plantedText, waterLabel } from "@/lib/arcade";
 import { lookBand } from "@/lib/gameLook";
 import { useGameSound } from "@/lib/gameSound";
 import { ActivityRound } from "@/components/ActivityRound";
@@ -43,6 +43,7 @@ import { missingNumbers, needsRecording, stillMissing } from "@/lib/recordingReq
 import { LanguagePicker } from "@/components/LanguagePicker";
 import type { Key } from "@/lib/i18n";
 import { useLocale } from "@/lib/useLocale";
+import { SayProvider, sayIn, useSay } from "@/lib/say";
 
 /** Part run P23: a message in the student's language. */
 type T = (key: Key, vars?: Record<string, string>) => string;
@@ -84,6 +85,7 @@ export default function AssignmentPage() {
   const { code } = useParams<{ code: string }>();
   // Part run P23: the student's language for this screen (kept in this browser), Arabic right to left.
   const { locale, setLocale, t } = useLocale();
+  const say = useMemo(() => sayIn(locale), [locale]);
   const [info, setInfo] = useState<PlayInfo | null>(null);
   const [state, setState] = useState<PlayState | null>(null);
   const [feedback, setFeedback] = useState<(Answered & { chosen: number[] }) | null>(null);
@@ -352,22 +354,23 @@ export default function AssignmentPage() {
   const retry = feedback && (feedback.tryNumber ?? 1) > 1;
   const answerWords = feedback && q && !comesBack && (outcome === "wrong" || outcome === "partial")
     && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks" || pick === "label" || pick === "words" || pick === "hot")
-    ? keyText(q.type, feedback.key, q.choices, rightChoices, q.slider?.step ?? 1) : null;
+    ? keyText(q.type, feedback.key, q.choices, rightChoices, q.slider?.step ?? 1, say) : null;
   // A puzzle is a question like any other in a quiz (Wave 1b); matching and flashcards stay activity rounds.
   const step = q?.type === "CARD" ? "Card" : activity && q?.type !== "PUZZLE" ? "Round" : "Question";
   return (
+    <SayProvider locale={locale}>
     <div className="stage">
       <div className="stage-bar">
         <OwnerBrandMark brand={info?.brand} />
         <span className="spacer" />
         {world && !world.auto && (
-          <span className="status-pill oasis-water" aria-label={waterLabel(world.water, world.game)}>
+          <span className="status-pill oasis-water" aria-label={waterLabel(world.water, world.game, say)}>
             <ResourceIcon game={world.game} />{world.water}
           </span>
         )}
         {world && world.auto && (
-          <span className="status-pill oasis-water" aria-label={builtText(world)}>
-            <Sprout className="inline-icon" aria-hidden="true" />{world.built} of {world.total}
+          <span className="status-pill oasis-water" aria-label={builtText(world, say)}>
+            <Sprout className="inline-icon" aria-hidden="true" />{say("{n} of {total}", { n: world.built, total: world.total })}
           </span>
         )}
         {world && (
@@ -383,25 +386,25 @@ export default function AssignmentPage() {
       </div>
       <main className="stage-main pub-play-main">
         <OfflineBanner where="assignment" />
-        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
         {!info && !error && <LoadingState rows={3} label={t("openingAssignment")} />}
 
         {info && !state && (
           <div className="pin-box stack pub-start">
             <div>
               <LanguagePicker locale={locale} onChange={setLocale} label={t("language")} />
-              <p className="muted">{info.workspaceName} · {t("questionCount", { n: String(info.questions) })}{info.dueAt && <> · {dueText(info.dueAt)}</>}</p>
+              <p className="muted">{info.workspaceName} · {t("questionCount", { n: String(info.questions) })}{info.dueAt && <> · {dueText(info.dueAt, say)}</>}</p>
               <h1 className="pub-start-title">{info.title}</h1>
             </div>
             {info.state === "CLOSED" && <div className="alert alert-warning">{t("closedNote")}</div>}
             {info.state === "NOT_YET" && (
               <div className="alert alert-warning">
-                {t("notYetNote")}{info.opensAt && <> {t("opensNote", { when: whenText(info.opensAt) })}</>}
+                {t("notYetNote")}{info.opensAt && <> {t("opensNote", { when: whenText(info.opensAt, say) })}</>}
               </div>
             )}
             {info.state === "LATE" && (
               <div className="alert alert-warning">
-                {info.dueAt ? t("dueWas", { when: whenText(info.dueAt) }) : null} {t("lateNote")}
+                {info.dueAt ? t("dueWas", { when: whenText(info.dueAt, say) }) : null} {t("lateNote")}
               </div>
             )}
             {info.testMode && (
@@ -454,16 +457,16 @@ export default function AssignmentPage() {
           <GameLook grade={state.arcade.grade} kind="compact" className="oasis-look">
             <section className="stack" aria-labelledby="oasis-break-title">
               <div className="oasis-break-bar">
-                <h2 id="oasis-break-title">{state.finished ? "Last build break" : "Build break"}</h2>
-                <span className="oasis-water"><ResourceIcon game={state.arcade.game} />{waterLabel(state.arcade.water, state.arcade.game)}</span>
-                <span className="oasis-timer" role="timer" aria-live="off">{breakTimeText(secondsLeft)}</span>
+                <h2 id="oasis-break-title">{state.finished ? say("Last build break") : say("Build break")}</h2>
+                <span className="oasis-water"><ResourceIcon game={state.arcade.game} />{waterLabel(state.arcade.water, state.arcade.game, say)}</span>
+                <span className="oasis-timer" role="timer" aria-live="off">{breakTimeText(secondsLeft, say)}</span>
               </div>
               <Oasis world={state.arcade} band={band} variant="break" fresh={fresh} />
-              {buildError && <div className="alert alert-danger" role="alert">{buildError}</div>}
+              {buildError && <div className="alert alert-danger" role="alert">{say.known(buildError)}</div>}
               <BuildCards world={state.arcade} busy={busy} onBuild={build} />
               <div className="row pub-center-row">
                 <button type="button" className="btn btn-primary pub-play-btn" onClick={backToQuestions}>
-                  {state.finished ? t("seeHowYouDid") : "Back to questions"}
+                  {state.finished ? t("seeHowYouDid") : say("Back to questions")}
                 </button>
               </div>
             </section>
@@ -473,7 +476,7 @@ export default function AssignmentPage() {
         {state && q && activity && !inBreak && (
           <>
             <div className="assignment-progress">
-              <span>{t(step === "Card" ? "cardOf" : step === "Round" ? "roundOf" : "questionOf", { n: String(q.index + 1), total: String(q.total) })}{tryText(q.tryNumber) && <span className="chip try-chip">{tryText(q.tryNumber)}</span>}</span>
+              <span>{t(step === "Card" ? "cardOf" : step === "Round" ? "roundOf" : "questionOf", { n: String(q.index + 1), total: String(q.total) })}{tryText(q.tryNumber, say) && <span className="chip try-chip">{tryText(q.tryNumber, say)}</span>}</span>
               <span>{handInMode ? savedText(state, t) : q.type === "CARD" ? t("knownSoFar", { n: String(state.correct) }) : t("pointsSoFar", { n: String(state.score) })}</span>
             </div>
             {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} t={t} />}
@@ -525,7 +528,7 @@ export default function AssignmentPage() {
             <article className="assignment-slide">
               <h1>{q.title}</h1>
               {q.text && <p><MathText text={q.text} /></p>}
-              <SlideMedia picture={q.image} video={q.video} title={q.title ?? "Slide"} />
+              <SlideMedia picture={q.image} video={q.video} title={q.title ?? say("Slide")} />
               <QuestionSound audio={q.audio} />
               <PassageView passage={q.passage} />
             </article>
@@ -540,7 +543,7 @@ export default function AssignmentPage() {
         {state && q && !activity && pick !== "none" && !feedback && !inBreak && (
           <>
             <div className="assignment-progress">
-              <span>{t("questionOf", { n: String(q.index + 1), total: String(q.total) })}{tryText(q.tryNumber) && <span className="chip try-chip">{tryText(q.tryNumber)}</span>}</span>
+              <span>{t("questionOf", { n: String(q.index + 1), total: String(q.total) })}{tryText(q.tryNumber, say) && <span className="chip try-chip">{tryText(q.tryNumber, say)}</span>}</span>
               <span>{handInMode ? savedText(state, t) : rightSoFar(state, t)}</span>
             </div>
             {handInMode && <HandInBar state={state} index={q.index} busy={busy} onGo={goTo} t={t} />}
@@ -553,7 +556,7 @@ export default function AssignmentPage() {
               <PowerUpBar pup={state.powerUpState} busy={busy} onActivate={activatePU} />
             )}
             {/* Gap 10: a clip to watch first, shown above the question. */}
-            {q.video && <SlideMedia video={q.video} title={"Question " + (q.index + 1)} />}
+            {q.video && <SlideMedia video={q.video} title={say("Question {n}", { n: q.index + 1 })} />}
             <PassageView passage={q.passage} />
             {q.visual && <span className="question-visual-big" aria-hidden="true">{q.visual}</span>}
             <div className="question-text-row">
@@ -691,13 +694,13 @@ export default function AssignmentPage() {
                 {t("needRecording", { list: missingNumbers(state, sentRec).join(", ") })}
               </p>
             )}
-            <p className="pub-flush">{handInText(state.total, state.saved)}</p>
+            <p className="pub-flush">{handInText(state.total, state.saved, say)}</p>
             <ol className="hand-in-list">
               {reviewRows(state.total, state.saved).map((row) => (
                 <li key={row.index}>
                   <button type="button" className={"hand-in-row" + (row.saved ? "" : " skipped")} disabled={busy}
                           onClick={() => goTo(row.index)}>
-                    <span>Question {row.index + 1}</span>
+                    <span>{say("Question {n}", { n: row.index + 1 })}</span>
                     <span className={"chip" + (row.saved ? "" : " chip-warn")}>{row.saved ? t("answered") : t("skipped")}</span>
                   </button>
                 </li>
@@ -729,26 +732,24 @@ export default function AssignmentPage() {
                   : <>{t("teacherWillShare")}</>
               ) : state.cards !== undefined
                 ? (state.scored === 0 && state.cards > 0
-                  ? <>You knew {state.cardsKnown} of {state.cards} cards. Go back over the others another time.</>
+                  ? <>{say("You knew {n} of {total} cards. Go back over the others another time.", { n: state.cardsKnown ?? 0, total: state.cards })}</>
                   : state.scored === 0
-                    ? <>{state.score} points</>
-                    : <>{state.correct} of {state.scored} right · {state.score} points
-                      {state.cards > 0 && <> · you knew {state.cardsKnown} of {state.cards} cards</>}</>)
+                    ? <>{say("{n} points", { n: state.score })}</>
+                    : <>{say("{n} of {total} right", { n: state.correct, total: state.scored ?? state.total })} · {say("{n} points", { n: state.score })}
+                      {state.cards > 0 && <> · {say("you knew {n} of {total} cards", { n: state.cardsKnown ?? 0, total: state.cards })}</>}</>)
                 : lastType === "CARD"
-                  ? <>You knew {state.correct} of {state.total} cards. Go back over the others another time.</>
+                  ? <>{say("You knew {n} of {total} cards. Go back over the others another time.", { n: state.correct, total: state.total })}</>
                   : <>{t("partsRight", { right: String(state.correct), parts: String(state.scored ?? state.total) })} · {t("pointsCount", { n: String(state.score) })}</>}
             </div>
             {state.targetCorrect !== undefined && state.targetCorrect !== null
               && (state.rightInTheEnd ?? state.correct) >= state.targetCorrect && (
-              <div className="pub-fb-small">
-                You reached the goal of {state.targetCorrect} right, so that was the end of it.
-              </div>
+              <div className="pub-fb-small">{say("You reached the goal of {targetCorrect} right, so that was the end of it.", { targetCorrect: state.targetCorrect })}</div>
             )}
             {state.attemptsLeft !== undefined && state.attemptsLeft !== null && (
               <div className="pub-fb-small">
                 {state.attemptsLeft > 0
-                  ? <>You can take this assignment {state.attemptsLeft === 1 ? "one more time" : state.attemptsLeft + " more times"}: open the link again when you&apos;re ready.</>
-                  : <>That was your last attempt at this assignment. Your teacher can give you another if you need one.</>}
+                  ? <>{state.attemptsLeft === 1 ? say("You can take this assignment one more time: open the link again when you're ready.") : say("You can take this assignment {n} more times: open the link again when you're ready.", { n: state.attemptsLeft })}</>
+                  : <>{say("That was your last attempt at this assignment. Your teacher can give you another if you need one.")}</>}
               </div>
             )}
             {handed && handed.length > 0 && (
@@ -775,6 +776,7 @@ export default function AssignmentPage() {
         )}
       </main>
     </div>
+    </SayProvider>
   );
 }
 
@@ -831,28 +833,28 @@ function rightSoFar(state: PlayState, t: T): string {
  * only as a picture.
  */
 function ArcadeVerdict({ feedback }: { feedback: Answered }) {
+  const say = useSay();
   const turn = feedback.arcade;
   if (!turn) return null;
   const game = feedback.state.arcade?.game;
-  if (turn.planted) return <div className="pub-fb-note"><Sprout className="inline-icon" aria-hidden="true" /> A {turn.planted.toLowerCase()} {
-    game === "PEARL_DIVE" ? "came up for your pearl boat" : game === "CARAVAN" ? "joined your caravan" : "grew in your oasis"
-  }!</div>;
-  if (turn.earned > 0) return <div className="pub-fb-note"><ResourceIcon game={game} /> +{waterLabel(turn.earned, game)}</div>;
+  if (turn.planted) return <div className="pub-fb-note"><Sprout className="inline-icon" aria-hidden="true" /> {plantedText(turn.planted, game, say)}</div>;
+  if (turn.earned > 0) return <div className="pub-fb-note"><ResourceIcon game={game} /> +{waterLabel(turn.earned, game, say)}</div>;
   return null;
 }
 
 /** L2: per-standard results shown to the student after handing in a practice test. */
 function TestResultsPanel({ results }: { results: TestResultsView }) {
+  const say = useSay();
   const pct = results.total > 0 ? Math.round(results.correct * 100 / results.total) : 0;
   return (
     <div className="test-results-panel">
       <p className="test-results-total">
-        <strong>{results.correct} of {results.total}</strong> right &mdash; {pct}%
+        {say.parts("{score} right — {pct}%", { score: <strong>{say("{n} of {total}", { n: results.correct, total: results.total })}</strong>, pct })}
       </p>
       {results.byStandard.length > 0 && (
-        <table className="test-results-table" aria-label="Results by standard">
+        <table className="test-results-table" aria-label={say("Results by standard")}>
           <thead>
-            <tr><th scope="col">Standard</th><th scope="col">Score</th><th scope="col">Level</th></tr>
+            <tr><th scope="col">{say("Standard")}</th><th scope="col">{say("Score")}</th><th scope="col">{say("Level")}</th></tr>
           </thead>
           <tbody>
             {results.byStandard.map((r) => {
@@ -862,7 +864,7 @@ function TestResultsPanel({ results }: { results: TestResultsView }) {
                 <tr key={r.code}>
                   <td><strong>{r.code}</strong></td>
                   <td>{r.correct}/{r.total} ({rowPct}%)</td>
-                  <td><span className={"chip " + cls}>{text}</span></td>
+                  <td><span className={"chip " + cls}>{say.known(text)}</span></td>
                 </tr>
               );
             })}
@@ -875,9 +877,10 @@ function TestResultsPanel({ results }: { results: TestResultsView }) {
 
 /** A worked solution (Wave 3), folded away until the student opens it: the steps, one per line. */
 function Steps({ steps }: { steps: string }) {
+  const say = useSay();
   return (
     <details className="card steps">
-      <summary>Show the steps</summary>
+      <summary>{say("Show the steps")}</summary>
       <ol className="steps-list">
         {steps.split("\n").map((line) => line.trim()).filter(Boolean).map((line, i) => <li key={i}>{line}</li>)}
       </ol>
@@ -887,10 +890,11 @@ function Steps({ steps }: { steps: string }) {
 
 /** G1a: the row of power-up buttons above the question. Only the available unused ones show; the active one is highlighted. */
 function PowerUpBar({ pup, busy, onActivate }: { pup: PowerUpState; busy: boolean; onActivate: (name: string) => void }) {
+  const say = useSay();
   const visible = pup.available.filter((n: string) => !pup.used.includes(n));
   if (visible.length === 0) return null;
   return (
-    <div className="power-up-bar" role="group" aria-label="Power-ups">
+    <div className="power-up-bar" role="group" aria-label={say("Power-ups")}>
       {visible.map((name: string) => {
         const m = POWER_UP_META[name];
         const isActive = pup.active === name;
@@ -901,10 +905,10 @@ function PowerUpBar({ pup, busy, onActivate }: { pup: PowerUpState; busy: boolea
             className={"power-up-btn" + (isActive ? " power-up-active" : "")}
             disabled={busy || (pup.active !== null && !isActive)}
             aria-pressed={isActive}
-            title={m?.desc}
+            title={m?.desc && say.known(m.desc)}
             onClick={() => !isActive && onActivate(name)}
           >
-            {m?.label ?? name}
+            {m ? say.known(m.label) : name}
           </button>
         );
       })}

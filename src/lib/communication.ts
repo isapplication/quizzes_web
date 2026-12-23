@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /** Emails IS Quiz stored (quiz-docs/docs/communication-plan.md): a person's own, and the platform team's view. */
 
 export type EmailStatus = "PENDING" | "SENT" | "FAILED";
@@ -83,10 +85,10 @@ export interface ConsoleDetail {
 }
 
 /** "240 KB", "3.1 MB". */
-export function fileSize(bytes: number): string {
+export function fileSize(bytes: number, tag?: string): string {
   const mb = bytes / (1024 * 1024);
-  if (mb >= 1) return new Intl.NumberFormat(undefined, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 }).format(mb);
-  return new Intl.NumberFormat(undefined, { style: "unit", unit: "kilobyte", maximumFractionDigits: 0 })
+  if (mb >= 1) return new Intl.NumberFormat(tag, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 }).format(mb);
+  return new Intl.NumberFormat(tag, { style: "unit", unit: "kilobyte", maximumFractionDigits: 0 })
     .format(Math.max(1, Math.round(bytes / 1024)));
 }
 
@@ -105,19 +107,19 @@ export const KIND_LABEL: Record<string, string> = {
 };
 
 /** What a status means, in words: never only a colour. */
-export function statusText(status: EmailStatus, error?: string | null): string {
-  if (status === "PENDING") return "Not emailed: mail is switched off";
-  if (status === "FAILED") return "Couldn't be sent" + (error ? `: ${error}` : "");
-  return "Emailed";
+export function statusText(status: EmailStatus, error?: string | null, say: Say = english): string {
+  if (status === "PENDING") return say("Not emailed: mail is switched off");
+  if (status === "FAILED") return say("Couldn't be sent") + (error ? `: ${error}` : "");
+  return say("Emailed");
 }
 
 export function statusChip(status: EmailStatus): string {
   return status === "SENT" ? "chip chip-ok" : status === "FAILED" ? "chip chip-danger" : "chip chip-warn";
 }
 
-/** "3 Nov, 14:02" in the viewer's own time zone. */
-export function when(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+/** "3 Nov, 14:02" in the viewer's own time zone; {@code tag}: the language the page speaks. */
+export function when(iso: string, tag?: string): string {
+  return new Date(iso).toLocaleString(tag, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 /** A link the reader may open in this app: only this app's own pages. */

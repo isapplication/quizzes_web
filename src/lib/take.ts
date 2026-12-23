@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /**
  * The collect-and-take games (quiz-docs/docs/consent-gated-games-plan.md C3): the words the screens show for Chest
  * Quest, Code Breaker and Gem Rush. The game server decides every number; this file only reads its `take` field, its
@@ -181,50 +183,50 @@ export function afterPick(now: PlayerTake, ack: PickAck): PlayerTake {
 }
 
 /** "25 gold", "1 credit", "3 gems". Gold has no plural; the other two do. */
-export function amount(n: number, unit: TakeUnit): string {
-  const word = unit === "gold" ? "gold" : unit === "credits" ? (n === 1 ? "credit" : "credits") : n === 1 ? "gem" : "gems";
-  return `${n.toLocaleString()} ${word}`;
+export function amount(n: number, unit: TakeUnit, say: Say = english): string {
+  return say(unit === "gold" ? "{n} gold" : unit === "credits" ? (n === 1 ? "{n} credit" : "{n} credits") : n === 1 ? "{n} gem" : "{n} gems",
+    { n: n.toLocaleString() });
 }
 
 /** What a player holds, for the bar at the top of their screen: "120 gold". */
-export function holdingText(t: PlayerTake): string {
-  return amount(t.holding, t.unit);
+export function holdingText(t: PlayerTake, say: Say = english): string {
+  return amount(t.holding, t.unit, say);
 }
 
 /** The heading over a waiting pick. */
-export function pickPrompt(game: TakeGame): string {
-  return game === "CHEST_QUEST" ? "Pick a chest" : game === "CODE_BREAKER" ? "Guess the code" : "Make your choice";
+export function pickPrompt(game: TakeGame, say: Say = english): string {
+  return game === "CHEST_QUEST" ? say("Pick a chest") : game === "CODE_BREAKER" ? say("Guess the code") : say("Make your choice");
 }
 
 /** The three buttons of a waiting pick: their name, and one line saying what pressing it does. */
-export function pickOptions(game: TakeGame): { label: string; text: string }[] {
+export function pickOptions(game: TakeGame, say: Say = english): { label: string; text: string }[] {
   if (game === "CHEST_QUEST") {
-    return [1, 2, 3].map((n) => ({ label: "Chest " + n, text: "Open it and see" }));
+    return [1, 2, 3].map((n) => ({ label: say("Chest {n}", { n }), text: say("Open it and see") }));
   }
   if (game === "CODE_BREAKER") {
-    return [1, 2, 3].map((n) => ({ label: "Code " + n, text: "One of the three is right" }));
+    return [1, 2, 3].map((n) => ({ label: say("Code {n}", { n }), text: say("One of the three is right") }));
   }
   return [
-    { label: "Collect", text: "25 gems" },
-    { label: "Shield", text: "10 gems, and the next take passes you by" },
-    { label: "Take", text: "A little from the whole class" },
+    { label: say("Collect"), text: "25 gems" },
+    { label: say("Shield"), text: "10 gems, and the next take passes you by" },
+    { label: say("Take"), text: say("A little from the whole class") },
   ];
 }
 
 /** What one chest or code held, short, for the reveal under each button. */
-export function kindLabel(kind: PickKind): string {
+export function kindLabel(kind: PickKind, say: Say = english): string {
   switch (kind) {
-    case "GOLD_SMALL": return "A little gold";
-    case "GOLD_MEDIUM": return "A good pile of gold";
-    case "GOLD_LARGE": return "A big pile of gold";
-    case "DOUBLE": return "A double";
-    case "TAKE_SMALL": return "A small take";
-    case "TAKE_BIG": return "A big take";
-    case "CRACKED": return "The right code";
-    case "LOCKED": return "Not the code";
-    case "COLLECT": return "Collect";
-    case "SHIELD": return "Shield";
-    case "TAKE": return "A take";
+    case "GOLD_SMALL": return say("A little gold");
+    case "GOLD_MEDIUM": return say("A good pile of gold");
+    case "GOLD_LARGE": return say("A big pile of gold");
+    case "DOUBLE": return say("A double");
+    case "TAKE_SMALL": return say("A small take");
+    case "TAKE_BIG": return say("A big take");
+    case "CRACKED": return say("The right code");
+    case "LOCKED": return say("Not the code");
+    case "COLLECT": return say("Collect");
+    case "SHIELD": return say("Shield");
+    case "TAKE": return say("A take");
   }
 }
 
@@ -232,60 +234,60 @@ export function kindLabel(kind: PickKind): string {
  * What a pick gave, in one line for the student who made it. A take says "from the class" and nothing more: the
  * server tells nobody whom it reached, and each of them gave only a little.
  */
-export function pickGave(kind: PickKind, gained: number, unit: TakeUnit): string {
-  const got = amount(gained, unit);
+export function pickGave(kind: PickKind, gained: number, unit: TakeUnit, say: Say = english): string {
+  const got = amount(gained, unit, say);
   switch (kind) {
     case "GOLD_SMALL":
     case "GOLD_MEDIUM":
-    case "GOLD_LARGE": return `A chest of ${got}!`;
-    case "DOUBLE": return `A double: ${got} more`;
-    case "TAKE_SMALL": return `A small take: ${got} from the class`;
-    case "TAKE_BIG": return `A big take: ${got} from the class`;
-    case "CRACKED": return `That was the code: ${got} from the class`;
-    case "LOCKED": return "Not the code this time. Nothing lost: what you hold is yours.";
-    case "COLLECT": return `You collected ${got}`;
-    case "SHIELD": return `Shield up, and ${got}. The next take passes you by.`;
-    case "TAKE": return `A take: ${got} from the class`;
+    case "GOLD_LARGE": return say("A chest of {got}!", { got });
+    case "DOUBLE": return say("A double: {got} more", { got });
+    case "TAKE_SMALL": return say("A small take: {got} from the class", { got });
+    case "TAKE_BIG": return say("A big take: {got} from the class", { got });
+    case "CRACKED": return say("That was the code: {got} from the class", { got });
+    case "LOCKED": return say("Not the code this time. Nothing lost: what you hold is yours.");
+    case "COLLECT": return say("You collected {got}", { got });
+    case "SHIELD": return say("Shield up, and {got}. The next take passes you by.", { got });
+    case "TAKE": return say("A take: {got} from the class", { got });
   }
 }
 
 /** A pick the student left, which opened itself when the class moved on (C3.4). A slow student loses nothing. */
-export function openedItself(game: TakeGame, last: LastPick, unit: TakeUnit): string {
-  const what = game === "CHEST_QUEST" ? "Your chest opened by itself" : game === "CODE_BREAKER" ? "Your guess was made for you"
-    : "Your gems were collected for you";
-  return last.gained > 0 ? `${what}: ${amount(last.gained, unit)}` : `${what}. Nothing lost.`;
+export function openedItself(game: TakeGame, last: LastPick, unit: TakeUnit, say: Say = english): string {
+  const what = game === "CHEST_QUEST" ? say("Your chest opened by itself") : game === "CODE_BREAKER" ? say("Your guess was made for you")
+    : say("Your gems were collected for you");
+  return last.gained > 0 ? `${what}: ${amount(last.gained, unit, say)}` : `${what}. ${say("Nothing lost.")}`;
 }
 
 /** What the other two held, once the student has picked; null when the server revealed nothing (Gem Rush). */
-export function revealText(game: TakeGame, ack: PickAck): string | null {
+export function revealText(game: TakeGame, ack: PickAck, say: Say = english): string | null {
   if (!ack.reveal) return null;
   if (game === "CODE_BREAKER") {
     const right = ack.reveal.indexOf("CRACKED");
     if (right < 0) return null;
-    return right === ack.choice ? null : `The code was number ${right + 1}.`;
+    return right === ack.choice ? null : say("The code was number {n}.", { n: right + 1 });
   }
-  const others = ack.reveal.filter((_, i) => i !== ack.choice).map((k) => kindLabel(k).toLowerCase());
-  return others.length === 2 ? `The other two held ${others[0]} and ${others[1]}.` : null;
+  const others = ack.reveal.filter((_, i) => i !== ack.choice).map((k) => (say.tag ? kindLabel(k, say) : kindLabel(k).toLowerCase()));
+  return others.length === 2 ? say("The other two held {a} and {b}.", { a: others[0], b: others[1] }) : null;
 }
 
 /**
  * The one quiet line a device shows when the class's takes reached it. It says how much, and never who: nobody knows
  * that, the server included in what it sends.
  */
-export function givenLine(t: PlayerTake): string | null {
-  return t.given > 0 ? `The class's takes collected ${amount(t.given, t.unit)} from you.` : null;
+export function givenLine(t: PlayerTake, say: Say = english): string | null {
+  return t.given > 0 ? say("The class's takes collected {got} from you.", { got: amount(t.given, t.unit, say) }) : null;
 }
 
 /** The shield mark's words in Gem Rush. */
-export function shieldText(t: PlayerTake): string | null {
-  return t.game === "GEM_RUSH" && t.shield ? "Shield up" : null;
+export function shieldText(t: PlayerTake, say: Say = english): string | null {
+  return t.game === "GEM_RUSH" && t.shield ? say("Shield up") : null;
 }
 
 /** "Chest Quest · every right answer opens a chest of gold" (lobby). */
-export function takeLobbyLine(game: TakeGame): string {
-  return game === "CHEST_QUEST" ? "Chest Quest · every right answer opens a chest of gold"
-    : game === "CODE_BREAKER" ? "Code Breaker · every right answer earns credits and a guess at the code"
-    : "Gem Rush · every right answer is a choice: collect, shield or take";
+export function takeLobbyLine(game: TakeGame, say: Say = english): string {
+  return game === "CHEST_QUEST" ? say("Chest Quest · every right answer opens a chest of gold")
+    : game === "CODE_BREAKER" ? say("Code Breaker · every right answer earns credits and a guess at the code")
+    : say("Gem Rush · every right answer is a choice: collect, shield or take");
 }
 
 /** How many picks this round has in all. */

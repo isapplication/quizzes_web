@@ -5,6 +5,7 @@
  */
 import type { QuestionAudio } from "./media";
 import { type MediaRef, type Passage, type SlideVideo, passageProblem, videoProblem } from "./media";
+import { english, type Say } from "./say";
 
 export type QType = "QUIZ" | "TRUE_FALSE" | "MULTI_SELECT" | "POLL" | "TYPE_ANSWER" | "SLIDER" | "PUZZLE" | "CATEGORISE" | "SLIDE"
   | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM" | "FILL_BLANKS" | "LABEL_DIAGRAM"
@@ -866,13 +867,14 @@ export interface AnswerKey {
 
 /** The right answer in words, for the player's result and the host's results: "7.5 m (± 0.5)", "Seed → Sprout → Tree". */
 export function keyText(qtype: QType | string, key: AnswerKey | null | undefined, choices: string[], correctIndexes: number[],
-                        step = 1): string | null {
+                        step = 1, say: Say = english): string | null {
+  const or = say.tag ? " / " : " or ";
   switch (qtype) {
     case "POLL":
     case "SLIDE":
       return null;
     case "TYPE_ANSWER":
-      return key?.accept?.length ? key.accept.join(" or ") : null;
+      return key?.accept?.length ? key.accept.join(or) : null;
     case "SLIDER": {
       if (key?.answer === undefined || key.answer === null) return null;
       const tol = key.tol ?? 0;
@@ -884,7 +886,7 @@ export function keyText(qtype: QType | string, key: AnswerKey | null | undefined
     case "FILL_BLANKS":
     case "DRAG_WORDS":
       if (!key?.blanks?.length) return null;
-      return key.blanks.map((gap, i) => (key.blanks!.length > 1 ? `${i + 1}: ` : "") + gap.join(" or ")).join(" · ");
+      return key.blanks.map((gap, i) => (key.blanks!.length > 1 ? `${i + 1}: ` : "") + gap.join(or)).join(" · ");
     case "LABEL_DIAGRAM":
       return key?.labels?.length ? key.labels.map((l, i) => `${i + 1} ${l.text}`).join(" · ") : null;
     case "CATEGORISE":

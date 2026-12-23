@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /**
  * Arcade, the solo game played in assignments (arcade-plan.md, A1–A16), first theme Oasis: right answers earn water,
  * and build breaks every few answers let a student spend it on their own oasis. The server decides everything (A8);
@@ -75,20 +77,40 @@ export function gameCardText(breakEvery: number, game: Game = "OASIS"): string {
 }
 
 /** A build card's line: "Palm tree · 20 water · +1 per right answer". */
-export function itemCardText(i: Pick<ArcadeItem, "name" | "cost" | "bonus">, game: Game = "OASIS"): string {
-  return i.name + " · " + i.cost + " " + wordsOf(game).resource + " · +" + i.bonus + " per right answer";
+export function itemCardText(i: Pick<ArcadeItem, "name" | "cost" | "bonus">, game: Game = "OASIS", say: Say = english): string {
+  return say("{name} · {cost} · +{bonus} per right answer", { name: say.known(i.name), cost: waterLabel(i.cost, game, say), bonus: i.bonus });
 }
 
 /** What a card says it can do now: built, build it, or how much more water it needs (never shown by colour alone). */
-export function itemStatus(i: ArcadeItem, game: Game = "OASIS"): { can: boolean; text: string } {
-  if (i.built) return { can: false, text: "Built" };
-  if (i.need > 0) return { can: false, text: "Need " + i.need + " more " + wordsOf(game).resource };
-  return { can: true, text: "Build" };
+export function itemStatus(i: ArcadeItem, game: Game = "OASIS", say: Say = english): { can: boolean; text: string } {
+  if (i.built) return { can: false, text: say("Built") };
+  if (i.need > 0) return { can: false, text: say(forGame(NEED, game), { n: i.need }) };
+  return { can: true, text: say("Build") };
+}
+
+/** The phrase for this game; an assignment without one reads as the oasis. */
+const forGame = <A, B, C>(t: { OASIS: A; PEARL_DIVE: B; CARAVAN: C }, game: Game | null | undefined): A | B | C =>
+  t[!game || game === "NONE" ? "OASIS" : game];
+const NEED = { OASIS: "Need {n} more water", PEARL_DIVE: "Need {n} more pearls", CARAVAN: "Need {n} more supplies" } as const;
+const HAVE = { OASIS: "{n} water", PEARL_DIVE: "{n} pearls", CARAVAN: "{n} supplies" } as const;
+const GREW = { OASIS: "Your oasis grew {n} of {total}", PEARL_DIVE: "Your pearl boat grew {n} of {total}", CARAVAN: "Your caravan grew {n} of {total}" } as const;
+const STANDS = { OASIS: "Your oasis: {n} of {total} built", PEARL_DIVE: "Your pearl boat: {n} of {total} built", CARAVAN: "Your caravan: {n} of {total} built" } as const;
+const PLANTED = { OASIS: "A {item} grew in your oasis!", PEARL_DIVE: "A {item} came up for your pearl boat!", CARAVAN: "A {item} joined your caravan!" } as const;
+
+/** What a picture of the world is: "Your oasis: 6 of 8 built. Palm tree, Pool". */
+export function worldLabel(w: Pick<ArcadeWorld, "built" | "total" | "items"> & { game?: Game }, say: Say = english): string {
+  return say(forGame(STANDS, w.game), { n: w.built, total: w.total })
+    + (w.built > 0 ? ". " + w.items.filter((i) => i.built).map((i) => say.known(i.name)).join(", ") : "");
+}
+
+/** "A palm tree grew in your oasis!": what a K–2 answer planted. */
+export function plantedText(planted: string, game: Game | null | undefined, say: Say = english): string {
+  return say(forGame(PLANTED, game), { item: say.tag ? say.known(planted) : planted.toLowerCase() });
 }
 
 /** "You built 6 of 8" (or "Your oasis grew 6 of 8" on K–2, where it grows by itself). */
-export function builtText(w: Pick<ArcadeWorld, "built" | "total" | "auto"> & { game?: Game }): string {
-  return (w.auto ? "Your " + wordsOf(w.game).world + " grew " : "You built ") + w.built + " of " + w.total;
+export function builtText(w: Pick<ArcadeWorld, "built" | "total" | "auto"> & { game?: Game }, say: Say = english): string {
+  return say(w.auto ? forGame(GREW, w.game) : "You built {n} of {total}", { n: w.built, total: w.total });
 }
 
 /** The teacher's report line: "Oasis: 6 of 8 built". */
@@ -97,13 +119,13 @@ export function reportText(built: number | null | undefined, total = 8, game: Ga
 }
 
 /** The water counter's words for screen readers. */
-export function waterLabel(water: number, game: Game = "OASIS"): string {
-  return water + " " + wordsOf(game).resource;
+export function waterLabel(water: number, game: Game = "OASIS", say: Say = english): string {
+  return say(forGame(HAVE, game), { n: water });
 }
 
 /** The countdown's words: "18 seconds left to build" (one second, singular). */
-export function breakTimeText(seconds: number): string {
-  return seconds + (seconds === 1 ? " second" : " seconds") + " left to build";
+export function breakTimeText(seconds: number, say: Say = english): string {
+  return say(seconds === 1 ? "{n} second left to build" : "{n} seconds left to build", { n: seconds });
 }
 
 /** The item a K–2 answer planted, by the name the server sent. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, type ReactNode, useContext, useMemo } from "react";
+import { createContext, Fragment, type ReactNode, useContext, useMemo } from "react";
 import type { Locale } from "./i18n";
 import { PHRASES } from "./phrases";
 
@@ -12,6 +12,8 @@ export interface Say {
   (phrase: Phrase, vars?: Vars): string;
   /** Words that came from the API: said in the reader's language when we know them, else as they came. */
   known(text: string): string;
+  /** A sentence with elements in it: {@code say.parts("Press {key} to join.", { key: <kbd>Enter</kbd> })}. */
+  parts(phrase: Phrase, vars: Record<string, ReactNode>): ReactNode;
   /** The language tag for dates and numbers; undefined in English, so the browser's own style is kept. */
   tag: string | undefined;
 }
@@ -23,6 +25,8 @@ const TAG: Partial<Record<Locale, string>> = { fr: "fr", zh: "zh-CN", pt: "pt-BR
 const FILLED: Phrase[] = [
   "A league needs at least {classes} classes of grade {grade} with {n} or more students each.",
   "This class has fewer than {n} students, so it is not in the league.",
+  "Your last answer was wrong, so you sit this one out for a moment. You can answer in {n} second.",
+  "Your last answer was wrong, so you sit this one out for a moment. You can answer in {n} seconds.",
 ];
 
 const fill = (text: string, vars?: Vars) =>
@@ -40,7 +44,11 @@ export function sayIn(locale: Locale): Say {
     }
     return text;
   };
-  return Object.assign(say, { known, tag: TAG[locale] });
+  const parts = (phrase: Phrase, vars: Record<string, ReactNode>) => say(phrase).split(/(\{\w+\})/).map((bit, i) => {
+    const name = /^\{(\w+)\}$/.exec(bit)?.[1];
+    return <Fragment key={i}>{name !== undefined && Object.hasOwn(vars, name) ? vars[name] : bit}</Fragment>;
+  });
+  return Object.assign(say, { known, parts, tag: TAG[locale] });
 }
 
 export const english: Say = sayIn("en");

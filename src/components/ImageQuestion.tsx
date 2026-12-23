@@ -3,6 +3,7 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { PICTURE_REMOVED } from "@/lib/media";
 import { insideArea, LIMITS, type PinArea, type QuestionImage, revealStep } from "@/lib/questionTypes";
+import { useSay } from "@/lib/say";
 import { middleSpot, nudge } from "@/lib/keyNudge";
 
 /**
@@ -52,6 +53,7 @@ export function QuestionImageView({ image, reveal = false, openedAt = 0, closesA
   serverNow?: () => number;
   closed?: boolean;
 }) {
+  const say = useSay();
   const live = reveal && !closed && !!serverNow;
   const [step, setStep] = useState(() => (live && serverNow ? revealStep(openedAt, closesAt, serverNow()) : 5));
   useEffect(() => {
@@ -75,7 +77,7 @@ export function QuestionImageView({ image, reveal = false, openedAt = 0, closesA
           </div>
         )}
       </ImageBox>
-      {live && step < 5 && <figcaption className="qimg-note">The picture uncovers bit by bit: {step} of 5 parts shown.</figcaption>}
+      {live && step < 5 && <figcaption className="qimg-note">{say("The picture uncovers bit by bit: {step} of 5 parts shown.", { step })}</figcaption>}
     </figure>
   );
 }
@@ -84,13 +86,14 @@ export function QuestionImageView({ image, reveal = false, openedAt = 0, closesA
  * Pin answer and drop pin: tap the image to place a pin, drag the pin to move it, or move it with the arrow keys (Shift
  * for big steps), then Submit. The pin is a button, so it is reachable from the keyboard and named for screen readers.
  */
-export function PinForm({ image, onSubmit, busy = false, variant, submitLabel = "Submit my pin" }: {
+export function PinForm({ image, onSubmit, busy = false, variant, submitLabel }: {
   image: QuestionImage;
   onSubmit: (point: { x: number; y: number }) => void;
   busy?: boolean;
   variant: Variant;
   submitLabel?: string;
 }) {
+  const say = useSay();
   const id = useId();
   const box = useRef<HTMLDivElement | null>(null);
   const [pin, setPin] = useState<{ x: number; y: number } | null>(null);
@@ -123,9 +126,7 @@ export function PinForm({ image, onSubmit, busy = false, variant, submitLabel = 
   return (
     <form className={variant === "game" ? "gl-form gl-card gl-pin-form" : "activity-panel stack pin-form"}
           onSubmit={(e) => { e.preventDefault(); if (pin) onSubmit(pin); }}>
-      <p id={id + "-how"} className="hint" style={{ margin: 0 }}>
-        Tap the picture to place your pin. Drag it, or use the arrow keys, to move it.
-      </p>
+      <p id={id + "-how"} className="hint" style={{ margin: 0 }}>{say("Tap the picture to place your pin. Drag it, or use the arrow keys, to move it.")}</p>
       <div ref={box} className="qimg-target" onClick={(e) => {
         if (busy || (e.target as HTMLElement).closest("button")) return;
         const p = at(e);
@@ -134,18 +135,16 @@ export function PinForm({ image, onSubmit, busy = false, variant, submitLabel = 
         <ImageBox image={image}>
           {pin ? (
             <button type="button" className={"qimg-pin" + (dragging ? " dragging" : "")} style={{ left: pin.x * 100 + "%", top: pin.y * 100 + "%" }}
-                    aria-label={`Your pin, ${pct(pin.x)}% across and ${pct(pin.y)}% down. Arrow keys move it.`}
+                    aria-label={say("Your pin, {x}% across and {y}% down. Arrow keys move it.", { x: pct(pin.x), y: pct(pin.y) })}
                     aria-describedby={id + "-how"} onPointerDown={onPinDown} onPointerMove={onPinMove}
                     onLostPointerCapture={() => setDragging(false)} onKeyDown={onPinKey} disabled={busy} />
           ) : (
-            <button type="button" className="qimg-place" onClick={() => setPin({ x: 0.5, y: 0.5 })}>
-              Place a pin in the middle
-            </button>
+            <button type="button" className="qimg-place" onClick={() => setPin({ x: 0.5, y: 0.5 })}>{say("Place a pin in the middle")}</button>
           )}
         </ImageBox>
       </div>
       <button type="submit" className={submitClass(variant)} disabled={busy || !pin}>
-        {busy ? "Sending…" : pin ? submitLabel : "Place your pin first"}
+        {busy ? say("Sending…") : pin ? submitLabel ?? say("Submit my pin") : say("Place your pin first")}
       </button>
     </form>
   );

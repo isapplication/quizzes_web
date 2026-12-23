@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /**
  * Build Together (quiz-docs/docs/build-together-plan.md): the words and sizes the screens show for a team's
  * blocks, the class goal and the badges. The game server decides every block; this file only reads its `build` field
@@ -69,7 +71,7 @@ export function parseBuild(raw: unknown): BuildState | null {
   };
 }
 
-const blocks = (n: number) => `${n.toLocaleString()} ${n === 1 ? "block" : "blocks"}`;
+export const blocks = (n: number, say: Say = english) => say(n === 1 ? "{n} block" : "{n} blocks", { n: n.toLocaleString() });
 
 /** Blocks the class still needs to reach its goal. */
 export function toGo(b: BuildState): number {
@@ -77,8 +79,8 @@ export function toGo(b: BuildState): number {
 }
 
 /** "Falcons, 23 blocks": every building's label, so colour is never the only cue (B10). */
-export function buildingLabel(t: BuildTeam): string {
-  return `${t.name}, ${blocks(t.total)}`;
+export function buildingLabel(t: BuildTeam, say: Say = english): string {
+  return `${t.name}, ${blocks(t.total, say)}`;
 }
 
 /** The classroom screen's line after a question: "+31 blocks this round · 17 to go" (plan section 3). */
@@ -102,26 +104,26 @@ export function progressText(b: BuildState): string {
 }
 
 /** The class outcome at the end (B7): "Your class reached the goal!" or "So close: 42 of 48 blocks". */
-export function goalOutcome(b: BuildState): string {
-  return b.reached ? "Your class reached the goal!" : `So close: ${b.classTotal.toLocaleString()} of ${blocks(b.goal)}`;
+export function goalOutcome(b: BuildState, say: Say = english): string {
+  return b.reached ? say("Your class reached the goal!") : say("So close: {n} of {goal}", { n: b.classTotal.toLocaleString(), goal: blocks(b.goal, say) });
 }
 
 /** A player's line after a question: "Your team added 7 blocks" (no blocks: a kind word, never a loss). */
-export function teamAddedText(b: BuildState, team: number): string | null {
+export function teamAddedText(b: BuildState, team: number, say: Say = english): string | null {
   const mine = b.teams.find((t) => t.team === team);
   if (!mine || !b.scored) return null;
-  return mine.added > 0 ? `Your team added ${blocks(mine.added)}` : "No new blocks this time: your building stays as tall";
+  return mine.added > 0 ? say("Your team added {blocks}", { blocks: blocks(mine.added, say) }) : say("No new blocks this time: your building stays as tall");
 }
 
 /** What a badge says about the team, for the podium and the phone. */
-export function badgeText(badge: BuildBadge | undefined): string {
+export function badgeText(badge: BuildBadge | undefined, say: Say = english): string {
   switch (badge) {
-    case "TALLEST": return "the most blocks of any team";
-    case "MOST_ACCURATE": return "the most right answers for the answers given";
-    case "NEVER_MISSED": return "a block on every question";
-    case "BEST_COMEBACK": return "the most blocks in the second half";
-    case "TEAM_SPIRIT": return "the most team members answering";
-    default: return "kept building to the end";
+    case "TALLEST": return say("the most blocks of any team");
+    case "MOST_ACCURATE": return say("the most right answers for the answers given");
+    case "NEVER_MISSED": return say("a block on every question");
+    case "BEST_COMEBACK": return say("the most blocks in the second half");
+    case "TEAM_SPIRIT": return say("the most team members answering");
+    default: return say("kept building to the end");
   }
 }
 
@@ -188,9 +190,9 @@ export function vaultLocksOpen(b: BuildState): number {
 }
 
 /** "4 of 10 locks open": what the vault says in words, so the picture is never the only cue. */
-export function vaultText(b: BuildState): string {
+export function vaultText(b: BuildState, say: Say = english): string {
   const open = vaultLocksOpen(b);
-  return b.reached ? "The vault is open! The whole class escaped." : `${open} of ${VAULT_LOCKS} locks open · ${toGo(b).toLocaleString()} to go`;
+  return b.reached ? say("The vault is open! The whole class escaped.") : say("{n} of {total} locks open · {left} to go", { n: open, total: VAULT_LOCKS, left: toGo(b).toLocaleString() });
 }
 
 /** Team climb (gap 46): how far up the mountain a team is, 0 to 100, against the summit (the class goal share a team could reach). */
@@ -200,8 +202,8 @@ export function climbPercent(total: number, b: BuildState): number {
 }
 
 /** "Falcons are 40% of the way up": every trail's label, so colour and position are never the only cue. */
-export function climbLabel(t: BuildTeam, b: BuildState): string {
-  return `${t.name} are ${climbPercent(t.total, b)}% of the way up`;
+export function climbLabel(t: BuildTeam, b: BuildState, say: Say = english): string {
+  return say("{team} are {n}% of the way up", { team: t.name, n: climbPercent(t.total, b) });
 }
 
 /** Build and invest (gap 47): a team's coins, one coin per block, and its stall's size from 1 (a table) to 4 (a shop). */
@@ -210,11 +212,11 @@ export function stallSize(total: number): 1 | 2 | 3 | 4 {
   return t >= 40 ? 4 : t >= 20 ? 3 : t >= 8 ? 2 : 1;
 }
 
-const STALLS = ["a table", "a cart", "a stall", "a shop"];
+const STALLS = ["a table", "a cart", "a stall", "a shop"] as const;
 
 /** "Owls: 24 coins, a stall": the words for each team's market, so the picture is never the only cue. */
-export function stallLabel(t: BuildTeam): string {
-  return `${t.name}: ${t.total.toLocaleString()} ${t.total === 1 ? "coin" : "coins"}, ${STALLS[stallSize(t.total) - 1]}`;
+export function stallLabel(t: BuildTeam, say: Say = english): string {
+  return `${t.name}: ${say(t.total === 1 ? "{n} coin" : "{n} coins", { n: t.total.toLocaleString() })}, ${say(STALLS[stallSize(t.total) - 1])}`;
 }
 
 /** Tower defence (gap 48): the wall has ten towers; the share of the class goal reached raises that many. */
@@ -225,8 +227,8 @@ export function towersUp(b: BuildState): number {
   return Math.min(WALL_TOWERS, Math.floor((Math.max(0, b.classTotal) / b.goal) * WALL_TOWERS));
 }
 
-export function towerText(b: BuildState): string {
-  return b.reached ? "The wall is complete: the gate is safe!" : `${towersUp(b)} of ${WALL_TOWERS} towers up · ${toGo(b).toLocaleString()} to go`;
+export function towerText(b: BuildState, say: Say = english): string {
+  return b.reached ? say("The wall is complete: the gate is safe!") : say("{n} of {total} towers up · {left} to go", { n: towersUp(b), total: WALL_TOWERS, left: toGo(b).toLocaleString() });
 }
 
 /*
@@ -279,13 +281,13 @@ export function stepsDone(b: BuildState): number {
 
 const noun = (n: number, w: [string, string]): string => (n === 1 ? w[0] : w[1]);
 
-export function stepText(theme: StepTheme, b: BuildState): string {
+export function stepText(theme: StepTheme, b: BuildState, say: Say = english): string {
   const look = STEP_THEMES[theme];
-  if (b.reached) return look.done;
+  if (b.reached) return say.known(look.done);
   const n = stepsDone(b);
-  return `${n} of ${STEPS} ${look.step[1]} done · ${toGo(b).toLocaleString()} to go`;
+  return say("{n} of {total} {steps} done · {left} to go", { n, total: STEPS, steps: say.known(look.step[1]), left: toGo(b).toLocaleString() });
 }
 
-export function stepTeamText(theme: StepTheme, t: BuildTeam): string {
-  return `${t.total.toLocaleString()} ${noun(t.total, STEP_THEMES[theme].unit)}`;
+export function stepTeamText(theme: StepTheme, t: BuildTeam, say: Say = english): string {
+  return `${t.total.toLocaleString()} ${say.known(noun(t.total, STEP_THEMES[theme].unit))}`;
 }

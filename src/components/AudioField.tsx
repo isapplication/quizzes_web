@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { FloatingInput } from "@/components/ui/FloatingField";
 import { ApiError } from "@/lib/api";
+import { useSay } from "@/lib/say";
 import { AUDIO, audioProblem, type QuestionAudio, uploadAudio } from "@/lib/media";
 
 /**
@@ -87,10 +88,11 @@ export function AudioField({ value, onChange }: {
  * friendly), with what the clip is in words. Nothing plays until the student presses play. A removed clip says so.
  */
 export function QuestionSound({ audio, dark = false }: { audio: QuestionAudio | null | undefined; dark?: boolean }) {
+  const say = useSay();
   if (!audio) return null;
   const label = audio.label?.trim() || "Listen to the question's sound clip";
   if (audio.removed || !audio.url) {
-    return <p className={"question-sound-gone" + (dark ? " dark" : "")}>This question&apos;s sound clip was removed.</p>;
+    return <p className={"question-sound-gone" + (dark ? " dark" : "")}>{say("This question's sound clip was removed.")}</p>;
   }
   return (
     <figure className={"question-sound" + (dark ? " dark" : "")}>

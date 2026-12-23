@@ -4,6 +4,7 @@ import { type DragEvent, useId, useRef, useState } from "react";
 import { MathText } from "@/components/MathText";
 import { bankOf, clearGap, filledCount, noneFilled, placeWord } from "@/lib/dragWords";
 import { LIMITS, sentenceParts } from "@/lib/questionTypes";
+import { useSay } from "@/lib/say";
 
 /**
  * Gap 8, drag words: the teacher's words for each gap and the extra words, and the player's form (put words from the
@@ -27,6 +28,7 @@ export function DragWordsForm({ passage, data, onSubmit, busy = false, variant }
   busy?: boolean;
   variant: Variant;
 }) {
+  const say = useSay();
   const id = useId();
   const parts = sentenceParts(passage);
   const count = Math.max(0, Math.min(data.count, parts.length - 1));
@@ -37,33 +39,34 @@ export function DragWordsForm({ passage, data, onSubmit, busy = false, variant }
   const bank = bankOf(data.words, filled);
   const done = filledCount(filled);
 
-  function say(text: string) {
+  function announce(text: string) {
     // Cleared first, so the same words twice in a row are still read out.
     setSaid("");
     window.setTimeout(() => setSaid(text), 50);
   }
   function chooseWord(word: string) {
     if (busy) return;
-    if (chosen === word) { setChosen(null); say(word + " put down."); return; }
+    if (chosen === word) { setChosen(null); announce(say("{word} put down.", { word })); return; }
     setChosen(word);
-    say(word + " chosen. Now choose its gap.");
+    announce(say("{word} chosen. Now choose its gap.", { word }));
   }
   function chooseGap(gap: number) {
     if (busy) return;
     const there = filled[gap];
     if (chosen === null) {
-      if (!there) { say(`Gap ${gap + 1} is empty. Choose a word first.`); return; }
+      if (!there) { announce(say("Gap {n} is empty. Choose a word first.", { n: gap + 1 })); return; }
       setChosen(there);
-      say(`${there} picked up from gap ${gap + 1}. Choose another gap, or gap ${gap + 1} again to send it back.`);
+      announce(say("{word} picked up from gap {n}. Choose another gap, or gap {n} again to send it back.", { word: there, n: gap + 1 }));
       return;
     }
     if (there === chosen) {
       setFilled(clearGap(filled, gap));
-      say(`${chosen} sent back to the list.`);
+      announce(say("{word} sent back to the list.", { word: chosen }));
     } else {
       const from = filled.indexOf(chosen);
       setFilled(placeWord(filled, gap, chosen));
-      say(`${chosen} in gap ${gap + 1}.` + (there ? (from >= 0 ? ` ${there} moved to gap ${from + 1}.` : ` ${there} back in the list.`) : ""));
+      announce(say("{word} in gap {n}.", { word: chosen, n: gap + 1 })
+        + (there ? " " + (from >= 0 ? say("{word} moved to gap {n}.", { word: there, n: from + 1 }) : say("{word} back in the list.", { word: there })) : ""));
     }
     setChosen(null);
   }
@@ -75,16 +78,14 @@ export function DragWordsForm({ passage, data, onSubmit, busy = false, variant }
     const there = filled[gap];
     setFilled(placeWord(filled, gap, word));
     setChosen(null);
-    say(`${word} in gap ${gap + 1}.` + (there && there !== word ? ` ${there} back in the list.` : ""));
+    announce(say("{word} in gap {n}.", { word, n: gap + 1 }) + (there && there !== word ? " " + say("{word} back in the list.", { word: there }) : ""));
   }
 
   return (
     <form className={variant === "game" ? "gl-form gl-card gl-answer-form dw-form" : "activity-panel stack dw-form"}
           aria-describedby={id + "-how"}
           onSubmit={(e) => { e.preventDefault(); if (done > 0) onSubmit(filled); }}>
-      <p id={id + "-how"} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>
-        Choose a word, then the gap it goes in.
-      </p>
+      <p id={id + "-how"} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>{say("Choose a word, then the gap it goes in.")}</p>
       <p className="blanks-sentence dw-passage">
         {parts.map((part, i) => (
           <span key={i}>
@@ -92,7 +93,7 @@ export function DragWordsForm({ passage, data, onSubmit, busy = false, variant }
             {i < count && (
               <button type="button" disabled={busy}
                       className={"dw-gap" + (filled[i] ? " filled" : "") + (chosen !== null ? " target" : "") + (filled[i] && filled[i] === chosen ? " chosen" : "")}
-                      aria-label={`Gap ${i + 1}: ${filled[i] || "empty"}`}
+                      aria-label={say("Gap {n}: {word}", { n: i + 1, word: filled[i] || say("empty") })}
                       onClick={() => chooseGap(i)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e, i)}>
                 {filled[i] || <span className="dw-gap-num" aria-hidden="true">{i + 1}</span>}
               </button>
@@ -101,7 +102,7 @@ export function DragWordsForm({ passage, data, onSubmit, busy = false, variant }
         ))}
       </p>
       {bank.length > 0 && (
-        <div className="cat-items dw-bank" role="group" aria-label="Words to place">
+        <div className="cat-items dw-bank" role="group" aria-label={say("Words to place")}>
           {bank.map((word) => (
             <button key={word} type="button" draggable disabled={busy} aria-pressed={chosen === word}
                     className={"cat-chip" + (chosen === word ? " cat-chip-selected" : "")}
@@ -114,7 +115,7 @@ export function DragWordsForm({ passage, data, onSubmit, busy = false, variant }
       )}
       <p className="sr-only" role="status">{said}</p>
       <button type="submit" className={submitClass(variant)} disabled={busy || done === 0}>
-        {busy ? "Sending…" : done === 0 ? "Fill in a gap" : done < count ? `Submit (${count - done} empty)` : "Submit"}
+        {busy ? say("Sending…") : done === 0 ? say("Fill in a gap") : done < count ? say("Submit ({n} empty)", { n: count - done }) : say("Submit")}
       </button>
     </form>
   );

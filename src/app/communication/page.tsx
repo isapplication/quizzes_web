@@ -7,6 +7,7 @@ import { api, ApiError, downloadFile } from "@/lib/api";
 import { AttachmentList } from "@/components/AttachmentList";
 import { EmailFile, Inbox, KIND_LABEL, Message, ownLink, statusChip, statusText, when } from "@/lib/communication";
 import { ChevronDown, CircleCheck, Inbox as InboxIcon, Mail, Paperclip, TriangleAlert } from "lucide-react";
+import { useSay } from "@/lib/say";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 export default function CommunicationRoute() {
@@ -28,6 +29,7 @@ const LINK_WORDS: Record<string, string> = {
  * marked read), use its link while it still works, or have it emailed again. Only your own are here.
  */
 function Communication() {
+  const say = useSay();
   const [inbox, setInbox] = useState<Inbox | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -80,7 +82,7 @@ function Communication() {
     setNotice(null);
     try {
       const r = await api<{ message: string }>(`/api/v1/communication/${m.id}/email-again`, { method: "POST" });
-      setNotice(r.message);
+      setNotice(say.known(r.message));
       load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not send it again. Please try again.");
@@ -90,28 +92,28 @@ function Communication() {
 
   return (
     <div className="stack">
-      <PageHeader title="Communication"
-                  description="Every email IS Quiz writes to you, kept here too. Sign-in codes aren't, since you've already signed in."
+      <PageHeader title={say("Communication")}
+                  description={say("Every email IS Quiz writes to you, kept here too. Sign-in codes aren't, since you've already signed in.")}
                   action={inbox && inbox.messages.length > 0
                     ? <span className={inbox.unread === 0 ? "chip" : "chip chip-new"} role="status">
-                        {inbox.unread === 0 ? "Nothing unread" : inbox.unread === 1 ? "1 unread" : `${inbox.unread} unread`}
+                        {inbox.unread === 0 ? say("Nothing unread") : inbox.unread === 1 ? say("1 unread") : say("{unread} unread", { unread: inbox.unread })}
                       </span>
                     : undefined} />
       {inbox && !inbox.mailOn && (
         <div className="alert alert-warning" role="status">
           <TriangleAlert aria-hidden="true" />
-          <span>IS Quiz isn&apos;t sending emails on this server right now, so new messages arrive here only.</span>
+          <span>{say("IS Quiz isn't sending emails on this server right now, so new messages arrive here only.")}</span>
         </div>
       )}
       {error && <ErrorState message={error} />}
       {notice && <div className="alert alert-success" role="status"><CircleCheck aria-hidden="true" /><span>{notice}</span></div>}
-      {!inbox && !error && <LoadingState rows={4} label="Loading your messages" />}
+      {!inbox && !error && <LoadingState rows={4} label={say("Loading your messages")} />}
       {inbox && inbox.messages.length === 0 && (
-        <EmptyState title="No messages yet" icon={InboxIcon}>Emails IS Quiz sends you show up here.</EmptyState>
+        <EmptyState title={say("No messages yet")} icon={InboxIcon}>{say("Emails IS Quiz sends you show up here.")}</EmptyState>
       )}
       {inbox && inbox.messages.length > 0 && (
         <>
-          <ul className="con-inbox" aria-label="Your messages, newest first">
+          <ul className="con-inbox" aria-label={say("Your messages, newest first")}>
             {inbox.messages.map((m) => {
               const link = ownLink(m.link);
               return (
@@ -119,29 +121,29 @@ function Communication() {
                   <details onToggle={(e) => opened(m, (e.currentTarget as HTMLDetailsElement).open)}>
                     <summary>
                       <span className="con-inbox-dot" aria-hidden="true" />
-                      <span className="con-inbox-subject">{m.read ? "" : <span className="sr-only">Unread: </span>}{m.subject}</span>
-                      <span className="con-inbox-when">{when(m.createdAt)}</span>
+                      <span className="con-inbox-subject">{m.read ? "" : <span className="sr-only">{say("Unread:")}{" "}</span>}{m.subject}</span>
+                      <span className="con-inbox-when">{when(m.createdAt, say.tag)}</span>
                       <ChevronDown className="con-inbox-chevron" aria-hidden="true" />
                       <span className="con-inbox-meta">
-                        <span>{KIND_LABEL[m.kind] ?? m.kind}</span>
+                        <span>{say.known(KIND_LABEL[m.kind] ?? m.kind)}</span>
                         {m.schoolName && <span>· {m.schoolName}</span>}
                         {m.attachments.length > 0 && (
-                          <span><Paperclip className="inline-icon" aria-hidden="true" />{m.attachments.length === 1 ? "1 attachment" : `${m.attachments.length} attachments`}</span>
+                          <span><Paperclip className="inline-icon" aria-hidden="true" />{m.attachments.length === 1 ? say("1 attachment") : say("{n} attachments", { n: m.attachments.length })}</span>
                         )}
-                        <span className={statusChip(m.status)}>{statusText(m.status)}</span>
+                        <span className={statusChip(m.status)}>{statusText(m.status, null, say)}</span>
                       </span>
                     </summary>
                     <div className="con-inbox-body">
                       <pre className="email-text">{m.body}</pre>
                       {m.attachments.length > 0 && (
-                        <AttachmentList files={m.attachments} label={"Attachments of " + m.subject}
+                        <AttachmentList files={m.attachments} label={say("Attachments of {subject}", { subject: m.subject })}
                                         onDownload={(f) => download(m, f)} />
                       )}
                       <div className="row con-tight">
-                        {link && <Link className="btn btn-primary" href={link}>{LINK_WORDS[m.kind] ?? "Open the link"}</Link>}
+                        {link && <Link className="btn btn-primary" href={link}>{say.known(LINK_WORDS[m.kind] ?? "Open the link")}</Link>}
                         {inbox.mailOn && m.status !== "PENDING" && (
                           <button type="button" className="btn btn-light" disabled={busy === m.id} onClick={() => emailAgain(m)}>
-                            <Mail aria-hidden="true" />{busy === m.id ? "Sending…" : "Email me this again"}
+                            <Mail aria-hidden="true" />{busy === m.id ? say("Sending…") : say("Email me this again")}
                           </button>
                         )}
                       </div>
@@ -154,7 +156,7 @@ function Communication() {
           {inbox.more && (
             <div className="row">
               <button type="button" className="btn btn-light" onClick={more} disabled={loadingMore}>
-                {loadingMore ? "Loading…" : "Show older messages"}
+                {loadingMore ? say("Loading…") : say("Show older messages")}
               </button>
             </div>
           )}

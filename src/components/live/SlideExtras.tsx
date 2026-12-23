@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Picture } from "@/components/Picture";
+import { useSay } from "@/lib/say";
 import { embedUrl, newFloaters, type ReactionCounts, REACTIONS, type ShownPicture } from "@/lib/media";
 
 /**
@@ -14,13 +15,14 @@ export function SlideMedia({ picture, video, title }: {
   video?: { id: string; start?: number | null; end?: number | null } | null;
   title: string;
 }) {
+  const say = useSay();
   if (!picture && !video) return null;
   return (
     <div className="slide-media">
       {picture && <Picture picture={picture} className="slide-picture" main />}
       {video && (
         <div className="slide-video">
-          <iframe src={embedUrl(video)} title={"Video: " + title} loading="lazy" allowFullScreen
+          <iframe src={embedUrl(video)} title={say("Video: {title}", { title })} loading="lazy" allowFullScreen
                   allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin"
                   sandbox="allow-scripts allow-same-origin allow-presentation" />
         </div>
@@ -34,12 +36,13 @@ export function SlideMedia({ picture, video, title }: {
  * question on a wide screen; a collapsible panel above it on a phone (globals.css handles the two layouts).
  */
 export function PassageView({ passage }: { passage?: { title?: string; text: string; part?: number; of?: number } | null }) {
+  const say = useSay();
   if (!passage?.text) return null;
   return (
     <details className="passage-panel" open>
-      <summary>{passage.title?.trim() || "Reading passage"}
+      <summary>{passage.title?.trim() || say("Reading passage")}
         {/* Part run P1: the questions sharing this passage are parts of one question. */}
-        {passage.part && passage.of ? <> <span className="chip">Part {passage.part} of {passage.of}</span></> : null}</summary>
+        {passage.part && passage.of ? <> <span className="chip">{say("Part {part} of {of}", { part: passage.part, of: passage.of })}</span></> : null}</summary>
       <div className="passage-text">{passage.text}</div>
     </details>
   );
@@ -98,6 +101,7 @@ const COOLDOWN_MS = 1000;
  * replaces it. Each button has its word as well as its icon. After a tap the buttons rest for a second.
  */
 export function ReactionButtons({ current, onReact }: { current: number | null; onReact: (reaction: number) => void }) {
+  const say = useSay();
   const [resting, setResting] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -110,15 +114,15 @@ export function ReactionButtons({ current, onReact }: { current: number | null; 
   }
 
   return (
-    <div className="reaction-buttons" role="group" aria-label="How do you feel about this slide?">
+    <div className="reaction-buttons" role="group" aria-label={say("How do you feel about this slide?")}>
       {REACTIONS.map((r, i) => (
         <button key={i} type="button" className={"reaction-button" + (current === i ? " is-chosen" : "")} aria-pressed={current === i}
                 disabled={resting && current !== i} onClick={() => tap(i)}>
           <span className="reaction-icon" aria-hidden="true">{r.icon}</span>
-          <span className="reaction-word">{r.word}</span>
+          <span className="reaction-word">{say.known(r.word)}</span>
         </button>
       ))}
-      <p className="sr-only" role="status">{current === null ? "" : "You chose: " + REACTIONS[current].word}</p>
+      <p className="sr-only" role="status">{current === null ? "" : say("You chose: {word}", { word: say.known(REACTIONS[current].word) })}</p>
     </div>
   );
 }

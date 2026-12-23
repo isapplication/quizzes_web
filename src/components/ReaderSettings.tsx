@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { FloatingSelect } from "@/components/ui/FloatingField";
+import { useSay } from "@/lib/say";
 import { attributes, DEFAULT_PREFS, isDefault, KEY, parsePrefs, type Prefs, rulerHeight, rulerY, SIZES, type Size } from "@/lib/readerPrefs";
 
 /** Puts the reader's choices on the page as attributes, which the styles read. */
@@ -46,6 +47,7 @@ function LineRuler({ size }: { size: Size }) {
  * this device only (nothing is sent), and applied to the whole page while it is open. Part run P6: a line focus ruler.
  */
 export function ReaderSettings() {
+  const say = useSay();
   const id = useId();
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   useEffect(() => {
@@ -64,23 +66,23 @@ export function ReaderSettings() {
   }
   return (
     <details className="reader-settings">
-      <summary>Reading settings</summary>
+      <summary>{say("Reading settings")}</summary>
       <div className="stack">
-        <FloatingSelect id={id + "-size"} label="Text size" value={prefs.size}
+        <FloatingSelect id={id + "-size"} label={say("Text size")} value={prefs.size}
                         onChange={(e) => change({ ...prefs, size: e.target.value as Size })}>
-          {SIZES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+          {SIZES.map((s) => <option key={s.value} value={s.value}>{say.known(s.label)}</option>)}
         </FloatingSelect>
         <label className="check">
           <input type="checkbox" checked={prefs.spacing} onChange={(e) => change({ ...prefs, spacing: e.target.checked })} />
-          <span>Wider spacing between letters, words and lines</span>
+          <span>{say("Wider spacing between letters, words and lines")}</span>
         </label>
         <label className="check">
           <input type="checkbox" checked={prefs.plainFont} onChange={(e) => change({ ...prefs, plainFont: e.target.checked })} />
-          <span>Plain, easy-to-read letters</span>
+          <span>{say("Plain, easy-to-read letters")}</span>
         </label>
         <label className="check">
           <input type="checkbox" checked={prefs.ruler} onChange={(e) => change({ ...prefs, ruler: e.target.checked })} />
-          <span>Line focus: a clear band that follows your pointer, with the rest of the page dimmed</span>
+          <span>{say("Line focus: a clear band that follows your pointer, with the rest of the page dimmed")}</span>
         </label>
       </div>
       {prefs.ruler && <LineRuler size={prefs.size} />}

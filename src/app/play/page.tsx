@@ -4,7 +4,7 @@ import { LanguagePicker } from "@/components/LanguagePicker";
 import { useLocale } from "@/lib/useLocale";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, useMemo } from "react";
 import { PlayerGame } from "@/components/PlayerGame";
 import { api, ApiError } from "@/lib/api";
 import type { ShownBrand } from "@/lib/me";
@@ -23,6 +23,7 @@ import { JoinDetailsFields } from "@/components/live/JoinDetailsFields";
 import {
   detailsBody, EMPTY_DETAILS, loadDetails, needsTyping, storeDetails, type JoinPrompt, type TypedDetails,
 } from "@/lib/joinDetails";
+import { SayProvider, sayIn } from "@/lib/say";
 
 interface Joined {
   gameId: string;
@@ -133,6 +134,7 @@ function Play() {
   useOwnerBrand(info?.brand);
 
   const { locale, setLocale, t } = useLocale();
+  const say = useMemo(() => sayIn(locale), [locale]);
 
   async function lookUp(raw: string) {
     const clean = normalizePin(raw);
@@ -233,14 +235,15 @@ function Play() {
   }, [info]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (joined) {
-    return <PlayerGame url={joined.cometdUrl} pin={joined.pin} ticket={joined.ticket} name={joined.name}
+    return <SayProvider locale={locale}><PlayerGame url={joined.cometdUrl} pin={joined.pin} ticket={joined.ticket} name={joined.name}
                        quizTitle={joined.quizTitle} brand={joined.brand} lookGrade={joined.lookGrade} character={joined.character ?? null}
                        backUrl={joined.guest ? null : backUrl} t={t}
                        prizeGameId={joined.guest ? null : joined.gameId}
-                       onRejected={(message) => { setJoined(null); setInfo(null); setError(message); }} />;
+                       onRejected={(message) => { setJoined(null); setInfo(null); setError(message); }} /></SayProvider>;
   }
 
   return (
+    <SayProvider locale={locale}>
     <GameLook grade={info?.lookGrade} kind="player">
       <header className="gl-bar">
         <OwnerBrandMark brand={info?.brand} />
@@ -265,17 +268,17 @@ function Play() {
               <details className="gl-card gl-keyboard-help">
                 <summary>{t("keyboardNote")}</summary>
                 <ul>
-                  <li>Type the PIN and press <kbd>Enter</kbd> to join.</li>
-                  <li>Press <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> or <kbd>4</kbd> to choose the first, second, third or fourth answer.</li>
-                  <li>Or press <kbd>Tab</kbd> to move between answers and <kbd>Enter</kbd> or <kbd>Space</kbd> to choose one.</li>
-                  <li>If your teacher turns on Confidence, press <kbd>1</kbd> to <kbd>3</kbd> to bet points, or <kbd>0</kbd> for No boost.</li>
-                  <li>In a pin question, use the arrow keys to move your pin, then press <kbd>Enter</kbd>.</li>
+                  <li>{say.parts("Type the PIN and press {enter} to join.", { enter: <kbd>{say("Enter")}</kbd> })}</li>
+                  <li>{say.parts("Press {one}, {two}, {three} or {four} to choose the first, second, third or fourth answer.", { one: <kbd>1</kbd>, two: <kbd>2</kbd>, three: <kbd>3</kbd>, four: <kbd>4</kbd> })}</li>
+                  <li>{say.parts("Or press {tab} to move between answers and {enter} or {space} to choose one.", { tab: <kbd>{say("Tab")}</kbd>, enter: <kbd>{say("Enter")}</kbd>, space: <kbd>{say("Space")}</kbd> })}</li>
+                  <li>{say.parts("If your teacher turns on Confidence, press {one} to {three} to bet points, or {zero} for No boost.", { one: <kbd>1</kbd>, three: <kbd>3</kbd>, zero: <kbd>0</kbd> })}</li>
+                  <li>{say.parts("In a pin question, use the arrow keys to move your pin, then press {enter}.", { enter: <kbd>{say("Enter")}</kbd> })}</li>
                 </ul>
               </details>
             </>
           ) : (
             <>
-              <JoinHero brand={info.brand} title={info.quizTitle} subtitle={`${info.workspaceName} · PIN ${formatPin(info.pin)}`} />
+              <JoinHero brand={info.brand} title={info.quizTitle} subtitle={say("{workspaceName} · PIN {pin}", { workspaceName: info.workspaceName, pin: formatPin(info.pin) })} />
               <Buddy grade={info.lookGrade} />
               {info.joinAs === "SIGNED_IN" && (
                 <div className="gl-card gl-join-card gl-form">
@@ -290,15 +293,13 @@ function Play() {
               {info.joinAs === "GUEST" && info.signInUrl && (
                 <div className="gl-form">
                   <a className="gl-btn gl-btn-big" href={info.signInUrl}>{t("signInSchool")}</a>
-                  <p className="gl-sub" style={{ margin: 0, textAlign: "center" }}>
-                    A student of {info.workspaceName}? Sign in to play as yourself and keep your result. Or join with a nickname:
-                  </p>
+                  <p className="gl-sub" style={{ margin: 0, textAlign: "center" }}>{say("A student of {workspaceName}? Sign in to play as yourself and keep your result. Or join with a nickname:", { workspaceName: info.workspaceName })}</p>
                 </div>
               )}
               {info.teamDevices === "SHARED" && info.teams && (
                 <form className="gl-card gl-join-card gl-form" onSubmit={(e) => { e.preventDefault(); join(); }}>
                   <fieldset className="gl-field gl-team-pick">
-                    <legend>Your team</legend>
+                    <legend>{say("Your team")}</legend>
                     {info.teams.map((name, i) => (
                       <label key={i} className={"gl-team-option" + (team === i + 1 ? " is-chosen" : "")}>
                         <input type="radio" name="team" checked={team === i + 1}
@@ -308,22 +309,22 @@ function Play() {
                     ))}
                   </fieldset>
                   <fieldset className="gl-field">
-                    <legend>Who is playing on this device?</legend>
-                    <span id="members-hint" className="hint">First names only, up to {MAX_MEMBERS}. Only your teacher sees them.</span>
+                    <legend>{say("Who is playing on this device?")}</legend>
+                    <span id="members-hint" className="hint">{say("First names only, up to {max_members}. Only your teacher sees them.", { max_members: MAX_MEMBERS })}</span>
                     {members.map((m, i) => (
                       <input key={i} type="text" value={m} maxLength={20} autoComplete="off" aria-describedby="members-hint"
-                             aria-label={"First name " + (i + 1)}
+                             aria-label={say("First name {n}", { n: (i + 1) })}
                              onChange={(e) => { const next = [...members]; next[i] = e.target.value; setMembers(next); setError(null); }} />
                     ))}
                     {members.length < MAX_MEMBERS && (
-                      <button type="button" className="gl-quiet" onClick={() => setMembers([...members, ""])}>Add a name</button>
+                      <button type="button" className="gl-quiet" onClick={() => setMembers([...members, ""])}>{say("Add a name")}</button>
                     )}
                   </fieldset>
                   {info.roomCheck && <PatternPad value={pattern} onChange={(update) => { setPattern(update); setError(null); }} />}
                   <button className="gl-btn gl-btn-big" type="submit"
                           disabled={busy || team === null || !members.some((m) => m.trim().length >= 2)
                             || (!!info.roomCheck && pattern.length < 4)}>
-                    {busy ? "Joining…" : "Join as this team"}
+                    {busy ? say("Joining…") : say("Join as this team")}
                   </button>
                 </form>
               )}
@@ -332,10 +333,10 @@ function Play() {
                   <div className="gl-field">
                     <label htmlFor="nickname">{t("nickname")}</label>
                     <input id="nickname" type="text" autoComplete="nickname" value={nickname} maxLength={20} autoFocus
-                           onChange={(e) => { setNickname(e.target.value); setError(null); }} placeholder="e.g. Sam"
+                           onChange={(e) => { setNickname(e.target.value); setError(null); }} placeholder={say("e.g. Sam")}
                            aria-describedby="nickname-hint" />
                     <span id="nickname-hint" className="hint">
-                      {linkToken ? "Not needed when you come from your school's link. Fill it in only if joining fails." : t("nicknameHint")}
+                      {linkToken ? say("Not needed when you come from your school's link. Fill it in only if joining fails.") : t("nicknameHint")}
                     </span>
                     <button type="button" className="gl-quiet" onClick={() => { setNickname(suggestNickname()); setError(null); }}>
                       {t("suggestName")}
@@ -352,9 +353,7 @@ function Play() {
               )}
               {info.joinAs === "SIGN_IN_FIRST" && (
                 <div className="gl-form">
-                  <div className="gl-alert">
-                    This game is for signed-in students of {info.workspaceName}. Sign in, and you&apos;ll come straight back to it.
-                  </div>
+                  <div className="gl-alert">{say("This game is for signed-in students of {workspaceName}. Sign in, and you'll come straight back to it.", { workspaceName: info.workspaceName })}</div>
                   {info.signInUrl && <a className="gl-btn gl-btn-big" href={info.signInUrl}>{t("signInSchool")}</a>}
                 </div>
               )}
@@ -363,9 +362,10 @@ function Play() {
               </button>
             </>
           )}
-          {error && <div id="join-error" className="gl-alert danger" role="alert">{error}</div>}
+          {error && <div id="join-error" className="gl-alert danger" role="alert">{say.known(error)}</div>}
         </div>
       </main>
     </GameLook>
+    </SayProvider>
   );
 }

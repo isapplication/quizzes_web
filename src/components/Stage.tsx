@@ -8,6 +8,7 @@ import { MathText } from "./MathText";
 import { Picture } from "./Picture";
 import { textSpeech } from "@/lib/math";
 import { type ShownPicture, visibleText } from "@/lib/media";
+import { useSay } from "@/lib/say";
 
 /** One answer option in the school's answer colours, always with its shape and text (never colour alone). */
 export function AnswerTile({
@@ -31,6 +32,7 @@ export function AnswerTile({
   /** An answer can be a picture, with or without text (wave2-plan.md part 2f). */
   picture?: ShownPicture | null;
 }) {
+  const say = useSay();
   const n = shapeNumber(index);
   return (
     <button
@@ -46,7 +48,7 @@ export function AnswerTile({
       <AnswerShape index={index} size={34} color="currentColor" />
       {picture && <Picture picture={picture} className="answer-picture" />}
       {(!picture || visibleText(text, picture)) && <span className="answer-text"><MathText text={text} /></span>}
-      {state === "correct" && <span className="answer-mark">✓ Correct</span>}
+      {state === "correct" && <span className="answer-mark">{say("✓ Correct")}</span>}
       {count !== undefined && <span className="answer-count">{count}</span>}
     </button>
   );
@@ -84,8 +86,10 @@ export function GameTile({ index, text, onClick, state, count, share, picture, k
   keyNumber?: number;
 }) {
   const said = textSpeech(text) || picture?.alt || "";
-  const label = shapeName(index) + ": " + said + (state === "correct" ? ", the right answer" : "")
-    + (state === "crossed" ? ", crossed out" : "")
+  const say = useSay();
+  const named = say.known(shapeName(index)) + ": " + said;
+  const label = (state === "correct" ? say("{label}, the right answer", { label: named })
+    : state === "crossed" ? say("{label}, crossed out", { label: named }) : named)
     + (count !== undefined ? `, ${count} chose it` : "");
   return (
     <button type="button" className={"gl-tile" + (state === "dim" ? " is-dim" : state === "chosen" ? " is-chosen" : state === "crossed" ? " is-crossed" : "")}
@@ -98,7 +102,7 @@ export function GameTile({ index, text, onClick, state, count, share, picture, k
       {text && (!picture || visibleText(text, picture)) && <span className="gl-tile-text"><MathText text={text} /></span>}
       {count !== undefined && <span className="gl-count">{count}</span>}
       {share !== undefined && <span className="gl-tile-bar" aria-hidden="true"><span style={{ width: share + "%" }} /></span>}
-      {state === "correct" && <span className="gl-mark" aria-hidden="true">✓ Correct</span>}
+      {state === "correct" && <span className="gl-mark" aria-hidden="true">✓ {say("Correct")}</span>}
     </button>
   );
 }
@@ -115,11 +119,12 @@ export function GameCheckTile({ index, text, checked, onChange, disabled, pictur
   onChange: (checked: boolean) => void;
   disabled?: boolean;
 }) {
+  const say = useSay();
   return (
     <label className={"gl-tile gl-check" + (checked ? " is-chosen" : "")} data-n={shapeNumber(index)}
            style={{ "--i": index } as CSSProperties}>
       <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)}
-             aria-label={shapeName(index) + ": " + (textSpeech(text) || picture?.alt || "")} />
+             aria-label={say.known(shapeName(index)) + ": " + (textSpeech(text) || picture?.alt || "")} />
       <span className="gl-shape"><AnswerShape index={index} color="currentColor" /></span>
       {picture && <Picture picture={picture} className="gl-tile-picture" />}
       {text && (!picture || visibleText(text, picture)) && <span className="gl-tile-text"><MathText text={text} /></span>}
@@ -143,7 +148,8 @@ export function GameTimer({ band, openedAt, closesAt, serverNow }: {
     return () => clearInterval(id);
   }, [openedAt, closesAt, serverNow]);
   const low = fraction < 0.25 ? " low" : "";
-  const a11y = { role: "timer", "aria-label": `${left} ${left === 1 ? "second" : "seconds"} left` };
+  const say = useSay();
+  const a11y = { role: "timer", "aria-label": say(left === 1 ? "{n} second left" : "{n} seconds left", { n: left }) };
   if (band === "m68") {
     const lit = Math.ceil(fraction * 10);
     return (

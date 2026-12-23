@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSay } from "@/lib/say";
 import { clockAlert, clockText, secondsLeft } from "@/lib/timeLimit";
 
 /**
@@ -9,10 +10,13 @@ import { clockAlert, clockText, secondsLeft } from "@/lib/timeLimit";
  * test is still open, in case the network failed the first time).
  */
 export function TestClock({ endsAt, onUp }: { endsAt: string; onUp: () => void }) {
+  const say = useSay();
   const [left, setLeft] = useState(() => secondsLeft(endsAt, Date.now()));
   const [alert, setAlert] = useState<string | null>(null);
   const up = useRef(onUp);
   up.current = onUp;
+  const words = useRef(say);
+  words.current = say;
 
   useEffect(() => {
     let lastTry = 0;
@@ -21,7 +25,7 @@ export function TestClock({ endsAt, onUp }: { endsAt: string; onUp: () => void }
       setLeft(s);
       if (s === null) return;
       const said = clockAlert(s);
-      if (said) setAlert(said);
+      if (said) setAlert(words.current.known(said));
       if (s === 0 && Date.now() - lastTry >= 10_000) {
         lastTry = Date.now();
         up.current();
@@ -36,7 +40,7 @@ export function TestClock({ endsAt, onUp }: { endsAt: string; onUp: () => void }
   return (
     <>
       <span className={"status-pill test-clock" + (left <= 60 ? " test-clock-low" : "")} role="timer" aria-live="off">
-        Time left {clockText(left)}
+        {say("Time left {time}", { time: clockText(left) })}
       </span>
       <span className="sr-only" role="status">{alert}</span>
     </>

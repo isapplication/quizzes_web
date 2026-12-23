@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { FloatingTextarea } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { MAX_WORK, workText } from "@/lib/workNote";
+import { useSay } from "@/lib/say";
 import { RecordingBox } from "@/components/RecordingBox";
 
 /**
@@ -11,6 +12,7 @@ import { RecordingBox } from "@/components/RecordingBox";
  * never changes the score and nothing is said about it being right or wrong.
  */
 export function WorkBox({ code, attemptKey, index }: { code: string; attemptKey: string; index: number }) {
+  const say = useSay();
   const id = useId();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -36,23 +38,23 @@ export function WorkBox({ code, attemptKey, index }: { code: string; attemptKey:
   if (!open) {
     return (
       <div className="row pub-center-row">
-        <button type="button" className="btn btn-light" onClick={() => setOpen(true)}>Show your work (optional)</button>
+        <button type="button" className="btn btn-light" onClick={() => setOpen(true)}>{say("Show your work (optional)")}</button>
       </div>
     );
   }
   return (
     <div className="card stack work-box">
-      <FloatingTextarea id={id} label="How did you get your answer? Write it here. Only your teacher sees this."
+      <FloatingTextarea id={id} label={say("How did you get your answer? Write it here. Only your teacher sees this.")}
                         rows={4} maxLength={MAX_WORK} value={text}
                         onChange={(e) => { setText(e.target.value); setSaved(false); }} />
       <p className="hint">{text.length} / {MAX_WORK}</p>
-      {problem && <p className="field-error" role="alert">{problem}</p>}
+      {problem && <p className="field-error" role="alert">{say.known(problem)}</p>}
       <RecordingBox code={code} attemptKey={attemptKey} index={index} />
       <div className="row">
         <button type="button" className="btn btn-primary" disabled={busy || text.trim() === ""} onClick={() => void save()}>
-          {busy ? "Saving…" : "Save my working"}
+          {busy ? say("Saving…") : say("Save my working")}
         </button>
-        {saved && <span role="status">Saved. Your teacher can read it.</span>}
+        {saved && <span role="status">{say("Saved. Your teacher can read it.")}</span>}
       </div>
     </div>
   );

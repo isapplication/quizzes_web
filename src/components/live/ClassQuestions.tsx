@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useSay } from "@/lib/say";
 import { type HostQa, type PlayerQa, QA_MAX, QA_MIN, qaVisible, votesText } from "@/lib/classQuestions";
 
 /**
@@ -22,6 +23,7 @@ export function PlayerQuestions({ qa, ack, onAsk, onVote }: {
   onAsk: (text: string) => void;
   onVote: (id: string) => void;
 }) {
+  const say = useSay();
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -45,14 +47,13 @@ export function PlayerQuestions({ qa, ack, onAsk, onVote }: {
         dialog.current?.showModal();
         // React keeps autoFocus out of the HTML, so the dialog can't find it: the box to type in gets focus here.
         field.current?.focus();
-      }}>
-        Questions{count > 0 && <span className="qa-count"> {count}<span className="sr-only"> on the list</span></span>}
+      }}>{say("Questions")}{count > 0 && <span className="qa-count"> {count}<span className="sr-only">{" "}{say("on the list")}</span></span>}
       </button>
       {/* closedby="any": a tap outside also closes it where supported; Esc and the back gesture close it everywhere. */}
       <dialog ref={dialog} className="qa-dialog" aria-labelledby={id + "-title"} {...({ closedby: "any" } as object)}>
         <div className="qa-head">
-          <h1 id={id + "-title"} className="qa-title">Questions for your teacher</h1>
-          <form method="dialog"><button className="btn btn-light" aria-label="Close questions">Close</button></form>
+          <h1 id={id + "-title"} className="qa-title">{say("Questions for your teacher")}</h1>
+          <form method="dialog"><button className="btn btn-light" aria-label={say("Close questions")}>{say("Close")}</button></form>
         </div>
         {canAsk ? (
           <form className="stack qa-ask" onSubmit={(e) => {
@@ -61,37 +62,36 @@ export function PlayerQuestions({ qa, ack, onAsk, onVote }: {
             setBusy(true);
             onAsk(text);
           }}>
-            <label htmlFor={id + "-text"}>Ask a question</label>
+            <label htmlFor={id + "-text"}>{say("Ask a question")}</label>
             <textarea ref={field} id={id + "-text"} rows={2} maxLength={QA_MAX} value={text} onChange={(e) => setText(e.target.value)}
                       aria-describedby={id + "-hint"} />
-            <span id={id + "-hint"} className="hint">
-              Your teacher reads it first. The class sees it without your name. {qa.left} left · {text.length}/{QA_MAX}
+            <span id={id + "-hint"} className="hint">{say("Your teacher reads it first. The class sees it without your name. {left} left · {n}/{qa_max}", { left: qa.left, n: text.length, qa_max: QA_MAX })}
             </span>
-            <button type="submit" className="btn btn-primary" disabled={busy || length < QA_MIN}>{busy ? "Sending…" : "Send"}</button>
+            <button type="submit" className="btn btn-primary" disabled={busy || length < QA_MIN}>{busy ? say("Sending…") : say("Send")}</button>
           </form>
         ) : (
-          <p className="hint">{qa.open ? "You've sent the most questions for this game." : "Your teacher isn't taking new questions right now."}</p>
+          <p className="hint">{qa.open ? say("You've sent the most questions for this game.") : say("Your teacher isn't taking new questions right now.")}</p>
         )}
-        <p className="qa-said" role="status">{ack ? (ack.accepted ? "Sent. The class sees it once your teacher shows it." : ack.message) : ""}</p>
+        <p className="qa-said" role="status">{ack ? (ack.accepted ? say("Sent. The class sees it once your teacher shows it.") : ack.message && say.known(ack.message)) : ""}</p>
         {qa.waiting.length > 0 && (
           <section aria-labelledby={id + "-waiting"}>
-            <h2 id={id + "-waiting"} className="qa-sub">Waiting for your teacher</h2>
+            <h2 id={id + "-waiting"} className="qa-sub">{say("Waiting for your teacher")}</h2>
             <ul className="qa-list">
               {qa.waiting.map((q) => <li key={q.id} className="qa-item qa-waiting">{q.text}</li>)}
             </ul>
           </section>
         )}
         <section aria-labelledby={id + "-class"}>
-          <h2 id={id + "-class"} className="qa-sub">The class&apos;s questions</h2>
-          {qa.questions.length === 0 ? <p className="hint">None yet. Vote for the ones you want answered once they show here.</p> : (
+          <h2 id={id + "-class"} className="qa-sub">{say("The class's questions")}</h2>
+          {qa.questions.length === 0 ? <p className="hint">{say("None yet. Vote for the ones you want answered once they show here.")}</p> : (
             <ol className="qa-list">
               {qa.questions.map((q) => (
                 <li key={q.id} className={"qa-item" + (q.answered ? " answered" : "")}>
-                  <span className="qa-text">{q.text}{q.mine && <span className="hint"> (yours)</span>}
-                    {q.answered && <span className="hint"> · answered</span>}</span>
+                  <span className="qa-text">{q.text}{q.mine && <span className="hint">{" "}{say("(yours)")}</span>}
+                    {q.answered && <span className="hint">{" "}{say("· answered")}</span>}</span>
                   {q.mine ? <span className="qa-votes">{votesText(q.votes)}</span> : (
                     <button type="button" className={"qa-vote" + (q.voted ? " voted" : "")} aria-pressed={q.voted}
-                            aria-label={`Vote for this question, ${votesText(q.votes)}`} onClick={() => onVote(q.id)}>
+                            aria-label={say(q.votes === 1 ? "Vote for this question, {n} vote" : "Vote for this question, {n} votes", { n: q.votes })} onClick={() => onVote(q.id)}>
                       ▲ {q.votes}
                     </button>
                   )}

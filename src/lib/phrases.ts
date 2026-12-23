@@ -1,9 +1,12 @@
+import { PLAY_PHRASES } from "./phrasesPlay";
+
 /**
  * The words inside the cards on a student's home, keyed by their English, each as [French, Chinese, Portuguese, Spanish, Arabic].
  * The English is the key, so a card reads plainly in the code and an unknown phrase is a type error. Counts are written so
  * that no language needs a plural form of its own. Written by Quiz's developers: speakers should read them over (i18n.ts).
  */
 export const PHRASES = {
+  ...PLAY_PHRASES,
   // Streak and level
   "Play today to start a streak.": ["Joue aujourd'hui pour commencer une série.", "今天就来玩，开始连续记录吧。", "Jogue hoje para começar uma sequência.", "Juega hoy para empezar una racha.", "العب اليوم لتبدأ سلسلة أيام متتالية."],
   "Played {days} in a row — your best streak yet!": ["Jours de jeu d'affilée : {n}. C'est ton record !", "连续参与天数：{n}。这是你的最佳纪录！", "Dias seguidos jogando: {n}. É o seu recorde!", "Días seguidos jugando: {n}. ¡Es tu mejor racha!", "أيام اللعب المتتالية: {n}. هذا أفضل رقم لك!"],

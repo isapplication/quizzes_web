@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /**
  * Strike and Shield (quiz-docs/docs/consent-gated-games-plan.md C5): the words the screens show. The game server
  * decides every block; this file only reads its `strike` field, its `pickAck` and its `picks` message and turns
@@ -206,27 +208,27 @@ export const PICK_OPTIONS: { label: string; text: string }[] = [
 ];
 
 /** What a pick turned out to be, for the student who made it. No other team is named. */
-export function strikeGave(ack: StrikeAck): string {
-  if (!ack.accepted || !ack.kind) return ack.message ?? "That pick didn't go through.";
+export function strikeGave(ack: StrikeAck, say: Say = english): string {
+  if (!ack.accepted || !ack.kind) return say.known(ack.message ?? say("That pick didn't go through."));
   if (ack.kind === "SHIELD") {
     return ack.auto
-      ? "Time was up, so a shield went up on your wall."
-      : "A shield is going up on your wall.";
+      ? say("Time was up, so a shield went up on your wall.")
+      : say("A shield is going up on your wall.");
   }
-  return "Your strike is on its way to the other walls.";
+  return say("Your strike is on its way to the other walls.");
 }
 
 /** What the last move did, once the walls have moved. Teams, never players. */
-export function lastMoveText(last: LastStrike | null): string | null {
+export function lastMoveText(last: LastStrike | null, say: Say = english): string | null {
   if (!last) return null;
-  if (last.kind === "SHIELD") return "Your shield went up.";
-  const reached = last.reached === 1 ? "one wall" : `${last.reached} walls`;
+  if (last.kind === "SHIELD") return say("Your shield went up.");
+  const n = last.reached;
   if (last.fell > 0) {
-    return last.fell === 1
-      ? `Your strike reached ${reached}, and one of them came down.`
-      : `Your strike reached ${reached}, and ${last.fell} of them came down.`;
+    return say(n === 1 ? "Your strike reached one wall, and it came down."
+      : last.fell === 1 ? "Your strike reached {n} walls, and one of them came down." : "Your strike reached {n} walls, and {fell} of them came down.",
+      { n, fell: last.fell });
   }
-  return last.reached === 0 ? "Your strike had no other wall to reach." : `Your strike reached ${reached}.`;
+  return n === 0 ? say("Your strike had no other wall to reach.") : say(n === 1 ? "Your strike reached one wall." : "Your strike reached {n} walls.", { n });
 }
 
 /** The line under the walls on the classroom screen while a question's picks are still out. */

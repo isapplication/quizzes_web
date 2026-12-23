@@ -199,7 +199,7 @@ describe("the collect-and-take games: what the screens say", () => {
 
   it("uses no word that makes a classmate a target, anywhere", () => {
     const said = [
-      ...KINDS.map(kindLabel), ...KINDS.map((k) => pickGave(k, 12, "gold")),
+      ...KINDS.map((k) => kindLabel(k)), ...KINDS.map((k) => pickGave(k, 12, "gold")),
       ...(["CHEST_QUEST", "CODE_BREAKER", "GEM_RUSH"] as const).flatMap((g) => [
         takeLobbyLine(g), pickPrompt(g), ...pickOptions(g).flatMap((o) => [o.label, o.text]),
         openedItself(g, { index: 1, kind: "COLLECT", gained: 5 }, unitOf(g)),

@@ -48,8 +48,8 @@ describe("mini-games (P5)", () => {
     expect(stonesText([2, null, 6])).toBe("2, what?, 6");
   });
   it("says how a game ended", () => {
-    expect(finishText(8, 8, "crossed the river")).toBe("You crossed the river!");
-    expect(finishText(0, 8, "x")).toContain("Not this time");
-    expect(finishText(3, 8, "x")).toBe("3 of 8 rounds. Well done.");
+    expect(finishText(8, 8, "You crossed the river!")).toBe("You crossed the river!");
+    expect(finishText(0, 8, "You crossed the river!")).toContain("Not this time");
+    expect(finishText(3, 8, "You crossed the river!")).toBe("3 of 8 rounds. Well done.");
   });
 });

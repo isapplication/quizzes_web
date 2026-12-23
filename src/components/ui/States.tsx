@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check, CircleAlert, Clock, Info, TriangleAlert, type LucideIcon } from "lucide-react";
+import { useSay } from "@/lib/say";
 
 type Tone = "success" | "waiting" | "problem" | "info";
 
@@ -49,11 +50,12 @@ export function PageHeader({ title, description, action, crumbs }: {
   /** Where this page sits, for pages below a list: e.g. [{ href: "/library", label: "Library" }]. */
   crumbs?: { href: string; label: string }[];
 }) {
+  const say = useSay();
   return (
     <div className="page-header">
       <div>
         {crumbs && crumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="breadcrumbs">
+          <nav aria-label={say("Breadcrumb")} className="breadcrumbs">
             <ol>
               {crumbs.map((c) => <li key={c.href}><Link href={c.href}>{c.label}</Link></li>)}
             </ol>

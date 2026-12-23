@@ -263,11 +263,11 @@ export function reviewRows(total: number, saved: number[] | undefined): ReviewRo
  * What the review screen says above Hand in: every question answered, or how many are skipped and that they count as
  * wrong. "All 8 answered. You can still change any of them." / "2 of 8 skipped: they count as wrong if you hand in now."
  */
-export function handInText(total: number, saved: number[] | undefined): string {
+export function handInText(total: number, saved: number[] | undefined, say: Say = english): string {
   const skipped = total - new Set(saved ?? []).size;
-  if (skipped <= 0) return "All " + total + " answered. You can still change any of them before you hand in.";
-  return skipped + " of " + total + " skipped: " + (skipped === 1 ? "it counts" : "they count")
-    + " as wrong if you hand in now.";
+  if (skipped <= 0) return say("All {total} answered. You can still change any of them before you hand in.", { total });
+  return say(skipped === 1 ? "{n} of {total} skipped: it counts as wrong if you hand in now."
+    : "{n} of {total} skipped: they count as wrong if you hand in now.", { n: skipped, total });
 }
 
 /** Where to go after saving question {@code index}: the next question, or the review screen (null) after the last. */
@@ -302,9 +302,9 @@ export interface Answered {
 }
 
 /** "Second try", "Third try", or null for a first try. */
-export function tryText(tryNumber: number | undefined): string | null {
+export function tryText(tryNumber: number | undefined, say: Say = english): string | null {
   if (!tryNumber || tryNumber <= 1) return null;
-  return tryNumber === 2 ? "Second try" : tryNumber === 3 ? "Third try" : "Try " + tryNumber;
+  return tryNumber === 2 ? say("Second try") : tryNumber === 3 ? say("Third try") : say("Try {n}", { n: tryNumber });
 }
 
 /** What a student sends for one activity round. */

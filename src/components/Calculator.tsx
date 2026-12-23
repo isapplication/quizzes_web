@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Calculator as CalculatorIcon } from "lucide-react";
+import { useSay } from "@/lib/say";
 import {
   CALC_INITIAL, type CalcOp, pressBackspace, pressClear, pressDecimal, pressDigit, pressEquals, pressOp,
 } from "@/lib/calculator";
@@ -13,15 +14,16 @@ const OPS: CalcOp[] = ["÷", "×", "-", "+"];
  * Nothing it computes is sent anywhere or saved; it resets when closed.
  */
 export function CalculatorButton() {
+  const say = useSay();
   const [state, setState] = useState(CALC_INITIAL);
   return (
     <details className="calculator-pop" onToggle={(e) => { if (!e.currentTarget.open) setState(CALC_INITIAL); }}>
-      <summary aria-label="Calculator" title="Calculator"><CalculatorIcon size={18} aria-hidden="true" /></summary>
+      <summary aria-label={say("Calculator")} title={say("Calculator")}><CalculatorIcon size={18} aria-hidden="true" /></summary>
       <div className="calculator">
         <output className="calculator-display" aria-live="polite">{state.display}</output>
         <div className="calculator-grid">
           <button type="button" className="btn btn-light" onClick={() => setState(pressClear())}>C</button>
-          <button type="button" className="btn btn-light" onClick={() => setState(pressBackspace(state))} aria-label="Backspace">⌫</button>
+          <button type="button" className="btn btn-light" onClick={() => setState(pressBackspace(state))} aria-label={say("Backspace")}>⌫</button>
           <button type="button" className="btn btn-light" onClick={() => setState((s) => pressOp(s, "÷"))}>÷</button>
           <button type="button" className="btn btn-light" onClick={() => setState((s) => pressOp(s, "×"))}>×</button>
           {["7", "8", "9"].map((d) => (

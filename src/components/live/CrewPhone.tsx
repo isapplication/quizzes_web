@@ -4,6 +4,7 @@ import {
   hintSentLine, noAliasNote, noTargetsNote, ownHolding, ownOutcome, type PlayerCrew, revealTitle, SHARE_HINT, shareHintAbout, SKIP,
   standingVote, voteAbout, votePrompt, voteTargets, votesLine, YOU_ARE,
 } from "../../lib/crew";
+import { useSay } from "@/lib/say";
 
 /*
  * A student's own screen in Trust No One (consent-gated-games-plan.md C6): the alias and the card the game dealt them
@@ -30,14 +31,15 @@ export interface CrewVoteSent {
  * that say a hint is a suggestion. Nothing is drawn when there are none.
  */
 export function CrewHints({ hints, band }: { hints: CrewHint[]; band: Band }) {
+  const say = useSay();
   if (hints.length === 0) return null;
   return (
-    <section className="crew-hints" data-band={band} aria-label={HINTS_HEADING}>
-      <h2 className="crew-hints-title">{HINTS_HEADING}</h2>
+    <section className="crew-hints" data-band={band} aria-label={say(HINTS_HEADING)}>
+      <h2 className="crew-hints-title">{say(HINTS_HEADING)}</h2>
       <ul className="crew-hint-list">
-        {hints.map((h) => <li key={h.index + ":" + h.key} className="crew-hint">{hintLine(h)}</li>)}
+        {hints.map((h) => <li key={h.index + ":" + h.key} className="crew-hint">{hintLine(h, say)}</li>)}
       </ul>
-      <p className="hunt-note">{hintNote()}</p>
+      <p className="hunt-note">{hintNote(say)}</p>
     </section>
   );
 }
@@ -48,19 +50,20 @@ export function CrewHints({ hints, band }: { hints: CrewHint[]; band: Band }) {
  * option, so there is no option list here.
  */
 export function ShareHint({ sent, pending, onShare }: { sent: number | null; pending: boolean; onShare: () => void }) {
+  const say = useSay();
   return (
-    <section className="crew-share" aria-label={SHARE_HINT}>
+    <section className="crew-share" aria-label={say(SHARE_HINT)}>
       {sent === null ? (
         <>
           <button type="button" className="hunt-opt crew-share-btn" disabled={pending} onClick={onShare}>
-            <span className="hunt-opt-label">{SHARE_HINT}</span>
+            <span className="hunt-opt-label">{say(SHARE_HINT)}</span>
           </button>
-          <p className="hunt-note">{shareHintAbout()}</p>
+          <p className="hunt-note">{shareHintAbout(say)}</p>
         </>
       ) : null}
       <div aria-live="polite">
-        {pending && sent === null && <p className="hunt-note">One moment…</p>}
-        {sent !== null && <p className="hunt-gave">{hintSentLine(sent)}</p>}
+        {pending && sent === null && <p className="hunt-note">{say("One moment…")}</p>}
+        {sent !== null && <p className="hunt-gave">{hintSentLine(sent, say)}</p>}
       </div>
     </section>
   );
@@ -68,13 +71,14 @@ export function ShareHint({ sent, pending, onShare }: { sent: number | null; pen
 
 /** The reveal, for the one student this device belongs to. */
 function OwnCrewRevealCard({ reveal }: { reveal: CrewReveal }) {
-  const mine = ownOutcome(reveal);
-  const holding = ownHolding(reveal);
+  const say = useSay();
+  const mine = ownOutcome(reveal, say);
+  const holding = ownHolding(reveal, say);
   return (
     <div className="hunt-reveal">
-      <h2 className="hunt-pick-title">The reveal</h2>
-      <p className="hunt-reveal-title">{revealTitle(reveal)}</p>
-      <p className="hunt-reveal-line">{votesLine(reveal)}</p>
+      <h2 className="hunt-pick-title">{say("The reveal")}</h2>
+      <p className="hunt-reveal-title">{revealTitle(reveal, say)}</p>
+      <p className="hunt-reveal-line">{votesLine(reveal, say)}</p>
       {mine && <p className="hunt-gave">{mine}</p>}
       {holding && <p className="hunt-reveal-line">{holding}</p>}
     </div>
@@ -82,12 +86,13 @@ function OwnCrewRevealCard({ reveal }: { reveal: CrewReveal }) {
 }
 
 function CrewList({ crew }: { crew: PlayerCrew }) {
+  const say = useSay();
   return (
-    <section className="crew-list-wrap" aria-label={CREW_HEADING}>
-      <h2 className="hunt-pick-title">{CREW_HEADING}</h2>
+    <section className="crew-list-wrap" aria-label={say(CREW_HEADING)}>
+      <h2 className="hunt-pick-title">{say(CREW_HEADING)}</h2>
       <ul className="crew-list">
         {crew.crew.map((a: Alias) => (
-          <li key={a.key} className={"crew-alias" + (a.key === crew.key ? " is-mine" : "")}>{crewMember(a, a.key === crew.key)}</li>
+          <li key={a.key} className={"crew-alias" + (a.key === crew.key ? " is-mine" : "")}>{crewMember(a, a.key === crew.key, say)}</li>
         ))}
       </ul>
     </section>
@@ -107,6 +112,7 @@ export function CrewPhone({ crew, band, sent, reveal, hints, onVote }: {
   hints: CrewHint[];
   onVote: (target: string | null) => void;
 }) {
+  const say = useSay();
   if (!crew) return null;
   const name = crew.name;
   const voting = crew.voting && !reveal;
@@ -114,29 +120,29 @@ export function CrewPhone({ crew, band, sent, reveal, hints, onVote }: {
 
   const locked = sent !== null;
   const targets = voteTargets(crew);
-  const role = reveal ? null : cardLine(crew.card);
-  const about = reveal ? null : cardAbout(crew.card);
-  const stands = reveal ? null : standingVote(crew);
+  const role = reveal ? null : cardLine(crew.card, say);
+  const about = reveal ? null : cardAbout(crew.card, say);
+  const stands = reveal ? null : standingVote(crew, say);
   const skipPressed = sent ? sent.key === null : crew.skipped && crew.vote === null;
 
   return (
     <section className={"hunt-pick crew-phone" + (reveal ? " is-done" : "")} data-band={band} aria-label="Trust No One">
       {name && (
         <p className="hunt-you">
-          <span aria-hidden="true">🎭 </span>{YOU_ARE} <b>{name}</b>
+          <span aria-hidden="true">🎭 </span>{say(YOU_ARE)} <b>{name}</b>
         </p>
       )}
       {role && <p className="hunt-role">{role}</p>}
       {about && <p className="hunt-note">{about}</p>}
-      {!name && !reveal && <p className="hunt-note">{noAliasNote()}</p>}
+      {!name && !reveal && <p className="hunt-note">{noAliasNote(say)}</p>}
       {name && !reveal && crew.crew.length > 0 && <CrewList crew={crew} />}
       {!reveal && <CrewHints hints={hints} band={band} />}
       {voting && (
         <div className="hunt-guess">
-          <h2 className="hunt-pick-title">{votePrompt()}</h2>
-          <p className="hunt-note">{voteAbout()}</p>
+          <h2 className="hunt-pick-title">{votePrompt(say)}</h2>
+          <p className="hunt-note">{voteAbout(say)}</p>
           {targets.length === 0 ? (
-            <p className="hunt-note">{noTargetsNote()}</p>
+            <p className="hunt-note">{noTargetsNote(say)}</p>
           ) : (
             <ul className="hunt-guess-list">
               {targets.map((a) => {
@@ -146,7 +152,7 @@ export function CrewPhone({ crew, band, sent, reveal, hints, onVote }: {
                     <button type="button" className={"hunt-dino" + (mine ? " is-mine" : "")} disabled={locked}
                             aria-pressed={mine} onClick={() => onVote(a.key)}>
                       <span className="hunt-dino-name">{a.name}</span>
-                      {mine && <span className="hunt-opt-mine">Your vote</span>}
+                      {mine && <span className="hunt-opt-mine">{say("Your vote")}</span>}
                     </button>
                   </li>
                 );
@@ -155,12 +161,12 @@ export function CrewPhone({ crew, band, sent, reveal, hints, onVote }: {
           )}
           <button type="button" className={"hunt-back" + (skipPressed ? " is-mine" : "")} disabled={locked}
                   aria-pressed={skipPressed} onClick={() => onVote(null)}>
-            {SKIP}
+            {say(SKIP)}
           </button>
         </div>
       )}
       <div className="hunt-live" aria-live="polite">
-        {locked && !reveal && <p className="hunt-note">One moment…</p>}
+        {locked && !reveal && <p className="hunt-note">{say("One moment…")}</p>}
         {reveal && <OwnCrewRevealCard reveal={reveal} />}
       </div>
       {stands && voting && <p className="hunt-gave">{stands}</p>}

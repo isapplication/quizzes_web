@@ -6,6 +6,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/lib/me";
+import { useSay } from "@/lib/say";
 import {
   ANSWER_ROWS,
   emptyQuestion,
@@ -31,6 +32,7 @@ export default function WriteAQuestionPage() {
 }
 
 function WriteAQuestion() {
+  const say = useSay();
   const me = useMe();
   const [written, setWritten] = useState<WrittenQuestion>(emptyQuestion);
   const [errors, setErrors] = useState<string[]>([]);
@@ -68,7 +70,7 @@ function WriteAQuestion() {
 
   async function send(event: React.FormEvent) {
     event.preventDefault();
-    const found = problems(written);
+    const found = problems(written, say);
     setErrors(found);
     setSent(null);
     if (found.length > 0) {
@@ -82,7 +84,7 @@ function WriteAQuestion() {
       setSent("Sent to your teacher. It is in your list below while they look at it.");
       await load();
     } catch (e) {
-      setErrors([e instanceof ApiError ? e.message : "IS Quiz could not send your question. Please try again."]);
+      setErrors([e instanceof ApiError ? say.known(e.message) : say("IS Quiz could not send your question. Please try again.")]);
       summary.current?.focus();
     } finally {
       setSending(false);
@@ -101,24 +103,21 @@ function WriteAQuestion() {
   return (
     <div className="stack pub-write">
       <PageHeader
-        title="Write a question"
-        description="Write a question for your class. Your teacher reads it, and can put it in a quiz everyone plays."
+        title={say("Write a question")}
+        description={say("Write a question for your class. Your teacher reads it, and can put it in a quiz everyone plays.")}
       />
 
       {me.classes.length === 0 && (
-        <p className="alert alert-warning">
-          You are not in a class yet, so only a school admin can see what you send. Ask your teacher to add you to
-          their class.
-        </p>
+        <p className="alert alert-warning">{say("You are not in a class yet, so only a school admin can see what you send. Ask your teacher to add you to their class.")}</p>
       )}
 
       <form className="card stack" onSubmit={send} aria-labelledby="write-heading">
-        <h2 id="write-heading">Your question</h2>
+        <h2 id="write-heading">{say("Your question")}</h2>
 
         <div ref={summary} tabIndex={-1} aria-live="assertive">
           {errors.length > 0 && (
             <div className="alert alert-danger" role="alert">
-              <strong>Please fix this before sending:</strong>
+              <strong>{say("Please fix this before sending:")}</strong>
               <ul className="pub-error-list">
                 {errors.map((problem) => (
                   <li key={problem}>{problem}</li>
@@ -129,22 +128,19 @@ function WriteAQuestion() {
         </div>
 
         <div className="field">
-          <FloatingInput id="question-text" label="Question" name="text" type="text" required
+          <FloatingInput id="question-text" label={say("Question")} name="text" type="text" required
                          maxLength={MAX_TEXT} aria-describedby="question-hint" value={written.text}
                          onChange={(e) => change({ text: e.target.value })} />
-          <span id="question-hint" className="muted">Up to {MAX_TEXT} characters. Ask one thing clearly.</span>
+          <span id="question-hint" className="muted">{say("Up to {max_text} characters. Ask one thing clearly.", { max_text: MAX_TEXT })}</span>
         </div>
 
         <fieldset className="stack pub-fieldset">
-          <legend><strong>Answers</strong></legend>
-          <span id="answers-hint" className="muted">
-            Write {MIN_ANSWERS} to {ANSWER_ROWS} answers, each up to {MAX_ANSWER} characters, then mark the one that
-            is right.
-          </span>
+          <legend><strong>{say("Your answers")}</strong></legend>
+          <span id="answers-hint" className="muted">{say("Write {min_answers} to {answer_rows} answers, each up to {max_answer} characters, then mark the one that is right.", { min_answers: MIN_ANSWERS, answer_rows: ANSWER_ROWS, max_answer: MAX_ANSWER })}</span>
           {written.answers.map((answer, row) => (
             <div className="field" key={row}>
               <label htmlFor={"answer-" + row}>
-                Answer {row + 1} {row < MIN_ANSWERS ? "(needed)" : "(you can leave this blank)"}
+                {say(row < MIN_ANSWERS ? "Answer {n} (needed)" : "Answer {n} (you can leave this blank)", { n: row + 1 })}
               </label>
               <input
                 id={"answer-" + row}
@@ -165,24 +161,22 @@ function WriteAQuestion() {
                   disabled={answer.trim() === ""}
                   onChange={() => change({ correctRow: row })}
                 />
-                <label htmlFor={"right-" + row} className="muted">This answer is the right one</label>
+                <label htmlFor={"right-" + row} className="muted">{say("This answer is the right one")}</label>
               </span>
             </div>
           ))}
         </fieldset>
 
         <div className="field">
-          <FloatingTextarea id="question-explanation" label="Why is it right? (you can leave this blank)"
+          <FloatingTextarea id="question-explanation" label={say("Why is it right? (you can leave this blank)")}
                             name="explanation" rows={2} maxLength={MAX_EXPLANATION}
                             aria-describedby="explanation-hint" value={written.explanation}
                             onChange={(e) => change({ explanation: e.target.value })} />
-          <span id="explanation-hint" className="muted">
-            Up to {MAX_EXPLANATION} characters. Everyone sees this after they answer.
-          </span>
+          <span id="explanation-hint" className="muted">{say("Up to {max_explanation} characters. Everyone sees this after they answer.", { max_explanation: MAX_EXPLANATION })}</span>
         </div>
 
         <button className="btn btn-primary" type="submit" disabled={sending}>
-          {sending ? "Sending…" : "Send to my teacher"}
+          {sending ? say("Sending…") : say("Send to my teacher")}
         </button>
         <div role="status" aria-live="polite">
           {sent && <span className="alert alert-success">{sent}</span>}
@@ -190,11 +184,11 @@ function WriteAQuestion() {
       </form>
 
       <section className="stack">
-        <h2>Questions I sent</h2>
+        <h2>{say("Questions I sent")}</h2>
         {listError && <div className="alert alert-danger" role="alert">{listError}</div>}
-        {!mine && <LoadingState rows={2} label="Loading your questions" />}
+        {!mine && <LoadingState rows={2} label={say("Loading your questions")} />}
         {mine && mine.length === 0 && (
-          <EmptyState title="Nothing sent yet">Your questions appear here once you send them.</EmptyState>
+          <EmptyState title={say("Nothing sent yet")}>{say("Your questions appear here once you send them.")}</EmptyState>
         )}
         {mine && mine.length > 0 && (
           <ul className="result-list">
@@ -202,16 +196,13 @@ function WriteAQuestion() {
               <li key={question.id} className="card">
                 <div className="stack pub-grow">
                   <div>
-                    <span className={statusChip(question.status)}>{statusText(question)}</span>
+                    <span className={statusChip(question.status)}>{statusText(question, say)}</span>
                     <p className="pub-q-text"><strong>{question.text}</strong></p>
-                    <p className="muted">
-                      Right answer: {question.choices[question.correctIndex] ?? "—"}
+                    <p className="muted">{say("Right answer: {correctIndex}", { correctIndex: question.choices[question.correctIndex] ?? "—" })}
                     </p>
                   </div>
                   {question.status === "PENDING" && (
-                    <button type="button" className="btn btn-light" onClick={() => withdraw(question)}>
-                      Take it back
-                    </button>
+                    <button type="button" className="btn btn-light" onClick={() => withdraw(question)}>{say("Take it back")}</button>
                   )}
                 </div>
               </li>

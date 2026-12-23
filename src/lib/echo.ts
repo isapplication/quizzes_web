@@ -1,3 +1,5 @@
+import { english, type Say } from "./say";
+
 /**
  * Gap 36: "Lantern echo", a small memory game for a student who has finished early. Four lanterns, each with its own shape and
  * name (colour is never the only cue). The lanterns light up in an order; the student repeats it. Each round adds one. It is
@@ -32,12 +34,12 @@ export function check(seq: number[], taps: number[]): Check {
 }
 
 /** The sequence in words, for a screen reader or a student who has turned animation off. */
-export function sequenceText(seq: number[]): string {
-  return seq.map((i) => LANTERNS[i].name).join(", ");
+export function sequenceText(seq: number[], say: Say = english): string {
+  return seq.map((i) => say.known(LANTERNS[i].name)).join(", ");
 }
 
-export function resultText(roundsDone: number): string {
-  if (roundsDone >= MAX_ROUNDS) return "You echoed all " + MAX_ROUNDS + " rounds!";
-  if (roundsDone === 0) return "Not this time. Try again?";
-  return "You echoed " + roundsDone + (roundsDone === 1 ? " round." : " rounds.");
+export function resultText(roundsDone: number, say: Say = english): string {
+  if (roundsDone >= MAX_ROUNDS) return say("You echoed all {n} rounds!", { n: MAX_ROUNDS });
+  if (roundsDone === 0) return say("Not this time. Try again?");
+  return say(roundsDone === 1 ? "You echoed {n} round." : "You echoed {n} rounds.", { n: roundsDone });
 }

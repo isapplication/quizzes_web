@@ -6,6 +6,7 @@ import { GameCheckTile } from "./Stage";
 import { Picture } from "./Picture";
 import { type ShownPicture, visibleText } from "@/lib/media";
 import { MathText } from "./MathText";
+import { useSay } from "@/lib/say";
 import { formatNumber, LIMITS, sentenceParts, sliderStart, snap, toggle } from "@/lib/questionTypes";
 
 /**
@@ -27,15 +28,14 @@ export function MultiSelectForm({ choices, onSubmit, busy = false, variant, comp
   variant: Variant;
   compact?: boolean;
 }) {
+  const say = useSay();
   const id = useId();
   const [picked, setPicked] = useState<number[]>([]);
   const set = (i: number) => setPicked((p) => toggle(p, i));
   return (
     <form className={variant === "game" ? "gl-multi" : "activity-panel stack"} aria-describedby={id}
           onSubmit={(e) => { e.preventDefault(); if (picked.length) onSubmit(picked); }}>
-      <p id={id} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>
-        Pick every right answer, then submit.
-      </p>
+      <p id={id} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>{say("Pick every right answer, then submit.")}</p>
       {variant === "game" ? (
         <div className="gl-tiles gl-in" data-count={choices.length}>
           {choices.map((c, i) => (
@@ -50,7 +50,7 @@ export function MultiSelectForm({ choices, onSubmit, busy = false, variant, comp
               <label key={i} className={"answer-tile answer-check" + (picked.includes(i) ? " chosen" : "")}
                      style={{ background: `var(--a${n})`, color: `var(--a${n}-text)` }}>
                 <input type="checkbox" checked={picked.includes(i)} disabled={busy} onChange={() => set(i)}
-                       aria-label={shapeName(i) + ": " + c} />
+                       aria-label={say.known(shapeName(i)) + ": " + c} />
                 <AnswerShape index={i} size={34} color="currentColor" />
                 {pictures?.[i] && <Picture picture={pictures[i]} className="answer-picture" />}
                 {(!pictures?.[i] || visibleText(c, pictures[i])) && <span className="answer-text">{c}</span>}
@@ -60,7 +60,7 @@ export function MultiSelectForm({ choices, onSubmit, busy = false, variant, comp
         </div>
       )}
       <button type="submit" className={submitClass(variant)} disabled={busy || picked.length === 0}>
-        {busy ? "Sending…" : picked.length === 0 ? "Pick at least one" : `Submit ${picked.length} ${picked.length === 1 ? "answer" : "answers"}`}
+        {busy ? say("Sending…") : picked.length === 0 ? say("Pick at least one") : say(picked.length === 1 ? "Submit {n} answer" : "Submit {n} answers", { n: picked.length })}
       </button>
     </form>
   );
@@ -72,6 +72,7 @@ export function TypeAnswerForm({ onSubmit, busy = false, variant }: {
   busy?: boolean;
   variant: Variant;
 }) {
+  const say = useSay();
   const id = useId();
   const [text, setText] = useState("");
   const ready = text.trim().length > 0;
@@ -79,13 +80,13 @@ export function TypeAnswerForm({ onSubmit, busy = false, variant }: {
     <form className={variant === "game" ? "gl-form gl-card gl-answer-form" : "activity-panel stack"}
           onSubmit={(e) => { e.preventDefault(); if (ready) onSubmit(text.trim()); }}>
       <div className={variant === "game" ? "gl-field" : "field"}>
-        <label htmlFor={id + "-in"}>Your answer</label>
+        <label htmlFor={id + "-in"}>{say("Your answer")}</label>
         <input id={id + "-in"} type="text" value={text} maxLength={LIMITS.typed} autoComplete="off" autoCapitalize="off"
                spellCheck={false} enterKeyHint="send" disabled={busy} aria-describedby={id + "-hint"}
-               onChange={(e) => setText(e.target.value)} placeholder="Type your answer" className="typed-answer" />
-        <span id={id + "-hint"} className="hint">Up to {LIMITS.typed} characters ({text.length} used). Capital letters don&apos;t matter.</span>
+               onChange={(e) => setText(e.target.value)} placeholder={say("Type your answer")} className="typed-answer" />
+        <span id={id + "-hint"} className="hint">{say("Up to {typed} characters ({n} used). Capital letters don't matter.", { typed: LIMITS.typed, n: text.length })}</span>
       </div>
-      <button type="submit" className={submitClass(variant)} disabled={busy || !ready}>{busy ? "Sending…" : "Submit"}</button>
+      <button type="submit" className={submitClass(variant)} disabled={busy || !ready}>{busy ? say("Sending…") : say("Submit")}</button>
     </form>
   );
 }
@@ -108,6 +109,7 @@ export function BlanksForm({ sentence, blanks, onSubmit, busy = false, variant }
   busy?: boolean;
   variant: Variant;
 }) {
+  const say = useSay();
   const id = useId();
   const parts = sentenceParts(sentence);
   const count = Math.max(0, Math.min(blanks.count, parts.length - 1));
@@ -130,7 +132,7 @@ export function BlanksForm({ sentence, blanks, onSubmit, busy = false, variant }
             <MathText text={part} />
             {i < count && (
               <input type="text" className="blank-input" value={texts[i]} maxLength={blanks.maxLength} disabled={busy}
-                     aria-label={"Gap " + (i + 1) + " of " + count} autoComplete="off" autoCapitalize="off" spellCheck={false}
+                     aria-label={say("Gap {n} of {count}", { n: (i + 1), count })} autoComplete="off" autoCapitalize="off" spellCheck={false}
                      enterKeyHint={i === count - 1 ? "send" : "next"} size={Math.max(6, Math.min(blanks.maxLength, texts[i].length + 2))}
                      onKeyDown={(e) => nextGap(e, i)}
                      onChange={(e) => setTexts(texts.map((t, k) => (k === i ? e.target.value : t)))} />
@@ -138,11 +140,9 @@ export function BlanksForm({ sentence, blanks, onSubmit, busy = false, variant }
           </span>
         ))}
       </p>
-      <span id={id + "-hint"} className="hint">
-        Type a word in each gap, up to {blanks.maxLength} characters. Capital letters don&apos;t matter.
-      </span>
+      <span id={id + "-hint"} className="hint">{say("Type a word in each gap, up to {maxLength} characters. Capital letters don't matter.", { maxLength: blanks.maxLength })}</span>
       <button type="submit" className={submitClass(variant)} disabled={busy || filled === 0}>
-        {busy ? "Sending…" : filled === 0 ? "Fill in a gap" : filled < count ? `Submit (${count - filled} empty)` : "Submit"}
+        {busy ? say("Sending…") : filled === 0 ? say("Fill in a gap") : filled < count ? say("Submit ({n} empty)", { n: count - filled }) : say("Submit")}
       </button>
     </form>
   );
@@ -162,6 +162,7 @@ export function SliderForm({ slider, onSubmit, busy = false, variant }: {
   busy?: boolean;
   variant: Variant;
 }) {
+  const say = useSay();
   const id = useId();
   const [value, setValue] = useState(() => sliderStart(slider));
   const unit = slider.unit ?? "";
@@ -169,16 +170,16 @@ export function SliderForm({ slider, onSubmit, busy = false, variant }: {
   return (
     <form className={variant === "game" ? "gl-form gl-card gl-slider" : "activity-panel stack answer-slider"}
           onSubmit={(e) => { e.preventDefault(); onSubmit(value); }}>
-      <label htmlFor={id + "-range"} className="slider-label">Your answer</label>
+      <label htmlFor={id + "-range"} className="slider-label">{say("Your answer")}</label>
       <output htmlFor={id + "-range"} className="slider-value" aria-live="off">{shown}</output>
       <input id={id + "-range"} type="range" className="slider-range" min={slider.min} max={slider.max} step={slider.step}
              value={value} disabled={busy} aria-valuetext={shown} aria-describedby={id + "-ends"}
              onChange={(e) => setValue(snap(Number(e.target.value), slider))} />
       <div id={id + "-ends"} className="slider-ends">
-        <span><span className="sr-only">From </span>{formatNumber(slider.min, slider.step, unit)}</span>
-        <span><span className="sr-only">to </span>{formatNumber(slider.max, slider.step, unit)}</span>
+        <span><span className="sr-only">{say("From")}{" "}</span>{formatNumber(slider.min, slider.step, unit)}</span>
+        <span><span className="sr-only">{say("to")}{" "}</span>{formatNumber(slider.max, slider.step, unit)}</span>
       </div>
-      <button type="submit" className={submitClass(variant)} disabled={busy}>{busy ? "Sending…" : "Submit " + shown}</button>
+      <button type="submit" className={submitClass(variant)} disabled={busy}>{busy ? say("Sending…") : say("Submit {shown}", { shown })}</button>
     </form>
   );
 }
@@ -195,6 +196,7 @@ export function CategoriseForm({ data, onSubmit, busy = false, variant }: {
   busy?: boolean;
   variant: Variant;
 }) {
+  const say = useSay();
   const id = useId();
   // placements[itemIndex] = categoryIndex, or -1 if unplaced
   const [placements, setPlacements] = useState<number[]>(() => data.items.map(() => -1));
@@ -244,18 +246,16 @@ export function CategoriseForm({ data, onSubmit, busy = false, variant }: {
   return (
     <form className={variant === "game" ? "gl-form gl-categorise" : "activity-panel stack"}
           onSubmit={(e) => { e.preventDefault(); submit(); }} aria-describedby={id}>
-      <p id={id} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>
-        Sort each item into the right category, then submit.
-      </p>
+      <p id={id} className={variant === "game" ? "gl-sub gl-hint" : "hint"} style={{ margin: 0 }}>{say("Sort each item into the right category, then submit.")}</p>
       <button type="button" className="cat-view-toggle" aria-pressed={table} onClick={() => setTable(!table)}>
-        {table ? "Show as boxes" : "Show as a table"}
+        {table ? say("Show as boxes") : say("Show as a table")}
       </button>
       {table && (
-        <div className="table-scroll" tabIndex={0} role="region" aria-label="Table: choose one category for each item">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label={say("Table: choose one category for each item")}>
           <table className="cat-grid">
-            <caption className="sr-only">Choose one category for each item</caption>
+            <caption className="sr-only">{say("Choose one category for each item")}</caption>
             <thead>
-              <tr><th scope="col">Item</th>{data.categories.map((cat, ci) => <th scope="col" key={ci}>{cat}</th>)}</tr>
+              <tr><th scope="col">{say("Item")}</th>{data.categories.map((cat, ci) => <th scope="col" key={ci}>{cat}</th>)}</tr>
             </thead>
             <tbody>
               {data.items.map((item, i) => (
@@ -285,11 +285,11 @@ export function CategoriseForm({ data, onSubmit, busy = false, variant }: {
               <div className="cat-zone-items">
                 {here.map((item) => (
                   <button key={item} type="button" className="cat-chip placed" onClick={(e) => { e.stopPropagation(); unplace(item); }}
-                          aria-label={data.items[item] + " in " + cat + ", tap to remove"}>
+                          aria-label={say("{item} in {cat}, tap to remove", { item: data.items[item], cat })}>
                     {data.items[item]}
                   </button>
                 ))}
-                {here.length === 0 && <span className="cat-zone-empty">Drop items here</span>}
+                {here.length === 0 && <span className="cat-zone-empty">{say("Drop items here")}</span>}
               </div>
             </div>
           );
@@ -302,7 +302,7 @@ export function CategoriseForm({ data, onSubmit, busy = false, variant }: {
                     className={"cat-chip" + (selected === item ? " cat-chip-selected" : "")}
                     onClick={() => tapItem(item)}
                     onDragStart={() => onDragStart(item)}
-                    aria-label={data.items[item] + (selected === item ? " (selected, tap a category)" : "")}>
+                    aria-label={selected === item ? say("{item} (selected, tap a category)", { item: data.items[item] }) : data.items[item]}>
               {data.items[item]}
             </button>
           ))}
@@ -310,7 +310,7 @@ export function CategoriseForm({ data, onSubmit, busy = false, variant }: {
       )}
       <p className="sr-only" aria-live="polite">{said}</p>
       <button type="submit" className={submitClass(variant)} disabled={busy || !allPlaced}>
-        {busy ? "Sending…" : allPlaced ? "Submit" : `Place ${unplaced.length} more`}
+        {busy ? say("Sending…") : allPlaced ? say("Submit") : say("Place {n} more", { n: unplaced.length })}
       </button>
     </form>
   );
@@ -334,6 +334,7 @@ export function ScaleForm({ scale, onSubmit, busy = false, variant }: {
   busy?: boolean;
   variant: Variant;
 }) {
+  const say = useSay();
   const id = useId();
   const [value, setValue] = useState<number | null>(null);
   const points = Array.from({ length: scale.max - scale.min + 1 }, (_, i) => scale.min + i);
@@ -341,7 +342,7 @@ export function ScaleForm({ scale, onSubmit, busy = false, variant }: {
     <form className={variant === "game" ? "gl-form gl-card gl-scale-form" : "activity-panel stack scale-form"}
           onSubmit={(e) => { e.preventDefault(); if (value !== null) onSubmit(value); }}>
       <fieldset className="scale-points" aria-describedby={id + "-ends"}>
-        <legend>Your rating</legend>
+        <legend>{say("Your rating")}</legend>
         <div className="scale-row">
           {points.map((n) => (
             <label key={n} className={"scale-point" + (value === n ? " is-chosen" : "")}>
@@ -357,7 +358,7 @@ export function ScaleForm({ scale, onSubmit, busy = false, variant }: {
         </div>
       </fieldset>
       <button type="submit" className={submitClass(variant)} disabled={busy || value === null}>
-        {busy ? "Sending…" : value === null ? "Pick a number" : "Submit " + value}
+        {busy ? say("Sending…") : value === null ? say("Pick a number") : say("Submit {value}", { value })}
       </button>
     </form>
   );
@@ -378,6 +379,7 @@ export function FreeTextForm({ long, max, onSubmit, busy = false, variant, error
   /** What the player sent last time, when it was refused, so they change it rather than type it again. */
   initial?: string;
 }) {
+  const say = useSay();
   const id = useId();
   const [text, setText] = useState(initial);
   const used = [...text.trim()].length;
@@ -387,7 +389,7 @@ export function FreeTextForm({ long, max, onSubmit, busy = false, variant, error
     <form className={variant === "game" ? "gl-form gl-card gl-answer-form" : "activity-panel stack"}
           onSubmit={(e) => { e.preventDefault(); if (ready) onSubmit(text.trim()); }}>
       <div className={variant === "game" ? "gl-field" : "field"}>
-        <label htmlFor={id + "-in"}>{long ? "Your answer" : "Your word"}</label>
+        <label htmlFor={id + "-in"}>{long ? say("Your answer") : say("Your word")}</label>
         {long ? (
           <textarea id={id + "-in"} rows={4} value={text} maxLength={max} disabled={busy} aria-describedby={describedBy}
                     aria-invalid={error ? true : undefined} onChange={(e) => setText(e.target.value)} />
@@ -396,10 +398,10 @@ export function FreeTextForm({ long, max, onSubmit, busy = false, variant, error
                  disabled={busy} aria-describedby={describedBy} aria-invalid={error ? true : undefined}
                  onChange={(e) => setText(e.target.value)} className="typed-answer" />
         )}
-        <span id={id + "-hint"} className="hint">{used} of {max} characters. The teacher chooses what the class sees.</span>
+        <span id={id + "-hint"} className="hint">{say("{used} of {max} characters. The teacher chooses what the class sees.", { used, max })}</span>
         {error && <span id={id + "-error"} className="hint hint-danger" role="alert">{error}</span>}
       </div>
-      <button type="submit" className={submitClass(variant)} disabled={busy || !ready}>{busy ? "Sending…" : "Send"}</button>
+      <button type="submit" className={submitClass(variant)} disabled={busy || !ready}>{busy ? say("Sending…") : say("Send")}</button>
     </form>
   );
 }
@@ -417,6 +419,7 @@ export function IdeasForm({ onSubmit, busy = false, variant, error = null, initi
   max?: number;
   maxLength?: number;
 }) {
+  const say = useSay();
   const id = useId();
   const [ideas, setIdeas] = useState<string[]>(() => Array.from({ length: max }, (_, i) => initial[i] ?? ""));
   const filled = ideas.map((t) => t.trim()).filter(Boolean);
@@ -425,17 +428,17 @@ export function IdeasForm({ onSubmit, busy = false, variant, error = null, initi
           onSubmit={(e) => { e.preventDefault(); if (filled.length) onSubmit(filled); }}>
       <fieldset className={variant === "game" ? "gl-field" : "field"} style={{ border: 0, padding: 0, margin: 0 }}
                 aria-describedby={id + "-hint" + (error ? " " + id + "-error" : "")}>
-        <legend>Your ideas</legend>
+        <legend>{say("Your ideas")}</legend>
         {ideas.map((t, i) => (
           <input key={i} type="text" value={t} maxLength={maxLength} autoComplete="off" disabled={busy}
-                 aria-label={"Idea " + (i + 1) + (i === 0 ? "" : " (optional)")} aria-invalid={error ? true : undefined}
+                 aria-label={say(i === 0 ? "Idea {n}" : "Idea {n} (optional)", { n: i + 1 })} aria-invalid={error ? true : undefined}
                  onChange={(e) => setIdeas(ideas.map((old, k) => (k === i ? e.target.value : old)))} />
         ))}
-        <span id={id + "-hint"} className="hint">1 to {max} ideas, up to {maxLength} characters each. Your teacher chooses what shows.</span>
+        <span id={id + "-hint"} className="hint">{say("1 to {max} ideas, up to {maxLength} characters each. Your teacher chooses what shows.", { max, maxLength })}</span>
         {error && <span id={id + "-error"} className="hint hint-danger" role="alert">{error}</span>}
       </fieldset>
       <button type="submit" className={submitClass(variant)} disabled={busy || filled.length === 0}>
-        {busy ? "Sending…" : filled.length > 1 ? `Send ${filled.length} ideas` : "Send my idea"}
+        {busy ? say("Sending…") : filled.length > 1 ? say("Send {n} ideas", { n: filled.length }) : say("Send my idea")}
       </button>
     </form>
   );
@@ -451,31 +454,32 @@ export function VotesForm({ ideas, max = 3, onSubmit, busy = false, variant, onR
   /** New gaps run N19: a classmate's idea can be reported for the teacher to review; never a player's own. */
   onReport?: (id: string) => void;
 }) {
+  const say = useSay();
   const id = useId();
   const [picked, setPicked] = useState<string[]>([]);
   return (
     <form className={variant === "game" ? "gl-form gl-card gl-answer-form" : "activity-panel stack"}
           onSubmit={(e) => { e.preventDefault(); if (picked.length) onSubmit(picked); }}>
       <fieldset style={{ border: 0, padding: 0, margin: 0 }} aria-describedby={id + "-hint"}>
-        <legend>Vote for the best ideas</legend>
-        <span id={id + "-hint"} className="hint">Pick up to {max}. {picked.length} picked.</span>
+        <legend>{say("Vote for the best ideas")}</legend>
+        <span id={id + "-hint"} className="hint">{say("Pick up to {max}. {n} picked.", { max, n: picked.length })}</span>
         <ul className="vote-list">
           {ideas.map((idea) => (
             <li key={idea.id}>
               <label className="check">
                 <input type="checkbox" checked={picked.includes(idea.id)} disabled={busy || idea.mine || (!picked.includes(idea.id) && picked.length >= max)}
                        onChange={(e) => setPicked(e.target.checked ? [...picked, idea.id] : picked.filter((p) => p !== idea.id))} />
-                <span>{idea.text}{idea.mine && <span className="muted"> (your idea)</span>}</span>
+                <span>{idea.text}{idea.mine && <span className="muted">{" "}{say("(your idea)")}</span>}</span>
               </label>
               {onReport && !idea.mine && (
-                <button type="button" className="gl-quiet" onClick={() => onReport(idea.id)}>Report</button>
+                <button type="button" className="gl-quiet" onClick={() => onReport(idea.id)}>{say("Report")}</button>
               )}
             </li>
           ))}
         </ul>
       </fieldset>
       <button type="submit" className={submitClass(variant)} disabled={busy || picked.length === 0}>
-        {busy ? "Sending…" : "Send my votes"}
+        {busy ? say("Sending…") : say("Send my votes")}
       </button>
     </form>
   );
