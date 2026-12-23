@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ChosenCharacter, JoinStage, PinBoxes, PinBoxesPicture, Podium } from "@/components/live/JoinStage";
+import { ChosenCharacter, JoinStage, PinBoxes, PinBoxesPicture } from "@/components/live/JoinStage";
+import { Podium } from "@/components/ui/Toys";
 import type { JoinLook } from "@/lib/me";
 
 const stage = (props: Partial<Parameters<typeof JoinStage>[0]>) =>

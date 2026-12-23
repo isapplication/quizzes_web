@@ -26,8 +26,9 @@ html[data-site-theme="halloween"] .site-header,
 html[data-site-theme="christmas"] .plain-bar,
 html[data-site-theme="halloween"] .plain-bar {
   border-bottom: 3px solid var(--season-1);
-  background-image: linear-gradient(90deg, color-mix(in oklab, var(--season-1) 8%, transparent),
-    color-mix(in oklab, var(--season-2) 8%, transparent));
+  /* Over the bar's own dark wall (theme/solid.css), or its light words would have nothing behind them. */
+  background-image: linear-gradient(90deg, color-mix(in oklab, var(--season-1) 14%, transparent),
+    color-mix(in oklab, var(--season-2) 14%, transparent)), var(--wall);
 }
 html[data-site-theme="christmas"] .app-sidebar,
 html[data-site-theme="halloween"] .app-sidebar {

@@ -5,7 +5,8 @@ import { FileText, ImageOff } from "lucide-react";
 import { AnswerShape } from "@/components/AnswerShape";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
-import { JoinStage, PinBoxesPicture, Podium, ToyFilter } from "@/components/live/JoinStage";
+import { JoinStage, PinBoxesPicture } from "@/components/live/JoinStage";
+import { Podium, ToyFilter } from "@/components/ui/Toys";
 import { applyIcon, isSchoolAdmin, type JoinLook, ownBrand, SchoolBrand, useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { LoadingState, PageHeader } from "@/components/ui/States";
@@ -264,7 +265,7 @@ function Preview({ name, logoUrl, colors, backgroundUrl }: { name: string; logoU
               </div>
             ))}
           </div>
-          <button type="button" className="btn adm-preview-button">{say("Host live game")}</button>
+          <button type="button" className="btn btn-primary adm-preview-button">{say("Host live game")}</button>
           <p><a href="#" className="adm-preview-link" onClick={(e) => e.preventDefault()}>{say("A link in your colour")}</a></p>
         </div>
       </div>

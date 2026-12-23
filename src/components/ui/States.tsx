@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { Check, CircleAlert, Clock, Info, TriangleAlert, type LucideIcon } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useContext } from "react";
+import { isStaff, useMeIfSignedIn } from "@/lib/me";
+import { pageCharacter, pageIcon } from "@/lib/pageArt";
 import { useSay } from "@/lib/say";
+import { OnPublicPage, StatusFigure } from "./PublicStage";
+import { Figure } from "./Toys";
 
 type Tone = "success" | "waiting" | "problem" | "info";
 
@@ -18,7 +24,10 @@ export function StatusCard({ tone, title, children, actions, steps }: {
 }) {
   const say = useSay();
   const StatusIcon = ICONS[tone];
+  const onPublicPage = useContext(OnPublicPage);
   return (
+    <>
+    {onPublicPage && <StatusFigure />}
     <section className={"status-card status-" + tone} aria-live="polite">
       <div className="status-icon" aria-hidden="true"><StatusIcon /></div>
       <h1>{say.known(title)}</h1>
@@ -42,21 +51,40 @@ export function StatusCard({ tone, title, children, actions, steps }: {
         </ol>
       )}
     </section>
+    </>
   );
 }
 
-/** A signed-in page's heading row: title, short description, optional action on the right. */
-export function PageHeader({ title, description, action, crumbs }: {
+/** What stands on the block in a page's heading. Decoration only: the title says the same in words. */
+function HeaderArt({ icon }: { icon?: LucideIcon }) {
+  const me = useMeIfSignedIn();
+  const path = usePathname() ?? "";
+  if (me && !isStaff(me) && !me.platformTeam) return <div className="page-art" aria-hidden="true"><Figure character={pageCharacter(path)} /></div>;
+  const Icon = icon ?? pageIcon(path);
+  if (!Icon) return null;
+  return (
+    <div className="page-art" aria-hidden="true">
+      <span className="j-fig"><span className="page-object"><Icon /></span><span className="j-block" /></span>
+    </div>
+  );
+}
+
+/** A signed-in page's heading, drawn as a small lit stage: title, short description, optional actions, and an object for the page. */
+export function PageHeader({ title, description, action, crumbs, icon, big = false }: {
   title: string;
   description?: React.ReactNode;
   action?: React.ReactNode;
   /** Where this page sits, for pages below a list: e.g. [{ href: "/library", label: "Library" }]. */
   crumbs?: { href: string; label: string }[];
+  /** Instead of the page's own icon (lib/pageArt.ts), where one address shows several pages. */
+  icon?: LucideIcon;
+  /** A taller stage, for a student's home. */
+  big?: boolean;
 }) {
   const say = useSay();
   return (
-    <div className="page-header">
-      <div>
+    <div className={"page-header" + (big ? " is-big" : "")}>
+      <div className="page-header-words">
         {crumbs && crumbs.length > 0 && (
           <nav aria-label={say("Breadcrumb")} className="breadcrumbs">
             <ol>
@@ -68,6 +96,7 @@ export function PageHeader({ title, description, action, crumbs }: {
         {description && <p className="muted">{typeof description === "string" ? say.known(description) : description}</p>}
       </div>
       {action && <div className="page-header-action">{action}</div>}
+      <HeaderArt icon={icon} />
     </div>
   );
 }

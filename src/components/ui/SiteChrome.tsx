@@ -6,6 +6,8 @@ import { useState } from "react";
 import { Logo } from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
 import { SeasonalDecor } from "@/components/theme/SeasonalDecor";
+import { OnPublicPage } from "./PublicStage";
+import { ToyFilter } from "./Toys";
 
 /** The public header: logo, product links, Sign in and Sign up; folds into a menu on phones. */
 export function SiteHeader() {
@@ -77,11 +79,14 @@ export function SiteFooter() {
 /** Public header + page body + footer. */
 export function PublicShell({ children, narrow = false }: { children: React.ReactNode; narrow?: boolean }) {
   return (
+    <OnPublicPage value={true}>
     <div className="site">
+      <ToyFilter />
       <SeasonalDecor />
       <SiteHeader />
       <main className={narrow ? "site-main narrow" : "site-main"}>{children}</main>
       <SiteFooter />
     </div>
+    </OnPublicPage>
   );
 }

@@ -13,6 +13,7 @@ import { Started, startTab } from "@/lib/auth";
 import { BRAND } from "@/lib/brand";
 import { isConsoleSession, isIndependent, isSchoolAdmin, isStaff, Me, MeProvider, useMe } from "@/lib/me";
 import { closePopoverOf, placeNextTo } from "@/lib/popover";
+import { ToyFilter } from "@/components/ui/Toys";
 import { Toaster } from "@/components/ui/Toast";
 import { announceSignedOutEverywhere, clearTabKey, signInAsSomeoneElse } from "@/lib/tab";
 import { SeasonalDecor } from "@/components/theme/SeasonalDecor";
@@ -52,7 +53,8 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
   if (isConsoleSession(me) || !isStaff(me)) {
     return (
       <SayProvider locale={me.role === "STUDENT" ? locale : "en"}>
-        <div className="app-plain">
+        <div className="app-plain" data-for={isConsoleSession(me) || path.startsWith("/platform") ? "platform" : "student"}>
+          <ToyFilter />
           <SeasonalDecor />
           <SkipLink />
           {isConsoleSession(me) ? <ConsoleTopBar /> : <PlainTopBar unread={unread} />}
@@ -67,7 +69,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
 
   return (
     <SayProvider locale={translated ? locale : "en"} staff>
-    <div className="app-shell">
+    <div className="app-shell" data-for={/^\/(admin|platform)/.test(path) ? "admin" : "teacher"}>
       <SeasonalDecor />
       <SkipLink />
       <aside className="app-sidebar">

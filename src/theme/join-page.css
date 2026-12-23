@@ -5,28 +5,8 @@
  * small pictures in Brand settings are the real thing.
  */
 .j {
-  --j-light: #ffffff;
-  --j-dark: #000000;
-  /* The school's colours, kept dark enough for white words however light the school's own are. */
-  --j-act: color-mix(in oklab, var(--pc), var(--j-dark) 25%);
-  --j-wall: color-mix(in oklab, var(--sc), var(--j-dark) 15%);
-  --j-deep: color-mix(in oklab, var(--j-wall), var(--j-dark) 38%);
-  --j-hi: color-mix(in oklab, var(--j-wall) 50%, var(--j-act));
-  --j-line: color-mix(in oklab, var(--ink) 52%, var(--card));
-  --j-tint: color-mix(in oklab, var(--pc) 6%, var(--card));
-  --j-x: 0; --j-y: 0;
   flex: 1; display: grid; container-type: inline-size; color: var(--ink); line-height: 1.5; text-align: start;
 }
-@supports (color: oklch(from red l c h)) {
-  .j {
-    --j-act: oklch(from var(--pc) min(l, 0.5) min(c, 0.19) h);
-    --j-wall: oklch(from var(--sc) min(l, 0.36) min(c, 0.14) h);
-  }
-}
-.j-defs { position: absolute; }
-.j-toy-edge { flood-color: color-mix(in oklab, var(--pc) 45%, var(--sc)); }
-.j-toy-rim { flood-color: #ffffff; }
-.j-toy-light { lighting-color: #ffffff; }
 .j p { margin: 0; }
 .j :focus-visible { outline: 3px solid var(--j-act); outline-offset: 2px; }
 .j-in { display: flex; flex-direction: column; min-width: 0; background: var(--j-tint); }
@@ -75,38 +55,10 @@
 }
 
 /* ---------- Characters on blocks ---------- */
-.j-podium { display: flex; justify-content: center; align-items: flex-end; gap: 5px; margin-top: auto; }
-.j-fig {
-  --w: 56px; --h: 26px; --c: 52px; --d: 3; display: grid; justify-items: center; flex: none;
-  translate: calc(var(--j-x) * var(--d) * 1px) calc(var(--j-y) * var(--d) * 0.6px);
-}
-.j-podium > :nth-child(2) { --h: 40px; --d: 5; }
-.j-podium > :nth-child(3) { --w: 80px; --h: 60px; --c: 82px; --d: 8; z-index: 1; }
-.j-podium > :nth-child(4) { --h: 36px; --d: 5; }
-.j-podium > :nth-child(5) { --h: 22px; }
-.j-toy { position: relative; z-index: 1; display: grid; width: var(--c); height: var(--c); margin-bottom: -10px; }
-.j-toy .gl-char { width: 100%; height: 100%; background: none; border-radius: 0; filter: url(#j-toy); }
-.j-nobody {
-  place-items: center; border-radius: 50%; font-size: calc(var(--c) * 0.5); font-weight: 800; color: var(--j-act);
-  background: radial-gradient(circle at 34% 24%, var(--j-light) 0 20%, color-mix(in oklab, var(--pc) 14%, var(--j-light)) 58%, color-mix(in oklab, var(--j-wall) 36%, var(--j-light)));
-  box-shadow: inset 0 -5px 9px color-mix(in oklab, var(--j-wall) 28%, transparent);
-}
-.j-block {
-  position: relative; width: var(--w); height: var(--h); margin-top: 6px; border-radius: 0 0 50% 50% / 0 0 10px 10px;
-  background: linear-gradient(90deg, color-mix(in oklab, var(--pc), var(--j-dark) 48%), color-mix(in oklab, var(--pc), var(--j-light) 18%) 32%, var(--pc) 52%, color-mix(in oklab, var(--pc), var(--j-dark) 55%));
-  box-shadow: 0 14px 20px color-mix(in oklab, var(--j-dark) 34%, transparent);
-}
-/* Its round top, with the shadow of whoever stands there. */
-.j-block::before {
-  content: ""; position: absolute; inset: -9px 0 auto; height: 18px; border-radius: 50%;
-  background: radial-gradient(48% 62% at 50% 52%, color-mix(in oklab, var(--j-dark) 55%, transparent), transparent),
-    linear-gradient(100deg, color-mix(in oklab, var(--pc), var(--j-light) 58%), color-mix(in oklab, var(--pc), var(--j-light) 18%));
-}
 .j-me { display: flex; align-items: center; gap: 18px; min-width: 0; }
 .j-me > div { min-width: 0; }
 .j-me b { display: block; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
 .j-me div > span { font-size: 15px; opacity: 0.88; }
-.j-solo { --w: 100px; --h: 14px; --c: 84px; --d: 6; }
 
 /* ---------- The form ---------- */
 .j-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 14px 22px; perspective: 1100px; }

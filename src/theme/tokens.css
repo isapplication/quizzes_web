@@ -34,7 +34,7 @@
   --on-dark: #ffffff;
 
   /* Answer colours (D5): each has its own shape, so colour is never the only cue. */
-  --a1: var(--pc);
+  --a1: var(--j-act, var(--pc)); /* the main colour, dark enough for the white words on it (theme/toys.css) */
   --a1-text: #ffffff;
   --a2: var(--sc);
   --a2-text: #ffffff;

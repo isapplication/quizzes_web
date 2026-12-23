@@ -1,0 +1,229 @@
+/*
+ * The solid look of the signed-in and public pages: the same light, blocks and characters as the join page
+ * (theme/join-page.css); theme/toys.css holds the --j- colours and the characters. Page headings are small lit stages, cards and
+ * buttons have thickness, fields are pressed in. Loaded after globals.css, which keeps every size and layout.
+ * Every colour is mixed from the school's own. A lit surface always carries --j-light words: --j-wall and --j-act are
+ * capped dark enough for them. Shadows vanish in forced colours, so the end of this file draws borders instead.
+ */
+:root {
+  --edge: color-mix(in oklab, var(--j-wall) 17%, var(--card));
+  --edge-2: color-mix(in oklab, var(--j-wall) 30%, var(--card));
+  --page: color-mix(in oklab, var(--pc) 6%, var(--card));
+  --solid: 0 4px 0 var(--edge), 0 5px 0 var(--edge-2), 0 16px 26px color-mix(in oklab, var(--j-wall) 13%, transparent);
+  --solid-high: 0 7px 0 var(--edge), 0 8px 0 var(--edge-2), 0 24px 38px color-mix(in oklab, var(--j-wall) 22%, transparent);
+  --lit: color-mix(in oklab, var(--j-light) 86%, transparent);
+  --wall: linear-gradient(170deg, var(--j-deep), var(--j-wall) 55%, var(--j-hi));
+  --key: linear-gradient(var(--card), color-mix(in oklab, var(--pc) 7%, var(--card)));
+  --carved: 0 3px 0 var(--j-deep), 0 9px 16px color-mix(in oklab, var(--j-dark) 40%, transparent);
+  --radius-sm: 9px;
+  --radius: 12px;
+  --radius-lg: 18px;
+}
+
+/* ---------- The menu and the bars: a deep wall ---------- */
+.app-sidebar, .nav-drawer-sheet, .plain-bar, .phone-bar, .site-header { background: var(--wall); color: var(--j-light); border-color: transparent; }
+.app-sidebar, .nav-drawer-sheet { scrollbar-color: color-mix(in oklab, var(--j-light) 30%, transparent) transparent; }
+:is(.app-sidebar, .nav-drawer-sheet, .plain-bar, .phone-bar, .site-header) :focus-visible { outline-color: var(--j-light); }
+:is(.app-sidebar, .nav-drawer-sheet, .plain-bar, .phone-bar) .popover-panel :focus-visible { outline-color: var(--ring); }
+.sidebar-school-name, .phone-bar-school, .user-menu-sidebar > .user-menu-button, .user-menu-bar > .user-menu-button { color: var(--j-light); }
+.sidebar-school-sub, .nav-label, .user-menu-button .user-menu-hint, .user-menu-chevron { color: color-mix(in oklab, var(--j-light) 74%, transparent); }
+.user-menu-button svg.user-menu-chevron { color: color-mix(in oklab, var(--j-light) 74%, transparent); }
+:is(.plain-bar, .phone-bar, .nav-drawer-sheet) > .btn-ghost, .plain-bar-actions > .btn-ghost { --btn-fg: var(--j-light); color: var(--j-light); }
+:is(.sidebar-school, .nav-item, .user-menu-button):hover { background: color-mix(in oklab, var(--j-light) 9%, transparent); }
+.school-mark { background: linear-gradient(var(--j-light), color-mix(in oklab, var(--pc) 12%, var(--j-light))); color: var(--j-act); border-color: transparent; box-shadow: 0 4px 0 color-mix(in oklab, var(--pc) 45%, var(--j-deep)); }
+.nav-item { color: var(--j-light); border-radius: 11px; font-weight: 600; }
+.nav-item svg.lucide { color: color-mix(in oklab, var(--j-light) 80%, transparent); }
+.nav-item[aria-current="page"] {
+  background: linear-gradient(var(--j-light), color-mix(in oklab, var(--pc) 11%, var(--j-light))); color: var(--j-act); font-weight: 700;
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--pc) 45%, var(--j-deep)), 0 8px 14px color-mix(in oklab, var(--j-dark) 26%, transparent);
+}
+.nav-item[aria-current="page"] svg.lucide { color: var(--j-act); }
+.nav-item[aria-current="page"]::before { display: none; }
+.sidebar-foot, .app-sidebar .nav-group + .nav-group { border-color: color-mix(in oklab, var(--j-light) 20%, transparent); }
+.sidebar-create > .btn-primary { --btn-solid: var(--pc); color: var(--on-pc); }
+
+/* ---------- A page's heading: a small stage under one lamp ---------- */
+.page-header, .pub-stage {
+  position: relative; isolation: isolate; overflow: clip; color: var(--j-light);
+  background: linear-gradient(170deg, var(--j-deep), var(--j-wall) 45%, var(--j-hi));
+}
+.page-header {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-5);
+  min-height: 148px; margin-bottom: 22px; padding: 22px 26px 24px; border-radius: 22px;
+  box-shadow: 0 6px 0 color-mix(in oklab, var(--j-wall), var(--j-dark) 42%), 0 22px 34px color-mix(in oklab, var(--j-wall) 24%, transparent);
+}
+.page-header::before, .page-header::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.page-header::before {
+  background: radial-gradient(34% 90% at 84% -14%, color-mix(in oklab, var(--j-light) 27%, transparent), transparent),
+    radial-gradient(46% 70% at 84% 104%, var(--j-act), transparent 76%);
+}
+.page-header::after {
+  opacity: 0.2; background: repeating-radial-gradient(ellipse 260px 74px at calc(100% - 118px) calc(100% - 22px), transparent 0 14px, var(--j-light) 14px 15px);
+  mask-image: radial-gradient(380px 130px at calc(100% - 118px) 100%, #000, transparent);
+}
+.page-header-words { grid-column: 1; min-width: 0; }
+.page-header h1, .pub-stage h1 { color: var(--j-light); font-weight: 800; text-shadow: var(--carved); text-wrap: balance; overflow-wrap: anywhere; }
+.page-header p, .page-header .muted, .page-header .breadcrumbs, .page-header-action > :not(.btn, .chip, button, a), .page-header-action .hint { color: var(--lit); }
+.page-header p { max-width: 62ch; }
+.page-header :is(.breadcrumbs, p) a, .page-header .breadcrumbs a:hover { color: var(--j-light); }
+.page-header :focus-visible { outline-color: var(--j-light); }
+.page-header-action { grid-column: 1; margin-top: 6px; align-items: center; }
+.page-header .btn:not(.btn-primary, .btn-secondary, .btn-danger, .btn-ghost) { box-shadow: 0 4px 0 color-mix(in oklab, var(--pc) 40%, var(--j-deep)); border-color: transparent; }
+.page-header .btn-ghost { --btn-fg: var(--j-light); color: var(--j-light); }
+.page-header .btn-primary { box-shadow: 0 4px 0 color-mix(in oklab, var(--j-act), var(--j-dark) 55%), inset 0 0 0 1px color-mix(in oklab, var(--j-light) 38%, transparent); }
+/* What stands on the block: an object for staff, a character for students. */
+.page-art { grid-column: 2; grid-row: 1 / span 2; align-self: end; display: grid; justify-items: center; width: 184px; margin-bottom: -4px; pointer-events: none; }
+.page-art .j-fig { --w: 112px; --h: 22px; --c: 86px; }
+.page-object {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 78px; height: 78px; margin-bottom: -6px; border-radius: 22px; color: var(--j-act);
+  background: radial-gradient(circle at 28% 18%, var(--j-light) 0 24%, color-mix(in oklab, var(--pc) 13%, var(--j-light)) 70%, color-mix(in oklab, var(--pc) 26%, var(--j-light)));
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--pc) 40%, var(--j-light)), 0 8px 0 color-mix(in oklab, var(--pc) 60%, var(--j-wall)),
+    0 16px 18px color-mix(in oklab, var(--j-dark) 34%, transparent), inset 0 2px 0 var(--j-light);
+  transform: perspective(500px) rotateY(-14deg) rotateX(5deg);
+}
+.page-object svg.lucide { width: 54%; height: 54%; stroke-width: 2.1; color: inherit; filter: drop-shadow(0 2px 0 color-mix(in oklab, var(--pc) 30%, var(--j-light))); }
+/* A student's home greets them on a taller stage. */
+.page-header.is-big { min-height: 236px; padding-inline-end: 18px; }
+.page-header.is-big h1 { font-size: 34px; }
+.is-big .page-art { width: 230px; margin-bottom: -8px; }
+.is-big .page-art .j-fig { --w: 150px; --h: 34px; --c: 132px; }
+/* Pages people work in all day keep more room for the work. */
+[data-for="admin"] .page-header { min-height: 120px; padding-block: 16px 18px; }
+[data-for="admin"] .page-object { width: 64px; height: 64px; border-radius: 18px; }
+[data-for="admin"] .page-art .j-fig { --w: 94px; --h: 16px; }
+[data-for="platform"] .page-header { min-height: 92px; padding-block: 12px 14px; border-radius: 16px; }
+[data-for="platform"] .page-object { width: 50px; height: 50px; border-radius: 14px; }
+[data-for="platform"] .page-art .j-fig { --w: 78px; --h: 10px; }
+
+/* ---------- Solid things ---------- */
+.card, .library-card, .quick-action, .status-card, .empty-state, .draft, .pin-box, .con-stat { border-color: color-mix(in oklab, var(--j-wall) 9%, transparent); box-shadow: var(--solid); }
+.quick-action:hover { box-shadow: var(--solid-high); }
+.empty-state { border-style: solid; background: var(--card); border-radius: var(--radius-lg); }
+.card :is(.card, .empty-state), .con-stats-sm .con-stat { box-shadow: 0 0 0 1px var(--border); }
+.btn {
+  border-radius: 11px; min-height: 44px; font-weight: 700; border-color: color-mix(in oklab, var(--ink) 50%, var(--card)); background: var(--key);
+  box-shadow: 0 4px 0 var(--edge-2); transition: translate 90ms, box-shadow 90ms;
+}
+.btn:hover:not(:disabled) { background: linear-gradient(color-mix(in oklab, var(--pc) 5%, var(--card)), color-mix(in oklab, var(--pc) 14%, var(--card))); }
+.btn:active:not(:disabled) { scale: none; translate: 0 3px; box-shadow: 0 1px 0 var(--edge-2); }
+.btn-primary { --btn-solid: var(--j-act); }
+.btn-secondary { --btn-solid: var(--j-wall); }
+.btn-danger { --btn-solid: color-mix(in oklab, var(--danger), var(--j-dark) 15%); }
+.btn:is(.btn-primary, .btn-secondary, .btn-danger) {
+  border-color: transparent; color: var(--j-light); background: linear-gradient(color-mix(in oklab, var(--btn-solid), var(--j-light) 10%), var(--btn-solid) 55%);
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--btn-solid), var(--j-dark) 42%), 0 9px 14px color-mix(in oklab, var(--btn-solid) 24%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--j-light) 34%, transparent);
+}
+.btn:is(.btn-primary, .btn-secondary, .btn-danger):hover:not(:disabled) { background: color-mix(in oklab, var(--btn-solid), var(--j-dark) 10%); }
+.btn:is(.btn-primary, .btn-secondary, .btn-danger):active:not(:disabled) { box-shadow: 0 1px 0 color-mix(in oklab, var(--btn-solid), var(--j-dark) 42%); }
+.sidebar-create > .btn.btn-primary, .sidebar-create > .btn.btn-primary:hover { --btn-solid: var(--pc); color: var(--on-pc); }
+.btn.btn-ghost { border-color: transparent; background: transparent; box-shadow: none; }
+.btn.btn-ghost:hover:not(:disabled) { background: color-mix(in oklab, currentColor 10%, transparent); }
+.btn:is(:disabled, [aria-disabled="true"]):not(.btn-ghost) {
+  opacity: 1; border-color: transparent; color: color-mix(in oklab, var(--ink) 80%, var(--card)); background: color-mix(in oklab, var(--ink) 11%, var(--card));
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--ink) 24%, var(--card));
+}
+.btn-sm { min-height: 36px; border-radius: 9px; box-shadow: 0 3px 0 var(--edge-2); }
+.btn-sm:is(.btn-primary, .btn-secondary, .btn-danger) { box-shadow: 0 3px 0 color-mix(in oklab, var(--btn-solid), var(--j-dark) 42%); }
+.pub-submit.btn { min-height: 52px; }
+
+input:is([type=text], [type=url], [type=number], [type=date], [type=time], [type=datetime-local], [type=email], [type=tel], [type=password], [type=search]), textarea, select {
+  border-radius: 11px; background-color: var(--card); box-shadow: inset 0 3px 5px color-mix(in oklab, var(--ink) 12%, transparent);
+}
+input[type=checkbox], input[type=radio], input[type=range], progress { accent-color: var(--j-act); }
+
+.tabs { gap: var(--space-2); border-bottom: 0; padding-bottom: 6px; }
+.tabs button { border: 1px solid color-mix(in oklab, var(--ink) 26%, var(--card)); border-radius: 11px; background: var(--key); box-shadow: 0 4px 0 var(--edge-2); color: var(--ink); }
+.tabs button:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.tabs button:is(.active, [aria-selected="true"]), .grade-tabs button.active {
+  color: var(--j-light); border-color: transparent; background: var(--j-act);
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--j-act), var(--j-dark) 42%), inset 0 3px 6px color-mix(in oklab, var(--j-dark) 24%, transparent);
+}
+.tabs button:is(.active, [aria-selected="true"]) { translate: 0 2px; }
+.tabs button:is(.active, [aria-selected="true"]) :not(.chip) { color: inherit; }
+.grade-tabs button { border-radius: 11px; }
+.segmented { background: color-mix(in oklab, var(--j-wall) 9%, var(--card)); border-color: transparent; box-shadow: inset 0 3px 5px color-mix(in oklab, var(--ink) 14%, transparent); }
+.segmented button.on { box-shadow: 0 3px 0 var(--edge-2); }
+.segmented button:not(.on) { color: var(--ink); }
+.chip, .pill { box-shadow: 0 2px 0 color-mix(in oklab, currentColor 24%, var(--card)); }
+
+table { border-collapse: separate; border-spacing: 0; }
+th { background: color-mix(in oklab, var(--j-wall) 8%, var(--card)); color: var(--heading); }
+.table-scroll { background: var(--card); border-radius: 16px; box-shadow: var(--solid); }
+.card .table-scroll { background: none; border-radius: 0; box-shadow: none; }
+
+.quick-action-icon, .step-number, .status-icon { box-shadow: 0 4px 0 color-mix(in oklab, currentColor 32%, var(--card)), inset 0 1px 0 var(--card); }
+.quick-action-icon { inline-size: 48px; block-size: 48px; border-radius: 14px; }
+.subject-cover { box-shadow: inset 0 -5px 0 color-mix(in oklab, var(--subj) 22%, transparent); }
+.subject-cover > svg.lucide {
+  width: 56px; height: 56px; padding: 11px; border-radius: 16px; background: linear-gradient(var(--card), color-mix(in oklab, var(--subj) 12%, var(--card)));
+  box-shadow: 0 5px 0 color-mix(in oklab, var(--subj) 50%, var(--card)), 0 11px 12px color-mix(in oklab, var(--subj) 24%, transparent);
+}
+
+/* ---------- Public pages: the heading's stage across the page, the card on its edge ---------- */
+.site-header .logo-word, .site-nav a:not(.btn), .site-nav a:not(.btn):hover { color: var(--j-light); }
+.site-nav a:not(.btn):hover { text-decoration: underline; text-underline-offset: 5px; }
+.site-header .logo svg { box-sizing: content-box; padding: 4px; border-radius: 9px; background: var(--j-light); box-shadow: 0 4px 0 var(--j-hi); }
+.site-menu-button { width: 44px; height: 44px; color: var(--j-light); border-color: color-mix(in oklab, var(--j-light) 60%, transparent); }
+.site:has(.pub-stage) { overflow-x: clip; }
+.pub-stage {
+  display: grid; justify-items: center; align-content: end; gap: var(--space-2); text-align: center;
+  margin: -40px calc(50% - 50vw) 0; padding: 26px max(16px, calc(50vw - 380px)) 62px; clip-path: ellipse(max(115%, 460px) 100% at 50% 0);
+}
+.pub-stage::before, .pub-stage::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.pub-stage::before {
+  inset: 0; background: radial-gradient(26% 80% at 50% -10%, color-mix(in oklab, var(--j-light) 26%, transparent), transparent),
+    radial-gradient(48% 46% at 50% 100%, var(--j-act), transparent 76%);
+}
+.pub-stage::after {
+  inset: auto 0 0; height: 170px; opacity: 0.2; background: repeating-radial-gradient(ellipse 46% 100% at 50% 100%, transparent 0 18px, var(--j-light) 18px 19px);
+  mask-image: radial-gradient(46% 90% at 50% 100%, #000, transparent);
+}
+.pub-stage > * { margin: 0; }
+.pub-stage h1 { font-size: 34px; }
+.pub-stage p { color: var(--lit); max-width: 52ch; text-wrap: pretty; }
+.pub-stage p strong { color: var(--j-light); overflow-wrap: anywhere; }
+.pub-stage .j-podium { margin-top: 10px; zoom: 0.86; }
+.pub-stage .j-fig.j-solo { --w: 110px; --h: 22px; --c: 92px; }
+.pub-stage + * { position: relative; z-index: 1; margin-top: -44px; }
+.site-main .status-card { margin-block-end: 0; }
+.pub-stage.is-status + .status-card { margin-top: -44px; }
+.site-main :is(.pub-auth, .status-card, .pub-legal, .pub-school-card, .privacy-doc) { border-color: transparent; box-shadow: var(--solid-high); }
+
+/* ---------- An assignment ---------- */
+.stage { background: linear-gradient(170deg, var(--j-deep), var(--j-wall) 45%, var(--j-hi)); }
+.stage-bar { background: transparent; }
+.stage .pin-box { border-radius: 20px; box-shadow: 0 7px 0 color-mix(in oklab, var(--j-wall) 26%, var(--card)), 0 26px 40px color-mix(in oklab, var(--j-dark) 36%, transparent); }
+.stage .j-podium { align-self: center; margin: 10px auto -26px; zoom: 1; }
+.stage .answer-tile, .answer-tile { border-radius: 16px; box-shadow: 0 7px 0 color-mix(in oklab, var(--j-dark) 40%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--j-light) 45%, transparent), inset 0 3px 0 color-mix(in oklab, var(--j-light) 34%, transparent); }
+.j-pin .j-keys { max-width: 430px; }
+.card .j-pin { max-width: 430px; }
+
+@media (max-width: 640px) {
+  .page-header { grid-template-columns: minmax(0, 1fr); min-height: 128px; align-content: center; padding: 16px 14px 20px 18px; border-radius: 18px; gap: 6px 8px; }
+  .page-header h1 { font-size: 23px; }
+  .page-header:has(.page-art) .page-header-words { padding-inline-end: 84px; }
+  .page-header::after { display: none; }
+  .page-header:not(.is-big) .page-art { position: absolute; inset-inline-end: 8px; top: 12px; width: 84px; margin: 0; zoom: 0.78; }
+  .page-header.is-big { grid-template-columns: minmax(0, 1fr) 124px; min-height: 180px; padding: 18px 10px 18px 18px; }
+  .page-header.is-big .page-header-words { padding-inline-end: 0; }
+  .page-header.is-big h1 { font-size: 26px; }
+  .is-big .page-art { width: 144px; zoom: 0.86; }
+  .pub-stage h1 { font-size: 27px; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .page-header *, .quick-action { transition: none; }
+}
+@media print {
+  .page-art, .pub-stage .j-fig, .pub-stage .j-podium, .page-header::before, .page-header::after, .pub-stage::before, .pub-stage::after { display: none; }
+  .page-header, .pub-stage { min-height: 0; margin: 0 0 16px; padding: 0; background: none; box-shadow: none; clip-path: none; color: var(--ink); }
+  .pub-stage + * { margin-top: 0; }
+  .page-header h1, .pub-stage h1, .page-header p, .pub-stage p, .pub-stage p strong { color: var(--ink); text-shadow: none; }
+}
+/* Shadows and gradients are not drawn here, so an edge has to be a real border or outline. */
+@media (forced-colors: active) {
+  .page-header, .pub-stage, .btn, .card, .library-card, .quick-action, .status-card, .empty-state, .con-stat, .table-scroll, .tabs button, .grade-tabs button, .answer-tile { border: 1px solid CanvasText; }
+  .tabs button:is(.active, [aria-selected="true"]), .grade-tabs button.active, .segmented button.on { outline: 3px solid Highlight; outline-offset: -3px; }
+}

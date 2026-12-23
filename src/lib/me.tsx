@@ -85,6 +85,11 @@ export function isStaff(me: Me): boolean {
 
 const MeContext = createContext<Me | null>(null);
 
+/** Who is signed in, or null on a page anyone can open. */
+export function useMeIfSignedIn(): Me | null {
+  return useContext(MeContext);
+}
+
 export function useMe(): Me {
   const me = useContext(MeContext);
   if (!me) throw new Error("useMe outside a signed-in page");
