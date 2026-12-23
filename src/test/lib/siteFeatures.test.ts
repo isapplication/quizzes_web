@@ -9,7 +9,7 @@ import {
   STATS,
 } from "../../lib/siteFeatures";
 import { QTYPES } from "../../lib/questionTypes";
-import { GAME_MODES } from "../../components/Stage";
+import { CONFIDENCE_MODES, GAME_MODES } from "../../components/Stage";
 import { readFileSync } from "node:fs";
 
 /**
@@ -49,6 +49,13 @@ describe("the public site's feature lists", () => {
     for (const page of ["page.tsx", "features/page.tsx"]) {
       expect(readFileSync("src/app/(public)/" + page, "utf8"), page).toMatch(/<ModeGrid \/>\s*<ConsentModesNote \/>/);
     }
+  });
+
+  it("names the modes that take bets and power-ups, and never says every mode does", () => {
+    const home = readFileSync("src/app/(public)/page.tsx", "utf8").replace(/\s+/g, " ");
+    const names = CONFIDENCE_MODES.map((m) => GAME_MODES.find((g) => g.value === m)?.label);
+    expect(home).toContain("In " + names.slice(0, -1).join(", ") + " and " + names.at(-1) + ": confidence bets or power-ups");
+    expect(home).not.toMatch(/any mode:/i);
   });
 
   it("draws exactly one mode as the stand-out card", () => {

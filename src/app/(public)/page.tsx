@@ -203,9 +203,9 @@ export default function Home() {
           <ModeGrid />
           <ConsentModesNote />
           <p className="muted after-grid">
-            On any mode: confidence bets, power-ups, end by time or score, late join, a pause on wrong answers,
-            hidden correctness, reactions, lobby music, a shared whiteboard, names hidden on the class screen, and
-            any grade&apos;s look.
+            In every mode: a shared whiteboard, and any grade&apos;s look. In most modes: an end by time or score, late
+            join, a pause after a wrong answer, right answers kept to your screen, lobby music, and names hidden on the
+            class screen. In Classic, Team and Accuracy: confidence bets or power-ups. Slides take reactions from phones.
           </p>
         </div>
       </section>
