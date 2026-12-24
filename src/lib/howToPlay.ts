@@ -107,6 +107,17 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
       + "so the last turns can change everything.",
     tip: "Ask the other teams to settle on their own answer too: if you turn stealing on, the next team gets a try after a miss.",
   },
+  HOW_SURE: {
+    teacher: [
+      "Choose how many teams, how long each team talks, and how tall the mountain is. Best for grades 6 to 12.",
+      JOIN,
+      "Each team talks, votes on one answer and says how sure it is: Maybe, Yes or Totally. Press Lock now when the teams are ready, or wait for the clock.",
+      "The answer shows and every team moves up or down the mountain. Keep playing, or end the game when a team reaches the summit.",
+    ],
+    students: "Teams talk it over and vote for one answer, then say how sure they are. Maybe wins 1 step and loses nothing. Yes wins 2 and loses 1. "
+      + "Totally wins 3 and loses 3. The best call is the one that matches how likely the team is to be right.",
+    tip: "Ask a team that said Totally and was wrong what made them so sure: that is the best moment to teach again.",
+  },
   BUILD: {
     teacher: [
       "Choose how many teams and a class goal to build towards.",
@@ -317,6 +328,16 @@ const SCENE_CHANGES: Partial<Record<ModeChoice, Partial<Record<SceneKind, Partia
     question: { title: "A team chooses a tile", teacher: "Tap the tile the team calls out. Its question opens; tap the answer the team agrees on.", student: null },
     result: { teacher: "The right answer shows and the team's points are added. The next team chooses a tile.", student: null },
     end: { teacher: "A podium shows the top teams, with the questions worth another look. The report is saved for you.", student: null },
+  },
+  HOW_SURE: {
+    join: { teacher: "Your screen shows the Game PIN and the mountain. Teams form as players join.",
+      student: "Types the Game PIN and a name, and joins a team." },
+    question: { teacher: "Each team votes and says how sure it is. You see who has voted, never which answer. Press Lock now when the teams are ready.",
+      student: "Talks it over with the team, votes for an answer, and taps Maybe, Yes or Totally." },
+    result: { teacher: "The answer shows, with each team's call and how far it moved. A tied team gets ten more seconds, then passes.",
+      student: "Sees how the team's call came out and where it stands on the mountain." },
+    end: { teacher: "The mountain shows where every team ended. The report shows how sure each team was, and what to teach again.",
+      student: "Sees where the team finished on the mountain." },
   },
   BUILD: {
     join: { teacher: "Your screen shows the Game PIN and the class goal. Teams form as players join.",

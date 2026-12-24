@@ -15,6 +15,8 @@ import { Hourglass } from "lucide-react";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { filterQuery, gradeLabel, NO_FILTER, NOT_PROVIDED, type DetailFilter } from "@/lib/joinDetails";
 import { useSay } from "@/lib/say";
+import { HowSureReport } from "@/components/live/HowSure";
+import { parseClimbReport } from "@/lib/howSure";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 interface Report {
@@ -40,6 +42,8 @@ interface Report {
   mode: string;
   /** False for a Lecture: no ranks (each rank is 0, players in name order). Missing from an older API: true. */
   ranked?: boolean;
+  /** A How sure are we? game: the final climb, each team's calibration and what to teach again. */
+  build?: unknown;
   /** Team games: teams by their members' average score. */
   teams: { rank: number; team: number; score: number; players: number; name?: string }[];
   questions: ReportQuestion[];
@@ -83,6 +87,8 @@ function GameReport() {
   const ranked = report.ranked !== false;
   // Played on the classroom screen: there are no players to list.
   const screenOnly = SCREEN_ONLY_MODES.includes(report.mode as GameModeValue);
+  const climbing = report.mode === "HOW_SURE";
+  const climbReport = climbing ? parseClimbReport(report.build) : null;
   const details = report.details ?? { grades: [], courses: [], keys: [] };
   const hasDetails = details.grades.length > 0 || details.courses.length > 0 || details.keys.length > 0;
 
@@ -146,6 +152,7 @@ function GameReport() {
               ) : <p className="muted">{say("No question had many players who were sure and wrong.")}</p>}
             </section>
           )}
+          {climbReport && <HowSureReport report={climbReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
           {report.mode === "UNPLUGGED" && report.players[0] && (
             <div className="con-stats" role="group" aria-label={say("How the class did")}>
               <div className="con-stat"><span className="con-stat-label">{say("The class scored")}</span><strong className="con-stat-value">{report.players[0].score}</strong></div>
@@ -161,11 +168,11 @@ function GameReport() {
               <h2 id="report-teams">{say("Teams")}</h2>
               <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="report-teams-caption">
                 <table>
-                  <caption id="report-teams-caption" className="sr-only">{screenOnly ? say("Teams by their score") : say("Teams by their average score")}</caption>
+                  <caption id="report-teams-caption" className="sr-only">{climbing ? say("Teams by their step on the mountain") : screenOnly ? say("Teams by their score") : say("Teams by their average score")}</caption>
                   <thead>
                     <tr>
                       <th scope="col" className="num">{say("Rank")}</th><th scope="col">{say("Team")}</th>{!screenOnly && <th scope="col" className="num">{say("Players")}</th>}
-                      <th scope="col" className="num">{screenOnly ? say("Score") : say("Average score")}</th>
+                      <th scope="col" className="num">{climbing ? say("Step") : screenOnly ? say("Score") : say("Average score")}</th>
                     </tr>
                   </thead>
                   <tbody>

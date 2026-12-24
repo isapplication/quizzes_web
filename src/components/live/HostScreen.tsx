@@ -75,6 +75,8 @@ import { useSay } from "@/lib/say";
 import { applyStrikePicks, type ClassStrike, parseClassStrike } from "@/lib/strike";
 import { TileBoard } from "@/components/live/TileBoard";
 import { parseTiles, type Tiles } from "@/lib/tileBoard";
+import { HowSureCalls, HowSureMountain, HowSureProgress } from "@/components/live/HowSure";
+import { type Climb, type HostVotes, parseClimb, parseHostVotes } from "@/lib/howSure";
 
 interface Hosted {
   gameId: string;
@@ -144,6 +146,8 @@ interface PodiumTitles {
 
 interface Question extends HostQuestion {
   total: number;
+  /** How sure are we?: this question moves a team (a one-answer question in that game). */
+  howSure?: boolean;
   visual?: string | null;
   openedAt: number;
   closesAt: number;
@@ -256,6 +260,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const [strike, setStrike] = useState<ClassStrike | null>(null);
   // Tile Board: the board, every team's points and whose turn it is. Nobody has a device, so no player is in it.
   const [tiles, setTiles] = useState<Tiles | null>(null);
+  // How sure are we?: the mountain, and how many of each team have voted on the open question (never which answer).
+  const [climb, setClimb] = useState<Climb | null>(null);
+  const [hsVotes, setHsVotes] = useState<HostVotes | null>(null);
   // Where this game ends (0: with its questions) and the settings the lobby lists.
   const [pacing, setPacing] = useState<Pacing>(NO_PACING);
   const [endsAt, setEndsAt] = useState(0);
@@ -309,7 +316,16 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
 
   const onMessage = useCallback((m: LiveMessage) => {
     if (m.tiles) setTiles(parseTiles(m.tiles));
+    if (m.climb) setClimb(parseClimb(m.climb));
+    if (m.type === "question") setHsVotes(null);
+    if (m.howSure && typeof m.howSure === "object") setHsVotes(parseHostVotes(m.howSure));
     switch (m.type) {
+      case "howSureProgress":
+        setHsVotes(parseHostVotes(m));
+        break;
+      case "extended":
+        setHsVotes((v) => (v ? { ...v, extended: true, closesAt: Number(m.closesAt ?? v.closesAt) } : v));
+        break;
       case "tiles":
         if (m.phase === "TILES") setView("tiles");
         break;
@@ -865,11 +881,12 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               {question.timed !== false && band !== "h912" && (
                 <GameTimer band={band} openedAt={question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
               )}
-              {playersJoin && <div className="gl-answered" aria-live="polite">{say.parts("{answered} of {expected} answered", { answered: <b>{answered.answered}</b>, expected: answered.expected })}</div>}
-              {playersJoin && waiting > 0 && (
+              {playersJoin && !(climb && question.howSure) && <div className="gl-answered" aria-live="polite">{say.parts("{answered} of {expected} answered", { answered: <b>{answered.answered}</b>, expected: answered.expected })}</div>}
+              {playersJoin && waiting > 0 && !(climb && question.howSure) && (
                 <div className="gl-answered" role="status">{say("Waiting for {waiting} more", { waiting })}</div>
               )}
               {!playersJoin ? <button type="button" className="gl-quiet" onClick={() => send("skip")}>{say("Skip")}</button>
+                : climb && question.howSure === true ? <button type="button" className="gl-btn" onClick={() => send("skip")}>{say("Lock now")}</button>
                 : question.timed === false
                 ? <button type="button" className="gl-btn" onClick={() => send("skip")}>{say("Close question")}</button>
                 : <button type="button" className="gl-quiet" onClick={() => send("skip")}>{say("Skip")}</button>}
@@ -897,6 +914,12 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                               onApprove={(id) => send("approveIdea", { index: question.index, id })}
                               onMerge={(ids) => send("merge", { index: question.index, ids })}
                               onShow={() => send("show", { index: question.index })} onNext={() => send("next")} />
+            ) : climb && question.howSure === true ? (
+              <div className="hs">
+                {hsVotes && <HowSureProgress votes={hsVotes} />}
+                {hsVotes?.extended && <p className="hs-notice" role="status">{say("Ten more seconds for any team that is tied. A team still tied then passes.")}</p>}
+                <HowSureMountain climb={climb} />
+              </div>
             ) : playersJoin ? <HostOpenAnswers question={question} />
               : <ClassAnswerPanel key={question.index} question={question}
                                   onAnswer={(answer) => send("classAnswer", { index: question.index, answer })} />}
@@ -933,8 +956,27 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             {pickFor(question) !== "point" && pickFor(question) !== "label" && <HostQuestionPicture question={question} />}
             {(closed.qtype ?? question.qtype) === "BRAINSTORM" ? (
               <BrainstormResults ideas={((closed.stats as { ideas?: { id: string; text: string; votes: number }[] } | undefined)?.ideas) ?? []} />
+            ) : climb?.scored && closed.correctIndex >= 0 ? (
+              // How sure are we?: the team calls below say what each team chose, so the answer is one line, not a bar for each.
+              <p className="gl-card hs-text hs-answer-line">{say("The answer was {answer}", { answer: question.choices[closed.correctIndex] ?? "" })}</p>
             ) : <HostResults question={question} closed={closed}
                          moderation={{ onHide: (id) => send("hide", { index: closed.index, id }), onShow: () => send("show", { index: closed.index }) }} />}
+            {/* A question that moves nobody keeps its usual results above and says so in a line: no mountain squeezed under them. */}
+            {climb && !climb.scored && question.howSure !== true && (
+              <p className="hs-text" role="status">{say("This question moves no team: it was answered the usual way.")}</p>
+            )}
+            {climb && (climb.scored || question.howSure === true) && (
+              <div className="hs">
+                <HowSureCalls climb={climb} choices={question.choices} eligible={question.howSure === true} />
+                <HowSureMountain climb={climb} />
+                {climb.reached && closed.index + 1 < question.total && (
+                  <div className="gl-row center">
+                    <p className="hs-text" role="status">{say("A team reached the summit! Keep playing, or end the game here.")}</p>
+                    <button type="button" className="gl-quiet" onClick={() => send("end")}>{say("End the game")}</button>
+                  </div>
+                )}
+              </div>
+            )}
             {closed.pulse && <ClassPulse pulse={closed.pulse} nameOf={nameOf} />}
             {/* Trust No One: while the round's votes are out, and once it is revealed (C6.3). Aliases and counts only. */}
             {crew && (crew.voting || crew.revealed) && (
@@ -1035,7 +1077,18 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "podium" && podium && !tiles && podium.ranked === false && !building && (
+        {view === "podium" && podium && climb && (
+          <>
+            {climb.reached && !quiet && <Confetti band={band} />}
+            <h1 className="gl-title">{climb.reached ? say("A team reached the summit!") : say("The climb is over")}</h1>
+            <div className="hs"><HowSureMountain climb={climb} /></div>
+            <div className="gl-row center">
+              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>{say("See the full report")}</Link>}
+            </div>
+          </>
+        )}
+
+        {view === "podium" && podium && !tiles && !climb && podium.ranked === false && !building && (
           <>
             {/* Grade-fit (wave 1, F4c): a game with no places ends with a class celebration. */}
             {mode !== "LECTURE" && !quiet && <Confetti band={band} />}
@@ -1047,7 +1100,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "podium" && podium && !tiles && podium.ranked !== false && (
+        {view === "podium" && podium && !tiles && !climb && podium.ranked !== false && (
           <>
             {!quiet && <Confetti band={band} />}
             <h1 className="gl-title">{!playersJoin ? say("The class finished!") : say.known(words.podium)}</h1>
