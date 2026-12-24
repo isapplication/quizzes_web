@@ -17,6 +17,7 @@ import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { SPARK, isSpark } from "@/lib/spark";
 import { DEFAULT_TILES, fairBoard, TILE_SIZES } from "@/lib/tileBoard";
+import { DEFAULT_SUMMIT, DEFAULT_TALK, movingText, SUMMITS, TALK_SECONDS } from "@/lib/howSure";
 import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
 import { MONSTERS, type MonsterKind, TOUGHNESS, type ToughnessLevel } from "@/lib/combat";
 import { Clock, Copy, Check, Users } from "lucide-react";
@@ -46,7 +47,11 @@ export type HostTarget = { quizId: string } | { libraryQuizId: string };
  * or another), who can join (a school can limit it to its signed-in students and a class), then the host screen. The
  * same box on a teacher's own quiz and on a library quiz.
  */
-export function HostGame({ target, playable, total, grade }: { target: HostTarget; playable: number; total: number; grade: number }) {
+export function HostGame({ target, playable, total, grade, moving = playable }: {
+  target: HostTarget; playable: number; total: number; grade: number;
+  /** How sure are we?: how many of those questions can move a team (a one-answer question). */
+  moving?: number;
+}) {
   const say = useSay();
   const me = useMe();
   const router = useRouter();
@@ -63,6 +68,10 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   // Nobody joins an Unplugged or Tile Board game on a device, so none of the player settings apply to them.
   const unplugged = SCREEN_ONLY_MODES.includes(mode);
   const tileBoard = mode === "TILE_BOARD";
+  // How sure are we?: teams on phones climb by how sure they were; it sets its own talk time, and ends at the summit.
+  const howSure = mode === "HOW_SURE";
+  const [hsTalk, setHsTalk] = useState<number>(DEFAULT_TALK);
+  const [hsSummit, setHsSummit] = useState<number>(DEFAULT_SUMMIT);
   const [tileCount, setTileCount] = useState<number>(DEFAULT_TILES);
   const [tileSteal, setTileSteal] = useState(false);
   const [tileCover, setTileCover] = useState(true);
@@ -99,7 +108,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const [places, setPlaces] = useState<"GRADE" | "SHOW" | "HIDE">("GRADE");
   const [teams, setTeams] = useState(2);
   // Team and Build Together share the team settings; Build Together adds the class goal (build-together-plan.md B6).
-  const teamMode = mode === "TEAM" || mode === "BUILD" || mode === "RELAY" || mode === "LASER_TAG" || striking || tileBoard;
+  const teamMode = mode === "TEAM" || mode === "BUILD" || mode === "RELAY" || mode === "LASER_TAG" || striking || tileBoard || howSure;
   const relay = mode === "RELAY";
   const building = mode === "BUILD";
   const exploring = mode === "EXPLORE";
@@ -153,7 +162,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   }, [teamMode, builtInNames.length]);
   const shownNames = Array.from({ length: teams }, (_, i) => teamNames[i] ?? builtInNames[i] ?? "");
   // A shared team device plays as a guest, and a guest has no consent of their own, so Combat never shares a device.
-  const shared = teamMode && !relay && !combat && !tileBoard && teamDevices === "SHARED";
+  const shared = teamMode && !relay && !combat && !tileBoard && !howSure && teamDevices === "SHARED";
 
   // Picking a consent-gated game turns "only signed-in students" on: the API refuses to host one for guests, and the
   // one seeing that refusal would be the teacher, in front of the class.
@@ -178,19 +187,20 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         body: {
           ...target, requireSignIn: !unplugged && !shared && signedInOnly,
           classCode: !unplugged && !shared && signedInOnly ? classCode || null : null,
-          teamDevices: teamMode && !tileBoard ? (relay || combat ? "EACH" : teamDevices) : null, teamTalkSeconds: teamMode && !tileBoard ? talk : null,
+          teamDevices: teamMode && !tileBoard ? (relay || combat || howSure ? "EACH" : teamDevices) : null, teamTalkSeconds: teamMode && !tileBoard && !howSure ? talk : null,
           // Only names the teacher changed are sent; untouched teams keep the built-in names on the server.
           teamNames: teamMode && teamNames.some((n) => n !== undefined) ? shownNames : null,
           mode, teamCount: teamMode ? teams : null, lookGrade: look, skin: skin || null, shuffle,
           buildGoal: building ? buildGoal : null, buildTheme: building ? buildTheme : null,
           worldMap: exploring ? worldMap : null,
           tiles: tileBoard ? { count: tileCount, steal: tileSteal, cover: tileCover } : null,
+          howSure: howSure ? { talkSeconds: hsTalk, summit: hsSummit } : null,
           monster: brawling ? monster : null, toughness: brawling ? toughness : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           powerUps: canBoost && !confidenceGame && !confidence && powerUps,
           // Build Together has the class goal in place of a score goal (B13). A Tile Board ends with its last tile.
-          endAfterMinutes: tileBoard ? null : orOff(endMinutes), scoreGoal: building || tileBoard ? null : orOff(scoreGoal),
-          mastery: !tileBoard && mastery,
+          endAfterMinutes: tileBoard || howSure ? null : orOff(endMinutes), scoreGoal: building || tileBoard || howSure ? null : orOff(scoreGoal),
+          mastery: !tileBoard && !howSure && mastery,
           // Nobody joins an Unplugged game on a device, so its player settings are left as they are.
           lateJoin: unplugged ? null : lateJoin, showCorrect: unplugged ? null : picking || showCorrect,
           wrongPenaltySeconds: unplugged ? null : wrongPenalty,
@@ -317,7 +327,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
               <select id="team-count" value={teams} onChange={(e) => setTeams(Number(e.target.value))}>
                 {[2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{say("{n} teams", { n })}</option>)}
               </select>
-              {!tileBoard && <>
+              {!tileBoard && !howSure && <>
               <label htmlFor="team-talk">{say("Team talk")}</label>
               <select id="team-talk" value={talk} onChange={(e) => setTalk(Number(e.target.value))} aria-describedby="team-talk-hint">
                 {TEAM_TALK_SECONDS.map((s) => <option key={s} value={s}>{s === 0 ? say("None") : say("{s} seconds", { s })}</option>)}
@@ -327,7 +337,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             </div>
             {relay && <p className="muted">{say("Each player needs their own device: they hold different answers.")}</p>}
             {combat && <p className="muted">{say("Each player needs their own device: a consent belongs to one student.")}</p>}
-            {!relay && !combat && !tileBoard && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+            {!relay && !combat && !tileBoard && !howSure && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
               <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("Devices")}</legend>
               <label className="check">
                 <input type="radio" name="team-devices" checked={teamDevices === "EACH"} onChange={() => setTeamDevices("EACH")} />
@@ -354,6 +364,23 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
               ))}
             </fieldset>
           </div>
+        )}
+        {howSure && (
+          <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+            <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("The mountain")}</legend>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              <label htmlFor="hs-talk">{say("Team talk")}</label>
+              <select id="hs-talk" value={hsTalk} onChange={(e) => setHsTalk(Number(e.target.value))}>
+                {TALK_SECONDS.map((s) => <option key={s} value={s}>{say("{s} seconds", { s })}</option>)}
+              </select>
+              <label htmlFor="hs-summit">{say("Height")}</label>
+              <select id="hs-summit" value={hsSummit} onChange={(e) => setHsSummit(Number(e.target.value))}>
+                {SUMMITS.map((n) => <option key={n} value={n}>{say("{n} steps", { n })}{n === DEFAULT_SUMMIT ? " " + say("(best for most)") : ""}</option>)}
+              </select>
+            </div>
+            <span className="muted" role="status">{movingText(moving, say)}</span>
+            <p className="muted">{say("Teams start on step 2. Confidence and power-ups are off: how sure the team is takes their place.")}</p>
+          </fieldset>
         )}
         {tileBoard && (
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
@@ -452,7 +479,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           <span>{say("Hide student names on the class screen")}{" "}<span className="muted">{say("(players show as Player 1, Player 2… on the lobby, leaderboard and podium; phones and reports keep real names; you can switch it during the game)")}</span></span>
         </label>
       )}
-      {!tileBoard && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
+      {!tileBoard && !howSure && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
         <legend style={{ fontWeight: 600, marginBottom: 6 }}>{say("When does the game end?")}</legend>
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <button type="button" className="btn btn-light" aria-pressed={isSpark({ endMinutes, shuffle, lateJoin })}
