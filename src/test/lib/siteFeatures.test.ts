@@ -34,14 +34,14 @@ describe("the public site's feature lists", () => {
     const modes = LIVE_MODES.map((m) => m.mode);
     expect(new Set(modes).size).toBe(modes.length);
     expect(modes).toEqual(
-      expect.arrayContaining(["CLASSIC", "TEAM", "ACCURACY", "LECTURE", "UNPLUGGED", "BUILD", "RELAY", "EXPLORE"]),
+      expect.arrayContaining(["CLASSIC", "TEAM", "ACCURACY", "LECTURE", "UNPLUGGED", "TILE_BOARD", "BUILD", "RELAY", "EXPLORE"]),
     );
-    expect(modes).toHaveLength(8);
+    expect(modes).toHaveLength(9);
   });
 
   it("counts every game a teacher can host, consent games included", () => {
     expect(GAME_MODE_COUNT).toBe(GAME_MODES.length);
-    expect(GAME_MODE_COUNT).toBe(16);
+    expect(GAME_MODE_COUNT).toBe(17);
     expect(CONSENT_GAME_COUNT).toBe(8);
   });
 

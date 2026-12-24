@@ -227,7 +227,7 @@ export function TeamBadge({ team, name, big = false }: { team: number; name?: st
 /** The team-talk pauses a teacher can choose (seconds; 0 is none). */
 export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
-export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY" | "EXPLORE"
+export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "TILE_BOARD" | "BUILD" | "RELAY" | "EXPLORE"
   | "MONSTER_BRAWL" | "LASER_TAG" | "CHEST_QUEST" | "CODE_BREAKER" | "GEM_RUSH" | "FOSSIL_HUNT" | "STRIKE_SHIELD" | "TRUST_NO_ONE";
 
 /**
@@ -289,6 +289,12 @@ export const GAME_MODES: { value: GameModeValue; label: string; trains: string; 
     value: "UNPLUGGED", label: "Unplugged", trains: "Whole-class reasoning", time: "5–15 min", players: "The whole class, no student devices",
     text: "The class talks each question over and you tap their answer on this screen. "
       + "Use it when devices are away, broken or simply not needed.",
+  },
+  {
+    value: "TILE_BOARD", label: "Tile Board", trains: "Talking it through, as a team", time: "10–25 min", players: "2–6 teams, no student devices",
+    text: "Teams take turns to choose a numbered tile, and the question behind it opens on this screen. "
+      + "Later turns are worth more, so no team is out of it early. "
+      + "Use it when devices are away and you want teams rather than one class answer.",
   },
   {
     value: "BUILD", label: "Build Together", trains: "Teamwork and talking it through", time: "10–20 min",
@@ -360,6 +366,9 @@ export const GAME_MODES: { value: GameModeValue; label: string; trains: string; 
       + "Your school switches these games on, and each student says yes before they join.",
   },
 ];
+
+/** Nobody joins these games: the classroom screen is the only device, and answers are tapped on it. */
+export const SCREEN_ONLY_MODES: GameModeValue[] = ["UNPLUGGED", "TILE_BOARD"];
 
 /** Players may add a boost to their answers in these modes (Confidence). */
 export const CONFIDENCE_MODES: GameModeValue[] = ["CLASSIC", "TEAM", "ACCURACY"];

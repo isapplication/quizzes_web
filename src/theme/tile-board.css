@@ -1,0 +1,138 @@
+/*
+ * Tile Board (components/live/TileBoard.tsx): the board, its question, and the podium, on the live game's own stage.
+ * Cards, answer tiles and buttons are the shared ones (game-looks.css, live-solid.css, looks.css), so every site theme
+ * dresses them; this file only lays them out and adds what is this game's own: the teams' marks and the played tiles.
+ * Sizes follow the classroom screen's width (cqi), from a phone held up to a projector.
+ */
+.tb { flex: 1; display: flex; flex-direction: column; gap: clamp(14px, 1.8cqi, 28px); width: 100%; max-width: 1500px; margin-inline: auto; }
+.tb p { margin: 0; }
+.tb :is(h1, h2) { font-family: var(--font-display); font-weight: var(--display-weight); line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+.tb h1:focus { outline: none; }
+.tb :is(.gl-btn, .gl-quiet) { min-height: 44px; }
+.tb-turn { display: flex; flex-wrap: wrap; align-items: center; gap: 10px clamp(10px, 1.6cqi, 20px); }
+.tb-grow { flex: 1; min-width: min(100%, 15rem); }
+.tb-turn > .tb-title { flex: 1; min-width: min(60%, 15rem); }
+.tb-title { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.5rem, 3.6cqi, 3.4rem); line-height: 1.12; text-wrap: balance; }
+p.tb-title { font-size: clamp(1.3rem, 2.5cqi, 2.4rem); }
+.tb-sub { font-size: clamp(1rem, 1.6cqi, 1.6rem); font-weight: 600; }
+.tb-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A team: colour, pattern and letter together, so colour is never the only sign. All six come from the school's colour. */
+.tb { --dot: color-mix(in oklab, var(--j-light) 30%, transparent); }
+.tb-t1 { --t: var(--j-act); --pat: radial-gradient(circle, var(--dot) 22%, transparent 25%) 0 0 / 14px 14px; }
+.tb-t2 { --t: color-mix(in oklab, var(--danger), var(--j-dark) 25%); --pat: repeating-linear-gradient(45deg, var(--dot) 0 4px, transparent 4px 11px); }
+.tb-t3 { --t: color-mix(in oklab, var(--success), var(--j-dark) 35%); --pat: repeating-linear-gradient(0deg, var(--dot) 0 3px, transparent 3px 10px); }
+.tb-t4 { --t: color-mix(in oklab, var(--a4), var(--j-dark) 35%); --pat: conic-gradient(var(--dot) 25%, transparent 0 50%, var(--dot) 0 75%, transparent 0) 0 0 / 16px 16px; }
+.tb-t5 { --t: color-mix(in oklab, var(--warning), var(--j-dark) 50%); --pat: repeating-radial-gradient(circle at 50% 50%, var(--dot) 0 3px, transparent 3px 9px); }
+.tb-t6 { --t: var(--j-wall); --pat: linear-gradient(135deg, var(--dot) 25%, transparent 25% 50%, var(--dot) 50% 75%, transparent 75%) 0 0 / 16px 10px; }
+@supports (color: oklch(from red l c h)) {
+  .tb-t1 { --t: oklch(from var(--pc) 0.47 0.17 h); }
+  .tb-t2 { --t: oklch(from var(--pc) 0.47 0.17 calc(h + 125)); }
+  .tb-t3 { --t: oklch(from var(--pc) 0.44 0.11 calc(h + 245)); }
+  .tb-t4 { --t: oklch(from var(--pc) 0.45 0.17 calc(h + 50)); }
+  .tb-t5 { --t: oklch(from var(--pc) 0.46 0.1 calc(h + 180)); }
+  .tb-t6 { --t: oklch(from var(--pc) 0.38 0.03 h); }
+}
+.tb-mark { flex: none; display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: min(var(--lk-r, 0.8em), 1.3em); font-size: clamp(1rem, 1.7cqi, 1.6rem); color: var(--j-light); background: var(--pat), var(--t); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--j-light) 70%, transparent); }
+.tb-mark b { display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--t); font-weight: 800; line-height: 1; }
+
+/* ---------- The board ---------- */
+.tb-play { flex: 1; display: grid; gap: clamp(16px, 2.2cqi, 30px); }
+.tb-tiles { display: grid; grid-template-columns: repeat(var(--cols-s), minmax(0, 1fr)); grid-auto-rows: auto; align-content: start; gap: clamp(12px, 1.9cqi, 26px) clamp(10px, 1.5cqi, 20px); margin: 0; padding: 0 0 12px; list-style: none; perspective: 1400px; }
+.tb-tiles li { display: grid; min-width: 0; min-height: 92px; aspect-ratio: 4 / 3; }
+.gl .gl-tile.tb-tile { --bg: var(--j-act); display: grid; place-content: center; justify-items: center; align-items: center; gap: 4px; min-height: 0; padding: 8px; overflow: visible; text-align: center; font-weight: 800; height: 100%; }
+.tb-num { font-family: var(--font-display); font-size: clamp(2rem, 4.6cqi, 4.4rem); line-height: 1; }
+.gl[data-band] .gl-tile.tb-tile.is-played { --bg: var(--t); background: var(--pat), var(--t); color: var(--j-light); }
+.tb-who { display: flex; align-items: center; justify-content: center; gap: 0.3em; max-width: 100%; min-width: 0; box-sizing: border-box; overflow: hidden; padding: 0.25em 0.6em; border-radius: 99px; background: var(--t); font-size: clamp(0.875rem, 1.5cqi, 1.4rem); }
+.tb-who svg { flex: none; width: 1.25em; height: 1.25em; stroke-width: 3.4; }
+.tb-undo { padding: 0.1em 0.7em; border-radius: 99px; background: var(--t); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 3px; }
+/* Glass: a clear pane with the number in the school's colour, as the theme's own cards are. */
+html[data-site-theme="glass"] .gl[data-band] .gl-tile.tb-tile:not(.is-played) { background: color-mix(in oklab, var(--j-light) 72%, transparent); color: var(--j-act); backdrop-filter: blur(14px) saturate(1.3); }
+
+.tb-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.75rem), 1fr)); gap: 12px; align-content: start; margin: 0; padding: 0; list-style: none; }
+.tb-teams-wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.gl .tb-team { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; padding: 10px 12px; }
+.tb-team .tb-mark { font-size: 1rem; }
+.gl .tb-team.is-now { outline: 4px solid var(--a3); outline-offset: 0; }
+.tb-who-has { min-width: 0; }
+.tb-team .tb-name { font-size: clamp(1rem, 1.3cqi, 1.3rem); }
+.tb-score { font-size: clamp(1.5rem, 1.9cqi, 1.9rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tb-covered { display: flex; align-items: center; gap: 0.35em; font-size: 1.05rem; }
+.tb-covered svg { width: 1.1em; height: 1.1em; }
+.tb-adjust { grid-column: 1 / -1; display: flex; gap: 8px; }
+.tb-adjust button { flex: 1; min-width: 44px; display: grid; place-items: center; min-height: 44px; border: 1.5px solid color-mix(in oklab, var(--card-ink) 50%, var(--card)); border-radius: min(var(--lk-r, 12px), 12px); background: var(--card); color: var(--card-ink); cursor: pointer; }
+
+/* ---------- The question ---------- */
+.gl .tb-ask { display: grid; justify-items: center; gap: 8px; padding: clamp(16px, 2.6cqi, 40px); text-align: center; view-transition-name: tb-opened; }
+.tb-ask h1 { font-size: clamp(1.4rem, 3.2cqi, 3.3rem); }
+.tb-which { font-weight: 800; color: var(--pc-ink); }
+.tb-answers { flex: 1; display: grid; }
+.gl .tb-choices { display: grid; gap: clamp(14px, 1.7cqi, 24px); margin: 0; padding-inline: 0; padding-block-start: 0; list-style: none; font-size: clamp(1.2rem, 2.7cqi, 2.8rem); }
+.tb-choices li { position: relative; display: grid; min-width: 0; }
+.tb-choices .gl-tile { min-height: 72px; }
+.tb-tried { position: absolute; inset-block-start: 8px; inset-inline-end: 10px; display: inline-flex; align-items: center; gap: 0.3em; padding: 0.25em 0.8em; border-radius: 99px; background: var(--card); color: var(--card-ink); font-size: max(0.875rem, 0.5em); font-weight: 700; }
+.tb-tried svg { width: 1.1em; height: 1.1em; stroke-width: 3; }
+.tb-hint { text-align: center; font-weight: 600; font-size: clamp(1rem, 1.4cqi, 1.4rem); }
+.gl .tb-after { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: clamp(14px, 1.8cqi, 26px); }
+.tb-after p { flex: 1 1 20rem; font-size: clamp(1.05rem, 1.7cqi, 1.7rem); }
+.tb-after strong { display: block; font-size: 1.25em; }
+.tb-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- The end ---------- */
+.tb-podium { flex: 1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 15rem)); justify-content: center; align-items: end; gap: clamp(8px, 1.4cqi, 20px); margin: 0; padding: 0; list-style: none; }
+.tb-podium li { display: grid; justify-items: center; gap: 10px; min-width: 0; text-align: center; }
+.tb-podium .tb-mark { font-size: clamp(1.2rem, 2.8cqi, 2.2rem); }
+.tb-podium .tb-name { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: clamp(1rem, 2cqi, 1.7rem); line-height: 1.15; }
+.tb-block { --k: 1; --bg: var(--a3); display: grid; place-content: center; justify-items: center; width: 100%; min-height: 84px; height: calc(clamp(130px, 21cqi, 250px) * var(--k)); border-radius: min(var(--lk-r, 16px), 26px) min(var(--lk-r, 16px), 26px) 0 0; background: linear-gradient(color-mix(in oklab, var(--bg), var(--j-light) 26%), var(--bg)); color: var(--a3-text); font-weight: 800; box-shadow: inset 0 6px 0 color-mix(in oklab, var(--bg), var(--j-light) 40%), 0 14px 20px color-mix(in oklab, var(--j-dark) 30%, transparent); }
+.tb-p2 .tb-block { --k: 0.72; --bg: var(--j-act); }
+.tb-p3 .tb-block { --k: 0.52; --bg: color-mix(in oklab, var(--tc), var(--j-dark) 45%); }
+:is(.tb-p2, .tb-p3) .tb-block { background: linear-gradient(90deg, color-mix(in oklab, var(--bg), var(--j-dark) 24%), var(--bg) 34%, var(--bg) 62%, color-mix(in oklab, var(--bg), var(--j-dark) 28%)); color: var(--j-light); }
+.tb-block b { font-family: var(--font-display); font-size: clamp(2rem, 5cqi, 4.4rem); line-height: 1; }
+.gl .tb-missed { display: grid; gap: 12px; padding: clamp(16px, 2cqi, 28px); font-size: clamp(1rem, 1.3cqi, 1.3rem); }
+.tb-missed h2 { font-size: 1.3em; }
+.tb-missed ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tb-missed li { padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* ---------- Room ---------- */
+/* A phone held up: two columns, so a team's name fits on its tile. */
+@container (max-width: 439px) {
+  .tb-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 620px) {
+  .tb-tiles { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+}
+@container (min-width: 900px) {
+  .tb-play { grid-template-columns: minmax(0, 1fr) minmax(250px, 23cqi); }
+  .tb-teams:not(.tb-teams-wide) { grid-template-columns: 1fr; }
+  .tb-many .tb-team { padding-block: 7px; }
+}
+/* A laptop or a wide projector: question, answers and the reason fit without scrolling. */
+@media (max-height: 860px) and (min-width: 900px) {
+  .tb { gap: 14px; }
+  .gl .tb-ask { padding-block: 12px 16px; }
+  .tb-ask h1 { font-size: clamp(1.4rem, 2.6cqi, 2.6rem); }
+  .gl .tb-choices { font-size: clamp(1.2rem, 2cqi, 2.2rem); }
+  .tb-choices .gl-tile { min-height: 62px; }
+  .gl .tb-after { padding-block: 12px 14px; }
+  .tb-after p { font-size: clamp(1.05rem, 1.4cqi, 1.5rem); }
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .gl:not([data-quiet]) .tb-tile { transition: transform 0.18s var(--ease); }
+  @media (hover: hover) { .gl:not([data-quiet]) .tb-tile:not(.is-played):hover { transform: translateY(-5px) rotateX(9deg); } }
+  .gl:not([data-quiet]) .tb-podium li { animation: tb-rise 0.7s var(--ease) backwards; }
+  .gl:not([data-quiet]) .tb-p2 { animation-delay: 0.45s; }
+  .gl:not([data-quiet]) .tb-p1 { animation-delay: 0.9s; }
+}
+@keyframes tb-rise { from { transform: translateY(60px); opacity: 0; } }
+/* The chosen tile grows into the question. */
+::view-transition-old(tb-opened), ::view-transition-new(tb-opened) { height: 100%; }
+::view-transition-group(tb-opened) { animation-duration: 0.38s; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+@media (forced-colors: active) {
+  .tb-mark, .tb-block, .tb-adjust button, .tb-tried { border: 1px solid CanvasText; }
+  .gl .tb-team.is-now { outline-color: Highlight; }
+}

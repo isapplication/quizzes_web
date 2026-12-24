@@ -17,6 +17,7 @@ import { arcadeHowTo, arcadeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_T
 import { useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { serverMode } from "@/lib/presentationPreset";
+import { SCREEN_ONLY_MODES } from "@/components/Stage";
 
 export default function HowToPlayRoute() {
   return (
@@ -68,13 +69,13 @@ function WaysToPlay() {
         method: "POST",
         body: {
           quizId, mode, confidence: choice === "CONFIDENCE",
-          teamCount: mode === "TEAM" || mode === "RELAY" || mode === "BUILD" ? 2 : null,
+          teamCount: mode === "TEAM" || mode === "TILE_BOARD" || mode === "RELAY" || mode === "BUILD" ? 2 : null,
           worldMap: mode === "EXPLORE" ? 1 : null,
         },
       });
-      // Nobody joins an Unplugged game on a device, so it has no self-test: its own screen is the whole game.
+      // Nobody joins these games on a device, so they have no self-test: the classroom screen is the whole game.
       // The self-test page shows its test students in frames, which its own page policy allows: a full load applies it.
-      if (mode === "UNPLUGGED") router.push("/teacher/host/" + game.pin);
+      if (SCREEN_ONLY_MODES.includes(mode)) router.push("/teacher/host/" + game.pin);
       else window.location.assign("/teacher/host/" + game.pin + "/test");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
@@ -126,11 +127,12 @@ function WaysToPlay() {
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               <button type="button" className="btn btn-secondary" disabled={starting !== null} onClick={() => tryIt(m.value)}>
                 {starting === m.value ? say("Starting…")
-                  : m.value === "UNPLUGGED" ? say("Host it yourself") : say("Test it yourself")}
+                  : SCREEN_ONLY_MODES.includes(serverMode(m.value)) ? say("Host it yourself") : say("Test it yourself")}
                 <span className="sr-only">{" "}{say("in a {label} game", { label: say.known(m.label) })}</span>
               </button>
-              {m.value === "UNPLUGGED" && (
-                <span className="muted">{say("No student has a device in an Unplugged game, so there is nothing to test beside it: it opens the classroom screen.")}</span>
+              {SCREEN_ONLY_MODES.includes(serverMode(m.value)) && (
+                <span className="muted">{say(m.value === "UNPLUGGED" ? "No student has a device in an Unplugged game, so there is nothing to test beside it: it opens the classroom screen."
+                  : "No student has a device in this game, so there is nothing to test beside it: it opens the classroom screen.")}</span>
               )}
             </div>
           )}

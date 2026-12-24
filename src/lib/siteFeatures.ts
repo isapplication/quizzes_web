@@ -17,7 +17,7 @@ import { QTYPES, type QType } from "./questionTypes";
 
 /** A way to host a live game that needs no consent. {@code mode} is the server's own GameMode name (libs/scoring/GameMode.java). */
 export interface LiveMode {
-  mode: "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "BUILD" | "RELAY" | "EXPLORE";
+  mode: "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "TILE_BOARD" | "BUILD" | "RELAY" | "EXPLORE";
   name: string;
   /** What it trains, as a teacher would say it. */
   trains: string;
@@ -52,6 +52,10 @@ export const LIVE_MODES: LiveMode[] = [
   {
     mode: "UNPLUGGED", name: "Unplugged", trains: "Whole-class discussion", meta: "No phones",
     text: "No player devices at all. The class talks it over and the teacher taps the class's answer on the classroom screen.",
+  },
+  {
+    mode: "TILE_BOARD", name: "Tile Board", trains: "Teamwork, taking turns", meta: "No phones",
+    text: "Teams take turns to choose a numbered tile, and the question behind it opens on the classroom screen. Each turn is worth more than the last, and a miss can be stolen.",
   },
   {
     mode: "BUILD", name: "Build Together", trains: "Contributing", meta: "One class goal",

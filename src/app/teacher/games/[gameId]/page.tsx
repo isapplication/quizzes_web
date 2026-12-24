@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { QuestionResult, type ReportQuestion } from "@/components/QuestionResult";
-import { GAME_MODES, TeamBadge } from "@/components/Stage";
+import { GAME_MODES, type GameModeValue, SCREEN_ONLY_MODES, TeamBadge } from "@/components/Stage";
 import { api, ApiError } from "@/lib/api";
 import { ReportActions } from "@/components/ReportActions";
 import { hardQuestions } from "@/lib/reports";
@@ -36,7 +36,7 @@ interface Report {
   details?: { grades: number[]; courses: string[]; keys: string[] };
   /** True when the players shown are a filtered part of the game. */
   filtered?: boolean;
-  /** CLASSIC, TEAM, ACCURACY, LECTURE or UNPLUGGED. */
+  /** The server's GameMode name: CLASSIC, TEAM, UNPLUGGED… */
   mode: string;
   /** False for a Lecture: no ranks (each rank is 0, players in name order). Missing from an older API: true. */
   ranked?: boolean;
@@ -81,7 +81,8 @@ function GameReport() {
   const s = report.summary;
   const finished = report.status === "FINISHED";
   const ranked = report.ranked !== false;
-  const unplugged = report.mode === "UNPLUGGED";
+  // Played on the classroom screen: there are no players to list.
+  const screenOnly = SCREEN_ONLY_MODES.includes(report.mode as GameModeValue);
   const details = report.details ?? { grades: [], courses: [], keys: [] };
   const hasDetails = details.grades.length > 0 || details.courses.length > 0 || details.keys.length > 0;
 
@@ -89,10 +90,10 @@ function GameReport() {
     <div className="stack">
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={report.quizTitle}
                   description={<>{report.startedAt ? new Date(report.startedAt).toLocaleString(pageTag()) : say("Not started")}
-                    {" · "}{unplugged ? say("Played together on the classroom screen")
+                    {" · "}{screenOnly ? say("Played together on the classroom screen")
                       : report.requireSignIn ? (report.classCode ? say("Signed-in students of {classCode}", { classCode: report.classCode }) : say("Signed-in students")) : say("Anyone with the PIN")}
                     {" · "}{say("{mode} game", { mode: say.known(GAME_MODES.find((m) => m.value === report.mode)?.label) ?? say("Classic") })}</>}
-                  action={finished && report.players.length > 0
+                  action={finished && (report.players.length > 0 || report.mode === "TILE_BOARD")
                     ? <ReportActions filePath={{ csv: "/api/v1/live/games/" + gameId + "/report.csv", xlsx: "/api/v1/live/games/" + gameId + "/report.xlsx" }}
                                      fileName={report.quizTitle} reteachPath={"/api/v1/live/games/" + gameId + "/reteach"}
                                      aiReteachPath={"/api/v1/live/games/" + gameId + "/reteach-ai"}
@@ -103,7 +104,7 @@ function GameReport() {
       )}
       {finished && (
         <>
-          {!unplugged && (
+          {!screenOnly && (
             <div className="con-stats" role="group" aria-label={say("How the class did")}>
               <div className="con-stat">
                 <span className="con-stat-label">{say("Players")}</span><strong className="con-stat-value">{s.players}</strong>
@@ -145,7 +146,7 @@ function GameReport() {
               ) : <p className="muted">{say("No question had many players who were sure and wrong.")}</p>}
             </section>
           )}
-          {unplugged && report.players[0] && (
+          {report.mode === "UNPLUGGED" && report.players[0] && (
             <div className="con-stats" role="group" aria-label={say("How the class did")}>
               <div className="con-stat"><span className="con-stat-label">{say("The class scored")}</span><strong className="con-stat-value">{report.players[0].score}</strong></div>
               <div className="con-stat">
@@ -160,11 +161,11 @@ function GameReport() {
               <h2 id="report-teams">{say("Teams")}</h2>
               <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="report-teams-caption">
                 <table>
-                  <caption id="report-teams-caption" className="sr-only">{say("Teams by their average score")}</caption>
+                  <caption id="report-teams-caption" className="sr-only">{screenOnly ? say("Teams by their score") : say("Teams by their average score")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col" className="num">{say("Rank")}</th><th scope="col">{say("Team")}</th><th scope="col" className="num">{say("Players")}</th>
-                      <th scope="col" className="num">{say("Average score")}</th>
+                      <th scope="col" className="num">{say("Rank")}</th><th scope="col">{say("Team")}</th>{!screenOnly && <th scope="col" className="num">{say("Players")}</th>}
+                      <th scope="col" className="num">{screenOnly ? say("Score") : say("Average score")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -172,7 +173,7 @@ function GameReport() {
                       <tr key={t.team}>
                         <td className="num">{t.rank}</td>
                         <td><TeamBadge team={t.team} name={t.name} /></td>
-                        <td className="num">{t.players}</td>
+                        {!screenOnly && <td className="num">{t.players}</td>}
                         <td className="num">{t.score}</td>
                       </tr>
                     ))}
@@ -182,7 +183,7 @@ function GameReport() {
             </section>
           )}
 
-          {!unplugged && (
+          {!screenOnly && (
             <section className="stack con-stack-sm" aria-labelledby="report-players">
               <h2 id="report-players">{say("Players")}</h2>
               {hasDetails && (

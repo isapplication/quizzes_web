@@ -17,8 +17,10 @@ import type { HostQuestion } from "./HostQuestion";
  * the class's answer here, in the same forms a player's phone uses, and "Reveal" sends it as
  * {type: "classAnswer", index, answer}; the server closes the question at once.
  */
-export function ClassAnswerPanel({ question, onAnswer }: {
+export function ClassAnswerPanel({ question, note, onAnswer }: {
   question: HostQuestion;
+  /** What to do, when it is not the class that answers (a Tile Board team). */
+  note?: string;
   onAnswer: (answer: Record<string, unknown>) => void;
 }) {
   const say = useSay();
@@ -42,7 +44,7 @@ export function ClassAnswerPanel({ question, onAnswer }: {
   }
   return (
     <div className="stack">
-      <p className="gl-host-note"><span className="gl-pill">{say("Enter the class's answer, then Reveal")}</span></p>
+      <p className="gl-host-note"><span className="gl-pill">{note ?? say("Enter the class's answer, then Reveal")}</span></p>
       {pick === "many" && (
         <MultiSelectForm variant="game" choices={question.choices} onSubmit={(choices) => onAnswer({ choices })} />
       )}

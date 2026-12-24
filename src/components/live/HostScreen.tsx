@@ -73,6 +73,8 @@ import {
 } from "@/lib/hunt";
 import { useSay } from "@/lib/say";
 import { applyStrikePicks, type ClassStrike, parseClassStrike } from "@/lib/strike";
+import { TileBoard } from "@/components/live/TileBoard";
+import { parseTiles, type Tiles } from "@/lib/tileBoard";
 
 interface Hosted {
   gameId: string;
@@ -177,7 +179,7 @@ interface Closed extends HostClosed {
 
 const pickFor = (q: { pick?: Pick; qtype?: string }): Pick => q.pick ?? pickOf(q.qtype);
 
-type View = "lobby" | "intro" | "question" | "results" | "podium" | "world";
+type View = "lobby" | "intro" | "question" | "results" | "podium" | "world" | "tiles";
 
 /**
  * The host screen of a live game. A signed-in teacher opens it with their own session; a guest (gap 60) opens it with the host
@@ -252,6 +254,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   // Strike and Shield (C5): every team's wall and this question's picks. The server's field for this screen holds
   // teams and numbers and no player, so this screen can never say who struck.
   const [strike, setStrike] = useState<ClassStrike | null>(null);
+  // Tile Board: the board, every team's points and whose turn it is. Nobody has a device, so no player is in it.
+  const [tiles, setTiles] = useState<Tiles | null>(null);
   // Where this game ends (0: with its questions) and the settings the lobby lists.
   const [pacing, setPacing] = useState<Pacing>(NO_PACING);
   const [endsAt, setEndsAt] = useState(0);
@@ -304,7 +308,11 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const serverNow = useCallback(() => live.current?.serverNow() ?? Date.now(), []);
 
   const onMessage = useCallback((m: LiveMessage) => {
+    if (m.tiles) setTiles(parseTiles(m.tiles));
     switch (m.type) {
+      case "tiles":
+        if (m.phase === "TILES") setView("tiles");
+        break;
       case "state": {
         setMode(String(m.mode ?? "CLASSIC"));
         setRanked(m.ranked !== false);
@@ -330,6 +338,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         setSuspected((m.suspected as Suspected[] | undefined) ?? []);
         const phase = String(m.phase);
         if (phase === "LOBBY") setView("lobby");
+        if (phase === "TILES") setView("tiles");
         // Gap 10: a clip holds the pause until the teacher asks the question, so a reconnecting host sees it again.
         if (phase === "INTRO" && m.intro) {
           const in_ = m.intro as Record<string, unknown>;
@@ -613,11 +622,12 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     }
   };
 
+  const tileGame = tiles !== null;
   // The family's sounds: the reveal, and a fanfare for the podium. The lobby music is useLobbyMusic's.
   useEffect(() => {
-    if (view === "results") sound("reveal");
+    if (view === "results" && !tileGame) sound("reveal");   // a Tile Board says right or wrong itself
     if (view === "podium") sound("fanfare");
-  }, [view, sound]);
+  }, [view, sound, tileGame]);
 
   // The host's option "Read questions aloud": each new question is read on this screen, in this person's language.
   const spoken = view === "question" && question && pickFor(question) !== "none"
@@ -718,7 +728,13 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                      ended={worldEnded} onEnd={() => send("end")} />
         )}
 
-        {view === "lobby" && game && !playersJoin && (
+        {tiles && game && view !== "intro" && view !== "world" && (
+          <TileBoard view={view} tiles={tiles} question={question} closed={closed}
+                     ranked={ranked} band={band} quiet={quiet} locale={me.locale}
+                     reportHref={guestKey ? null : "/teacher/games/" + game.gameId} send={send} sound={sound} />
+        )}
+
+        {view === "lobby" && game && !playersJoin && !tiles && (
           <div className="gl-center gl-in">
             <Buddy grade={look} />
             <h1 className="gl-title">{say("Unplugged game")}</h1>
@@ -834,7 +850,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           <BoardTiles boards={boards} nameOf={nameOf} />
         )}
 
-        {view === "question" && question && pickFor(question) !== "none" && (
+        {view === "question" && question && !tiles && pickFor(question) !== "none" && (
           <>
             {building && build && <BuildRail build={build} />}
             {brawl && <EnergyBar brawl={brawl} />}
@@ -887,7 +903,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "results" && closed && question && !showBoard && (
+        {view === "results" && closed && question && !tiles && !showBoard && (
           <>
             <div className="gl-row">
               <span className="gl-pill">{say("Question {index} of {total}", { index: closed.index + 1, total: question.total })}</span>
@@ -1019,7 +1035,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "podium" && podium && podium.ranked === false && !building && (
+        {view === "podium" && podium && !tiles && podium.ranked === false && !building && (
           <>
             {/* Grade-fit (wave 1, F4c): a game with no places ends with a class celebration. */}
             {mode !== "LECTURE" && !quiet && <Confetti band={band} />}
@@ -1031,7 +1047,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "podium" && podium && podium.ranked !== false && (
+        {view === "podium" && podium && !tiles && podium.ranked !== false && (
           <>
             {!quiet && <Confetti band={band} />}
             <h1 className="gl-title">{!playersJoin ? say("The class finished!") : say.known(words.podium)}</h1>

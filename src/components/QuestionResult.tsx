@@ -24,7 +24,7 @@ export interface ReportQuestion {
   percentCorrect: number;
   counted?: boolean;
   key?: AnswerKey;
-  /** An Unplugged game: the answer the teacher tapped for the class, in words. */
+  /** A game played on the classroom screen: the answer tapped for the class, or each team's, in words. */
   classAnswer?: string | null;
   stats?: { answered?: number; exactlyRight?: number; fullyRight?: number; mean?: number | null; min?: number | null;
     max?: number | null; top?: { text: string; count: number }[]; knew?: number; catItemCorrect?: number[];

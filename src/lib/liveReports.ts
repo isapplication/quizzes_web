@@ -16,7 +16,7 @@ export interface LiveReportLite {
   questions: { number: number; text: string; answered: number; percentCorrect: number }[];
 }
 
-/** Lecture, Unplugged and Build Together games are not marked right or wrong per player, so they are left out. */
+/** Lecture, Unplugged, Tile Board and Build Together games are not marked right or wrong per player, so they are left out. */
 const SCORED = new Set(["CLASSIC", "TEAM", "ACCURACY"]);
 
 /** A game that can be combined or compared: ended, scored, with players. */

@@ -6,8 +6,8 @@ import { PRESENTATION_PRESET } from "../../lib/presentationPreset";
 
 describe("how to play", () => {
   it("has a complete note for every way a teacher can host a game", () => {
-    // The fourteen modes of GameModeValue (Stage.tsx), and the two presets a teacher can also pick.
-    const choices = ["CLASSIC", "TEAM", "ACCURACY", "LECTURE", "UNPLUGGED", "BUILD", "RELAY", "EXPLORE",
+    // The seventeen modes of GameModeValue (Stage.tsx), and the two presets a teacher can also pick.
+    const choices = ["CLASSIC", "TEAM", "ACCURACY", "LECTURE", "UNPLUGGED", "TILE_BOARD", "BUILD", "RELAY", "EXPLORE",
       "MONSTER_BRAWL", "LASER_TAG", "STRIKE_SHIELD", "CHEST_QUEST", "CODE_BREAKER", "GEM_RUSH", "FOSSIL_HUNT", "TRUST_NO_ONE",
       CONFIDENCE_PRESET.value,
       PRESENTATION_PRESET.value] as const;
@@ -49,6 +49,7 @@ describe("the demo of a game", () => {
       scenes.forEach((s) => expect(s.teacher.length, choice + " " + s.kind).toBeGreaterThan(20));
     }
     expect(demoScenes("UNPLUGGED").every((s) => s.student === null)).toBe(true);
+    expect(demoScenes("TILE_BOARD").every((s) => s.student === null)).toBe(true);
     expect(demoScenes("CLASSIC").every((s) => s.student !== null)).toBe(true);
     expect(demoScenes("TEAM")[0].teacher).toBe(demoScenes("CLASSIC")[0].teacher);
     expect(arcadeScenes("PEARL_DIVE", 5)[2].student).toContain("every 5 questions");

@@ -96,6 +96,17 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
     students: "Students talk, argue and agree on one answer as a class. They play as one team called \"the class\".",
     tip: "Ask for a show of hands before you tap, so the quiet ones have a say.",
   },
+  TILE_BOARD: {
+    teacher: [
+      "Choose how many teams and how many tiles, then press Host live game. No student needs a device.",
+      "The first team calls out a number. Tap that tile and its question opens.",
+      "Let the team talk it over, then tap its answer. There is no timer.",
+      "The right answer shows and the next team chooses. Tap a played tile to undo it.",
+    ],
+    students: "Teams take turns to choose a tile and agree on one answer. A team's first tile is worth 100 points, its second 200, and so on, "
+      + "so the last turns can change everything.",
+    tip: "Ask the other teams to settle on their own answer too: if you turn stealing on, the next team gets a try after a miss.",
+  },
   BUILD: {
     teacher: [
       "Choose how many teams and a class goal to build towards.",
@@ -245,7 +256,7 @@ export type SceneKind = "join" | "question" | "result" | "end";
 
 /**
  * One moment of a game as the "See how it plays" demo shows it: the teacher's screen beside a student's device, each
- * with a line saying what that person does. {@code student} is null when students have no device (Unplugged).
+ * with a line saying what that person does. {@code student} is null when students have no device (Unplugged, Tile Board).
  */
 export interface Scene {
   kind: SceneKind;
@@ -300,6 +311,12 @@ const SCENE_CHANGES: Partial<Record<ModeChoice, Partial<Record<SceneKind, Partia
     question: { teacher: "Read the question out, let the class talk, then tap the class's answer on your screen.", student: null },
     result: { teacher: "The right answer shows and the class scores together, as one team.", student: null },
     end: { teacher: "The class's final score shows. The report is saved for you.", student: null },
+  },
+  TILE_BOARD: {
+    join: { title: "Teams get ready", teacher: "Press Host live game. There is no PIN to share: your screen shows the teams, then a board of numbered tiles.", student: null },
+    question: { title: "A team chooses a tile", teacher: "Tap the tile the team calls out. Its question opens; tap the answer the team agrees on.", student: null },
+    result: { teacher: "The right answer shows and the team's points are added. The next team chooses a tile.", student: null },
+    end: { teacher: "A podium shows the top teams, with the questions worth another look. The report is saved for you.", student: null },
   },
   BUILD: {
     join: { teacher: "Your screen shows the Game PIN and the class goal. Teams form as players join.",

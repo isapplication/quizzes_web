@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { isIndependent, useMe } from "@/lib/me";
 import {
-  COMBAT_MODES, CONFIDENCE_MODES, DEDUCTION_MODES, GAME_MODES, type GameModeValue, TAKE_MODES, TEAM_TALK_SECONDS,
+  COMBAT_MODES, CONFIDENCE_MODES, DEDUCTION_MODES, GAME_MODES, type GameModeValue, SCREEN_ONLY_MODES, TAKE_MODES, TEAM_TALK_SECONDS,
 } from "@/components/Stage";
 import { CONFIDENCE_PRESET, type ModeChoice } from "@/lib/confidencePreset";
 import { PRESENTATION_PRESET, serverMode } from "@/lib/presentationPreset";
@@ -16,6 +16,7 @@ import { writeHideNames } from "@/lib/hideNames";
 import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { SPARK, isSpark } from "@/lib/spark";
+import { DEFAULT_TILES, fairBoard, TILE_SIZES } from "@/lib/tileBoard";
 import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
 import { MONSTERS, type MonsterKind, TOUGHNESS, type ToughnessLevel } from "@/lib/combat";
 import { Clock, Copy, Check, Users } from "lucide-react";
@@ -40,7 +41,7 @@ function orOff(value: string): number | null {
 export type HostTarget = { quizId: string } | { libraryQuizId: string };
 
 /**
- * "Host a live game": the mode (Classic, Team with 2 to 6 teams, untimed Accuracy, Lecture, Unplugged, or Build Together
+ * "Host a live game": the mode (Classic, Team with 2 to 6 teams, untimed Accuracy, Lecture, Unplugged, Tile Board, or Build Together
  * with its teams and class goal), the game look (the quiz's grade,
  * or another), who can join (a school can limit it to its signed-in students and a class), then the host screen. The
  * same box on a teacher's own quiz and on a library quiz.
@@ -59,7 +60,12 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const [confidence, setConfidence] = useState(false);
   // Gap 6: power-ups, never together with Confidence (both change points; the API refuses both).
   const [powerUps, setPowerUps] = useState(false);
-  const unplugged = mode === "UNPLUGGED";
+  // Nobody joins an Unplugged or Tile Board game on a device, so none of the player settings apply to them.
+  const unplugged = SCREEN_ONLY_MODES.includes(mode);
+  const tileBoard = mode === "TILE_BOARD";
+  const [tileCount, setTileCount] = useState<number>(DEFAULT_TILES);
+  const [tileSteal, setTileSteal] = useState(false);
+  const [tileCover, setTileCover] = useState(true);
   const canBoost = CONFIDENCE_MODES.includes(mode);
   // The Combat games (consent-gated-games-plan.md C2): the school switches them on, and each student says yes first.
   // Consent belongs to a student, and a guest with a PIN is nobody, so these games only take signed-in students.
@@ -93,7 +99,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const [places, setPlaces] = useState<"GRADE" | "SHOW" | "HIDE">("GRADE");
   const [teams, setTeams] = useState(2);
   // Team and Build Together share the team settings; Build Together adds the class goal (build-together-plan.md B6).
-  const teamMode = mode === "TEAM" || mode === "BUILD" || mode === "RELAY" || mode === "LASER_TAG" || striking;
+  const teamMode = mode === "TEAM" || mode === "BUILD" || mode === "RELAY" || mode === "LASER_TAG" || striking || tileBoard;
   const relay = mode === "RELAY";
   const building = mode === "BUILD";
   const exploring = mode === "EXPLORE";
@@ -103,6 +109,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   // Team games (Wave 2d): one device per player or per team, a talk pause, and names the teacher may change.
   const [teamDevices, setTeamDevices] = useState<"EACH" | "SHARED">("EACH");
   const [talk, setTalk] = useState(5);
+  const fair = fairBoard(playable, tileCount, teams);
   const [builtInNames, setBuiltInNames] = useState<string[]>([]);
   const [teamNames, setTeamNames] = useState<string[]>([]);
   const looks = lookChoices(grade);
@@ -146,7 +153,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   }, [teamMode, builtInNames.length]);
   const shownNames = Array.from({ length: teams }, (_, i) => teamNames[i] ?? builtInNames[i] ?? "");
   // A shared team device plays as a guest, and a guest has no consent of their own, so Combat never shares a device.
-  const shared = teamMode && !relay && !combat && teamDevices === "SHARED";
+  const shared = teamMode && !relay && !combat && !tileBoard && teamDevices === "SHARED";
 
   // Picking a consent-gated game turns "only signed-in students" on: the API refuses to host one for guests, and the
   // one seeing that refusal would be the teacher, in front of the class.
@@ -171,17 +178,19 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
         body: {
           ...target, requireSignIn: !unplugged && !shared && signedInOnly,
           classCode: !unplugged && !shared && signedInOnly ? classCode || null : null,
-          teamDevices: teamMode ? (relay || combat ? "EACH" : teamDevices) : null, teamTalkSeconds: teamMode ? talk : null,
+          teamDevices: teamMode && !tileBoard ? (relay || combat ? "EACH" : teamDevices) : null, teamTalkSeconds: teamMode && !tileBoard ? talk : null,
           // Only names the teacher changed are sent; untouched teams keep the built-in names on the server.
           teamNames: teamMode && teamNames.some((n) => n !== undefined) ? shownNames : null,
           mode, teamCount: teamMode ? teams : null, lookGrade: look, skin: skin || null, shuffle,
           buildGoal: building ? buildGoal : null, buildTheme: building ? buildTheme : null,
           worldMap: exploring ? worldMap : null,
+          tiles: tileBoard ? { count: tileCount, steal: tileSteal, cover: tileCover } : null,
           monster: brawling ? monster : null, toughness: brawling ? toughness : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           powerUps: canBoost && !confidenceGame && !confidence && powerUps,
-          // Build Together has the class goal in place of a score goal (B13).
-          endAfterMinutes: orOff(endMinutes), scoreGoal: building ? null : orOff(scoreGoal), mastery,
+          // Build Together has the class goal in place of a score goal (B13). A Tile Board ends with its last tile.
+          endAfterMinutes: tileBoard ? null : orOff(endMinutes), scoreGoal: building || tileBoard ? null : orOff(scoreGoal),
+          mastery: !tileBoard && mastery,
           // Nobody joins an Unplugged game on a device, so its player settings are left as they are.
           lateJoin: unplugged ? null : lateJoin, showCorrect: unplugged ? null : picking || showCorrect,
           wrongPenaltySeconds: unplugged ? null : wrongPenalty,
@@ -308,15 +317,17 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
               <select id="team-count" value={teams} onChange={(e) => setTeams(Number(e.target.value))}>
                 {[2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{say("{n} teams", { n })}</option>)}
               </select>
+              {!tileBoard && <>
               <label htmlFor="team-talk">{say("Team talk")}</label>
               <select id="team-talk" value={talk} onChange={(e) => setTalk(Number(e.target.value))} aria-describedby="team-talk-hint">
                 {TEAM_TALK_SECONDS.map((s) => <option key={s} value={s}>{s === 0 ? say("None") : say("{s} seconds", { s })}</option>)}
               </select>
               <span id="team-talk-hint" className="muted">{say("Each question shows first, then answers open.")}</span>
+              </>}
             </div>
             {relay && <p className="muted">{say("Each player needs their own device: they hold different answers.")}</p>}
             {combat && <p className="muted">{say("Each player needs their own device: a consent belongs to one student.")}</p>}
-            {!relay && !combat && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+            {!relay && !combat && !tileBoard && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
               <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("Devices")}</legend>
               <label className="check">
                 <input type="radio" name="team-devices" checked={teamDevices === "EACH"} onChange={() => setTeamDevices("EACH")} />
@@ -343,6 +354,30 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
               ))}
             </fieldset>
           </div>
+        )}
+        {tileBoard && (
+          <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+            <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("Tiles")}</legend>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              {TILE_SIZES.map((s) => (
+                <label key={s.value} className="check">
+                  <input type="radio" name="tile-count" value={s.value} checked={tileCount === s.value} onChange={() => setTileCount(s.value)} />
+                  <span>{say("{n} tiles", { n: s.value })}{" "}<span className="muted">({say.known(s.label)})</span></span>
+                </label>
+              ))}
+            </div>
+            {fair.each > 0 && (
+              <span className="muted" role="status">{say(fair.each === 1 ? "{n} turn for each team, so {m} tiles are used." : "{n} turns for each team, so {m} tiles are used.", { n: fair.each, m: fair.count })}</span>
+            )}
+            <label className="check">
+              <input type="checkbox" checked={tileSteal} onChange={(e) => setTileSteal(e.target.checked)} />
+              <span>{say("Let the next team steal")}{" "}<span className="muted">{say("(after a miss, for half the points)")}</span></span>
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={tileCover} onChange={(e) => setTileCover(e.target.checked)} />
+              <span>{say("Cover the scores near the end")}{" "}<span className="muted">{say("(in the last two rounds, if each team has three turns or more)")}</span></span>
+            </label>
+          </fieldset>
         )}
         {canBoost && !confidenceGame && (
           // Its own class, so the "give Confidence its own entry" styling never depends on where the
@@ -400,6 +435,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           </select>
           <span id="game-places-hint" className="muted">
             {places !== "GRADE" ? say("For this game only.")
+              : tileBoard ? say(look <= 2 ? "K-2: no places at the end; the class celebrates together." : "The podium shows which team came first.")
               : look <= 2 ? say("K-2: no leaderboard or places; phones show stars and the class celebrates together.")
               : look <= 5 ? say("Grades 3-5: a player sees their place only while in the top 5.")
               : say("Grades 6-12: the leaderboard and places as usual.")}
@@ -416,7 +452,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           <span>{say("Hide student names on the class screen")}{" "}<span className="muted">{say("(players show as Player 1, Player 2… on the lobby, leaderboard and podium; phones and reports keep real names; you can switch it during the game)")}</span></span>
         </label>
       )}
-      <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
+      {!tileBoard && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
         <legend style={{ fontWeight: 600, marginBottom: 6 }}>{say("When does the game end?")}</legend>
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <button type="button" className="btn btn-light" aria-pressed={isSpark({ endMinutes, shuffle, lateJoin })}
@@ -441,7 +477,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           <input type="checkbox" checked={mastery} onChange={(e) => setMastery(e.target.checked)} />
           <span>{say("Bring back questions the class got wrong")}{" "}<span className="muted">{say("(after the last question, worst first, three times at most each)")}</span></span>
         </label>
-      </fieldset>
+      </fieldset>}
       {!unplugged && (
         <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
           <legend style={{ fontWeight: 600, marginBottom: 6 }}>{say("Players")}</legend>
