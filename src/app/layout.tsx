@@ -9,6 +9,7 @@ import "./globals.css";
 import "@/theme/toys.css";
 import "@/theme/solid.css";
 import "@/theme/looks.css";
+import "@/theme/loader.css";
 
 // The app's one typeface, self-hosted by next/font (no layout shift, no request to Google at run time).
 // The live game screens keep their own per-grade fonts (components/live/GameLook.tsx).

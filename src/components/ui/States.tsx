@@ -10,6 +10,7 @@ import { useSay } from "@/lib/say";
 import { OnPublicPage, StatusFigure } from "./PublicStage";
 import { LookScene } from "@/components/theme/LookScene";
 import { Figure } from "./Toys";
+import { CubeLoader } from "./CubeLoader";
 
 type Tone = "success" | "waiting" | "problem" | "info";
 
@@ -103,14 +104,10 @@ export function PageHeader({ title, description, action, crumbs, icon, big = fal
   );
 }
 
-/** Grey placeholder rows while data loads. */
-export function LoadingState({ rows = 3, label = "Loading…" }: { rows?: number; label?: string }) {
+/** The IS Quiz cube loader, with its words, while data loads. {@code rows} is kept so callers need not change; it no longer matters. */
+export function LoadingState({ label = "Loading…" }: { rows?: number; label?: string }) {
   const say = useSay();
-  return (
-    <div className="loading-state" role="status" aria-label={say.known(label)}>
-      {Array.from({ length: rows }, (_, i) => <div key={i} className="skeleton" style={{ width: `${90 - i * 12}%` }} />)}
-    </div>
-  );
+  return <CubeLoader label={say.known(label)} />;
 }
 
 /** Nothing to show yet: an optional icon, a title, one line on what to do, and the one action that does it. */
