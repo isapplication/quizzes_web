@@ -17,6 +17,7 @@ import { CHARACTERS } from "@/lib/characters";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { SPARK, isSpark } from "@/lib/spark";
 import { DEFAULT_TILES, fairBoard, TILE_SIZES } from "@/lib/tileBoard";
+import { raceAllowed } from "@/lib/raceFinish";
 import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
 import { MONSTERS, type MonsterKind, TOUGHNESS, type ToughnessLevel } from "@/lib/combat";
 import { Clock, Copy, Check, Users } from "lucide-react";
@@ -60,6 +61,8 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
   const [confidence, setConfidence] = useState(false);
   // Gap 6: power-ups, never together with Confidence (both change points; the API refuses both).
   const [powerUps, setPowerUps] = useState(false);
+  // Race finish (race-finish-design.md): the game ends with a boat race; only Classic, Team and Accuracy may have one.
+  const [race, setRace] = useState(false);
   // Nobody joins an Unplugged or Tile Board game on a device, so none of the player settings apply to them.
   const unplugged = SCREEN_ONLY_MODES.includes(mode);
   const tileBoard = mode === "TILE_BOARD";
@@ -188,6 +191,7 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
           monster: brawling ? monster : null, toughness: brawling ? toughness : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           powerUps: canBoost && !confidenceGame && !confidence && powerUps,
+          raceFinish: raceAllowed(mode) && race ? true : null,
           // Build Together has the class goal in place of a score goal (B13). A Tile Board ends with its last tile.
           endAfterMinutes: tileBoard ? null : orOff(endMinutes), scoreGoal: building || tileBoard ? null : orOff(scoreGoal),
           mastery: !tileBoard && mastery,
@@ -393,6 +397,15 @@ export function HostGame({ target, playable, total, grade }: { target: HostTarge
             <input type="checkbox" checked={powerUps}
                    onChange={(e) => { setPowerUps(e.target.checked); if (e.target.checked) setConfidence(false); }} />
             <span>{say("Power-ups")}{" "}<span className="muted">{say("(each player holds four to use once each, one per question: Cross out a wrong answer, Star answer for half the points again, Safety net to keep a streak, and More time. Not with Confidence.)")}</span></span>
+          </label>
+        )}
+        {raceAllowed(mode) && (
+          <label className="check">
+            <input type="checkbox" checked={race} onChange={(e) => setRace(e.target.checked)} />
+            <span>{say("Race finish")}{" "}<span className="muted">{say("(ends with a boat race. Each player starts with one boat and gets one more for every right answer. A bit of luck decides the race; points and reports are not changed. Best for kindergarten to grade 8.)")}</span>
+              {race && look >= 9 && <>{" "}<span className="muted">{say("Younger classes enjoy this most.")}</span></>}
+              {race && (places === "HIDE" || (places === "GRADE" && look <= 2)) && <>{" "}<span className="muted">{say("No winner will be named.")}</span></>}
+            </span>
           </label>
         )}
         {timedMode && (

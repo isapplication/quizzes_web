@@ -1,0 +1,81 @@
+/*
+ * Race finish (components/live/RaceStream.tsx, RaceResults.tsx): a stream of paper boats on the classroom screen, the two
+ * result cards and the phone's card, on the live game's own stage. Cards and buttons are the shared ones (game-looks.css,
+ * live-solid.css), so every site theme dresses them; this file only lays out what is this ending's own. No raw colours:
+ * every colour comes from the live game's theme variables, so the nine themes, the seasons and a school's colour all work.
+ * A boat's mark is a colour, a pattern and a letter together, so colour is never the only sign.
+ */
+.rf { flex: 1; display: flex; flex-direction: column; gap: clamp(12px, 1.6cqi, 24px); width: 100%; max-width: 1500px; margin-inline: auto; }
+.rf p { margin: 0; }
+.rf :is(h1, h2) { font-family: var(--font-display); font-weight: var(--display-weight); line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+.rf :is(.gl-btn, .gl-quiet) { min-height: 44px; }
+.rf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px clamp(10px, 1.6cqi, 20px); }
+.rf-head h1 { flex: 1; min-width: min(60%, 14rem); font-size: clamp(1.5rem, 3.6cqi, 3.4rem); }
+.rf-count { font-size: clamp(3rem, 9cqi, 8rem); font-weight: 800; text-align: center; line-height: 1; min-height: 1em; }
+.rf-lead { font-size: clamp(1.1rem, 2.2cqi, 2rem); font-weight: 800; min-height: 1.4em; overflow-wrap: anywhere; }
+.rf-more { font-size: max(0.875rem, 1.3cqi); }
+
+/* The six marks: the same family as Tile Board's, from the school's colour. */
+.rf, .rf-phone { --dot: color-mix(in oklab, var(--j-light) 30%, transparent); }
+.rf-m1 { --t: var(--j-act); --pat: radial-gradient(circle, var(--dot) 22%, transparent 25%) 0 0 / 10px 10px; }
+.rf-m2 { --t: color-mix(in oklab, var(--danger), var(--j-dark) 25%); --pat: repeating-linear-gradient(45deg, var(--dot) 0 3px, transparent 3px 8px); }
+.rf-m3 { --t: color-mix(in oklab, var(--success), var(--j-dark) 35%); --pat: repeating-linear-gradient(0deg, var(--dot) 0 2px, transparent 2px 7px); }
+.rf-m4 { --t: color-mix(in oklab, var(--a4), var(--j-dark) 35%); --pat: conic-gradient(var(--dot) 25%, transparent 0 50%, var(--dot) 0 75%, transparent 0) 0 0 / 12px 12px; }
+.rf-m5 { --t: color-mix(in oklab, var(--warning), var(--j-dark) 50%); --pat: repeating-radial-gradient(circle at 50% 50%, var(--dot) 0 2px, transparent 2px 7px); }
+.rf-m6 { --t: var(--j-wall); --pat: linear-gradient(135deg, var(--dot) 25%, transparent 25% 50%, var(--dot) 50% 75%, transparent 75%) 0 0 / 12px 8px; }
+@supports (color: oklch(from red l c h)) {
+  .rf-m1 { --t: oklch(from var(--pc) 0.47 0.17 h); }
+  .rf-m2 { --t: oklch(from var(--pc) 0.47 0.17 calc(h + 125)); }
+  .rf-m3 { --t: oklch(from var(--pc) 0.44 0.11 calc(h + 245)); }
+  .rf-m4 { --t: oklch(from var(--pc) 0.45 0.17 calc(h + 50)); }
+  .rf-m5 { --t: oklch(from var(--pc) 0.46 0.1 calc(h + 180)); }
+  .rf-m6 { --t: oklch(from var(--pc) 0.38 0.03 h); }
+}
+
+/* The stream. Each boat is a lane of its own; --x (0 to 1) is how far along it is. */
+.rf-stream { position: relative; display: grid; border-radius: min(var(--lk-r, 16px), 20px); overflow: hidden;
+  border: 2px solid color-mix(in oklab, var(--j-light) 40%, transparent);
+  background: linear-gradient(color-mix(in oklab, var(--pc) 22%, var(--j-light)), color-mix(in oklab, var(--pc) 38%, var(--j-light))); color: var(--j-dark); }
+.rf-lane { position: relative; display: flex; align-items: center; min-height: 44px; border-bottom: 1px dashed color-mix(in oklab, var(--j-dark) 35%, transparent); }
+.rf-lane:last-child { border-bottom: 0; }
+.rf-gate, .rf-line { position: absolute; inset-block: 0; pointer-events: none; }
+.rf-gate { inset-inline-start: 4%; width: 4px; background: color-mix(in oklab, var(--j-dark) 45%, transparent); }
+.rf-line { inset-inline-end: 3%; width: 10px; background: repeating-linear-gradient(var(--j-dark) 0 8px, var(--j-light) 8px 16px); }
+.rf-boat { position: absolute; inset-block: 0; margin-block: auto; height: 38px; inset-inline-start: calc(4% + var(--x, 0) * (92% - 12em)); display: flex; align-items: center; gap: 6px; }
+.rf-lane.is-lead .rf-tag { background: var(--j-act); color: var(--j-light); }
+.rf-ship { position: relative; flex: none; width: 36px; height: 32px; }
+.rf-sail { position: absolute; inset-inline-start: 7px; inset-block-start: 0; width: 24px; height: 22px; background: var(--pat), var(--t); clip-path: polygon(0 100%, 55% 0, 100% 100%); }
+.rf-hull { position: absolute; inset-inline: 0; inset-block-end: 0; height: 11px; background: var(--j-dark); clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%); }
+.rf-tag { display: inline-flex; align-items: center; gap: 0.3em; padding: 0 0.55em; min-height: 26px; border-radius: 99px; background: var(--j-light); color: var(--j-dark); border: 2px solid var(--j-dark);
+  font-size: max(0.875rem, 1.2cqi); font-weight: 800; white-space: nowrap; max-width: 11em; overflow: hidden; text-overflow: ellipsis; }
+.rf-tag b { display: grid; place-items: center; flex: none; width: 1.4em; height: 1.4em; border-radius: 50%; background: var(--pat), var(--t); color: var(--j-light); font-size: 0.85em; line-height: 1; }
+
+/* Reduced motion, and the finish: boats sit in a list in the order they finished, nothing moves. */
+.rf-still { display: grid; gap: 8px; padding: 10px; border-radius: min(var(--lk-r, 16px), 20px); background: color-mix(in oklab, var(--pc) 22%, var(--j-light)); color: var(--j-dark); }
+.rf-still ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rf-still li { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.rf-still .rf-n { min-width: 2.2em; font-weight: 800; }
+
+/* The two results. */
+.rf-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: clamp(10px, 1.6cqi, 22px); }
+.rf-card { display: grid; align-content: start; gap: 8px; padding: clamp(12px, 1.6cqi, 22px); border-radius: min(var(--lk-r, 16px), 22px); background: var(--card); color: var(--card-ink); border: 3px solid var(--j-act); }
+.rf-card.is-knew { border-color: var(--success); }
+.rf-card h2 { font-size: clamp(1.15rem, 2.2cqi, 2rem); }
+.rf-card ol { margin: 0; padding-inline-start: 1.6em; display: grid; gap: 6px; font-size: clamp(1rem, 1.8cqi, 1.6rem); }
+.rf-card li { min-height: 1.6em; overflow-wrap: anywhere; }
+.rf-tag-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.rf-note { font-size: max(0.875rem, 1.3cqi); opacity: 0.85; }
+
+/* The phone. */
+.rf-phone { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.rf-phone .gl-big { font-size: clamp(1.6rem, 7vw, 2.4rem); }
+.rf-phone .rf-mine { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.rf-phone .rf-ship { transform: scale(0.8); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rf-count { animation: rf-pop 0.7s ease-out; }
+  @keyframes rf-pop { from { transform: scale(1.35); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf * { animation: none !important; transition: none !important; }
+}

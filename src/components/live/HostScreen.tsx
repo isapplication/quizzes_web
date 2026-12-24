@@ -75,6 +75,9 @@ import { useSay } from "@/lib/say";
 import { applyStrikePicks, type ClassStrike, parseClassStrike } from "@/lib/strike";
 import { TileBoard } from "@/components/live/TileBoard";
 import { parseTiles, type Tiles } from "@/lib/tileBoard";
+import { parseRaceHost, parseRaceSummary, type RaceHost, type RaceSummary } from "@/lib/raceFinish";
+import { RaceStream } from "@/components/live/RaceStream";
+import { RaceResults } from "@/components/live/RaceResults";
 
 interface Hosted {
   gameId: string;
@@ -179,7 +182,7 @@ interface Closed extends HostClosed {
 
 const pickFor = (q: { pick?: Pick; qtype?: string }): Pick => q.pick ?? pickOf(q.qtype);
 
-type View = "lobby" | "intro" | "question" | "results" | "podium" | "world" | "tiles";
+type View = "lobby" | "intro" | "question" | "results" | "podium" | "world" | "tiles" | "race";
 
 /**
  * The host screen of a live game. A signed-in teacher opens it with their own session; a guest (gap 60) opens it with the host
@@ -256,6 +259,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const [strike, setStrike] = useState<ClassStrike | null>(null);
   // Tile Board: the board, every team's points and whose turn it is. Nobody has a device, so no player is in it.
   const [tiles, setTiles] = useState<Tiles | null>(null);
+  // Race finish: the boats racing, the two results at the end, and whether this game has one at all.
+  const [race, setRace] = useState<RaceHost | null>(null);
+  const [raceResult, setRaceResult] = useState<RaceSummary | null>(null);
+  const [raceOn, setRaceOn] = useState(false);
   // Where this game ends (0: with its questions) and the settings the lobby lists.
   const [pacing, setPacing] = useState<Pacing>(NO_PACING);
   const [endsAt, setEndsAt] = useState(0);
@@ -337,6 +344,15 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         setHeld((m.held as HeldGuest[] | undefined) ?? []);
         setSuspected((m.suspected as Suspected[] | undefined) ?? []);
         const phase = String(m.phase);
+        setRaceOn(m.raceFinish === true);
+        if (phase === "RACE") {
+          const r = parseRaceHost(m.race);
+          if (r) {
+            setRace(r);
+            setView("race");
+          }
+        }
+        if (phase === "PODIUM" && m.raceResult) setRaceResult(parseRaceSummary(m.raceResult));
         if (phase === "LOBBY") setView("lobby");
         if (phase === "TILES") setView("tiles");
         // Gap 10: a clip holds the pause until the teacher asks the question, so a reconnecting host sees it again.
@@ -505,7 +521,17 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       case "shown":
         setClosed((c) => (c && c.index === Number(m.index) ? { ...c, shown: true } : c));
         break;
+      case "race": {
+        // Race finish: the boats race between the last results and the podium. The result is already drawn.
+        const r = parseRaceHost(m);
+        if (r) {
+          setRace(r);
+          setView("race");
+        }
+        break;
+      }
       case "podium":
+        if (m.raceResult) setRaceResult(parseRaceSummary(m.raceResult));
         if (m.build) setBuild(parseBuild(m.build));
         if (m.combat) setCombat(parseCombat(m.combat));
         if (m.take) setTake(parseClassTake(m.take));
@@ -569,6 +595,13 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const send = (type: string, extra: Record<string, unknown> = {}) => {
     setError(null);
     live.current?.send({ type, ...extra });
+  };
+
+  // End now: a game with a race finish asks once whether to run the race or skip it (the default is to run it).
+  const endGame = () => {
+    if (!window.confirm(t("endGameConfirm"))) return;
+    const run = view === "race" || !raceOn || window.confirm(say("Run the race finish? OK runs the race, Cancel skips it."));
+    send("end", { skipRace: !run });
   };
 
   const [seating, setSeating] = useState(false);
@@ -684,7 +717,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         )}
         {view !== "podium" && playersJoin && <HostQuestionsButton qa={qa} open={qaPanel} onToggle={() => setQaPanel((o) => !o)} />}
         {view !== "podium" && view !== "lobby" && (
-          <button type="button" className="gl-quiet" onClick={() => window.confirm(t("endGameConfirm")) && send("end")}>
+          <button type="button" className="gl-quiet" onClick={endGame}>
             {t("endGameBtn")}
           </button>
         )}
@@ -728,7 +761,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                      ended={worldEnded} onEnd={() => send("end")} />
         )}
 
-        {tiles && game && view !== "intro" && view !== "world" && (
+        {tiles && game && view !== "intro" && view !== "world" && view !== "race" && (
           <TileBoard view={view} tiles={tiles} question={question} closed={closed}
                      ranked={ranked} band={band} quiet={quiet} locale={me.locale}
                      reportHref={guestKey ? null : "/teacher/games/" + game.gameId} send={send} sound={sound} />
@@ -1020,6 +1053,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             )}
           </>
         )}
+
+        {view === "race" && race && <RaceStream race={race} serverNow={serverNow} onSkip={() => send("next")} />}
+
+        {view === "podium" && podium && raceResult && <RaceResults race={raceResult} />}
 
         {view === "podium" && podium && building && build && (
           <>

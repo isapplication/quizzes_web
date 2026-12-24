@@ -15,6 +15,7 @@ import { Hourglass } from "lucide-react";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { filterQuery, gradeLabel, NO_FILTER, NOT_PROVIDED, type DetailFilter } from "@/lib/joinDetails";
 import { useSay } from "@/lib/say";
+import { reportRaceLine } from "@/lib/raceFinish";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 interface Report {
@@ -45,6 +46,8 @@ interface Report {
   questions: ReportQuestion[];
   /** Fair game (wave 1, F11): players with answers sooner than anyone could read. Missing from an older API. */
   fairPlay?: FairPlay | null;
+  /** Race finish: present only when the game ended with a race. One line in the report, no rank, badge or mark. */
+  race?: { ranked?: boolean; winner?: string } | null;
 }
 
 export default function GameReportPage() {
@@ -104,6 +107,7 @@ function GameReport() {
       )}
       {finished && (
         <>
+          {report.race && <p className="muted" style={{ margin: 0 }}>{reportRaceLine(report.race, say)}</p>}
           {!screenOnly && (
             <div className="con-stats" role="group" aria-label={say("How the class did")}>
               <div className="con-stat">

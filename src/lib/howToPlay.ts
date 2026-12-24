@@ -497,6 +497,24 @@ export const FEATURE_HELP: FeatureHelp[] = [
   },
 ];
 
+/**
+ * Help for Race finish (race-finish-design.md): an ending a teacher switches on for a Classic, Team or Accuracy game. It is an
+ * option, not a mode, so it sits beside HOW_TO_PLAY like the features above; the teacher's "Every way to play" page shows it.
+ */
+export const RACE_FINISH_HELP = {
+  title: "Race finish",
+  summary: "An ending you can switch on for Classic, Team and Accuracy games. After the last question, a race of paper boats runs "
+    + "on the classroom screen for about 30 seconds.",
+  points: [
+    "Every player (or team) starts with one free boat, and every right answer adds one more. More boats means a better chance, "
+      + "and anyone can win.",
+    "A bit of luck decides the race. It changes no points, no leaderboard place, no report row and no mark.",
+    "The class screen shows two results side by side: Race winners, and Most right answers, so luck never hides who knew the most.",
+    "Press Skip race to go straight to the result. Where places are hidden, no winner is named and the boats cross together.",
+    "Nothing is bought, bet or lost, so it needs no consent. Best for kindergarten to grade 8.",
+  ],
+};
+
 /** Help for the student's own yes or no (/choices), which every consent category shares; on the teacher's page only. */
 export const CHOICE_HELP = {
   category: "CHOICES",

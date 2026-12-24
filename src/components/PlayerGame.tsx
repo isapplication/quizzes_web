@@ -71,6 +71,8 @@ import {
   afterStrikePick, parsePlayerStrike, parseStrikeAck, type PlayerStrike, type StrikeAck, strikeGave,
 } from "@/lib/strike";
 import { hasLongWord } from "@/lib/longWords";
+import { parseRacePhone, type RacePhone } from "@/lib/raceFinish";
+import { RacePhoneCard } from "@/components/live/RaceResults";
 import { type Say, useSay } from "@/lib/say";
 
 interface Question {
@@ -241,9 +243,11 @@ interface Final {
   hunt?: unknown;
   /** Trust No One: what this player finished holding, with the last round's reveal when the game ended inside one (C6). */
   crew?: unknown;
+  /** Race finish: this player's boats, right answers and (where places are shown) place. */
+  race?: unknown;
 }
 
-type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world";
+type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world" | "race";
 
 /**
  * A student's device in a live game. The question and options come from the server without the key;
@@ -303,6 +307,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [sent, setSent] = useState<Sent | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [final, setFinal] = useState<Final | null>(null);
+  // Race finish: this player's boats while the race runs, and the same with the place (where shown) at the end.
+  const [race, setRace] = useState<RacePhone | null>(null);
   // A Combat game (C2): the monster or the team targets, as the game server last sent them. `plain` is this one device:
   // the student has no consent, so their phone plays the ordinary quiz and nobody else is told.
   const [combat, setCombat] = useState<CombatState | null>(null);
@@ -525,9 +531,19 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         } else {
           setView(resume.view === "final" ? "final" : "lobby");
         }
+        if (m.race) {
+          // A rejoin while the boats race: look up, and the boats are counted.
+          setRace(parseRacePhone(m.race));
+          setView("race");
+        }
         if (m.userId || m.playerId) myUserId.current = String(m.userId ?? m.playerId);
         break;
       }
+      case "race":
+        // Race finish: the game ends with a boat race on the class screen. The phone only counts its boats.
+        setRace(parseRacePhone(m));
+        setView("race");
+        break;
       case "team":
         // The teacher moved this player to another team in the lobby.
         setTeam(Number(m.team ?? 0));
@@ -803,6 +819,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         }
         if (m.crew !== undefined) crewIn(m.crew);
         setFinal(m as unknown as Final);
+        setRace(parseRacePhone(m.race));
         // The game is over: this tab still shows its podium on a refresh, but a bare /play no longer returns here.
         if (!compact) markFinished(window.sessionStorage);
         setScore(Number(m.score ?? 0));
@@ -1437,6 +1454,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             )}
           </div>
         )}
+        {view === "race" && race && (
+          <div className="gl-center gl-in">
+            <RacePhoneCard race={race} done={false} />
+          </div>
+        )}
         {view === "final" && final && (
           <div className="gl-center gl-in">
             {myCharacter !== null ? <CharacterAvatar character={myCharacter} item={myItem} size={96} className="gl-char-big" />
@@ -1475,6 +1497,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 {say.parts("{team} finished {place} of {teams} teams", { team: <TeamBadge team={final.team} name={final.teamName} />, place: placeIn(final.teamRank, say), teams: final.teams })}{final.teamRank === 1 ? " 🏆" : ""}
               </div>
             )}
+            {race && <RacePhoneCard race={race} done />}
             {finalCombat?.game === "MONSTER_BRAWL" && (
               <>
                 <p className="brawl-outcome" role="status">{brawlOutcome(finalCombat, say)}</p>

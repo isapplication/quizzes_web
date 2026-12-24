@@ -13,7 +13,7 @@ import { api, ApiError } from "@/lib/api";
 import { allowedGames, GAME_WORDS } from "@/lib/arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY } from "@/lib/howToPlay";
+import { arcadeHowTo, arcadeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, RACE_FINISH_HELP } from "@/lib/howToPlay";
 import { useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { serverMode } from "@/lib/presentationPreset";
@@ -153,6 +153,13 @@ function WaysToPlay() {
           )}
         </section>
       ))}
+
+      <h2>{say("Endings")}</h2>
+      <section className="card stack con-stack-sm" aria-labelledby="ending-race">
+        <h3 id="ending-race" style={{ margin: 0 }}>{say.known(RACE_FINISH_HELP.title)}</h3>
+        <p style={{ margin: 0 }}>{say.known(RACE_FINISH_HELP.summary)}</p>
+        <ul style={{ margin: 0 }}>{RACE_FINISH_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+      </section>
 
       <h2>{say("Rewards and profiles")}</h2>
       <p className="muted" style={{ margin: 0 }}>{say("These are not games to host. A school switches each one on in its settings, and each student needs a yes on file.")}</p>
