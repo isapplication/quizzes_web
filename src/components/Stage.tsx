@@ -227,7 +227,7 @@ export function TeamBadge({ team, name, big = false }: { team: number; name?: st
 /** The team-talk pauses a teacher can choose (seconds; 0 is none). */
 export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
-export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "TILE_BOARD" | "BUILD" | "RELAY" | "EXPLORE"
+export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "TILE_BOARD" | "HOW_SURE" | "BUILD" | "RELAY" | "EXPLORE"
   | "MONSTER_BRAWL" | "LASER_TAG" | "CHEST_QUEST" | "CODE_BREAKER" | "GEM_RUSH" | "FOSSIL_HUNT" | "STRIKE_SHIELD" | "TRUST_NO_ONE";
 
 /**
@@ -295,6 +295,11 @@ export const GAME_MODES: { value: GameModeValue; label: string; trains: string; 
     text: "Teams take turns to choose a numbered tile, and the question behind it opens on this screen. "
       + "Later turns are worth more, so no team is out of it early. "
       + "Use it when devices are away and you want teams rather than one class answer.",
+  },
+  {
+    value: "HOW_SURE", label: "How sure are we?", trains: "Judging how sure you are, as a team", time: "10–25 min", players: "2–6 teams, 4–200 players",
+    text: "Teams talk each question over, vote on one answer and say how sure they are: Maybe, Yes or Totally. "
+      + "A sure and right team climbs furthest; a sure and wrong team slips back. Best for grades 6 to 12.",
   },
   {
     value: "BUILD", label: "Build Together", trains: "Teamwork and talking it through", time: "10–20 min",

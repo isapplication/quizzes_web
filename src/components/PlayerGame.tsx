@@ -44,6 +44,8 @@ import { GamePrize } from "@/components/Prizes";
 import { isCharacter } from "@/lib/characters";
 import { type Key, translate } from "@/lib/i18n";
 import { Skyline } from "@/components/live/Skyline";
+import { HowSureMountain, HowSureVote } from "@/components/live/HowSure";
+import { type Level, moveText, parseClimb, parseVote, type PlayerVote } from "@/lib/howSure";
 import { badgeText, type BuildState, goalOutcome, parseBuild, progressText, teamAddedText } from "@/lib/build";
 import WorldGame from "./WorldGame";
 import { MonsterBrawl } from "@/components/live/MonsterBrawl";
@@ -83,6 +85,8 @@ interface Question {
   choices: string[];
   openedAt: number;
   closesAt: number;
+  /** How sure are we?: this question moves a team, so the phone shows the team vote and how sure it is. */
+  howSure?: boolean;
   /** False in an accuracy game: there is no countdown. */
   timed?: boolean;
   /** Wave 1b: the question's type and how it is answered; missing from an older game server (a quiz question). */
@@ -189,6 +193,8 @@ interface Result {
   rankShown?: boolean;
   /** Build Together: the class's buildings after this question (absent when the teacher keeps correctness back). */
   build?: unknown;
+  /** How sure are we?: the mountain and each team's call after this question. */
+  climb?: unknown;
   /** A Combat game: the monster's energy or the team targets after this question (C2). No player is named in it. */
   combat?: unknown;
   /** A collect-and-take game: what this player holds, and a pick if they were fully right (C3). Never on a plain device. */
@@ -235,6 +241,8 @@ interface Final {
   rankShown?: boolean;
   /** Build Together: the finished skyline, the class outcome and each team's badge. */
   build?: unknown;
+  /** How sure are we?: where each team finished on the mountain. */
+  climb?: unknown;
   /** A Combat game: how the class or the teams finished (C2). */
   combat?: unknown;
   /** A collect-and-take game: what this player finished holding (C3). */
@@ -353,6 +361,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [closedKey, setClosedKey] = useState<ClosedKey | null>(null);
   // Confidence: the answer is in and the boost not chosen yet (null: no choice to make); the boost once chosen.
   const [boostPending, setBoostPending] = useState(false);
+  // How sure are we?: this team's vote on the open question, and the mountain as it last stood.
+  const [teamVote, setTeamVote] = useState<PlayerVote | null>(null);
   // The host switched Confidence on: said in the lobby, so the bet after an answer is no surprise (Part item G4).
   const [confidenceOn, setConfidenceOn] = useState(false);
   const [boost, setBoost] = useState<number | null>(null);
@@ -412,6 +422,18 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   }, []);
 
   const onMessage = useCallback((m: LiveMessage) => {
+    if (m.type === "question") setTeamVote(null);
+    if (m.type === "howSure") {
+      const v = parseVote(m);
+      if (v && Number(m.index) === shownQuestion.current?.index) setTeamVote(v);
+    }
+    if (m.type === "extended") {
+      const closesAt = Number(m.closesAt);
+      setQuestion((q) => (q && Number.isFinite(closesAt) ? { ...q, closesAt } : q));
+      if (shownQuestion.current && Number.isFinite(closesAt)) shownQuestion.current = { ...shownQuestion.current, closesAt };
+      setTeamVote((v) => (v ? { ...v, extended: true, closesAt } : v));
+    }
+    if (m.type === "sureAck" && m.accepted === false && m.message) setMessage(String(m.message));
     // A question opens: a slide shows "Look at the screen"; everything else is answered.
     const opened = (shown: Question) => {
       const early = pendingAdjust.current;
@@ -506,8 +528,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           setVotes(m.votes as unknown as VoteRound);
           setSent(null);
           setView("question");
-        } else if (m.question && !m.answered) {
+        } else if (m.question && (!m.answered || (m.question as { howSure?: boolean }).howSure === true)) {
           opened(m.question as unknown as Question);
+          // Rejoined in How sure are we?: the team's vote as it stands, and this player's own pick and level.
+          if (m.howSure && typeof m.howSure === "object") setTeamVote(parseVote(m.howSure));
           // Rejoined after using a power-up on this question: it still holds (the crossed-out answer, the longer clock).
           if (m.powerUp) powerUpTook(m.powerUp as Record<string, unknown>);
         } else if (m.question && m.answered) {
@@ -913,6 +937,23 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     setView("answered");
   }
 
+  /** How sure are we?: this player's vote for the team's answer. They may change it until the team locks. */
+  function chooseTeamAnswer(choice: number) {
+    if (!question) return;
+    sound("tap");
+    setMessage(null);
+    setTeamVote((v) => ({ counts: [], voted: 0, members: 0, ready: 0, extended: false, tied: false, closesAt: 0, ...v, mine: choice, level: v && v.mine === choice ? v.level : null }));
+    live.current?.send({ type: "answer", index: question.index, choice });
+  }
+
+  /** How sure are we?: how sure this player says the team should be: Maybe, Yes or Totally. */
+  function chooseSureness(level: Level) {
+    if (!question) return;
+    sound("tap");
+    setTeamVote((v) => (v ? { ...v, level } : v));
+    live.current?.send({ type: "sure", index: question.index, level });
+  }
+
   /** Power-ups (gap 6): asks the server to use one on the open question; its answer says what it did. */
   function usePowerUp(name: string) {
     if (!question || sent !== null || powerUpHere) return;
@@ -1021,7 +1062,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       else return false;
       return true;
     }
-    if (view === "question" && pickFor(question) === "one" && !talking && sent === null && n >= 1 && n <= question.choices.length
+    if (view === "question" && pickFor(question) === "one" && !question.howSure && !talking && sent === null && n >= 1 && n <= question.choices.length
         && n - 1 !== question.crossOut) {
       send({ choice: n - 1 }, { shape: n - 1, text: question.heldTexts?.[n - 1] ?? question.choices[n - 1] });
       return true;
@@ -1032,6 +1073,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   // Build Together (build-together-plan.md): the team's building on the result and at the end.
   const resultBuild: BuildState | null = result ? parseBuild(result.build) : null;
   const finalBuild: BuildState | null = final ? parseBuild(final.build) : null;
+  const resultClimb = result ? parseClimb(result.climb) : null;
+  const finalClimb = final ? parseClimb(final.climb) : null;
+  const myCall = resultClimb?.calls.find((c) => c.team === team);
   // A Combat game (C2). A device playing plain shows none of it: not the monster, not the targets, not a word about
   // why. The student answers every question and scores exactly as the rest of the class does. The game server already
   // leaves `combat` out of that device's own messages, so this guard is what keeps the shared broadcast out too.
@@ -1231,7 +1275,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                     : "Team relay: you hold {n} answers. Talk with your team, and answer only if you think one of yours is right.", { n: question.hold.length })}
               </p>
             )}
-            {pick === "one" && (
+            {pick === "one" && question.howSure && !talking && (
+              <HowSureVote choices={question.choices} vote={teamVote} onVote={chooseTeamAnswer} onLevel={chooseSureness} />
+            )}
+            {pick === "one" && !question.howSure && (
               <div className="gl-tiles gl-in" data-count={question.choices.length - (question.hide !== undefined ? 1 : 0)}
                    data-long={!compact && !question.choiceImages && hasLongWord(withHeld(question.choices, question.heldTexts)) ? "" : undefined}
                    data-answer-ms={question.closesAt - (question.talkEndsAt ?? question.openedAt)}>
@@ -1388,6 +1435,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               {resultBuild && teamAddedText(resultBuild, team, say) && (
                 <div className="pts">{teamAddedText(resultBuild, team, say)}</div>
               )}
+              {myCall && <div className="pts hs-moved">{moveText(myCall, say)}</div>}
               {result.tooFast && (
                 <div className="gl-sub">{say("Too quick to count: read the question before you answer.")}</div>
               )}
@@ -1436,6 +1484,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               )}
             </div>
             {resultBuild && team > 0 && <Skyline build={resultBuild} band={band} variant="mine" team={team} lit />}
+            {resultClimb && team > 0 && <div className="hs"><HowSureMountain climb={resultClimb} only={team} /></div>}
             {resultCombat?.game === "MONSTER_BRAWL" && <MonsterBrawl brawl={resultCombat} band={band} variant="mine" lit />}
             {resultCombat?.game === "LASER_TAG" && team > 0 && (
               <LaserTag tag={resultCombat} band={band} variant="mine" team={team} lit />
@@ -1492,6 +1541,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 {final.rank <= 3 && band !== "h912" && <span className="gl-pill">{say("🏅 On the podium!")}</span>}
               </>
             )}
+            {finalClimb && team > 0 && <div className="hs"><HowSureMountain climb={finalClimb} only={team} /></div>}
             {!finalBuild && final.team && final.teamRank && (
               <div className="gl-sub">
                 {say.parts("{team} finished {place} of {teams} teams", { team: <TeamBadge team={final.team} name={final.teamName} />, place: placeIn(final.teamRank, say), teams: final.teams })}{final.teamRank === 1 ? " 🏆" : ""}

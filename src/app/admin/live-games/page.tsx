@@ -152,7 +152,7 @@ function GameCard({ game, onEnded }: { game: ActiveGame; onEnded: () => void }) 
 function formatMode(mode: string): string {
   const modes: Record<string, string> = {
     CLASSIC: "Classic", TEAM: "Team", ACCURACY: "Accuracy", LECTURE: "Lecture",
-    UNPLUGGED: "Unplugged", TILE_BOARD: "Tile Board", BUILD: "Build Together", BRAINSTORM: "Brainstorm",
+    UNPLUGGED: "Unplugged", TILE_BOARD: "Tile Board", HOW_SURE: "How sure are we?", BUILD: "Build Together", BRAINSTORM: "Brainstorm",
     MONSTER_BRAWL: "Monster Brawl", LASER_TAG: "Laser Tag", FOSSIL_HUNT: "Fossil Hunt", TRUST_NO_ONE: "Trust No One",
     STRIKE_SHIELD: "Strike and Shield", CHEST_QUEST: "Chest Quest", CODE_BREAKER: "Code Breaker", GEM_RUSH: "Gem Rush",
     RELAY: "Team relay", EXPLORE: "2D World",

@@ -69,7 +69,7 @@ describe("the words only staff read", () => {
     expect([...new Set(missing)]).toEqual([]);
   });
 
-  it.each(["lib/hunt", "components/crew", "lib/take", "lib/combat", "lib/build", "lib/raceFinish"])("knows every sentence %s puts on the classroom screen", (game) => {
+  it.each(["lib/hunt", "components/crew", "lib/take", "lib/combat", "lib/build", "lib/howSure", "lib/raceFinish"])("knows every sentence %s puts on the classroom screen", (game) => {
     const zh = sayIn("zh");
     // The game's own test lists what it says. Left out: names, the test's own label, and what the server words itself.
     const notOurs = /^([A-Z]\w+ [A-Z]\w+$|Trust No One$|Show the podium$|The class has moved on|Already picked|You can't guess your own)|^Your .*: \d+ \w+$|Nothing lost\.$/;

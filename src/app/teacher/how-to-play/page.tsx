@@ -69,7 +69,7 @@ function WaysToPlay() {
         method: "POST",
         body: {
           quizId, mode, confidence: choice === "CONFIDENCE",
-          teamCount: mode === "TEAM" || mode === "TILE_BOARD" || mode === "RELAY" || mode === "BUILD" ? 2 : null,
+          teamCount: mode === "TEAM" || mode === "TILE_BOARD" || mode === "HOW_SURE" || mode === "RELAY" || mode === "BUILD" ? 2 : null,
           worldMap: mode === "EXPLORE" ? 1 : null,
         },
       });
