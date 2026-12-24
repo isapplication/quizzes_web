@@ -3718,4 +3718,5 @@ export const words: Record<keyof typeof french, string> = {
   "Tap the tile the team calls out. Its question opens; tap the answer the team agrees on.": "点按小组说出的方块。题目打开后，点按该小组商定的答案。",
   "The right answer shows and the team's points are added. The next team chooses a tile.": "显示正确答案并为该队加分。然后由下一队选方块。",
   "A podium shows the top teams, with the questions worth another look. The report is saved for you.": "领奖台会显示排名靠前的小组，以及值得再看的题目。报告会为你保存。",
+  "The teams answered: {answer}": "各小组的答案：{answer}",
 };

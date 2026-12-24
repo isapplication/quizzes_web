@@ -3716,4 +3716,5 @@ export const words = {
   "Tap the tile the team calls out. Its question opens; tap the answer the team agrees on.": "Touchez la case annoncée par l'équipe. Sa question s'ouvre ; touchez la réponse sur laquelle l'équipe s'accorde.",
   "The right answer shows and the team's points are added. The next team chooses a tile.": "La bonne réponse s'affiche et les points de l'équipe sont ajoutés. L'équipe suivante choisit une case.",
   "A podium shows the top teams, with the questions worth another look. The report is saved for you.": "Un podium montre les meilleures équipes, avec les questions à revoir. Le rapport est enregistré pour vous.",
+  "The teams answered: {answer}": "Réponses des équipes : {answer}",
 };

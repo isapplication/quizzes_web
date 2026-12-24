@@ -3718,4 +3718,5 @@ export const words: Record<keyof typeof french, string> = {
   "Tap the tile the team calls out. Its question opens; tap the answer the team agrees on.": "Toque na casa que a equipe disser. A pergunta abre; toque na resposta combinada pela equipe.",
   "The right answer shows and the team's points are added. The next team chooses a tile.": "A resposta certa aparece e os pontos da equipe são somados. A próxima equipe escolhe uma casa.",
   "A podium shows the top teams, with the questions worth another look. The report is saved for you.": "Um pódio mostra as melhores equipes, com as perguntas que vale rever. O relatório é salvo para você.",
+  "The teams answered: {answer}": "As equipes responderam: {answer}",
 };

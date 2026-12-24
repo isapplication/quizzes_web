@@ -260,7 +260,7 @@ function GameReport() {
 
           <h2>{say("Questions")}</h2>
           <ol className="question-list">
-            {report.questions.map((q) => <QuestionResult key={q.number} q={q} people={s.players} />)}
+            {report.questions.map((q) => <QuestionResult key={q.number} q={q} people={s.players} byTeam={report.mode === "TILE_BOARD"} />)}
           </ol>
         </>
       )}

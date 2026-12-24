@@ -3718,4 +3718,5 @@ export const words: Record<keyof typeof french, string> = {
   "Tap the tile the team calls out. Its question opens; tap the answer the team agrees on.": "المس المربع الذي يذكره الفريق. يُفتح سؤاله؛ المس الإجابة التي يتفق عليها الفريق.",
   "The right answer shows and the team's points are added. The next team chooses a tile.": "تظهر الإجابة الصحيحة وتُضاف نقاط الفريق. يختار الفريق التالي مربعًا.",
   "A podium shows the top teams, with the questions worth another look. The report is saved for you.": "تُظهر منصّة التتويج أفضل الفرق مع الأسئلة التي تستحق مراجعة. يُحفظ التقرير لك.",
+  "The teams answered: {answer}": "أجابت الفرق: {answer}",
 };

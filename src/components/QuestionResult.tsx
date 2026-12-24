@@ -50,7 +50,9 @@ const withUnit = (n: number, unit?: string) => (unit ? num(n) + " " + unit : num
  * {@code people}: how many could have answered, for "x of y answered"; {@code who}: what they are called there
  * ("players" in a live game, "students" in an assignment).
  */
-export function QuestionResult({ q, people, who = "players", note }: { q: ReportQuestion; people: number; who?: string;
+export function QuestionResult({ q, people, who = "players", note, byTeam = false }: { q: ReportQuestion; people: number; who?: string;
+  /** A game played on the classroom screen by teams: the answers are each team's, not one class answer. */
+  byTeam?: boolean;
   /** A line under the results, e.g. a practice assignment's first tries and "right by the third try". */
   note?: string }) {
   const say = useSay();
@@ -263,7 +265,7 @@ export function QuestionResult({ q, people, who = "players", note }: { q: Report
       )}
 
       {q.classAnswer != null
-        ? <div>{say.parts("The class answered: {answer}", { answer: <strong>{q.classAnswer}</strong> })}</div>
+        ? <div>{say.parts(byTeam ? "The teams answered: {answer}" : "The class answered: {answer}", { answer: <strong>{q.classAnswer}</strong> })}</div>
         : <div className="muted">{say("{answered} of {people} {who} answered", { answered: q.answered, people, who: say.known(who) })}</div>}
       {note && <p className="hint" style={{ margin: 0 }}>{say.known(note)}</p>}
     </li>
