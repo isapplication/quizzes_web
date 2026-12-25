@@ -12,7 +12,7 @@ import { LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
 import {
-  fitsGrade, ideaRequest, questionCount, TOPIC_MAX, topicFromTitle, topicOk, type IdeaCard, type IdeaMade, type IdeaPreview,
+  ANY_TOPIC, fitsGrade, ideaRequest, questionCount, TOPIC_MAX, topicFromTitle, topicOk, type IdeaCard, type IdeaMade, type IdeaPreview,
   type IdeaTopic,
 } from "@/lib/ideas";
 import { useMe } from "@/lib/me";
@@ -166,6 +166,8 @@ function IdeaDialog({ card, grade: startGrade, onClose, onMade }: {
   const ok = topicOk(words);
   /** Whether this card takes any of its questions from the library (some are starting lines only). */
   const fromLibrary = card.slots.some((slot) => slot.fill === "LIBRARY");
+  /** The typed words choose the library questions: a course is chosen and no topic of it. */
+  const byWords = fromLibrary && !!courseId && topics.length > 0 && !standard;
 
   useEffect(() => {
     const d = dialog.current;
@@ -273,8 +275,9 @@ function IdeaDialog({ card, grade: startGrade, onClose, onMade }: {
             <div className="field wide">
               <label htmlFor={id + "-topic"}>{say("Topic from the library")}</label>
               <select id={id + "-topic"} value={standard} onChange={(e) => pickTopic(e.target.value)}>
-                <option value="">{say("Any topic of this course")}</option>
+                <option value="">{say("Questions about the words I type")}</option>
                 {topics.map((t) => <option key={t.standard} value={t.standard}>{t.title}</option>)}
+                <option value={ANY_TOPIC}>{say("Any topic of this course")}</option>
               </select>
             </div>
           )}
@@ -285,6 +288,7 @@ function IdeaDialog({ card, grade: startGrade, onClose, onMade }: {
                    onChange={(e) => { setWords(e.target.value); setTyped(e.target.value.trim() !== ""); }} />
             <p className={invalid ? "hint hint-danger" : "hint"} id={id + "-words-hint"} role={invalid ? "alert" : undefined}>
               {invalid ? say("Type the topic in 2 to 50 characters, for example \"fractions\".")
+                : byWords ? say("These words choose the library questions, and go into the quiz title and the starting lines.")
                 : say("These words go into the quiz title and the starting lines.")}
             </p>
           </div>
@@ -295,6 +299,7 @@ function IdeaDialog({ card, grade: startGrade, onClose, onMade }: {
             : !preview ? say("Counting the questions…")
             : preview.toWrite === 0 ? say("Ready from the library: {n}. Nothing is left for you to write.", { n: preview.ready })
             : preview.ready === 0 && !(courseId && fromLibrary) ? say("Starting lines for you to finish: {n}.", { n: preview.toWrite })
+            : preview.ready === 0 && byWords ? say("Starting lines for you to finish: {n}. The library has no questions about these words in this course. Try fewer words, or choose a topic from the list.", { n: preview.toWrite })
             : preview.ready === 0 ? say("Starting lines for you to finish: {n}. The library has no questions for this choice.", { n: preview.toWrite })
             : say("Ready from the library: {ready}. Starting lines for you to finish: {write}.", { ready: preview.ready, write: preview.toWrite })}
         </p>

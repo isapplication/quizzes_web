@@ -51,7 +51,12 @@ export interface IdeaRequest {
   courseId: string | null;
   standard: string | null;
   topic: string;
+  /** With a course and no standard: questions from the whole course, not only those about the words. */
+  anyTopic: boolean;
 }
+
+/** The topic list's own choice for "Any topic of this course"; no choice means the typed words choose the questions. */
+export const ANY_TOPIC = "*";
 
 export const TOPIC_MIN = 2;
 export const TOPIC_MAX = 50;
@@ -83,5 +88,8 @@ export function topicFromTitle(title: string): string {
 }
 
 export function ideaRequest(grade: number, courseId: string, standard: string, topic: string, subject = "Other"): IdeaRequest {
-  return { grade, subject, courseId: courseId || null, standard: courseId && standard ? standard : null, topic: topicWords(topic) };
+  const anyTopic = !!courseId && standard === ANY_TOPIC;
+  return {
+    grade, subject, courseId: courseId || null, standard: courseId && standard && !anyTopic ? standard : null, topic: topicWords(topic), anyTopic,
+  };
 }

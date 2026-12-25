@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { fitsGrade, ideaRequest, questionCount, topicFromTitle, topicOk, topicWords } from "@/lib/ideas";
+import { ANY_TOPIC, fitsGrade, ideaRequest, questionCount, topicFromTitle, topicOk, topicWords } from "@/lib/ideas";
 import {
   alreadyIn, answerLine, LIBRARY_TYPES, MAX_QUESTIONS, picked, PICKER_SOURCES, pickerUrl, room, withPicked, type PickerItem,
 } from "@/lib/questionPicker";
@@ -122,8 +122,12 @@ describe("idea cards", () => {
 
   it("sends a standard only together with a course", () => {
     expect(ideaRequest(4, "c-1", "MA.4.FR", " fractions ", "Math"))
-      .toEqual({ grade: 4, subject: "Math", courseId: "c-1", standard: "MA.4.FR", topic: "fractions" });
-    expect(ideaRequest(4, "", "MA.4.FR", "fractions")).toEqual({ grade: 4, subject: "Other", courseId: null, standard: null, topic: "fractions" });
+      .toEqual({ grade: 4, subject: "Math", courseId: "c-1", standard: "MA.4.FR", topic: "fractions", anyTopic: false });
+    expect(ideaRequest(4, "", "MA.4.FR", "fractions")).toEqual({ grade: 4, subject: "Other", courseId: null, standard: null, topic: "fractions", anyTopic: false });
+    // The whole course only when the teacher asks for it; otherwise their words choose the questions.
+    expect(ideaRequest(4, "c-1", "", "fractions", "Math")).toMatchObject({ courseId: "c-1", standard: null, anyTopic: false });
+    expect(ideaRequest(4, "c-1", ANY_TOPIC, "Unit 3", "Math")).toMatchObject({ courseId: "c-1", standard: null, anyTopic: true });
+    expect(ideaRequest(4, "", ANY_TOPIC, "Unit 3")).toMatchObject({ courseId: null, standard: null, anyTopic: false });
   });
 });
 
