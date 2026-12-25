@@ -81,6 +81,8 @@ import { RaceResults } from "@/components/live/RaceResults";
 import { HowSureCalls, HowSureMountain, HowSureProgress } from "@/components/live/HowSure";
 import { type Climb, type HostVotes, parseClimb, parseHostVotes } from "@/lib/howSure";
 import { OwnFirstList, OwnPaceHost } from "@/components/live/OwnPace";
+import { PictureHost, PictureRevealEnd, PictureVoteHost } from "@/components/live/PictureReveal";
+import { type HostCanvas, type HostVote, parseHostCanvas, parseHostVote, parseReveal, PICTURE_PAYOFF, type Reveal } from "@/lib/pictureReveal";
 import { type OwnFirst, type OwnHost, parseOwnFirst, parseOwnHost } from "@/lib/ownPace";
 
 interface Hosted {
@@ -275,6 +277,12 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   // Own-pace round: the clock and the anonymous boxes, and the podium's "most right the first time" line.
   const [own, setOwn] = useState<OwnHost | null>(null);
   const [ownFirst, setOwnFirst] = useState<OwnFirst[]>([]);
+  // Picture reveal (a payoff on the Own-pace round): the vote between pictures, the canvas, and the ending.
+  const [pictureOn, setPictureOn] = useState(false);
+  const [picVote, setPicVote] = useState<HostVote | null>(null);
+  const [picChosen, setPicChosen] = useState<number | null>(null);
+  const [canvas, setCanvas] = useState<HostCanvas | null>(null);
+  const [reveal, setReveal] = useState<Reveal | null>(null);
   // Where this game ends (0: with its questions) and the settings the lobby lists.
   const [pacing, setPacing] = useState<Pacing>(NO_PACING);
   const [endsAt, setEndsAt] = useState(0);
@@ -332,6 +340,30 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     if (m.type === "question") setHsVotes(null);
     if (m.howSure && typeof m.howSure === "object") setHsVotes(parseHostVotes(m.howSure));
     switch (m.type) {
+      case "pictureVote":
+      case "pictureVotes":
+        setPictureOn(true);
+        if (m.type === "pictureVote") setPicChosen(null);
+        setPicVote((v) => parseHostVote(m, v) ?? v);
+        setView("round");
+        break;
+      case "pictureChosen":
+        setPicChosen(Number(m.picture ?? 0));
+        break;
+      case "pictureStart":
+      case "canvas": {
+        const c = parseHostCanvas(m);
+        if (c) {
+          setPictureOn(true);
+          setCanvas(c);
+          setPicVote(null);
+          setView("round");
+        }
+        break;
+      }
+      case "pictureFinishing":
+        setCanvas((c) => (c ? { ...c, finishing: true, finishEndsAt: Number(m.endsAt ?? 0) } : c));
+        break;
       case "ownStart":
       case "ownHost": {
         const o = parseOwnHost(m);
@@ -383,14 +415,29 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           }
         }
         if (phase === "PODIUM" && m.raceResult) setRaceResult(parseRaceSummary(m.raceResult));
+        if (m.payoff !== undefined) setPictureOn(m.payoff === PICTURE_PAYOFF);
         if (phase === "ROUND") {
           const o = parseOwnHost(m.own);
           if (o) {
             setOwn(o);
             setView("round");
           }
+          // A class screen that reconnects mid-vote or mid-painting gets the picture's state with the rest.
+          const pic = m.picture as Record<string, unknown> | undefined;
+          if (pic?.state === "vote") {
+            setPicVote(parseHostVote(pic));
+            setView("round");
+          } else if (pic) {
+            const c = parseHostCanvas(pic);
+            if (c) {
+              setCanvas(c);
+              setPicVote(null);
+              setView("round");
+            }
+          }
         }
         if (phase === "PODIUM") setOwnFirst(parseOwnFirst(m.ownFirst));
+        if (phase === "PODIUM" && m.reveal) setReveal(parseReveal(m.reveal));
         if (phase === "LOBBY") setView("lobby");
         if (phase === "TILES") setView("tiles");
         // Gap 10: a clip holds the pause until the teacher asks the question, so a reconnecting host sees it again.
@@ -570,6 +617,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       }
       case "podium":
         setOwnFirst(parseOwnFirst(m.ownFirst));
+        if (m.reveal) setReveal(parseReveal(m.reveal));
         if (m.raceResult) setRaceResult(parseRaceSummary(m.raceResult));
         if (m.build) setBuild(parseBuild(m.build));
         if (m.combat) setCombat(parseCombat(m.combat));
@@ -851,8 +899,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               {pacing.wrongPenaltySeconds > 0 && <>{" "}{say("· {wrongPenaltySeconds}-second pause after a wrong answer", { wrongPenaltySeconds: pacing.wrongPenaltySeconds })}</>}
               {pacing.mastery && <>{" "}{say("· questions the class gets wrong come back")}</>}
             </p>
-            <HowToPlay game={confidence && mode === "CLASSIC" ? "Confidence" : GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"}
-                       how={howToPlayGame(mode, confidence)} scenes={demoScenesOfGame(mode, confidence)} folded />
+            <HowToPlay game={pictureOn ? "Picture reveal" : confidence && mode === "CLASSIC" ? "Confidence" : GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"}
+                       how={howToPlayGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : null)}
+                       scenes={demoScenesOfGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : null)} folded />
             {building && build && <Skyline build={build} band={band} variant="lobby" />}
             {brawl && <MonsterBrawl brawl={brawl} band={band} variant="lobby" />}
             {tag && <LaserTag tag={tag} band={band} variant="lobby" />}
@@ -1119,13 +1168,19 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "round" && own && <OwnPaceHost own={own} serverNow={serverNow} onEnd={endGame} />}
+        {view === "round" && pictureOn && picVote && !canvas && (
+          <PictureVoteHost vote={picVote} chosen={picChosen} serverNow={serverNow} onSkip={() => send("skipVote")} />
+        )}
+        {view === "round" && pictureOn && canvas && (
+          <PictureHost canvas={canvas} own={own} serverNow={serverNow} onFinish={() => send("finishPicture")} onEnd={endGame} />
+        )}
+        {view === "round" && !pictureOn && own && <OwnPaceHost own={own} serverNow={serverNow} onEnd={endGame} />}
 
         {view === "race" && race && <RaceStream race={race} serverNow={serverNow} onSkip={() => send("next")} />}
 
         {view === "podium" && podium && raceResult && <RaceResults race={raceResult} />}
 
-        {view === "podium" && podium && ownFirst.length > 0 && <OwnFirstList first={ownFirst} />}
+        {view === "podium" && podium && ownFirst.length > 0 && !pictureOn && <OwnFirstList first={ownFirst} />}
 
         {view === "podium" && podium && building && build && (
           <>
@@ -1152,7 +1207,18 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "podium" && podium && !tiles && !climb && podium.ranked === false && !building && (
+        {/* A picture reveal ends on the picture and its question. No names, no places and no questions are shown. */}
+        {view === "podium" && podium && pictureOn && (
+          <>
+            {reveal ? <PictureRevealEnd reveal={reveal} quiet={quiet} />
+              : <h1 className="gl-title">{say("The game ended before a picture was painted.")}</h1>}
+            <div className="gl-row center">
+              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>{say("See the full report")}</Link>}
+            </div>
+          </>
+        )}
+
+        {view === "podium" && podium && !tiles && !climb && podium.ranked === false && !building && !pictureOn && (
           <>
             {/* Grade-fit (wave 1, F4c): a game with no places ends with a class celebration. */}
             {mode !== "LECTURE" && !quiet && <Confetti band={band} />}

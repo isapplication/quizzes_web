@@ -15,7 +15,7 @@ import "@/theme/own-pace.css";
  */
 
 /** The server's clock, read twice a second. */
-function useNow(serverNow: () => number, every = 500): number {
+export function useNow(serverNow: () => number, every = 500): number {
   const [now, setNow] = useState(() => serverNow());
   useEffect(() => {
     const id = window.setInterval(() => setNow(serverNow()), every);

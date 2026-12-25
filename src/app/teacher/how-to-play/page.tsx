@@ -13,7 +13,11 @@ import { api, ApiError } from "@/lib/api";
 import { allowedGames, GAME_WORDS } from "@/lib/arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, RACE_FINISH_HELP } from "@/lib/howToPlay";
+import { arcadeHowTo, arcadeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP }
+  from "@/lib/howToPlay";
+import { PictureField } from "@/components/PictureField";
+import type { MediaRef } from "@/lib/media";
+import { NEW_SETUP, revealRequest, setupProblem } from "@/lib/pictureReveal";
 import { useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { serverMode } from "@/lib/presentationPreset";
@@ -77,6 +81,30 @@ function WaysToPlay() {
       // The self-test page shows its test students in frames, which its own page policy allows: a full load applies it.
       if (SCREEN_ONLY_MODES.includes(mode)) router.push("/teacher/host/" + game.pin);
       else window.location.assign("/teacher/host/" + game.pin + "/test");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
+      setStarting(null);
+    }
+  }
+
+  const [testPicture, setTestPicture] = useState<MediaRef | null>(null);
+
+  /** Start an Own-pace round with a picture reveal on the chosen quiz and open its self-test: the vote is skipped with one picture. */
+  async function tryPicture() {
+    if (!quizId) return;
+    const setup = { ...NEW_SETUP, on: true, pictures: testPicture ? [testPicture] : [] };
+    const bad = setupProblem(setup, say);
+    if (bad) {
+      setError(bad.message);
+      return;
+    }
+    setStarting("PICTURE");
+    setError(null);
+    try {
+      const game = await api<{ pin: string }>("/api/v1/live/games", {
+        method: "POST", body: { quizId, mode: "OWN_PACE", confidence: false, teamCount: null, worldMap: null, ...revealRequest(setup, true) },
+      });
+      window.location.assign("/teacher/host/" + game.pin + "/test");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
       setStarting(null);
@@ -159,6 +187,25 @@ function WaysToPlay() {
         <h3 id="ending-race" style={{ margin: 0 }}>{say.known(RACE_FINISH_HELP.title)}</h3>
         <p style={{ margin: 0 }}>{say.known(RACE_FINISH_HELP.summary)}</p>
         <ul style={{ margin: 0 }}>{RACE_FINISH_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+      </section>
+
+      <section className="card stack con-stack-sm" aria-labelledby="ending-picture">
+        <h3 id="ending-picture" style={{ margin: 0 }}>{say.known(PICTURE_REVEAL_HELP.title)}</h3>
+        <p style={{ margin: 0 }}>{say.known(PICTURE_REVEAL_HELP.summary)}</p>
+        <ul style={{ margin: 0 }}>{PICTURE_REVEAL_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+        <HowToPlay game={PICTURE_REVEAL_HELP.title} how={PICTURE_REVEAL_HOW} scenes={pictureRevealScenes()} />
+        {chosen && (
+          <>
+            <p className="muted" style={{ margin: 0 }}>{say("To test it yourself, add a picture and describe it. You then play as the test students: answer, earn brushes and paint.")}</p>
+            <PictureField label={say("the picture reveal")} value={testPicture} onChange={setTestPicture} />
+            <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+              <button type="button" className="btn btn-secondary" disabled={starting !== null} onClick={() => void tryPicture()}>
+                {starting === "PICTURE" ? say("Starting…") : say("Test it yourself")}
+                <span className="sr-only">{" "}{say("in a {label} game", { label: say.known(PICTURE_REVEAL_HELP.title) })}</span>
+              </button>
+            </div>
+          </>
+        )}
       </section>
 
       <h2>{say("Rewards and profiles")}</h2>

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES } from "../../lib/arcade";
 import { CONFIDENCE_PRESET } from "../../lib/confidencePreset";
-import { arcadeHowTo, HOW_TO_PLAY, howToPlayGame, RACE_FINISH_HELP } from "../../lib/howToPlay";
+import { arcadeHowTo, HOW_TO_PLAY, howToPlayGame, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP } from "../../lib/howToPlay";
 import { PRESENTATION_PRESET } from "../../lib/presentationPreset";
 import { raceAllowed } from "../../lib/raceFinish";
 
@@ -88,6 +88,24 @@ describe("the newest ways to play each carry their own how-to-play", () => {
     expect(page).toContain("HOW_TO_PLAY[m.value]");
     expect(page).toContain("demoScenes(m.value)");
     expect(page).toContain("Test it yourself");
+  });
+
+  it("gives Picture reveal a note, a demo, help and a self-test of its own, since a payoff is not a mode", () => {
+    expect(Object.keys(HOW_TO_PLAY)).not.toContain("PICTURE");
+    expect(PICTURE_REVEAL_HOW.teacher).toHaveLength(4);
+    expect(PICTURE_REVEAL_HOW.students.length).toBeGreaterThan(20);
+    expect(PICTURE_REVEAL_HOW.tip.length).toBeGreaterThan(20);
+    // What a teacher must know before switching it on: nobody is ranked, nothing is random, and it can be played without a finger.
+    expect(PICTURE_REVEAL_HELP.points.join(" ")).toMatch(/Nobody is ranked/);
+    expect(PICTURE_REVEAL_HELP.points.join(" ")).toMatch(/needs no consent/);
+    expect(PICTURE_REVEAL_HELP.points.join(" ")).toMatch(/keyboard, a switch or read-aloud/);
+    expect(pictureRevealScenes()).toHaveLength(4);
+    // A running game with the payoff shows this note, not the plain round's.
+    expect(howToPlayGame("OWN_PACE", false, "PICTURE")).toBe(PICTURE_REVEAL_HOW);
+    expect(howToPlayGame("OWN_PACE", false)).toBe(HOW_TO_PLAY.OWN_PACE);
+    expect(page).toContain("PICTURE_REVEAL_HELP.summary");
+    expect(page).toContain("how={PICTURE_REVEAL_HOW} scenes={pictureRevealScenes()}");
+    expect(page).toContain("tryPicture()");
   });
 
   it("gives Race finish help of its own, since an ending is not a mode", () => {

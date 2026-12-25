@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HOW_TO_PLAY } from "../../lib/howToPlay";
+import { HOW_TO_PLAY, PICTURE_REVEAL_HOW } from "../../lib/howToPlay";
 import { COUNTDOWN_MS, DRAWN, parseRaceHost, RUN_MS, SETTLE_MS } from "../../lib/raceFinish";
+import {
+  BRUSHES_FIRST, BRUSHES_RETURN, DEFAULT_END_QUESTION, FINISH_WINDOW_MS, FIRST_TIME_RIGHT, HEADROOM, MAX_END_QUESTION, MAX_PICTURES, MAX_SOURCE, MAX_TITLE,
+  PIECE_SIZES, REPLAY_MS, SECONDS_A_QUESTION, VOTE_MS,
+} from "../../lib/pictureReveal";
 import { ADJUST, DEFAULT_TILES, POINTS, TILE_SIZES } from "../../lib/tileBoard";
 
 /*
@@ -13,6 +17,9 @@ import { ADJUST, DEFAULT_TILES, POINTS, TILE_SIZES } from "../../lib/tileBoard";
  *     POINTS, ADJUST, SIZES, DEFAULT_SIZE
  *   quiz-platform/libs/scoring/src/main/java/com/quiz/scoring/Race.java
  *     DRAWN, RUN_MS, COUNTDOWN_MS, SETTLE_MS
+ *   quiz-platform/libs/scoring/src/main/java/com/quiz/scoring/Picture.java
+ *     SIZES, SECONDS_A_QUESTION, FIRST_TIME_RIGHT, HEADROOM, BRUSHES_FIRST, BRUSHES_RETURN, MAX_PICTURES, VOTE_MS,
+ *     FINISH_WINDOW_MS, REPLAY_MS, DEFAULT_END_QUESTION, MAX_TITLE, MAX_SOURCE, MAX_END_QUESTION
  */
 
 describe("the Tile Board numbers (TileBoard.java)", () => {
@@ -53,6 +60,35 @@ describe("the Race finish numbers (Race.java)", () => {
   });
 });
 
+describe("the Picture reveal numbers (Picture.java)", () => {
+  it("offers the canvases of Picture.SIZES", () => {
+    expect([...PIECE_SIZES]).toEqual([24, 60, 120]);
+  });
+
+  it("estimates with Picture.SECONDS_A_QUESTION, FIRST_TIME_RIGHT and HEADROOM, and pays BRUSHES_FIRST and BRUSHES_RETURN", () => {
+    expect(SECONDS_A_QUESTION).toBe(20);
+    expect(FIRST_TIME_RIGHT).toBe(0.65);
+    expect(HEADROOM).toBe(0.8);
+    expect(BRUSHES_FIRST).toBe(2);
+    expect(BRUSHES_RETURN).toBe(1);
+    // The students' note says the same numbers in words, so it drifts as loudly as the code would.
+    expect(PICTURE_REVEAL_HOW.students).toContain("earns " + BRUSHES_FIRST + " brushes the first time and " + BRUSHES_RETURN + " when the question comes back");
+  });
+
+  it("votes between up to Picture.MAX_PICTURES for Picture.VOTE_MS, finishes for FINISH_WINDOW_MS and replays for REPLAY_MS", () => {
+    expect(MAX_PICTURES).toBe(4);
+    expect(VOTE_MS).toBe(15000);
+    expect(FINISH_WINDOW_MS).toBe(120000);
+    expect(REPLAY_MS).toBe(20000);
+    expect(PICTURE_REVEAL_HOW.teacher.join(" ")).toContain("up to " + FINISH_WINDOW_MS / 60000 + " minutes");
+  });
+
+  it("ends on Picture.DEFAULT_END_QUESTION and keeps the teacher's lines to MAX_TITLE, MAX_SOURCE and MAX_END_QUESTION", () => {
+    expect(DEFAULT_END_QUESTION).toBe("What do you notice?");
+    expect([MAX_TITLE, MAX_SOURCE, MAX_END_QUESTION]).toEqual([120, 120, 160]);
+  });
+});
+
 describe("where the shared numbers are written down", () => {
   /** One place each: a second copy is how the two repos drift apart without anything failing. */
   it("keeps each number in its own feature file and nowhere else in the web source", () => {
@@ -61,6 +97,9 @@ describe("where the shared numbers are written down", () => {
     for (const [file, text, names] of [
       ["tileBoard.ts", tile, ["TileBoard.POINTS", "TileBoard.ADJUST", "TileBoard.SIZES", "TileBoard.DEFAULT_SIZE"]],
       ["raceFinish.ts", race, ["Race.DRAWN", "Race.COUNTDOWN_MS", "Race.RUN_MS", "Race.SETTLE_MS"]],
+      ["pictureReveal.ts", readFileSync("src/lib/pictureReveal.ts", "utf8"), ["Picture.SIZES", "Picture.SECONDS_A_QUESTION", "Picture.FIRST_TIME_RIGHT",
+        "Picture.HEADROOM", "Picture.BRUSHES_FIRST", "Picture.BRUSHES_RETURN", "Picture.MAX_PICTURES", "Picture.VOTE_MS", "Picture.FINISH_WINDOW_MS",
+        "Picture.REPLAY_MS", "Picture.DEFAULT_END_QUESTION", "Picture.MAX_TITLE", "Picture.MAX_SOURCE", "Picture.MAX_END_QUESTION"]],
     ] as const) {
       for (const name of names) expect(text, file + " should name " + name).toContain(name);
     }

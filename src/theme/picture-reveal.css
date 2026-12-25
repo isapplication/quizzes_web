@@ -1,0 +1,120 @@
+/*
+ * Picture reveal (components/live/PictureReveal.tsx): the covered picture on the class screen, the phone's brushes, canvas
+ * and piece list, the vote, the ending and the report's painted picture. Cards, buttons and pills are the shared ones
+ * (game-looks.css, live-solid.css, globals.css), so every site theme dresses them; this file only lays them out. Every
+ * colour is a theme variable. A covered piece is never only a colour: it carries its number and a hatched pattern, and
+ * a piece that cannot be afforded is dashed and said in words.
+ */
+.pr { display: grid; gap: 14px; width: 100%; max-width: 1500px; margin-inline: auto; justify-items: center; }
+.pr p { margin: 0; }
+.pr :is(.gl-btn, .gl-quiet, .btn) { min-height: 44px; }
+
+/* ---------- The canvas: the picture, and a grid of numbered pieces laid over it ---------- */
+/* The numbers run left to right in every language, because they follow the picture, not the reading direction. */
+.pr-canvas { position: relative; direction: ltr; container-type: inline-size; aspect-ratio: var(--ar, 4 / 3); margin-inline: auto;
+  width: min(100%, calc(var(--pr-h, 62vh) * var(--ar-n, 1.333))); border-radius: 10px; overflow: hidden;
+  background: color-mix(in oklab, var(--card-ink, var(--text)) 10%, var(--card, var(--surface)));
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--card-ink, var(--text)) 35%, transparent); }
+.pr-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.pr-gone { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; padding: 12px; text-align: center;
+  color: var(--card-ink, var(--text)); font-weight: 700; overflow-wrap: anywhere; }
+.pr-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.pr-row, .pr-cell { display: contents; }
+.pr-piece { display: grid; place-items: center; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; font: inherit;
+  font-weight: 800; font-variant-numeric: tabular-nums; font-size: clamp(0.7rem, calc(42cqi / var(--cols)), 2.4rem); line-height: 1;
+  color: var(--card-ink, var(--text));
+  background: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in oklab, var(--card-ink, var(--text)) 14%, transparent) 7px 10px), var(--card, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--card-ink, var(--text)) 40%, transparent); }
+.pr-piece.is-open { opacity: 0; pointer-events: none; }
+/* A piece lifting is a short fade, and only for people who have not asked for less motion: without it the piece is simply gone. */
+@media (prefers-reduced-motion: no-preference) {
+  .pr-piece { transition: opacity 0.5s ease-out; }
+}
+button.pr-piece { cursor: pointer; touch-action: manipulation; }
+button.pr-piece:focus-visible { outline: 3px solid var(--j-act, var(--a1, var(--pc))); outline-offset: -3px; z-index: 1; }
+button.pr-piece[aria-disabled="true"] { cursor: not-allowed; color: color-mix(in oklab, var(--card-ink, var(--text)) 60%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--card-ink, var(--text)) 40%, transparent); outline: 1px dashed color-mix(in oklab, var(--card-ink, var(--text)) 55%, transparent); outline-offset: -5px; }
+
+/* On a phone the canvas keeps every piece at 44 px or more and scrolls inside its own box; the page never scrolls sideways. */
+.pr-scroll { width: 100%; max-width: 100%; overflow: auto; max-height: min(62vh, 34rem); border-radius: 10px; overscroll-behavior: contain;
+  scroll-padding: 8px; -webkit-overflow-scrolling: touch; }
+.pr-scroll:focus-visible { outline: 3px solid var(--j-act, var(--a1, var(--pc))); outline-offset: 2px; }
+.pr-scroll .pr-canvas { width: 100%; margin: 0; }
+
+/* ---------- The class screen ---------- */
+.pr-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pr-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 14px; border-radius: 99px; font-weight: 800; color: black;
+  background: color-mix(in oklab, var(--j-act, var(--a1, var(--pc))) 26%, white); border: 1px solid color-mix(in oklab, black 30%, transparent);
+  font-size: clamp(1rem, 1.5cqi, 1.5rem); }
+.pr-chip b { font-variant-numeric: tabular-nums; font-size: 1.15em; }
+.pr-note { font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.pr-note.is-warn { outline: 3px dashed var(--a3, currentColor); outline-offset: 4px; padding: 6px 10px; border-radius: 10px; }
+.pr-count { display: grid; place-items: center; min-height: 40vh; }
+.pr-count b { font-size: clamp(5rem, 22cqi, 14rem); line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* ---------- The vote: a corner of each picture, a number, and (on the class screen) how many chose it ---------- */
+.pr-vote { display: grid; gap: 12px; width: 100%; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.pr-vote > li { display: grid; }
+.pr-pick { display: grid; gap: 6px; justify-items: center; padding: 10px; min-height: 44px; font: inherit; font-weight: 800; cursor: pointer;
+  color: var(--card-ink, var(--text)); background: var(--card, var(--surface)); border-radius: 12px;
+  border: 2px solid color-mix(in oklab, var(--card-ink, var(--text)) 35%, transparent); }
+div.pr-pick { cursor: default; }
+.pr-pick[aria-pressed="true"], .pr-pick.is-chosen { border: 4px solid var(--j-act, var(--a1, var(--pc))); }
+.pr-pick:focus-visible { outline: 3px solid var(--j-act, var(--a1, var(--pc))); outline-offset: 3px; }
+.pr-corner { display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 8px;
+  background: color-mix(in oklab, var(--card-ink, var(--text)) 10%, var(--card, var(--surface))); }
+/* Only a corner is shown, so the vote does not give the whole picture away. */
+.pr-corner > img { display: block; width: 200%; height: 200%; max-width: none; object-fit: cover; object-position: left top; }
+.pr-corner > span { display: grid; place-items: center; height: 100%; padding: 6px; text-align: center; font-weight: 700; }
+
+/* ---------- The phone ---------- */
+.pr-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; width: 100%; }
+.pr-pill { display: inline-flex; align-items: center; gap: 0.4em; min-height: 32px; padding: 0.25em 0.9em; border-radius: 999px; font-weight: 800;
+  font-variant-numeric: tabular-nums; color: black; background: color-mix(in oklab, var(--j-act, var(--a1, var(--pc))) 26%, white);
+  border: 1px solid color-mix(in oklab, black 30%, transparent); }
+.pr-go { min-height: 44px; min-width: 44px; }
+.pr-paint { display: grid; gap: 12px; min-width: 0; }
+.pr-paint h2 { margin: 0; font-size: 1.1rem; }
+.pr-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+.pr-item { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; font-weight: 700;
+  text-align: start; cursor: pointer; border-radius: 10px; color: var(--text, var(--card-ink)); background: var(--surface, var(--card));
+  border: 1px solid var(--border-strong, currentColor); }
+.pr-item:focus-visible { outline: 3px solid var(--pc, currentColor); outline-offset: 2px; }
+.pr-item[aria-disabled="true"] { cursor: not-allowed; border-style: dashed; color: color-mix(in oklab, var(--text, var(--card-ink)) 75%, transparent); }
+.pr-needs { font-weight: 600; font-size: 0.85em; }
+dialog.dialog.pr-dialog { inline-size: min(760px, calc(100vw - 16px)); max-block-size: calc(100dvh - 16px); }
+.pr-dialog .dialog-body { padding: var(--space-4); min-width: 0; }
+.pr-dialog-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pr-dialog-top h1 { margin: 0; }
+.pr-dialog .btn { min-height: 44px; }
+.pr-gain { font-weight: 800; }
+
+/* ---------- The ending ---------- */
+.pr-end-q { font-family: var(--font-display, inherit); font-weight: 800; font-size: clamp(2rem, 6cqi, 5.5rem); line-height: 1.15; text-align: center;
+  text-wrap: balance; overflow-wrap: anywhere; margin: 0; padding: 6vh 12px; }
+.pr-about { display: grid; gap: 4px; justify-items: center; text-align: center; overflow-wrap: anywhere; }
+.pr-about b { font-size: clamp(1.2rem, 2.4cqi, 2.2rem); }
+.gl .pr-award { display: grid; gap: 8px; justify-items: center; padding: 18px 20px; text-align: center; width: min(100%, 32rem); }
+.pr-award .pr-award-line { font-size: clamp(1.3rem, 5vw, 1.9rem); font-weight: 800; text-wrap: balance; }
+.pr-phone-canvas { width: min(100%, 26rem); --pr-h: 40vh; }
+
+/* ---------- Setup (Host a live game) and the report ---------- */
+.pr-setup { display: grid; gap: 10px; }
+.pr-setup .pr-sizes { display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-setup .pr-sizes .btn, .pr-setup .pr-add { min-height: 44px; min-width: 44px; }
+/* The chosen size is said by more than a shade: a tick and a heavier edge. */
+.pr-setup .pr-sizes [aria-checked="true"] { border-width: 2px; border-color: var(--pc, currentColor); font-weight: 800; }
+.pr-setup .pr-sizes [aria-checked="true"]::before { content: "✓"; }
+.pr-setup input[type="text"], .pr-setup input[type="number"] { min-height: 44px; }
+.pr-estimate { display: grid; gap: 2px; margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-strong, currentColor); }
+.pr-estimate.is-short { border-style: dashed; border-width: 2px; }
+.pr-report { display: grid; gap: 12px; }
+.pr-report .pr-canvas { --pr-h: 46vh; margin-inline: 0; max-width: 40rem; }
+.pr-report .table-scroll { max-width: 100%; }
+.pr-numbers { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+@media (forced-colors: active) {
+  .pr-piece { border: 1px solid CanvasText; }
+  .pr-chip, .pr-pill { border: 1px solid CanvasText; }
+}

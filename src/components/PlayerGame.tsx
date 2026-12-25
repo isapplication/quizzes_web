@@ -75,6 +75,8 @@ import {
 import { hasLongWord } from "@/lib/longWords";
 import { parseRacePhone, type RacePhone } from "@/lib/raceFinish";
 import { OwnResultCard, OwnRoundBar, OwnWait } from "@/components/live/OwnPace";
+import { PictureAward, PicturePhoneBar, PictureVotePhone } from "@/components/live/PictureReveal";
+import { paintNoteText, parseAward, parseReveal as parsePictureReveal, phoneAfter, type PicturePhone } from "@/lib/pictureReveal";
 import { type OwnProgress, type OwnResult, parseOwnProgress, parseOwnResult } from "@/lib/ownPace";
 import { RacePhoneCard } from "@/components/live/RaceResults";
 import { type Say, useSay } from "@/lib/say";
@@ -246,6 +248,9 @@ interface Final {
   teams?: number;
   /** False for a Lecture: no ranks and no points. */
   ranked?: boolean;
+  /** Picture reveal: the picture the class painted, and this student's own award. Neither has a place in it. */
+  reveal?: unknown;
+  award?: unknown;
   /** Wave 1 F4c: false when this player's place isn't shown. */
   rankShown?: boolean;
   /** Build Together: the finished skyline, the class outcome and each team's badge. */
@@ -266,7 +271,7 @@ interface Final {
   race?: unknown;
 }
 
-type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world" | "race" | "own";
+type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world" | "race" | "own" | "picture";
 
 /**
  * Own-pace round: what this phone is on between its questions. The question itself is shown by the ordinary question view,
@@ -339,6 +344,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [question, setQuestion] = useState<Question | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
   const [own, setOwn] = useState<OwnPhone | null>(null);
+  /** Picture reveal: this phone's vote, canvas and brushes; null in a game without one. */
+  const [picture, setPicture] = useState<PicturePhone | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [final, setFinal] = useState<Final | null>(null);
   // Race finish: this player's boats while the race runs, and the same with the place (where shown) at the end.
@@ -448,6 +455,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   }, []);
 
   const onMessage = useCallback((m: LiveMessage) => {
+    // Picture reveal: every message that is the picture's is folded into this phone's picture state (lib/pictureReveal.ts).
+    setPicture((p) => phoneAfter(p, m as Record<string, unknown>));
+    if (m.type === "pictureVote") setView("picture");
     if (m.type === "question") setTeamVote(null);
     if (m.type === "howSure") {
       const v = parseVote(m);
@@ -642,6 +652,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         } else {
           setView(resume.view === "final" ? "final" : "lobby");
         }
+        // A rejoin while the class votes for its picture goes back to the vote, with this student's own pick.
+        if ((m.picture as Record<string, unknown> | undefined)?.state === "vote" && resume.view !== "final") setView("picture");
         if (m.race) {
           // A rejoin while the boats race: look up, and the boats are counted.
           setRace(parseRacePhone(m.race));
@@ -1348,6 +1360,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           <>
             {own && <OwnRoundBar endsAt={question.endsAt ?? own.endsAt} progress={own.progress ?? parseOwnProgress(question.progress)}
                                  back={question.back === true} closing={own.closing} serverNow={serverNow} />}
+            {own && picture?.canvas && (
+              <PicturePhoneBar phone={picture} serverNow={serverNow} onPaint={(piece) => live.current?.send({ type: "paint", piece })} />
+            )}
             <div className="gl-row" style={{ justifyContent: "space-between" }}>
               {!own && <span className="gl-pill">{t("nOfTotal", { n: String(question.index + 1), total: String(question.total) })}</span>}
               {question.timed !== false && !talking && !hideTimer && (
@@ -1372,7 +1387,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                            ms={question.readingMs ?? 0} serverNow={serverNow} />
             )}
             {question.timed !== false && !compact && !hideTimer && <LastSecondsTicks until={question.closesAt} serverNow={serverNow} tick={() => sound("tick")} />}
-            {!compact && (
+            {/* The self-test's small phones leave the words to the class screen, but an Own-pace round's class screen
+                shows no question: there the phone is the only place the teacher can read what they are answering. */}
+            {(!compact || !!own) && (
               <div className="gl-q-with-speaker">
                 <h1 className="gl-card gl-q">
                   {question.visual && <span className="gl-visual" aria-hidden="true">{question.visual}</span>}<MathText text={question.text} />
@@ -1418,7 +1435,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                   <GameTile key={i} index={i} text={compact ? "" : c} picture={compact ? null : question.choiceImages?.[i]}
                             state="crossed" />
                 ) : (
-                  <GameTile key={i} index={i} text={compact ? "" : question.heldTexts?.[i] ?? c} picture={compact ? null : question.choiceImages?.[i]}
+                  <GameTile key={i} index={i} text={compact && !own ? "" : question.heldTexts?.[i] ?? c} picture={compact ? null : question.choiceImages?.[i]}
                             keyNumber={i + 1} onClick={talking ? undefined : () => send({ choice: i }, { shape: i, text: question.heldTexts?.[i] ?? c })} />
                 ))}
               </div>
@@ -1490,6 +1507,14 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <button type="button" className="gl-quiet op-pass" onClick={passForNow}>{say("Pass for now")}</button>
             )}
           </>
+        )}
+        {view === "picture" && picture?.vote && (
+          <PictureVotePhone vote={picture.vote} serverNow={serverNow} note={picture.note && !picture.note.ok ? paintNoteText(picture.note, picture.brushes, say) : null}
+                            onVote={(n) => live.current?.send({ type: "pictureVote", picture: n })} />
+        )}
+        {view === "own" && own && picture?.canvas && own.screen !== "countdown" && (
+          <PicturePhoneBar phone={picture} serverNow={serverNow} inline={own.screen === "timeUp" || own.screen === "done"}
+                           onPaint={(piece) => live.current?.send({ type: "paint", piece })} />
         )}
         {view === "own" && own && (
           own.screen === "result" && own.result ? <OwnResultCard result={own.result} />
@@ -1650,7 +1675,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {myCharacter !== null ? <CharacterAvatar character={myCharacter} item={myItem} size={96} className="gl-char-big" />
               : <Buddy grade={lookGrade} mood="happy" />}
             <div className="gl-sub">{say("You finished")}</div>
-            {finalBuild ? (
+            {final.award || final.reveal ? (
+              <PictureAward award={parseAward(final.award)} reveal={parsePictureReveal(final.reveal)} />
+            ) : finalBuild ? (
               <>
                 <p className="sky-outcome" role="status">{goalOutcome(finalBuild, say)}</p>
                 {myBadge?.badgeLabel && (

@@ -19,6 +19,8 @@ import { SPARK, isSpark } from "@/lib/spark";
 import { DEFAULT_TILES, fairBoard, TILE_SIZES } from "@/lib/tileBoard";
 import { raceAllowed } from "@/lib/raceFinish";
 import { DEFAULT_SUMMIT, DEFAULT_TALK, movingText, SUMMITS, TALK_SECONDS } from "@/lib/howSure";
+import { PictureSetup } from "@/components/live/PictureReveal";
+import { NEW_SETUP, revealRequest, type RevealSetup, setupProblem } from "@/lib/pictureReveal";
 import { DEFAULT_ROUND_MINUTES, estimateText, MIN_ROUND_QUESTIONS, ROUND_MINUTES, tooFewQuestions } from "@/lib/ownPace";
 import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
 import { MONSTERS, type MonsterKind, TOUGHNESS, type ToughnessLevel } from "@/lib/combat";
@@ -112,7 +114,10 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
   const timedMode = mode === "CLASSIC" || mode === "TEAM" || mode === "RELAY" || gated;
   const [scoring, setScoring] = useState<"THINKING" | "SPEED">("THINKING");
   // Grade-fit (wave 1, F4c): places on the leaderboard and podium follow the game look's grade unless the teacher picks.
-  const canRank = mode !== "LECTURE" && mode !== "BUILD";
+  const [reveal, setReveal] = useState<RevealSetup>(NEW_SETUP);
+  /** A picture reveal on this Own-pace round: nobody is ranked, so the places setting has nothing to set. */
+  const revealing = ownPace && reveal.on;
+  const canRank = mode !== "LECTURE" && mode !== "BUILD" && !revealing;
   const [places, setPlaces] = useState<"GRADE" | "SHOW" | "HIDE">("GRADE");
   const [teams, setTeams] = useState(2);
   // Team and Build Together share the team settings; Build Together adds the class goal (build-together-plan.md B6).
@@ -187,6 +192,12 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
 
   // test: the same game, opened on the self-test page where the teacher plays as a few named test students first.
   async function host(test = false) {
+    // A picture reveal's own fields are checked here first, so the teacher reads what to fix and not a failed request.
+    const bad = ownPace ? setupProblem(reveal, say) : null;
+    if (bad) {
+      setError(bad.message);
+      return;
+    }
     setStarting(true);
     setError(null);
     try {
@@ -204,6 +215,7 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
           tiles: tileBoard ? { count: tileCount, steal: tileSteal, cover: tileCover } : null,
           howSure: howSure ? { talkSeconds: hsTalk, summit: hsSummit } : null,
           ownSameOrder: ownPace && ownSame ? true : null,
+          ...revealRequest(reveal, ownPace),
           monster: brawling ? monster : null, toughness: brawling ? toughness : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           powerUps: canBoost && !confidenceGame && !confidence && powerUps,
@@ -411,6 +423,7 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
               <span className="muted" role="status">{say("A quick student could run out of questions. Add more questions or choose fewer minutes.")}</span>
             )}
             <p className="muted">{say("A question missed or passed comes back after three others, for half the points. Confidence, power-ups, teams and the wrong-answer pause are off.")}</p>
+            <PictureSetup value={reveal} onChange={setReveal} minutes={roundMinutes} />
           </fieldset>
         )}
         {tileBoard && (

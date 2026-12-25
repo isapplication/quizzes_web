@@ -252,7 +252,8 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
 };
 
 /** The note of a running game, from the mode the server names (an unknown one reads as Classic) and its Confidence option. */
-export function howToPlayGame(mode: string, confidence: boolean): HowTo {
+export function howToPlayGame(mode: string, confidence: boolean, payoff?: string | null): HowTo {
+  if (mode === "OWN_PACE" && payoff === "PICTURE") return PICTURE_REVEAL_HOW;
   if (confidence && mode === "CLASSIC") return HOW_TO_PLAY.CONFIDENCE;
   return mode in HOW_TO_PLAY ? HOW_TO_PLAY[mode as ModeChoice] : HOW_TO_PLAY.CLASSIC;
 }
@@ -484,7 +485,8 @@ export function arcadeScenes(game: Exclude<Game, "NONE">, breakEvery: number): S
 }
 
 /** The demo of a running game, from the mode the server names (an unknown one reads as Classic) and its Confidence option. */
-export function demoScenesOfGame(mode: string, confidence: boolean): Scene[] {
+export function demoScenesOfGame(mode: string, confidence: boolean, payoff?: string | null): Scene[] {
+  if (mode === "OWN_PACE" && payoff === "PICTURE") return pictureRevealScenes();
   if (confidence && mode === "CLASSIC") return demoScenes("CONFIDENCE");
   return demoScenes(mode in HOW_TO_PLAY ? (mode as ModeChoice) : "CLASSIC");
 }
@@ -556,6 +558,51 @@ export const RACE_FINISH_HELP = {
     "Nothing is bought, bet or lost, so it needs no consent. Best for kindergarten to grade 8.",
   ],
 };
+
+/**
+ * Picture reveal (picture-reveal-design.md): a payoff a teacher switches on for an Own-pace round. It is an option, not a
+ * mode, so like Race finish it sits beside HOW_TO_PLAY: its own note and demo for a running game (the lobby of a game
+ * that has one), and its help on the teacher's "Every way to play" page, where it can be tested with a picture.
+ */
+export const PICTURE_REVEAL_HOW: HowTo = {
+  teacher: [
+    "On the Own-pace round, switch on Make it a picture reveal. Add one picture with a short description, or up to four for the class to vote on.",
+    JOIN,
+    "Press Start. Students answer at their own speed, and each fully right answer earns brushes. Your screen shows the covered picture, never a name or a question.",
+    "When the time is up the canvas stays open for up to 2 minutes so students can spend their brushes. Press Finish the picture to stop the questions sooner, or End now.",
+  ],
+  students: "Answer the questions at your own speed. A fully right answer earns 2 brushes the first time and 1 when the question comes back. "
+    + "Spend brushes to paint a numbered piece of the picture for the whole class: tap it, or choose it from the list. Nobody is ranked.",
+  tip: "Pick a picture worth talking about: the game ends on the picture and a question such as “What do you notice?”.",
+};
+
+export const PICTURE_REVEAL_HELP = {
+  title: "Picture reveal",
+  summary: "A payoff you can switch on for an Own-pace round. Right answers earn brushes, and the class spends them to uncover one "
+    + "covered picture together, piece by piece.",
+  points: [
+    "The picture is cut into 24, 60 or 120 numbered pieces to fit the class, and the setup card tells you whether your class should finish it.",
+    "A student can paint by tapping a piece or by choosing its number from a list, so a keyboard, a switch or read-aloud works as well as a finger.",
+    "Nobody is ranked. There is no podium and there are no places: every student ends with one line about their own part.",
+    "The class screen shows no names and no questions. Your report shows who painted which pieces.",
+    "Nothing is bought, bet, random or lost, so it needs no consent. A wrong answer costs nothing.",
+  ],
+};
+
+/** The four moments of an Own-pace round with a picture reveal: the round's own, with the picture in each. */
+export function pictureRevealScenes(): Scene[] {
+  const changes: Partial<Record<SceneKind, Partial<Scene>>> = {
+    join: { teacher: "Your screen shows the Game PIN and who has joined. With two to four pictures, the class votes for one before the 3-2-1.",
+      student: "Types the Game PIN and a name. If there is a vote, taps the corner of the picture they want." },
+    question: { teacher: "Your screen shows the covered picture, the clock and how many pieces are painted. You see counts, never names or questions.",
+      student: "Answers a question, or taps Pass for now. A fully right answer earns brushes." },
+    result: { teacher: "Pieces lift off the picture as students paint them. You can press Finish the picture to stop the questions and leave the canvas open.",
+      student: "Sees their brushes, opens the canvas and paints a covered piece: by tapping it, or by choosing its number from the list." },
+    end: { teacher: "The pieces lift again in the order they were painted, then the picture and its question fill the screen. The report shows who painted what.",
+      student: "Sees one line about their own part, such as how many pieces they painted. There are no places." },
+  };
+  return demoScenes("OWN_PACE").map((s) => ({ ...s, ...changes[s.kind] }));
+}
 
 /** Help for the student's own yes or no (/choices), which every consent category shares; on the teacher's page only. */
 export const CHOICE_HELP = {
