@@ -49,10 +49,11 @@ describe("the words only staff read", () => {
   });
 
   it("knows every way to play, question help, consent game and question type", () => {
-    const { arcadeHowTo, arcadeScenes, CHOICE_HELP, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, FEATURE_HELP, HOW_TO_PLAY, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes } = howTo;
+    const { arcadeHowTo, arcadeScenes, CHOICE_HELP, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes } = howTo;
     const tables = [HOW_TO_PLAY, QTYPE_HELP, QTYPE_HINT, QTYPE_LABEL, GAME_MODES, CONSENT_CATEGORIES, GAME_WORDS, FEATURE_HELP, CHOICE_HELP, SOURCES,
       CONFIDENCE_PRESET, PRESENTATION_PRESET, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes(),
       CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes(),
+      MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes(),
       CONSENT_CATEGORIES.map(gamesList), GAME_MODES.map((m) => demoScenes(m.value)),
       (["OASIS", "PEARL_DIVE", "CARAVAN"] as const).flatMap((g) => [arcadeHowTo(g, 3), arcadeScenes(g, 3)])];
     const zh = sayIn("zh");
@@ -70,7 +71,7 @@ describe("the words only staff read", () => {
     expect([...new Set(missing)]).toEqual([]);
   });
 
-  it.each(["lib/hunt", "components/crew", "lib/take", "lib/combat", "lib/build", "lib/howSure", "lib/raceFinish", "lib/tileBoard", "lib/ownPace", "lib/pictureReveal", "lib/classEscape"])("knows every sentence %s puts on the classroom screen", (game) => {
+  it.each(["lib/hunt", "components/crew", "lib/take", "lib/combat", "lib/build", "lib/howSure", "lib/raceFinish", "lib/tileBoard", "lib/ownPace", "lib/pictureReveal", "lib/classEscape", "lib/mapTeams"])("knows every sentence %s puts on the classroom screen", (game) => {
     const zh = sayIn("zh");
     // The game's own test lists what it says. Left out: names, the test's own label, and what the server words itself.
     // Also left out: a sentence with fewer than six letters of its own ("{team} win!", "A tie: {teams}!"). say.tsx's

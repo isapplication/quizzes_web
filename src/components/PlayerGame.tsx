@@ -77,6 +77,8 @@ import { parseRacePhone, type RacePhone } from "@/lib/raceFinish";
 import { OwnResultCard, OwnRoundBar, OwnWait } from "@/components/live/OwnPace";
 import { PictureAward, PicturePhoneBar, PictureVotePhone } from "@/components/live/PictureReveal";
 import { EscapeBeatBar, EscapeFinal, EscapePush, EscapeStep, EscapeStop, EscapeThrough } from "@/components/live/ClassEscape";
+import { MapFinal, MapPhoneBar } from "@/components/live/MapTeams";
+import { mapAfter, type MapPhone, parseMapEnding, parseMapMine } from "@/lib/mapTeams";
 import { answerWords, escapeAfter, type EscapePhone, parseEnding, parseMine, stageOf } from "@/lib/classEscape";
 import { paintNoteText, parseAward, parseReveal as parsePictureReveal, phoneAfter, type PicturePhone } from "@/lib/pictureReveal";
 import { type OwnProgress, type OwnResult, parseOwnProgress, parseOwnResult } from "@/lib/ownPace";
@@ -256,6 +258,9 @@ interface Final {
   /** Class escape: how the class's journey ended, and this student's own part in it. */
   escape?: unknown;
   escapeMine?: unknown;
+  /** Map teams: the finished board with the teams' figures, and this student's own part in it. */
+  map?: unknown;
+  mapMine?: unknown;
   /** Wave 1 F4c: false when this player's place isn't shown. */
   rankShown?: boolean;
   /** Build Together: the finished skyline, the class outcome and each team's badge. */
@@ -351,6 +356,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [own, setOwn] = useState<OwnPhone | null>(null);
   /** Picture reveal: this phone's vote, canvas and brushes; null in a game without one. */
   const [picture, setPicture] = useState<PicturePhone | null>(null);
+  /** Map teams: the board, this student's tiles and the last thing they planted; null in a game without it. */
+  const [land, setLand] = useState<MapPhone | null>(null);
   // Class escape (the other payoff): the journey line and the class's shared questions. The ref is what a message handler
   // reads: messages that arrive together must each see what the one before it did.
   const [escape, setEscape] = useState<EscapePhone | null>(null);
@@ -467,6 +474,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     // Picture reveal: every message that is the picture's is folded into this phone's picture state (lib/pictureReveal.ts).
     setPicture((p) => phoneAfter(p, m as Record<string, unknown>));
     if (m.type === "pictureVote") setView("picture");
+    // Map teams: the same for the board and this student's tiles (lib/mapTeams.ts).
+    setLand((l) => mapAfter(l, m as Record<string, unknown>));
+    if (m.type === "mapPlanted" && m.ok === true) sound("tap");
     // Class escape: the same for the journey and its shared questions (lib/classEscape.ts).
     const atEscape = escapeAfter(escapeNow.current, m as Record<string, unknown>);
     if (atEscape !== escapeNow.current) {
@@ -1007,6 +1017,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         // The game is over: this tab still shows its podium on a refresh, but a bare /play no longer returns here.
         if (!compact) markFinished(window.sessionStorage);
         setScore(Number(m.score ?? 0));
+        // A phone reloaded after the end gets this message alone, with no "joined": the top bar needs both from here.
+        if (m.ranked !== undefined) setRanked(m.ranked !== false);
+        if (m.team !== undefined && m.team !== null) {
+          setTeam(Number(m.team));
+          setTeamName((m.teamName as string) ?? null);
+        }
         setView("final");
         break;
       case "held":
@@ -1435,6 +1451,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           </div>
         )}
         {view === "intro" && intro && <IntroCountdown intro={intro} serverNow={serverNow} tick={() => sound("tick")} />}
+        {/* Map teams: one bar for the question and its result, so a garden that is open stays open when the next question comes. */}
+        {own && land?.board && (view === "question" || (view === "own" && own.screen !== "countdown")) && (
+          <MapPhoneBar phone={land} onPlant={(cell) => live.current?.send({ type: "mapPlant", cell })}
+                       stage={view === "question" ? "question" : own.screen === "done" ? "done" : own.screen === "timeUp" ? "closed" : own.screen === "result" ? "result" : "question"} />
+        )}
         {view === "question" && question && (
           <>
             {own && !atBeat && <OwnRoundBar endsAt={question.endsAt ?? own.endsAt} progress={own.progress ?? parseOwnProgress(question.progress)}
@@ -1764,6 +1785,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             <div className="gl-sub">{say("You finished")}</div>
             {final.award || final.reveal ? (
               <PictureAward award={parseAward(final.award)} reveal={parsePictureReveal(final.reveal)} />
+            ) : final.map || final.mapMine ? (
+              <MapFinal ending={parseMapEnding(final.map)} mine={parseMapMine(final.mapMine)} team={final.team ?? team} />
             ) : final.escape || final.escapeMine ? (
               <>
                 <EscapeFinal ending={parseEnding(final.escape)} mine={parseMine(final.escapeMine)} stars={final.ranked === false && stars ? final.correct : 0} />
@@ -1801,7 +1824,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               </>
             )}
             {finalClimb && team > 0 && <div className="hs"><HowSureMountain climb={finalClimb} only={team} /></div>}
-            {!finalBuild && final.team && final.teamRank && (
+            {!finalBuild && !final.map && !final.mapMine && final.team && final.teamRank && (
               <div className="gl-sub">
                 {say.parts("{team} finished {place} of {teams} teams", { team: <TeamBadge team={final.team} name={final.teamName} />, place: placeIn(final.teamRank, say), teams: final.teams })}{final.teamRank === 1 ? " 🏆" : ""}
               </div>

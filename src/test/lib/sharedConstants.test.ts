@@ -4,7 +4,8 @@ import {
   BEAT_MS, COMFORTABLE_DECK, DECK_SHARE, DEFAULT_LEGS, ESCAPE_AWARDS, ESCAPE_MINUTES, LEG_CHOICES, MAX_ADDS, MAX_ROUTE, MIN_DECK, MIN_ROUTE, PUSH_ANSWERS, RIGHT_SHARE,
   questionsNeeded, ROUTE_SHARE, SECONDS_PER_ANSWER,
 } from "../../lib/classEscape";
-import { CLASS_ESCAPE_HOW, classEscapeScenes, HOW_TO_PLAY, PICTURE_REVEAL_HOW } from "../../lib/howToPlay";
+import { CLASS_ESCAPE_HOW, classEscapeScenes, HOW_TO_PLAY, MAP_TEAMS_HOW, PICTURE_REVEAL_HOW } from "../../lib/howToPlay";
+import { boardEstimate, CELLS_PER_PLAYER, DEFAULT_MAP_TEAMS, MAP_MINUTES, MAP_PAYOFF, MAP_SIZES, MAP_TEAM_COUNTS, MAX_CELLS, MIN_CELLS } from "../../lib/mapTeams";
 import { COUNTDOWN_MS, DRAWN, parseRaceHost, RUN_MS, SETTLE_MS } from "../../lib/raceFinish";
 import {
   BRUSHES_FIRST, BRUSHES_RETURN, DEFAULT_END_QUESTION, FINISH_WINDOW_MS, FIRST_TIME_RIGHT, HEADROOM, MAX_END_QUESTION, MAX_PICTURES, MAX_SOURCE, MAX_TITLE,
@@ -27,6 +28,9 @@ import { ADJUST, DEFAULT_TILES, POINTS, TILE_SIZES } from "../../lib/tileBoard";
  *   quiz-platform/libs/scoring/src/main/java/com/quiz/scoring/Escape.java
  *     PUSH_ANSWERS, SECONDS_PER_ANSWER, RIGHT_SHARE, ROUTE_SHARE, MIN_ROUTE, MAX_ROUTE, DECK_SHARE, LEGS, DEFAULT_LEGS,
  *     LENGTHS, MIN_DECK, COMFORTABLE_DECK, BEAT_MS, MAX_ADDS, KNEW_MOST, PUSHED_HARDEST, KEPT_GOING
+ *   quiz-platform/libs/scoring/src/main/java/com/quiz/scoring/MapBoard.java
+ *     MIN_TEAMS, MAX_TEAMS, DEFAULT_TEAMS, LENGTHS, CELLS_PER_PLAYER, MIN_CELLS, MAX_CELLS, Size. Not the tiles an answer
+ *     earns nor what a cell costs: the game server sends both, and the web never repeats them.
  */
 
 describe("the Tile Board numbers (TileBoard.java)", () => {
@@ -122,6 +126,23 @@ describe("the Class escape numbers (Escape.java)", () => {
   });
 });
 
+describe("the Map teams numbers (MapBoard.java)", () => {
+  it("plays MIN_TEAMS to MAX_TEAMS teams, DEFAULT_TEAMS to begin with, for one of LENGTHS", () => {
+    expect([...MAP_TEAM_COUNTS]).toEqual([2, 3, 4]);
+    expect(DEFAULT_MAP_TEAMS).toBe(2);
+    expect([...MAP_MINUTES]).toEqual([5, 10]);
+    expect(MAP_PAYOFF).toBe("MAP");
+    expect(MAP_TEAMS_HOW.teacher[0]).toContain("Choose 2, 3 or 4 teams");
+    expect(MAP_TEAMS_HOW.teacher[0]).toContain(MAP_MINUTES.join(" or ") + " minutes");
+  });
+
+  it("estimates a board from CELLS_PER_PLAYER and Size, between MIN_CELLS and MAX_CELLS", () => {
+    expect([CELLS_PER_PLAYER, MIN_CELLS, MAX_CELLS]).toEqual([4, 60, 240]);
+    expect(MAP_SIZES).toEqual({ SMALLER: 0.7, SUGGESTED: 1, BIGGER: 1.3 });
+    expect(boardEstimate(30, 4, "SUGGESTED")).toBe(124);
+  });
+});
+
 describe("where the shared numbers are written down", () => {
   /** One place each: a second copy is how the two repos drift apart without anything failing. */
   it("keeps each number in its own feature file and nowhere else in the web source", () => {
@@ -136,6 +157,8 @@ describe("where the shared numbers are written down", () => {
       ["classEscape.ts", readFileSync("src/lib/classEscape.ts", "utf8"), ["Escape.PUSH_ANSWERS", "Escape.SECONDS_PER_ANSWER", "Escape.RIGHT_SHARE", "Escape.ROUTE_SHARE",
         "Escape.MIN_ROUTE", "Escape.MAX_ROUTE", "Escape.DECK_SHARE", "Escape.LEGS", "Escape.DEFAULT_LEGS", "Escape.LENGTHS", "Escape.MIN_DECK", "Escape.COMFORTABLE_DECK",
         "Escape.BEAT_MS", "Escape.MAX_ADDS", "Escape.KNEW_MOST", "Escape.PUSHED_HARDEST", "Escape.KEPT_GOING"]],
+      ["mapTeams.ts", readFileSync("src/lib/mapTeams.ts", "utf8"), ["Payoff.MAP", "MapBoard.MIN_TEAMS", "MapBoard.MAX_TEAMS", "MapBoard.DEFAULT_TEAMS", "MapBoard.LENGTHS",
+        "MapBoard.CELLS_PER_PLAYER", "MapBoard.MIN_CELLS", "MapBoard.MAX_CELLS", "MapBoard.Size"]],
     ] as const) {
       for (const name of names) expect(text, file + " should name " + name).toContain(name);
     }

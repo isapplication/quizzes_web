@@ -49,6 +49,17 @@ const FILLED: string[] = [
   "This class has fewer than {n} students, so it is not in the league.",
   "Your last answer was wrong, so you sit this one out for a moment. You can answer in {n} second.",
   "Your last answer was wrong, so you sit this one out for a moment. You can answer in {n} seconds.",
+  // Map teams: why a cell was not planted, in the game server's words (MapTeams.words).
+  "There is no cell {n} on this board.",
+  "Cell {n} is where {team} started, so it cannot be planted.",
+  "{team} got to cell {n} first.",
+  "You have lost nothing: you still have {n} tile.",
+  "You have lost nothing: you still have {n} tiles.",
+  "Cell {n} does not touch your team's land.",
+  "Your next cell costs {n} tile and you have {m} tiles.",
+  "Your next cell costs {n} tiles and you have {m} tile.",
+  "Your next cell costs {n} tiles and you have {m} tiles.",
+  "Each right answer earns {n}, so keep answering.",
 ];
 let shapes: Shape[] | undefined;
 interface Shape { phrase: string; names: string[]; test: RegExp; loose: RegExp }

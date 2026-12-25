@@ -22,6 +22,8 @@ import { DEFAULT_SUMMIT, DEFAULT_TALK, movingText, SUMMITS, TALK_SECONDS } from 
 import { PictureSetup } from "@/components/live/PictureReveal";
 import { NEW_SETUP, revealRequest, type RevealSetup, setupProblem } from "@/lib/pictureReveal";
 import { EscapeSetup } from "@/components/live/ClassEscape";
+import { MapSetup } from "@/components/live/MapTeams";
+import { MAP_MINUTES, mapMinutes, mapProblem, mapRequest, type MapSetupValue, NEW_MAP } from "@/lib/mapTeams";
 import { ESCAPE_MINUTES, escapeMinutes, escapeProblem, escapeRequest, type EscapeSetupValue, NEW_ESCAPE } from "@/lib/classEscape";
 import { DEFAULT_ROUND_MINUTES, estimateText, MIN_ROUND_QUESTIONS, ROUND_MINUTES, tooFewQuestions } from "@/lib/ownPace";
 import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
@@ -122,9 +124,12 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
   const [escape, setEscape] = useState<EscapeSetupValue>(NEW_ESCAPE);
   /** A class escape on this Own-pace round: its own switch says whether places show, and the ending is the class's journey. */
   const escaping = ownPace && escape.on;
+  const [land, setLand] = useState<MapSetupValue>(NEW_MAP);
+  /** Map teams on this Own-pace round: the only one with teams. It compares teams and never ranks a student. */
+  const mapping = ownPace && land.on;
   /** What switching one payoff on changed elsewhere on the card: the other payoff went off, or the round got longer. */
-  const [payoffNote, setPayoffNote] = useState<{ on: "PICTURE" | "ESCAPE"; text: string } | null>(null);
-  const canRank = mode !== "LECTURE" && mode !== "BUILD" && !revealing && !escaping;
+  const [payoffNote, setPayoffNote] = useState<{ on: "PICTURE" | "ESCAPE" | "MAP"; text: string } | null>(null);
+  const canRank = mode !== "LECTURE" && mode !== "BUILD" && !revealing && !escaping && !mapping;
   const [places, setPlaces] = useState<"GRADE" | "SHOW" | "HIDE">("GRADE");
   const [teams, setTeams] = useState(2);
   // Team and Build Together share the team settings; Build Together adds the class goal (build-together-plan.md B6).
@@ -175,12 +180,13 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
     if (school && me.classes.length > 0) setSignedInOnly(true);
   }, [me.classes, school]);
 
-  // The built-in names, loaded once when the teacher first picks Team.
+  // The built-in names, loaded once when the teacher first picks Team, or switches Map teams on.
+  const named = teamMode || mapping;
   useEffect(() => {
-    if (!teamMode || builtInNames.length > 0) return;
+    if (!named || builtInNames.length > 0) return;
     api<string[]>("/api/v1/live/team-names").then(setBuiltInNames).catch(() => undefined);
-  }, [teamMode, builtInNames.length]);
-  const shownNames = Array.from({ length: teams }, (_, i) => teamNames[i] ?? builtInNames[i] ?? "");
+  }, [named, builtInNames.length]);
+  const shownNames = Array.from({ length: mapping ? land.teams : teams }, (_, i) => teamNames[i] ?? builtInNames[i] ?? "");
   // A shared team device plays as a guest, and a guest has no consent of their own, so Combat never shares a device.
   const shared = teamMode && !relay && !combat && !tileBoard && !howSure && teamDevices === "SHARED";
 
@@ -197,7 +203,26 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
     api<{ on: boolean }>("/api/v1/prizes/school").then((r) => setPrizesOn(r.on)).catch(() => undefined);
   }, []);
 
-  /** A round has one payoff: switching the class escape on switches the picture reveal off, and says so. */
+  /** The team names, the same fields in a team game and on the Map teams card. */
+  const nameFields = (
+    <fieldset className="team-names" style={{ border: 0, padding: 0, margin: 0 }}>
+      <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("Team names")}</legend>
+      {shownNames.map((n, i) => (
+        <label key={i} className="team-name-field">
+          <span className="sr-only">{say("Team {n} name", { n: i + 1 })}</span>
+          <input type="text" value={n} maxLength={20} minLength={2} required
+                 onChange={(e) => setTeamNames((old) => {
+                   const next = [...old];
+                   for (let k = 0; k < shownNames.length; k++) next[k] = next[k] ?? builtInNames[k] ?? "";
+                   next[i] = e.target.value;
+                   return next;
+                 })} />
+        </label>
+      ))}
+    </fieldset>
+  );
+
+  /** A round has one payoff: switching the class escape on switches the other ones off, and says so. */
   function changeEscape(next: EscapeSetupValue) {
     setEscape(next);
     if (!next.on) setPayoffNote(null);
@@ -205,25 +230,44 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
     const longer = escapeMinutes(roundMinutes);
     const said = [
       reveal.on ? say("Picture reveal is off now, because a round has one payoff.") : "",
+      land.on ? say("Map teams is off now, because a round has one payoff.") : "",
       longer !== roundMinutes ? say("The round is {n} minutes now, because 2 minutes is too short for this journey.", { n: longer }) : "",
     ].filter(Boolean).join(" ");
     if (reveal.on) setReveal({ ...reveal, on: false });
+    if (land.on) setLand({ ...land, on: false });
     setRoundMinutes(longer);
     setPayoffNote(said ? { on: "ESCAPE", text: said } : null);
+  }
+
+  function changeMap(next: MapSetupValue) {
+    setLand(next);
+    if (!next.on) setPayoffNote(null);
+    if (!next.on || land.on) return;
+    const longer = mapMinutes(roundMinutes);
+    const said = [
+      reveal.on ? say("Picture reveal is off now, because a round has one payoff.") : "",
+      escape.on ? say("Class escape is off now, because a round has one payoff.") : "",
+      longer !== roundMinutes ? say("The round is {n} minutes now, because Map teams lasts 5 or 10.", { n: longer }) : "",
+    ].filter(Boolean).join(" ");
+    if (reveal.on) setReveal({ ...reveal, on: false });
+    if (escape.on) setEscape({ ...escape, on: false });
+    setRoundMinutes(longer);
+    setPayoffNote(said ? { on: "MAP", text: said } : null);
   }
 
   function changeReveal(next: RevealSetup) {
     setReveal(next);
     if (!next.on) setPayoffNote(null);
-    if (!next.on || !escape.on) return;
-    setEscape({ ...escape, on: false });
-    setPayoffNote({ on: "PICTURE", text: say("Class escape is off now, because a round has one payoff.") });
+    if (!next.on || (!escape.on && !land.on)) return;
+    if (escape.on) setEscape({ ...escape, on: false });
+    if (land.on) setLand({ ...land, on: false });
+    setPayoffNote({ on: "PICTURE", text: escape.on ? say("Class escape is off now, because a round has one payoff.") : say("Map teams is off now, because a round has one payoff.") });
   }
 
   // test: the same game, opened on the self-test page where the teacher plays as a few named test students first.
   async function host(test = false) {
     // A picture reveal's own fields are checked here first, so the teacher reads what to fix and not a failed request.
-    const bad = ownPace ? setupProblem(reveal, say) ?? escapeProblem(escape, playable, roundMinutes, say) : null;
+    const bad = ownPace ? setupProblem(reveal, say) ?? escapeProblem(escape, playable, roundMinutes, say) ?? mapProblem(land, shownNames, roundMinutes, say) : null;
     if (bad) {
       setError(bad.message);
       return;
@@ -247,6 +291,7 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
           ownSameOrder: ownPace && ownSame ? true : null,
           ...revealRequest(reveal, ownPace),
           ...escapeRequest(escape, ownPace),
+          ...mapRequest(land, teamNames.some((n) => n !== undefined) ? shownNames : [], ownPace),
           monster: brawling ? monster : null, toughness: brawling ? toughness : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           powerUps: canBoost && !confidenceGame && !confidence && powerUps,
@@ -265,7 +310,7 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
             : { grade: askGrade, course: askCourse, key: askKey ? keyLabel.trim() || "Roll number" : null },
           prizeWheel: prizesOn && !unplugged && !shared ? wheel : null,
           scoring: timedMode ? scoring : null,
-          ranked: escaping ? escape.places : !canRank || places === "GRADE" ? null : places === "SHOW",
+          ranked: escaping ? escape.places : mapping ? false : !canRank || places === "GRADE" ? null : places === "SHOW",
         },
       });
       writeHideNames(game.pin, !unplugged && hideNames);
@@ -401,21 +446,7 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
                 <span>{say("One device per team")}{" "}<span className="muted">{say("(each team shares one device and adds its first names; every device plays as a guest)")}</span></span>
               </label>
             </fieldset>}
-            <fieldset className="team-names" style={{ border: 0, padding: 0, margin: 0 }}>
-              <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("Team names")}</legend>
-              {shownNames.map((n, i) => (
-                <label key={i} className="team-name-field">
-                  <span className="sr-only">{say("Team {n} name", { n: i + 1 })}</span>
-                  <input type="text" value={n} maxLength={20} minLength={2} required
-                         onChange={(e) => setTeamNames((old) => {
-                           const next = [...old];
-                           for (let k = 0; k < teams; k++) next[k] = next[k] ?? builtInNames[k] ?? "";
-                           next[i] = e.target.value;
-                           return next;
-                         })} />
-                </label>
-              ))}
-            </fieldset>
+            {nameFields}
           </div>
         )}
         {howSure && (
@@ -439,7 +470,7 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
             <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("The round")}</legend>
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }} role="radiogroup" aria-label={say("How long the round lasts")}>
-              {(escaping ? ESCAPE_MINUTES : ROUND_MINUTES).map((m) => (
+              {(escaping ? ESCAPE_MINUTES : mapping ? MAP_MINUTES : ROUND_MINUTES).map((m) => (
                 <button key={m} type="button" role="radio" aria-checked={roundMinutes === m} className={roundMinutes === m ? "btn" : "btn btn-light"}
                         style={{ minHeight: 44, minWidth: 44 }} onClick={() => setRoundMinutes(m)}>{say("{n} minutes", { n: m })}</button>
               ))}
@@ -453,10 +484,12 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
             {playable >= MIN_ROUND_QUESTIONS && tooFewQuestions(playable, roundMinutes) && (
               <span className="muted" role="status">{say("A quick student could run out of questions. Add more questions or choose fewer minutes.")}</span>
             )}
-            <p className="muted">{say("A question missed or passed comes back after three others, for half the points. Confidence, power-ups, teams and the wrong-answer pause are off.")}</p>
+            <p className="muted">{mapping ? say("A question missed or passed comes back after three others. Confidence, power-ups and the wrong-answer pause are off.")
+              : say("A question missed or passed comes back after three others, for half the points. Confidence, power-ups, teams and the wrong-answer pause are off.")}</p>
             <PictureSetup value={reveal} onChange={changeReveal} minutes={roundMinutes} />
             {payoffNote?.on === "PICTURE" && <p className="muted" role="status" style={{ margin: 0 }}>{payoffNote.text}</p>}
             <EscapeSetup value={escape} onChange={changeEscape} minutes={roundMinutes} questions={playable} note={payoffNote?.on === "ESCAPE" ? payoffNote.text : null} />
+            <MapSetup value={land} onChange={changeMap} minutes={roundMinutes} teamNames={shownNames} names={nameFields} note={payoffNote?.on === "MAP" ? payoffNote.text : null} />
           </fieldset>
         )}
         {tileBoard && (

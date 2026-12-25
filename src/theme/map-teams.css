@@ -1,0 +1,146 @@
+/*
+ * Map teams (components/live/MapTeams.tsx): the board of hexagons on the class screen, the garden on the phone, the
+ * ending, the setup group and the report. Cards, buttons and dialogs are the shared ones (game-looks.css, live-solid.css,
+ * globals.css), so every site theme dresses them; this file only lays them out. Every colour is a theme variable, and a
+ * team's is the one its badge has (.team-1 to .team-4). A team is never only a colour: its cells carry a pattern of their
+ * own and its letter, a home has a square mark, a cell planted at the end a dashed one, and one to plant shows its price.
+ */
+.mt { display: grid; gap: 14px; width: 100%; max-width: 1700px; margin-inline: auto; justify-items: center; container-type: inline-size; }
+.mt :is(p, h1, h2) { margin: 0; }
+.mt :is(.gl-btn, .gl-quiet, .btn) { min-height: 44px; }
+
+/* A team's pattern, laid over its colour. The colours come with .team-1 to .team-4 (globals.css). */
+:is(.mt-cell, .mt-mark) { --on: color-mix(in oklab, white 55%, transparent); --pat: none; }
+:is(.mt-cell, .mt-mark).team-2 { --pat: repeating-linear-gradient(45deg, var(--on) 0 2px, transparent 2px 8px); }
+:is(.mt-cell, .mt-mark).team-3 { --pat: radial-gradient(circle, var(--on) 28%, transparent 32%) 0 0 / 8px 8px; }
+:is(.mt-cell, .mt-mark).team-4 { --pat: repeating-linear-gradient(0deg, var(--on) 0 2px, transparent 2px 7px); }
+
+/* ---------- The board: every cell is placed by --x across and --y down, counted in cells ---------- */
+/* The numbers run left to right in every language, because they follow the board, not the reading direction. */
+.mt-board { position: relative; direction: ltr; container-type: inline-size; aspect-ratio: var(--ar); margin-inline: auto;
+  width: min(100%, calc(var(--mt-h, 66vh) * var(--ar))); --edge: color-mix(in oklab, var(--card-ink, var(--text)) 62%, var(--card, var(--surface))); }
+.mt-row { display: contents; }
+.mt-cell { --w: calc(100cqi / var(--across)); position: absolute; width: var(--w); height: calc(var(--w) * 1.1547);
+  left: calc(var(--x) * var(--w)); top: calc(var(--y) * var(--w) * 0.8660254); font-size: calc(var(--w) * 0.4); }
+/* Two hexagons, one inside the other: the outer is the edge, the inner the land. */
+.mt-hex { display: grid; place-items: center; align-content: center; position: absolute; inset: 0.5px; margin: 0; padding: 0; border: 0; border-radius: 0; font: inherit; line-height: 1;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--edge); isolation: isolate; }
+.mt-hex::before { content: ""; position: absolute; inset: max(1px, 0.09em); z-index: -1; clip-path: inherit;
+  background: color-mix(in oklab, var(--card-ink, var(--text)) 9%, var(--card, var(--surface))); }
+:is(.team-1, .team-2, .team-3, .team-4) > .mt-hex::before { background: var(--pat), var(--team-bg); }
+.mt-hex > b { display: grid; place-items: center; min-width: 1.45em; height: 1.45em; border-radius: 50%; background: white; color: black; font-weight: 800; }
+/* Where a team started: a square mark with a heavy edge, on land that cannot be planted. */
+.is-home > .mt-hex > b { border-radius: 0.2em; box-shadow: 0 0 0 0.14em black; }
+.is-auto > .mt-hex > b, .mt-mark.is-auto > b { outline: 0.1em dashed black; outline-offset: -0.18em; }
+
+/* ---------- A cell to plant, on the phone ---------- */
+button.mt-hex { cursor: pointer; touch-action: manipulation; background: var(--j-act, var(--pc)); color: black; font-weight: 800; }
+button.mt-hex::before { inset: 4px; background: color-mix(in oklab, var(--j-act, var(--pc)) 16%, white); }
+.mt-no { font-size: 0.72em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mt-price { display: inline-flex; align-items: center; gap: 0.2em; font-size: 0.9em; font-variant-numeric: tabular-nums; }
+.mt-tile { width: 0.72em; height: 0.83em; background: currentColor; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+/* A cell that cannot be paid for yet keeps its number and price, and is hatched. */
+button.mt-hex[aria-disabled="true"] { cursor: not-allowed; background: var(--edge); }
+button.mt-hex[aria-disabled="true"]::before { background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in oklab, black 16%, transparent) 5px 7px), white; }
+/* The hexagon's own outline would be cut off with its corners, so the focus is drawn by the cell around it, and inside it. */
+.mt-cell:has(> .mt-hex:focus-visible) { z-index: 2; }
+.mt-cell:has(> .mt-hex:focus-visible)::before { content: ""; position: absolute; inset: -5px; background: var(--card-ink, var(--text)); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+button.mt-hex:focus-visible { outline: none; background: white; }
+button.mt-hex:focus-visible::before { inset: 3px; background: color-mix(in oklab, var(--j-act, var(--pc)) 34%, white); }
+
+/* On a phone every cell keeps its size and the board scrolls inside its own box; the page never scrolls sideways. */
+.mt-scroll { width: 100%; max-width: 100%; overflow: auto; max-height: min(58vh, 32rem); padding: 6px; border-radius: 10px; overscroll-behavior: contain; scroll-padding: 60px; }
+.mt-scroll:focus-visible { outline: 3px solid var(--j-act, var(--pc)); outline-offset: 2px; }
+.mt-scroll .mt-board { width: 100%; margin: 0; }
+
+/* ---------- The class screen ---------- */
+.mt-stage { --mt-h: 56vh; display: grid; gap: 16px; width: 100%; align-items: center; justify-items: center; }
+.mt-side { display: grid; gap: 12px; width: 100%; justify-items: center; align-content: center; }
+.mt-teams { display: grid; gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+@container (min-width: 900px) {
+  /* The whole board fits under the clock and the class screen's own buttons, so nobody scrolls a projector. */
+  .mt-stage { grid-template-columns: minmax(0, 1fr) clamp(15rem, 25cqi, 26rem); align-items: start; --mt-h: max(20rem, calc(100dvh - 15rem)); }
+  .mt-result + .mt-stage { --mt-h: max(20rem, calc(100dvh - 19rem)); }
+  .mt-teams { grid-template-columns: minmax(0, 1fr); }
+}
+.gl .mt-team { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; align-items: center; padding: 10px 14px; }
+.mt-team > .mt-mark { grid-row: span 3; font-size: clamp(1.2rem, 2.2cqi, 2rem); }
+.mt-team.is-winner { outline: 4px solid var(--a3, currentColor); outline-offset: 0; }
+.mt-name { font-weight: 800; overflow-wrap: anywhere; font-size: clamp(1rem, 1.5cqi, 1.5rem); }
+.mt-figure { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4em; font-weight: 600; font-size: clamp(1rem, 1.4cqi, 1.4rem); }
+.mt-figure b { font-size: 1.5em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mt-mark { flex: none; display: inline-grid; place-items: center; width: 2.1em; height: 2.42em; background: var(--pat), var(--team-bg, var(--edge, white)); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.mt-mark b { display: grid; place-items: center; min-width: 1.4em; height: 1.4em; border-radius: 50%; background: white; color: black; font-weight: 800; line-height: 1; }
+.mt-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mt-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 14px; border-radius: 99px; font-weight: 800; color: black;
+  background: color-mix(in oklab, var(--j-act, var(--pc)) 26%, white); border: 1px solid color-mix(in oklab, black 30%, transparent); font-size: clamp(1rem, 1.4cqi, 1.4rem); }
+.mt-chip b { font-variant-numeric: tabular-nums; }
+.mt-news { font-weight: 700; text-align: center; min-height: 1.5em; font-size: clamp(1rem, 1.6cqi, 1.6rem); }
+.mt-news:not(.is-empty) { outline: 3px dashed var(--a3, currentColor); outline-offset: 4px; padding: 4px 12px; border-radius: 10px; }
+.mt-rule { font-weight: 600; text-align: center; text-wrap: balance; }
+.mt-count { display: grid; place-items: center; min-height: 40vh; }
+.mt-count b { font-size: clamp(5rem, 22cqi, 14rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.mt-result { display: grid; gap: 4px; justify-items: center; text-align: center; font-weight: 600; font-size: clamp(1rem, 1.6cqi, 1.6rem); }
+.mt-winner { font-family: var(--font-display, inherit); font-weight: 800; font-size: clamp(1.7rem, 4.4cqi, 4rem); line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+
+/* ---------- The phone ---------- */
+.mt-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; width: 100%; }
+.mt-pill { display: inline-flex; align-items: center; min-height: 32px; padding: 0.25em 0.9em; border-radius: 999px; font-weight: 800; font-variant-numeric: tabular-nums; color: black;
+  background: color-mix(in oklab, var(--j-act, var(--pc)) 26%, white); border: 1px solid color-mix(in oklab, black 30%, transparent); }
+.mt-gain, .mt-nudge { font-weight: 800; }
+.mt .mt-nudge { width: 100%; padding: 8px 12px; border-radius: 10px; border: 2px dashed var(--a3, currentColor); }
+.mt-go { min-width: 44px; }
+.mt-garden { display: grid; gap: 12px; min-width: 0; width: 100%; }
+.mt-garden :is(p, h2) { margin: 0; }
+.mt-garden h2 { font-size: 1.1rem; }
+.mt-said { font-weight: 700; min-height: 1.5em; overflow-wrap: anywhere; }
+.mt-said.is-warn { border: 3px dashed var(--a3, currentColor); padding: 6px 10px; border-radius: 10px; }
+.mt-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+.mt-key li { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.mt-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
+.mt-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; font-weight: 700;
+  text-align: start; cursor: pointer; border-radius: 10px; color: var(--text, var(--card-ink)); background: var(--surface, var(--card)); border: 1px solid var(--border-strong, currentColor); }
+.mt-item:focus-visible { outline: 3px solid var(--pc, currentColor); outline-offset: 2px; }
+.mt-item[aria-disabled="true"] { cursor: not-allowed; border-style: dashed; color: color-mix(in oklab, var(--text, var(--card-ink)) 78%, transparent); }
+.mt-needs { font-weight: 600; font-size: 0.9em; }
+dialog.dialog.mt-dialog { inline-size: min(760px, calc(100vw - 16px)); max-block-size: calc(100dvh - 16px); overscroll-behavior: contain; }
+.mt-dialog .dialog-body { padding: var(--space-4); min-width: 0; }
+.mt-dialog-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.gl .mt-inline { padding: 14px; justify-items: stretch; }
+.gl .mt-mine { display: grid; gap: 8px; padding: 18px 20px; text-align: center; width: min(100%, 32rem); }
+.mt-mine p { margin: 0; text-wrap: balance; }
+.mt-final { max-width: 26rem; --mt-h: 40vh; }
+
+/* ---------- Setup (Host a live game) and the report ---------- */
+.mt-setup { display: grid; gap: 10px; }
+.mt-setup > p { margin: 0; }
+.mt-setup .check { min-height: 44px; }
+.mt-setup :is(input[type="number"], input[type="text"], select) { min-height: 44px; }
+.mt-setup > :is(input[type="number"], select) { max-width: 10rem; }
+.mt-label { font-weight: 600; }
+.mt-sizes { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 0; padding: 0; border: 0; }
+.mt-sizes legend { font-weight: 600; }
+.mt-sizes .check { align-items: center; }
+.mt-estimate { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-strong, currentColor); }
+.mt-estimate.is-short { border-style: dashed; border-width: 2px; }
+.mt-report { display: grid; gap: 12px; }
+.mt-report p { margin: 0; }
+.mt-report .mt { --mt-h: 46vh; max-width: 44rem; margin-inline: 0; }
+.mt-report .table-scroll { max-width: 100%; }
+.mt-report caption { text-align: start; font-weight: 700; padding: 8px 16px; }
+
+/* A planted cell is a short pop on the class screen, and only for people who have not asked for less motion: without it, it is simply planted. */
+@media (prefers-reduced-motion: no-preference) {
+  .mt-stage .mt-cell:is(.team-1, .team-2, .team-3, .team-4):not(.is-home) > .mt-hex { animation: mt-grow 0.35s ease-out; }
+}
+@keyframes mt-grow { from { scale: 0.4; } }
+
+/* Colours are replaced here: the letters, the prices and these edges are what is left, and they are enough. */
+@media (forced-colors: active) {
+  .mt-hex { background: CanvasText; }
+  .mt-hex::before { background: Canvas; }
+  .mt-hex, .mt-hex::before, .mt-mark { forced-color-adjust: none; }
+  .mt-hex > b, .mt-mark b { color: CanvasText; background: Canvas; }
+  .mt-chip, .mt-pill { border: 1px solid CanvasText; }
+  button.mt-hex { color: ButtonText; background: Highlight; }
+}

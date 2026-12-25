@@ -13,11 +13,12 @@ import { api, ApiError } from "@/lib/api";
 import { allowedGames, GAME_WORDS } from "@/lib/arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP }
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP }
   from "@/lib/howToPlay";
 import { PictureField } from "@/components/PictureField";
 import type { MediaRef } from "@/lib/media";
 import { NEW_SETUP, revealRequest, setupProblem } from "@/lib/pictureReveal";
+import { mapRequest, NEW_MAP } from "@/lib/mapTeams";
 import { escapeRequest, NEW_ESCAPE, SELF_TEST_QUESTIONS, selfTestLegs } from "@/lib/classEscape";
 import { useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
@@ -121,6 +122,22 @@ function WaysToPlay() {
       const game = await api<{ pin: string }>("/api/v1/live/games", {
         method: "POST", body: { quizId, mode: "OWN_PACE", confidence: false, teamCount: null, worldMap: null, endAfterMinutes: 10, ranked: false,
           ...escapeRequest({ ...NEW_ESCAPE, on: true, legs }, true) },
+      });
+      window.location.assign("/teacher/host/" + game.pin + "/test");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
+      setStarting(null);
+    }
+  }
+
+  /** Map teams with two teams: the self-test's two students are put one in each, so both sides of the board can be played. */
+  async function tryMap() {
+    if (!quizId) return;
+    setStarting("MAP");
+    setError(null);
+    try {
+      const game = await api<{ pin: string }>("/api/v1/live/games", {
+        method: "POST", body: { quizId, mode: "OWN_PACE", confidence: false, worldMap: null, endAfterMinutes: 10, ranked: false, ...mapRequest({ ...NEW_MAP, on: true, size: "SMALLER" }, [], true) },
       });
       window.location.assign("/teacher/host/" + game.pin + "/test");
     } catch (e) {
@@ -246,6 +263,24 @@ function WaysToPlay() {
             </div>
           </>
         ))}
+      </section>
+
+      <section className="card stack con-stack-sm" aria-labelledby="ending-map">
+        <h3 id="ending-map" style={{ margin: 0 }}>{say.known(MAP_TEAMS_HELP.title)}</h3>
+        <p style={{ margin: 0 }}>{say.known(MAP_TEAMS_HELP.summary)}</p>
+        <ul style={{ margin: 0 }}>{MAP_TEAMS_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+        <HowToPlay game={MAP_TEAMS_HELP.title} how={MAP_TEAMS_HOW} scenes={mapTeamsScenes()} />
+        {chosen && (
+          <>
+            <p className="muted" style={{ margin: 0 }}>{say("The test has 2 teams, 10 minutes and two test students, one in each team. Answer as either of them, then open the garden and plant. Press End now on the class screen to see the count.")}</p>
+            <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+              <button type="button" className="btn btn-secondary" disabled={starting !== null} onClick={() => void tryMap()}>
+                {starting === "MAP" ? say("Starting…") : say("Test it yourself")}
+                <span className="sr-only">{" "}{say("in a {label} game", { label: say.known(MAP_TEAMS_HELP.title) })}</span>
+              </button>
+            </div>
+          </>
+        )}
       </section>
 
       <h2>{say("Rewards and profiles")}</h2>

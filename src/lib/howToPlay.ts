@@ -255,6 +255,7 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
 export function howToPlayGame(mode: string, confidence: boolean, payoff?: string | null): HowTo {
   if (mode === "OWN_PACE" && payoff === "PICTURE") return PICTURE_REVEAL_HOW;
   if (mode === "OWN_PACE" && payoff === "ESCAPE") return CLASS_ESCAPE_HOW;
+  if (mode === "OWN_PACE" && payoff === "MAP") return MAP_TEAMS_HOW;
   if (confidence && mode === "CLASSIC") return HOW_TO_PLAY.CONFIDENCE;
   return mode in HOW_TO_PLAY ? HOW_TO_PLAY[mode as ModeChoice] : HOW_TO_PLAY.CLASSIC;
 }
@@ -489,6 +490,7 @@ export function arcadeScenes(game: Exclude<Game, "NONE">, breakEvery: number): S
 export function demoScenesOfGame(mode: string, confidence: boolean, payoff?: string | null): Scene[] {
   if (mode === "OWN_PACE" && payoff === "PICTURE") return pictureRevealScenes();
   if (mode === "OWN_PACE" && payoff === "ESCAPE") return classEscapeScenes();
+  if (mode === "OWN_PACE" && payoff === "MAP") return mapTeamsScenes();
   if (confidence && mode === "CLASSIC") return demoScenes("CONFIDENCE");
   return demoScenes(mode in HOW_TO_PLAY ? (mode as ModeChoice) : "CLASSIC");
 }
@@ -648,6 +650,52 @@ export function classEscapeScenes(): Scene[] {
       student: "Sees “Look up!”, then the same question on their own device. Afterwards their own question is back." },
     end: { teacher: "Your screen shows how far the class got and three awards to read out. Press Show points if you want the podium. The report says what to teach again.",
       student: "Sees how the class did and their own part: questions, pushes and any award." },
+  };
+  return demoScenes("OWN_PACE").map((s) => ({ ...s, ...changes[s.kind] }));
+}
+
+/**
+ * Map teams (map-teams-design.md) is a payoff on the Own-pace round too, with its own note and demo. It never says what a
+ * cell costs or how long a board takes: the server sets both, and every screen shows the price it was sent.
+ */
+export const MAP_TEAMS_HOW: HowTo = {
+  teacher: [
+    "On the Own-pace round, switch on Make it Map teams. Choose 2, 3 or 4 teams, name them if you like, pick the size of the board, and 5 or 10 minutes.",
+    JOIN + " They are put in even teams, and you can move a student in the lobby. Keep that screen where everyone can see it: the board is on it.",
+    "Press Start. Students answer at their own speed, and a right answer earns tiles. In the garden they spend tiles on an empty cell next to their team's land: each spot shows its price. The clock keeps running while they plant.",
+    "The round ends when the time is up or the board is full. Tiles nobody spent are planted at the end. Then the board grows again on your screen, and the team with the most cells for each player wins.",
+  ],
+  students: "Answer your own questions at your own speed: each right answer earns tiles. Open the garden and plant an empty cell next to your team's land. Each spot shows its price. "
+    + "Nobody can take a cell your team has planted, and if someone gets to a cell first you lose nothing.",
+  tip: "Tell the class at the start that cells for each player decide it, so a smaller team has the same chance. Choose questions that are quick to read, and remind students to visit the garden.",
+};
+
+export const MAP_TEAMS_HELP = {
+  title: "Map teams",
+  summary: "An Own-pace round where 2 to 4 teams plant one shared board. Right answers earn tiles, tiles plant empty cells, and nothing is ever taken from anyone.",
+  points: [
+    "Not the same as Tile Board: there the class answers on your screen and no phones are needed. Here every student answers on their own device.",
+    "Only empty cells can be planted, next to the team's own land. A team with no empty cell beside its land starts a new patch anywhere, so nobody is shut out.",
+    "The most cells for each player wins, so teams do not have to be the same size.",
+    "Tiles nobody spent are planted at the end, while there is empty land. The report shows those cells apart, and how many tiles each student had left over.",
+    "No student gets a place, and your screen names teams and never a student. Cells and tiles are not a mark and never reach the gradebook.",
+    "Nothing is left to chance and nothing is bought, so it needs no consent.",
+    "Every cell can also be chosen from a numbered list or with a keyboard, and teams are told apart by a letter and a pattern as well as a colour.",
+    "Best for grades 4 to 12.",
+  ],
+};
+
+/** The four moments of an Own-pace round with Map teams: the round's own, with the board in each. */
+export function mapTeamsScenes(): Scene[] {
+  const changes: Partial<Record<SceneKind, Partial<Scene>>> = {
+    join: { teacher: "Your screen shows the Game PIN, the teams filling up and how big the board will be. Move a student to another team if you need to, then press Start game.",
+      student: "Types the Game PIN and a name, and sees which team they are in." },
+    question: { title: "Answers earn tiles", teacher: "Your screen shows the board, each team's cells, the cells for each player and the clock. You see teams, never a student's name.",
+      student: "Answers their own questions. Each right answer earns tiles, and the phone says how many they hold." },
+    result: { title: "The garden fills", teacher: "Cells take a team's colour, pattern and letter as students plant them. When a team is boxed in and starts somewhere else, your screen says so.",
+      student: "Opens the garden, picks a marked cell next to the team's land or from the numbered list, and goes back to the questions." },
+    end: { teacher: "The board grows again in the order it was planted, then your screen names the winner and what decided it. The report shows each team's cells and each student's tiles left over.",
+      student: "Sees how their team did and what they planted themselves. There are no places for students." },
   };
   return demoScenes("OWN_PACE").map((s) => ({ ...s, ...changes[s.kind] }));
 }
