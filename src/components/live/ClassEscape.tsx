@@ -184,6 +184,8 @@ export function EscapeHost({ escape, own, band, serverNow, onAddMinute, onEnd }:
   const stage = stageOf(escape);
   const left = leftNow(escape, now);
   const storm = stormAt(left, escape.totalMs, escape.place.route);
+  // The class's time is up and the question is still open: someone has extra time. The second is for the server's own tick.
+  const late = stage === "OPEN" && !!escape.beat && now > escape.beat.closesAt + 1000;
   const question = escape.beat ? (escape.beat.question as unknown as HostQuestion) : null;
   const moving = own?.moving ?? 0;
   const stop = escape.result ?? escape.beat ?? escape.held;
@@ -191,7 +193,7 @@ export function EscapeHost({ escape, own, band, serverNow, onAddMinute, onEnd }:
   const place = escape.result?.opens ? { ...escape.place, opened: Math.max(escape.place.opened, escape.result.shelter) } : escape.place;
   // One polite region for the whole journey. It changes when the journey reaches a new moment, never with every step.
   const news = stage === "LOOK" && escape.held ? say("Look up!") + " " + oasisText(escape.held, say) + ". " + say("The clock and the storm have stopped. One question for all of us.")
-    : stage === "OPEN" ? say("Answer on your phone. You can change your answer until the time runs out.")
+    : stage === "OPEN" ? late ? say("Some students have extra time and are still answering.") : say("Answer on your phone. You can change your answer until the question closes.")
       : stage === "RESULT" && escape.result ? beatOutcome(escape.result, say) + " " + rightCountText(escape.result, say) : newsText(escape, now, moving, say);
   return (
     <div className="ce">
@@ -208,6 +210,7 @@ export function EscapeHost({ escape, own, band, serverNow, onAddMinute, onEnd }:
             <GameTimer band={band} openedAt={escape.beat.opensAt} closesAt={escape.beat.closesAt} serverNow={serverNow} />
             <span className="ce-chip">{answeredText(escape.answered, escape.expected, say)}</span>
           </div>
+          {late && <p className="ce-line">{say("Some students have extra time and are still answering.")}</p>}
           <h1 id="ce-question" className="gl-card gl-q"><MathText text={question.text} /></h1>
           <HostQuestionPicture question={question} />
           <PassageView passage={question.passage} />
@@ -336,17 +339,19 @@ export function EscapeStop({ phone, finished = false }: { phone: EscapePhone; fi
   );
 }
 
-/** Above the shared question's answers on a phone: which oasis it is, and that an answer may change until the time runs out. */
-export function EscapeBeatBar({ phone, answer }: { phone: EscapePhone; answer: string | null }) {
+/** Above the shared question's answers on a phone: which oasis it is, and that an answer may change until it closes. */
+export function EscapeBeatBar({ phone, answer, serverNow }: { phone: EscapePhone; answer: string | null; serverNow: () => number }) {
   const say = useSay();
+  const now = useNow(serverNow);
   if (!phone.beat) return null;
   return (
     <div className="ce-beat-bar">
       <span className="ce-chip">{oasisText(phone.beat, say)}</span>
       <p role="status">
-        {phone.refused !== null ? (phone.refused ? say.known(phone.refused) : say("Your answer was not taken. Send it once more."))
+        {now > phone.beat.closesAt + 1000 ? say("Your time for this question is up. Look at the class screen: the result comes next.")
+          : phone.refused !== null ? (phone.refused ? say.known(phone.refused) : say("Your answer was not taken. Send it once more."))
           : phone.sending ? say("Sending your answer…")
-            : phone.yours ? <>✓ {answer ? say.parts("Your answer is in: {answer}.", { answer: <b><MathText text={answer} /></b> }) : say("Your answer is in.")}{" "}{say("You can change it until the time runs out.")}</>
+            : phone.yours ? <>✓ {answer ? say.parts("Your answer is in: {answer}.", { answer: <b><MathText text={answer} /></b> }) : say("Your answer is in.")}{" "}{say("You can change it until the question closes.")}</>
               : say("The whole class is answering this one. Talk about it, then answer.")}
       </p>
     </div>

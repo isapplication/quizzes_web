@@ -45,6 +45,8 @@ const LOADED: Partial<Record<Locale, { words: Words; staff: boolean }>> = {};
 
 /** Sentences filled in before they reach {@link Say.known}, so they are matched by shape: {@code {n}} is a number, any other gap is words. */
 const FILLED: string[] = [
+  // Picture reveal: a vote for a picture that is not in it, in the game server's words (PictureReveal.vote).
+  "That picture is not in the vote. Pick one of the {n} pictures on your screen.",
   "A league needs at least {classes} classes of grade {grade} with {n} or more students each.",
   "This class has fewer than {n} students, so it is not in the league.",
   "Your last answer was wrong, so you sit this one out for a moment. You can answer in {n} second.",

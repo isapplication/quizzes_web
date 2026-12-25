@@ -1,0 +1,54 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { sayIn } from "@/lib/say";
+import { words as STUDENT } from "@/lib/words/fr";
+import { words as STAFF } from "@/lib/words/staff/fr";
+
+/*
+ * A phone never downloads the staff's words (say.tsx), so a sentence a student reads must be in words/ and not in
+ * words/staff/, or it stays in English whatever language they chose. The Own-pace files hold class-screen and phone
+ * parts side by side: these are the phone's.
+ */
+const PHONE: Record<string, string[] | null> = {
+  "components/PlayerGame.tsx": null,
+  "components/live/OwnPace.tsx": ["OwnRoundBar", "OwnResultCard", "OwnWait"],
+  "components/live/PictureReveal.tsx": ["Under", "PaintedPicture", "Corner", "PictureVotePhone", "PaintPanel", "PicturePhoneBar", "PictureAward"],
+  "components/live/ClassEscape.tsx": ["EscapeRoute", "EscapeStep", "EscapePush", "EscapeStop", "EscapeBeatBar", "EscapeThrough", "EscapeFinal"],
+  "components/live/MapTeams.tsx": ["MapPicture", "Mark", "Garden", "MapPhoneBar", "MapFinal"],
+  "lib/ownPace.ts": ["reachedText", "resultLine"],
+  "lib/pictureReveal.ts": ["pieceLabel", "paintedText", "tookPart", "awardText", "awardFigures", "paintNoteText", "costText", "earnText", "needsText", "needsLabel", "gainedText", "piecesText", "outcomeText"],
+  "lib/classEscape.ts": ["answerWords", "oasisText", "stepText", "beatOutcome", "mineText", "outcomeText", "myAwardText", "myPartLines"],
+  "lib/mapTeams.ts": ["cellLabel", "heldLabel", "gainedText", "nowHas", "plantText", "gardenText", "closedText", "nudgeText", "myTeamText", "myPartLines"],
+};
+/** Codes in PlayerGame that happen to be spelled like a staff word. */
+const CODES = ["vote", "votes", "player"];
+
+function part(file: string, name: string): string {
+  const found = new RegExp("^(?:export )?(?:function|const) " + name + "\\b[\\s\\S]*?(?=^(?:export |function |const |/\\*\\*|// ---)|(?![\\s\\S]))", "m").exec(file);
+  expect(found, name + " is not in this file any more: name the function that took its place").not.toBeNull();
+  return found![0];
+}
+
+describe("what a student's phone says", () => {
+  it.each(Object.keys(PHONE))("%s says nothing that only the staff's words translate", (path) => {
+    const file = readFileSync("src/" + path, "utf8");
+    const code = (PHONE[path]?.map((name) => part(file, name)).join("\n") ?? file).replace(/^\s*(?:\/\/|\*|\/\*).*$/gm, "");
+    const said = [...code.matchAll(/say(?:\.parts)?\(\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).filter((text) => /[A-Za-z]{2}/.test(text));
+    const staffOnly = [...code.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).filter((text) => Object.hasOwn(STAFF, text) && !CODES.includes(text));
+    expect([...new Set([...said.filter((text) => !Object.hasOwn(STUDENT, text)), ...staffOnly])]).toEqual([]);
+  });
+
+  it("knows what the game server refuses in an Own-pace round, in every language", () => {
+    for (const locale of ["fr", "zh", "pt", "es", "ar"] as const) {
+      for (const text of ["Your time for this question is up. Look at the class screen: the result comes next.",
+        "There is no vote open right now.", "That picture is not in the vote. Pick one of the 3 pictures on your screen.",
+        "You have already voted. Everyone has one vote.", "There is no question to answer right now.", "That question has moved on.",
+        "The whole class is answering one question together. Look up at the class screen: your own question is waiting and comes back straight after.",
+        "That answer is not one of the options. Choose one of the answers on your phone.", "That answer is not one of the options.",
+        "That answer doesn't fit this question. Try again.", "That is not the question on the class screen. Answer the one your phone shows now."]) {
+        expect(sayIn(locale).known(text), locale + ": " + text).not.toMatch(/[a-z]{3,} (?:the|is|not|have) |\{\w+\}/);
+        expect(sayIn(locale).known(text)).not.toBe(text);
+      }
+    }
+  });
+});

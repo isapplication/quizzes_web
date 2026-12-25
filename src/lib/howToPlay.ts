@@ -616,7 +616,7 @@ export const CLASS_ESCAPE_HOW: HowTo = {
   teacher: [
     "On the Own-pace round, switch on Make it a class escape. Choose 2 or 3 legs and 3, 5 or 10 minutes. You need 6 questions with a right answer for 2 legs and 7 for 3.",
     JOIN + " Keep that screen where everyone can see it: the journey is on it.",
-    "Press Start. Students answer at their own speed, and every third right answer moves the caravan a step. At an oasis say “look up”: the round pauses and one question opens for everyone, on your screen and on their devices, for 30 seconds.",
+    "Press Start. Students answer at their own speed, and every third right answer moves the caravan a step. At an oasis say “look up”: the round pauses and one question opens for everyone, on your screen and on their devices, for 30 seconds, or less once everyone has answered.",
     "Press +1 minute, twice at most, if the class is close: the storm falls back a little too. At the end read the three awards out. Press Show points only if you want them on the screen.",
   ],
   students: "Answer your own questions at your own speed. Every 3 right answers from anyone in the class push everyone one step forward. At each oasis the whole "
@@ -646,7 +646,7 @@ export function classEscapeScenes(): Scene[] {
       student: "Types the Game PIN and a name, and waits for the 3-2-1." },
     question: { title: "The caravan sets off", teacher: "Your screen shows the caravan, the oases, the storm behind and the clock. You see counts, never names or questions.",
       student: "Answers their own questions. One line says how far the caravan is, and the phone says so when their answer lands a push." },
-    result: { title: "Everyone looks up", teacher: "At an oasis the clock and the storm stop. The shared question fills your screen for 30 seconds, with how many have answered. Then it shows if the oasis opened.",
+    result: { title: "Everyone looks up", teacher: "At an oasis the clock and the storm stop. The shared question fills your screen for 30 seconds, or less once everyone has answered, with how many have answered. Then it shows if the oasis opened.",
       student: "Sees “Look up!”, then the same question on their own device. Afterwards their own question is back." },
     end: { teacher: "Your screen shows how far the class got and three awards to read out. Press Show points if you want the podium. The report says what to teach again.",
       student: "Sees how the class did and their own part: questions, pushes and any award." },

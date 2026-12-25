@@ -1150,7 +1150,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     setView("answered");
   }
 
-  /** Class escape: the answer to the shared question. It stays open, and may change until the time runs out. */
+  /** Class escape: the answer to the shared question. It may change until the question closes. */
   function sendBeat(given: { choice: number } | { answer: Record<string, unknown> }) {
     if (!escape?.beat) return;
     sound("tap");
@@ -1461,7 +1461,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             {own && !atBeat && <OwnRoundBar endsAt={question.endsAt ?? own.endsAt} progress={own.progress ?? parseOwnProgress(question.progress)}
                                  back={question.back === true} closing={own.closing} serverNow={serverNow} through={escape?.place.escaped === true} />}
             {escape && !atBeat && <EscapeStep place={escape.place} />}
-            {escape && atBeat && <EscapeBeatBar phone={escape} answer={answerWords(escape.yours, escape.beat?.question ?? null, say)} />}
+            {escape && atBeat && <EscapeBeatBar phone={escape} answer={answerWords(escape.yours, escape.beat?.question ?? null, say)} serverNow={serverNow} />}
             {own && picture?.canvas && (
               <PicturePhoneBar phone={picture} serverNow={serverNow} onPaint={(piece) => live.current?.send({ type: "paint", piece })} />
             )}

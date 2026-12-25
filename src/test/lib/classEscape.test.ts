@@ -282,6 +282,9 @@ describe("the class screen's look", () => {
     expect(open).toContain("Which planet is the largest?");
     expect(open).toContain("14 of 19 answered");
     expect(open).not.toContain("Class progress");
+    expect(open).not.toContain("extra time");
+    // Past its time and still open: the class is told why it waits, and never who for.
+    expect(show(EscapeHost, { ...props(screen(held(), beat())), serverNow: () => 45_000 })).toContain("Some students have extra time and are still answering.");
   });
 
   it("marks the right answer and says how the class did, never who was wrong", () => {
@@ -346,13 +349,20 @@ describe("the phone's screens", () => {
   });
 
   it("says what has become of an answer to the shared question", () => {
-    const bar = (p: EscapePhone, answer: string | null = null) => show(EscapeBeatBar, { phone: p, answer });
+    let now = 20_000;
+    const bar = (p: EscapePhone, answer: string | null = null) => show(EscapeBeatBar, { phone: p, answer, serverNow: () => now });
     expect(bar(phone(beat()))).toContain("The whole class is answering this one.");
     expect(bar(phone(beat(), { type: "beatSent" }))).toContain("Sending your answer…");
     const got = bar(phone(beat(), { type: "escapeAnswered", index: 7, answer: { choice: 1 } }), "Jupiter");
     expect(got).toMatch(/Your answer is in: .*Jupiter/);
-    expect(got).toContain("You can change it until the time runs out.");
+    expect(got).toContain("You can change it until the question closes.");
     expect(bar(phone(beat(), { type: "escapeRefused", message: "Choose one of the answers on your phone." }))).toContain("Choose one of the answers on your phone.");
+    // Someone with extra time is still answering: this student is told their own time is up, and nothing about anyone else.
+    now = 45_000;
+    const late = bar(phone(beat(), { type: "escapeAnswered", index: 7, answer: { choice: 1 } }), "Jupiter");
+    expect(late).toContain("Your time for this question is up.");
+    expect(late).not.toMatch(/extra time|You can change it/);
+    expect(bar(phone(beat({ closesAt: 58_000 })))).toContain("The whole class is answering this one.");
   });
 });
 
