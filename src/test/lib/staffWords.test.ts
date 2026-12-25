@@ -69,7 +69,7 @@ describe("the words only staff read", () => {
     expect([...new Set(missing)]).toEqual([]);
   });
 
-  it.each(["lib/hunt", "components/crew", "lib/take", "lib/combat", "lib/build", "lib/howSure", "lib/raceFinish", "lib/tileBoard"])("knows every sentence %s puts on the classroom screen", (game) => {
+  it.each(["lib/hunt", "components/crew", "lib/take", "lib/combat", "lib/build", "lib/howSure", "lib/raceFinish", "lib/tileBoard", "lib/ownPace"])("knows every sentence %s puts on the classroom screen", (game) => {
     const zh = sayIn("zh");
     // The game's own test lists what it says. Left out: names, the test's own label, and what the server words itself.
     // Also left out: a sentence with fewer than six letters of its own ("{team} win!", "A tie: {teams}!"). say.tsx's

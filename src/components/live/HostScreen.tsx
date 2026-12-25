@@ -80,6 +80,8 @@ import { RaceStream } from "@/components/live/RaceStream";
 import { RaceResults } from "@/components/live/RaceResults";
 import { HowSureCalls, HowSureMountain, HowSureProgress } from "@/components/live/HowSure";
 import { type Climb, type HostVotes, parseClimb, parseHostVotes } from "@/lib/howSure";
+import { OwnFirstList, OwnPaceHost } from "@/components/live/OwnPace";
+import { type OwnFirst, type OwnHost, parseOwnFirst, parseOwnHost } from "@/lib/ownPace";
 
 interface Hosted {
   gameId: string;
@@ -186,7 +188,7 @@ interface Closed extends HostClosed {
 
 const pickFor = (q: { pick?: Pick; qtype?: string }): Pick => q.pick ?? pickOf(q.qtype);
 
-type View = "lobby" | "intro" | "question" | "results" | "podium" | "world" | "tiles" | "race";
+type View = "lobby" | "intro" | "question" | "results" | "podium" | "world" | "tiles" | "race" | "round";
 
 /**
  * The host screen of a live game. A signed-in teacher opens it with their own session; a guest (gap 60) opens it with the host
@@ -270,6 +272,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   // How sure are we?: the mountain, and how many of each team have voted on the open question (never which answer).
   const [climb, setClimb] = useState<Climb | null>(null);
   const [hsVotes, setHsVotes] = useState<HostVotes | null>(null);
+  // Own-pace round: the clock and the anonymous boxes, and the podium's "most right the first time" line.
+  const [own, setOwn] = useState<OwnHost | null>(null);
+  const [ownFirst, setOwnFirst] = useState<OwnFirst[]>([]);
   // Where this game ends (0: with its questions) and the settings the lobby lists.
   const [pacing, setPacing] = useState<Pacing>(NO_PACING);
   const [endsAt, setEndsAt] = useState(0);
@@ -327,6 +332,15 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     if (m.type === "question") setHsVotes(null);
     if (m.howSure && typeof m.howSure === "object") setHsVotes(parseHostVotes(m.howSure));
     switch (m.type) {
+      case "ownStart":
+      case "ownHost": {
+        const o = parseOwnHost(m);
+        if (o) {
+          setOwn(o);
+          setView("round");
+        }
+        break;
+      }
       case "howSureProgress":
         setHsVotes(parseHostVotes(m));
         break;
@@ -369,6 +383,14 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           }
         }
         if (phase === "PODIUM" && m.raceResult) setRaceResult(parseRaceSummary(m.raceResult));
+        if (phase === "ROUND") {
+          const o = parseOwnHost(m.own);
+          if (o) {
+            setOwn(o);
+            setView("round");
+          }
+        }
+        if (phase === "PODIUM") setOwnFirst(parseOwnFirst(m.ownFirst));
         if (phase === "LOBBY") setView("lobby");
         if (phase === "TILES") setView("tiles");
         // Gap 10: a clip holds the pause until the teacher asks the question, so a reconnecting host sees it again.
@@ -547,6 +569,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         break;
       }
       case "podium":
+        setOwnFirst(parseOwnFirst(m.ownFirst));
         if (m.raceResult) setRaceResult(parseRaceSummary(m.raceResult));
         if (m.build) setBuild(parseBuild(m.build));
         if (m.combat) setCombat(parseCombat(m.combat));
@@ -777,7 +800,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                      ended={worldEnded} onEnd={() => send("end")} />
         )}
 
-        {tiles && game && view !== "intro" && view !== "world" && view !== "race" && (
+        {tiles && game && view !== "intro" && view !== "world" && view !== "race" && view !== "round" && (
           <TileBoard view={view} tiles={tiles} question={question} closed={closed}
                      ranked={ranked} band={band} quiet={quiet} locale={me.locale}
                      reportHref={guestKey ? null : "/teacher/games/" + game.gameId} send={send} sound={sound} />
@@ -1096,9 +1119,13 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
+        {view === "round" && own && <OwnPaceHost own={own} serverNow={serverNow} onEnd={endGame} />}
+
         {view === "race" && race && <RaceStream race={race} serverNow={serverNow} onSkip={() => send("next")} />}
 
         {view === "podium" && podium && raceResult && <RaceResults race={raceResult} />}
+
+        {view === "podium" && podium && ownFirst.length > 0 && <OwnFirstList first={ownFirst} />}
 
         {view === "podium" && podium && building && build && (
           <>

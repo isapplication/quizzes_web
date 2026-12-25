@@ -74,6 +74,8 @@ import {
 } from "@/lib/strike";
 import { hasLongWord } from "@/lib/longWords";
 import { parseRacePhone, type RacePhone } from "@/lib/raceFinish";
+import { OwnResultCard, OwnRoundBar, OwnWait } from "@/components/live/OwnPace";
+import { type OwnProgress, type OwnResult, parseOwnProgress, parseOwnResult } from "@/lib/ownPace";
 import { RacePhoneCard } from "@/components/live/RaceResults";
 import { type Say, useSay } from "@/lib/say";
 
@@ -87,6 +89,13 @@ interface Question {
   closesAt: number;
   /** How sure are we?: this question moves a team, so the phone shows the team vote and how sure it is. */
   howSure?: boolean;
+  /** Own-pace round: which showing this is (1, or a return), when it is shown, and this student's own end of the round. */
+  attempt?: number;
+  back?: boolean;
+  showAt?: number;
+  startsAt?: number;
+  endsAt?: number;
+  progress?: unknown;
   /** False in an accuracy game: there is no countdown. */
   timed?: boolean;
   /** Wave 1b: the question's type and how it is answered; missing from an older game server (a quiz question). */
@@ -243,6 +252,8 @@ interface Final {
   build?: unknown;
   /** How sure are we?: where each team finished on the mountain. */
   climb?: unknown;
+  /** Own-pace round: how far this student got and how many they got right the first time. */
+  own?: unknown;
   /** A Combat game: how the class or the teams finished (C2). */
   combat?: unknown;
   /** A collect-and-take game: what this player finished holding (C3). */
@@ -255,7 +266,21 @@ interface Final {
   race?: unknown;
 }
 
-type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world" | "race";
+type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world" | "race" | "own";
+
+/**
+ * Own-pace round: what this phone is on between its questions. The question itself is shown by the ordinary question view,
+ * so every kind of answer works as it does in any game; {@code pending} is the next question, waiting for its pause to end.
+ */
+interface OwnPhone {
+  screen: "countdown" | "checking" | "result" | "timeUp" | "done" | "gap";
+  startsAt: number;
+  endsAt: number;
+  progress: OwnProgress | null;
+  result: OwnResult | null;
+  pending: Question | null;
+  closing: boolean;
+}
 
 /**
  * A student's device in a live game. The question and options come from the server without the key;
@@ -313,6 +338,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [intro, setIntro] = useState<{ index: number; total: number; startsAt: number | null; clip: boolean } | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
+  const [own, setOwn] = useState<OwnPhone | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [final, setFinal] = useState<Final | null>(null);
   // Race finish: this player's boats while the race runs, and the same with the place (where shown) at the end.
@@ -490,7 +516,65 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       setHintSentOption(c?.hint && c.hint.sent !== null ? { index: c.hint.index, option: c.hint.sent } : null);
       setCrewReveal(c ? c.reveal : null);
     };
+    // Own-pace round: a question for this student only, shown once its pause is over (the effect below opens it).
+    const ownQuestion = (raw: Record<string, unknown>): Question => ({
+      ...(raw as unknown as Question), openedAt: Number(raw.showAt ?? 0), closesAt: Number(raw.endsAt ?? 0), timed: false,
+    });
+    const ownIn = (o: Record<string, unknown>) => {
+      const state = String(o.state ?? "");
+      const progress = parseOwnProgress(o.progress);
+      const base = { startsAt: Number(o.startsAt ?? 0), endsAt: Number(o.endsAt ?? 0), progress, result: null, pending: null, closing: false };
+      if (state === "question" && o.question && typeof o.question === "object") {
+        const q = ownQuestion(o.question as Record<string, unknown>);
+        setOwn({ ...base, screen: "gap", pending: q, endsAt: q.endsAt ?? base.endsAt, startsAt: Number(q.startsAt ?? 0) });
+      } else {
+        setOwn({ ...base, screen: state === "done" ? "done" : state === "timeUp" ? "timeUp" : "countdown" });
+      }
+      setView("own");
+    };
     switch (m.type) {
+      case "ownStart":
+        setOwn({ screen: "countdown", startsAt: Number(m.startsAt ?? 0), endsAt: Number(m.endsAt ?? 0), progress: null, result: null, pending: null, closing: false });
+        setRunning(true);
+        setView("own");
+        break;
+      case "ownQuestion": {
+        const q = ownQuestion(m as Record<string, unknown>);
+        setOwn((o) => ({ screen: "gap", startsAt: Number(q.startsAt ?? o?.startsAt ?? 0), endsAt: q.endsAt ?? o?.endsAt ?? 0,
+          progress: parseOwnProgress(m.progress), result: o?.result ?? null, pending: q, closing: o?.closing ?? false }));
+        break;
+      }
+      case "ownResult": {
+        const r = parseOwnResult(m as Record<string, unknown>);
+        const next = m.next && typeof m.next === "object" ? ownQuestion(m.next as Record<string, unknown>) : null;
+        setOwn((o) => ({ screen: "result", startsAt: o?.startsAt ?? 0,
+          endsAt: next?.endsAt ?? o?.endsAt ?? 0, progress: r.progress, result: r, pending: next, closing: o?.closing ?? false }));
+        if (r.progress) setScore(r.progress.points);
+        sound(r.correct ? "correct" : "wrong");
+        if (!compact) buzz(r.correct ? 60 : [40, 60, 40]);
+        setMessage(null);
+        setView("own");
+        break;
+      }
+      case "ownClosing":
+        setOwn((o) => (o ? { ...o, closing: true } : o));
+        break;
+      case "ownTimeUp":
+        setOwn((o) => ({ screen: "timeUp", startsAt: o?.startsAt ?? 0, endsAt: o?.endsAt ?? 0, progress: parseOwnProgress(m.progress) ?? o?.progress ?? null,
+          result: o?.result ?? null, pending: null, closing: true }));
+        setView("own");
+        break;
+      case "ownDone":
+        setOwn((o) => (o ? { ...o, screen: "done", progress: parseOwnProgress(m.progress) ?? o.progress } : o));
+        setView("own");
+        break;
+      case "ownRefused":
+        // The answer was not taken (it did not fit, or the question had moved on): back to the question to try again.
+        setMessage(String(m.message ?? ""));
+        setOwn((o) => (o && o.screen === "checking" ? { ...o, screen: "gap" } : o));
+        setView((v) => (v === "own" && shownQuestion.current ? "question" : v));
+        setSent(null);
+        break;
       case "joined": {
         const resume = resumeAfterJoin(m as Record<string, unknown>);
         setRunning(resume.running);
@@ -521,7 +605,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setHuntReveal(null);
         setHideTimer(m.hideTimer === true);
         setReaction(typeof m.reaction === "number" ? m.reaction : null);
-        if (m.votes && !(m.votes as VoteRound).voted) {
+        if (m.own && typeof m.own === "object") {
+          // Rejoined or joined late during an Own-pace round: this student's own question, wherever they are in it.
+          ownIn(m.own as Record<string, unknown>);
+        } else if (m.votes && !(m.votes as VoteRound).voted) {
           // Rejoined during a brainstorm's votes round.
           setQuestion(m.question as unknown as Question);
           shownQuestion.current = m.question as unknown as Question;
@@ -911,6 +998,28 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     };
   }, [url, pin, ticket, onMessage]);
 
+  // Own-pace round: the next question opens when its pause is over, on the game server's clock.
+  const ownPending = own?.pending ?? null;
+  useEffect(() => {
+    if (!ownPending) return;
+    const open = () => {
+      setQuestion(ownPending);
+      shownQuestion.current = ownPending;
+      setSent(null);
+      setRefused(null);
+      setTalking(false);
+      setView("question");
+      setOwn((o) => (o && o.pending === ownPending ? { ...o, pending: null, screen: "gap", closing: false } : o));
+    };
+    const wait = (ownPending.showAt ?? 0) - serverNow();
+    if (wait <= 0) {
+      open();
+      return;
+    }
+    const id = window.setTimeout(open, wait);
+    return () => window.clearTimeout(id);
+  }, [ownPending, serverNow]);
+
   // Each player's own sounds: joining, their answer's result, and how they finished.
   useEffect(() => {
     if (view === "lobby") sound("joined");
@@ -933,8 +1042,25 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     setSent(shown);
     setMessage(null);
     sentText.current = shown.text;
+    if (own) {
+      // Own-pace round: the answer names the showing it is for, and the result comes back with the next question.
+      live.current?.send({ type: "ownAnswer", index: question.index, attempt: question.attempt ?? 1, ...given });
+      setOwn({ ...own, screen: "checking" });
+      setView("own");
+      return;
+    }
     live.current?.send({ type: "answer", index: question.index, ...given });
     setView("answered");
+  }
+
+  /** Own-pace round: gives up this showing for now; it comes back after a few others. */
+  function passForNow() {
+    if (!question || !own || sent !== null) return;
+    sound("tap");
+    setSent({ shape: null, text: "" });
+    live.current?.send({ type: "ownPass", index: question.index, attempt: question.attempt ?? 1 });
+    setOwn({ ...own, screen: "checking" });
+    setView("own");
   }
 
   /** How sure are we?: this player's vote for the team's answer. They may change it until the team locks. */
@@ -1220,8 +1346,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {view === "intro" && intro && <IntroCountdown intro={intro} serverNow={serverNow} tick={() => sound("tick")} />}
         {view === "question" && question && (
           <>
+            {own && <OwnRoundBar endsAt={question.endsAt ?? own.endsAt} progress={own.progress ?? parseOwnProgress(question.progress)}
+                                 back={question.back === true} closing={own.closing} serverNow={serverNow} />}
             <div className="gl-row" style={{ justifyContent: "space-between" }}>
-              <span className="gl-pill">{t("nOfTotal", { n: String(question.index + 1), total: String(question.total) })}</span>
+              {!own && <span className="gl-pill">{t("nOfTotal", { n: String(question.index + 1), total: String(question.total) })}</span>}
               {question.timed !== false && !talking && !hideTimer && (
                 <GameTimer band={band} openedAt={question.talkEndsAt ?? question.openedAt} closesAt={question.closesAt} serverNow={serverNow} />
               )}
@@ -1358,7 +1486,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <BlanksForm key={"blanks" + question.index} variant="game" sentence={question.text} blanks={question.blanks}
                           onSubmit={(blanks) => send({ answer: { blanks } }, { shape: null, text: blanks.map((b) => b || "—").join(" · ") })} />
             )}
+            {own && (
+              <button type="button" className="gl-quiet op-pass" onClick={passForNow}>{say("Pass for now")}</button>
+            )}
           </>
+        )}
+        {view === "own" && own && (
+          own.screen === "result" && own.result ? <OwnResultCard result={own.result} />
+            : own.screen === "countdown" || own.screen === "gap" ? <OwnWait kind="countdown" startsAt={own.startsAt} progress={own.progress} serverNow={serverNow} />
+            : own.screen === "timeUp" || own.screen === "done" ? <OwnWait kind={own.screen} startsAt={own.startsAt} progress={own.progress} serverNow={serverNow} />
+            : <OwnWait kind="checking" startsAt={own.startsAt} progress={own.progress} serverNow={serverNow} />
         )}
         {view === "slide" && question && (
           <div className="gl-center gl-in">

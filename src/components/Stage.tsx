@@ -227,7 +227,7 @@ export function TeamBadge({ team, name, big = false }: { team: number; name?: st
 /** The team-talk pauses a teacher can choose (seconds; 0 is none). */
 export const TEAM_TALK_SECONDS = [0, 5, 10, 15];
 
-export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "TILE_BOARD" | "HOW_SURE" | "BUILD" | "RELAY" | "EXPLORE"
+export type GameModeValue = "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "TILE_BOARD" | "HOW_SURE" | "OWN_PACE" | "BUILD" | "RELAY" | "EXPLORE"
   | "MONSTER_BRAWL" | "LASER_TAG" | "CHEST_QUEST" | "CODE_BREAKER" | "GEM_RUSH" | "FOSSIL_HUNT" | "STRIKE_SHIELD" | "TRUST_NO_ONE";
 
 /**
@@ -300,6 +300,11 @@ export const GAME_MODES: { value: GameModeValue; label: string; trains: string; 
     value: "HOW_SURE", label: "How sure are we?", trains: "Judging how sure you are, as a team", time: "10–25 min", players: "2–6 teams, 4–200 players",
     text: "Teams talk each question over, vote on one answer and say how sure they are: Maybe, Yes or Totally. "
       + "A sure and right team climbs furthest; a sure and wrong team slips back. Best for grades 6 to 12.",
+  },
+  {
+    value: "OWN_PACE", label: "Own-pace round", trains: "Practice at your own speed", time: "2–10 min", players: "1–200 players",
+    text: "Everyone goes through the quiz at their own speed against one class clock. A question missed or passed comes back after a few others, "
+      + "for half the points. Use it for revision, when the class knows different things.",
   },
   {
     value: "BUILD", label: "Build Together", trains: "Teamwork and talking it through", time: "10–20 min",

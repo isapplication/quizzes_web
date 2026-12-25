@@ -17,7 +17,7 @@ import { QTYPES, type QType } from "./questionTypes";
 
 /** A way to host a live game that needs no consent. {@code mode} is the server's own GameMode name (libs/scoring/GameMode.java). */
 export interface LiveMode {
-  mode: "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "TILE_BOARD" | "HOW_SURE" | "BUILD" | "RELAY" | "EXPLORE";
+  mode: "CLASSIC" | "TEAM" | "ACCURACY" | "LECTURE" | "UNPLUGGED" | "TILE_BOARD" | "HOW_SURE" | "OWN_PACE" | "BUILD" | "RELAY" | "EXPLORE";
   name: string;
   /** What it trains, as a teacher would say it. */
   trains: string;
@@ -60,6 +60,10 @@ export const LIVE_MODES: LiveMode[] = [
   {
     mode: "HOW_SURE", name: "How sure are we?", trains: "Judging how sure you are", meta: "Grades 6–12",
     text: "Teams talk, vote and say how sure they are: Maybe, Yes or Totally. A sure and right team climbs furthest, and a sure and wrong team slips back.",
+  },
+  {
+    mode: "OWN_PACE", name: "Own-pace round", trains: "Practice at your own speed", meta: "2 to 10 minutes",
+    text: "Everyone goes through the quiz at their own speed against one class clock. A question missed or passed comes back after a few others, for half the points.",
   },
   {
     mode: "BUILD", name: "Build Together", trains: "Contributing", meta: "One class goal",

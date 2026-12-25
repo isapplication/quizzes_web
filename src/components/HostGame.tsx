@@ -19,6 +19,7 @@ import { SPARK, isSpark } from "@/lib/spark";
 import { DEFAULT_TILES, fairBoard, TILE_SIZES } from "@/lib/tileBoard";
 import { raceAllowed } from "@/lib/raceFinish";
 import { DEFAULT_SUMMIT, DEFAULT_TALK, movingText, SUMMITS, TALK_SECONDS } from "@/lib/howSure";
+import { DEFAULT_ROUND_MINUTES, estimateText, MIN_ROUND_QUESTIONS, ROUND_MINUTES, tooFewQuestions } from "@/lib/ownPace";
 import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
 import { MONSTERS, type MonsterKind, TOUGHNESS, type ToughnessLevel } from "@/lib/combat";
 import { Clock, Copy, Check, Users } from "lucide-react";
@@ -73,6 +74,10 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
   const tileBoard = mode === "TILE_BOARD";
   // How sure are we?: teams on phones climb by how sure they were; it sets its own talk time, and ends at the summit.
   const howSure = mode === "HOW_SURE";
+  // Own-pace round: everyone goes at their own speed against one clock; it sets its own end, returns and points.
+  const ownPace = mode === "OWN_PACE";
+  const [roundMinutes, setRoundMinutes] = useState<number>(DEFAULT_ROUND_MINUTES);
+  const [ownSame, setOwnSame] = useState(false);
   const [hsTalk, setHsTalk] = useState<number>(DEFAULT_TALK);
   const [hsSummit, setHsSummit] = useState<number>(DEFAULT_SUMMIT);
   const [tileCount, setTileCount] = useState<number>(DEFAULT_TILES);
@@ -193,21 +198,22 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
           teamDevices: teamMode && !tileBoard ? (relay || combat || howSure ? "EACH" : teamDevices) : null, teamTalkSeconds: teamMode && !tileBoard && !howSure ? talk : null,
           // Only names the teacher changed are sent; untouched teams keep the built-in names on the server.
           teamNames: teamMode && teamNames.some((n) => n !== undefined) ? shownNames : null,
-          mode, teamCount: teamMode ? teams : null, lookGrade: look, skin: skin || null, shuffle,
+          mode, teamCount: teamMode ? teams : null, lookGrade: look, skin: skin || null, shuffle: shuffle && !ownPace,
           buildGoal: building ? buildGoal : null, buildTheme: building ? buildTheme : null,
           worldMap: exploring ? worldMap : null,
           tiles: tileBoard ? { count: tileCount, steal: tileSteal, cover: tileCover } : null,
           howSure: howSure ? { talkSeconds: hsTalk, summit: hsSummit } : null,
+          ownSameOrder: ownPace && ownSame ? true : null,
           monster: brawling ? monster : null, toughness: brawling ? toughness : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           powerUps: canBoost && !confidenceGame && !confidence && powerUps,
           raceFinish: raceAllowed(mode) && race ? true : null,
           // Build Together has the class goal in place of a score goal (B13). A Tile Board ends with its last tile.
-          endAfterMinutes: tileBoard || howSure ? null : orOff(endMinutes), scoreGoal: building || tileBoard || howSure ? null : orOff(scoreGoal),
-          mastery: !tileBoard && !howSure && mastery,
+          endAfterMinutes: ownPace ? roundMinutes : tileBoard || howSure ? null : orOff(endMinutes), scoreGoal: building || tileBoard || howSure || ownPace ? null : orOff(scoreGoal),
+          mastery: !tileBoard && !howSure && !ownPace && mastery,
           // Nobody joins an Unplugged game on a device, so its player settings are left as they are.
           lateJoin: unplugged ? null : lateJoin, showCorrect: unplugged ? null : picking || showCorrect,
-          wrongPenaltySeconds: unplugged ? null : wrongPenalty,
+          wrongPenaltySeconds: unplugged ? null : ownPace ? 0 : wrongPenalty,
           bannedCharacters: unplugged || banned.length === 0 ? null : banned,
           // A shared team device plays as its team, so it is not asked for personal details.
           link: unplugged || shared || !(linkGrade || linkCourse.trim() || requireLink) ? null
@@ -386,6 +392,27 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
             <p className="muted">{say("Teams start on step 2. Confidence and power-ups are off: how sure the team is takes their place.")}</p>
           </fieldset>
         )}
+        {ownPace && (
+          <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+            <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("The round")}</legend>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }} role="radiogroup" aria-label={say("How long the round lasts")}>
+              {ROUND_MINUTES.map((m) => (
+                <button key={m} type="button" role="radio" aria-checked={roundMinutes === m} className={roundMinutes === m ? "btn" : "btn btn-light"}
+                        style={{ minHeight: 44, minWidth: 44 }} onClick={() => setRoundMinutes(m)}>{say("{n} minutes", { n: m })}</button>
+              ))}
+            </div>
+            <label className="check">
+              <input type="checkbox" checked={ownSame} onChange={(e) => setOwnSame(e.target.checked)} />
+              <span>{say("Same order for everyone")}{" "}<span className="muted">{say("(off: each student starts in their own order)")}</span></span>
+            </label>
+            <span className="muted" role="status">{estimateText(playable, roundMinutes, say)}</span>
+            {playable < MIN_ROUND_QUESTIONS && <span className="muted" role="alert">{say("An own-pace round needs at least 4 questions with a right answer.")}</span>}
+            {playable >= MIN_ROUND_QUESTIONS && tooFewQuestions(playable, roundMinutes) && (
+              <span className="muted" role="status">{say("A quick student could run out of questions. Add more questions or choose fewer minutes.")}</span>
+            )}
+            <p className="muted">{say("A question missed or passed comes back after three others, for half the points. Confidence, power-ups, teams and the wrong-answer pause are off.")}</p>
+          </fieldset>
+        )}
         {tileBoard && (
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
             <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("Tiles")}</legend>
@@ -482,17 +509,19 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
           </span>
         </div>
       )}
-      <label className="check">
-        <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
-        <span>{say("Shuffle questions and answers")}{" "}<span className="muted">{say("(the same order for every player)")}</span></span>
-      </label>
+      {!ownPace && (
+        <label className="check">
+          <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
+          <span>{say("Shuffle questions and answers")}{" "}<span className="muted">{say("(the same order for every player)")}</span></span>
+        </label>
+      )}
       {!unplugged && (
         <label className="check">
           <input type="checkbox" checked={hideNames} onChange={(e) => setHideNames(e.target.checked)} />
           <span>{say("Hide student names on the class screen")}{" "}<span className="muted">{say("(players show as Player 1, Player 2… on the lobby, leaderboard and podium; phones and reports keep real names; you can switch it during the game)")}</span></span>
         </label>
       )}
-      {!tileBoard && !howSure && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
+      {!tileBoard && !howSure && !ownPace && <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
         <legend style={{ fontWeight: 600, marginBottom: 6 }}>{say("When does the game end?")}</legend>
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <button type="button" className="btn btn-light" aria-pressed={isSpark({ endMinutes, shuffle, lateJoin })}
@@ -538,14 +567,14 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
               <span>{say("Prize wheel at the end")}{" "}<span className="muted">{say("(signed-in students with a yes on file spin on their own device; off: they open a pack instead, with the same chances)")}</span></span>
             </label>
           )}
-          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          {!ownPace && <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             <label htmlFor="wrong-penalty">{say("Pause after a wrong answer")}</label>
             <select id="wrong-penalty" value={wrongPenalty} onChange={(e) => setWrongPenalty(Number(e.target.value))}
                     aria-describedby="wrong-penalty-hint">
               {WRONG_PENALTY_SECONDS.map((s) => <option key={s} value={s}>{s === 0 ? say("None") : say("{s} seconds", { s })}</option>)}
             </select>
             <span id="wrong-penalty-hint" className="muted">{say("A player who was wrong waits this long before they can answer the next question.")}</span>
-          </div>
+          </div>}
           {!shared && (
             <details>
               <summary>{say("Grade, course and your school's link")}{(linkGrade || linkCourse.trim() || requireLink) && <>{" "}{say("· on")}</>}</summary>
