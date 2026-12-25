@@ -254,6 +254,7 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
 /** The note of a running game, from the mode the server names (an unknown one reads as Classic) and its Confidence option. */
 export function howToPlayGame(mode: string, confidence: boolean, payoff?: string | null): HowTo {
   if (mode === "OWN_PACE" && payoff === "PICTURE") return PICTURE_REVEAL_HOW;
+  if (mode === "OWN_PACE" && payoff === "ESCAPE") return CLASS_ESCAPE_HOW;
   if (confidence && mode === "CLASSIC") return HOW_TO_PLAY.CONFIDENCE;
   return mode in HOW_TO_PLAY ? HOW_TO_PLAY[mode as ModeChoice] : HOW_TO_PLAY.CLASSIC;
 }
@@ -487,6 +488,7 @@ export function arcadeScenes(game: Exclude<Game, "NONE">, breakEvery: number): S
 /** The demo of a running game, from the mode the server names (an unknown one reads as Classic) and its Confidence option. */
 export function demoScenesOfGame(mode: string, confidence: boolean, payoff?: string | null): Scene[] {
   if (mode === "OWN_PACE" && payoff === "PICTURE") return pictureRevealScenes();
+  if (mode === "OWN_PACE" && payoff === "ESCAPE") return classEscapeScenes();
   if (confidence && mode === "CLASSIC") return demoScenes("CONFIDENCE");
   return demoScenes(mode in HOW_TO_PLAY ? (mode as ModeChoice) : "CLASSIC");
 }
@@ -600,6 +602,52 @@ export function pictureRevealScenes(): Scene[] {
       student: "Sees their brushes, opens the canvas and paints a covered piece: by tapping it, or by choosing its number from the list." },
     end: { teacher: "The pieces lift again in the order they were painted, then the picture and its question fill the screen. The report shows who painted what.",
       student: "Sees one line about their own part, such as how many pieces they painted. There are no places." },
+  };
+  return demoScenes("OWN_PACE").map((s) => ({ ...s, ...changes[s.kind] }));
+}
+
+/**
+ * Class escape (class-escape-design.md): the other payoff on an Own-pace round. Like Picture reveal it is an option, not
+ * a mode, so it has its own note, demo and help here, and its own card with a self-test on "Every way to play".
+ */
+export const CLASS_ESCAPE_HOW: HowTo = {
+  teacher: [
+    "On the Own-pace round, switch on Make it a class escape. Choose 2 or 3 legs and 3, 5 or 10 minutes. You need 6 questions with a right answer for 2 legs and 7 for 3.",
+    JOIN + " Keep that screen where everyone can see it: the journey is on it.",
+    "Press Start. Students answer at their own speed, and every third right answer moves the caravan a step. At an oasis say “look up”: the round pauses and one question opens for everyone, on your screen and on their devices, for 30 seconds.",
+    "Press +1 minute, twice at most, if the class is close: the storm falls back a little too. At the end read the three awards out. Press Show points only if you want them on the screen.",
+  ],
+  students: "Answer your own questions at your own speed. Every 3 right answers from anyone in the class push everyone one step forward. At each oasis the whole "
+    + "class answers the same question: if half of the answers are right it opens, and a second try always opens it. A wrong answer never costs the class anything.",
+  tip: "Choose it for revision the class has met before, with questions that are quick to read. The shared question is the moment to talk: ask why before the next leg.",
+};
+
+export const CLASS_ESCAPE_HELP = {
+  title: "Class escape",
+  summary: "A payoff you can switch on for an Own-pace round. The class is one caravan crossing a desert ahead of a sandstorm: right answers push it forward, and at "
+    + "each oasis the whole class answers one question together.",
+  points: [
+    "The route is laid out for the students who are there when you press Start, and it never changes after that.",
+    "The storm only follows the clock. If it passes the caravan the game goes on, and nobody loses.",
+    "The clock stands still while the class answers a shared question, and every student's own question is kept for them.",
+    "The class screen names nobody until the three awards at the end: Knew the most, Pushed the hardest and Kept going. Places are off unless you switch them on.",
+    "The journey is also written in words, so it does not depend on seeing the picture or the movement.",
+    "Your report shows each shared question, what to teach again and who landed the pushes. A push is never a mark.",
+    "Nothing is bought, bet, random or lost, so it needs no consent. Best for grades 2 to 8.",
+  ],
+};
+
+/** The four moments of an Own-pace round with a class escape: the round's own, with the journey in each. */
+export function classEscapeScenes(): Scene[] {
+  const changes: Partial<Record<SceneKind, Partial<Scene>>> = {
+    join: { teacher: "Your screen shows the Game PIN and who has joined. The route is laid out for this class when you press Start.",
+      student: "Types the Game PIN and a name, and waits for the 3-2-1." },
+    question: { title: "The caravan sets off", teacher: "Your screen shows the caravan, the oases, the storm behind and the clock. You see counts, never names or questions.",
+      student: "Answers their own questions. One line says how far the caravan is, and the phone says so when their answer lands a push." },
+    result: { title: "Everyone looks up", teacher: "At an oasis the clock and the storm stop. The shared question fills your screen for 30 seconds, with how many have answered. Then it shows if the oasis opened.",
+      student: "Sees “Look up!”, then the same question on their own device. Afterwards their own question is back." },
+    end: { teacher: "Your screen shows how far the class got and three awards to read out. Press Show points if you want the podium. The report says what to teach again.",
+      student: "Sees how the class did and their own part: questions, pushes and any award." },
   };
   return demoScenes("OWN_PACE").map((s) => ({ ...s, ...changes[s.kind] }));
 }

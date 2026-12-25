@@ -96,8 +96,9 @@ export function OwnFirstList({ first }: { first: OwnFirst[] }) {
 }
 
 /** A phone's strip above the question: the clock, how far through, and that a missed one comes back. */
-export function OwnRoundBar({ endsAt, progress, back, closing, serverNow }: {
-  endsAt: number; progress: OwnProgress | null; back: boolean; closing: boolean; serverNow: () => number;
+/** {@code through}: a class escape stopped the clock because the class got through, so the bar must not say the time ran out. */
+export function OwnRoundBar({ endsAt, progress, back, closing, serverNow, through = false }: {
+  endsAt: number; progress: OwnProgress | null; back: boolean; closing: boolean; serverNow: () => number; through?: boolean;
 }) {
   const say = useSay();
   const now = useNow(serverNow, 1000);
@@ -105,16 +106,16 @@ export function OwnRoundBar({ endsAt, progress, back, closing, serverNow }: {
   return (
     <div className="op-round">
       {left > 0 ? <span className="gl-pill" role="timer" aria-label={say("Round ends in {time}", { time: clock(left) })}>{clock(left)}</span>
-        : <span className="gl-pill">{say("Time is up")}</span>}
+        : <span className="gl-pill">{through ? say("We got through!") : say("Time is up")}</span>}
       {progress && <span className="gl-pill">{reachedText(progress, say)}</span>}
       {back && <span className="gl-pill op-back">↻ {say("Second look: half the points")}</span>}
-      {closing && left <= 0 && <p className="gl-sub" role="status" style={{ flex: "1 1 100%", margin: 0 }}>{say("Time is up. Finish this question.")}</p>}
+      {closing && left <= 0 && <p className="gl-sub" role="status" style={{ flex: "1 1 100%", margin: 0 }}>{through ? say("Finish this question: it still counts.") : say("Time is up. Finish this question.")}</p>}
     </div>
   );
 }
 
 /** What a phone shows between questions: how that one went, the right answer after a miss, and where it stands. */
-export function OwnResultCard({ result }: { result: OwnResult }) {
+export function OwnResultCard({ result, through = false }: { result: OwnResult; through?: boolean }) {
   const say = useSay();
   return (
     <div className="gl-center gl-in">
@@ -128,7 +129,7 @@ export function OwnResultCard({ result }: { result: OwnResult }) {
       </div>
       {result.finished || result.timeUp ? (
         <>
-          <div className="gl-big" role="status">{result.finished ? say("You finished every question!") : say("Time is up!")}</div>
+          <div className="gl-big" role="status">{result.finished ? say("You finished every question!") : through ? say("We got through!") : say("Time is up!")}</div>
           <div className="gl-sub">{say("Waiting for the class")}<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></div>
         </>
       ) : <div className="gl-sub">{say("Next question in a moment")}<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></div>}

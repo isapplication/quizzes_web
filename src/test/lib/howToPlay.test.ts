@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES } from "../../lib/arcade";
 import { CONFIDENCE_PRESET } from "../../lib/confidencePreset";
-import { arcadeHowTo, HOW_TO_PLAY, howToPlayGame, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP } from "../../lib/howToPlay";
+import { arcadeHowTo, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, HOW_TO_PLAY, howToPlayGame, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP } from "../../lib/howToPlay";
 import { PRESENTATION_PRESET } from "../../lib/presentationPreset";
 import { raceAllowed } from "../../lib/raceFinish";
 
@@ -106,6 +106,21 @@ describe("the newest ways to play each carry their own how-to-play", () => {
     expect(page).toContain("PICTURE_REVEAL_HELP.summary");
     expect(page).toContain("how={PICTURE_REVEAL_HOW} scenes={pictureRevealScenes()}");
     expect(page).toContain("tryPicture()");
+  });
+
+  it("gives Class escape a note, a demo, help and a self-test that can finish", () => {
+    expect(Object.keys(HOW_TO_PLAY)).not.toContain("ESCAPE");
+    expect(CLASS_ESCAPE_HOW.teacher).toHaveLength(4);
+    expect(CLASS_ESCAPE_HOW.tip.length).toBeGreaterThan(20);
+    // What a teacher must know before switching it on.
+    expect(CLASS_ESCAPE_HELP.points.join(" ")).toMatch(/nobody loses/);
+    expect(CLASS_ESCAPE_HELP.points.join(" ")).toMatch(/needs no consent/);
+    expect(CLASS_ESCAPE_HELP.points.join(" ")).toMatch(/also written in words/);
+    expect(classEscapeScenes()).toHaveLength(4);
+    expect(howToPlayGame("OWN_PACE", false, "ESCAPE")).toBe(CLASS_ESCAPE_HOW);
+    expect(page).toContain("CLASS_ESCAPE_HELP.summary");
+    expect(page).toContain("selfTestLegs(chosen.playableCount)");
+    expect(page).toContain("choose a longer quiz above to test this");
   });
 
   it("gives Race finish help of its own, since an ending is not a mode", () => {

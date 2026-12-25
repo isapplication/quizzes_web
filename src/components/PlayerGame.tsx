@@ -76,6 +76,8 @@ import { hasLongWord } from "@/lib/longWords";
 import { parseRacePhone, type RacePhone } from "@/lib/raceFinish";
 import { OwnResultCard, OwnRoundBar, OwnWait } from "@/components/live/OwnPace";
 import { PictureAward, PicturePhoneBar, PictureVotePhone } from "@/components/live/PictureReveal";
+import { EscapeBeatBar, EscapeFinal, EscapePush, EscapeStep, EscapeStop, EscapeThrough } from "@/components/live/ClassEscape";
+import { answerWords, escapeAfter, type EscapePhone, parseEnding, parseMine, stageOf } from "@/lib/classEscape";
 import { paintNoteText, parseAward, parseReveal as parsePictureReveal, phoneAfter, type PicturePhone } from "@/lib/pictureReveal";
 import { type OwnProgress, type OwnResult, parseOwnProgress, parseOwnResult } from "@/lib/ownPace";
 import { RacePhoneCard } from "@/components/live/RaceResults";
@@ -251,6 +253,9 @@ interface Final {
   /** Picture reveal: the picture the class painted, and this student's own award. Neither has a place in it. */
   reveal?: unknown;
   award?: unknown;
+  /** Class escape: how the class's journey ended, and this student's own part in it. */
+  escape?: unknown;
+  escapeMine?: unknown;
   /** Wave 1 F4c: false when this player's place isn't shown. */
   rankShown?: boolean;
   /** Build Together: the finished skyline, the class outcome and each team's badge. */
@@ -271,7 +276,7 @@ interface Final {
   race?: unknown;
 }
 
-type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world" | "race" | "own" | "picture";
+type View = "connecting" | "lobby" | "held" | "intro" | "question" | "slide" | "answered" | "result" | "final" | "out" | "world" | "race" | "own" | "picture" | "escape";
 
 /**
  * Own-pace round: what this phone is on between its questions. The question itself is shown by the ordinary question view,
@@ -346,6 +351,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [own, setOwn] = useState<OwnPhone | null>(null);
   /** Picture reveal: this phone's vote, canvas and brushes; null in a game without one. */
   const [picture, setPicture] = useState<PicturePhone | null>(null);
+  // Class escape (the other payoff): the journey line and the class's shared questions. The ref is what a message handler
+  // reads: messages that arrive together must each see what the one before it did.
+  const [escape, setEscape] = useState<EscapePhone | null>(null);
+  const escapeNow = useRef<EscapePhone | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [final, setFinal] = useState<Final | null>(null);
   // Race finish: this player's boats while the race runs, and the same with the place (where shown) at the end.
@@ -458,6 +467,26 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     // Picture reveal: every message that is the picture's is folded into this phone's picture state (lib/pictureReveal.ts).
     setPicture((p) => phoneAfter(p, m as Record<string, unknown>));
     if (m.type === "pictureVote") setView("picture");
+    // Class escape: the same for the journey and its shared questions (lib/classEscape.ts).
+    const atEscape = escapeAfter(escapeNow.current, m as Record<string, unknown>);
+    if (atEscape !== escapeNow.current) {
+      escapeNow.current = atEscape;
+      setEscape(atEscape);
+    }
+    // The class has stopped at an oasis: this student's own question is kept by the game server, so nothing of theirs opens here.
+    const stopIn = () => {
+      setOwn((o) => (o ? { ...o, pending: null, screen: "gap" } : o));
+      setMessage(null);
+      setSent(null);
+      setRefused(null);
+      if (stageOf(escapeNow.current) === "OPEN" && escapeNow.current?.beat) {
+        const q = escapeNow.current.beat.question as unknown as Question;
+        setQuestion(q);
+        setTalking(false);
+        setView("question");
+      } else setView("escape");
+      shownQuestion.current = null;
+    };
     if (m.type === "question") setTeamVote(null);
     if (m.type === "howSure") {
       const v = parseVote(m);
@@ -572,13 +601,40 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
       case "ownTimeUp":
         setOwn((o) => ({ screen: "timeUp", startsAt: o?.startsAt ?? 0, endsAt: o?.endsAt ?? 0, progress: parseOwnProgress(m.progress) ?? o?.progress ?? null,
           result: o?.result ?? null, pending: null, closing: true }));
-        setView("own");
+        if (!stageOf(escapeNow.current)) setView("own");
         break;
       case "ownDone":
         setOwn((o) => (o ? { ...o, screen: "done", progress: parseOwnProgress(m.progress) ?? o.progress } : o));
-        setView("own");
+        if (!stageOf(escapeNow.current)) setView("own");
         break;
+      case "escapeHeld":
+        sound("reveal");
+        stopIn();
+        break;
+      case "escapeBeat":
+      case "escapeBeatResult":
+        if (!atEscape) break;
+        if (m.type === "escapeBeatResult" && atEscape.result?.mine) {
+          if (m.score !== undefined) setScore(Number(m.score));
+          sound(atEscape.result.opens ? "correct" : "tap");
+        }
+        stopIn();
+        break;
+      case "escapeResume":
+        // Everyone's own question comes back as it was, on a clock that stood still.
+        if (m.own && typeof m.own === "object") ownIn(m.own as Record<string, unknown>);
+        break;
+      case "escapeAdded": {
+        // During a shared question the clock is stopped and the new end comes with escapeResume.
+        const until = typeof m.endsAt === "number" ? m.endsAt : null;
+        if (until === null) break;
+        setOwn((o) => (o ? { ...o, endsAt: until, closing: false, pending: o.pending ? { ...o.pending, endsAt: until } : null } : o));
+        setQuestion((q) => (q && q.endsAt !== undefined ? { ...q, endsAt: until } : q));
+        break;
+      }
       case "ownRefused":
+        // Class escape: the class had already stopped at an oasis. The phone shows that, and the question comes back by itself.
+        if (stageOf(escapeNow.current)) break;
         // The answer was not taken (it did not fit, or the question had moved on): back to the question to try again.
         setMessage(String(m.message ?? ""));
         setOwn((o) => (o && o.screen === "checking" ? { ...o, screen: "gap" } : o));
@@ -652,6 +708,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         } else {
           setView(resume.view === "final" ? "final" : "lobby");
         }
+        // A rejoin while the class is stopped at an oasis goes back to it: "Look up!", the shared question with this
+        // student's own answer, or how it went. The game server holds their own question until it resumes.
+        if (stageOf(escapeNow.current)) stopIn();
         // A rejoin while the class votes for its picture goes back to the vote, with this student's own pick.
         if ((m.picture as Record<string, unknown> | undefined)?.state === "vote" && resume.view !== "final") setView("picture");
         if (m.race) {
@@ -942,6 +1001,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         }
         if (m.crew !== undefined) crewIn(m.crew);
         setFinal(m as unknown as Final);
+        // Own-pace round ended by the teacher just after an answer: the next question must not open over the ending.
+        setOwn((o) => (o?.pending ? { ...o, pending: null } : o));
         setRace(parseRacePhone(m.race));
         // The game is over: this tab still shows its podium on a refresh, but a bare /play no longer returns here.
         if (!compact) markFinished(window.sessionStorage);
@@ -1047,9 +1108,17 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     }
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Class escape: the question on screen is the one the whole class answers together, not this student's own.
+  const atBeat = view === "question" && stageOf(escape) === "OPEN";
+  const beatChoice = atBeat && typeof escape?.yours?.choice === "number" ? escape.yours.choice : null;
+
   /** Sends one answer in its contract form: {choice} for one pick, {answer: {...}} for the other kinds. */
   function send(given: { choice: number } | { answer: Record<string, unknown> }, shown: Sent) {
     if (!question || sent !== null) return;
+    if (atBeat) {
+      sendBeat(given);
+      return;
+    }
     sound("tap");
     setSent(shown);
     setMessage(null);
@@ -1063,6 +1132,16 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     }
     live.current?.send({ type: "answer", index: question.index, ...given });
     setView("answered");
+  }
+
+  /** Class escape: the answer to the shared question. It stays open, and may change until the time runs out. */
+  function sendBeat(given: { choice: number } | { answer: Record<string, unknown> }) {
+    if (!escape?.beat) return;
+    sound("tap");
+    setMessage(null);
+    escapeNow.current = escapeAfter(escapeNow.current, { type: "beatSent" });
+    setEscape(escapeNow.current);
+    live.current?.send({ type: "beatAnswer", index: escape.beat.index, ...given });
   }
 
   /** Own-pace round: gives up this showing for now; it comes back after a few others. */
@@ -1358,8 +1437,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {view === "intro" && intro && <IntroCountdown intro={intro} serverNow={serverNow} tick={() => sound("tick")} />}
         {view === "question" && question && (
           <>
-            {own && <OwnRoundBar endsAt={question.endsAt ?? own.endsAt} progress={own.progress ?? parseOwnProgress(question.progress)}
-                                 back={question.back === true} closing={own.closing} serverNow={serverNow} />}
+            {own && !atBeat && <OwnRoundBar endsAt={question.endsAt ?? own.endsAt} progress={own.progress ?? parseOwnProgress(question.progress)}
+                                 back={question.back === true} closing={own.closing} serverNow={serverNow} through={escape?.place.escaped === true} />}
+            {escape && !atBeat && <EscapeStep place={escape.place} />}
+            {escape && atBeat && <EscapeBeatBar phone={escape} answer={answerWords(escape.yours, escape.beat?.question ?? null, say)} />}
             {own && picture?.canvas && (
               <PicturePhoneBar phone={picture} serverNow={serverNow} onPaint={(piece) => live.current?.send({ type: "paint", piece })} />
             )}
@@ -1436,7 +1517,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                             state="crossed" />
                 ) : (
                   <GameTile key={i} index={i} text={compact && !own ? "" : question.heldTexts?.[i] ?? c} picture={compact ? null : question.choiceImages?.[i]}
-                            keyNumber={i + 1} onClick={talking ? undefined : () => send({ choice: i }, { shape: i, text: question.heldTexts?.[i] ?? c })} />
+                            state={beatChoice === i ? "chosen" : undefined} keyNumber={i + 1} onClick={talking ? undefined : () => send({ choice: i }, { shape: i, text: question.heldTexts?.[i] ?? c })} />
                 ))}
               </div>
             )}
@@ -1503,7 +1584,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <BlanksForm key={"blanks" + question.index} variant="game" sentence={question.text} blanks={question.blanks}
                           onSubmit={(blanks) => send({ answer: { blanks } }, { shape: null, text: blanks.map((b) => b || "—").join(" · ") })} />
             )}
-            {own && (
+            {own && !atBeat && (
               <button type="button" className="gl-quiet op-pass" onClick={passForNow}>{say("Pass for now")}</button>
             )}
           </>
@@ -1516,8 +1597,14 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           <PicturePhoneBar phone={picture} serverNow={serverNow} inline={own.screen === "timeUp" || own.screen === "done"}
                            onPaint={(piece) => live.current?.send({ type: "paint", piece })} />
         )}
+        {view === "escape" && escape && <EscapeStop phone={escape} finished={!!own?.progress && own.progress.of > 0 && own.progress.right >= own.progress.of} />}
+        {view === "own" && own && escape && own.screen !== "countdown" && !(escape.place.escaped && own.screen === "timeUp") && <EscapeStep place={escape.place} />}
         {view === "own" && own && (
-          own.screen === "result" && own.result ? <OwnResultCard result={own.result} />
+          own.screen === "result" && own.result ? <>
+            {escape?.landed && <EscapePush />}
+            <OwnResultCard result={own.result} through={escape?.place.escaped === true} />
+          </>
+            : own.screen === "timeUp" && escape?.place.escaped ? <EscapeThrough place={escape.place} />
             : own.screen === "countdown" || own.screen === "gap" ? <OwnWait kind="countdown" startsAt={own.startsAt} progress={own.progress} serverNow={serverNow} />
             : own.screen === "timeUp" || own.screen === "done" ? <OwnWait kind={own.screen} startsAt={own.startsAt} progress={own.progress} serverNow={serverNow} />
             : <OwnWait kind="checking" startsAt={own.startsAt} progress={own.progress} serverNow={serverNow} />
@@ -1677,6 +1764,14 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
             <div className="gl-sub">{say("You finished")}</div>
             {final.award || final.reveal ? (
               <PictureAward award={parseAward(final.award)} reveal={parsePictureReveal(final.reveal)} />
+            ) : final.escape || final.escapeMine ? (
+              <>
+                <EscapeFinal ending={parseEnding(final.escape)} mine={parseMine(final.escapeMine)} stars={final.ranked === false && stars ? final.correct : 0} />
+                {final.ranked !== false && final.rankShown !== false && final.rank > 0 && (
+                  <div className="gl-sub">{placeIn(final.rank, say)} {say("of {players} · {points} · {n} of {total} correct",
+                    { players: final.players, points: pointsText(final.score), n: final.correct, total: final.questions })}</div>
+                )}
+              </>
             ) : finalBuild ? (
               <>
                 <p className="sky-outcome" role="status">{goalOutcome(finalBuild, say)}</p>

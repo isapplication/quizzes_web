@@ -21,6 +21,8 @@ import { parseClimbReport } from "@/lib/howSure";
 import { OwnPaceReport } from "@/components/live/OwnPace";
 import { parseOwnReport } from "@/lib/ownPace";
 import { PictureReport } from "@/components/live/PictureReveal";
+import { EscapeReportView } from "@/components/live/ClassEscape";
+import { parseEscapeReport } from "@/lib/classEscape";
 import { parseRevealReport } from "@/lib/pictureReveal";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
@@ -100,6 +102,7 @@ function GameReport() {
   const climbReport = climbing ? parseClimbReport(report.build) : null;
   const ownReport = report.mode === "OWN_PACE" ? parseOwnReport(report.round) : null;
   const pictureReport = report.mode === "OWN_PACE" ? parseRevealReport(report.round) : null;
+  const escapeReport = report.mode === "OWN_PACE" ? parseEscapeReport(report.round) : null;
   const details = report.details ?? { grades: [], courses: [], keys: [] };
   const hasDetails = details.grades.length > 0 || details.courses.length > 0 || details.keys.length > 0;
 
@@ -165,6 +168,7 @@ function GameReport() {
             </section>
           )}
           {pictureReport && <PictureReport report={pictureReport} />}
+          {escapeReport && <EscapeReportView report={escapeReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
           {ownReport && <OwnPaceReport report={ownReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
           {climbReport && <HowSureReport report={climbReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
           {report.mode === "UNPLUGGED" && report.players[0] && (

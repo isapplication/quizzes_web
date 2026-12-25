@@ -1,0 +1,99 @@
+/*
+ * Class escape (components/live/ClassEscape.tsx): the route with its caravan, oases and storm, the shared question on the
+ * class screen, the phone's journey line and stops, the setup group and the report. Cards, buttons and answer tiles are
+ * the shared ones (game-looks.css, live-solid.css), so every site theme dresses them; this file only lays them out.
+ * Every colour is a theme variable. The route is never the only copy of anything: the journey is written out beside it,
+ * an open oasis carries a tick as well as a fill, and a closed one is dashed.
+ */
+.ce { display: grid; gap: 14px; width: 100%; max-width: 1500px; margin-inline: auto; justify-items: center; }
+.ce p, .ce h1, .ce h2 { margin: 0; }
+.ce :is(.gl-btn, .gl-quiet) { min-height: 44px; }
+.ce-small { font-size: 0.8em; }
+.ce-count { place-items: center; min-height: 40vh; }
+.ce-count b { font-size: clamp(5rem, 22cqi, 14rem); line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* ---------- The route: everything is placed by --at, its share of the way from the start (0 to 1) ---------- */
+.ce-route { width: 100%; --mark: clamp(34px, 7cqi, 96px); padding-block: 6px; padding-inline: calc(var(--mark) / 2); color: var(--stage-ink, var(--text)); }
+.ce-way { position: relative; container-type: inline-size; height: calc(var(--mark) * 1.6 + 2.2rem); --dir: 1; }
+.ce-way:dir(rtl) { --dir: -1; }
+.ce-road, .ce-gone { position: absolute; inset-inline: 0; inset-block-end: 6px; height: 10px; border-radius: 99px; }
+.ce-road { background: color-mix(in oklab, currentColor 28%, transparent); }
+.ce-gone { background: var(--j-act, var(--a1, var(--pc))); transform-origin: left; scale: var(--at) 1; }
+.ce-way:dir(rtl) .ce-gone { transform-origin: right; }
+.ce-mark { position: absolute; inset-inline-start: calc(var(--mark) / -2); inset-block-end: 14px; width: var(--mark); display: grid; justify-items: center; line-height: 1;
+  translate: calc(var(--at) * 100cqi * var(--dir)) 0; }
+.ce-art { display: block; width: 100%; height: auto; max-height: var(--mark); }
+.ce-way:dir(rtl) :is(.ce-caravan, .ce-storm) .ce-art { scale: -1 1; }
+.ce-oasis { inset-block-end: calc(10px + var(--mark) * 0.55); gap: 2px; width: calc(var(--mark) * 0.8); inset-inline-start: calc(var(--mark) * -0.4); }
+.ce-tag { white-space: nowrap; font-weight: 800; font-size: clamp(0.8rem, 1.6cqi, 1.4rem); font-variant-numeric: tabular-nums; padding: 0.1em 0.5em; border-radius: 99px; color: black;
+  background: white; border: 2px dashed color-mix(in oklab, black 55%, transparent); }
+.is-open > .ce-tag { background: color-mix(in oklab, var(--j-act, var(--a1, var(--pc))) 26%, white); border-style: solid; }
+.ce-water { fill: var(--j-act, var(--a1, var(--pc))); }
+.ce-pack { fill: var(--j-act, var(--a1, var(--pc))); }
+.ce-storm { color: var(--a3, currentColor); }
+/* The caravan and the storm glide between steps only for people who have not asked for stillness; without it they are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .ce-caravan { transition: translate 0.9s ease-out; }
+  .ce-storm { transition: translate 1s linear; }
+  .ce-gone { transition: scale 0.9s ease-out; }
+}
+
+/* ---------- The words beside it ---------- */
+.ce-line { font-weight: 800; text-align: center; font-size: clamp(1.05rem, 1.9cqi, 1.9rem); font-variant-numeric: tabular-nums; text-wrap: balance; }
+.ce-news { font-weight: 700; text-align: center; min-height: 1.5em; font-size: clamp(1rem, 1.5cqi, 1.5rem); }
+.ce-news:not(.is-empty):not(.sr-only) { outline: 3px dashed var(--a3, currentColor); outline-offset: 4px; padding: 4px 12px; border-radius: 10px; }
+.ce-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ce-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 14px; border-radius: 99px; font-weight: 800; color: black;
+  background: color-mix(in oklab, var(--j-act, var(--a1, var(--pc))) 26%, white); border: 1px solid color-mix(in oklab, black 30%, transparent);
+  font-size: clamp(1rem, 1.4cqi, 1.4rem); }
+.ce-chip b { font-variant-numeric: tabular-nums; }
+.ce .ce-dots { display: flex; flex-wrap: wrap; justify-content: center; max-width: 60rem; }
+.ce-dots .op-dot { flex: 0 0 34px; }
+
+/* ---------- A stop at an oasis ---------- */
+.gl .ce-look { display: grid; gap: 8px; justify-items: center; padding: 18px 24px; text-align: center; border: 4px solid var(--j-act, var(--a1, var(--pc))); }
+.gl .ce-look.is-shut { border-style: dashed; }
+.ce-look p { font-weight: 700; margin: 0; }
+.ce-look h1 { margin: 0; font-size: clamp(1.8rem, 5cqi, 4.5rem); line-height: 1.1; text-wrap: balance; }
+.ce-beat { display: grid; gap: 12px; width: 100%; }
+.ce-beat-top { justify-content: space-between; }
+.gl .ce-asked { font-size: clamp(1.1rem, 2.2cqi, 2.2rem); }
+.gl :is(.ce-answer, .ce-why) { padding: 14px 18px; text-align: center; font-size: clamp(1.1rem, 2.2cqi, 2rem); overflow-wrap: anywhere; }
+
+/* ---------- The phone ---------- */
+.ce-phone-step { margin: 0; }
+.gl .ce-push { margin: 0; padding: 12px 18px; font-weight: 800; text-align: center; border: 3px solid var(--j-act, var(--a1, var(--pc))); }
+.ce-beat-bar { display: grid; gap: 8px; justify-items: start; }
+.ce-beat-bar p { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.gl .ce-mine { display: grid; gap: 8px; padding: 18px 20px; text-align: center; width: min(100%, 32rem); }
+.ce-mine p { margin: 0; text-wrap: balance; }
+.ce-mine .ce-mine-award { font-weight: 800; font-size: 1.2em; }
+
+/* ---------- The ending ---------- */
+.ce-awards-box { display: grid; gap: 10px; width: 100%; }
+.ce-awards-box h2 { text-align: center; }
+.ce-awards { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.gl .ce-awards > li { display: grid; gap: 6px; justify-items: center; align-content: start; padding: 16px; text-align: center; overflow-wrap: anywhere; }
+.ce-awards > li > b { font-size: clamp(1.2rem, 2.2cqi, 2.2rem); }
+
+/* ---------- Setup (Host a live game) and the report ---------- */
+.ce-setup { display: grid; gap: 10px; }
+.ce-setup > p { margin: 0; }
+.ce-setup input[type="number"] { min-height: 44px; }
+.ce-legs { display: grid; gap: 2px; margin: 0; padding: 0; border: 0; }
+.ce-legs legend { font-weight: 600; margin-block-end: 4px; }
+.ce-setup .check { min-height: 44px; }
+.ce-legs .check { align-items: center; }
+.ce-estimate { display: grid; gap: 2px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-strong, currentColor); }
+.ce-estimate.is-short { border-style: dashed; border-width: 2px; }
+.ce-report { display: grid; gap: 12px; }
+.ce-report :is(p, h3, ul) { margin: 0; }
+.ce-report .ce-strip { justify-content: start; }
+.ce-report .table-scroll { max-width: 100%; }
+.ce-report caption { text-align: start; font-weight: 700; padding-block: 6px; }
+.ce-teach { display: grid; gap: 4px; padding: 12px 14px; border-radius: 8px; border: 2px solid var(--border-strong, currentColor); }
+
+@media (forced-colors: active) {
+  .ce-chip, .ce-tag { border: 1px solid CanvasText; }
+  .ce-road, .ce-gone { border: 1px solid CanvasText; }
+}

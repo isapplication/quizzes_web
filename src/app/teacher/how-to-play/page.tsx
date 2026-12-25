@@ -13,11 +13,12 @@ import { api, ApiError } from "@/lib/api";
 import { allowedGames, GAME_WORDS } from "@/lib/arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP }
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP }
   from "@/lib/howToPlay";
 import { PictureField } from "@/components/PictureField";
 import type { MediaRef } from "@/lib/media";
 import { NEW_SETUP, revealRequest, setupProblem } from "@/lib/pictureReveal";
+import { escapeRequest, NEW_ESCAPE, SELF_TEST_QUESTIONS, selfTestLegs } from "@/lib/classEscape";
 import { useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { serverMode } from "@/lib/presentationPreset";
@@ -111,9 +112,27 @@ function WaysToPlay() {
     }
   }
 
+  /** A class escape for one test student: only as many legs as this quiz can finish, and the longest clock. */
+  async function tryEscape(legs: number) {
+    if (!quizId) return;
+    setStarting("ESCAPE");
+    setError(null);
+    try {
+      const game = await api<{ pin: string }>("/api/v1/live/games", {
+        method: "POST", body: { quizId, mode: "OWN_PACE", confidence: false, teamCount: null, worldMap: null, endAfterMinutes: 10, ranked: false,
+          ...escapeRequest({ ...NEW_ESCAPE, on: true, legs }, true) },
+      });
+      window.location.assign("/teacher/host/" + game.pin + "/test");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
+      setStarting(null);
+    }
+  }
+
   if (!quizzes) return <LoadingState label={say("Loading your quizzes")} />;
   const chosen = quizzes.find((q) => q.quizId === quizId);
   const games = allowedGames(me.school.arcadeGames);
+  const escapeLegs = chosen ? selfTestLegs(chosen.playableCount) : null;
 
   return (
     <div className="stack">
@@ -206,6 +225,27 @@ function WaysToPlay() {
             </div>
           </>
         )}
+      </section>
+
+      <section className="card stack con-stack-sm" aria-labelledby="ending-escape">
+        <h3 id="ending-escape" style={{ margin: 0 }}>{say.known(CLASS_ESCAPE_HELP.title)}</h3>
+        <p style={{ margin: 0 }}>{say.known(CLASS_ESCAPE_HELP.summary)}</p>
+        <ul style={{ margin: 0 }}>{CLASS_ESCAPE_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+        <HowToPlay game={CLASS_ESCAPE_HELP.title} how={CLASS_ESCAPE_HOW} scenes={classEscapeScenes()} />
+        {chosen && (escapeLegs === null ? (
+          <p className="muted" style={{ margin: 0 }}>{say("Questions in this quiz: {n}. One test student can reach the last oasis only with {m} or more, so choose a longer quiz above to test this.",
+            { n: chosen.playableCount, m: SELF_TEST_QUESTIONS })}</p>
+        ) : (
+          <>
+            <p className="muted" style={{ margin: 0 }}>{say("The test has {n} legs and 10 minutes. One test student is enough: every 3 right answers move the caravan, and nearly all of them must be right to reach the last oasis.", { n: escapeLegs })}</p>
+            <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+              <button type="button" className="btn btn-secondary" disabled={starting !== null} onClick={() => void tryEscape(escapeLegs)}>
+                {starting === "ESCAPE" ? say("Starting…") : say("Test it yourself")}
+                <span className="sr-only">{" "}{say("in a {label} game", { label: say.known(CLASS_ESCAPE_HELP.title) })}</span>
+              </button>
+            </div>
+          </>
+        ))}
       </section>
 
       <h2>{say("Rewards and profiles")}</h2>

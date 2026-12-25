@@ -65,7 +65,8 @@ export function QuestionResult({ q, people, who = "players", note, byTeam = fals
   const most = Math.max(1, ...q.counts);
   const label = QTYPE_LABEL[type] ?? ACTIVITY_LABEL[type as string] ?? type;
   return (
-    <li className="card stack" style={{ gap: 8 }}>
+    // Its own number: a question nobody was asked is left out of the list, and the ones after it keep theirs.
+    <li value={q.number} className="card stack" style={{ gap: 8 }}>
       <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <strong><MathText text={q.text} /></strong>
         <span className="row" style={{ gap: 6, flexWrap: "wrap" }}>

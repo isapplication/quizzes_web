@@ -84,6 +84,8 @@ import { OwnFirstList, OwnPaceHost } from "@/components/live/OwnPace";
 import { PictureHost, PictureRevealEnd, PictureVoteHost } from "@/components/live/PictureReveal";
 import { type HostCanvas, type HostVote, parseHostCanvas, parseHostVote, parseReveal, PICTURE_PAYOFF, type Reveal } from "@/lib/pictureReveal";
 import { type OwnFirst, type OwnHost, parseOwnFirst, parseOwnHost } from "@/lib/ownPace";
+import { EscapeEnd, EscapeHost } from "@/components/live/ClassEscape";
+import { type Ending, ESCAPE_PAYOFF, type EscapeAward, type HostEscape, hostEscapeAfter, parseAwards, parseEnding } from "@/lib/classEscape";
 
 interface Hosted {
   gameId: string;
@@ -283,6 +285,16 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const [picChosen, setPicChosen] = useState<number | null>(null);
   const [canvas, setCanvas] = useState<HostCanvas | null>(null);
   const [reveal, setReveal] = useState<Reveal | null>(null);
+  // Class escape (the other payoff): the journey and its shared questions, the ending, and the points once the teacher asks.
+  const [escapeOn, setEscapeOn] = useState(false);
+  const [escape, setEscape] = useState<HostEscape | null>(null);
+  const [ending, setEnding] = useState<Ending | null>(null);
+  const [escapeAwards, setEscapeAwards] = useState<EscapeAward[]>([]);
+  const [escapePoints, setEscapePoints] = useState<{ top: Ranked[]; leaderboard: Ranked[] } | null>(null);
+  // "Show points" is gone once pressed, and the points open below the fold: the focus goes to them.
+  useEffect(() => {
+    if (escapePoints) document.getElementById("escape-points")?.focus();
+  }, [escapePoints]);
   // Where this game ends (0: with its questions) and the settings the lobby lists.
   const [pacing, setPacing] = useState<Pacing>(NO_PACING);
   const [endsAt, setEndsAt] = useState(0);
@@ -339,6 +351,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     if (m.climb) setClimb(parseClimb(m.climb));
     if (m.type === "question") setHsVotes(null);
     if (m.howSure && typeof m.howSure === "object") setHsVotes(parseHostVotes(m.howSure));
+    // Class escape: every message that is the journey's is folded into it (lib/classEscape.ts).
+    setEscape((e) => hostEscapeAfter(e, m as Record<string, unknown>));
     switch (m.type) {
       case "pictureVote":
       case "pictureVotes":
@@ -415,7 +429,14 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           }
         }
         if (phase === "PODIUM" && m.raceResult) setRaceResult(parseRaceSummary(m.raceResult));
-        if (m.payoff !== undefined) setPictureOn(m.payoff === PICTURE_PAYOFF);
+        if (m.payoff !== undefined) {
+          setPictureOn(m.payoff === PICTURE_PAYOFF);
+          setEscapeOn(m.payoff === ESCAPE_PAYOFF);
+        }
+        if (phase === "PODIUM" && m.payoff === ESCAPE_PAYOFF) {
+          setEnding(parseEnding(m.escape));
+          setEscapeAwards(parseAwards(m.awards));
+        }
         if (phase === "ROUND") {
           const o = parseOwnHost(m.own);
           if (o) {
@@ -615,8 +636,13 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         }
         break;
       }
+      case "escapePoints":
+        setEscapePoints({ top: (m.top as Ranked[]) ?? [], leaderboard: (m.leaderboard as Ranked[]) ?? [] });
+        break;
       case "podium":
         setOwnFirst(parseOwnFirst(m.ownFirst));
+        setEnding(parseEnding(m.escape));
+        setEscapeAwards(parseAwards(m.awards));
         if (m.reveal) setReveal(parseReveal(m.reveal));
         if (m.raceResult) setRaceResult(parseRaceSummary(m.raceResult));
         if (m.build) setBuild(parseBuild(m.build));
@@ -899,9 +925,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               {pacing.wrongPenaltySeconds > 0 && <>{" "}{say("· {wrongPenaltySeconds}-second pause after a wrong answer", { wrongPenaltySeconds: pacing.wrongPenaltySeconds })}</>}
               {pacing.mastery && <>{" "}{say("· questions the class gets wrong come back")}</>}
             </p>
-            <HowToPlay game={pictureOn ? "Picture reveal" : confidence && mode === "CLASSIC" ? "Confidence" : GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"}
-                       how={howToPlayGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : null)}
-                       scenes={demoScenesOfGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : null)} folded />
+            <HowToPlay game={pictureOn ? "Picture reveal" : escapeOn ? "Class escape" : confidence && mode === "CLASSIC" ? "Confidence" : GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"}
+                       how={howToPlayGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : escapeOn ? ESCAPE_PAYOFF : null)}
+                       scenes={demoScenesOfGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : escapeOn ? ESCAPE_PAYOFF : null)} folded />
             {building && build && <Skyline build={build} band={band} variant="lobby" />}
             {brawl && <MonsterBrawl brawl={brawl} band={band} variant="lobby" />}
             {tag && <LaserTag tag={tag} band={band} variant="lobby" />}
@@ -1174,13 +1200,16 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         {view === "round" && pictureOn && canvas && (
           <PictureHost canvas={canvas} own={own} serverNow={serverNow} onFinish={() => send("finishPicture")} onEnd={endGame} />
         )}
-        {view === "round" && !pictureOn && own && <OwnPaceHost own={own} serverNow={serverNow} onEnd={endGame} />}
+        {view === "round" && escapeOn && escape && (
+          <EscapeHost escape={escape} own={own} band={band} serverNow={serverNow} onAddMinute={() => send("addMinute")} onEnd={endGame} />
+        )}
+        {view === "round" && !pictureOn && !escapeOn && own && <OwnPaceHost own={own} serverNow={serverNow} onEnd={endGame} />}
 
         {view === "race" && race && <RaceStream race={race} serverNow={serverNow} onSkip={() => send("next")} />}
 
         {view === "podium" && podium && raceResult && <RaceResults race={raceResult} />}
 
-        {view === "podium" && podium && ownFirst.length > 0 && !pictureOn && <OwnFirstList first={ownFirst} />}
+        {view === "podium" && podium && ownFirst.length > 0 && !pictureOn && !escapeOn && <OwnFirstList first={ownFirst} />}
 
         {view === "podium" && podium && building && build && (
           <>
@@ -1218,7 +1247,27 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "podium" && podium && !tiles && !climb && podium.ranked === false && !building && !pictureOn && (
+        {/* A class escape ends on the class's journey and three awards. Places and points show only when the teacher chose them. */}
+        {view === "podium" && podium && escapeOn && (
+          <>
+            {ending?.place.escaped && !quiet && <Confetti band={band} />}
+            {ending ? <EscapeEnd ending={ending} awards={escapeAwards} hideNames={hideNames}
+                                 onShowPoints={podium.ranked === false && !escapePoints ? () => send("showPoints") : null} />
+              : <h1 className="gl-title">{say("The game ended before the journey began.")}</h1>}
+            {(podium.ranked !== false || escapePoints) && (
+              <section className="ce" aria-labelledby="escape-points">
+                <h2 id="escape-points" className="gl-sub" tabIndex={-1}>{say("Points")}</h2>
+                <Podium top={(escapePoints ?? podium).top} grade={look} band={band} nameOf={nameOf} />
+                <Board rows={(escapePoints ?? podium).leaderboard} nameOf={nameOf} />
+              </section>
+            )}
+            <div className="gl-row center">
+              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>{say("See the full report")}</Link>}
+            </div>
+          </>
+        )}
+
+        {view === "podium" && podium && !tiles && !climb && podium.ranked === false && !building && !pictureOn && !escapeOn && (
           <>
             {/* Grade-fit (wave 1, F4c): a game with no places ends with a class celebration. */}
             {mode !== "LECTURE" && !quiet && <Confetti band={band} />}
@@ -1230,7 +1279,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "podium" && podium && !tiles && !climb && podium.ranked !== false && (
+        {view === "podium" && podium && !tiles && !climb && podium.ranked !== false && !escapeOn && (
           <>
             {!quiet && <Confetti band={band} />}
             <h1 className="gl-title">{!playersJoin ? say("The class finished!") : say.known(words.podium)}</h1>

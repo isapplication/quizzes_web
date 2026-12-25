@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HOW_TO_PLAY, PICTURE_REVEAL_HOW } from "../../lib/howToPlay";
+import {
+  BEAT_MS, COMFORTABLE_DECK, DECK_SHARE, DEFAULT_LEGS, ESCAPE_AWARDS, ESCAPE_MINUTES, LEG_CHOICES, MAX_ADDS, MAX_ROUTE, MIN_DECK, MIN_ROUTE, PUSH_ANSWERS, RIGHT_SHARE,
+  questionsNeeded, ROUTE_SHARE, SECONDS_PER_ANSWER,
+} from "../../lib/classEscape";
+import { CLASS_ESCAPE_HOW, classEscapeScenes, HOW_TO_PLAY, PICTURE_REVEAL_HOW } from "../../lib/howToPlay";
 import { COUNTDOWN_MS, DRAWN, parseRaceHost, RUN_MS, SETTLE_MS } from "../../lib/raceFinish";
 import {
   BRUSHES_FIRST, BRUSHES_RETURN, DEFAULT_END_QUESTION, FINISH_WINDOW_MS, FIRST_TIME_RIGHT, HEADROOM, MAX_END_QUESTION, MAX_PICTURES, MAX_SOURCE, MAX_TITLE,
@@ -20,6 +24,9 @@ import { ADJUST, DEFAULT_TILES, POINTS, TILE_SIZES } from "../../lib/tileBoard";
  *   quiz-platform/libs/scoring/src/main/java/com/quiz/scoring/Picture.java
  *     SIZES, SECONDS_A_QUESTION, FIRST_TIME_RIGHT, HEADROOM, BRUSHES_FIRST, BRUSHES_RETURN, MAX_PICTURES, VOTE_MS,
  *     FINISH_WINDOW_MS, REPLAY_MS, DEFAULT_END_QUESTION, MAX_TITLE, MAX_SOURCE, MAX_END_QUESTION
+ *   quiz-platform/libs/scoring/src/main/java/com/quiz/scoring/Escape.java
+ *     PUSH_ANSWERS, SECONDS_PER_ANSWER, RIGHT_SHARE, ROUTE_SHARE, MIN_ROUTE, MAX_ROUTE, DECK_SHARE, LEGS, DEFAULT_LEGS,
+ *     LENGTHS, MIN_DECK, COMFORTABLE_DECK, BEAT_MS, MAX_ADDS, KNEW_MOST, PUSHED_HARDEST, KEPT_GOING
  */
 
 describe("the Tile Board numbers (TileBoard.java)", () => {
@@ -89,6 +96,32 @@ describe("the Picture reveal numbers (Picture.java)", () => {
   });
 });
 
+describe("the Class escape numbers (Escape.java)", () => {
+  it("lays a route with Escape.SECONDS_PER_ANSWER, RIGHT_SHARE, ROUTE_SHARE, MIN_ROUTE, MAX_ROUTE and DECK_SHARE", () => {
+    expect([SECONDS_PER_ANSWER, RIGHT_SHARE, ROUTE_SHARE, MIN_ROUTE, MAX_ROUTE, DECK_SHARE]).toEqual([20, 0.7, 0.8, 12, 240, 0.8]);
+  });
+
+  it("pushes for every Escape.PUSH_ANSWERS right answers, and the notes say the same", () => {
+    expect(PUSH_ANSWERS).toBe(3);
+    expect(CLASS_ESCAPE_HOW.students).toContain("Every " + PUSH_ANSWERS + " right answers");
+  });
+
+  it("offers Escape.LEGS and LENGTHS, and keeps back questions by MIN_DECK and COMFORTABLE_DECK", () => {
+    expect([...LEG_CHOICES]).toEqual([2, 3]);
+    expect(DEFAULT_LEGS).toBe(3);
+    expect([...ESCAPE_MINUTES]).toEqual([3, 5, 10]);
+    expect([MIN_DECK, COMFORTABLE_DECK]).toEqual([4, 11]);
+    expect(CLASS_ESCAPE_HOW.teacher[0]).toContain(questionsNeeded(2) + " questions with a right answer for 2 legs and " + questionsNeeded(3) + " for 3");
+  });
+
+  it("opens a shared question for Escape.BEAT_MS, adds MAX_ADDS minutes at most, and knows the three award keys", () => {
+    expect(BEAT_MS).toBe(30000);
+    expect(classEscapeScenes().map((s) => s.teacher).join(" ")).toContain("for " + BEAT_MS / 1000 + " seconds");
+    expect(MAX_ADDS).toBe(2);
+    expect([...ESCAPE_AWARDS]).toEqual(["KNEW_MOST", "PUSHED_HARDEST", "KEPT_GOING"]);
+  });
+});
+
 describe("where the shared numbers are written down", () => {
   /** One place each: a second copy is how the two repos drift apart without anything failing. */
   it("keeps each number in its own feature file and nowhere else in the web source", () => {
@@ -100,6 +133,9 @@ describe("where the shared numbers are written down", () => {
       ["pictureReveal.ts", readFileSync("src/lib/pictureReveal.ts", "utf8"), ["Picture.SIZES", "Picture.SECONDS_A_QUESTION", "Picture.FIRST_TIME_RIGHT",
         "Picture.HEADROOM", "Picture.BRUSHES_FIRST", "Picture.BRUSHES_RETURN", "Picture.MAX_PICTURES", "Picture.VOTE_MS", "Picture.FINISH_WINDOW_MS",
         "Picture.REPLAY_MS", "Picture.DEFAULT_END_QUESTION", "Picture.MAX_TITLE", "Picture.MAX_SOURCE", "Picture.MAX_END_QUESTION"]],
+      ["classEscape.ts", readFileSync("src/lib/classEscape.ts", "utf8"), ["Escape.PUSH_ANSWERS", "Escape.SECONDS_PER_ANSWER", "Escape.RIGHT_SHARE", "Escape.ROUTE_SHARE",
+        "Escape.MIN_ROUTE", "Escape.MAX_ROUTE", "Escape.DECK_SHARE", "Escape.LEGS", "Escape.DEFAULT_LEGS", "Escape.LENGTHS", "Escape.MIN_DECK", "Escape.COMFORTABLE_DECK",
+        "Escape.BEAT_MS", "Escape.MAX_ADDS", "Escape.KNEW_MOST", "Escape.PUSHED_HARDEST", "Escape.KEPT_GOING"]],
     ] as const) {
       for (const name of names) expect(text, file + " should name " + name).toContain(name);
     }
