@@ -50,7 +50,7 @@ import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { SubjectCover } from "@/components/ui/SubjectCover";
 import { toast } from "@/components/ui/Toast";
-import { BookOpen, Bot, Copy, Printer, Library, ListChecks, MessageCircleQuestion, Pencil, Pin, PinOff, Play, Rocket, Sparkles, Trash2, type LucideIcon } from "lucide-react";
+import { BookOpen, Bot, Copy, Printer, Library, Lightbulb, ListChecks, MessageCircleQuestion, Pencil, Pin, PinOff, Play, Rocket, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -126,6 +126,7 @@ function TeacherHome() {
         <QuickAction href="/teacher/paper" icon={Printer} title={say("Paper cards")} text={say("Print answer cards and tally the class with no devices.")} />
         <QuickAction href="/teacher/assistant" icon={Bot} title={say("Connect an AI assistant")} text={say("Let Claude or another assistant read your quizzes.")} />
         <QuickAction href="/library" icon={Library} title={say("Browse the library")} text={say("Host or copy a quiz for any grade.")} />
+        <QuickAction href="/teacher/ideas" icon={Lightbulb} title={say("Get ideas")} text={say("Ready questions and lesson ideas, with no AI.")} />
       </section>
       {showTemplates && (
         <TemplateSelector grade={me.grade ?? (grades[0] ?? 5)} onClose={() => setShowTemplates(false)}

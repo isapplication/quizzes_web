@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity, CalendarDays, ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Library, ListChecks, Lock, Mail, Menu,
+  Activity, CalendarDays, ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Library, Lightbulb, ListChecks, Lock, Mail, Menu,
   FileSpreadsheet, MessageCircleQuestion, Palette, Pencil, Play, Plug, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Target, Users, X,
   type LucideIcon,
 } from "lucide-react";
@@ -177,6 +177,7 @@ function SideNav({ unread, where, onNavigate }: { unread: number; where: "sideba
           <PanelLink href="/teacher/quiz/import-sheet" icon={FileSpreadsheet} onNavigate={onNavigate}>{say("Import questions from a spreadsheet")}</PanelLink>
           <hr />
           <PanelLink href="/library" icon={Library} onNavigate={onNavigate}>{say("Copy from the library")}</PanelLink>
+          <PanelLink href="/teacher/ideas" icon={Lightbulb} onNavigate={onNavigate}>{say("Get ideas")}</PanelLink>
         </nav>
       </div>
 

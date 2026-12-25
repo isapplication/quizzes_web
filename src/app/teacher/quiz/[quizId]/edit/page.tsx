@@ -11,7 +11,7 @@ import { applySlideUpdate, EditorQuestion, Editing, previewSlideUpdate, SUBJECTS
 import type { AssignmentSummary } from "@/lib/assignments";
 import { blank, changeType, fromServer, missing, QTYPE_HINT, QTYPE_LABEL, toServer, type QType } from "@/lib/questionTypes";
 import {
-  ChartNoAxesColumn, CheckCheck, Cloud, Gauge, LayoutGrid, Lightbulb, ListChecks, ListOrdered, MapPin, MapPinned,
+  ChartNoAxesColumn, CheckCheck, Cloud, Gauge, LayoutGrid, Lightbulb, ListChecks, ListOrdered, ListPlus, MapPin, MapPinned,
   MessageSquareText, Plus, Presentation, SlidersHorizontal, Tags, TextCursorInput, ToggleLeft, type LucideIcon,
   Underline,
   WholeWord,
@@ -20,6 +20,8 @@ import {
 import { closePopoverOf } from "@/lib/popover";
 import { QuestionForm } from "@/components/QuestionForm";
 import { QuestionGuide } from "@/components/QuestionHelp";
+import { QuestionPicker } from "@/components/QuestionPicker";
+import { type PickerItem, withPicked } from "@/lib/questionPicker";
 import { QuizVersionHistory } from "@/components/QuizVersionHistory";
 import { GRADES } from "@/lib/school";
 import { LoadingState, PageHeader } from "@/components/ui/States";
@@ -59,6 +61,10 @@ function Editor() {
   const [explaining, setExplaining] = useState(false);
   const [history, setHistory] = useState(false);
   const [updateSlides, setUpdateSlides] = useState(false);
+  // The question picker: open or not, the questions it last added (for Undo), and whether an idea card made this draft.
+  const [picking, setPicking] = useState(false);
+  const [added, setAdded] = useState<EditorQuestion[]>([]);
+  const [fromIdea, setFromIdea] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef<{ quiz: Editing | null; questions: EditorQuestion[] }>({ quiz: null, questions: [] });
 
@@ -74,6 +80,13 @@ function Editor() {
   }, [quizId]);
 
   useEffect(() => { reload(); }, [reload]);
+
+  // "Get ideas" opens the editor with ?pick=1 (straight into the picker) or ?idea=<card> (a draft an idea card made).
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search);
+    if (asked.get("pick") === "1") setPicking(true);
+    if (asked.get("idea")) setFromIdea(true);
+  }, []);
 
   const save = useCallback(async (): Promise<boolean> => {
     const { quiz: q, questions: qs } = latest.current;
@@ -121,6 +134,21 @@ function Editor() {
 
   function add(type: QType) {
     setQuestionsAndSave([...questions, blank(type)], questions.length);
+  }
+
+  /** The picker's ticked questions go to the end as the teacher's own copies; the usual save keeps them. */
+  function addPicked(items: PickerItem[]) {
+    const next = withPicked(questions, items);
+    if (next.length === questions.length) return;
+    setQuestionsAndSave(next, questions.length);
+    setAdded(next.slice(questions.length));
+  }
+
+  /** Undo takes out the questions just added, except any the teacher has changed since. */
+  function undoPicked() {
+    const next = questions.filter((x) => !added.includes(x));
+    setAdded([]);
+    setQuestionsAndSave(next, Math.max(0, Math.min(selected, next.length - 1)));
   }
 
   /** Gap 17: a new part for the question's stem, placed after the last part of its run, with the stem carried on. */
@@ -278,6 +306,21 @@ function Editor() {
       )}
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {notice && <div className="alert alert-success">{say.known(notice)}</div>}
+      {fromIdea && (
+        <div className="alert qpick-note">
+          <span>{say("This draft came from an idea card. Check each question; any marked ! still needs your words before you publish.")}</span>
+          <button type="button" className="btn btn-sm" onClick={() => setFromIdea(false)}>{say("Got it")}</button>
+        </div>
+      )}
+      {added.some((x) => questions.includes(x)) && (
+        <div className="alert alert-success qpick-note" role="status">
+          <span>{added.length === 1 ? say("1 question added at the end of your quiz.") : say("{n} questions added at the end of your quiz.", { n: added.length })}</span>
+          <button type="button" className="btn btn-sm" onClick={undoPicked}>{say("Undo")}</button>
+        </div>
+      )}
+      {picking && quiz && (
+        <QuestionPicker quizId={quizId} questions={questions} grade={quiz.grade} onAdd={addPicked} onClose={() => setPicking(false)} />
+      )}
       {updateSlides && (
         <UpdateSlidesPanel
           quizId={quizId}
@@ -311,7 +354,7 @@ function Editor() {
           {q?.payload.passage && (
             <p className="hint" id="add-part-hint" style={{ margin: "4px 0" }}>{say("A new question under the same passage, after this run. Each part is answered and scored on its own.")}</p>
           )}
-          <AddQuestion onAdd={add} />
+          <AddQuestion onAdd={add} onPick={() => setPicking(true)} />
         </aside>
 
         <section className="editor-main card stack" aria-label={say("Question")}>
@@ -319,6 +362,8 @@ function Editor() {
             <div className="empty-state">
               <strong>{say("No questions yet")}</strong>
               <p className="muted">{say("Choose a question type under \"Add a question\" to start.")}</p>
+              <button type="button" className="btn btn-primary" onClick={() => setPicking(true)}>
+                <ListPlus aria-hidden="true" />{say("Pick ready questions")}</button>
             </div>
           ) : (
             <QuestionForm key={selected} index={selected} q={q} total={questions.length} problem={notReady[selected]} grade={quiz.grade} subject={quiz.subject}
@@ -463,7 +508,7 @@ function UpdateSlidesPanel({
 }
 
 /** "Add a question": multiple choice in one click, every other type in a grouped panel with a line on each. */
-function AddQuestion({ onAdd }: { onAdd: (t: QType) => void }) {
+function AddQuestion({ onAdd, onPick }: { onAdd: (t: QType) => void; onPick: () => void }) {
   const say = useSay();
   return (
     <div className="editor-add">
@@ -471,6 +516,8 @@ function AddQuestion({ onAdd }: { onAdd: (t: QType) => void }) {
         <Plus aria-hidden="true" />{say("Add multiple choice")}</button>
       <button type="button" className="btn btn-block" popoverTarget="add-question-types">
         <LayoutGrid aria-hidden="true" />{say("Other question types")}</button>
+      <button type="button" className="btn btn-block" onClick={onPick}>
+        <ListPlus aria-hidden="true" />{say("Pick ready questions")}</button>
       <QuestionGuide />
       <div id="add-question-types" popover="auto" className="popover-panel add-types" aria-label={say("Question types")}>
         {QTYPE_GROUPS.map((g) => (

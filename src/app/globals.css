@@ -2682,3 +2682,73 @@ a.roster-tile:hover { border-color: var(--pc); }
 .prize-wheel-face { transform-origin: 100px 100px; }
 /* One steady turn that slows to its stop (SPIN_MS in the component); without motion the wheel is shown where it stops. */
 @media (prefers-reduced-motion: no-preference) { .prize-wheel-face { transition: rotate 3.4s cubic-bezier(0.2, 0.7, 0.2, 1); } }
+
+/* ---------- The question picker and "Get ideas" (quiz-docs/docs/question-picker-design.md) ----------
+ * Theme variables only, so every look and a school's own colours apply. Every control is 44px or taller. */
+.qpick-note { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
+.qpick-note .btn { min-block-size: 44px; }
+/* A panel at the side of the editor on a wide screen, the whole screen on a phone. */
+dialog.qpick { margin: 0; margin-inline-start: auto; inline-size: min(600px, 100vw); max-inline-size: 100vw; block-size: 100dvh; max-block-size: 100dvh;
+  padding: 0; border: 0; border-inline-start: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: var(--shadow-3); }
+dialog.qpick[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+dialog.qpick:modal { overscroll-behavior: contain; }
+dialog.qpick::backdrop { background: var(--scrim); overflow: hidden; overscroll-behavior: contain; }
+.qpick-head { display: flex; gap: var(--space-3); align-items: flex-start; justify-content: space-between; padding: var(--space-4) var(--space-4) var(--space-3); border-block-end: 1px solid var(--border); }
+.qpick-head h2 { margin: 0; font-size: var(--text-lg); color: var(--heading); }
+.qpick-head p { margin: 4px 0 0; font-size: var(--text-sm); }
+.qpick-head .btn-icon { min-inline-size: 44px; min-block-size: 44px; flex: none; }
+.qpick-body { overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4); display: grid; gap: var(--space-4); align-content: start; }
+.qpick-sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.qpick-sources button { min-block-size: 44px; border: 0; background: transparent; padding: 6px 8px; border-radius: var(--radius); font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--text); cursor: pointer; overflow-wrap: anywhere; }
+.qpick-sources button.on { background: var(--surface); box-shadow: var(--shadow-1); outline: 2px solid var(--pc-ink); outline-offset: -2px; }
+.qpick-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.qpick-filters .qpick-search { grid-column: 1 / -1; }
+.qpick-filters :is(input, select) { min-block-size: 44px; inline-size: 100%; }
+.qpick-search-box { position: relative; display: block; }
+.qpick-search-box svg.lucide { position: absolute; inset-inline-start: 12px; inset-block-start: 50%; translate: 0 -50%; inline-size: 18px; block-size: 18px; color: var(--muted); pointer-events: none; }
+.qpick-search-box input { padding-inline-start: 38px; }
+.qpick-none { margin: 0; padding: var(--space-4); text-align: center; color: var(--muted); }
+.qpick-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.qpick-list > li { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: var(--space-2) var(--space-3) var(--space-3); min-inline-size: 0; }
+.qpick-list > li.on { border-color: var(--pc-ink); background: var(--pc-soft); }
+.qpick-row { display: flex; gap: var(--space-3); align-items: flex-start; min-block-size: 44px; padding-block: 10px 6px; cursor: pointer; font-weight: 600; color: var(--text); }
+.qpick-row input { inline-size: 22px; block-size: 22px; flex: none; margin: 1px 0 0; accent-color: var(--pc-ink); }
+.qpick-row:has(input:disabled) { cursor: default; color: var(--muted); }
+.qpick-text { min-inline-size: 0; overflow-wrap: anywhere; }
+.qpick-visual { display: block; margin-block-end: 4px; font-weight: 500; }
+.qpick-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-inline-start: 34px; }
+.qpick-meta .chip-plain { background: var(--surface-sunken); color: var(--text); border: 1px solid var(--border); }
+.qpick-from { font-size: var(--text-xs); color: var(--muted); overflow-wrap: anywhere; }
+.qpick-answer { margin: var(--space-2) 0 0; padding-inline-start: 34px; font-size: var(--text-sm); }
+.qpick-answer summary { min-block-size: 44px; display: flex; align-items: center; cursor: pointer; color: var(--pc-ink); font-weight: 600; }
+.qpick-answer p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.qpick-foot { border-block-start: 1px solid var(--border); padding: var(--space-3) var(--space-4); padding-block-end: max(var(--space-3), env(safe-area-inset-bottom)); background: var(--surface); }
+.qpick-foot .hint { margin: 0 0 var(--space-2); }
+.qpick-actions { display: flex; gap: var(--space-3); justify-content: flex-end; }
+.qpick-actions .btn { min-block-size: 44px; }
+.qpick-actions .btn-primary { flex: 1 1 auto; }
+@media (max-width: 480px) {
+  .qpick-filters { grid-template-columns: minmax(0, 1fr); }
+  dialog.qpick { border: 0; }
+}
+
+/* "Get ideas": four shelves; an idea card is one lesson moment with a button that makes a draft. */
+.ideas-shelf > h2 { margin: 0 0 4px; font-size: var(--text-lg); color: var(--heading); }
+.ideas-shelf > p { margin: 0 0 var(--space-3); }
+.ideas-shelf .btn { min-block-size: 44px; }
+.idea-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: var(--space-4); }
+.idea-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1); min-inline-size: 0; }
+.idea-card h3 { margin: 0; font-size: 1rem; color: var(--heading); }
+.idea-card p { margin: 0; font-size: var(--text-sm); }
+.idea-card .btn { margin-block-start: auto; }
+.idea-art { inline-size: 48px; block-size: 48px; border-radius: var(--radius-lg); display: grid; place-items: center; background: var(--pc-soft); color: var(--pc-ink); }
+.idea-art svg.lucide { inline-size: 24px; block-size: 24px; }
+.idea-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+dialog.idea-dialog { inline-size: min(560px, calc(100vw - 24px)); max-block-size: calc(100dvh - 24px); }
+.idea-dialog ol { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 4px; font-size: var(--text-sm); }
+.idea-dialog :is(input, select) { min-block-size: 44px; inline-size: 100%; }
+.idea-dialog .btn { min-block-size: 44px; }
+.idea-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.idea-fields .wide { grid-column: 1 / -1; }
+.idea-count { margin: 0; padding: var(--space-3); border-radius: var(--radius); background: var(--surface-sunken); border: 1px solid var(--border); font-weight: 600; }
+@media (max-width: 480px) { .idea-fields { grid-template-columns: minmax(0, 1fr); } }
