@@ -69,14 +69,20 @@ describe("the words only staff read", () => {
     expect([...new Set(missing)]).toEqual([]);
   });
 
-  it.each(["lib/hunt", "components/crew", "lib/take", "lib/combat", "lib/build", "lib/howSure", "lib/raceFinish"])("knows every sentence %s puts on the classroom screen", (game) => {
+  it.each(["lib/hunt", "components/crew", "lib/take", "lib/combat", "lib/build", "lib/howSure", "lib/raceFinish", "lib/tileBoard"])("knows every sentence %s puts on the classroom screen", (game) => {
     const zh = sayIn("zh");
     // The game's own test lists what it says. Left out: names, the test's own label, and what the server words itself.
-    const notOurs = /^([A-Z]\w+ [A-Z]\w+$|Trust No One$|Show the podium$|The class has moved on|Already picked|You can't guess your own)|^Your .*: \d+ \w+$|Nothing lost\.$/;
-    const said = [...readFileSync(`src/test/${game}.test.ts`, "utf8").matchAll(/^.*(?:toBe|toEqual|label:|value:).*$/gm)]
-      .flatMap((line) => [...line[0].replace(/^.*?(?=\.to(?:Be|Equal)\()/, "").matchAll(/"([^"\\]*[a-z]{3,} [^"\\]*)"/g)].map((m) => m[1]));
+    // Also left out: a sentence with fewer than six letters of its own ("{team} win!", "A tie: {teams}!"). say.tsx's
+    // hasOwnWords keeps those out of shape matching on purpose, or any sentence would be taken for them; the gapped
+    // form is translated in every language, only the filled-in form is not recognised.
+    const notOurs = /^([A-Z]\w+ [A-Z]\w+$|Trust No One$|Show the podium$|The class has moved on|Already picked|You can't guess your own)|^Your .*: \d+ \w+$|Nothing lost\.$|^\w+ win!$|^A tie: .+!$/;
+    const lines = [...readFileSync(`src/test/${game}.test.ts`, "utf8").matchAll(/^.*(?:toBe|toEqual|label:|value:).*$/gm)].map((m) => m[0]);
+    const quoted = (line: string) => [...line.replace(/^.*?(?=\.to(?:Be|Equal)\()/, "").matchAll(/"([^"\\]*[a-z]{3,} [^"\\]*)"/g)].map((m) => m[1]);
+    const said = lines.flatMap(quoted);
     expect(said.length).toBeGreaterThan(5);
-    expect([...new Set(said)].filter((text) => !notOurs.test(text) && zh.known(text) === text)).toEqual([]);
+    // A line that passes a language in asserts that language's rendering, so its words are already translated, not ours to look up.
+    const inEnglish = lines.filter((line) => !/,\s*(?:fr|zh|pt|es|ar)\)/.test(line)).flatMap(quoted);
+    expect([...new Set(inEnglish)].filter((text) => !notOurs.test(text) && zh.known(text) === text)).toEqual([]);
   });
 
   it("puts several of our sentences together, and leaves other people's words alone", () => {
