@@ -118,6 +118,17 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
       + "Totally wins 3 and loses 3. The best call is the one that matches how likely the team is to be right.",
     tip: "Ask a team that said Totally and was wrong what made them so sure: that is the best moment to teach again.",
   },
+  OWN_PACE: {
+    teacher: [
+      "Choose how long the round lasts: 2, 3, 5 or 10 minutes. Add at least four questions with a right answer.",
+      JOIN,
+      "Press Start. After a 3-2-1 every student goes through the questions at their own speed. Your screen shows the clock and one box for each student, never a name.",
+      "A question missed or passed comes back after three others, for half the points. When the time is up, students finish the question they are on. Press End now to finish early.",
+    ],
+    students: "Answer the questions at your own speed. A right answer scores in full, and a miss comes back after a few others for half the points, up to three looks. "
+      + "You can pass a question for now. Careful answers beat fast guesses.",
+    tip: "Use it for revision: the report shows which questions came back most, so you know what to teach again.",
+  },
   BUILD: {
     teacher: [
       "Choose how many teams and a class goal to build towards.",
@@ -338,6 +349,16 @@ const SCENE_CHANGES: Partial<Record<ModeChoice, Partial<Record<SceneKind, Partia
       student: "Sees how the team's call came out and where it stands on the mountain." },
     end: { teacher: "The mountain shows where every team ended. The report shows how sure each team was, and what to teach again.",
       student: "Sees where the team finished on the mountain." },
+  },
+  OWN_PACE: {
+    join: { teacher: "Your screen shows the Game PIN and who has joined.",
+      student: "Types the Game PIN and a name, and waits for the 3-2-1." },
+    question: { teacher: "The clock runs and each student shows as a box that fills as they go. You see counts, never names or answers.",
+      student: "Answers a question, or taps Pass for now. Each student has their own questions in their own order." },
+    result: { teacher: "Nothing changes on your screen until a student is stuck: it tells you how many have been on one question for over a minute.",
+      student: "Sees if it was right and the right answer after a miss. A missed question comes back after a few others for half the points." },
+    end: { teacher: "A podium shows the points, and who got the most right the first time. The report shows which questions came back most.",
+      student: "Sees how many they reached and got right the first time." },
   },
   BUILD: {
     join: { teacher: "Your screen shows the Game PIN and the class goal. Teams form as players join.",

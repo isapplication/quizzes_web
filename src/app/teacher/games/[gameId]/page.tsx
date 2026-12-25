@@ -18,6 +18,8 @@ import { useSay } from "@/lib/say";
 import { reportRaceLine } from "@/lib/raceFinish";
 import { HowSureReport } from "@/components/live/HowSure";
 import { parseClimbReport } from "@/lib/howSure";
+import { OwnPaceReport } from "@/components/live/OwnPace";
+import { parseOwnReport } from "@/lib/ownPace";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 interface Report {
@@ -45,6 +47,8 @@ interface Report {
   ranked?: boolean;
   /** A How sure are we? game: the final climb, each team's calibration and what to teach again. */
   build?: unknown;
+  /** An Own-pace round: its length, each student's reach and each question's returns. */
+  round?: unknown;
   /** Team games: teams by their members' average score. */
   teams: { rank: number; team: number; score: number; players: number; name?: string }[];
   questions: ReportQuestion[];
@@ -92,6 +96,7 @@ function GameReport() {
   const screenOnly = SCREEN_ONLY_MODES.includes(report.mode as GameModeValue);
   const climbing = report.mode === "HOW_SURE";
   const climbReport = climbing ? parseClimbReport(report.build) : null;
+  const ownReport = report.mode === "OWN_PACE" ? parseOwnReport(report.round) : null;
   const details = report.details ?? { grades: [], courses: [], keys: [] };
   const hasDetails = details.grades.length > 0 || details.courses.length > 0 || details.keys.length > 0;
 
@@ -156,6 +161,7 @@ function GameReport() {
               ) : <p className="muted">{say("No question had many players who were sure and wrong.")}</p>}
             </section>
           )}
+          {ownReport && <OwnPaceReport report={ownReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
           {climbReport && <HowSureReport report={climbReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
           {report.mode === "UNPLUGGED" && report.players[0] && (
             <div className="con-stats" role="group" aria-label={say("How the class did")}>

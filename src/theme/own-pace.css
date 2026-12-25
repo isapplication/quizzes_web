@@ -1,0 +1,57 @@
+/*
+ * The Own-pace round (components/live/OwnPace.tsx): the class screen's clock and anonymous progress boxes, and the phone's
+ * round bar, result card and waiting screens. Cards, buttons and pills are the shared ones (game-looks.css, live-solid.css),
+ * so every site theme dresses them; this file only lays them out. Every colour is a theme variable. A box is never only a
+ * colour: its fill is a bar, a finished box carries a tick, an offline box is hatched, and the counts are written as numbers.
+ */
+.op { display: grid; gap: 14px; width: 100%; max-width: 1500px; margin-inline: auto; }
+.op p { margin: 0; }
+.op :is(.gl-btn, .gl-quiet) { min-height: 44px; }
+
+/* ---------- The class screen ---------- */
+.op-top { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: stretch; }
+.gl .op-clock { display: grid; gap: 4px; justify-items: center; padding: 14px 16px; text-align: center; }
+.op-clock b { font-size: clamp(2.4rem, 7cqi, 5.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.op-clock small { font-weight: 700; }
+.op-count { display: grid; place-items: center; min-height: 40vh; }
+.op-count b { font-size: clamp(5rem, 22cqi, 14rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.op-bar { height: 12px; width: 100%; border-radius: 999px; background: color-mix(in oklab, var(--card-ink) 18%, var(--card)); overflow: hidden; }
+.op-bar > i { display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; background: var(--j-act, var(--a1)); transition: width 0.9s linear; }
+.op-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.op-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 99px; font-weight: 700; background: var(--soft, var(--card)); border: 1px solid var(--line, currentColor); }
+.op-chip b { font-variant-numeric: tabular-nums; font-size: 1.15em; }
+.op-note { font-weight: 700; text-align: center; font-size: clamp(1rem, 1.5cqi, 1.4rem); }
+.op-note.is-warn { outline: 3px dashed var(--a3, currentColor); outline-offset: 4px; padding: 6px 10px; border-radius: 10px; }
+
+/* One box for each student; no names, so a child is never singled out on the wall. */
+.op-grid { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 3.2rem), 1fr)); }
+.op-dot { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 44px; border-radius: min(var(--lk-r, 0.8em), 0.9em); overflow: hidden;
+  background: color-mix(in oklab, var(--card-ink) 14%, var(--card)); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--card-ink) 35%, transparent); }
+.op-dot > i { position: absolute; inset-inline: 0; inset-block-end: 0; height: var(--p, 0%); background: var(--j-act, var(--a1)); transition: height 0.9s ease-out; }
+.op-dot > span { position: relative; font-weight: 800; font-size: 1.1rem; color: var(--card-ink); }
+.op-dot.is-done > i { background: var(--success, var(--a2)); }
+.op-dot.is-off { background: repeating-linear-gradient(45deg, transparent 0 5px, color-mix(in oklab, var(--card-ink) 30%, transparent) 5px 8px), var(--card); }
+
+/* ---------- The phone ---------- */
+.op-round { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; width: 100%; }
+.op-round .gl-pill { min-height: 32px; display: inline-flex; align-items: center; }
+.gl .op-card { display: grid; gap: 8px; justify-items: center; padding: 18px 20px; text-align: center; width: min(100%, 32rem); }
+.op-card.is-right { outline: 4px solid var(--success, var(--a2)); }
+.op-card.is-miss { outline: 4px dashed var(--a3, currentColor); }
+.op-card .op-big { font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 800; }
+.op-card .op-pts { font-weight: 800; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.op-right { font-weight: 700; overflow-wrap: anywhere; }
+.op-back { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.op-pass { align-self: center; }
+
+/* ---------- Podium line and report ---------- */
+.op-first { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; justify-items: center; }
+.op-first li { font-weight: 700; }
+.op-report .table-scroll { max-width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .op-bar > i, .op-dot > i { transition: none; }
+}
+@media (max-width: 480px) {
+  .op-top { grid-template-columns: 1fr; }
+}

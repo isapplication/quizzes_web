@@ -36,12 +36,12 @@ describe("the public site's feature lists", () => {
     expect(modes).toEqual(
       expect.arrayContaining(["CLASSIC", "TEAM", "ACCURACY", "LECTURE", "UNPLUGGED", "TILE_BOARD", "HOW_SURE", "BUILD", "RELAY", "EXPLORE"]),
     );
-    expect(modes).toHaveLength(10);
+    expect(modes).toHaveLength(11);
   });
 
   it("counts every game a teacher can host, consent games included", () => {
     expect(GAME_MODE_COUNT).toBe(GAME_MODES.length);
-    expect(GAME_MODE_COUNT).toBe(18);
+    expect(GAME_MODE_COUNT).toBe(19);
     expect(CONSENT_GAME_COUNT).toBe(8);
   });
 
