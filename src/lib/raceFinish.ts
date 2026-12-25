@@ -63,8 +63,23 @@ export interface RacePhone {
   teamName?: string;
 }
 
-/** A screen draws this many competitors (Race.DRAWN on the server). */
+/*
+ * The four numbers below are the server's, used when a host message leaves them out. Each one must stay equal to its
+ * Java constant; sharedConstants.test.ts asserts the values, so a change on either side has to be made on both. This
+ * is the only place in the web source that writes them down.
+ */
+
+/** A screen draws this many competitors; the rest are summed up in one line (Race.DRAWN). */
 export const DRAWN = 30;
+
+/** The gate opens this long after the race starts, and the 3-2-1 runs until then (Race.COUNTDOWN_MS). */
+export const COUNTDOWN_MS = 3000;
+
+/** The run, from the gate opening to the last boat over the line (Race.RUN_MS). */
+export const RUN_MS = 25000;
+
+/** The short settle after the last boat is home, before the results (Race.SETTLE_MS). */
+export const SETTLE_MS = 2000;
 
 const num = (v: unknown, d = 0): number => (typeof v === "number" && Number.isFinite(v) ? v : d);
 
@@ -77,13 +92,13 @@ export function parseRaceHost(m: unknown): RaceHost | null {
     team: r.team === true,
     scored: num(r.scored),
     startedAt: num(r.startedAt),
-    countdownMs: num(r.countdownMs, 3000),
-    runMs: num(r.runMs, 25000),
-    settleMs: num(r.settleMs, 2000),
+    countdownMs: num(r.countdownMs, COUNTDOWN_MS),
+    runMs: num(r.runMs, RUN_MS),
+    settleMs: num(r.settleMs, SETTLE_MS),
     look: num(r.look),
     competitors: (r.competitors as Record<string, unknown>[]).map((c) => ({
       id: String(c.id ?? ""), name: String(c.name ?? ""), team: num(c.team), boats: Math.max(1, num(c.boats, 1)),
-      right: num(c.right), place: typeof c.place === "number" ? c.place : null, finishMs: num(c.finishMs, num(r.runMs, 25000)),
+      right: num(c.right), place: typeof c.place === "number" ? c.place : null, finishMs: num(c.finishMs, num(r.runMs, RUN_MS)),
     })),
     total: num(r.total, (r.competitors as unknown[]).length),
     more: num(r.more),

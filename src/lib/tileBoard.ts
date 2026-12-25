@@ -7,10 +7,19 @@ import { english, type Say } from "./say";
  * field and turns it into words.
  */
 
+/*
+ * The four numbers below are the server's, kept here so the screens can say them before a game starts. Each one must
+ * stay equal to its Java constant; sharedConstants.test.ts asserts the values, so a change on either side has to be
+ * made on both. This is the only place in the web source that writes them down.
+ */
+
+/** What a tile is worth in a team's first turn; in its n-th turn, n times this (TileBoard.POINTS). */
+export const POINTS = 100;
+
 /** How far the host's plus and minus move a team's score (TileBoard.ADJUST). */
 export const ADJUST = 50;
 
-/** The boards a teacher can choose, and the one chosen to start with. */
+/** The boards a teacher can choose (TileBoard.SIZES), and the one chosen to start with (TileBoard.DEFAULT_SIZE). */
 export const TILE_SIZES = [{ value: 6, label: "Quick" }, { value: 12, label: "Best for most" }, { value: 20, label: "Long" }] as const;
 export const DEFAULT_TILES = 12;
 

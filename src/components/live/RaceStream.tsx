@@ -39,6 +39,22 @@ function Tag({ boat, index, say }: { boat: RaceBoat; index: number; say: ReturnT
   );
 }
 
+/** Where the race is in the server's clock: ms since the gate opened, so it is negative while the countdown runs. */
+export const raceTime = (race: Pick<RaceHost, "startedAt" | "countdownMs">, now: number): number => now - race.startedAt - race.countdownMs;
+
+/**
+ * What the screen says at {@code t} ms after the gate opened: the countdown number while the gate is shut, who is in
+ * front (nobody when places are hidden) and whether the last boat is home. The lanes themselves are moved by
+ * {@link boatProgress}; this is the part that turns into words, and it is read four times a second, not every frame.
+ */
+export function raceFrame(race: RaceHost, t: number): { count: number | null; lead: RaceBoat | null; over: boolean } {
+  return {
+    count: t < 0 ? Math.min(3, Math.ceil(-t / 1000)) : null,
+    lead: race.ranked ? leaderAt(race.competitors, t, race.look) : null,
+    over: t >= race.runMs,
+  };
+}
+
 /**
  * The class screen's race (race-finish-design.md section 4). The boats' movement is staged from the server's result: the
  * middle of the race is for the show, and each boat is exactly home at the finishing time the server gave it, so the order
@@ -64,7 +80,7 @@ export function RaceStream({ race, serverNow, onSkip }: { race: RaceHost; server
     let frame = 0;
     let lastText = 0;
     const tick = () => {
-      const t = serverNow() - race.startedAt - race.countdownMs;
+      const t = raceTime(race, serverNow());
       const now = performance.now();
       for (const b of race.competitors) {
         const el = lanes.current.get(b.id);
@@ -72,11 +88,11 @@ export function RaceStream({ race, serverNow, onSkip }: { race: RaceHost; server
       }
       if (now - lastText > 250) {
         lastText = now;
-        setCount(t < 0 ? Math.min(3, Math.ceil(-t / 1000)) : null);
-        const l = race.ranked ? leaderAt(race.competitors, t, race.look) : null;
+        const { count: c, lead: l, over: done } = raceFrame(race, t);
+        setCount(c);
         setLead(l);
-        for (const b of race.competitors) lanes.current.get(b.id)?.classList.toggle("is-lead", l !== null && l.id === b.id && t < race.runMs);
-        setOver(t >= race.runMs);
+        for (const b of race.competitors) lanes.current.get(b.id)?.classList.toggle("is-lead", l !== null && l.id === b.id && !done);
+        setOver(done);
       }
       frame = requestAnimationFrame(tick);
     };

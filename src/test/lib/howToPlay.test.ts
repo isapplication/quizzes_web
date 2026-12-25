@@ -1,8 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES } from "../../lib/arcade";
 import { CONFIDENCE_PRESET } from "../../lib/confidencePreset";
-import { arcadeHowTo, HOW_TO_PLAY, howToPlayGame } from "../../lib/howToPlay";
+import { arcadeHowTo, HOW_TO_PLAY, howToPlayGame, RACE_FINISH_HELP } from "../../lib/howToPlay";
 import { PRESENTATION_PRESET } from "../../lib/presentationPreset";
+import { raceAllowed } from "../../lib/raceFinish";
 
 describe("how to play", () => {
   it("has a complete note for every way a teacher can host a game", () => {
@@ -63,6 +65,48 @@ describe("the demo of a game", () => {
       const same = scenes.every((s, i) => s.teacher === classic[i].teacher && s.student === classic[i].student
         && s.title === classic[i].title);
       expect(same, choice + " has no moments of its own: add it to SCENE_CHANGES").toBe(false);
+    }
+  });
+});
+
+/*
+ * The rule at the top of howToPlay.ts: a new way of playing ships with its own "how to play", its own moments, and a
+ * place on "Every way to play" (/teacher/how-to-play), where a teacher can try it before a class sees it. These are the
+ * newest four. The quiz cube loader is not a way of playing — it is the loading picture — so it needs no note.
+ */
+describe("the newest ways to play each carry their own how-to-play", () => {
+  const page = readFileSync("src/app/teacher/how-to-play/page.tsx", "utf8");
+
+  it.each(["TILE_BOARD", "HOW_SURE"] as const)("%s has a note, its own moments and a card on the page", (mode) => {
+    const how = HOW_TO_PLAY[mode];
+    expect(how.teacher.length).toBeGreaterThanOrEqual(3);
+    expect(how.students.length).toBeGreaterThan(20);
+    expect(how.tip.length).toBeGreaterThan(20);
+    // The mode has a card of its own in GAME_MODES, which is what the page lists.
+    expect(readFileSync("src/components/Stage.tsx", "utf8")).toContain('value: "' + mode + '"');
+    // Every mode on the page gets its note and its demo, and a button to try it with the teacher's own quiz.
+    expect(page).toContain("HOW_TO_PLAY[m.value]");
+    expect(page).toContain("demoScenes(m.value)");
+    expect(page).toContain("Test it yourself");
+  });
+
+  it("gives Race finish help of its own, since an ending is not a mode", () => {
+    expect(Object.keys(HOW_TO_PLAY)).not.toContain("RACE");
+    expect(RACE_FINISH_HELP.summary.length).toBeGreaterThan(20);
+    expect(RACE_FINISH_HELP.points.length).toBeGreaterThanOrEqual(4);
+    // What a teacher must know before switching it on: it is a chance result, and it changes nothing that counts.
+    expect(RACE_FINISH_HELP.points.join(" ")).toMatch(/changes no points/);
+    expect(RACE_FINISH_HELP.points.join(" ")).toMatch(/no winner is named/);
+    expect(page).toContain("RACE_FINISH_HELP.points");
+    expect(page).toContain("RACE_FINISH_HELP.summary");
+  });
+
+  it("offers Race finish where a teacher switches it on, for the three modes that may have one", () => {
+    const host = readFileSync("src/components/HostGame.tsx", "utf8");
+    expect(host).toContain("raceAllowed(mode)");
+    for (const mode of ["CLASSIC", "TEAM", "ACCURACY"]) expect(raceAllowed(mode)).toBe(true);
+    for (const mode of Object.keys(HOW_TO_PLAY).filter((m) => !["CLASSIC", "TEAM", "ACCURACY"].includes(m))) {
+      expect(raceAllowed(mode), mode + " may not end with a race").toBe(false);
     }
   });
 });
