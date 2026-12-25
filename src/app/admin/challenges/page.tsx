@@ -38,7 +38,7 @@ function Challenges() {
       <PageHeader title={say("Monthly challenges")} />
       <p className="muted">{say("Every student gets one challenge a month: answer a number of questions. Give a month your school's own name, goal and picture, for example for a reading week. Months you leave alone keep their built-in name and a goal of 50.")}</p>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {!data && !error && <LoadingState rows={4} label={say("Loading the months")} />}
+      {!data && !error && <LoadingState label={say("Loading the months")} />}
       {data && data.months.map((m) => (
         <MonthRow key={m.month} month={m} min={data.minGoal} max={data.maxGoal}
                   onSaved={(next) => setData((d) => d && { ...d, months: d.months.map((x) => (x.month === next.month ? next : x)) })} />

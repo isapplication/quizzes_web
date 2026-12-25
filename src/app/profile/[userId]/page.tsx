@@ -42,7 +42,7 @@ function OneProfile() {
   useEffect(load, [load]);
 
   if (problem !== null) return <ErrorState message={problem || t("profileNotAvailable")} />;
-  if (!profile) return <LoadingState rows={3} label="Loading the profile" />;
+  if (!profile) return <LoadingState label="Loading the profile" />;
   return (
     <div className="stack" style={{ maxWidth: 620, margin: "0 auto", width: "100%" }}>
       <PageHeader title={profile.name} crumbs={staff ? undefined : [{ href: "/home", label: t("profileBack") }]} />

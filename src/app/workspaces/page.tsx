@@ -104,7 +104,7 @@ function Workspaces() {
 
       <section className="card stack" aria-labelledby="ws-list">
         <h2 id="ws-list">{say("Workspaces")}</h2>
-        {!list && <LoadingState rows={2} label={say("Loading your workspaces")} />}
+        {!list && <LoadingState label={say("Loading your workspaces")} />}
         {list && (
           <ul className="workspace-list">
             {list.map((w) => (

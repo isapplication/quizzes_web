@@ -57,7 +57,7 @@ function GradesAndCourses() {
     );
   }
   if (!list) {
-    return loadError ? <ErrorState message={say.known(loadError)} /> : <LoadingState rows={5} label={say("Loading the course list")} />;
+    return loadError ? <ErrorState message={say.known(loadError)} /> : <LoadingState label={say("Loading the course list")} />;
   }
   if (list.grades.length === 0) {
     return (

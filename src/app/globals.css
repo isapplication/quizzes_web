@@ -671,10 +671,6 @@ input[type=email], input[type=tel], input[type=password], input[type=search] {
 .breadcrumbs li + li::before { content: "/" / ""; margin-inline-end: var(--space-1); color: var(--border-strong); }
 .breadcrumbs a { color: inherit; text-decoration: none; }
 .breadcrumbs a:hover { color: var(--pc-ink); text-decoration: underline; }
-.loading-state { display: grid; gap: var(--space-3); padding: var(--space-2) 0; }
-.skeleton { height: 16px; border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--border) 25%, var(--page) 50%, var(--border) 75%); background-size: 200% 100%; animation: skeleton 1.2s linear infinite; }
-@keyframes skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 .empty-state {
   text-align: center; padding: var(--space-10) var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-lg);
   background: var(--surface); display: grid; gap: var(--space-2); justify-items: center;

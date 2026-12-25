@@ -225,7 +225,7 @@ export function LibraryConsole({ onError, onNotice }: { onError: (m: string | nu
     setBusy(null);
   }
 
-  if (!overview) return <LoadingState rows={4} label="Loading the library" />;
+  if (!overview) return <LoadingState label="Loading the library" />;
   const published = overview.courses.reduce((n, c) => n + c.published, 0);
   const hidden = overview.courses.reduce((n, c) => n + c.hidden, 0);
   const sample = overview.writer === "SAMPLE";
@@ -371,7 +371,7 @@ export function LibraryConsole({ onError, onNotice }: { onError: (m: string | nu
           <h2 id="lib-reports">Reported questions</h2>
           <span className={overview.openReports > 0 ? "chip chip-warn" : "chip chip-ok"}>{overview.openReports} open</span>
         </div>
-        {!reports && <LoadingState rows={2} />}
+        {!reports && <LoadingState />}
         {reports && reports.length === 0 && <p className="muted">No open reports.</p>}
         {reports && reports.length > 0 && (
           <ul className="con-rows">
@@ -484,7 +484,7 @@ function CourseMap({ courseId, onError }: { courseId: string; onError: (m: strin
     }
   }
 
-  if (!units) return <LoadingState rows={2} label="Loading the map" />;
+  if (!units) return <LoadingState label="Loading the map" />;
   const mapped = units.filter((u) => u.benchmarks.some((b) => b.description));
   return (
     <div className="stack" aria-label={"Syllabus map of " + name} role="region">
@@ -527,7 +527,7 @@ function RunItems({ runId, onError }: { runId: string; onError: (m: string | nul
       .catch((e: unknown) => onError(message(e)));
   }, [runId, onError]);
 
-  if (!items) return <LoadingState rows={2} label="Loading the run" />;
+  if (!items) return <LoadingState label="Loading the run" />;
   if (items.length === 0) return <p className="muted">This run has no quizzes yet.</p>;
   return (
     <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="lib-items-caption">

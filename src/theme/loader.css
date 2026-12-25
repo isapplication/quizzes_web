@@ -1,7 +1,5 @@
 /* The Quiz Cube loader (components/ui/CubeLoader.tsx). Theme variables only: no colour is written here. */
 .cube-loader { --cs: 3.25rem; display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-4) 0; max-width: 100%; }
-.cube-loader-sm { --cs: 2.25rem; padding: var(--space-2) 0; }
-.cube-loader-lg { --cs: 4.5rem; padding: var(--space-8) 0; }
 .cl-stage { position: relative; width: calc(var(--cs) * 2.4); max-width: 100%; height: calc(var(--cs) * 2.1); display: grid; place-items: center; perspective: calc(var(--cs) * 12); }
 .cl-hop, .cl-cube { width: var(--cs); height: var(--cs); transform-style: preserve-3d; }
 .cl-cube { transform: rotateX(-24deg) rotateY(-38deg); }

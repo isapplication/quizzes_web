@@ -43,7 +43,7 @@ function RosterCard() {
   }, [classCode]);
 
   if (error) return <ErrorState message={say.known(error)} />;
-  if (!roster) return <LoadingState rows={3} label={say("Loading the roster")} />;
+  if (!roster) return <LoadingState label={say("Loading the roster")} />;
   if (roster.students.length === 0) return <EmptyState title={say("No students yet")}>{say("This class has no students yet.")}</EmptyState>;
 
   return (

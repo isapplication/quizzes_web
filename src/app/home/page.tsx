@@ -374,7 +374,7 @@ function MyQuizzes() {
     setBusy(null);
   }
 
-  if (!quizzes) return error ? <div className="alert alert-danger">{say.known(error)}</div> : <LoadingState rows={4} label={say("Loading your quizzes")} />;
+  if (!quizzes) return error ? <div className="alert alert-danger">{say.known(error)}</div> : <LoadingState label={say("Loading your quizzes")} />;
   if (quizzes.length === 0 && !standard) {
     return (
       <EmptyState icon={BookOpen} title={say("No quizzes yet")} action={
@@ -563,7 +563,7 @@ function Games() {
   }
 
   if (error) return <div className="alert alert-danger">{say.known(error)}</div>;
-  if (!games) return <LoadingState rows={3} label={say("Loading your games")} />;
+  if (!games) return <LoadingState label={say("Loading your games")} />;
   if (games.length === 0 && !showArchived) {
     return <EmptyState title={say("No games yet")}>{say("Host a quiz from My quizzes; its report appears here when it ends.")}</EmptyState>;
   }
@@ -650,7 +650,7 @@ function ActivityFeed() {
   useEffect(() => { page(null); }, [page]);
 
   if (error) return <div className="alert alert-danger">{say.known(error)}</div>;
-  if (!items) return <LoadingState rows={4} label={say("Loading your activity")} />;
+  if (!items) return <LoadingState label={say("Loading your activity")} />;
   if (items.length === 0) return <EmptyState title={say("Nothing yet")}>{say("Quizzes you make and games you host show up here.")}</EmptyState>;
   return (
     <div className="stack">
@@ -697,7 +697,7 @@ function TeacherAssignments() {
   }, []);
 
   if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
-  if (!list) return <LoadingState rows={3} label={say("Loading your assignments")} />;
+  if (!list) return <LoadingState label={say("Loading your assignments")} />;
   if (list.length === 0) {
     return (
       <EmptyState title={say("No assignments yet")}>
@@ -844,7 +844,7 @@ function StudentHome() {
 
       <section className="stack">
         <h2>{t("myResults")}</h2>
-        {!results && <LoadingState rows={2} label={t("loadingResults")} />}
+        {!results && <LoadingState label={t("loadingResults")} />}
         {results && results.length === 0 && <p className="muted">{t("noGames")}</p>}
         {results && results.length > 0 && (
           <ul className="result-list">
@@ -893,7 +893,7 @@ function MyProgress({ t }: { t: (key: Key, vars?: Record<string, string>) => str
     api<StudentReport>("/api/v1/reports/me").then(setReport).catch(() => setReport(null));
   }, []);
 
-  if (report === undefined) return <LoadingState rows={2} label={say("Loading your progress")} />;
+  if (report === undefined) return <LoadingState label={say("Loading your progress")} />;
   if (report === null || report.sessions === 0) return null;
   return (
     <section className="stack" aria-labelledby="my-progress">

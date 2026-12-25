@@ -479,7 +479,8 @@ function Workspaces({ onDone }: { onDone: () => void }) {
   return (
     <div className="user-menu-workspaces" role="group" aria-label={say("Your workspaces")}>
       <span className="user-menu-label">{say("Your workspaces")}</span>
-      {!list && !error && <span className="muted user-menu-hint">{say("Loading…")}</span>}
+      {/* A menu row, not a page: one line of words, not the cube — a hopping 3D cube is taller than the menu itself. */}
+      {!list && !error && <span className="muted user-menu-hint" role="status">{say("Loading…")}</span>}
       {list?.map((w) => (
         <button key={w.id} aria-pressed={w.current} type="button" disabled={w.current || w.status !== "ACTIVE"}
                 className={w.current ? "current" : ""} onClick={() => open(w)}>

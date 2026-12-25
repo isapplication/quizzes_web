@@ -84,7 +84,7 @@ function GameReport() {
   }, [gameId]);
 
   if (error && !report) return <ErrorState message={say.known(error)} />;
-  if (!report) return <LoadingState rows={6} label={say("Loading the report")} />;
+  if (!report) return <LoadingState label={say("Loading the report")} />;
   const s = report.summary;
   const finished = report.status === "FINISHED";
   const ranked = report.ranked !== false;

@@ -91,7 +91,7 @@ function CategoryCard({ category, schoolName }: { category: ConsentCategoryInfo;
       <p className="muted" style={{ margin: 0 }}>{say.known(gamesList(category))}. {say.known(category.about)}</p>
       <p className="muted" style={{ margin: 0 }}>{say.known(category.withYes)} {say.known(category.withoutYes)}</p>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {!data && !error && <LoadingState rows={2} label={say("Loading the settings for {label}", { label: say.known(category.label) })} />}
+      {!data && !error && <LoadingState label={say("Loading the settings for {label}", { label: say.known(category.label) })} />}
       {data && (
         <>
           <label className="check">

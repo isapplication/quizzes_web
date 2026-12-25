@@ -62,7 +62,7 @@ function LiveGames() {
       <PageHeader title={say("Live games")} description={say("Games running right now at your school.")} />
       <p className="muted">{say("Every game in the lobby or running for your school is listed here. If a game is stuck or forgotten, you can force-end it — this disconnects everyone playing and finishes the game immediately.")}</p>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {!games && !error && <LoadingState rows={3} label={say("Loading live games")} />}
+      {!games && !error && <LoadingState label={say("Loading live games")} />}
       {games && games.length === 0 && (
         <EmptyState title={say("No live games")} icon={Activity}>
           <p>{say("No games are running at your school right now. This page refreshes automatically.")}</p>

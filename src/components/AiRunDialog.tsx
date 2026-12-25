@@ -34,7 +34,7 @@ export function AiRunDialog({ runId, path, onClose }: { runId: string; path: str
       <div className="stack">
         <h2 id={titleId} style={{ margin: 0, fontSize: 20, overflowWrap: "anywhere" }}>{run ? run.topic : say("AI Studio run")}</h2>
         {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-        {!detail && !error && <LoadingState rows={4} label={say("Opening the run")} />}
+        {!detail && !error && <LoadingState label={say("Opening the run")} />}
         {run && detail && (
           <>
             <dl>

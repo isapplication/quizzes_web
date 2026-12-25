@@ -64,7 +64,7 @@ function ArcadeGames() {
       <PageHeader title={say("Arcade games")} />
       <p className="muted">{say("Switch an arcade game off to take it out of the game list for new assignments and for students' own practice. \"None, questions only\" is always there, so the quiz still works with every game off.")}</p>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {!data && !error && <LoadingState rows={2} label={say("Loading the arcade games")} />}
+      {!data && !error && <LoadingState label={say("Loading the arcade games")} />}
       {data && (
         <div className="card stack">
           {ARCADE_GAMES.map((g) => (

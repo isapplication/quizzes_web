@@ -50,7 +50,7 @@ export default function SchoolSignIn({ params }: { params: Promise<{ code: strin
             <p>{error}</p>
           </StatusCard>
         )}
-        {!error && !school && <LoadingState rows={4} label="Loading the school" />}
+        {!error && !school && <LoadingState label="Loading the school" />}
         {school && (
           <>
           <StageHead title={school.name}

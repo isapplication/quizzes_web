@@ -76,7 +76,7 @@ export default function InvitePage() {
     );
   }
   if (!invitation || signed === undefined || !token) {
-    return <PublicShell narrow><LoadingState rows={3} label="Opening your invitation" /></PublicShell>;
+    return <PublicShell narrow><LoadingState label="Opening your invitation" /></PublicShell>;
   }
   if (invitation.state !== "OPEN") {
     return (

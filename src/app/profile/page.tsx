@@ -56,7 +56,7 @@ function Mine() {
   }
 
   if (!saved) {
-    return problem === null ? <LoadingState rows={3} label={t("profileTitle")} /> : <ErrorState message={problem || t("profileErrLoad")} />;
+    return problem === null ? <LoadingState label={t("profileTitle")} /> : <ErrorState message={problem || t("profileErrLoad")} />;
   }
   const seen = saved.shared && !saved.hiddenByStaff;
   return (

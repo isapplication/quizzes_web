@@ -137,7 +137,7 @@ function SchoolReports() {
       <SchoolTabs tab={tab} setTab={setTab} />
       {tab === "usage" && <div id="sc-panel" role="tabpanel" aria-labelledby="sc-tab-usage"><UsagePanel from={from} to={to} /></div>}
       {tab === "results" && error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {tab === "results" && !report && !error && <LoadingState rows={5} label={say("Loading the school report")} />}
+      {tab === "results" && !report && !error && <LoadingState label={say("Loading the school report")} />}
       {tab === "results" && report && (
         <div id="sc-panel" role="tabpanel" aria-labelledby="sc-tab-results" className="stack">
           <div className="report-cards">

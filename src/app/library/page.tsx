@@ -168,7 +168,7 @@ function Library() {
         </span>
       </div>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {!quizzes && !error && <LoadingState rows={4} label={say("Loading the library")} />}
+      {!quizzes && !error && <LoadingState label={say("Loading the library")} />}
       {quizzes && quizzes.length === 0 && (
         <EmptyState icon={SearchX} title={kind === "ACTIVITY" ? say("No activities match these filters") : say("Nothing matches these filters")}>
           {course

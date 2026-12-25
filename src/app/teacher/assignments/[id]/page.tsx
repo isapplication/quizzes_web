@@ -132,7 +132,7 @@ function Results() {
   }
 
   if (error && !results) return <ErrorState message={say.known(error)} />;
-  if (!results) return <LoadingState rows={5} label={say("Loading the results")} />;
+  if (!results) return <LoadingState label={say("Loading the results")} />;
   const a = results.assignment;
   const done = results.attempts.filter((t) => t.finishedAt).length;
 

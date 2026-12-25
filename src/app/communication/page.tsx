@@ -107,7 +107,7 @@ function Communication() {
       )}
       {error && <ErrorState message={say.known(error)} />}
       {notice && <div className="alert alert-success" role="status"><CircleCheck aria-hidden="true" /><span>{say.known(notice)}</span></div>}
-      {!inbox && !error && <LoadingState rows={4} label={say("Loading your messages")} />}
+      {!inbox && !error && <LoadingState label={say("Loading your messages")} />}
       {inbox && inbox.messages.length === 0 && (
         <EmptyState title={say("No messages yet")} icon={InboxIcon}>{say("Emails IS Quiz sends you show up here.")}</EmptyState>
       )}

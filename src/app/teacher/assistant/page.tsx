@@ -66,7 +66,7 @@ function Assistant() {
   }
 
   if (!isStaff(me)) return <div className="alert alert-danger">{say("Only teachers can connect an AI assistant.")}</div>;
-  if (!tokens) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState rows={3} label={say("Loading your tokens")} />;
+  if (!tokens) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState label={say("Loading your tokens")} />;
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
   return (

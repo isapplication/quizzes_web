@@ -66,7 +66,7 @@ export function ClassMasteryPanel({ classCode, from, to }: { classCode: string; 
   }, [classCode, from, to]);
 
   if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
-  if (!data) return <LoadingState rows={4} label={say("Loading mastery by standard")} />;
+  if (!data) return <LoadingState label={say("Loading mastery by standard")} />;
   if (data.standards.length === 0) {
     return (
       <EmptyState title={say("No standards in these results yet")}>{say("Mastery follows the standard codes on questions. Add a standard code to your questions in the quiz editor (quizzes from the library already carry theirs), play them with this class, and each student's level appears here.")}</EmptyState>
@@ -172,7 +172,7 @@ export function StudentStandardsList({ studentId, from, to, own, hideWhenEmpty, 
   }, [studentId, own, from, to, compare]);
 
   if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
-  if (!data) return <LoadingState rows={2} label={say("Loading standards")} />;
+  if (!data) return <LoadingState label={say("Loading standards")} />;
   const earlier = before ? new Map(before.standards.map((s) => [s.standard, s])) : null;
   const gone = before ? onlyLastYear(data.standards, before.standards) : [];
   const lastList = gone.map((s) => s.standard + " (" + lastYearText(s, say) + ")").join(", ");

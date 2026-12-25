@@ -39,7 +39,7 @@ export default function LtiOpen() {
           <p>{problem}</p>
         </StatusCard>
       ) : (
-        <LoadingState rows={2} label="Signing you in" />
+        <LoadingState label="Signing you in" />
       )}
     </PublicShell>
   );

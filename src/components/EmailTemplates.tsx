@@ -43,7 +43,7 @@ export function EmailTemplates({ onError, onNotice }: { onError: (m: string | nu
     setBusy(null);
   }
 
-  if (!data) return <LoadingState rows={4} label="Loading the email templates" />;
+  if (!data) return <LoadingState label="Loading the email templates" />;
   return (
     <section className="stack" aria-labelledby="templates-title">
       <h2 id="templates-title">Email templates</h2>

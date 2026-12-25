@@ -23,7 +23,7 @@ describe("the quiz cube loader", () => {
   });
 
   it("stands in for the grey rows in LoadingState, keeping its label", () => {
-    const state = renderToStaticMarkup(createElement(LoadingState, { rows: 3, label: "Loading your games" }));
+    const state = renderToStaticMarkup(createElement(LoadingState, { label: "Loading your games" }));
     expect(state).toContain("cube-loader");
     expect(state).toContain("Loading your games");
     expect(state).not.toContain("skeleton");

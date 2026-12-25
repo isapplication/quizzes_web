@@ -186,7 +186,7 @@ function WriteAQuestion() {
       <section className="stack">
         <h2>{say("Questions I sent")}</h2>
         {listError && <div className="alert alert-danger" role="alert">{listError}</div>}
-        {!mine && <LoadingState rows={2} label={say("Loading your questions")} />}
+        {!mine && <LoadingState label={say("Loading your questions")} />}
         {mine && mine.length === 0 && (
           <EmptyState title={say("Nothing sent yet")}>{say("Your questions appear here once you send them.")}</EmptyState>
         )}

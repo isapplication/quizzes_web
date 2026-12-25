@@ -109,7 +109,7 @@ function Quiz() {
   }
 
   if (error && !view) return <ErrorState message={say.known(error)} />;
-  if (!view) return <LoadingState rows={5} label={say("Loading the quiz")} />;
+  if (!view) return <LoadingState label={say("Loading the quiz")} />;
   const q = view.quiz;
   const owner = q.ownerUserId === me.userId;
   const canEdit = q.source !== "BANK" && (owner || isSchoolAdmin(me));

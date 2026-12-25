@@ -31,7 +31,7 @@ function LibraryWorksheet() {
   }, [id]);
 
   if (error) return <ErrorState message={say.known(error)} />;
-  if (!detail) return <LoadingState rows={5} label={say("Loading the quiz")} />;
+  if (!detail) return <LoadingState label={say("Loading the quiz")} />;
   const q = detail.quiz;
   return (
     <Worksheet title={q.title} facts={gradeLabel(q.grade, say) + " · " + q.subject + (q.unit ? " · " + q.unit : "")}

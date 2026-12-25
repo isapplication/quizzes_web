@@ -141,7 +141,7 @@ function ConnectedSystem() {
   if (!isSchoolAdmin(me) || isIndependent(me)) {
     return <div className="alert alert-danger">{say("Only a school's IS Quiz admins can connect its system.")}</div>;
   }
-  if (!settings) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState rows={5} label={say("Loading these settings")} />;
+  if (!settings) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState label={say("Loading these settings")} />;
   const s = settings.system;
   const t = settings.forTheirSystem;
   const last = settings.lastSignIn;

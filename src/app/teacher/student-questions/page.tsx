@@ -77,7 +77,7 @@ function StudentQuestions() {
         {done && <span className="alert alert-success" style={{ display: "block" }}>{say.known(done)}</span>}
       </div>
 
-      {!waiting && <LoadingState rows={3} label={say("Loading questions from students")} />}
+      {!waiting && <LoadingState label={say("Loading questions from students")} />}
 
       {waiting && waiting.length === 0 && !error && (
         <EmptyState icon={MessageCircleQuestion} title={say("Nothing waiting")}>{say("Questions your students write appear here. Ask your class to open “Write a question”.")}</EmptyState>

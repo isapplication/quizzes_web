@@ -104,8 +104,8 @@ export function PageHeader({ title, description, action, crumbs, icon, big = fal
   );
 }
 
-/** The IS Quiz cube loader, with its words, while data loads. {@code rows} is kept so callers need not change; it no longer matters. */
-export function LoadingState({ label = "Loading…" }: { rows?: number; label?: string }) {
+/** The IS Quiz cube loader, with its words, while data loads. */
+export function LoadingState({ label = "Loading…" }: { label?: string }) {
   const say = useSay();
   return <CubeLoader label={say.known(label)} />;
 }

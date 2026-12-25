@@ -41,7 +41,7 @@ export function AiCeilings({ onError }: { onError: (m: string | null) => void })
         <label htmlFor={id + "-q"}>Find a workspace</label>
         <input id={id + "-q"} type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
       </div>
-      {rows === null ? <LoadingState rows={3} label="Loading the workspaces' AI use" /> : rows.length === 0 ? (
+      {rows === null ? <LoadingState label="Loading the workspaces' AI use" /> : rows.length === 0 ? (
         <EmptyState title="No workspaces match">Try another name.</EmptyState>
       ) : (
         <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby={id + "-caption"}>

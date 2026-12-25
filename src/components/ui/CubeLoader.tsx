@@ -15,10 +15,14 @@ const FACES = [
  * something loads. Colours are the answer colours (--a1 to --a6), so it follows every theme and school brand.
  * Moves only for people who have not asked for less motion (theme/loader.css); otherwise it stands still.
  * The words are what a screen reader hears; the cube is decoration.
+ *
+ * Use it wherever a page, a panel or a card waits for its data — that is every loading state a reader sits and
+ * watches. It is deliberately NOT used for a one-line "Loading…" hint inside an open menu or dropdown: a hopping
+ * 3D cube there is bigger than the menu row it replaces, so those keep their inline words.
  */
-export function CubeLoader({ label, size }: { label: string; size?: "sm" | "lg" }) {
+export function CubeLoader({ label }: { label: string }) {
   return (
-    <div className={"cube-loader" + (size ? " cube-loader-" + size : "")} role="status">
+    <div className="cube-loader" role="status">
       <div className="cl-stage" aria-hidden="true">
         <div className="cl-hop">
           <div className="cl-cube">

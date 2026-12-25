@@ -68,7 +68,7 @@ function Standards() {
       <PageHeader title={say("Standards")}
                   description={say("The standards your school teaches to. Their texts show beside the codes in mastery reports, and teachers pick from them when they tag questions.")} />
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {!sets && !error && <LoadingState rows={3} label={say("Loading standard sets")} />}
+      {!sets && !error && <LoadingState label={say("Loading standard sets")} />}
       {sets && (
         <section className="card stack" aria-labelledby="own-sets">
           <h2 id="own-sets">{say("Your school's sets")}</h2>

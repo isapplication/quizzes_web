@@ -138,7 +138,7 @@ function AccountSearch({ onOpen, onError, onNotice }: { onOpen: (accountId: stri
           {searching ? "Searching…" : "Search"}
         </button>
       </form>
-      {searching && <LoadingState rows={3} label="Searching" />}
+      {searching && <LoadingState label="Searching" />}
       {!searching && results && results.length === 0 && (
         <EmptyState title="Nobody found">No account&apos;s email or name contains that. Check the spelling, or try part of the email.</EmptyState>
       )}
@@ -259,7 +259,7 @@ function WorkspaceSearch({ onOpen, onError, onNotice }: { onOpen: (tenantId: str
           {searching ? "Searching…" : "Search"}
         </button>
       </form>
-      {searching && <LoadingState rows={3} label="Searching" />}
+      {searching && <LoadingState label="Searching" />}
       {!searching && results && results.length === 0 && <EmptyState title="Nobody found">Nobody in this workspace matches that.</EmptyState>}
       {!searching && results && results.length > 0 && (
         <div className="table-scroll con-table" role="region" aria-labelledby={captionId} tabIndex={0}>
@@ -317,7 +317,7 @@ function AccountView({ accountId, onBack, onOpenMember, onError, onNotice }: {
   }, [load]);
 
   const back = <p><button type="button" className="btn btn-ghost btn-sm con-back" onClick={onBack}><ArrowLeft aria-hidden="true" />Back to the search</button></p>;
-  if (!person) return <div className="stack">{back}<LoadingState rows={4} label="Loading the person" /></div>;
+  if (!person) return <div className="stack">{back}<LoadingState label="Loading the person" /></div>;
 
   const st = accountStatus(person.status);
   const archived = person.status === "ARCHIVED";
@@ -550,7 +550,7 @@ function MemberView({ tenantId, userId, onBack, onOpenAccount, onError, onNotice
   }, [load]);
 
   const back = <p><button type="button" className="btn btn-ghost btn-sm con-back" onClick={onBack}><ArrowLeft aria-hidden="true" />Back</button></p>;
-  if (!member) return <div className="stack">{back}<LoadingState rows={4} label="Loading the person" /></div>;
+  if (!member) return <div className="stack">{back}<LoadingState label="Loading the person" /></div>;
 
   const st = accountStatus(member.status);
   const archived = member.status === "ARCHIVED";
@@ -779,7 +779,7 @@ function MemberDialog({ kind, member, onClose, onDone }: {
       body = { username: username.trim() };
       break;
     case "classes":
-      fields = options === null ? <LoadingState rows={2} label="Loading classes" /> : options.length === 0
+      fields = options === null ? <LoadingState label="Loading classes" /> : options.length === 0
         ? <p className="muted">This workspace has no classes yet.</p>
         : (
           <fieldset className="con-checks">

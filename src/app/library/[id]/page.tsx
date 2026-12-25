@@ -71,7 +71,7 @@ function LibraryQuiz() {
       </div>
     );
   }
-  if (!detail) return <LoadingState rows={5} label={say("Loading the quiz")} />;
+  if (!detail) return <LoadingState label={say("Loading the quiz")} />;
   const q = detail.quiz;
   const activity = q.kind === "ACTIVITY";
 

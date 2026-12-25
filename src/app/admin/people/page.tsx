@@ -338,7 +338,7 @@ function People() {
               </label>
             </div>
           </div>
-          {!people && <LoadingState rows={4} label={say("Loading people")} />}
+          {!people && <LoadingState label={say("Loading people")} />}
           {people && people.length === 0 && (
             <EmptyState icon={Users} title={searching ? say("Nobody matches") : say("No people yet")}
                         action={searching ? undefined : (

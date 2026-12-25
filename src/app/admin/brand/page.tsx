@@ -94,7 +94,7 @@ function Brand() {
                   description={<>{say("Make IS Quiz look like {name}. Teachers and students see your logo, icon, colours and terms on every page and on your school's sign-in page.", { name: me.school.name })}</>} />
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {saved && <div className="alert alert-success" role="status">{say.known(saved)}</div>}
-      {!brand && !error && <LoadingState rows={5} label={say("Loading brand settings")} />}
+      {!brand && !error && <LoadingState label={say("Loading brand settings")} />}
 
       {brand && (
         <div className="brand-grid">

@@ -217,7 +217,7 @@ function Editor() {
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   if (error && !quiz) return <div className="alert alert-danger">{say.known(error)}</div>;
-  if (!quiz) return <LoadingState rows={6} label={say("Opening the quiz")} />;
+  if (!quiz) return <LoadingState label={say("Opening the quiz")} />;
   const q = questions[selected];
   const notReady = questions.map(missing);
   // Gap 17: the runs of questions that share one passage are multi-part questions.

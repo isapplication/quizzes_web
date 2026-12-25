@@ -60,7 +60,7 @@ export default function ChoosePasswordPage() {
           {error ?? "Check that you opened the whole link, or ask your teacher for a new one."}
         </StatusCard>
       )}
-      {!missing && !lookup && <LoadingState rows={2} label="Opening your link" />}
+      {!missing && !lookup && <LoadingState label="Opening your link" />}
       {lookup && lookup.state !== "OK" && (
         <StatusCard tone="problem" title={lookup.state === "USED" ? "This link was already used" : lookup.state === "EXPIRED" ? "This link no longer works" : "IS Quiz isn't open for you right now"}>
           {lookup.state === "USED"

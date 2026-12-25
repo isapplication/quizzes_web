@@ -55,7 +55,7 @@ function Privacy() {
     <div className="stack">
       <PageHeader title={say("Privacy")} description={say("How long Quiz keeps your students' data, your school's privacy page, and the data processing agreement.")} />
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {!periods && !error && <LoadingState rows={3} label={say("Loading how long data is kept")} />}
+      {!periods && !error && <LoadingState label={say("Loading how long data is kept")} />}
       {periods && <RetentionForm periods={periods} onSaved={periodsSaved} />}
       <section className="card stack" aria-labelledby="one-student">
         <h2 id="one-student">{say("One student's data")}</h2>
@@ -68,7 +68,7 @@ function Privacy() {
         </ul>
       </section>
       {viewError && <div className="alert alert-danger" role="alert">{say.known(viewError)}</div>}
-      {!view && !viewError && <LoadingState rows={4} label={say("Loading your privacy page")} />}
+      {!view && !viewError && <LoadingState label={say("Loading your privacy page")} />}
       {view && (
         <>
           <PageSettings view={view} onSaved={setView} />

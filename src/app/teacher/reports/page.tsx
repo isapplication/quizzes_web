@@ -143,7 +143,7 @@ function Reports() {
         </>}
       </form>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {!report && !error && <LoadingState rows={5} label={say("Loading the class report")} />}
+      {!report && !error && <LoadingState label={say("Loading the class report")} />}
       {report && o && (
         <>
           <div className="report-cards">

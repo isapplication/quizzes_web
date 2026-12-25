@@ -153,7 +153,7 @@ export function LocationSettings({ onError, onNotice }: {
     }
   }
 
-  if (!saved) return <LoadingState rows={3} />;
+  if (!saved) return <LoadingState />;
 
   return (
     <div className="stack con-narrow">

@@ -54,7 +54,7 @@ export function ScoreDelivery({ path, title, description }: { path: string; titl
       <p className="muted" style={{ margin: 0 }}>{typeof description === "string" ? say.known(description) : description}</p>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {notice && <div className="alert alert-success" role="status">{say.known(notice)}</div>}
-      {!summary && !error && <LoadingState rows={2} label={say("Loading the scores")} />}
+      {!summary && !error && <LoadingState label={say("Loading the scores")} />}
       {summary && (
         <>
           <dl className="score-counts">

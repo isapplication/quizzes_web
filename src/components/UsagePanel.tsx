@@ -30,7 +30,7 @@ export function UsagePanel({ from, to }: { from: string; to: string }) {
   }, [from, to]);
 
   if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
-  if (!usage) return <LoadingState rows={5} label={say("Loading usage and adoption")} />;
+  if (!usage) return <LoadingState label={say("Loading usage and adoption")} />;
   const k = usage.kpis;
   const weeks = usage.weekly.map((w) => w.weekStart);
   const quiet = usage.weekly.every((w) => w.games + w.assignments + w.activeStudents === 0);

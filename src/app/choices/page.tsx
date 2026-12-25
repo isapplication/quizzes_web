@@ -51,7 +51,7 @@ function Choices() {
   }
 
   if (!choices) {
-    return problem === null ? <LoadingState rows={3} label={t("choicesTitle")} /> : <ErrorState message={problem || t("choiceErr")} />;
+    return problem === null ? <LoadingState label={t("choicesTitle")} /> : <ErrorState message={problem || t("choiceErr")} />;
   }
   return (
     <div className="stack" style={{ maxWidth: 620, margin: "0 auto", width: "100%" }} lang={locale} dir={dirOf(locale)}>

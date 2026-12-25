@@ -71,7 +71,7 @@ export function StarterShelf({ grades, firstGrade, onChangeGrades }: {
       )}
       <div id="shelf-panel" role={ordered.length > 1 ? "tabpanel" : undefined} aria-label={say.known(gradeLabel(grade, say))} className="stack">
         {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-        {!shelf && !error && <LoadingState rows={3} label={say("Loading your starter quizzes")} />}
+        {!shelf && !error && <LoadingState label={say("Loading your starter quizzes")} />}
         {shelf && shelf.quizzes.length === 0 && (
           <div className="alert">{say("Starter quizzes for {grade} are on their way. Meanwhile, create your own or draft one with AI.", { grade: gradeLabel(grade, say) })}</div>
         )}

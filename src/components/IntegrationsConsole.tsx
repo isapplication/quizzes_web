@@ -82,7 +82,7 @@ export function IntegrationsConsole({ onError, onNotice }: { onError: (m: string
     setBusy(null);
   }
 
-  if (!data) return <LoadingState rows={4} label="Loading integrations" />;
+  if (!data) return <LoadingState label="Loading integrations" />;
   const t = data.summary;
 
   return (
@@ -160,7 +160,7 @@ export function IntegrationsConsole({ onError, onNotice }: { onError: (m: string
                   {open === s.tenantId && (
                     <tr>
                       <td colSpan={7}>
-                        {!problems ? <LoadingState rows={2} label="Loading problems" /> : problems.length === 0
+                        {!problems ? <LoadingState label="Loading problems" /> : problems.length === 0
                           ? <p className="muted">No problems recorded for this school.</p>
                           : (
                             <ul className="stack">

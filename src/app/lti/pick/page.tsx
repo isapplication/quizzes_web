@@ -93,11 +93,11 @@ function Pick() {
   if (!isStaff(me)) {
     return <div className="alert alert-danger">{say("Only teachers can add IS Quiz to a course.")}</div>;
   }
-  if (dl === undefined) return <LoadingState rows={3} label={say("Loading")} />;
+  if (dl === undefined) return <LoadingState label={say("Loading")} />;
   if (dl === null) {
     return <ErrorState message={say("This page needs a request from your LMS. Add IS Quiz from your course again.")} />;
   }
-  if (!info) return error ? <ErrorState message={say.known(error)} /> : <LoadingState rows={3} label={say("Loading the course")} />;
+  if (!info) return error ? <ErrorState message={say.known(error)} /> : <LoadingState label={say("Loading the course")} />;
 
   if (sending) {
     return (
@@ -161,7 +161,7 @@ function MyQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose: (c: 
     !query.trim() || q.title.toLowerCase().includes(query.trim().toLowerCase())), [quizzes, query]);
 
   if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
-  if (!quizzes) return <LoadingState rows={3} label={say("Loading your quizzes")} />;
+  if (!quizzes) return <LoadingState label={say("Loading your quizzes")} />;
   if (quizzes.length === 0) {
     return <EmptyState title={say("No published quizzes yet")}>{say("Publish one of your quizzes first, or choose one from the library.")}</EmptyState>;
   }
@@ -234,7 +234,7 @@ function LibraryQuizzes({ choice, onChoose }: { choice: Choice | null; onChoose:
         </div>
       </div>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {!cards && !error && <LoadingState rows={3} label={say("Loading the library")} />}
+      {!cards && !error && <LoadingState label={say("Loading the library")} />}
       {cards && cards.length === 0 && <p className="muted">{say("Nothing matches. Try other words.")}</p>}
       {cards && cards.length > 0 && (
         <fieldset className="pick-list">

@@ -144,7 +144,7 @@ function Lti() {
   if (!allowed) {
     return <div className="alert alert-danger">{say("Only a school's IS Quiz admins can connect its LMS.")}</div>;
   }
-  if (!settings) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState rows={5} label={say("Loading your LMS settings")} />;
+  if (!settings) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState label={say("Loading your LMS settings")} />;
   const p = settings.platform;
   const t = settings.forTheLms;
   const review = p ? registrationStatus(p.status, p.reviewNote) : null;
@@ -349,7 +349,7 @@ function LinkedCourses() {
       <p className="muted">{say("A course is linked to an IS Quiz class the first time someone opens IS Quiz from it. Its class list is copied from the LMS then; sync it again after students join or leave.")}</p>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {notice && <div className="alert alert-success" role="status">{say.known(notice)}</div>}
-      {!courses && !error && <LoadingState rows={3} label={say("Loading the linked courses")} />}
+      {!courses && !error && <LoadingState label={say("Loading the linked courses")} />}
       {courses && courses.length === 0 && (
         <EmptyState icon={Link2} title={say("No linked courses yet")}>{say("Once a teacher opens IS Quiz from a course, it shows here.")}</EmptyState>
       )}

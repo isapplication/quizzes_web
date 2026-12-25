@@ -38,7 +38,7 @@ export default function PublicPrivacy({ params }: { params: Promise<{ code: stri
           <p>{error}</p>
         </StatusCard>
       )}
-      {!error && !page && <LoadingState rows={6} label="Loading the privacy page" />}
+      {!error && !page && <LoadingState label="Loading the privacy page" />}
       {page && (
         <>
         <StageHead title={privacyTitle(page)} titleId="privacy-title" />

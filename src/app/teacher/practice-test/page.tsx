@@ -117,7 +117,7 @@ function PracticeTestPage() {
           <section className="card stack" aria-labelledby={id + "-stds"}>
             <h2 id={id + "-stds"} className="h4">{say("Standards")}</h2>
             <p className="muted">{say("Choose up to {practice_max_standards} standards to test. Only standards that have published library questions in this course are listed.", { practice_max_standards: PRACTICE_MAX_STANDARDS })}</p>
-            {standardsLoading && <LoadingState rows={2} label={say("Loading standards…")} />}
+            {standardsLoading && <LoadingState label={say("Loading standards…")} />}
             {!standardsLoading && standards.length === 0 && (
               <p className="muted">{say("No published standards found in this course yet.")}</p>
             )}

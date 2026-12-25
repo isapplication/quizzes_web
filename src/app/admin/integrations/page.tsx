@@ -70,7 +70,7 @@ function Integrations() {
   if (!isSchoolAdmin(me) || isIndependent(me)) {
     return <div className="alert alert-danger">{say("Only a school's IS Quiz admins can connect its own email and storage accounts.")}</div>;
   }
-  if (!view) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState rows={5} label={say("Loading these settings")} />;
+  if (!view) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState label={say("Loading these settings")} />;
   if (!view.available) {
     return <div className="alert alert-danger">{say("Your workspace uses IS Quiz's own email and storage. Only a school can connect its own accounts.")}</div>;
   }
@@ -344,7 +344,7 @@ function Problems({ onChange }: { onChange: () => void }) {
       </form>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {notice && <div className="alert alert-success" role="status">{say.known(notice)}</div>}
-      {!rows ? <LoadingState rows={4} label={say("Loading problems")} /> : rows.length === 0 ? (
+      {!rows ? <LoadingState label={say("Loading problems")} /> : rows.length === 0 ? (
         <div className="card"><p className="muted">{say("No problems here. When your own email or storage account fails, it is listed with what to do. Problems are kept for 90 days.")}</p></div>
       ) : (
         <div className="table-scroll" tabIndex={0} role="region" aria-label={say("Problems")}>

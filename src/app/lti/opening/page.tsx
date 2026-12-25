@@ -39,7 +39,7 @@ export default function LtiOpening() {
     <main className="site-main narrow lti-opening">
       <ToyFilter />
       {!state ? (
-        <LoadingState rows={2} label="Opening IS Quiz" />
+        <LoadingState label="Opening IS Quiz" />
       ) : state.code ? (
         <>
         <StatusFigure />

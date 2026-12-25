@@ -224,7 +224,7 @@ function Workspaces({ plans, onError, onNotice }: { plans: string[] } & Feedback
                value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
 
-      {!list && <LoadingState rows={4} />}
+      {!list && <LoadingState />}
       {list && list.length === 0 && <EmptyState title="Nobody matches">Try another search, or show everyone.</EmptyState>}
       {list && list.length > 0 && (
         <div className="table-scroll con-table" tabIndex={0} role="region" aria-label="Schools and teachers">
@@ -329,7 +329,7 @@ function SignUps({ onError }: { onError: (message: string | null) => void }) {
     api<SignUpDay[]>("/api/v1/platform/sign-ups?days=30").then(setDays).catch((e: unknown) => onError(message(e)));
   }, [onError]);
 
-  if (!days) return <LoadingState rows={4} />;
+  if (!days) return <LoadingState />;
   const most = Math.max(1, ...days.map((d) => d.teachers + d.schools));
   const teachers = days.reduce((n, d) => n + d.teachers, 0);
   const schools = days.reduce((n, d) => n + d.schools, 0);

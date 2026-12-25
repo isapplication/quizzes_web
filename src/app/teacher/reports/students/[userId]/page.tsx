@@ -77,7 +77,7 @@ function StudentTimeline() {
       </div>
     );
   }
-  if (!report) return <LoadingState rows={5} label={say("Loading the student's report")} />;
+  if (!report) return <LoadingState label={say("Loading the student's report")} />;
 
   return (
     <div className="stack">

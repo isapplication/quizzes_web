@@ -90,7 +90,7 @@ function AiUse() {
         </FloatingSelect>
       </form>
 
-      {!page && !error && <LoadingState rows={4} label={say("Loading AI use")} />}
+      {!page && !error && <LoadingState label={say("Loading AI use")} />}
       {page && page.runs.length === 0 && (
         <EmptyState icon={Sparkles} title={person || status ? say("No requests match") : say("Nobody has used AI Studio yet")}>
           {person || status ? say("Try another person or status.") : say("When a teacher asks AI Studio for questions, it shows here.")}

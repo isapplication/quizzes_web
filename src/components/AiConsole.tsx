@@ -101,7 +101,7 @@ export function AiConsole({ onError }: { onError: (m: string | null) => void }) 
         </div>
       </form>
 
-      {!page && <LoadingState rows={4} label="Loading AI use" />}
+      {!page && <LoadingState label="Loading AI use" />}
       {page && page.runs.length === 0 && <EmptyState title="No requests match">Try another status, or clear the search.</EmptyState>}
       {page && page.runs.length > 0 && (
         <AiRunTable runs={page.runs} onOpen={setOpen} school caption="AI Studio requests in every workspace, newest first" />

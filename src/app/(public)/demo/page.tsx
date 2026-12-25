@@ -1,6 +1,7 @@
 "use client";
 
 import { LookScene } from "@/components/theme/LookScene";
+import { CubeLoader } from "@/components/ui/CubeLoader";
 import { Podium } from "@/components/ui/Toys";
 import { useState, useEffect, useCallback, type ReactElement } from "react";
 import Link from "next/link";
@@ -96,7 +97,7 @@ function DemoFlow() {
       <section className="demo-section room">
         <LookScene at="room" />
         <div className="wrap" style={{ textAlign: "center" }}>
-          <p className="lead">Loading…</p>
+          <CubeLoader label="Building your demo quiz…" />
         </div>
       </section>
     );

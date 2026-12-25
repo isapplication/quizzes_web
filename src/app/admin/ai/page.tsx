@@ -65,7 +65,7 @@ function AiSettingsView() {
                 description={<>{say("AI Studio, re-teach and class summaries use your own AI provider's key, under your account: your provider charges you directly for what your teachers use. Until a key is added, AI is off.")}</>} />
   );
   if (loadError) return <div className="stack">{header}<ErrorState message={say.known(loadError)} onRetry={load} /></div>;
-  if (!settings || !form) return <div className="stack">{header}<LoadingState rows={5} label={say("Loading AI settings")} /></div>;
+  if (!settings || !form) return <div className="stack">{header}<LoadingState label={say("Loading AI settings")} /></div>;
 
   const provider = settings.providers.find((p) => p.id === form.provider);
   const keepKey = canKeepKey(settings, form, provider);

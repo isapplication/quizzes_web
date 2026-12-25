@@ -79,7 +79,7 @@ function Combine() {
   }
 
   if (error && !list) return <ErrorState message={say.known(error)} />;
-  if (!list) return <LoadingState rows={4} label={say("Loading your assignments")} />;
+  if (!list) return <LoadingState label={say("Loading your assignments")} />;
   const averages = table ? columnAverages(table.rows, table.titles.length) : [];
 
   return (

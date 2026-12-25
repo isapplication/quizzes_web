@@ -133,7 +133,7 @@ function GameConsent() {
       </p>
       {category === "RANDOM_REWARD" && classCode && <PrizeCount key={classCode} classCode={classCode} />}
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {!students && !error && <LoadingState rows={4} label={say("Loading the class")} />}
+      {!students && !error && <LoadingState label={say("Loading the class")} />}
       {students && students.length === 0 && <EmptyState title={say("No students yet")}>{say("This class has no students yet.")}</EmptyState>}
       {students && students.length > 0 && (
         <ul className="card stack" style={{ listStyle: "none", margin: 0, padding: "12px 16px", gap: 10 }}>

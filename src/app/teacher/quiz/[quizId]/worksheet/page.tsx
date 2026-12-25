@@ -31,7 +31,7 @@ function QuizWorksheet() {
   }, [quizId]);
 
   if (error) return <ErrorState message={say.known(error)} />;
-  if (!view) return <LoadingState rows={5} label={say("Loading the quiz")} />;
+  if (!view) return <LoadingState label={say("Loading the quiz")} />;
   const q = view.quiz;
   return (
     <Worksheet title={q.title} facts={gradeLabel(q.grade, say) + " · " + q.subject}

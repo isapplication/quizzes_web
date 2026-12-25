@@ -83,7 +83,7 @@ function WaysToPlay() {
     }
   }
 
-  if (!quizzes) return <LoadingState rows={4} label={say("Loading your quizzes")} />;
+  if (!quizzes) return <LoadingState label={say("Loading your quizzes")} />;
   const chosen = quizzes.find((q) => q.quizId === quizId);
   const games = allowedGames(me.school.arcadeGames);
 

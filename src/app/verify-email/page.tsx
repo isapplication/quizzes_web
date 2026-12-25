@@ -40,7 +40,7 @@ export default function VerifyEmail() {
 
   return (
     <PublicShell narrow>
-      {state === "working" && <LoadingState rows={2} label="Confirming your email" />}
+      {state === "working" && <LoadingState label="Confirming your email" />}
       {state === "done" && (
         <StatusCard tone="success" title="Your email is confirmed"
                     actions={[{ label: "Go to IS Quiz", href: "/home", primary: true }]}>

@@ -83,7 +83,7 @@ export function ClassSummary({ classCode, query }: { classCode: string; query: s
       <p className="muted" id={id + "-note"}>{say("AI writes it from the class's totals and question texts only, never a student's name or answer. Read it before you share it. Each summary uses your school's AI provider and counts towards its monthly limit, if one is set.")}</p>
       {off && status && <AiOffNotice status={status} />}
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-      {busy && <LoadingState rows={3} label={say("Writing the summary")} />}
+      {busy && <LoadingState label={say("Writing the summary")} />}
       {summary && !busy && (
         <div className="stack class-summary-body">
           <div>

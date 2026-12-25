@@ -67,7 +67,7 @@ function Scim() {
   if (!isSchoolAdmin(me) || isIndependent(me)) {
     return <div className="alert alert-danger">{say("Only a school's Quiz admins can set up provisioning.")}</div>;
   }
-  if (!data) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState rows={4} label={say("Loading these settings")} />;
+  if (!data) return error ? <div className="alert alert-danger" role="alert">{say.known(error)}</div> : <LoadingState label={say("Loading these settings")} />;
   const address = scimUrl(typeof window === "undefined" ? "" : window.location.origin, data.path);
 
   return (

@@ -113,7 +113,7 @@ export function EmailConsole({ onError, onNotice }: { onError: (m: string | null
         </div>
       </form>
 
-      {!page && <LoadingState rows={4} label="Loading the emails" />}
+      {!page && <LoadingState label="Loading the emails" />}
       {page && page.emails.length === 0 && <EmptyState title="No emails match">Try another status, kind or provider, or clear the search.</EmptyState>}
       {page && page.emails.length > 0 && (
         <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="emails-caption">
@@ -269,7 +269,7 @@ function EmailDialog({ email, mailOn, onClose, onSentAgain }: {
           {email.sentAt && <><dt>Sent</dt><dd>{when(email.sentAt)}</dd></>}
         </dl>
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
-        {detail === null && !error && <LoadingState rows={3} label="Opening the email" />}
+        {detail === null && !error && <LoadingState label="Opening the email" />}
         {detail !== null && <pre className="email-text">{secret ? secret.body : detail.body}</pre>}
         {detail !== null && detail.attachments.length > 0 && (
           <AttachmentList files={detail.attachments} label="Attachments" onDownload={download} />

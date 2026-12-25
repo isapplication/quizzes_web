@@ -96,7 +96,7 @@ export function LtiApprovals({ onError, onNotice }: { onError: (m: string | null
           </button>
         ))}
       </div>
-      {!rows && <LoadingState rows={3} label="Loading the LMS registrations" />}
+      {!rows && <LoadingState label="Loading the LMS registrations" />}
       {rows && rows.length === 0 && (
         <EmptyState title={view === "PENDING" ? "No LMS registration is waiting" : "None here"}>
           {view === "PENDING" ? "When a school admin saves their LMS's details, they show here for you to approve." : "Choose another list above."}

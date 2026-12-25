@@ -81,7 +81,7 @@ function SeatingEditor() {
   }
 
   if (error && !roster) return <ErrorState message={say.known(error)} />;
-  if (!roster) return <LoadingState rows={4} label={say("Loading the class")} />;
+  if (!roster) return <LoadingState label={say("Loading the class")} />;
   if (roster.students.length === 0) return <EmptyState title={say("No students yet")}>{say("This class has no students yet.")}</EmptyState>;
 
   const groupCount = Math.max(1, ...Object.values(groupOf));

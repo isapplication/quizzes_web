@@ -107,7 +107,7 @@ function SchoolSetup() {
     return <div className="alert alert-danger">{say("Only a school's IS Quiz admins can open this checklist.")}</div>;
   }
   if (!setup) {
-    return error ? <ErrorState message={say.known(error)} /> : <LoadingState rows={5} label={say("Loading your school's setup")} />;
+    return error ? <ErrorState message={say.known(error)} /> : <LoadingState label={say("Loading your school's setup")} />;
   }
 
   const s = setup.school;

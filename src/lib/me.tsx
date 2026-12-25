@@ -235,7 +235,7 @@ export function MeProvider({ children }: { children: React.ReactNode }) {
   if (!me) {
     return (
       <main className="page">
-        <LoadingState rows={4} label={say("Loading your account")} />
+        <LoadingState label={say("Loading your account")} />
       </main>
     );
   }

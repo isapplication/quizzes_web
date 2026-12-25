@@ -388,7 +388,7 @@ export default function AssignmentPage() {
       <main className="stage-main pub-play-main">
         <OfflineBanner where="assignment" />
         {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
-        {!info && !error && <LoadingState rows={3} label={t("openingAssignment")} />}
+        {!info && !error && <LoadingState label={t("openingAssignment")} />}
 
         {info && !state && (
           <>
