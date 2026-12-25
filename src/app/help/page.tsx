@@ -35,6 +35,14 @@ const SECTIONS: { id: string; title: string; faqs: Faq[] }[] = [
     ],
   },
   {
+    id: "making-quizzes",
+    title: "Making quizzes",
+    faqs: [
+      { q: "How do I add ready questions to my quiz?", a: <>Open your quiz in the editor and choose &quot;Pick ready questions&quot; under &quot;Add a question&quot;. Search the {BRAND.name} library, your own quizzes or quizzes your colleagues shared, tick the questions you want and choose &quot;Add to my quiz&quot;. Each one is added as your own copy, with its answer and explanation, so you can change it. Changing your copy never changes the original, and &quot;Undo&quot; takes the added questions out again.</> },
+      { q: "What are idea cards?", a: <>On your home page, &quot;Get ideas&quot; shows short lesson ideas, such as &quot;Last five minutes&quot;. Choose &quot;Use this idea&quot;, pick your grade, course and topic, and {BRAND.name} makes a draft quiz of your own: library questions where the library has them, and a starting line for you to finish where it has none. The window tells you how many of each before you make the draft. A draft is never published for you, and idea cards do not use AI.</> },
+    ],
+  },
+  {
     id: "your-school",
     title: "Your school",
     faqs: [

@@ -1,6 +1,6 @@
 import {
   Armchair, BookOpen, Bell, Bot, Building2, CalendarDays, ChartColumn, ChartLine, ClipboardCheck, ClipboardList, Combine, FileSpreadsheet,
-  Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Library, Link2, ListChecks, Lock, type LucideIcon, Mail,
+  Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Library, Lightbulb, Link2, ListChecks, Lock, type LucideIcon, Mail,
   MessageCircleQuestion, Activity, Palette, Pencil, Plug, Presentation, Printer, Rocket, Scale, ScanLine, ShieldCheck, Sparkles, Target,
   Trophy, UserCog, UserRound, Users, Zap,
 } from "lucide-react";
@@ -14,7 +14,7 @@ export const PAGE_ICONS: [RegExp, LucideIcon][] = [
   [/^\/teacher\/quizzes$/, ListChecks], [/^\/teacher\/studio/, Sparkles], [/^\/teacher\/quick$/, Zap], [/^\/teacher\/practice-test$/, ClipboardCheck],
   [/^\/teacher\/paper$/, ScanLine], [/^\/teacher\/pictures$/, ImageIcon], [/^\/teacher\/how-to-play$/, Gamepad2],
   [/^\/teacher\/game-consent$/, Target], [/^\/teacher\/student-questions$/, MessageCircleQuestion],
-  [/^\/teacher\/assignments\//, ClipboardList], [/^\/teacher\/games\//, Trophy], [/^\/teacher\/assistant$/, Bot],
+  [/^\/teacher\/assignments\//, ClipboardList], [/^\/teacher\/games\//, Trophy], [/^\/teacher\/assistant$/, Bot], [/^\/teacher\/ideas$/, Lightbulb],
   [/^\/teacher\/reports\/combine$/, Combine], [/^\/teacher\/reports\/compare$/, Scale], [/^\/teacher\/reports\/students\//, UserRound],
   [/^\/teacher\/reports\/roster\/[^/]+\/seating$/, Armchair], [/^\/teacher\/reports\/roster\//, Users], [/^\/teacher\/reports$/, ChartColumn],
   [/^\/admin\/setup$/, Rocket], [/^\/admin\/people/, Users], [/^\/admin\/courses$/, GraduationCap], [/^\/admin\/connected-system$/, Plug],

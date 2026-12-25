@@ -229,6 +229,22 @@ export interface EditorQuestion {
   image?: MediaRef | null;
   /** A picture per answer of a quiz, multi-select or poll question, in the answers' order (null where there is none). */
   choiceImages?: (MediaRef | null)[];
+  /** The small picture mark a library question carries (an emoji or a short word); kept as it came, never edited. */
+  visual?: string | null;
+  /** Where a picked question came from (the question picker); kept as it came so a save does not lose it. */
+  pickedFrom?: PickedFrom | null;
+}
+
+/** The note on a question added with the question picker: the library, or a quiz of the teacher's own school. */
+export interface PickedFrom {
+  kind: "LIBRARY" | "SCHOOL";
+  id: string;
+}
+
+function pickedOf(v: unknown): PickedFrom | null {
+  if (!v || typeof v !== "object") return null;
+  const m = v as Record<string, unknown>;
+  return (m.kind === "LIBRARY" || m.kind === "SCHOOL") && typeof m.id === "string" ? { kind: m.kind, id: m.id } : null;
 }
 
 /** The subjects whose questions get a worked solution (W51). */
@@ -415,6 +431,8 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
       ? choices.map((_, i) => pictures[i] ?? null) : [],
     standard: typeof raw.standard === "string" && raw.standard ? raw.standard : null,
     solution: typeof raw.solution === "string" && raw.solution.trim() ? raw.solution : null,
+    visual: typeof raw.visual === "string" && raw.visual.trim() ? raw.visual : null,
+    pickedFrom: pickedOf(raw.pickedFrom),
   };
 }
 
@@ -620,6 +638,8 @@ export function toServer(q: EditorQuestion) {
     choiceImages,
     standard: standardCode(q.standard),
     solution: scored(q.type) && q.solution && q.solution.trim() ? q.solution.trim() : null,
+    visual: q.visual ?? null,
+    pickedFrom: q.pickedFrom ?? null,
   };
 }
 
