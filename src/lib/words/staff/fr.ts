@@ -2056,8 +2056,6 @@ export const words = {
   "This game is full: it takes at most {fullAt} guests.": "Cette partie est complète : le maximum d'invités est de {fullAt}.",
   "A guest was just turned away. Signed-in students can still join.": "Un invité vient d'être refusé. Les élèves connectés peuvent toujours rejoindre.",
   "Let {fullAt} more guests in": "Accepter {fullAt} invités de plus",
-  "{name} may be a bot.": "{name} est peut-être un robot.",
-  "{flags} answers came sooner than anyone could read the question. Those answers score no points.": "Des réponses ({flags}) sont arrivées avant qu'on ait pu lire la question. Elles ne rapportent aucun point.",
   "Remove {name} from the game?": "Retirer {name} de la partie ?",
   "Remove {name}": "Retirer {name}",
   "Keep playing": "Continuer à jouer",

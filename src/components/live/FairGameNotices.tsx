@@ -5,29 +5,24 @@ import { raisedCap } from "@/lib/fairGame";
 
 /**
  * The fair-game guarantee on the classroom screen (wave 1, F11): guests held back after a burst of near-identical names,
- * a full game's guest limit, and players whose answers came sooner than a person could read. Nothing is decided for the
- * teacher: each notice offers what they can do.
+ * and a full game's guest limit. Nothing is decided for the teacher: each notice offers what they can do.
+ * A player who may be a bot is never named here, where the class would read it: the teacher's game report names them.
  */
 
 export interface HeldGuest { id: string; name: string }
-export interface Suspected { id: string; name: string; flags: number }
 
-export function FairGameNotices({ held, fullAt, suspected, nameOf, hideNames, onAdmit, onRemoveHeld, onRaise, onKick, onDismiss }: {
+export function FairGameNotices({ held, fullAt, hideNames, onAdmit, onRemoveHeld, onRaise }: {
   held: HeldGuest[];
   /** The guest limit a refused guest hit; null while nobody has been refused. */
   fullAt: number | null;
-  suspected: Suspected[];
-  /** Gap 13: what the class screen calls a player, and whether names are hidden on it. */
-  nameOf: (id: string, name: string) => string;
+  /** Gap 13: whether names are hidden on the class screen. */
   hideNames: boolean;
   onAdmit: () => void;
   onRemoveHeld: () => void;
   onRaise: (cap: number) => void;
-  onKick: (p: Suspected) => void;
-  onDismiss: (p: Suspected) => void;
 }) {
   const say = useSay();
-  if (held.length === 0 && fullAt === null && suspected.length === 0) return null;
+  if (held.length === 0 && fullAt === null) return null;
   return (
     <div role="status" aria-live="polite" style={{ display: "grid", gap: 8, width: "100%" }}>
       {held.length > 0 && (
@@ -53,18 +48,6 @@ export function FairGameNotices({ held, fullAt, suspected, nameOf, hideNames, on
           </div>
         </div>
       )}
-      {suspected.map((p) => (
-        <div key={p.id} className="gl-alert">
-          <strong>{say("{name} may be a bot.", { name: nameOf(p.id, p.name) })}</strong>{" "}
-          {say("{flags} answers came sooner than anyone could read the question. Those answers score no points.", { flags: p.flags })}
-          <div className="gl-row" style={{ marginTop: 8 }}>
-            <button type="button" className="gl-quiet"
-                    onClick={() => window.confirm(say("Remove {name} from the game?", { name: nameOf(p.id, p.name) })) && onKick(p)}>{say("Remove {name}", { name: nameOf(p.id, p.name) })}
-            </button>
-            <button type="button" className="gl-quiet" onClick={() => onDismiss(p)}>{say("Keep playing")}</button>
-          </div>
-        </div>
-      ))}
     </div>
   );
 }

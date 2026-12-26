@@ -16,7 +16,7 @@ import { demoScenesOfGame, howToPlayGame } from "@/lib/howToPlay";
 import { MathText } from "@/components/MathText";
 import { GameLook } from "@/components/live/GameLook";
 import { Buddy, Confetti } from "@/components/live/LookArt";
-import { FairGameNotices, type HeldGuest, type Suspected } from "@/components/live/FairGameNotices";
+import { FairGameNotices, type HeldGuest } from "@/components/live/FairGameNotices";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
 import { finishLabel, lookBand, lookWords, type Band } from "@/lib/gameLook";
 import { useGameSkin } from "@/lib/gameSkin";
@@ -234,10 +234,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const [answered, setAnswered] = useState({ answered: 0, expected: 0 });
   // Students with extra time (wave 1, F4b) still answering after the class's time: a count, never names.
   const [waiting, setWaiting] = useState(0);
-  // Fair game (wave 1, F11): guests held after a burst of look-alike names, a full guest limit, likely bots.
+  // Fair game (wave 1, F11): guests held after a burst of look-alike names, a full guest limit.
   const [held, setHeld] = useState<HeldGuest[]>([]);
   const [fullAt, setFullAt] = useState<number | null>(null);
-  const [suspected, setSuspected] = useState<Suspected[]>([]);
   const [closed, setClosed] = useState<Closed | null>(null);
   const [podium, setPodium] = useState<{ top: Ranked[]; leaderboard: Ranked[]; teams?: TeamStanding[];
     ranked?: boolean; summary?: SummaryRow[]; bestPlayers?: BestPlayer[]; titles?: PodiumTitles } | null>(null);
@@ -426,7 +425,6 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         setPlayers((m.players as Player[]) ?? []);
         setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
         setHeld((m.held as HeldGuest[] | undefined) ?? []);
-        setSuspected((m.suspected as Suspected[] | undefined) ?? []);
         const phase = String(m.phase);
         setRaceOn(m.raceFinish === true);
         if (phase === "RACE") {
@@ -556,11 +554,6 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       case "guestCap":
         setFullAt(null);
         break;
-      case "suspected": {
-        const s = { id: String(m.id), name: String(m.name), flags: Number(m.flags) };
-        setSuspected((list) => [...list.filter((x) => x.id !== s.id), s]);
-        break;
-      }
       case "boards":
         setBoards((m.boards as Drawn[]) ?? []);
         break;
@@ -869,11 +862,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           <SharedBoard strokes={sharedBoard} label={t("sharedBoard")} clearLabel={t("clearForEveryone")} closeLabel={t("closeTheBoard")}
                        onClear={() => send("clearBoard")} onClose={() => send("closeBoard")} />
         )}
-        <FairGameNotices held={held} fullAt={fullAt} suspected={suspected} nameOf={nameOf} hideNames={hideNames}
+        <FairGameNotices held={held} fullAt={fullAt} hideNames={hideNames}
           onAdmit={() => send("admitHeld")} onRemoveHeld={() => send("removeHeld")}
-          onRaise={(cap) => send("guestCap", { cap })}
-          onKick={(p) => { send("kick", { playerId: p.id }); setSuspected((list) => list.filter((x) => x.id !== p.id)); }}
-          onDismiss={(p) => setSuspected((list) => list.filter((x) => x.id !== p.id))} />
+          onRaise={(cap) => send("guestCap", { cap })} />
         {qaPanel && view !== "podium" && (
           <HostQuestions qa={qa} onClose={() => setQaPanel(false)} onOpen={(open) => send("questionsOpen", { open })}
             onApprove={(id) => send("approveQuestion", { id })} onAnswered={(id) => send("questionAnswered", { id })}

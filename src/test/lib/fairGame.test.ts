@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { fairPlayLine, heldGuestsLine, MAX_GUEST_CAP, raisedCap } from "../../lib/fairGame";
 
@@ -6,6 +7,13 @@ describe("fair game (wave 1, F11)", () => {
     expect(raisedCap(60)).toBe(90);
     expect(raisedCap(0)).toBe(31);
     expect(raisedCap(MAX_GUEST_CAP - 10)).toBe(MAX_GUEST_CAP);
+  });
+
+  it("names a player who may be a bot in the teacher's report, never on the class screen", () => {
+    for (const file of ["HostScreen", "FairGameNotices"]) {
+      expect(readFileSync(`src/components/live/${file}.tsx`, "utf8")).not.toMatch(/suspected/i);
+    }
+    expect(readFileSync("src/app/teacher/games/[gameId]/page.tsx", "utf8")).toContain("suspected bot)");
   });
 
   it("sums up a game's fair play in one line", () => {

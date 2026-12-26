@@ -2058,8 +2058,6 @@ export const words: Record<keyof typeof french, string> = {
   "This game is full: it takes at most {fullAt} guests.": "Este jogo está cheio: aceita no máximo {fullAt} convidados.",
   "A guest was just turned away. Signed-in students can still join.": "Um convidado acabou de ser recusado. Estudantes conectados à conta ainda podem entrar.",
   "Let {fullAt} more guests in": "Permitir mais {fullAt} convidados",
-  "{name} may be a bot.": "{name} pode ser um bot.",
-  "{flags} answers came sooner than anyone could read the question. Those answers score no points.": "{flags} respostas chegaram antes que alguém pudesse ler a questão. Elas não valem pontos.",
   "Remove {name} from the game?": "Remover {name} do jogo?",
   "Remove {name}": "Remover {name}",
   "Keep playing": "Continuar jogando",

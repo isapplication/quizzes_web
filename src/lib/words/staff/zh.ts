@@ -2058,8 +2058,6 @@ export const words: Record<keyof typeof french, string> = {
   "This game is full: it takes at most {fullAt} guests.": "本局游戏已满：最多 {fullAt} 位访客。",
   "A guest was just turned away. Signed-in students can still join.": "刚刚有一位访客被拒绝加入。已登录的学生仍可加入。",
   "Let {fullAt} more guests in": "再允许 {fullAt} 位访客加入",
-  "{name} may be a bot.": "{name}可能是机器人。",
-  "{flags} answers came sooner than anyone could read the question. Those answers score no points.": "有 {flags} 个答案快得任何人都来不及读题。这些答案不得分。",
   "Remove {name} from the game?": "要将{name}移出游戏吗？",
   "Remove {name}": "移除{name}",
   "Keep playing": "继续游戏",
