@@ -3857,7 +3857,7 @@ export const words: Record<keyof typeof french, string> = {
   "Time is up. Students are finishing the question they are on.": "时间到。学生正在完成当前这道题。",
   "Time left": "剩余时间",
   "{name} · {n} right the first time": "{name} · 一次答对 {n} 道",
-  "{n} questions count. At about 20 seconds a question, a student fits about {m} showings in {min} minutes. A quick student may finish early.": "共 {n} 道题计分。按每题约 20 秒，学生在 {min} 分钟内大约能看到 {m} 题。速度快的学生可能提前完成。",
+  "{n} questions count. At about 20 seconds a question, a student fits about {m} showings in {min} minutes.": "共 {n} 道题计分。按每题约 20 秒，学生在 {min} 分钟内大约能看到 {m} 题。",
   "{n} student has been on one question for over a minute": "{n} 名学生在一道题上已超过一分钟",
   "{n} students have been on one question for over a minute": "{n} 名学生在一道题上已超过一分钟",
   "{n} students finished every question before the {min} minutes ended.": "{n} 名学生在 {min} 分钟结束前完成了所有题目。",

@@ -21,6 +21,12 @@ function addresses(dir: string): string[] {
   });
 }
 
+describe("the live game's top bar", () => {
+  it("keeps every button at least 44px, for touch boards and phones", () => {
+    expect(css("game-looks")).toMatch(/\.gl-bar \.gl-quiet \{[^}]*min-height: 44px;[^}]*min-width: 44px;/);
+  });
+});
+
 describe("page headings", () => {
   it("has an object for every teacher, school admin and platform page that shows a heading", () => {
     const own = /^\/teacher\/host\/|^\/platform\/sign-in$/; // the live game's classroom screen, and a public page

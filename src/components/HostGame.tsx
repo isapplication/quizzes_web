@@ -481,6 +481,7 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
             </label>
             <span className="muted" role="status">{estimateText(playable, roundMinutes, say)}</span>
             {playable < MIN_ROUND_QUESTIONS && <span className="muted" role="alert">{say("An own-pace round needs at least 4 questions with a right answer.")}</span>}
+            {" "}
             {playable >= MIN_ROUND_QUESTIONS && tooFewQuestions(playable, roundMinutes) && (
               <span className="muted" role="status">{say("A quick student could run out of questions. Add more questions or choose fewer minutes.")}</span>
             )}

@@ -3,6 +3,7 @@ import {
   addressesFromBase,
   addressesFromParts,
   followsBase,
+  BASE_PATTERN,
   isBaseOnly,
   partsFromAddresses,
   type SystemParts,
@@ -81,5 +82,15 @@ describe("a school system's addresses from one base and its own paths", () => {
     expect(isBaseOnly("https://sms.example.org/schools")).toBe(false);
     expect(isBaseOnly("https://sms.example.org?school=1")).toBe(false);
     expect(isBaseOnly("  ")).toBe(false);
+  });
+
+  it("has a field pattern browsers accept, agreeing with that rule", () => {
+    // How a browser compiles a pattern attribute: anchored, with the v flag.
+    const field = new RegExp(`^(?:${BASE_PATTERN})$`, "v");
+    for (const base of ["http://localhost:9000", "https://sms.example.org/", " https://sms.example.org ", "https://sms.example.org/schools",
+      "https://sms.example.org?school=1", "https://sms.example.org#a", "sms.example.org"]) {
+      expect([base, field.test(base)]).toEqual([base, isBaseOnly(base)]);
+    }
+    expect(field.test("ftp://sms.example.org")).toBe(false);
   });
 });

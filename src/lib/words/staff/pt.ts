@@ -3857,7 +3857,7 @@ export const words: Record<keyof typeof french, string> = {
   "Time is up. Students are finishing the question they are on.": "O tempo acabou. Os alunos estão terminando a pergunta em que estão.",
   "Time left": "Tempo restante",
   "{name} · {n} right the first time": "{name} · {n} certas de primeira",
-  "{n} questions count. At about 20 seconds a question, a student fits about {m} showings in {min} minutes. A quick student may finish early.": "{n} perguntas contam. Com cerca de 20 segundos por pergunta, um aluno vê cerca de {m} perguntas em {min} minutos. Um aluno rápido pode terminar antes.",
+  "{n} questions count. At about 20 seconds a question, a student fits about {m} showings in {min} minutes.": "{n} perguntas contam. Com cerca de 20 segundos por pergunta, um aluno vê cerca de {m} perguntas em {min} minutos.",
   "{n} student has been on one question for over a minute": "{n} aluno está há mais de um minuto em uma pergunta",
   "{n} students have been on one question for over a minute": "{n} alunos estão há mais de um minuto em uma pergunta",
   "{n} students finished every question before the {min} minutes ended.": "{n} alunos terminaram todas as perguntas antes de os {min} minutos acabarem.",

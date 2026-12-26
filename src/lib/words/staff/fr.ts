@@ -3855,7 +3855,7 @@ export const words = {
   "Time is up. Students are finishing the question they are on.": "Le temps est écoulé. Les élèves terminent la question en cours.",
   "Time left": "Temps restant",
   "{name} · {n} right the first time": "{name} · {n} justes du premier coup",
-  "{n} questions count. At about 20 seconds a question, a student fits about {m} showings in {min} minutes. A quick student may finish early.": "{n} questions comptent. À environ 20 secondes par question, un élève voit environ {m} questions en {min} minutes. Un élève rapide peut finir plus tôt.",
+  "{n} questions count. At about 20 seconds a question, a student fits about {m} showings in {min} minutes.": "{n} questions comptent. À environ 20 secondes par question, un élève voit environ {m} questions en {min} minutes.",
   "{n} student has been on one question for over a minute": "{n} élève est sur une question depuis plus d'une minute",
   "{n} students have been on one question for over a minute": "{n} élèves sont sur une question depuis plus d'une minute",
   "{n} students finished every question before the {min} minutes ended.": "{n} élèves ont terminé toutes les questions avant la fin des {min} minutes.",

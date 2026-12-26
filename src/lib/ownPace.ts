@@ -26,7 +26,7 @@ export function tooFewQuestions(questions: number, minutes: number): boolean {
 
 /** Setup's estimate, in plain words; nothing here is a promise. */
 export function estimateText(questions: number, minutes: number, say: Say): string {
-  return say("{n} questions count. At about 20 seconds a question, a student fits about {m} showings in {min} minutes. A quick student may finish early.",
+  return say("{n} questions count. At about 20 seconds a question, a student fits about {m} showings in {min} minutes.",
     { n: questions, m: showingsThatFit(minutes), min: minutes });
 }
 

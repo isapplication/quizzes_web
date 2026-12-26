@@ -25,7 +25,7 @@ describe("setup's estimate", () => {
   });
 
   it("says what it counted, and promises nothing", () => {
-    expect(estimateText(12, 5, say)).toBe("12 questions count. At about 20 seconds a question, a student fits about 15 showings in 5 minutes. A quick student may finish early.");
+    expect(estimateText(12, 5, say)).toBe("12 questions count. At about 20 seconds a question, a student fits about 15 showings in 5 minutes.");
   });
 });
 

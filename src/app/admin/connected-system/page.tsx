@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
-import { addressesFromBase, addressesFromParts, followsBase, isBaseOnly, partsFromAddresses, SCHOOL_PLACEHOLDER, type SystemParts } from "@/lib/connectedSystem";
+import { addressesFromBase, addressesFromParts, BASE_PATTERN, followsBase, isBaseOnly, partsFromAddresses, SCHOOL_PLACEHOLDER, type SystemParts } from "@/lib/connectedSystem";
 import { Check, Copy } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
@@ -207,7 +207,7 @@ function ConnectedSystem() {
           <div className="field">
             <p className="hint adm-hint-above" id="cs-base-hint">{say("Scheme, host and port only, such as http://localhost:9000. Everything after it goes in the paths below.")}</p>
             <FloatingInput id="cs-base" label={say("Its base address")} type="text" inputMode="url" required maxLength={200}
-                           pattern="https?://[^/?#]+/?" aria-describedby={baseWrong ? "cs-base-hint cs-base-error" : "cs-base-hint"}
+                           pattern={BASE_PATTERN} aria-describedby={baseWrong ? "cs-base-hint cs-base-error" : "cs-base-hint"}
                            autoCapitalize="off" autoCorrect="off" spellCheck={false} value={parts.base}
                            onBlur={() => setBaseLeft(true)} onChange={(e) => editParts({ ...parts, base: e.target.value })} />
             {baseWrong && (

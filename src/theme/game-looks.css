@@ -181,6 +181,8 @@
 .gl-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 12px clamp(16px, 2cqi, 40px); font-weight: 700; font-size: 15px; }
 .gl-host .gl-bar { font-size: clamp(14px, 1.2cqi, 24px); }
 .gl-bar .brand { font-weight: 800; }
+/* The bar's buttons are pressed on touch boards and phones: each is at least 44px, however small its text. */
+.gl-bar .gl-quiet { min-height: 44px; min-width: 44px; justify-content: center; }
 /*
  * On a phone the bar stays one line (QA W33). Points, sound and Leave never wrap or shrink; the school's name gives way
  * first, then the player's name, each ending in "…" (screen readers still get the whole name). Under 420px a school

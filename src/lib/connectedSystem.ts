@@ -87,6 +87,12 @@ export function partsFromAddresses(a: SystemAddresses, schoolId: string): System
   };
 }
 
+/**
+ * The same rule for the field's `pattern`. Browsers read a pattern with the `v` flag, where a bare "/" inside [...] is an
+ * error and the whole pattern is then ignored, so every slash is escaped. Spaces around the address are trimmed on save.
+ */
+export const BASE_PATTERN = String.raw`\s*https?:\/\/[^\/?#\s]+\/*\s*`;
+
 /** True when the base carries nothing but scheme, host and port: a path or a query there would double up with the paths. */
 export function isBaseOnly(raw: string): boolean {
   const v = raw.trim().replace(/\/+$/, "");

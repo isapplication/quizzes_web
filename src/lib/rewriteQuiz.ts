@@ -6,7 +6,7 @@ import type { QuestionView } from "./content";
  * format check, and a blind answer check that must reach the same right answer). The teacher reviews and edits it before it
  * is saved as a new quiz; nothing here changes the original.
  */
-export const LANGUAGES = ["Spanish", "French", "Arabic", "Hindi", "Urdu", "Portuguese", "Mandarin Chinese", "German", "Tagalog", "Vietnamese"] as const;
+export const LANGUAGES = ["Spanish", "French", "Arabic", "Urdu", "Portuguese", "Mandarin Chinese", "German", "Tagalog", "Vietnamese"] as const;
 
 export const LEVELS: { id: string; label: string; instruction: string }[] = [
   { id: "SIMPLER", label: "Simpler (shorter sentences, easier words)", instruction: "Rewrite these questions with shorter sentences and easier words, about two grades lower in reading level." },
