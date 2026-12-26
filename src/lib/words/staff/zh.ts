@@ -4219,4 +4219,13 @@ export const words: Record<keyof typeof french, string> = {
   "Starting lines for you to finish: {n}. The library has no questions about these words in this course. Try fewer words, or choose a topic from the list.": "需要您补全的开头句：{n} 句。题库的这门课程中没有与这些文字相关的题目。请减少文字，或从列表中选择一个主题。",
   "Ready from the library: {ready}. Starting lines for you to finish: {write}.": "题库中现成的题目：{ready} 道。需要您补全的开头句：{write} 句。",
   "Starting lines for you to finish: {n}.": "需要您补全的开头句：{n} 句。",
+  "Stop on the reason": "停在原因页",
+  "After a question most of the class got wrong, show the right answer and the reason on their own before the results.": "如果班上大多数学生答错了，先单独显示正确答案和原因，再显示结果。",
+  "Let's look at why": "我们来看看为什么",
+  "Show the results": "显示结果",
+  "Shown right after the question before it.": "紧接在前一道题之后显示。",
+  "The right place is ringed on the picture.": "正确位置已在图片上圈出。",
+  "This slide explains the question before it: keep the two together when questions are shuffled": "这张幻灯片解释前一道题：打乱题目顺序时让两者保持在一起",
+  "{n} slide": "{n} 张幻灯片",
+  "{n} slides": "{n} 张幻灯片",
 };

@@ -1396,6 +1396,10 @@ button.hand-in-row:hover { background: color-mix(in oklab, var(--on-dark) 18%, t
 .answer-edit-picture { flex: 1 1 100%; min-width: 0; }
 .field-label { display: block; font-weight: 600; margin-bottom: 4px; }
 .quiz-q-picture { max-height: 220px; width: auto; margin: 6px 0; }
+/* Library preview: a pin question's right places, ringed over its picture */
+.lib-picture { position: relative; display: block; width: min(100%, 480px); margin: 6px 0; }
+.lib-picture .quiz-q-picture { display: block; margin: 0; width: 100%; height: auto; max-height: none; }
+.lib-picture-area { position: absolute; aspect-ratio: 1; translate: -50% -50%; border: 3px solid var(--correct, var(--success)); border-radius: 50%; box-shadow: 0 0 0 2px var(--card, #fff); }
 .quiz-choice-picture { width: 48px; height: 48px; object-fit: contain; border-radius: 6px; }
 .stage-q-picture { max-height: 40dvh; width: auto; margin: 0 auto; }
 .answer-picture { max-height: 22dvh; width: auto; max-width: 100%; background: color-mix(in oklab, var(--card) 92%, transparent); border-radius: 8px; padding: 2px; }

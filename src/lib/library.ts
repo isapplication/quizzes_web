@@ -1,5 +1,8 @@
 /** The shared IS Quiz library and a workspace's starter shelf (quiz-docs/docs/starter-library-plan.md). */
 
+import type { MediaRef } from "./media";
+import type { AnswerKey, PinArea, QType } from "./questionTypes";
+
 export interface LibraryCard {
   libraryQuizId: string;
   title: string;
@@ -17,6 +20,8 @@ export interface LibraryCard {
   versionNo: number;
   /** Visible questions only: a question several teachers reported is hidden while it's fixed. */
   questionCount: number;
+  /** The slides between them, which are not questions. */
+  slideCount?: number;
   visual: string | null;
   status: string;
   /** QUIZ: hosted live or assigned; ACTIVITY: done at each student's own pace, through an assignment only. */
@@ -34,11 +39,12 @@ export const FORMAT_LABEL: Record<ActivityFormat, string> = {
 };
 
 /** "6 rounds" or "8 cards": what an activity is made of. */
-export function partsLabel(card: Pick<LibraryCard, "format" | "questionCount">): string {
+export function partsLabel(card: Pick<LibraryCard, "format" | "questionCount" | "slideCount">): string {
   const n = card.questionCount;
   if (card.format === "CARDS") return n + (n === 1 ? " card" : " cards");
   if (card.format) return n + (n === 1 ? " round" : " rounds");
-  return n + (n === 1 ? " question" : " questions");
+  const slides = card.slideCount ?? 0;
+  return n + (n === 1 ? " question" : " questions") + (slides ? " · " + slides + (slides === 1 ? " slide" : " slides") : "");
 }
 
 export interface LibraryCourse {
@@ -57,17 +63,23 @@ export interface LibraryCourse {
 export interface LibraryQuestion {
   questionId: string;
   position: number;
-  type: "QUIZ" | "TRUE_FALSE" | "PUZZLE" | "MATCH" | "CARD";
+  type: QType | "MATCH" | "CARD";
   text: string;
   timeLimitSeconds: number;
   pointsMultiplier: number;
   choices: string[];
   correctIndex: number;
+  /** Every right choice. */
+  correctIndexes: number[];
   explanation: string | null;
   visual: string | null;
   benchmarkCode: string | null;
-  /** An activity round's content: MATCH {pairs: [[left, right]]}, PUZZLE {order: [...]}, CARD {back}. */
-  payload: { pairs?: [string, string][]; order?: string[]; back?: string } | null;
+  /**
+   * The type's own content and key: an activity round's MATCH {pairs: [[left, right]]}, PUZZLE {order: [...]} or CARD {back};
+   * a question's answer key; a slide's {title, why}.
+   */
+  payload: (AnswerKey & { pairs?: [string, string][]; back?: string; step?: number; title?: string; why?: boolean; areas?: PinArea[] }) | null;
+  image?: MediaRef | null;
 }
 
 export interface LibraryDetail {

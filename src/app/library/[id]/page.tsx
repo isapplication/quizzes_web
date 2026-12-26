@@ -10,7 +10,10 @@ import { AssignBox } from "@/components/AssignBox";
 import { HostGame } from "@/components/HostGame";
 import { ReportMistake } from "@/components/LibraryCards";
 import { api, ApiError } from "@/lib/api";
-import { gradeLabel, TYPE_LABEL } from "@/lib/content";
+import { gradeLabel, POINTS, TYPE_LABEL } from "@/lib/content";
+import { Picture } from "@/components/Picture";
+import { shown } from "@/lib/media";
+import { keyText } from "@/lib/questionTypes";
 import { FORMAT_LABEL, LibraryDetail, LibraryQuestion, originLabel } from "@/lib/library";
 import { useSay } from "@/lib/say";
 import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -102,7 +105,7 @@ function LibraryQuiz() {
       {activity ? (
         <p className="muted" style={{ margin: 0 }}>{say("Activities are done at each student's own pace, so they aren't played live. Assign it to a class or share its link.")}</p>
       ) : (
-        <HostGame target={{ libraryQuizId: q.libraryQuizId }} playable={detail.questions.length} total={detail.questions.length} grade={q.grade} />
+        <HostGame target={{ libraryQuizId: q.libraryQuizId }} playable={q.questionCount} total={q.questionCount} grade={q.grade} />
       )}
       <div id="assign"><AssignBox target={{ libraryQuizId: q.libraryQuizId }} /></div>
 
@@ -111,29 +114,73 @@ function LibraryQuiz() {
           <li key={question.questionId} className="card">
             <div className="row" style={{ flexWrap: "wrap" }}>
               <span className="chip">{activity ? say.known(ROUND_LABEL[question.type]) ?? say("Round") : say.known(TYPE_LABEL[question.type as keyof typeof TYPE_LABEL])}</span>
-              {!activity && <span className="muted">{question.timeLimitSeconds} s</span>}
+              {!activity && question.type !== "SLIDE" && <span className="muted">{question.timeLimitSeconds} s</span>}
+              {!activity && question.type !== "SLIDE" && question.pointsMultiplier !== 1 && (
+                <span className="chip">{say.known(POINTS.find((p) => p.value === question.pointsMultiplier)?.label ?? "")}</span>
+              )}
               {question.benchmarkCode && <span className="muted">{question.benchmarkCode}</span>}
               <span className="spacer" />
               <ReportMistake questionId={question.questionId} number={n + 1} onReported={reported} />
             </div>
-            <p style={{ fontWeight: 600, margin: "8px 0" }}>
+            {question.payload?.title && <h3 className="con-question-text">{question.payload.title}</h3>}
+            <p style={{ fontWeight: question.type === "SLIDE" ? 400 : 600, margin: "8px 0" }}>
               {question.visual && <span className="question-visual" aria-hidden="true">{question.visual} </span>}
               {question.text}
             </p>
-            {activity ? <RoundAnswer question={question} /> : <ul className="choice-list">
-              {question.choices.map((c, i) => (
-                <li key={i} className={i === question.correctIndex ? "correct" : ""}>
-                  <AnswerShape index={i} size={16} />
-                  <span>{c}</span>
-                  {i === question.correctIndex && <strong className="correct-label"><Check className="inline-icon" aria-hidden="true" />{say("Correct")}</strong>}
-                </li>
-              ))}
-            </ul>}
+            <PictureWithAreas question={question} />
+            {activity ? <RoundAnswer question={question} /> : <QuestionAnswer question={question} />}
             {question.explanation && <p className="muted">{question.explanation}</p>}
           </li>
         ))}
       </ol>
     </div>
+  );
+}
+
+/** The question's picture; on a pin question, with the right places ringed. */
+function PictureWithAreas({ question }: { question: LibraryQuestion }) {
+  const picture = shown(question.image);
+  if (!picture) return null;
+  const areas = question.type === "PIN_ANSWER" ? question.payload?.areas ?? [] : [];
+  return (
+    <span className="lib-picture">
+      <Picture picture={picture} className="quiz-q-picture" />
+      {areas.map((a, i) => (
+        <span key={i} className="lib-picture-area" aria-hidden="true"
+              style={{ left: a.x * 100 + "%", top: a.y * 100 + "%", width: a.r * 200 + "%" }} />
+      ))}
+    </span>
+  );
+}
+
+/** A question's right answer: its choices with every right one marked, or the answer in words. */
+function QuestionAnswer({ question }: { question: LibraryQuestion }) {
+  const say = useSay();
+  if (question.type === "SLIDE") {
+    return question.payload?.why ? <p className="muted">{say("Shown right after the question before it.")}</p> : null;
+  }
+  if (question.type === "PUZZLE") {
+    return <ol className="round-answer">{question.choices.map((item, i) => <li key={i}>{item}</li>)}</ol>;
+  }
+  if (question.type === "PIN_ANSWER") {
+    return <p className="muted">{say("The right place is ringed on the picture.")}</p>;
+  }
+  if (question.choices.length === 0) {
+    return <p className="muted">{say("Answer: {answer}", { answer: say.known(keyText(question.type, question.payload, [], [], question.payload?.step, say) ?? "–") })}</p>;
+  }
+  return (
+    <ul className="choice-list">
+      {question.choices.map((c, i) => {
+        const right = question.correctIndexes.includes(i);
+        return (
+          <li key={i} className={right ? "correct" : ""}>
+            <AnswerShape index={i} size={16} />
+            <span>{c}</span>
+            {right && <strong className="correct-label"><Check className="inline-icon" aria-hidden="true" />{say("Correct")}</strong>}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

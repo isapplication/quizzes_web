@@ -93,6 +93,10 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
           <FloatingInput id={id + "-title"} label={say("Slide title")} type="text" maxLength={LIMITS.slideTitle}
                          value={q.payload.title ?? ""} onChange={(e) => setPayload({ title: e.target.value })} />
           <p className="hint">{(q.payload.title ?? "").length} / {LIMITS.slideTitle}</p>
+          <label className="check" style={{ minHeight: 44 }}>
+            <input type="checkbox" checked={q.payload.why === true} onChange={(e) => setPayload({ why: e.target.checked })} />
+            <span>{say("This slide explains the question before it: keep the two together when questions are shuffled")}</span>
+          </label>
         </div>
       )}
       <div className="field">

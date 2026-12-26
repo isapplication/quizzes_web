@@ -78,6 +78,7 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
                   )}
                   {it.title && <strong>{it.title}</strong>}
                   <p>{it.text}</p>
+                  <Picture picture={pictures?.[it.source] ?? null} className="worksheet-picture" />
                   {it.video && <p className="worksheet-video">{it.video}</p>}
                 </li>
               ) : (

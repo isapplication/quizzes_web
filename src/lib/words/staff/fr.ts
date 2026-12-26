@@ -4217,4 +4217,13 @@ export const words = {
   "Starting lines for you to finish: {n}. The library has no questions about these words in this course. Try fewer words, or choose a topic from the list.": "Amorces à compléter : {n}. La bibliothèque n'a aucune question sur ces mots dans ce cours. Essayez avec moins de mots ou choisissez un sujet dans la liste.",
   "Ready from the library: {ready}. Starting lines for you to finish: {write}.": "Prêtes, tirées de la bibliothèque : {ready}. Amorces à compléter : {write}.",
   "Starting lines for you to finish: {n}.": "Amorces à compléter : {n}.",
+  "Stop on the reason": "S'arrêter sur la raison",
+  "After a question most of the class got wrong, show the right answer and the reason on their own before the results.": "Après une question ratée par la plupart de la classe, afficher d'abord seulement la bonne réponse et la raison, avant les résultats.",
+  "Let's look at why": "Voyons pourquoi",
+  "Show the results": "Afficher les résultats",
+  "Shown right after the question before it.": "Affichée juste après la question précédente.",
+  "The right place is ringed on the picture.": "Le bon endroit est entouré sur l'image.",
+  "This slide explains the question before it: keep the two together when questions are shuffled": "Cette diapositive explique la question précédente : les garder ensemble quand les questions sont mélangées",
+  "{n} slide": "{n} diapositive",
+  "{n} slides": "{n} diapositives",
 };

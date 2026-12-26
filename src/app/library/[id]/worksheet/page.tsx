@@ -7,6 +7,7 @@ import { ErrorState, LoadingState } from "@/components/ui/States";
 import { Worksheet } from "@/components/Worksheet";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
+import { shown } from "@/lib/media";
 import { useSay } from "@/lib/say";
 import type { LibraryDetail } from "@/lib/library";
 
@@ -36,12 +37,11 @@ function LibraryWorksheet() {
   return (
     <Worksheet title={q.title} facts={gradeLabel(q.grade, say) + " · " + q.subject + (q.unit ? " · " + q.unit : "")}
                back={{ href: "/library/" + id, label: q.title }}
+               pictures={detail.questions.map((x) => shown(x.image))}
                questions={detail.questions.map((x) => {
-                 // The preview carries every right choice for a multi-select; one for the rest.
-                 const all = (x as { correctIndexes?: number[] }).correctIndexes;
                  return { type: x.type, text: x.text, choices: x.choices, explanation: x.explanation,
                    payload: x.payload as Record<string, unknown> | null,
-                   correctIndexes: all ?? (x.correctIndex >= 0 ? [x.correctIndex] : []),
+                   correctIndexes: x.correctIndexes,
                    video: (x.payload as Record<string, unknown> | null)?.video as
                      { id: string; start?: number | null; end?: number | null } | null | undefined,
                    passage: (x.payload as Record<string, unknown> | null)?.passage as

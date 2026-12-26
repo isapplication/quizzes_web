@@ -280,3 +280,12 @@ describe("a question's sound clip (gap 5)", () => {
     expect(audioOf({ mediaId: "m1", removed: true })).toEqual({ mediaId: "m1", label: "", url: null, removed: true });
   });
 });
+
+describe("a slide that explains the question before it", () => {
+  it("keeps its mark through the editor, and an ordinary slide has none", () => {
+    const why = fromServer({ type: "SLIDE", text: "Because.", payload: { title: "Why?", why: true } });
+    expect(why.payload.why).toBe(true);
+    expect(toServer(why).payload).toMatchObject({ title: "Why?", why: true });
+    expect(toServer(fromServer({ type: "SLIDE", text: "Hello.", payload: { title: "Start" } })).payload).not.toHaveProperty("why");
+  });
+});

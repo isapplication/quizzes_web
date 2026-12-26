@@ -187,8 +187,9 @@ export function LibraryConsole({ onError, onNotice }: { onError: (m: string | nu
     onError(null);
     onNotice(null);
     try {
-      const r = await api<{ quizzes: number; questions: number; skipped: number }>("/api/v1/platform/library/bank-load", { method: "POST" });
-      onNotice(`Question bank loaded: ${r.quizzes} new quizzes (${r.questions} questions); ${r.skipped} were already in the library.`);
+      const r = await api<{ quizzes: number; questions: number; skipped: number; corrected: number; refused: string[] }>("/api/v1/platform/library/bank-load", { method: "POST" });
+      onNotice(`Question bank loaded: ${r.quizzes} new quizzes (${r.questions} questions); ${r.corrected} corrected; ${r.skipped} were already in the library.`);
+      if (r.refused.length) onError("Left out: " + r.refused.join(" · "));
       load();
     } catch (e) {
       onError(message(e));
