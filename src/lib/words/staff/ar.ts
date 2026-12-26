@@ -4221,4 +4221,13 @@ export const words: Record<keyof typeof french, string> = {
   "Starting lines for you to finish: {n}. The library has no questions about these words in this course. Try fewer words, or choose a topic from the list.": "جمل بداية لتكملها: {n}. لا توجد في المكتبة أسئلة عن هذه الكلمات في هذا المقرر. جرّب كلمات أقل، أو اختر موضوعًا من القائمة.",
   "Ready from the library: {ready}. Starting lines for you to finish: {write}.": "جاهزة من المكتبة: {ready}. جمل بداية لتكملها: {write}.",
   "Starting lines for you to finish: {n}.": "جمل بداية لتكملها: {n}.",
+  "Stop on the reason": "التوقف عند السبب",
+  "After a question most of the class got wrong, show the right answer and the reason on their own before the results.": "بعد سؤال أخطأ فيه معظم الصف، تُعرض الإجابة الصحيحة والسبب وحدهما قبل النتائج.",
+  "Let's look at why": "لنرَ السبب",
+  "Show the results": "عرض النتائج",
+  "Shown right after the question before it.": "تُعرض مباشرة بعد السؤال الذي قبلها.",
+  "The right place is ringed on the picture.": "المكان الصحيح محاط بدائرة على الصورة.",
+  "This slide explains the question before it: keep the two together when questions are shuffled": "تشرح هذه الشريحة السؤال الذي قبلها: إبقاؤهما معًا عند خلط الأسئلة",
+  "{n} slide": "الشرائح: {n}",
+  "{n} slides": "الشرائح: {n}",
 };

@@ -39,7 +39,9 @@ import { PassageView } from "@/components/live/SlideExtras";
 import { HostOpenAnswers, HostQuestionPicture, HostResults, HostSlide, type HostClosed, type HostQuestion } from "@/components/live/HostQuestion";
 import { embedUrl, NO_REACTIONS, reactionCounts, type ReactionCounts, type SlideVideo, type StoredVideo } from "@/lib/media";
 import { isNextKey, NEXT_KEY_HINT } from "@/lib/hostKeys";
-import { questionSpeech, ReadAloudButton, useAutoRead, useReadAloudSetting } from "@/lib/readAloud";
+import { questionSpeech, ReadAloudButton, useAutoRead, useDeviceSwitch, useReadAloudSetting } from "@/lib/readAloud";
+import { STOP_ON_REASON_KEY, stopsOnReason } from "@/lib/stopOnReason";
+import { ReasonStop } from "@/components/live/ReasonStop";
 import { type Pick, pickOf } from "@/lib/questionTypes";
 import { BrainstormResults, BrainstormWall, ClassAnswerPanel, type IdeasState, LectureSummary, type SummaryRow }
   from "@/components/live/ClassAnswer";
@@ -185,6 +187,8 @@ const NO_PACING: Pacing = { endAfterMinutes: 0, scoreGoal: 0, lateJoin: true, sh
 
 interface Closed extends HostClosed {
   answered: number;
+  /** How many got it right. */
+  correctCount?: number;
   leaderboard: Ranked[];
   teams?: TeamStanding[];
   /** Gap 24: who has missed the last scored questions in a row. */
@@ -315,6 +319,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const [qa, setQa] = useState<HostQa | null>(null);
   const [qaPanel, setQaPanel] = useState(false);
   const [readAloud, setReadAloud] = useReadAloudSetting();
+  // "Stop on the reason": the question whose reason has been read, so its results show.
+  const [stopOnReason, setStopOnReason] = useDeviceSwitch(STOP_ON_REASON_KEY);
+  const [reasonRead, setReasonRead] = useState<number | null>(null);
   // Gap 13: the class screen may hide student names (display only); each player is then "Player N" by join order.
   const [hideNames, setHideNames] = useState(false);
   useEffect(() => setHideNames(readHideNames(pin)), [pin]);
@@ -814,6 +821,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
 
   const joinUrl = typeof window === "undefined" ? "" : window.location.host + "/play";
   const lastQuestion = closed?.last ?? false;
+  // Games with something to pick or decide on the results screen go straight to it.
+  const onReason = stopOnReason && view === "results" && !showBoard && !tiles && !take && !hunt && !crew && !strike && !climb
+    && closed !== null && question !== null && reasonRead !== closed.index && stopsOnReason(closed);
 
   return (
     <GameLook grade={look} kind="host" background={shown.backgroundUrl} skin={skin} quiet={quiet}>
@@ -836,6 +846,13 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             <input type="checkbox" checked={readAloud} onChange={(e) => setReadAloud(e.target.checked)} /> {t("readAloudOption")}
           </label>
         )}
+        <label className="gl-quiet gl-read-aloud-option" title={say("After a question most of the class got wrong, show the right answer and the reason on their own before the results.")}>
+          <input type="checkbox" checked={stopOnReason} onChange={(e) => {
+            // Switched on while results are up: it starts with the next question.
+            if (e.target.checked) setReasonRead(closed?.index ?? null);
+            setStopOnReason(e.target.checked);
+          }} /> {say("Stop on the reason")}
+        </label>
         {view !== "podium" && view !== "lobby" && sharedBoard === null && (
           <button type="button" className="gl-quiet" onClick={() => send("openBoard")}>{t("openSharedBoard")}</button>
         )}
@@ -1069,7 +1086,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "results" && closed && question && !tiles && !showBoard && (
+        {onReason && <ReasonStop key={closed.index} question={question} closed={closed} onNext={() => setReasonRead(closed.index)} />}
+        {view === "results" && closed && question && !tiles && !showBoard && !onReason && (
           <>
             <div className="gl-row">
               <span className="gl-pill">{say("Question {index} of {total}", { index: closed.index + 1, total: question.total })}</span>

@@ -300,6 +300,12 @@
 .gl-host[data-band="h912"] .gl-q { font-size: clamp(28px, 3.8cqi, 70px); padding: 0.1em 0.6em; }
 .gl-explain { display: block; font-family: var(--font-text); font-weight: 400; font-size: 0.45em; margin-top: 0.5em; opacity: 0.9; }
 .gl-player .gl-explain { font-size: 15px; }
+/* "Stop on the reason": the right answer and why, on their own, before the results */
+.reason-stop { display: grid; gap: clamp(12px, 1.6cqi, 32px); }
+.reason-stop-card { display: grid; gap: 0.6em; padding: clamp(16px, 2.4cqi, 48px); font-size: clamp(20px, 2cqi, 40px); overflow-wrap: anywhere; }
+.reason-stop-card p { margin: 0; }
+.reason-stop-answer strong { font-family: var(--font-display); font-size: 1.4em; }
+.reason-stop-why { font-size: 1.3em; line-height: 1.4; text-wrap: pretty; }
 .gl-visual { font-size: 1.6em; line-height: 1; margin-right: 0.2em; }
 .gl-host .gl-buddy-side { width: clamp(72px, 10cqi, 200px); flex: none; }
 .gl-answered { text-align: center; line-height: 1.1; font-weight: 700; }

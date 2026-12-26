@@ -4221,4 +4221,13 @@ export const words: Record<keyof typeof french, string> = {
   "Starting lines for you to finish: {n}. The library has no questions about these words in this course. Try fewer words, or choose a topic from the list.": "Frases iniciais para terminar: {n}. A biblioteca não tem perguntas sobre estas palavras neste curso. Tente menos palavras ou escolha um tema da lista.",
   "Ready from the library: {ready}. Starting lines for you to finish: {write}.": "Prontas da biblioteca: {ready}. Frases iniciais para terminar: {write}.",
   "Starting lines for you to finish: {n}.": "Frases iniciais para terminar: {n}.",
+  "Stop on the reason": "Parar no motivo",
+  "After a question most of the class got wrong, show the right answer and the reason on their own before the results.": "Depois de uma pergunta que a maior parte da turma errou, mostrar primeiro só a resposta certa e o motivo, antes dos resultados.",
+  "Let's look at why": "Vamos ver por quê",
+  "Show the results": "Mostrar os resultados",
+  "Shown right after the question before it.": "Mostrado logo após a pergunta anterior.",
+  "The right place is ringed on the picture.": "O lugar certo está circulado na imagem.",
+  "This slide explains the question before it: keep the two together when questions are shuffled": "Este slide explica a pergunta anterior: manter os dois juntos quando as perguntas forem embaralhadas",
+  "{n} slide": "{n} slide",
+  "{n} slides": "{n} slides",
 };

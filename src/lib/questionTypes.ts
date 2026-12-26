@@ -193,6 +193,8 @@ export interface EditorPayload {
   /** Wave 2i: each brainstorm round's time in seconds. */
   ideaSeconds?: number | null;
   voteSeconds?: number | null;
+  /** SLIDE: it explains the question before it, so it stays with that question in a shuffle. */
+  why?: boolean;
   /** SLIDE: a YouTube clip (part 2g). */
   video?: SlideVideo | null;
   /** FILL_BLANKS: per gap (in the order of the ___ marks in the text), its accepted answers. */
@@ -406,6 +408,7 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
   }
   if (type === "SLIDE") {
     payload.title = typeof p.title === "string" ? p.title : "";
+    if (p.why === true) payload.why = true;
   }
   const clip = audioOf(p.audio);
   if (clip) payload.audio = clip;
@@ -534,7 +537,7 @@ export function toServer(q: EditorQuestion) {
     case "SLIDE":
       choices = [];
       correctIndexes = [];
-      payload = { title: (q.payload.title ?? "").trim() };
+      payload = { title: (q.payload.title ?? "").trim(), ...(q.payload.why ? { why: true } : {}) };
       break;
     case "CATEGORISE": {
       const cp = q.payload;

@@ -127,22 +127,23 @@ export function useAutoRead(on: boolean, text: string | null, locale?: string | 
   return ready;
 }
 
-const KEY = "quiz.readAloud";
-
 /** The host's "Read questions aloud" choice, kept on this device only; off until it is switched on. */
-export function useReadAloudSetting(): [boolean, (on: boolean) => void] {
+export const useReadAloudSetting = () => useDeviceSwitch("quiz.readAloud");
+
+/** An on/off choice of the host's, kept on this device only under {@code key}; off until it is switched on. */
+export function useDeviceSwitch(key: string): [boolean, (on: boolean) => void] {
   const [on, setOn] = useState(false);
   useEffect(() => {
     try {
-      setOn(window.localStorage.getItem(KEY) === "1");
+      setOn(window.localStorage.getItem(key) === "1");
     } catch {
       // Storage blocked: off, and it stays off for next time.
     }
-  }, []);
+  }, [key]);
   const set = (value: boolean) => {
     setOn(value);
     try {
-      window.localStorage.setItem(KEY, value ? "1" : "0");
+      window.localStorage.setItem(key, value ? "1" : "0");
     } catch {
       // Storage blocked: the choice lasts until the page is closed.
     }
