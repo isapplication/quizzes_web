@@ -103,9 +103,6 @@ dialog.dialog.pr-dialog { inline-size: min(760px, calc(100vw - 16px)); max-block
 .pr-setup { display: grid; gap: 10px; }
 .pr-setup .pr-sizes { display: flex; flex-wrap: wrap; gap: 8px; }
 .pr-setup .pr-sizes .btn, .pr-setup .pr-add { min-height: 44px; min-width: 44px; }
-/* The chosen size is said by more than a shade: a tick and a heavier edge. */
-.pr-setup .pr-sizes [aria-checked="true"] { border-width: 2px; border-color: var(--pc, currentColor); font-weight: 800; }
-.pr-setup .pr-sizes [aria-checked="true"]::before { content: "✓"; }
 .pr-setup input[type="text"], .pr-setup input[type="number"] { min-height: 44px; }
 .pr-estimate { display: grid; gap: 2px; margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-strong, currentColor); }
 .pr-estimate.is-short { border-style: dashed; border-width: 2px; }

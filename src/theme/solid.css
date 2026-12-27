@@ -123,6 +123,9 @@
   opacity: 1; border-color: transparent; color: color-mix(in oklab, var(--ink) 80%, var(--card)); background: color-mix(in oklab, var(--ink) 11%, var(--card));
   box-shadow: 0 4px 0 color-mix(in oklab, var(--ink) 24%, var(--card));
 }
+/* Buttons that pick one of a few (role="radio"): the chosen one is said by more than a shade, with a tick, a heavier edge and a tint. */
+.btn[role="radio"][aria-checked="true"] { border: 2px solid var(--pc); font-weight: 800; background: color-mix(in oklab, var(--pc) 16%, var(--card)); }
+.btn[role="radio"][aria-checked="true"]::before { content: "✓"; content: "✓" / ""; }
 .btn-sm { min-height: 36px; border-radius: 9px; box-shadow: 0 3px 0 var(--edge-2); }
 .btn-sm:is(.btn-primary, .btn-secondary, .btn-danger) { box-shadow: 0 3px 0 color-mix(in oklab, var(--btn-solid), var(--j-dark) 42%); }
 .pub-submit.btn { min-height: 52px; }

@@ -21,6 +21,13 @@ function addresses(dir: string): string[] {
   });
 }
 
+describe("buttons that pick one of a few", () => {
+  it("mark the chosen one with a tick and an edge, not by shade alone", () => {
+    expect(css("solid")).toMatch(/\.btn\[role="radio"\]\[aria-checked="true"\] \{[^}]*border: 2px solid/);
+    expect(css("solid")).toMatch(/\.btn\[role="radio"\]\[aria-checked="true"\]::before \{[^}]*content: "✓"/);
+  });
+});
+
 describe("the live game's top bar", () => {
   it("keeps every button at least 44px, for touch boards and phones", () => {
     expect(css("game-looks")).toMatch(/\.gl-bar \.gl-quiet \{[^}]*min-height: 44px;[^}]*min-width: 44px;/);
