@@ -203,7 +203,7 @@ export function nextPeg(peg: number, key: string, rows: number[][]): number | nu
 export const teamOf = (teams: CubeTeam[], team: number): CubeTeam | null => teams.find((t) => t.team === team) ?? null;
 export const nameOfTeam = (teams: CubeTeam[], team: number): string => teamOf(teams, team)?.name || String(team);
 /** Each team's letter, at its number; the figure 0 has none. Both pictures write it on the team's beads. */
-export const teamMarks = (teams: CubeTeam[]): string[] => ["", ...teams.map((t) => teamMark(teams, t.team))];
+export const teamMarks = (teams: CubeTeam[]): string[] => ["", ...teams.map((t) => (teams.length > 1 ? teamMark(teams, t.team) : ""))];
 
 /** What a picture of the cube shows: the same for the flat one and the 3D one. */
 export interface CubeView {
@@ -245,6 +245,8 @@ export interface CubePhone {
   note: DropNote | null;
   /** The places filled since the board before this one, for the picture to drop them in. */
   fresh: number[];
+  /** Played alone in an assignment (soloPuzzle.ts): one cube, no team and no class screen to look at. */
+  alone?: boolean;
 }
 
 const NEW_PHONE: CubePhone = { flatOnly: false, board: null, team: 0, beads: 0, percent: 0, gained: null, note: null, fresh: [] };
@@ -308,8 +310,9 @@ export const finishesLine = (peg: number, board: CubeBoard, team: number): boole
 
 /** The one line that says what to do now. {@code more}: this student still has questions to earn a bead from. */
 export function whatNowText(p: CubePhone, chosen: number, more: boolean, say: Say): string {
-  if (p.beads === 0) return more ? say("You need a bead to drop. A right answer brings the next one closer.") : say("You have dropped all your beads. Watch the cube on the class screen.");
+  if (p.beads === 0) return more ? say("You need a bead to drop. A right answer brings the next one closer.") : p.alone ? say("You have dropped all your beads.") : say("You have dropped all your beads. Watch the cube on the class screen.");
   const board = p.board;
+  if (p.alone && board && beadsIn(board) === board.places.length) return say("Your cube is full. Every line you made counts.");
   const place = board && chosen ? landingPlace(board, chosen) : 0;
   if (!board || !chosen) return say("Choose a peg. Your bead falls to the lowest free place on it.");
   if (!place) return say("Peg {peg} is full. Choose another one.", { peg: pegName(chosen, board.size) });
@@ -327,7 +330,8 @@ export function droppedText(p: CubePhone, expected: number, say: Say): string {
   const size = board?.size ?? LARGE_CUBE;
   return [say("Your bead is on peg {peg}, layer {n}.", { peg: pegName(note.peg, size), n: note.layer }),
     expected > 0 && note.layer > expected ? say("Another bead landed there first, so yours is on top of it.") : "",
-    note.lines === 1 ? say("That is a line for your team!") : note.lines > 1 ? say("That is {n} lines for your team!", { n: note.lines }) : ""].filter(Boolean).join(" ");
+    p.alone && note.lines > 0 ? (note.lines === 1 ? say("That is a line!") : say("That is {n} lines at once!", { n: note.lines }))
+      : note.lines === 1 ? say("That is a line for your team!") : note.lines > 1 ? say("That is {n} lines for your team!", { n: note.lines }) : ""].filter(Boolean).join(" ");
 }
 
 /** What the last answer brought, or nothing to say when it brought nothing. */
@@ -397,10 +401,15 @@ export function lastDropText(s: HostCube, who: string, say: Say): string {
  * few times in a round and never with every bead.
  */
 export function cubeNews(s: HostCube, left: number, moving: number, say: Say): string {
+  return clockNews(left, moving, say) || (s.board ? newCubeText(s.board, say) : "");
+}
+
+/** The clock's own news: a minute left, half a minute, and that time is up; empty for the rest of the round. */
+export function clockNews(left: number, moving: number, say: Say): string {
   if (left <= 0) return moving > 0 ? say("Time is up. Students are finishing the question they are on.") : say("Time is up.");
   if (left <= 30_000 && left > 30_000 - NEWS_MS) return say("30 seconds left");
   if (left <= 60_000 && left > 60_000 - NEWS_MS) return say("1 minute left");
-  return s.board ? newCubeText(s.board, say) : "";
+  return "";
 }
 
 // ---------------------------------------------------------------- the ending

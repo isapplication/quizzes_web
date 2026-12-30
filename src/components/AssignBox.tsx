@@ -5,7 +5,8 @@ import { useState } from "react";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentSummary, dueText, fromLocalInput, opensText } from "@/lib/assignments";
-import { allowedGames, BREAK_CHOICES, gameCardText, GAME_WORDS, type Game } from "@/lib/arcade";
+import { allowedGames, BREAK_CHOICES, gameCardText, gameTitle, isPuzzle, type Game } from "@/lib/arcade";
+import { puzzleCardText } from "@/lib/soloPuzzle";
 import { isIndependent, useMe } from "@/lib/me";
 import { ShareLinks } from "@/components/ShareLinks";
 import type { HostTarget } from "@/components/HostGame";
@@ -67,7 +68,7 @@ export function AssignBox({ target, story = false }: {
         targetCorrect: targetCorrect ? Number(targetCorrect) : null,
         targetAccuracy: practice && !redemption && targetAccuracy ? Number(targetAccuracy) : null,
         maxAttempts: Number(maxAttempts) || 1,
-        game, breakEvery: game === "NONE" ? null : breakEvery, handIn: handIn || testMode, testMode,
+        game, breakEvery: game === "NONE" || isPuzzle(game) ? null : breakEvery, handIn: handIn || testMode, testMode,
       };
       const first = await api<AssignmentSummary>("/api/v1/assignments", { method: "POST", body: { ...body, classCode: classCode || null } });
       setMade(first);
@@ -108,7 +109,7 @@ export function AssignBox({ target, story = false }: {
           {made.targetAccuracy && <>{" "}{say("Wrong questions come back until they are {targetAccuracy}% right.", { targetAccuracy: made.targetAccuracy })}</>}
           {made.maxAttempts !== undefined && made.maxAttempts > 1
             && <>{" "}{say("Each signed-in student can take it {maxAttempts} times.", { maxAttempts: made.maxAttempts })}</>}
-          {made.game && made.game !== "NONE" && <>{" "}{say("Game: {title}. {game}", { title: say.known(GAME_WORDS[made.game].title), game: say.known(gameCardText(made.breakEvery ?? 3, made.game)) })}</>}
+          {made.game && made.game !== "NONE" && <>{" "}{say("Game: {title}. {game}", { title: say.known(gameTitle(made.game)), game: isPuzzle(made.game) ? puzzleCardText(made.game, say) : say.known(gameCardText(made.breakEvery ?? 3, made.game)) })}</>}
         </p>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <input type="text" readOnly value={made.link} aria-label={say("Assignment link")} style={{ flex: "1 1 260px", minWidth: 0 }}
@@ -118,7 +119,7 @@ export function AssignBox({ target, story = false }: {
         <ShareLinks link={made.link} />
         {/* The link exists now: how the game students are about to open runs, beside the link itself. */}
         {made.game && made.game !== "NONE"
-          && <HowToPlay game={GAME_WORDS[made.game].title} how={arcadeHowTo(made.game, made.breakEvery ?? 3)}
+          && <HowToPlay game={gameTitle(made.game)} how={arcadeHowTo(made.game, made.breakEvery ?? 3)}
                        scenes={arcadeScenes(made.game, made.breakEvery ?? 3)} folded />}
         {extras.length > 0 && (
           <p style={{ margin: 0 }}>{say.parts("Also made for {classes}. {compare} once they have done it.", {
@@ -242,13 +243,14 @@ export function AssignBox({ target, story = false }: {
           <label key={g} className="check">
             <input type="radio" name="assign-game" value={g} checked={game === g} onChange={() => setGame(g)} disabled={handIn || testMode}
                    aria-describedby="assign-oasis-hint" />
-            <span>{say.known(GAME_WORDS[g].title)}</span>
+            <span>{say.known(gameTitle(g))}</span>
           </label>
         ))}
         <p className="hint" id="assign-oasis-hint" style={{ margin: 0 }}>
-          {say.known(gameCardText(breakEvery, game === "NONE" ? "OASIS" : game))}{" "}{say("Wrong answers never take anything away, and scores are the same as without the game. Kindergarten to Grade 2 quizzes build by themselves.")}</p>
-        {game !== "NONE" && <HowToPlay game={GAME_WORDS[game].title} how={arcadeHowTo(game, breakEvery)} scenes={arcadeScenes(game, breakEvery)} folded />}
-        {game !== "NONE" && (
+          {isPuzzle(game) ? <>{puzzleCardText(game, say)}{" "}{say("Wrong answers never take anything away, and scores are the same as without the game.")}</>
+            : <>{say.known(gameCardText(breakEvery, game === "NONE" ? "OASIS" : game))}{" "}{say("Wrong answers never take anything away, and scores are the same as without the game. Kindergarten to Grade 2 quizzes build by themselves.")}</>}</p>
+        {game !== "NONE" && <HowToPlay game={gameTitle(game)} how={arcadeHowTo(game, breakEvery)} scenes={arcadeScenes(game, breakEvery)} folded />}
+        {game !== "NONE" && !isPuzzle(game) && (
           <FloatingSelect id="assign-break-every" label={say("Build break after every")} value={breakEvery}
                           onChange={(e) => setBreakEvery(Number(e.target.value))}>
             {BREAK_CHOICES.map((n) => <option key={n} value={n}>{say("{n} questions", { n })}</option>)}

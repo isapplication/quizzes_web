@@ -1,6 +1,7 @@
 "use client";
 
 import { Podium, ToyFilter } from "@/components/ui/Toys";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { DiscussionBox } from "@/components/DiscussionBox";
 import { PageShape, PassedPages, StoryEnd, StoryPageView, StoryPlace, useStoryPages } from "@/components/StoryReader";
@@ -9,11 +10,12 @@ import { WhileYouWait } from "@/components/WhileYouWait";
 import { WorkBox } from "@/components/WorkBox";
 import { Check, Sprout, Volume2, VolumeX, X } from "lucide-react";
 import { useParams } from "next/navigation";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { GameLook } from "@/components/live/GameLook";
 import { BuildCards, Oasis, ResourceIcon } from "@/components/live/Oasis";
-import { type ArcadeItem, type ArcadeWorld, breakTimeText, builtText, plantedItem, showBreak, plantedText, waterLabel } from "@/lib/arcade";
+import { type ArcadeItem, type ArcadeWorld, breakTimeText, builtText, isPuzzle, plantedItem, puzzleStartText, showBreak, plantedText, waterLabel } from "@/lib/arcade";
 import { lookBand } from "@/lib/gameLook";
+import type { PieceNote } from "@/lib/soloPuzzle";
 import { useGameSound } from "@/lib/gameSound";
 import { ActivityRound } from "@/components/ActivityRound";
 import { AnswerTile } from "@/components/Stage";
@@ -57,6 +59,11 @@ type T = (key: Key, vars?: Record<string, string>) => string;
 function startable(info: PlayInfo): boolean {
   return info.state === "OPEN" || info.state === "LATE";
 }
+
+/** Fetched only in an assignment with Cube Lines or Tower: every other one opens without it. */
+const SoloPuzzle = dynamic(() => import("@/components/SoloPuzzle").then((m) => m.SoloPuzzle), {
+  loading: () => <div style={{ minHeight: 100 }} />,
+});
 
 function keyName(code: string) {
   return "quiz.assignment." + code.toUpperCase();
@@ -121,7 +128,11 @@ export default function AssignmentPage() {
   const storyPages = useStoryPages(code, key, state);
   const [turnedHere, setTurnedHere] = useState(false);
   const world: ArcadeWorld | null = (feedback?.state ?? state)?.arcade ?? null;
-  const band = lookBand(world?.grade);
+  /** Whether a verdict is on the page now, for a reply that comes back later. */
+  const reading = useRef(false);
+  reading.current = feedback !== null;
+  const puzzle = (feedback?.state ?? state)?.puzzle ?? null;
+  const band = lookBand(world?.grade ?? puzzle?.grade);
   const { sound, muted, toggle } = useGameSound(band);
   // A break shows between questions, never over a verdict, until its time is up or the student goes back to questions.
   const inBreak = !!state && !feedback && showBreak(state.arcade) && breakClosedAt !== state.answered;
@@ -161,19 +172,53 @@ export default function AssignmentPage() {
     setBusy(false);
   }
 
+  /** What the server says now. While a verdict is read it waits behind it, for the next question. */
+  function showNow(now: PlayState) {
+    if (!reading.current) {
+      keep(now);
+      return;
+    }
+    keepKey(now);
+    // A reply that was overtaken by the answer's own must not bring the last question back.
+    setFeedback((read) => read && (now.answered >= read.state.answered ? { ...read, state: now } : read));
+  }
+
+  /** Cube Lines and Tower: places one bead or block. {@code placed}: how many the page shows, so that a page behind places nothing. */
+  async function placePiece(place: number, kind: number | null, placed: number): Promise<PieceNote> {
+    try {
+      const now = await api<PlayState>("/api/v1/assignments/play/" + code + "/piece", {
+        method: "POST", body: { attemptKey: key, place, kind, placed },
+      });
+      showNow(now);
+      if (!now.puzzle?.last) return { ok: false, message: "" };
+      sound("build");
+      return { ok: true, last: now.puzzle.last };
+    } catch (err) {
+      try {
+        const now = await whereNow(err);
+        if (now) showNow(now);
+      } catch {
+        // The refusal below is still what the student needs to know.
+      }
+      return { ok: false, message: err instanceof ApiError ? err.message : "" };
+    }
+  }
+
   function backToQuestions() {
     if (state) setBreakClosedAt(state.answered);
     setFresh(null);
     setBuildError(null);
   }
 
-  const keep = useCallback((s: PlayState) => {
-    if (s.attemptKey) {
-      saveKey(code, s.attemptKey);
-      setKey(s.attemptKey);
-    }
-    setState(s);
+  const keepKey = useCallback((s: PlayState) => {
+    if (!s.attemptKey) return;
+    saveKey(code, s.attemptKey);
+    setKey(s.attemptKey);
   }, [code]);
+  const keep = useCallback((s: PlayState) => {
+    keepKey(s);
+    setState(s);
+  }, [keepKey]);
 
   useEffect(() => {
     api<PlayInfo>("/api/v1/assignments/play/" + code).then(async (i) => {
@@ -285,6 +330,7 @@ export default function AssignmentPage() {
       const r = await send(key).catch(async (failed: unknown) => {
         const now = story ? await whereNow(failed) : null;
         if (!now) throw failed;
+        showNow(now);
         // Read further elsewhere: show that page. Otherwise the same answer goes again, with this device's new key.
         return now.answered === asked.index && !now.finished ? send(now.attemptKey ?? key) : null;
       });
@@ -308,19 +354,17 @@ export default function AssignmentPage() {
   }
 
   /**
-   * A story carried on somewhere else: a signed-in student's key moves to this device again, and another tab's progress is
-   * picked up. Null when that is not what went wrong.
+   * A story or a puzzle carried on somewhere else: a signed-in student's key moves to this device again, and another tab's
+   * progress is picked up. Null when that is not what went wrong.
    */
   async function whereNow(failed: unknown): Promise<PlayState | null> {
     if (!(failed instanceof ApiError)) return null;
     const moved = failed.status === 404 && info?.joinAs === "SIGNED_IN";
-    const behind = failed.code === "wrong_question" || failed.code === "finished";
+    const behind = ["wrong_question", "finished", "board_moved_on"].includes(failed.code ?? "");
     if (!moved && !behind) return null;
-    const now = await api<PlayState>("/api/v1/assignments/play/" + code + (moved ? "/start" : "/state"), {
+    return api<PlayState>("/api/v1/assignments/play/" + code + (moved ? "/start" : "/state"), {
       method: "POST", body: moved ? {} : { attemptKey: key },
     });
-    keep(now);
-    return now;
   }
 
   function next() {
@@ -412,7 +456,7 @@ export default function AssignmentPage() {
             <Sprout className="inline-icon" aria-hidden="true" />{say("{n} of {total}", { n: world.built, total: world.total })}
           </span>
         )}
-        {world && (
+        {(world || puzzle) && (
           <button type="button" className="btn btn-light btn-sm" onClick={toggle} aria-pressed={muted}
                   aria-label={muted ? t("soundIsOff") : t("soundIsOn")}>
             {muted ? <VolumeX className="inline-icon" aria-hidden="true" /> : <Volume2 className="inline-icon" aria-hidden="true" />}
@@ -463,6 +507,7 @@ export default function AssignmentPage() {
             {info.game === "CARAVAN" && (
               <p className="pub-flush">{t("caravanNote")}</p>
             )}
+            {isPuzzle(info.game) && <p className="pub-flush">{puzzleStartText(info.game, say)}</p>}
             {startable(info) && info.joinAs === "SIGNED_IN" && (
               <>
                 <p>{t("doingAs", { name: info.name ?? "" })}</p>
@@ -537,6 +582,8 @@ export default function AssignmentPage() {
             </section>
           </GameLook>
         )}
+
+        {puzzle && q && <SoloPuzzle puzzle={puzzle} turn={feedback?.puzzle ?? null} finished={false} onPlace={placePiece} />}
 
         {state && q && activity && !inBreak && !(story && storyPages.loading) && (
           <>
@@ -843,6 +890,7 @@ export default function AssignmentPage() {
             {!state.testMode && state.miniGame !== false && <WhileYouWait />}
           </div>
         )}
+        {puzzle && state && !q && !story && <SoloPuzzle puzzle={puzzle} turn={null} finished onPlace={placePiece} />}
       </main>
     </div>
     </SayProvider>

@@ -7,7 +7,7 @@
  * tried before a class sees it, and show up on "Every way to play" (/teacher/how-to-play).
  */
 // A relative import: the unit tests run without the "@/" alias, and this one is needed at run time.
-import { wordsOf, type Game } from "./arcade";
+import { isPuzzle, type PuzzleGame, wordsOf, type Game } from "./arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";
 
 /**
@@ -257,12 +257,55 @@ export function howToPlayGame(mode: string, confidence: boolean, payoff?: string
   if (mode === "OWN_PACE" && payoff === "ESCAPE") return CLASS_ESCAPE_HOW;
   if (mode === "OWN_PACE" && payoff === "MAP") return MAP_TEAMS_HOW;
   if (mode === "OWN_PACE" && payoff === "CUBE") return CUBE_LINES_HOW;
+  if (mode === "OWN_PACE" && payoff === "TOWER") return TOWER_TEAMS_HOW;
   if (confidence && mode === "CLASSIC") return HOW_TO_PLAY.CONFIDENCE;
   return mode in HOW_TO_PLAY ? HOW_TO_PLAY[mode as ModeChoice] : HOW_TO_PLAY.CLASSIC;
 }
 
-/** How a student's own-pace assignment game goes; the three games share one set of rules and differ in their words. */
+/** Cube Lines and Tower played alone, in an assignment or from a practice link (solo-3d-games-design.md). */
+const PUZZLE_HOW: Record<PuzzleGame, HowTo> = {
+  CUBE: {
+    teacher: [
+      "Choose Cube Lines when you assign the quiz. It needs at least 4 questions with a right answer.",
+      "Share the assignment link, or give it to a class.",
+      "Students open it and answer at their own pace. Their score is the same as without the game.",
+      "Open the report to see each student's score, and how many lines they made of the goal their page showed them.",
+    ],
+    students: "Each right answer earns a bead, and a right answer on a second try earns half of one. Whenever they like, they choose a peg in a cube of their own and drop a bead: it falls to the lowest free place. "
+      + "Four beads in a row make a line, across, up or slanted.",
+    tip: "Beads can be dropped between questions or all together at the end, so a student can plan. Wrong answers never take anything away, and the game never changes a score or a grade.",
+  },
+  TOWER: {
+    teacher: [
+      "Choose Tower when you assign the quiz. It needs at least 4 questions with a right answer.",
+      "Share the assignment link, or give it to a class.",
+      "Students open it and answer at their own pace. Their score is the same as without the game.",
+      "Open the report to see each student's score, and how high their tower is against the goal their page showed them.",
+    ],
+    students: "Each right answer earns a block, and a right answer on a second try earns half of one. Whenever they like, they put a block of stone, window or garden on the open floor of their own tower. "
+      + "A full floor makes the tower 1 higher, and a floor that matches across its fold line makes it 2 higher.",
+    tip: "Ask students to draw the fold line of their best floor on paper afterwards. Wrong answers never take anything away, and the game never changes a score or a grade.",
+  },
+};
+
+function puzzleScenes(game: PuzzleGame): Scene[] {
+  const cube = game === "CUBE";
+  return [
+    { kind: "join", title: "You share the assignment", teacher: cube ? "Assign the quiz with Cube Lines and share the link, or give it to a class." : "Assign the quiz with Tower and share the link, or give it to a class.",
+      student: "Opens the link, at school or at home. There is no live game to wait for." },
+    { kind: "question", title: "Students answer at their own pace", teacher: "Nothing to run: each student works alone, when they like.",
+      student: cube ? "Answers one question at a time. Each right answer earns a bead." : "Answers one question at a time. Each right answer earns a block." },
+    { kind: "result", title: cube ? "A bead drops" : "A block goes on", teacher: "You see nothing here: the board is the student's own.",
+      student: cube ? "Opens their cube, chooses a peg, sees where the bead would land, and drops it. Four in a row make a line."
+        : "Opens their tower, chooses a place and what the block is, and builds. A floor that matches across its fold line counts double." },
+    { kind: "end", title: "You read the report", teacher: cube ? "The report shows each student's score and the lines they made. The game never changes a score." : "The report shows each student's score and how high their tower is. The game never changes a score.",
+      student: "Sees their score, places the pieces they still hold, and can go on past their goal." },
+  ];
+}
+
+/** How a student's own-pace assignment game goes; the three world games share one set of rules and differ in their words. */
 export function arcadeHowTo(game: Exclude<Game, "NONE">, breakEvery: number): HowTo {
+  if (isPuzzle(game)) return PUZZLE_HOW[game];
   const w = wordsOf(game);
   return {
     teacher: [
@@ -474,6 +517,7 @@ export function demoScenes(choice: ModeChoice): Scene[] {
 
 /** The four moments of an own-pace assignment with an arcade game. */
 export function arcadeScenes(game: Exclude<Game, "NONE">, breakEvery: number): Scene[] {
+  if (isPuzzle(game)) return puzzleScenes(game);
   const w = wordsOf(game);
   return [
     { kind: "join", title: "You share the assignment", teacher: "Assign the quiz with " + w.title + " and share the link, or give it to a class.",
@@ -493,6 +537,7 @@ export function demoScenesOfGame(mode: string, confidence: boolean, payoff?: str
   if (mode === "OWN_PACE" && payoff === "ESCAPE") return classEscapeScenes();
   if (mode === "OWN_PACE" && payoff === "MAP") return mapTeamsScenes();
   if (mode === "OWN_PACE" && payoff === "CUBE") return cubeLinesScenes();
+  if (mode === "OWN_PACE" && payoff === "TOWER") return towerTeamsScenes();
   if (confidence && mode === "CLASSIC") return demoScenes("CONFIDENCE");
   return demoScenes(mode in HOW_TO_PLAY ? (mode as ModeChoice) : "CLASSIC");
 }
@@ -742,6 +787,54 @@ export function cubeLinesScenes(): Scene[] {
       student: "Opens the cube, chooses a peg, sees which layer the bead would land on, and presses Drop the bead. Then back to the questions." },
     end: { teacher: "Your screen counts the lines one by one, then names the winning team. The report shows every cube, and the beads each student earned, dropped and had left over.",
       student: "Sees how their team did and the lines they finished themselves. There are no places for students." },
+  };
+  return demoScenes("OWN_PACE").map((s) => ({ ...s, ...changes[s.kind] }));
+}
+
+/**
+ * Tower teams (tower-teams-design.md): the payoff where each team builds for itself, with its own note and demo. Like Cube
+ * Lines it never says how many right answers a block takes.
+ */
+export const TOWER_TEAMS_HOW: HowTo = {
+  teacher: [
+    "On the Own-pace round, switch on Make it Tower teams. Choose 2, 3 or 4 teams, name them if you like, and 5 or 10 minutes.",
+    JOIN + " They are put in even teams, and you can move a student in the lobby. Keep that screen where everyone can see it: the towers are on it.",
+    "Press Start. Students answer at their own speed, and right answers earn blocks. They choose a place on their team's open floor and make the block stone, a window or a garden. The clock keeps running while they choose.",
+    "A full floor makes the tower 1 higher, and a floor that is the same on both sides of its fold line makes it 2 higher. When the time is up, the tallest tower wins.",
+  ],
+  students: "Answer your own questions at your own speed: right answers earn blocks. Open your team's tower, choose a place on the floor, and choose stone, a window or a garden. "
+    + "If the floor is the same on both sides of the dashed line, it stands twice as tall. A block that is placed is safe: nobody can take it away.",
+  tip: "Before you start, fold a sheet of paper and ask what matching across the fold means. Afterwards, ask a team how they agreed on a pattern without a leader.",
+};
+
+export const TOWER_TEAMS_HELP = {
+  title: "Tower teams",
+  summary: "An Own-pace round where 2 to 4 teams each build a tower. Right answers earn blocks, a student chooses where each block goes and what it is, and floors that match across a fold line stand twice as tall.",
+  points: [
+    "Every student answers on their own device. Your screen shows every tower, its height and who placed the last block; Hide names covers that name too.",
+    "Floors have 4 places for small teams and 9 for larger ones, so every team finishes some. The size is set when you press Start.",
+    "A matching floor needs at least 2 kinds of block on a small floor and all 3 on a large one, so one kind everywhere is not a pattern.",
+    "The fold line turns on every floor: left to right, then front to back.",
+    "A shorter team earns its blocks a little faster, so teams do not have to be the same size.",
+    "Nothing falls and nothing is taken. A floor that can't match any more still makes the tower 1 higher.",
+    "Flat view shows the towers from the front and each open floor from above. It is the whole game, on any device, with a keyboard or a screen reader.",
+    "Teams are told apart by a shape and a letter as well as a colour, and each kind of block has its own drawing. Hints show which block matches the other side, and you can switch them on or off.",
+    "No student gets a place. Heights and blocks are not a mark and never reach the gradebook. Nothing is left to chance and nothing is bought, so it needs no consent.",
+    "Best for grades 3 to 12, and for Math and Arts above all: symmetry and patterns the class can see grow.",
+  ],
+};
+
+/** The four moments of an Own-pace round with Tower teams: the round's own, with the towers in each. */
+export function towerTeamsScenes(): Scene[] {
+  const changes: Partial<Record<SceneKind, Partial<Scene>>> = {
+    join: { teacher: "Your screen shows the Game PIN, the teams filling up and how large the floors will be. Move a student to another team if you need to, then press Start game.",
+      student: "Types the Game PIN and a name, and sees which team they are in." },
+    question: { title: "Answers earn blocks", teacher: "Your screen shows every team's tower, its height and the clock.",
+      student: "Answers their own questions. A bar shows how close the next block is." },
+    result: { title: "Floors fill, towers grow", teacher: "Each block lands on its team's open floor. A matching floor stands twice as tall, with a heavy band and a diamond, and has its own sound.",
+      student: "Opens the tower, chooses a place and a kind of block, and presses Place the block. Then back to the questions." },
+    end: { teacher: "Your screen raises the towers floor by floor, then names the winning team. The report shows every tower, and the blocks each student earned, placed and had left over.",
+      student: "Sees how their team did and the matching floors they finished themselves. There are no places for students." },
   };
   return demoScenes("OWN_PACE").map((s) => ({ ...s, ...changes[s.kind] }));
 }

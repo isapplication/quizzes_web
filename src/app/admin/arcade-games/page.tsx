@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
-import { ARCADE_GAMES, GAME_WORDS } from "@/lib/arcade";
+import { ARCADE_GAMES, type Game, gameTitle } from "@/lib/arcade";
 import { isSchoolAdmin, useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { LoadingState, PageHeader } from "@/components/ui/States";
@@ -18,10 +18,12 @@ export default function ArcadeGamesPage() {
 
 interface Allowed {
   games: string[];
+  /** The games there are to switch, in order; an older API does not say. */
+  offered?: Game[];
 }
 
 /**
- * Part run P44: a school admin chooses which arcade games (Oasis, Pearl dive) assignments and solo practice may offer.
+ * Part run P44: a school admin chooses which arcade games assignments and solo practice may offer.
  * None (questions only) is always offered and is not a choice here.
  */
 function ArcadeGames() {
@@ -67,11 +69,11 @@ function ArcadeGames() {
       {!data && !error && <LoadingState label={say("Loading the arcade games")} />}
       {data && (
         <div className="card stack">
-          {ARCADE_GAMES.map((g) => (
+          {(data.offered ?? ARCADE_GAMES).map((g) => (
             <label key={g} className="check">
               <input type="checkbox" checked={data.games.includes(g)} disabled={busy}
                      onChange={(e) => toggle(g, e.target.checked)} />
-              <span>{say.known(GAME_WORDS[g].title)}</span>
+              <span>{say.known(gameTitle(g))}</span>
             </label>
           ))}
           {saved && <p className="muted" role="status">{say("Saved.")}</p>}

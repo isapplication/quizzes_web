@@ -36,7 +36,7 @@ export function placeAt(place: number, size: number): Vector3 {
 }
 
 
-function roundedPlate(width: number, corner: number, high: number, bevel: number): ExtrudeGeometry {
+export function roundedPlate(width: number, corner: number, high: number, bevel: number): ExtrudeGeometry {
   const w = width / 2 - bevel;
   const r = corner - bevel;
   const shape = new Shape();
@@ -47,7 +47,7 @@ function roundedPlate(width: number, corner: number, high: number, bevel: number
 }
 
 /** Ball, block, cone and ring, around 0, 0, 0: the flat picture's four shapes (BeadShape in CubeLines.tsx). */
-function beadShape(team: number, fine: boolean, ringThick = 0.145): BufferGeometry {
+export function beadShape(team: number, fine: boolean, ringThick = 0.145): BufferGeometry {
   if (team === 2) return roundedPlate(0.7, 0.14, 0.7, 0.07).translate(0, -0.35, 0);
   if (team === 3) return new ConeGeometry(0.46, 0.8, fine ? 28 : 16);
   if (team === 4) return new TorusGeometry(0.29, ringThick, fine ? 14 : 8, fine ? 32 : 18).rotateX(Math.PI / 2);
@@ -249,13 +249,13 @@ export function fallen(part: number): number {
 }
 
 /** Letters that always face the reader, all of one kind in one drawing. */
-function letters(dress: Dress, text: string, high: number, count: number): Points {
+export function letters(dress: Dress, text: string, high: number, count: number): Points {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(new Float32Array(count * 3), 3));
   return new Points(geometry, new PointsMaterial({ map: dress.letter(text), size: high * LETTER_UNIT, sizeAttenuation: true, transparent: true, alphaTest: 0.35 }));
 }
 
-function setPoint(points: Points, index: number, x: number, y: number, z: number) {
+export function setPoint(points: Points, index: number, x: number, y: number, z: number) {
   const at = points.geometry.getAttribute("position") as BufferAttribute;
   at.setXYZ(index, x, y, z);
   at.needsUpdate = true;

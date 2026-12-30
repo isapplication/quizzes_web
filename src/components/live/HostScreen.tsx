@@ -89,8 +89,10 @@ import { type HostCanvas, type HostVote, parseHostCanvas, parseHostVote, parseRe
 import { type OwnFirst, type OwnHost, parseOwnFirst, parseOwnHost } from "@/lib/ownPace";
 import { EscapeEnd, EscapeHost } from "@/components/live/ClassEscape";
 import { CubeEnd, CubeHost } from "@/components/live/CubeLines";
+import { TowerEnd, TowerHost } from "@/components/live/TowerTeams";
 import { MapEnd, MapHost } from "@/components/live/MapTeams";
 import { CUBE_PAYOFF, type CubeEnding, type HostCube, hostCubeAfter, lobbyCubeText, parseCubeEnding } from "@/lib/cubeLines";
+import { type HostTowers, hostTowersAfter, lobbyTowerText, parseTowerEnding, TOWER_PAYOFF, type TowerEnding } from "@/lib/towerTeams";
 import { type HostMap, hostMapAfter, lobbyBoardText, MAP_PAYOFF, type MapEnding, parseMapEnding } from "@/lib/mapTeams";
 import { type Ending, ESCAPE_PAYOFF, type EscapeAward, type HostEscape, hostEscapeAfter, parseAwards, parseEnding } from "@/lib/classEscape";
 
@@ -303,6 +305,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const [cubeOn, setCubeOn] = useState(false);
   const [cube, setCube] = useState<HostCube | null>(null);
   const [cubeEnd, setCubeEnd] = useState<CubeEnding | null>(null);
+  // Tower teams (the third with teams): the towers, and the ending they go up in again.
+  const [towerOn, setTowerOn] = useState(false);
+  const [towers, setTowers] = useState<HostTowers | null>(null);
+  const [towerEnd, setTowerEnd] = useState<TowerEnding | null>(null);
   // Class escape (the other payoff): the journey and its shared questions, the ending, and the points once the teacher asks.
   const [escapeOn, setEscapeOn] = useState(false);
   const [escape, setEscape] = useState<HostEscape | null>(null);
@@ -376,6 +382,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     setLand((l) => hostMapAfter(l, m as Record<string, unknown>));
     // Cube Lines: the same for the cube (lib/cubeLines.ts).
     setCube((c) => hostCubeAfter(c, m as Record<string, unknown>));
+    // Tower teams: the same for the towers (lib/towerTeams.ts).
+    setTowers((t) => hostTowersAfter(t, m as Record<string, unknown>));
     // Class escape: every message that is the journey's is folded into it (lib/classEscape.ts).
     setEscape((e) => hostEscapeAfter(e, m as Record<string, unknown>));
     switch (m.type) {
@@ -458,9 +466,11 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           setEscapeOn(m.payoff === ESCAPE_PAYOFF);
           setMapOn(m.payoff === MAP_PAYOFF);
           setCubeOn(m.payoff === CUBE_PAYOFF);
+          setTowerOn(m.payoff === TOWER_PAYOFF);
         }
         if (phase === "PODIUM" && m.payoff === MAP_PAYOFF) setLandEnd(parseMapEnding(m.map));
         if (phase === "PODIUM" && m.payoff === CUBE_PAYOFF) setCubeEnd(parseCubeEnding(m.cube));
+        if (phase === "PODIUM" && m.payoff === TOWER_PAYOFF) setTowerEnd(parseTowerEnding(m.tower));
         if (phase === "PODIUM" && m.payoff === ESCAPE_PAYOFF) {
           setEnding(parseEnding(m.escape));
           setEscapeAwards(parseAwards(m.awards));
@@ -666,6 +676,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         setOwnFirst(parseOwnFirst(m.ownFirst));
         setLandEnd(parseMapEnding(m.map));
         setCubeEnd(parseCubeEnding(m.cube));
+        setTowerEnd(parseTowerEnding(m.tower));
         setEnding(parseEnding(m.escape));
         setEscapeAwards(parseAwards(m.awards));
         if (m.reveal) setReveal(parseReveal(m.reveal));
@@ -811,6 +822,16 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   }, [drop, dropMadeLine, sound]);
   const countLine = useCallback(() => sound("bead"), [sound]);
 
+  // Tower teams: a knock for each new block, and a rising pair when it finished a floor.
+  const placed = towers?.last?.placed ?? 0;
+  const placedFinished = towers?.last?.finishedFloor === true;
+  const heardPlaced = useRef(0);
+  useEffect(() => {
+    if (heardPlaced.current > 0 ? placed > heardPlaced.current : placed === 1) sound(placedFinished ? "build" : "block");
+    heardPlaced.current = placed;
+  }, [placed, placedFinished, sound]);
+  const countFloor = useCallback(() => sound("block"), [sound]);
+
   // The host's option "Read questions aloud": each new question is read on this screen, in this person's language.
   const spoken = view === "question" && question && pickFor(question) !== "none"
     ? questionSpeech(question.text, question.choices, question.choiceImages) : null;
@@ -818,7 +839,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
 
   // The build step: each team's "block" cue as its new blocks land, one after another (B11).
   const building = mode === "BUILD";
-  const teamMode = mode === "TEAM" || mode === "RELAY" || building || mapOn || cubeOn;
+  const teamMode = mode === "TEAM" || mode === "RELAY" || building || mapOn || cubeOn || towerOn;
   const onSkyline = view === "results" && showBoard && building && !!build;
   useEffect(() => {
     if (!onSkyline || !build) return;
@@ -971,9 +992,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             </p>
             {mapOn && land && lobbyBoardText(land, say) && <p style={{ textAlign: "center", margin: 0 }}>{lobbyBoardText(land, say)}</p>}
             {cubeOn && cube && lobbyCubeText(cube, say) && <p style={{ textAlign: "center", margin: 0 }}>{lobbyCubeText(cube, say)}</p>}
-            <HowToPlay game={pictureOn ? "Picture reveal" : escapeOn ? "Class escape" : mapOn ? "Map teams" : cubeOn ? "Cube Lines" : confidence && mode === "CLASSIC" ? "Confidence" : GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"}
-                       how={howToPlayGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : escapeOn ? ESCAPE_PAYOFF : mapOn ? MAP_PAYOFF : cubeOn ? CUBE_PAYOFF : null)}
-                       scenes={demoScenesOfGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : escapeOn ? ESCAPE_PAYOFF : mapOn ? MAP_PAYOFF : cubeOn ? CUBE_PAYOFF : null)} folded />
+            {towerOn && towers && lobbyTowerText(towers, say) && <p style={{ textAlign: "center", margin: 0 }}>{lobbyTowerText(towers, say)}</p>}
+            <HowToPlay game={pictureOn ? "Picture reveal" : escapeOn ? "Class escape" : mapOn ? "Map teams" : cubeOn ? "Cube Lines" : towerOn ? "Tower teams" : confidence && mode === "CLASSIC" ? "Confidence" : GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"}
+                       how={howToPlayGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : escapeOn ? ESCAPE_PAYOFF : mapOn ? MAP_PAYOFF : cubeOn ? CUBE_PAYOFF : towerOn ? TOWER_PAYOFF : null)}
+                       scenes={demoScenesOfGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : escapeOn ? ESCAPE_PAYOFF : mapOn ? MAP_PAYOFF : cubeOn ? CUBE_PAYOFF : towerOn ? TOWER_PAYOFF : null)} folded />
             {building && build && <Skyline build={build} band={band} variant="lobby" />}
             {brawl && <MonsterBrawl brawl={brawl} band={band} variant="lobby" />}
             {tag && <LaserTag tag={tag} band={band} variant="lobby" />}
@@ -1254,13 +1276,14 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         )}
         {view === "round" && mapOn && land?.board && <MapHost map={land} own={own} serverNow={serverNow} onEnd={endGame} />}
         {view === "round" && cubeOn && cube?.board && <CubeHost cube={cube} own={own} serverNow={serverNow} nameOf={nameOf} onEnd={endGame} />}
-        {view === "round" && !pictureOn && !escapeOn && !mapOn && !cubeOn && own && <OwnPaceHost own={own} serverNow={serverNow} onEnd={endGame} />}
+        {view === "round" && towerOn && towers?.board && <TowerHost tower={towers} own={own} serverNow={serverNow} nameOf={nameOf} onEnd={endGame} />}
+        {view === "round" && !pictureOn && !escapeOn && !mapOn && !cubeOn && !towerOn && own && <OwnPaceHost own={own} serverNow={serverNow} onEnd={endGame} />}
 
         {view === "race" && race && <RaceStream race={race} serverNow={serverNow} onSkip={() => send("next")} />}
 
         {view === "podium" && podium && raceResult && <RaceResults race={raceResult} />}
 
-        {view === "podium" && podium && ownFirst.length > 0 && !pictureOn && !escapeOn && !mapOn && !cubeOn && <OwnFirstList first={ownFirst} />}
+        {view === "podium" && podium && ownFirst.length > 0 && !pictureOn && !escapeOn && !mapOn && !cubeOn && !towerOn && <OwnFirstList first={ownFirst} />}
 
         {view === "podium" && podium && building && build && (
           <>
@@ -1318,6 +1341,16 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
+        {/* Tower teams too, on the tallest tower. */}
+        {view === "podium" && podium && towerOn && (
+          <>
+            {towerEnd ? <TowerEnd ending={towerEnd} quiet={quiet} cheer={quiet ? null : <Confetti band={band} />} onFloor={countFloor} /> : <h1 className="gl-title">{say("The game ended before the first floor was laid.")}</h1>}
+            <div className="gl-row center">
+              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>{say("See the full report")}</Link>}
+            </div>
+          </>
+        )}
+
         {/* A class escape ends on the class's journey and three awards. Places and points show only when the teacher chose them. */}
         {view === "podium" && podium && escapeOn && (
           <>
@@ -1338,7 +1371,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "podium" && podium && !tiles && !climb && podium.ranked === false && !building && !pictureOn && !escapeOn && !mapOn && !cubeOn && (
+        {view === "podium" && podium && !tiles && !climb && podium.ranked === false && !building && !pictureOn && !escapeOn && !mapOn && !cubeOn && !towerOn && (
           <>
             {/* Grade-fit (wave 1, F4c): a game with no places ends with a class celebration. */}
             {mode !== "LECTURE" && !quiet && <Confetti band={band} />}
@@ -1350,7 +1383,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "podium" && podium && !tiles && !climb && podium.ranked !== false && !escapeOn && !mapOn && !cubeOn && (
+        {view === "podium" && podium && !tiles && !climb && podium.ranked !== false && !escapeOn && !mapOn && !cubeOn && !towerOn && (
           <>
             {!quiet && <Confetti band={band} />}
             <h1 className="gl-title">{!playersJoin ? say("The class finished!") : say.known(words.podium)}</h1>

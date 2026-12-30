@@ -3,6 +3,7 @@ import { pageTag } from "./pageTag";
 import { english, type Say } from "./say";
 import type { ReportQuestion } from "@/components/QuestionResult";
 import type { ArcadeTurn, ArcadeWorld, Game } from "@/lib/arcade";
+import type { PuzzleTurn, PuzzleView } from "./soloPuzzle";
 import type { QuestionAudio, ShownPicture } from "@/lib/media";
 import type { ShownBrand } from "@/lib/me";
 import type { AnswerKey, Pick } from "@/lib/questionTypes";
@@ -83,6 +84,8 @@ export interface AssignmentResults {
     rightInTheEnd?: number;
     /** A game assignment: how many things the student built in their world ("Oasis: 6 of 8 built"); else null. */
     built?: number | null;
+    /** What that is out of: things to build, or the goal in Cube Lines and Tower (0: none). */
+    builtOf?: number | null;
     /** Finished after the due time (an assignment that takes late work; missing from an older server). */
     late?: boolean;
     /** Test mode (gap 14): how many times the student left the page while the test was going. */
@@ -233,6 +236,8 @@ export interface PlayState {
   attemptsLeft?: number | null;
   /** Arcade (V64): the attempt's world, kept on the server; null when the assignment has no game. */
   arcade?: ArcadeWorld | null;
+  /** Cube Lines and Tower: the student's own board, kept on the server; null in any other assignment. */
+  puzzle?: PuzzleView | null;
   /** G1a: the attempt's power-up allowance; null for K–2 or assignments without an economy grade profile. */
   powerUpState?: PowerUpState | null;
   /**
@@ -313,6 +318,8 @@ export interface Answered {
   comesBack?: boolean;
   /** Arcade (V64): the water this answer earned and whether a build break opens now; null without a game. */
   arcade?: ArcadeTurn | null;
+  /** Cube Lines and Tower: the bead or block this answer brought; null without one of those games. */
+  puzzle?: PuzzleTurn | null;
 }
 
 /** "Second try", "Third try", or null for a first try. */

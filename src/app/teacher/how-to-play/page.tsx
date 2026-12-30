@@ -13,15 +13,17 @@ import { TurnAndFindTry } from "@/components/TurnAndFindTry";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
-import { allowedGames, GAME_WORDS } from "@/lib/arcade";
+import { allowedGames, gameTitle, isPuzzle, type PuzzleGame } from "@/lib/arcade";
+import type { AssignmentSummary } from "@/lib/assignments";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW }
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes }
   from "@/lib/howToPlay";
 import { PictureField } from "@/components/PictureField";
 import type { MediaRef } from "@/lib/media";
 import { NEW_SETUP, revealRequest, setupProblem } from "@/lib/pictureReveal";
 import { cubeRequest, NEW_CUBE } from "@/lib/cubeLines";
+import { NEW_TOWER, towerRequest } from "@/lib/towerTeams";
 import { mapRequest, NEW_MAP } from "@/lib/mapTeams";
 import { escapeRequest, NEW_ESCAPE, quizToTest, SELF_TEST_QUESTIONS, selfTestLegs } from "@/lib/classEscape";
 import { useMe } from "@/lib/me";
@@ -171,6 +173,35 @@ function WaysToPlay() {
     }
   }
 
+  /** Tower teams with two teams and hints: one of the self-test's two students in each, so both towers can be built. */
+  async function tryTower() {
+    if (!quizId) return;
+    setStarting("TOWER");
+    setError(null);
+    try {
+      const game = await api<{ pin: string }>("/api/v1/live/games", {
+        method: "POST", body: { quizId, mode: "OWN_PACE", confidence: false, worldMap: null, endAfterMinutes: 10, ranked: false, ...towerRequest({ ...NEW_TOWER, on: true, hints: true }, [], true) },
+      });
+      window.location.assign("/teacher/host/" + game.pin + "/test");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
+      setStarting(null);
+    }
+  }
+
+  /** Cube Lines or Tower played alone: a practice link of the chosen quiz, opened as a student would. */
+  async function tryAlone(game: PuzzleGame) {
+    setStarting("ALONE_" + game);
+    setError(null);
+    try {
+      const made = await api<AssignmentSummary>("/api/v1/assignments/practice-link", { method: "POST", body: { quizId, game } });
+      window.location.assign("/a/" + encodeURIComponent(made.code));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
+      setStarting(null);
+    }
+  }
+
   if (!quizzes) return <LoadingState label={say("Loading your quizzes")} />;
   const chosen = quizzes.find((q) => q.quizId === quizId);
   const games = allowedGames(me.school.arcadeGames);
@@ -232,14 +263,20 @@ function WaysToPlay() {
       <h2>{say("Own-pace games")}</h2>
       <p className="muted" style={{ margin: 0 }}>{say("These play inside an assignment, at each student's own pace, so there is no live game to test. Assign a quiz with one and open the link yourself to see it.")}</p>
       {games.map((g) => (
-        <section key={g} className="card stack con-stack-sm" aria-labelledby={"way-" + g}>
-          <h3 id={"way-" + g} style={{ margin: 0 }}>{say.known(GAME_WORDS[g].title)}</h3>
+        <section key={g} className="card stack con-stack-sm" aria-labelledby={"way-alone-" + g}>
+          <h3 id={"way-alone-" + g} style={{ margin: 0 }}>{say.known(gameTitle(g))}</h3>
           <GradeChip game={g} />
-          <HowToPlay game={GAME_WORDS[g].title} how={arcadeHowTo(g, BREAK_EVERY)} scenes={arcadeScenes(g, BREAK_EVERY)} />
+          <HowToPlay game={gameTitle(g)} how={arcadeHowTo(g, BREAK_EVERY)} scenes={arcadeScenes(g, BREAK_EVERY)} />
           {chosen && (
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               <Link className="btn btn-secondary" href={"/teacher/quiz/" + chosen.quizId + "#assign"}>
                 <Send aria-hidden="true" />{say("Assign {title} with it", { title: chosen.title })}</Link>
+              {isPuzzle(g) && (
+                <button type="button" className="btn btn-secondary" disabled={starting !== null} onClick={() => tryAlone(g)}>
+                  {starting === "ALONE_" + g ? say("Starting…") : say("Test it yourself")}
+                  <span className="sr-only">{" "}{say("in a {label} game", { label: say.known(gameTitle(g)) })}</span>
+                </button>
+              )}
             </div>
           )}
         </section>
@@ -328,6 +365,27 @@ function WaysToPlay() {
                 <button type="button" className="btn btn-secondary" disabled={starting !== null} onClick={() => void tryCube()}>
                   {starting === "CUBE" ? say("Starting…") : say("Test it yourself")}
                   <span className="sr-only">{" "}{say("in a {label} game", { label: say.known(CUBE_LINES_HELP.title) })}</span>
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
+      {me.towerTeams && (
+        <section className="card stack con-stack-sm" aria-labelledby="ending-tower">
+          <h3 id="ending-tower" style={{ margin: 0 }}>{say.known(TOWER_TEAMS_HELP.title)}</h3>
+          <p style={{ margin: 0 }}>{say.known(TOWER_TEAMS_HELP.summary)}</p>
+          <GradeChip game="TOWER" />
+          <ul style={{ margin: 0 }}>{TOWER_TEAMS_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+          <HowToPlay game={TOWER_TEAMS_HELP.title} how={TOWER_TEAMS_HOW} scenes={towerTeamsScenes()} />
+          {chosen && (
+            <>
+              <p className="muted" style={{ margin: 0 }}>{say("The test has 2 teams, 10 minutes and two test students, one in each team. Answer as either of them, then open the tower and place a block. Press End now on the class screen to see the towers go up.")}</p>
+              <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+                <button type="button" className="btn btn-secondary" disabled={starting !== null} onClick={() => void tryTower()}>
+                  {starting === "TOWER" ? say("Starting…") : say("Test it yourself")}
+                  <span className="sr-only">{" "}{say("in a {label} game", { label: say.known(TOWER_TEAMS_HELP.title) })}</span>
                 </button>
               </div>
             </>

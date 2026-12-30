@@ -19,7 +19,8 @@ import { DiscussionAdmin } from "@/components/DiscussionAdmin";
 import { RecordingView } from "@/components/RecordingView";
 import { missingText } from "@/lib/recordingRequired";
 import { ScheduleBox } from "@/components/ScheduleBox";
-import { reportText, wordsOf } from "@/lib/arcade";
+import { gameTitle, isPuzzle, reportText } from "@/lib/arcade";
+import { puzzleResultText } from "@/lib/soloPuzzle";
 import { HowToPlay } from "@/components/HowToPlay";
 import { arcadeHowTo, arcadeScenes } from "@/lib/howToPlay";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -165,7 +166,7 @@ function Results() {
       {a.open && <ShareLinks link={a.link} />}
       {/* Beside the link itself: how the game the students open actually runs. */}
       {a.game && a.game !== "NONE"
-        && <HowToPlay game={wordsOf(a.game).title} how={arcadeHowTo(a.game, a.breakEvery ?? 3)}
+        && <HowToPlay game={gameTitle(a.game)} how={arcadeHowTo(a.game, a.breakEvery ?? 3)}
                       scenes={arcadeScenes(a.game, a.breakEvery ?? 3)} folded />}
       {me.classes.length > 0 && (
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
@@ -201,7 +202,7 @@ function Results() {
             <thead><tr><th>{say("Name")}</th>{!noMarks && <><th>{say("Score")}</th><th>{say("Right")}{a.practice && " " + say("(first try)")}</th></>}
               {a.practice && <th>{a.redemption ? say("Right by the second try") : say("Right by the third try")}</th>}
               {a.practice && <th>{say("Retries")}</th>}
-              {a.game && a.game !== "NONE" && <th>{say.known(wordsOf(a.game).title)}</th>}{a.testMode && <th>{say("Page focus")}</th>}<th>{say("Answered")}</th><th>{say("Finished")}</th></tr></thead>
+              {a.game && a.game !== "NONE" && <th>{say.known(gameTitle(a.game))}</th>}{a.testMode && <th>{say("Page focus")}</th>}<th>{say("Answered")}</th><th>{say("Finished")}</th></tr></thead>
             <tbody>
               {results.attempts.map((t, i) => (
                 <tr key={i}>
@@ -221,7 +222,8 @@ function Results() {
                   <td>{say.known(rightText(t, say)) ?? <span className="muted">{say("Nothing to mark")}</span>}</td></>}
                   {a.practice && <td>{t.rightInTheEnd ?? t.correct}{t.scored ? " " + say("of {scored}", { scored: t.scored }) : ""}</td>}
                   {a.practice && <td>{t.retries ? <span className="chip chip-warn" title={say("A struggle signal: how many times a question came back and was answered again.")}>{t.retries}</span> : 0}</td>}
-                  {a.game && a.game !== "NONE" && <td>{say.known(reportText(t.built, 8, a.game).replace(wordsOf(a.game).title + ": ", ""))}</td>}
+                  {a.game && a.game !== "NONE" && <td>{isPuzzle(a.game) ? puzzleResultText(a.game, t.built ?? 0, t.builtOf ?? 0, say)
+                    : say.known(reportText(t.built, t.builtOf ?? 8, a.game).replace(gameTitle(a.game) + ": ", ""))}</td>}
                   {a.testMode && <td>{say.known(focusText(true, t.focusLost))}{(t.focusLost ?? 0) > 0 && <> <span className="chip chip-warn">{say("Check")}</span></>}</td>}
                   <td>{say("{answered} of {questions}", { answered: t.answered, questions: t.questions })}</td>
                   <td>{t.finishedAt ? new Date(t.finishedAt).toLocaleString(pageTag()) : <span className="muted">{say("Not yet")}</span>}

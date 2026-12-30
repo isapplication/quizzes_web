@@ -79,8 +79,10 @@ import { OwnResultCard, OwnRoundBar, OwnWait } from "@/components/live/OwnPace";
 import { PictureAward, PicturePhoneBar, PictureVotePhone } from "@/components/live/PictureReveal";
 import { EscapeBeatBar, EscapeFinal, EscapePush, EscapeStep, EscapeStop, EscapeThrough } from "@/components/live/ClassEscape";
 import { CubeFinal, CubePhoneBar } from "@/components/live/CubeLines";
+import { TowerFinal, TowerPhoneBar } from "@/components/live/TowerTeams";
 import { MapFinal, MapPhoneBar } from "@/components/live/MapTeams";
 import { cubeAfter, type CubePhone, parseCubeEnding, parseCubeMine } from "@/lib/cubeLines";
+import { parseTowerEnding, parseTowerMine, towerAfter, type TowerPhone } from "@/lib/towerTeams";
 import { mapAfter, type MapPhone, parseMapEnding, parseMapMine } from "@/lib/mapTeams";
 import { answerWords, escapeAfter, type EscapePhone, parseEnding, parseMine, stageOf } from "@/lib/classEscape";
 import { paintNoteText, parseAward, parseReveal as parsePictureReveal, phoneAfter, type PicturePhone } from "@/lib/pictureReveal";
@@ -269,6 +271,9 @@ interface Final {
   /** Cube Lines: the ending every screen gets, and this student's own part. */
   cube?: unknown;
   cubeMine?: unknown;
+  /** Tower teams: the same two. */
+  tower?: unknown;
+  towerMine?: unknown;
   /** Wave 1 F4c: false when this player's place isn't shown. */
   rankShown?: boolean;
   /** Build Together: the finished skyline, the class outcome and each team's badge. */
@@ -374,6 +379,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [land, setLand] = useState<MapPhone | null>(null);
   /** Cube Lines: the cube, this student's beads and the last one they dropped; null in a game without it. */
   const [cube, setCube] = useState<CubePhone | null>(null);
+  /** Tower teams: the towers, this student's blocks and the last one they placed; null in a game without it. */
+  const [tower, setTower] = useState<TowerPhone | null>(null);
   // Class escape (the other payoff): the journey line and the class's shared questions. The ref is what a message handler
   // reads: messages that arrive together must each see what the one before it did.
   const [escape, setEscape] = useState<EscapePhone | null>(null);
@@ -496,6 +503,9 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     // Cube Lines: the same for the cube and this student's beads (lib/cubeLines.ts).
     setCube((c) => cubeAfter(c, m as Record<string, unknown>));
     if (m.type === "cubeDropped" && m.ok === true) sound(Array.isArray(m.lines) && m.lines.length > 0 ? "line" : "bead");
+    // Tower teams: the same for the towers and this student's blocks (lib/towerTeams.ts).
+    setTower((t) => towerAfter(t, m as Record<string, unknown>));
+    if (m.type === "towerPlaced" && m.ok === true) sound(m.finishedFloor === true ? "build" : "block");
     // Class escape: the same for the journey and its shared questions (lib/classEscape.ts).
     const atEscape = escapeAfter(escapeNow.current, m as Record<string, unknown>);
     if (atEscape !== escapeNow.current) {
@@ -1488,6 +1498,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         {own && cube?.board && (view === "question" || (view === "own" && own.screen !== "countdown")) && (
           <CubePhoneBar phone={cube} stage={payoffStage(view, own.screen)} onDrop={(peg, n) => live.current?.send({ type: "cubeDrop", peg, cube: n })} />
         )}
+        {/* Tower teams: the same, for the student's own team's tower. */}
+        {own && tower?.board && (view === "question" || (view === "own" && own.screen !== "countdown")) && (
+          <TowerPhoneBar phone={tower} stage={payoffStage(view, own.screen)} onPlace={(floor, place, kind) => live.current?.send({ type: "towerPlace", floor, place, kind })} />
+        )}
         {view === "question" && question && (
           <>
             {own && !atBeat && <OwnRoundBar endsAt={question.endsAt ?? own.endsAt} progress={own.progress ?? parseOwnProgress(question.progress)}
@@ -1825,6 +1839,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <MapFinal ending={parseMapEnding(final.map)} mine={parseMapMine(final.mapMine)} team={final.team ?? team} />
             ) : final.cube || final.cubeMine ? (
               <CubeFinal ending={parseCubeEnding(final.cube)} mine={parseCubeMine(final.cubeMine)} team={final.team ?? team} />
+            ) : final.tower || final.towerMine ? (
+              <TowerFinal ending={parseTowerEnding(final.tower)} mine={parseTowerMine(final.towerMine)} team={final.team ?? team} />
             ) : final.escape || final.escapeMine ? (
               <>
                 <EscapeFinal ending={parseEnding(final.escape)} mine={parseMine(final.escapeMine)} stars={final.ranked === false && stars ? final.correct : 0} />
@@ -1862,7 +1878,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               </>
             )}
             {finalClimb && team > 0 && <div className="hs"><HowSureMountain climb={finalClimb} only={team} /></div>}
-            {!finalBuild && !final.map && !final.mapMine && !final.cube && !final.cubeMine && final.team && final.teamRank && (
+            {!finalBuild && !final.map && !final.mapMine && !final.cube && !final.cubeMine && !final.tower && !final.towerMine && final.team && final.teamRank && (
               <div className="gl-sub">
                 {say.parts("{team} finished {place} of {teams} teams", { team: <TeamBadge team={final.team} name={final.teamName} />, place: placeIn(final.teamRank, say), teams: final.teams })}{final.teamRank === 1 ? " 🏆" : ""}
               </div>

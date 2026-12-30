@@ -18,6 +18,9 @@ const PHONE: Record<string, string[] | null> = {
   "components/live/Stage3D.tsx": null,
   "components/live/CubeLines.tsx": ["FlatCube", "Pegs", "DropPanel", "CubePhoneBar", "CubeFinal"],
   "components/live/Solid.tsx": null,
+  "components/live/PiecePhoneBar.tsx": null,
+  "components/live/TowerTeams.tsx": ["FlatTowers", "Places", "KindChoice", "PlacePanel", "TowerPhoneBar", "TowerFinal"],
+  "components/SoloPuzzle.tsx": null,
   "components/words/WordPractice.tsx": null,
   "components/words/WordSound.tsx": null,
   "components/words/MyWordLists.tsx": null,
@@ -29,6 +32,9 @@ const PHONE: Record<string, string[] | null> = {
   "lib/mapTeams.ts": ["cellLabel", "heldLabel", "gainedText", "nowHas", "plantText", "gardenText", "closedText", "nudgeText", "myTeamText", "myPartLines"],
   "lib/cubeLines.ts": ["cubeText", "newCubeText", "pegLabel", "whatNowText", "droppedText", "broughtText", "cubeClosedText", "myTeamText", "myPartLines"],
   "lib/solids.ts": ["solidTitle", "whereText", "solidWords", "pieceWord", "drawingWords"],
+  "lib/towerTeams.ts": ["KIND_NAMES", "kindName", "towerText", "foldText", "matchText", "placeLabel", "towerNowText", "placedText", "blocksBroughtText", "towerClosedText", "myTowerText", "myBlocksLines"],
+  "lib/soloPuzzle.ts": ["cubeAlone", "towerAlone", "doneText", "goalText", "reachedText"],
+  "lib/arcade.ts": ["puzzleStartText"],
 };
 /** Codes in PlayerGame that happen to be spelled like a staff word. */
 const CODES = ["vote", "votes", "player"];

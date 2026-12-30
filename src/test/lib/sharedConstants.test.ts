@@ -5,7 +5,8 @@ import {
   questionsNeeded, ROUTE_SHARE, SECONDS_PER_ANSWER,
 } from "../../lib/classEscape";
 import { CUBE_MINUTES, CUBE_PAYOFF, CUBE_TEAM_COUNTS, DEFAULT_CUBE_TEAMS, HINTS_UP_TO_GRADE, LARGE_CUBE, SMALL_CUBE, SMALL_CUBE_UP_TO } from "../../lib/cubeLines";
-import { CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HOW, HOW_TO_PLAY, MAP_TEAMS_HOW, PICTURE_REVEAL_HOW } from "../../lib/howToPlay";
+import { DEFAULT_TOWER_TEAMS, LARGE_FLOOR, SMALL_FLOOR, SMALL_FLOOR_UP_TO, TOWER_HINTS_UP_TO_GRADE, TOWER_KINDS, TOWER_MINUTES, TOWER_PAYOFF, TOWER_TEAM_COUNTS } from "../../lib/towerTeams";
+import { CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HOW, HOW_TO_PLAY, MAP_TEAMS_HOW, PICTURE_REVEAL_HOW, TOWER_TEAMS_HOW } from "../../lib/howToPlay";
 import { boardEstimate, CELLS_PER_PLAYER, DEFAULT_MAP_TEAMS, MAP_MINUTES, MAP_PAYOFF, MAP_SIZES, MAP_TEAM_COUNTS, MAX_CELLS, MIN_CELLS } from "../../lib/mapTeams";
 import { COUNTDOWN_MS, DRAWN, parseRaceHost, RUN_MS, SETTLE_MS } from "../../lib/raceFinish";
 import {
@@ -33,6 +34,7 @@ import { ADJUST, DEFAULT_TILES, POINTS, TILE_SIZES } from "../../lib/tileBoard";
  *     MIN_TEAMS, MAX_TEAMS, DEFAULT_TEAMS, LENGTHS, CELLS_PER_PLAYER, MIN_CELLS, MAX_CELLS, Size. Not the tiles an answer
  *     earns nor what a cell costs: the game server sends both, and the web never repeats them.
  *   quiz-platform/libs/scoring/src/main/java/com/quiz/scoring/CubeBoard.java
+ *   quiz-platform/libs/scoring/src/main/java/com/quiz/scoring/Tower.java
  *     MIN_TEAMS, MAX_TEAMS, DEFAULT_TEAMS, LENGTHS, SMALL, LARGE, SMALL_UP_TO, HINTS_UP_TO_GRADE. Not what a bead costs.
  */
 
@@ -158,6 +160,18 @@ describe("the Cube Lines numbers (CubeBoard.java)", () => {
   });
 });
 
+describe("the Tower teams numbers (Tower.java)", () => {
+  it("plays MIN_TEAMS to MAX_TEAMS teams, DEFAULT_TEAMS to begin with, for one of LENGTHS, on SMALL or LARGE floors of KINDS kinds", () => {
+    expect([...TOWER_TEAM_COUNTS]).toEqual([2, 3, 4]);
+    expect(DEFAULT_TOWER_TEAMS).toBe(2);
+    expect([...TOWER_MINUTES]).toEqual([5, 10]);
+    expect(TOWER_PAYOFF).toBe("TOWER");
+    expect([SMALL_FLOOR, LARGE_FLOOR, SMALL_FLOOR_UP_TO, TOWER_KINDS.length, TOWER_HINTS_UP_TO_GRADE]).toEqual([2, 3, 4, 3, 5]);
+    expect(TOWER_TEAMS_HOW.teacher[0]).toContain("Choose 2, 3 or 4 teams");
+    expect(TOWER_TEAMS_HOW.teacher[0]).toContain(TOWER_MINUTES.join(" or ") + " minutes");
+  });
+});
+
 describe("where the shared numbers are written down", () => {
   /** One place each: a second copy is how the two repos drift apart without anything failing. */
   it("keeps each number in its own feature file and nowhere else in the web source", () => {
@@ -176,6 +190,9 @@ describe("where the shared numbers are written down", () => {
         "MapBoard.CELLS_PER_PLAYER", "MapBoard.MIN_CELLS", "MapBoard.MAX_CELLS", "MapBoard.Size"]],
       ["cubeLines.ts", readFileSync("src/lib/cubeLines.ts", "utf8"), ["Payoff.CUBE", "CubeBoard.MIN_TEAMS", "CubeBoard.MAX_TEAMS", "CubeBoard.DEFAULT_TEAMS", "CubeBoard.LENGTHS",
         "CubeBoard.SMALL", "CubeBoard.LARGE", "CubeBoard.SMALL_UP_TO", "CubeBoard.HINTS_UP_TO_GRADE"]],
+      ["towerTeams.ts", readFileSync("src/lib/towerTeams.ts", "utf8"), ["Payoff.TOWER", "Tower.MIN_TEAMS", "Tower.MAX_TEAMS", "Tower.DEFAULT_TEAMS", "Tower.LENGTHS",
+        "Tower.SMALL", "Tower.LARGE", "Tower.SMALL_UP_TO", "Tower.KINDS", "Tower.HINTS_UP_TO_GRADE"]],
+      ["soloPuzzle.ts", readFileSync("src/lib/soloPuzzle.ts", "utf8"), ["SoloPuzzle.FEWEST_QUESTIONS"]],
     ] as const) {
       for (const name of names) expect(text, file + " should name " + name).toContain(name);
     }

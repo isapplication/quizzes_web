@@ -4,6 +4,7 @@ import { GradeChip } from "@/components/GradeChip";
 import { type CSSProperties, type KeyboardEvent, memo, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNow } from "@/components/live/OwnPace";
 import { useOneTapAtATime, useReplay } from "@/components/live/payoffHooks";
+import { PiecePhoneBar, type PieceStage } from "@/components/live/PiecePhoneBar";
 import { Stage3D } from "@/components/live/Stage3D";
 import { TeamBadge } from "@/components/Stage";
 import {
@@ -30,7 +31,7 @@ const loadCube3D = () => import("@/lib/stage3d/cubeScene").then((m) => m.openCub
 // ---------------------------------------------------------------- beads and the flat picture
 
 /** A team's shape in a square one unit wide around 0, 0: ball, block, cone and ring, the same four in both pictures. */
-function BeadShape({ team, mark }: { team: number; mark: string }) {
+export function BeadShape({ team, mark }: { team: number; mark: string }) {
   return (
     <>
       {team === 2 ? <rect className="cu-body" x={-0.36} y={-0.36} width={0.72} height={0.72} rx={0.08} />
@@ -44,7 +45,7 @@ function BeadShape({ team, mark }: { team: number; mark: string }) {
 const teamClass = (team: number) => "team-" + team;
 
 /** A team's bead beside its name, wherever teams are listed. */
-function BeadMark({ team, mark }: { team: number; mark: string }) {
+export function BeadMark({ team, mark }: { team: number; mark: string }) {
   return <svg className={"cu-mark " + teamClass(team)} viewBox="-.5 -.5 1 1" aria-hidden="true"><BeadShape team={team} mark={mark} /></svg>;
 }
 
@@ -353,11 +354,12 @@ export function DropPanel({ phone, more, onDrop }: { phone: CubePhone; more: boo
 
   const note = late ? say("The game has not answered yet. Check your connection, then drop the bead again.") : droppedText(phone, expected.current, say);
   const fullNews = newCubeText(board, say);
+  const linesText = (n: number) => (n === 1 ? say("1 line") : say("{n} lines", { n }));
   return (
     <div className="cu-panel">
       <div className="cu-bar">
         <span className="cu-pill">{say("Beads: {n}", { n: phone.beads })}</span>
-        <span className="cu-pill">{say("Cube {n}", { n: board.cube })}</span>
+        {phone.alone ? <span className="cu-pill">{linesText(board.teams[0]?.lines ?? 0)}</span> : <span className="cu-pill">{say("Cube {n}", { n: board.cube })}</span>}
       </div>
       {fullNews && <p className="cu-said" role="status">{fullNews}</p>}
       <div className="cu-both">
@@ -370,57 +372,29 @@ export function DropPanel({ phone, more, onDrop }: { phone: CubePhone; more: boo
         <p className="cu-now" role="status">{whatNowText(phone, chosen, more, say)}</p>
         <button type="button" className="gl-btn" aria-disabled={ready ? undefined : true} onClick={drop}>{say("Drop the bead")}</button>
       </div>
-      <ul className="cu-key" aria-label={say("The teams")}>
-        {board.teams.map((t) => (
-          <li key={t.team}><BeadMark team={t.team} mark={teamMarks(board.teams)[t.team]} /><span dir="auto">{t.name}</span> <b>{t.lines === 1 ? say("1 line") : say("{n} lines", { n: t.lines })}</b></li>
-        ))}
-      </ul>
+      {!phone.alone && (
+        <ul className="cu-key" aria-label={say("The teams")}>
+          {board.teams.map((t) => (
+            <li key={t.team}><BeadMark team={t.team} mark={teamMarks(board.teams)[t.team]} /><span dir="auto">{t.name}</span> <b>{linesText(t.lines)}</b></li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
 
 /**
- * The phone's beads while the questions run: what the student holds, how far the next one is, and the way to the cube,
- * which opens in a dialog over the question so that the student's place is kept.
- * {@code stage}: "result" while the last answer's result shows, "done" once this student has been through every question
- * (the cube is then simply shown for as long as it is open), "closed" once their time is up.
+ * The phone's beads while the questions run: what the student holds, how far the next one is, and the way to the cube
+ * ({@link PiecePhoneBar}).
  */
-export function CubePhoneBar({ phone, stage, onDrop }: { phone: CubePhone; stage: "question" | "result" | "done" | "closed"; onDrop: (peg: number, cube: number) => void }) {
+export function CubePhoneBar({ phone, stage, onDrop }: { phone: CubePhone; stage: PieceStage; onDrop: (peg: number, cube: number) => void }) {
   const say = useSay();
-  const ref = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  const [open, setOpen] = useState(false);
   if (!phone.board) return null;
-  if (stage === "closed") return <div className="cu"><div className="cu-bar"><span className="cu-pill">{say("Beads: {n}", { n: phone.beads })}</span></div><p className="cu-said" role="status">{cubeClosedText(phone, say)}</p></div>;
-  if (stage === "done") return <div className="cu gl-card cu-inline"><h2>{say("The cube")}</h2><DropPanel phone={phone} more={false} onDrop={onDrop} /></div>;
   return (
-    <div className="cu">
-      <div className="cu-bar">
-        <span className="cu-pill">{say("Beads: {n}", { n: phone.beads })}</span>
-        <span className="cu-next">
-          <span id={titleId + "next"}>{say("Next bead")}</span>
-          <span className="cu-meter" role="progressbar" aria-labelledby={titleId + "next"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={phone.percent} style={{ "--p": phone.percent + "%" } as CSSProperties}><i /></span>
-        </span>
-        <button type="button" className={(phone.beads > 0 ? "gl-btn" : "gl-quiet") + " cu-go"}
-                onClick={() => { setOpen(true); requestAnimationFrame(() => ref.current?.showModal()); }}>
-          {phone.beads > 0 ? say("Drop a bead") : say("See the cube")}
-        </button>
-      </div>
-      {/* Always there, so that what an answer brought is read out as it is filled in. */}
-      <p className="cu-gain" role="status">{stage === "result" ? broughtText(phone, say) : ""}</p>
-      <dialog ref={ref} className="dialog cu-dialog" aria-labelledby={titleId} onClose={() => setOpen(false)}>
-        {open && (
-          <div className="dialog-body">
-            <div className="cu-dialog-top">
-              <h1 id={titleId}>{say("The cube")}</h1>
-              <form method="dialog"><button className="btn btn-light" autoFocus>{say("Back to the questions")}</button></form>
-            </div>
-            <p>{say("The clock keeps running while you are here.")}</p>
-            <DropPanel phone={phone} more onDrop={onDrop} />
-          </div>
-        )}
-      </dialog>
-    </div>
+    <PiecePhoneBar stage={stage} held={say("Beads: {n}", { n: phone.beads })} percent={phone.percent} next={say("Next bead")} brought={broughtText(phone, say)}
+                   closed={cubeClosedText(phone, say)} title={say("The cube")} open={phone.beads > 0 ? say("Drop a bead") : say("See the cube")} ready={phone.beads > 0}>
+      {(more) => <DropPanel phone={phone} more={more} onDrop={onDrop} />}
+    </PiecePhoneBar>
   );
 }
 

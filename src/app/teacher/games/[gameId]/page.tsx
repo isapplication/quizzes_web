@@ -23,9 +23,11 @@ import { parseOwnReport } from "@/lib/ownPace";
 import { PictureReport } from "@/components/live/PictureReveal";
 import { EscapeReportView } from "@/components/live/ClassEscape";
 import { CubeReportView } from "@/components/live/CubeLines";
+import { TowerReportView } from "@/components/live/TowerTeams";
 import { MapReportView } from "@/components/live/MapTeams";
 import { parseEscapeReport } from "@/lib/classEscape";
 import { parseCubeReport } from "@/lib/cubeLines";
+import { parseTowerReport } from "@/lib/towerTeams";
 import { parseMapReport } from "@/lib/mapTeams";
 import { parseRevealReport } from "@/lib/pictureReveal";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -108,6 +110,7 @@ function GameReport() {
   const pictureReport = report.mode === "OWN_PACE" ? parseRevealReport(report.round) : null;
   const mapReport = report.mode === "OWN_PACE" ? parseMapReport(report.round) : null;
   const cubeReport = report.mode === "OWN_PACE" ? parseCubeReport(report.round) : null;
+  const towerReport = report.mode === "OWN_PACE" ? parseTowerReport(report.round) : null;
   const escapeReport = report.mode === "OWN_PACE" ? parseEscapeReport(report.round) : null;
   const details = report.details ?? { grades: [], courses: [], keys: [] };
   const hasDetails = details.grades.length > 0 || details.courses.length > 0 || details.keys.length > 0;
@@ -176,6 +179,7 @@ function GameReport() {
           {pictureReport && <PictureReport report={pictureReport} />}
           {mapReport && <MapReportView report={mapReport} />}
           {cubeReport && <CubeReportView report={cubeReport} />}
+          {towerReport && <TowerReportView report={towerReport} />}
           {escapeReport && <EscapeReportView report={escapeReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
           {ownReport && <OwnPaceReport report={ownReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
           {climbReport && <HowSureReport report={climbReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
@@ -189,8 +193,8 @@ function GameReport() {
             </div>
           )}
 
-          {/* Map teams and Cube Lines have their own tables: their teams are compared by cells or lines, never by a score. */}
-          {report.teams.length > 0 && !mapReport && !cubeReport && (
+          {/* Map teams, Cube Lines and Tower teams have their own tables: their teams are compared by cells, lines or height, never by a score. */}
+          {report.teams.length > 0 && !mapReport && !cubeReport && !towerReport && (
             <section className="stack con-stack-sm" aria-labelledby="report-teams">
               <h2 id="report-teams">{say("Teams")}</h2>
               <div className="table-scroll con-table" tabIndex={0} role="region" aria-labelledby="report-teams-caption">

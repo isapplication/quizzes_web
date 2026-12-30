@@ -81,6 +81,8 @@
 .cu-next { display: grid; gap: 4px; flex: 1 1 6rem; font-weight: 700; font-size: 0.95rem; }
 .cu-meter { display: block; height: 12px; border-radius: 99px; overflow: hidden; background: color-mix(in oklab, currentColor 14%, transparent); border: 1px solid color-mix(in oklab, currentColor 55%, transparent); }
 .cu-meter > i { display: block; height: 100%; width: var(--p, 0%); background: var(--j-act, var(--pc)); }
+.cu-goal, .cu-reached { margin: 0; text-align: center; }
+.cu-reached { font-weight: 800; padding: 10px 14px; border-radius: 12px; color: black; background: color-mix(in oklab, var(--success) 30%, white); border: 2px solid color-mix(in oklab, var(--success) 70%, black); }
 .cu-gain { font-weight: 800; min-height: 1.5em; text-align: center; }
 .cu-go { min-width: 44px; }
 dialog.dialog.cu-dialog { inline-size: min(860px, calc(100vw - 16px)); max-block-size: calc(100dvh - 16px); overscroll-behavior: contain; }
