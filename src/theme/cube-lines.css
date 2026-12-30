@@ -89,13 +89,14 @@ dialog.dialog.cu-dialog { inline-size: min(860px, calc(100vw - 16px)); max-block
 .cu-dialog .dialog-body { padding: var(--space-4); min-width: 0; }
 .cu-dialog-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .gl .cu-inline { padding: 14px; justify-items: stretch; }
-.cu-panel { container-type: inline-size; display: grid; gap: 12px; min-width: 0; width: 100%; }
+.cu-panel { container-type: inline-size; display: grid; gap: 8px; min-width: 0; width: 100%; }
 .cu-panel p { margin: 0; }
-.cu-both { --cu-h: 44vh; --s3-min: 16rem; display: grid; gap: 14px; align-items: center; }
-@container (min-width: 600px) { .cu-both { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* A low picture on a phone, so that every row of pegs is in view between it and the Drop button. */
+.cu-both { --cu-h: max(11rem, 22vh); --s3-min: 11rem; --cu-peg-h: 46px; display: grid; gap: 10px; align-items: center; }
+@container (min-width: 600px) { .cu-both { --cu-h: 44vh; --s3-min: 16rem; --cu-peg-h: 52px; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .cu-pegs { direction: ltr; display: grid; gap: 6px; width: min(100%, 26rem); margin-inline: auto; }
 .cu-row { display: grid; gap: 6px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-.cu-peg { display: grid; align-content: center; justify-items: center; gap: 3px; width: 100%; min-height: 52px; min-width: 44px; padding: 4px 2px; font: inherit; font-weight: 800; line-height: 1;
+.cu-peg { display: grid; align-content: center; justify-items: center; gap: 3px; width: 100%; min-height: var(--cu-peg-h, 52px); min-width: 44px; padding: 4px 2px; font: inherit; font-weight: 800; line-height: 1;
   cursor: pointer; touch-action: manipulation; border-radius: 12px; color: var(--text, var(--card-ink)); background: var(--surface, var(--card)); border: 2px solid var(--edge);
   box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--edge) 28%, transparent); }
 .cu-peg-name { display: inline-flex; align-items: center; gap: 2px; font-size: 1rem; }
