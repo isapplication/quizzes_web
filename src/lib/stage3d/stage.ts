@@ -330,9 +330,9 @@ export function openStage<State>(host: HTMLElement, first: State, dressed: (dres
   size.observe(host);
   const view = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; seen(); });
   view.observe(host);
-  // Quiet mode only needs a new picture; another theme needs new colours.
+  // Quiet mode only needs a new picture; another theme needs new colours, and so does a skin that arrives late.
   const watched = new MutationObserver((marks) => (marks.some((m) => m.attributeName !== "data-quiet") ? build() : ask()));
-  watched.observe(look, { attributes: true, attributeFilter: ["class", "data-site-theme", "data-quiet"] });
+  watched.observe(look, { attributes: true, attributeFilter: ["class", "data-site-theme", "data-skin", "data-quiet"] });
 
   function seen() {
     // Pictures do not come while the page is hidden, so the gap across it says nothing about the device.
