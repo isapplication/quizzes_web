@@ -763,6 +763,31 @@ export const CHOICE_HELP = {
 };
 
 /** Language learning (language-learning-plan.md): practice from a word list. Not a game, so it sits beside HOW_TO_PLAY too. */
+/** Turn and find (turn-and-find-design.md) is a question, not a game: it goes wherever a question goes. */
+export const TURN_AND_FIND_HOW: HowTo = {
+  teacher: [
+    "Open a quiz in the editor and choose Make a 3D maths set. Pick what it is about, the grade and how many questions.",
+    "Look at the drafts, untick the ones you don't want and add the rest. You can change each one like any other question.",
+    "For an object of your own, open 3D object under a question and build a stack, a cake or a solid with letters on it.",
+    "Choose Preview as a student and answer them all. Nothing is saved. Then host the quiz or assign it as usual.",
+  ],
+  students: "Turn the object until you see what you need. Choose an answer, or tap a letter on the object and press Answer.",
+  tip: "Ask the class to say the answer before anyone turns the object, then turn it together to check.",
+};
+
+export const TURN_AND_FIND_HELP = {
+  title: "Turn and find",
+  summary: "A question with a solid, a stack of cubes or a cut cake beside it. Students turn it with a finger, a mouse or the Turn left and Turn right buttons, then answer.",
+  points: [
+    "Five kinds of maths set are made for you from numbers, without AI: Count the cubes, Block arrays, Fair slices, Tap the part, and Match nets and views.",
+    "It works in live games, assignments, tests and practice. On a printed worksheet the object is shown as flat pictures.",
+    "The flat pictures and the object in words are always there, for a device without 3D, a keyboard or a screen reader.",
+    "A letter can be tapped on the object, and the answer buttons are always there too. Some parts are seen only after a turn.",
+    "The server marks every answer. Nothing on a phone says which one is right before it is answered.",
+    "Count the cubes is for every grade. With Kindergarten to Grade 2, show it on the class screen and count together. The other sets are for grades 3 to 12.",
+  ],
+};
+
 export const WORD_PRACTICE_HOW: HowTo = {
   teacher: [
     "On your home page, under Start something, open Word lists and make a list. Type the words with their meanings, or paste them from a sheet.",
