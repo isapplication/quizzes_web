@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { PlotPicture, TownPicture } from "@/components/town/TownPicture";
+import { TownVoteCard } from "@/components/town/TownVoteCard";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
@@ -45,10 +46,10 @@ function ClassTownPage() {
   if (!scene?.town) {
     return <EmptyState title={say("There is no town here")}>{say("This class may have another picture, or its town may be switched off.")}</EmptyState>;
   }
-  return <ClassTown name={scene.name} real={scene.town} teaches={teaches} />;
+  return <ClassTown code={code} name={scene.name} real={scene.town} teaches={teaches} onSaved={setScene} />;
 }
 
-function ClassTown({ name, real, teaches }: { name: string; real: Town; teaches: boolean }) {
+function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name: string; real: Town; teaches: boolean; onSaved: (scene: Scene) => void }) {
   const say = useSay();
   const [pretend, setPretend] = useState<Town | null>(null);
   const town = pretend ?? real;
@@ -113,6 +114,10 @@ function ClassTown({ name, real, teaches }: { name: string; real: Town; teaches:
               <button type="button" className="btn btn-primary" onClick={pretendGame}>{say("Pretend we played {subject}", { subject: say(plot.area) })}</button>
             )}
           </section>
+          {real.vote && !pretend && (
+            <TownVoteCard key={real.vote.round} code={code} vote={real.vote} teaches={teaches} season={season}
+                          onSaved={(scene, saved) => { onSaved(scene); setNews(saved); }} />
+          )}
         </div>
         <section className="town-buildings" aria-labelledby="town-buildings-title">
           <h2 id="town-buildings-title">{say(style === "little" ? "Our buildings" : "Buildings")}</h2>

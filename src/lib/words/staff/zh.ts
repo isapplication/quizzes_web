@@ -4295,4 +4295,12 @@ export const words: Record<keyof typeof french, string> = {
   "Show the real town": "显示真实的小镇",
   "Teachers: press “Pretend we played” to see a building grow. Nothing is saved.": "教师：按“假装我们玩了”可以看到建筑长大，不会保存任何内容。",
   "{town}: a building for each subject": "{town}：每个学科一座建筑",
+  "Votes: {n}": "票数：{n}",
+  "Close the vote and build the winner": "结束投票并建造胜出项",
+  "Nobody has voted yet. Your students vote on this page.": "还没有人投票。学生在此页面投票。",
+  "Nobody has voted yet. Close the vote once the class has voted.": "还没有人投票。请在全班投票后再结束。",
+  "This vote is already closed. Open the town again to see what was built.": "投票已经结束。请重新打开小镇，查看建了什么。",
+  "If two are equal, the first one shown is built. You can't see who voted for what.": "如果票数相同，将建造排在前面的那一项。您看不到谁投了什么。",
+  "New in the town square: {thing}.": "小镇广场新增：{thing}。",
+  "Quiz could not close the vote.": "Quiz 无法结束投票。",
 };

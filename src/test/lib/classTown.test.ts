@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { mapMarkup, plotMarkup, streetMarkup } from "@/components/town/townScenes";
-import { growLine, howItWorks, PLOTS, pretendPlayed, progressOf, seasonOf, STAGE_NAMES, stageAt, type Town, townLine, townStyle } from "@/lib/classTown";
+import { extraMarkup, mapMarkup, plotMarkup, streetMarkup } from "@/components/town/townScenes";
+import { EXTRA_NAMES, growLine, howItWorks, PLOTS, pretendPlayed, progressOf, seasonOf, STAGE_NAMES, stageAt, type Town, type TownExtra, townLine, townStyle } from "@/lib/classTown";
 import { sayIn } from "@/lib/say";
 import { words as STUDENT } from "@/lib/words/fr";
 
 const STAGE_FROM = [0, 3, 15, 40, 80];
 const town = (grade: number | null, perStudent: Record<string, number> = {}): Town => ({
-  grade, stageFrom: STAGE_FROM,
+  grade, stageFrom: STAGE_FROM, placed: [], vote: null,
   buildings: PLOTS.map(({ area }) => ({ area, perStudent: perStudent[area] ?? 0, stage: stageAt(perStudent[area] ?? 0, STAGE_FROM) })),
 });
 const building = (t: Town, area: string) => t.buildings.find((b) => b.area === area)!;
@@ -58,8 +58,21 @@ describe("IStopia, the class town", () => {
     }
   });
 
+  it("draws everything a class can vote for, and puts five winners in the square", () => {
+    const extras = Object.keys(EXTRA_NAMES) as TownExtra[];
+    expect(new Set(extras.map(extraMarkup)).size).toBe(15);
+    for (const extra of extras) expect(extraMarkup(extra), extra).not.toMatch(/NaN|undefined/);
+    const placed: TownExtra[] = ["BANDSTAND", "BIRD_HOUSE", "SWINGS", "BOOK_SWAP_BOX", "SUNDIAL"];
+    const sizes = [0, 1, 2, 3, 4, 5].map((n) => mapMarkup({ ...town(5), placed: placed.slice(0, n) }));
+    expect(new Set(sizes).size).toBe(6);
+  });
+
+  it("tells only the classes that vote about the vote", () => {
+    expect([1, 5, 11, null].map((grade) => howItWorks(town(grade)).some((line) => line.includes("votes")))).toEqual([false, true, false, true]);
+  });
+
   it("uses theme colours only", () => {
-    for (const file of ["components/town/townShapes.ts", "components/town/townBuildings.ts", "components/town/streetFronts.ts", "components/town/townScenes.ts", "theme/class-town.css"]) {
+    for (const file of ["components/town/townShapes.ts", "components/town/townBuildings.ts", "components/town/townExtras.ts", "components/town/streetFronts.ts", "components/town/townScenes.ts", "theme/class-town.css"]) {
       expect(readFileSync("src/" + file, "utf8").match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/gi), file).toBeNull();
     }
   });
@@ -67,7 +80,7 @@ describe("IStopia, the class town", () => {
   it("speaks to a student in the language they chose", () => {
     const fr = sayIn("fr");
     for (const t of [town(1), town(4), town(11)]) {
-      for (const line of [...howItWorks(t), ...PLOTS.flatMap((p) => [p.name, p.area]), ...STAGE_NAMES]) expect(Object.hasOwn(STUDENT, line), line).toBe(true);
+      for (const line of [...howItWorks(t), ...PLOTS.flatMap((p) => [p.name, p.area]), ...STAGE_NAMES, ...Object.values(EXTRA_NAMES)]) expect(Object.hasOwn(STUDENT, line), line).toBe(true);
       expect(townLine(t, fr)).not.toBe(townLine(t));
       expect(growLine(t.buildings[0], t, fr)).not.toBe(growLine(t.buildings[0], t));
     }

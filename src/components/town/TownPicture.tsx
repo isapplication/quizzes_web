@@ -1,9 +1,9 @@
 "use client";
 
 import { useId, useMemo } from "react";
-import { type DrawingName, type Season, type Town, townLine, townStyle } from "@/lib/classTown";
+import { type DrawingName, type Season, type Town, type TownExtra, townLine, townStyle } from "@/lib/classTown";
 import { useSay } from "@/lib/say";
-import { MAP_SIZE, type Marks, mapMarkup, plotMarkup, STREET_SIZE, streetMarkup } from "./townScenes";
+import { extraMarkup, MAP_SIZE, type Marks, mapMarkup, plotMarkup, STREET_SIZE, streetMarkup } from "./townScenes";
 import "@/theme/class-town.css";
 
 /* The markup set below is made in townScenes.ts from our own shapes and theme colours only: no name or text a person typed is in it. */
@@ -32,5 +32,11 @@ export function TownPicture({ town, season, marks, onPick }: { town: Town; seaso
 /** One building at one stage. Decoration: the words beside it say the same. */
 export function PlotPicture({ drawing, stage, season }: { drawing: DrawingName; stage: number; season: Season }) {
   const markup = useMemo(() => plotMarkup(drawing, stage), [drawing, stage]);
+  return <svg className="town-art" data-season={season} viewBox="10 0 180 186" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup }} />;
+}
+
+/** One thing the class can vote for. Decoration: its name is beside it. */
+export function ExtraPicture({ extra, season }: { extra: TownExtra; season: Season }) {
+  const markup = useMemo(() => extraMarkup(extra), [extra]);
   return <svg className="town-art" data-season={season} viewBox="10 0 180 186" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup }} />;
 }

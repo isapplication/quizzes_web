@@ -1,7 +1,8 @@
 /** IStopia: the whole pictures. The town map (grades 3 to 12), the main street (K to 2) and one building on its plot. */
-import { type DrawingName, PLOTS, SHINING, type Town } from "@/lib/classTown";
+import { type DrawingName, PLOTS, SHINING, type Town, type TownExtra } from "@/lib/classTown";
 import { ball, FRONT } from "./streetFronts";
 import { drawBuilding } from "./townBuildings";
+import { DRAW_EXTRA } from "./townExtras";
 import { at, box, C, drawFrom, flat, line, tone, tree } from "./townShapes";
 
 export const MAP_SIZE = { width: 860, height: 560 };
@@ -50,9 +51,13 @@ function boat(x: number, y: number): string {
     + `<path d="M${bx - 1} ${by - 8}v-34l22 30Z" fill="white" stroke="var(--sc)" stroke-width="1.4"/><path d="M${bx - 4} ${by - 8}v-26l-15 24Z" style="fill:var(--warning)"/>`;
 }
 
-function square(): string {
-  return flat(5, 5, 3, 3, 0, C.stone, 40, 'stroke="white" stroke-width="1.5"')
-    + [[5.4, 5.4], [7.6, 5.4], [5.4, 7.6], [7.6, 7.6]].map(([x, y]) => tree(x, y, 0.6, 2)).join("");
+/** The first vote's winner stands in the middle of the square; each later one takes a corner's place from its little tree. */
+const SQUARE_CORNERS = [[5.55, 5.55], [7.45, 5.55], [5.55, 7.45], [7.45, 7.45]];
+function square(placed: TownExtra[]): string {
+  const [middle, ...corners] = placed;
+  const things = SQUARE_CORNERS.map(([x, y], i) => ({ depth: x + y, markup: corners[i] ? DRAW_EXTRA[corners[i]](x, y) : tree(x, y, 0.6, 2) }));
+  if (middle) things.push({ depth: 13, markup: DRAW_EXTRA[middle](6.5, 6.5) });
+  return flat(5, 5, 3, 3, 0, C.stone, 40, 'stroke="white" stroke-width="1.5"') + things.sort((a, b) => a.depth - b.depth).map((thing) => thing.markup).join("");
 }
 
 export function mapMarkup(town: Town, marks: Marks = {}): string {
@@ -65,7 +70,7 @@ export function mapMarkup(town: Town, marks: Marks = {}): string {
   });
   const trees = TREES.slice(0, TREES_AT_FIRST + growth).map(([x, y, kind]) => ({ depth: x + y - 1.5, markup: tree(x, y, 1.15, kind) }));
   // The far ones first, so that what is nearer stands in front.
-  const things = [...plots, { depth: 10, markup: square() }, ...trees].sort((a, b) => a.depth - b.depth);
+  const things = [...plots, { depth: 10, markup: square(town.placed) }, ...trees].sort((a, b) => a.depth - b.depth);
   return land() + (growth > BOAT_COMES_AT ? boat(4.6, 16.2) : "") + things.map((thing) => thing.markup).join("");
 }
 
@@ -73,6 +78,15 @@ export function mapMarkup(town: Town, marks: Marks = {}): string {
 export function plotMarkup(drawing: DrawingName, stage: number): string {
   drawFrom(100, 96);
   return `<rect x="10" width="180" height="186" style="fill:var(--grass)"/>` + pad(0, 0, stage) + drawBuilding(drawing, 0, 0, stage);
+}
+
+/** One thing to vote for, large, on a piece of the square. */
+export function extraMarkup(extra: TownExtra): string {
+  const big = extra === "FOUNTAIN" || extra === "BANDSTAND" || extra === "STORY_TREE";
+  const size = big ? 1.8 : 2.7, middle = 135;
+  drawFrom(100, 96);
+  return `<rect x="10" width="180" height="186" style="fill:var(--grass)"/>` + flat(0, 0, 3, 3, 0, C.stone, 40)
+    + `<g transform="translate(${100 - 100 * size} ${middle + 12 - middle * size}) scale(${size})">${DRAW_EXTRA[extra](1.5, 1.5)}</g>`;
 }
 
 const FRONT_HEIGHT = 210;

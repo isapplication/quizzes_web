@@ -4293,4 +4293,12 @@ export const words = {
   "Show the real town": "Afficher la vraie ville",
   "Teachers: press “Pretend we played” to see a building grow. Nothing is saved.": "Enseignants : appuyez sur « Faire comme si on avait joué » pour voir un bâtiment grandir. Rien n'est enregistré.",
   "{town}: a building for each subject": "{town} : un bâtiment par matière",
+  "Votes: {n}": "Votes : {n}",
+  "Close the vote and build the winner": "Fermer le vote et construire le gagnant",
+  "Nobody has voted yet. Your students vote on this page.": "Personne n'a encore voté. Vos élèves votent sur cette page.",
+  "Nobody has voted yet. Close the vote once the class has voted.": "Personne n'a encore voté. Fermez le vote une fois que la classe a voté.",
+  "This vote is already closed. Open the town again to see what was built.": "Ce vote est déjà fermé. Rouvrez la ville pour voir ce qui a été construit.",
+  "If two are equal, the first one shown is built. You can't see who voted for what.": "En cas d'égalité, le premier affiché est construit. Vous ne voyez pas qui a voté pour quoi.",
+  "New in the town square: {thing}.": "Nouveau sur la place : {thing}.",
+  "Quiz could not close the vote.": "Quiz n'a pas pu fermer le vote.",
 };

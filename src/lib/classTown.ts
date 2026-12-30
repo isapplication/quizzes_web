@@ -4,7 +4,25 @@ import { english, type Phrase, type Say } from "./say";
 /** {@code perStudent}: questions the class has answered in this subject, for each student. */
 export interface TownBuilding { area: string; perStudent: number; stage: number }
 /** {@code stageFrom}: the questions for each student at which a building reaches each stage. */
-export interface Town { grade: number | null; stageFrom: number[]; buildings: TownBuilding[] }
+export interface Town {
+  grade: number | null; stageFrom: number[]; buildings: TownBuilding[];
+  /** What the class has voted into its square, the first vote first. */
+  placed: TownExtra[];
+  vote: TownVote | null;
+}
+
+/** The class's open vote. A student gets their own choice, a teacher the totals, one for each choice; the other is null. */
+export interface TownVote { round: number; choices: TownExtra[]; mine: TownExtra | null; votes: number[] | null }
+
+/** The things a class can vote into its square, five votes of three. */
+export const EXTRA_NAMES = {
+  FOUNTAIN: "Fountain", BANDSTAND: "Bandstand", STORY_TREE: "Story tree",
+  FLOWER_BEDS: "Flower beds", PICNIC_TABLE: "Picnic table", BIRD_HOUSE: "Bird house",
+  SLIDE: "Slide", SWINGS: "Swings", SANDPIT: "Sandpit",
+  ICE_CREAM_CART: "Ice cream cart", LEMONADE_STAND: "Lemonade stand", BOOK_SWAP_BOX: "Book swap box",
+  STATUE: "Star statue", SUNDIAL: "Sundial", BIG_KITE: "Big kite",
+} as const satisfies Record<string, Phrase>;
+export type TownExtra = keyof typeof EXTRA_NAMES;
 
 export const STAGE_NAMES = ["Empty plot", "Foundations", "First rooms", "Built", "Shining"] as const satisfies readonly Phrase[];
 export const BUILT = 3;
@@ -77,12 +95,16 @@ const INTRO: Record<TownStyle, Phrase> = {
 };
 export const introOf = (town: Town): Phrase => INTRO[townStyle(town.grade)];
 
+/** The youngest and the oldest classes have no vote. The API decides; this is for the words on the page. */
+const hasVotes = (town: Town) => town.grade === null || (town.grade >= 3 && town.grade <= 8);
+
 export function howItWorks(town: Town): Phrase[] {
   if (townStyle(town.grade) === "little") return ["We play a game.", "A building gets more colour.", "The town never gets smaller."];
   return [
     "Each subject has its own building. Live games and homework both make it grow.",
     "Every answer counts, right or wrong. The total is shared out by class size, so a small class grows as fast as a big one.",
     "The town belongs to the whole class. No student is named or ranked, and it never shrinks.",
+    ...(hasVotes(town) ? ["When 1, 3, 5, 7 and 9 buildings are built, the class votes for something new in the town square."] as const : []),
   ];
 }
 
