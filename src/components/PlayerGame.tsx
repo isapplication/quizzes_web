@@ -33,6 +33,7 @@ import { connectLive, LiveConnection, LiveMessage, LiveStatus } from "@/lib/live
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { Picture } from "@/components/Picture";
 import { PassageView, ReactionButtons } from "@/components/live/SlideExtras";
+import { QuestionSolid } from "@/components/live/Solid";
 import { type ShownPicture } from "@/lib/media";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ReaderSettings } from "@/components/ReaderSettings";
@@ -135,6 +136,8 @@ interface Question {
   audio?: QuestionAudio | null;
   /** Gap 11: a passage of text beside the question (any type). */
   passage?: { title?: string; text: string } | null;
+  /** Turn and find: the 3D object beside the question, never which answer is right (lib/solids.ts). */
+  solid?: unknown;
   choiceImages?: (ShownPicture | null)[];
   /** Wave 2h: whether the picture uncovers in steps (quiz, type answer). */
   reveal?: boolean;
@@ -1166,6 +1169,15 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     setView("answered");
   }
 
+  /** Turn and find: the answers this player may tap on the 3D object, named as they read them (a hidden or crossed-out answer is no longer one). */
+  const wordsHere = question ? withHeld(question.choices, question.heldTexts) : [];
+  const tappableLetters = question ? wordsHere.filter((_, i) => i !== question.hide && i !== question.crossOut && (!question.hold || question.hold.includes(i))) : [];
+
+  function answerByLetter(letter: string) {
+    const choice = wordsHere.indexOf(letter);
+    if (choice >= 0) send({ choice }, { shape: choice, text: letter });
+  }
+
   /** Class escape: the answer to the shared question. It may change until the question closes. */
   function sendBeat(given: { choice: number } | { answer: Record<string, unknown> }) {
     if (!escape?.beat) return;
@@ -1528,6 +1540,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               : <Picture picture={question.image} className="gl-q-picture" main />)}
             {!compact && <QuestionSound audio={question.audio} />}
             {!compact && <PassageView passage={question.passage} />}
+            {!compact && (
+              <QuestionSolid key={"solid" + question.index + ":" + (question.attempt ?? 1)} solid={question.solid} letters={tappableLetters}
+                             onAnswer={pick === "one" && !question.howSure && !talking ? answerByLetter : undefined} />
+            )}
             {powerUpsOn && !compact && !talking && (
               <PowerUpBar onQuestion={question.powerUps} used={powerUpsUsed} usedHere={powerUpHere} onUse={usePowerUp} />
             )}

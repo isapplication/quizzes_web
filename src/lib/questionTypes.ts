@@ -5,6 +5,7 @@
  */
 import { pageTag } from "./pageTag";
 import type { QuestionAudio } from "./media";
+import { type Solid, SOLID_TYPES, solidOf, solidProblem } from "./solids";
 import { type MediaRef, type Passage, type SlideVideo, passageProblem, videoProblem } from "./media";
 import { english, type Say } from "./say";
 
@@ -205,6 +206,8 @@ export interface EditorPayload {
   audio?: QuestionAudio | null;
   /** Gap 11: a passage of text to show beside the question (any type). */
   passage?: Passage | null;
+  /** Turn and find: the 3D object beside the question (the types of SOLID_TYPES). */
+  solid?: Solid | null;
   /** Part run P16: the student must add a recording (sound, video, photo or drawing) to this question. */
   recordingRequired?: boolean;
   /** LABEL_DIAGRAM (gap 7): each label and its spot on the picture; spot numbers follow this order. */
@@ -418,6 +421,8 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
   // Gap 11, for every type: a passage of text beside the question.
   const passage = passageOf(p.passage);
   if (passage) payload.passage = passage;
+  const solid = SOLID_TYPES.includes(type) ? solidOf(p.solid) : null;
+  if (solid) payload.solid = solid;
   const image = mediaOf(raw.image);
   const pictures = Array.isArray(raw.choiceImages) ? (raw.choiceImages as unknown[]).map(mediaOf) : [];
   return {
@@ -462,6 +467,7 @@ export function changeType(q: EditorQuestion, type: QType): EditorQuestion {
   // A sound clip fits every type, so it stays (gap 5).
   if (q.payload.audio) next.payload = { ...next.payload, audio: q.payload.audio };
   if (q.payload.passage) next.payload = { ...next.payload, passage: q.payload.passage };
+  if (q.payload.solid && SOLID_TYPES.includes(type)) next.payload = { ...next.payload, solid: q.payload.solid };
   if (q.type === "SLIDE") next.text = q.text.slice(0, LIMITS.question);
   return next;
 }
@@ -627,6 +633,7 @@ export function toServer(q: EditorQuestion) {
   if (psg && (psg.title.trim() || psg.text.trim())) {
     payload = { ...payload, passage: { title: psg.title.trim(), text: psg.text.trim() } };
   }
+  if (q.payload.solid && SOLID_TYPES.includes(q.type)) payload = { ...payload, solid: q.payload.solid };
   return {
     type: q.type,
     text: q.text,
@@ -727,6 +734,8 @@ export function missing(raw: EditorQuestion): string | null {
   if (pictureIssue) return pictureIssue;
   if (videoIssue) return videoIssue;
   if (passageIssue) return passageIssue;
+  const solidIssue = SOLID_TYPES.includes(q.type) ? solidProblem(raw.payload.solid, q.choices) : null;
+  if (solidIssue) return solidIssue;
   const maxText = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS" || q.type === "HOT_TEXT" ? LIMITS.blanksText : LIMITS.question;
   if (q.text.length > maxText) return `Shorten the question to ${maxText} characters or fewer.`;
 

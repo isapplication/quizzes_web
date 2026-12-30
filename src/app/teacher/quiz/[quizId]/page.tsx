@@ -16,6 +16,7 @@ import type { AssignmentSummary } from "@/lib/assignments";
 import { gradeLabel, QuizView, TYPE_LABEL } from "@/lib/content";
 import { type AnswerKey, keyText } from "@/lib/questionTypes";
 import { PageLink } from "@/components/PageLink";
+import { SolidPicture } from "@/components/live/Solid";
 import { Picture } from "@/components/Picture";
 import { shown } from "@/lib/media";
 import { isSchoolAdmin, useMe } from "@/lib/me";
@@ -212,6 +213,7 @@ function Quiz() {
               </div>
               <p className="con-question-text"><bdi>{question.text}</bdi></p>
               <Picture picture={shown(question.image)} className="quiz-q-picture" />
+              <SolidPicture solid={question.answer?.solid} />
               {question.choices.length > 0 && (
                 <ul className="choice-list">
                   {question.choices.map((c, i) => (

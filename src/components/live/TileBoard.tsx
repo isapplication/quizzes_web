@@ -13,6 +13,7 @@ import { ClassAnswerPanel } from "@/components/live/ClassAnswer";
 import { HostQuestionPicture, HostResults, type HostClosed, type HostQuestion } from "@/components/live/HostQuestion";
 import { Confetti } from "@/components/live/LookArt";
 import { PassageView } from "@/components/live/SlideExtras";
+import { QuestionSolid } from "@/components/live/Solid";
 import type { Band } from "@/lib/gameLook";
 import type { GameSoundName } from "@/lib/gameSound";
 import { NEXT_KEY_HINT } from "@/lib/hostKeys";
@@ -164,6 +165,7 @@ export function TileBoard({ view, tiles: board, question: asked, closed: result,
           {pick !== "point" && pick !== "label" && <HostQuestionPicture question={question} />}
           <QuestionSound audio={question.audio} />
           <PassageView passage={question.passage} />
+          <QuestionSolid key={"solid" + question.index} solid={question.solid} host />
           {at === "question" && open && (
             <div className="tb-answers" inert={open.offered}>
               {pick === "one"

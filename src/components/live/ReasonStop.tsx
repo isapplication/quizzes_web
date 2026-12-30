@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { HostQuestionPicture, type HostClosed, type HostQuestion } from "@/components/live/HostQuestion";
+import { QuestionSolid } from "@/components/live/Solid";
 import { MathText } from "@/components/MathText";
 import { NEXT_KEY_HINT } from "@/lib/hostKeys";
 import { keyText } from "@/lib/questionTypes";
@@ -34,6 +35,7 @@ export function ReasonStop({ question, closed, onNext }: { question: HostQuestio
         <p className="reason-stop-why"><MathText text={closed.explanation ?? ""} /></p>
       </div>
       <HostQuestionPicture question={question} />
+      <QuestionSolid key={"solid" + question.index} solid={question.solid} host />
     </section>
   );
 }

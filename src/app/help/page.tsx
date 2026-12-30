@@ -63,6 +63,14 @@ const SECTIONS: { id: string; title: string; faqs: Faq[] }[] = [
     ],
   },
   {
+    id: "turn-and-find",
+    title: "3D questions",
+    faqs: [
+      { q: "How do I add a 3D object to a question?", a: <>Open the quiz in the editor. If you see &quot;Make a 3D maths set&quot;, it makes questions about cubes, slices and solids for you to look at and add. For one of your own, use &quot;3D object&quot; under a question.</> },
+      { q: "The object doesn't turn on a student's device. What now?", a: <>That device shows no 3D, or the student chose the flat view. The flat pictures show the object from two sides, so every question can still be answered.</> },
+    ],
+  },
+  {
     id: "word-lists",
     title: "Word lists",
     faqs: [

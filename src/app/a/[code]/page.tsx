@@ -34,6 +34,7 @@ import { QuestionSound } from "@/components/AudioField";
 import { Picture } from "@/components/Picture";
 import { isRemoved } from "@/lib/media";
 import { PassageView, SlideMedia } from "@/components/live/SlideExtras";
+import { QuestionSolid } from "@/components/live/Solid";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { TestClock } from "@/components/TestClock";
 import { masteryLabel, TestResultsView } from "@/lib/standardSets";
@@ -631,6 +632,8 @@ export default function AssignmentPage() {
             <CalculatorButton />
             {pick !== "point" && pick !== "label" && <Picture picture={q.image} className="stage-q-picture" main />}
             <QuestionSound audio={q.audio} dark />
+            <QuestionSolid key={"solid" + q.index} solid={q.solid} letters={q.choices.filter((_, i) => !busy && !dim.includes(i))}
+                           onAnswer={pick === "one" ? (letter) => answer({ choice: q.choices.indexOf(letter) }) : undefined} />
             {pick === "one" && (
               <div className="answer-grid">
                 {q.choices.map((c, i) => <AnswerTile key={i} index={i} text={c} picture={q.choiceImages?.[i]} disabled={busy || dim.includes(i)} keyNumber={i + 1}
@@ -720,6 +723,7 @@ export default function AssignmentPage() {
             )}
             <div className="question-text"><MathText text={q.text} /></div>
             <Picture picture={q.image} className="stage-q-picture" />
+            <QuestionSolid key={"solid" + q.index} solid={q.solid} />
             {(pick === "one" || pick === "many") && (
               <div className="answer-grid">
                 {q.choices.map((c, i) => (

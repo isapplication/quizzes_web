@@ -36,6 +36,7 @@ import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { JoinQr, RoomPatternCard } from "@/components/live/JoinExtras";
 import { QuestionSound } from "@/components/AudioField";
 import { PassageView } from "@/components/live/SlideExtras";
+import { QuestionSolid } from "@/components/live/Solid";
 import { HostOpenAnswers, HostQuestionPicture, HostResults, HostSlide, type HostClosed, type HostQuestion } from "@/components/live/HostQuestion";
 import { embedUrl, NO_REACTIONS, reactionCounts, type ReactionCounts, type SlideVideo, type StoredVideo } from "@/lib/media";
 import { isNextKey, NEXT_KEY_HINT } from "@/lib/hostKeys";
@@ -507,7 +508,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             choices: (lq.choices as string[]) ?? [], openedAt: 0, closesAt: 0, qtype: lq.qtype as string | undefined,
             pick: lq.pick as Pick | undefined, slider: lq.slider as HostQuestion["slider"], title: lq.title as string | undefined,
             scale: lq.scale as HostQuestion["scale"], image: lq.image as HostQuestion["image"], reveal: lq.reveal === true,
-            choiceImages: lq.choiceImages as HostQuestion["choiceImages"] });
+            choiceImages: lq.choiceImages as HostQuestion["choiceImages"], solid: lq.solid });
           setClosed({ index: Number(lq.index), correctIndex: Number(lq.correctIndex), explanation: (lq.explanation as string) ?? null,
             counts: (lq.counts as number[]) ?? [], answered: 0, leaderboard: (m.leaderboard as Ranked[]) ?? [],
             teams: (m.teams as TeamStanding[]) ?? undefined,
@@ -1085,6 +1086,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               : <HostQuestionPicture question={question} />)}
             <QuestionSound audio={question.audio} />
             <PassageView passage={question.passage} />
+            <QuestionSolid key={"solid" + question.index} solid={question.solid} host />
             {pickFor(question) === "ideas" && playersJoin && ideas && ideas.index === question.index ? (
               <BrainstormWall state={ideas} onHide={(id) => send("hide", { index: question.index, id })}
                               onApprove={(id) => send("approveIdea", { index: question.index, id })}
@@ -1131,6 +1133,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               <Buddy grade={look} mood="happy" className="gl-buddy-side" />
             </div>
             {pickFor(question) !== "point" && pickFor(question) !== "label" && <HostQuestionPicture question={question} />}
+            <QuestionSolid key={"solid" + question.index} solid={question.solid} host />
             {(closed.qtype ?? question.qtype) === "BRAINSTORM" ? (
               <BrainstormResults ideas={((closed.stats as { ideas?: { id: string; text: string; votes: number }[] } | undefined)?.ideas) ?? []} />
             ) : climb?.scored && closed.correctIndex >= 0 ? (

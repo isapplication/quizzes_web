@@ -10,12 +10,15 @@ import { MathTools } from "@/components/MathText";
 import { GraphPaper } from "@/components/GraphPaper";
 import { PictureField } from "@/components/PictureField";
 import { AudioField } from "@/components/AudioField";
+import { SolidFields } from "@/components/SolidFields";
 import { StandardField } from "@/components/StandardField";
 import { POINTS, TIMES } from "@/lib/content";
 import { AreaEditor } from "@/components/ImageQuestion";
 import { LabelSpotEditor } from "@/components/LabelDiagram";
 import { clock, type MediaRef, PASSAGE, type Passage, parseTime, type SlideVideo } from "@/lib/media";
+import { useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
+import { SOLID_TYPES } from "@/lib/solids";
 import {
   type EditorPayload, type EditorQuestion, fitBlanks, gapCount, LIMITS, needsAgeConfirm, offersSolution, QTYPES, QTYPE_HINT, QTYPE_LABEL,
   type QType, scored,
@@ -52,6 +55,7 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
 }) {
   const say = useSay();
   const id = useId();
+  const me = useMe();
   const slide = q.type === "SLIDE";
   const gapped = q.type === "FILL_BLANKS" || q.type === "DRAG_WORDS";
   const hot = q.type === "HOT_TEXT";
@@ -128,6 +132,11 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
         <AudioField value={q.payload.audio ?? null} onChange={(audio) => setPayload({ audio })} />
       </div>
       <PassageFields passage={q.payload.passage ?? null} onChange={(passage) => setPayload({ passage })} previousPassage={previousPassage} />
+      {/* A question that has an object keeps its fields when the switch is off, so that it can still be taken away. */}
+      {pictures && SOLID_TYPES.includes(q.type) && (me.turnAndFind || q.payload.solid) && (
+        <SolidFields solid={q.payload.solid ?? null} onChange={(solid) => setPayload({ solid })}
+                     onAnswers={q.type === "QUIZ" || q.type === "MULTI_SELECT" ? (letters) => onChange({ choices: letters, choiceImages: [], correctIndexes: [] }) : undefined} />
+      )}
       {!slide && (
         <label className="row">
           <input type="checkbox" checked={q.payload.recordingRequired === true}

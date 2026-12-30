@@ -2,6 +2,7 @@
 
 import { Printer } from "lucide-react";
 import { useState } from "react";
+import { SolidPicture } from "@/components/live/Solid";
 import { Picture } from "@/components/Picture";
 import { PageHeader } from "@/components/ui/States";
 import type { ShownPicture } from "@/lib/media";
@@ -96,6 +97,7 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
                       : it.body.as === "hot" ? <Hot parts={it.body.parts} words={it.body.words} /> : it.text}
                   </p>
                   <Picture picture={pictures?.[it.source] ?? null} className="worksheet-picture" />
+                  <SolidPicture solid={it.solid} />
                   <p className="worksheet-instruction">{say.known(it.instruction)}</p>
                   <Body body={it.body} />
                 </li>

@@ -5,6 +5,7 @@ import { type CSSProperties, type ReactNode, useId } from "react";
 import { useNow } from "@/components/live/OwnPace";
 import { HostOpenAnswers, type HostQuestion, HostQuestionPicture } from "@/components/live/HostQuestion";
 import { PassageView } from "@/components/live/SlideExtras";
+import { QuestionSolid } from "@/components/live/Solid";
 import { QuestionSound } from "@/components/AudioField";
 import { MathText } from "@/components/MathText";
 import { GameTile, GameTimer } from "@/components/Stage";
@@ -215,6 +216,7 @@ export function EscapeHost({ escape, own, band, serverNow, onAddMinute, onEnd }:
           <h1 id="ce-question" className="gl-card gl-q"><MathText text={question.text} /></h1>
           <HostQuestionPicture question={question} />
           <PassageView passage={question.passage} />
+          <QuestionSolid key={"solid" + question.index} solid={question.solid} host />
           <QuestionSound audio={question.audio} />
           <HostOpenAnswers question={question} />
         </section>

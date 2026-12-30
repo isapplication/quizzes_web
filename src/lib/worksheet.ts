@@ -2,6 +2,7 @@
  * Printable worksheets (gap 3): a quiz's questions as they go on paper, and the answer key. Pure, so the page only
  * draws what this returns. A question that needs a screen (dropping a pin on a picture) is left out and counted.
  */
+import { type Solid, solidOf } from "./solids";
 import { gapCount, hotTextParts, hotWords, keyText, type AnswerKey } from "./questionTypes";
 
 /** A question from a teacher's own quiz or a library quiz, as the worksheet needs it. */
@@ -35,7 +36,9 @@ export type SheetItem =
   | { kind: "slide"; source: number; title: string | null; text: string; video: string | null; passage: { title: string; text: string } | null }
   | { kind: "question"; source: number; number: number; type: string; text: string; instruction: string;
       body: SheetBody; key: string | null; explanation: string | null; video: string | null;
-      passage: { title: string; text: string } | null };
+      passage: { title: string; text: string } | null;
+      /** Turn and find: printed as its flat pictures. */
+      solid: Solid | null };
 
 export interface Sheet {
   items: SheetItem[];
@@ -90,7 +93,7 @@ export function worksheet(questions: SheetSource[]): Sheet {
     }
     const [instruction, body, key] = paper(q, p);
     items.push({ kind: "question", source, number: ++number, type: q.type, text: body.as === "blanks" || body.as === "hot" ? "" : q.text,
-      instruction, body, key, explanation: q.explanation?.trim() || null, video: videoLine(q.video), passage });
+      instruction, body, key, explanation: q.explanation?.trim() || null, video: videoLine(q.video), passage, solid: solidOf(p.solid) });
   });
   return { items, leftOut };
 }
