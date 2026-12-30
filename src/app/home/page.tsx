@@ -49,6 +49,7 @@ import { AssignmentSummary, dueSoonText, dueText, MyAssignment, opensText, right
 import { isIndependent, isSchoolAdmin, isStaff, useMe } from "@/lib/me";
 import { GRADES } from "@/lib/school";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
+import { MyWordListsCard } from "@/components/words/MyWordLists";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { SubjectCover } from "@/components/ui/SubjectCover";
@@ -805,6 +806,7 @@ function StudentHome() {
       <MyAssignments t={t} />
       <MyCourses heading={t("myCourses")} />
       <DueReviewShelf heading={t("dueReview")} />
+      {me.wordLists && <MyWordListsCard />}
 
       <StreakBadge url="/api/v1/reports/me/streak" />
       <LevelCard url="/api/v1/reports/me/level" title={t("myLevel")} hideWhenEmpty />
