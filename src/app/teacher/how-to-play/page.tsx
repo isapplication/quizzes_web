@@ -13,7 +13,7 @@ import { api, ApiError } from "@/lib/api";
 import { allowedGames, GAME_WORDS } from "@/lib/arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP }
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW }
   from "@/lib/howToPlay";
 import { PictureField } from "@/components/PictureField";
 import type { MediaRef } from "@/lib/media";
@@ -282,6 +282,19 @@ function WaysToPlay() {
           </>
         )}
       </section>
+
+      {me.wordLists && (
+        <>
+          <h2>{say("Language learning")}</h2>
+          <section className="card stack con-stack-sm" aria-labelledby="way-words">
+            <h3 id="way-words" style={{ margin: 0 }}>{say.known(WORD_PRACTICE_HELP.title)}</h3>
+            <p style={{ margin: 0 }}>{say.known(WORD_PRACTICE_HELP.summary)}</p>
+            <ul style={{ margin: 0 }}>{WORD_PRACTICE_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+            <HowToPlay game={WORD_PRACTICE_HELP.title} how={WORD_PRACTICE_HOW} />
+            <div><Link className="btn btn-secondary" href="/teacher/words">{say("Open Word lists")}</Link></div>
+          </section>
+        </>
+      )}
 
       <h2>{say("Rewards and profiles")}</h2>
       <p className="muted" style={{ margin: 0 }}>{say("These are not games to host. A school switches each one on in its settings, and each student needs a yes on file.")}</p>
