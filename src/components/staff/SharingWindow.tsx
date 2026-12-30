@@ -18,8 +18,10 @@ import {
  * Who a quiz or a folder is shared with: only its owner, some staff groups, or all staff. It says everything that opens it
  * now, the folder a quiz is in included, and who loses it before that is saved.
  */
-export function SharingWindow({ quizId, folderId, title, onSaved, onClose }: ({ quizId: string; folderId?: undefined } | { folderId: string; quizId?: undefined }) & {
+export function SharingWindow({ quizId, folderId, title, asAdmin = false, onSaved, onClose }: ({ quizId: string; folderId?: undefined } | { folderId: string; quizId?: undefined }) & {
   title: string;
+  /** It is a colleague's, opened by a school admin. */
+  asAdmin?: boolean;
   onSaved: (allStaff: boolean) => void | Promise<void>;
   onClose: () => void;
 }) {
@@ -78,7 +80,7 @@ export function SharingWindow({ quizId, folderId, title, onSaved, onClose }: ({ 
         <>
           <fieldset className="folder-choices">
             <legend className="sr-only">{say("Who can open it")}</legend>
-            {option("nobody", say("Only me"))}
+            {option("nobody", asAdmin ? say("Only the owner") : say("Only me"))}
             {option("groups", say("Staff groups"))}
             {choice.shareWith === "groups" && (
               <div className="sg-choices" role="group" aria-label={say("Staff groups")}>

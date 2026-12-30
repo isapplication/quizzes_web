@@ -4931,4 +4931,5 @@ export const words: Record<keyof typeof french, string> = {
   "Quizzes your colleague puts in it show here.": "同事放入其中的测验会显示在这里。",
   "This folder was shared with colleagues, and shared folders are switched off for now. Your quizzes would open to them later. Choose another folder. Nothing was changed.": "此文件夹曾与同事共享，而共享文件夹目前已关闭。您的测验以后会向他们开放。请选择其他文件夹。未做任何更改。",
   "Only the owner of this folder can share it with more people. As a school admin you can stop its sharing.": "只有此文件夹的所有者才能与更多人共享它。作为学校管理员，您可以停止共享。",
+  "Only the owner": "仅所有者",
 };

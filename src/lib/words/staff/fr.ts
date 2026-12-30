@@ -4929,4 +4929,5 @@ export const words = {
   "Quizzes your colleague puts in it show here.": "Les quiz que votre collègue y met s'affichent ici.",
   "This folder was shared with colleagues, and shared folders are switched off for now. Your quizzes would open to them later. Choose another folder. Nothing was changed.": "Ce dossier était partagé avec des collègues, et les dossiers partagés sont désactivés pour l'instant. Vos quiz s'ouvriraient à eux plus tard. Choisissez un autre dossier. Rien n'a été modifié.",
   "Only the owner of this folder can share it with more people. As a school admin you can stop its sharing.": "Seul le propriétaire de ce dossier peut le partager avec plus de personnes. En tant qu'administrateur de l'école, vous pouvez arrêter son partage.",
+  "Only the owner": "Le propriétaire seulement",
 };

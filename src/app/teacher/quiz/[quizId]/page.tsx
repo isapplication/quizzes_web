@@ -173,7 +173,7 @@ function Quiz() {
         </>
       } />
       {error && <ErrorState message={say.known(error)} />}
-      {choosingWho && <SharingWindow quizId={quizId} title={q.title} onClose={() => setChoosingWho(false)}
+      {choosingWho && <SharingWindow quizId={quizId} title={q.title} asAdmin={!owner} onClose={() => setChoosingWho(false)}
                                      onSaved={(shared) => setView({ ...view, quiz: { ...q, shared } })} />}
 
       {practiceLink && (

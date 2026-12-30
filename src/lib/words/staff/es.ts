@@ -4931,4 +4931,5 @@ export const words: Record<keyof typeof french, string> = {
   "Quizzes your colleague puts in it show here.": "Aquí aparecen los cuestionarios que su colega ponga en ella.",
   "This folder was shared with colleagues, and shared folders are switched off for now. Your quizzes would open to them later. Choose another folder. Nothing was changed.": "Esta carpeta se compartía con colegas, y las carpetas compartidas están desactivadas por ahora. Sus cuestionarios se abrirían para ellos más adelante. Elija otra carpeta. No se cambió nada.",
   "Only the owner of this folder can share it with more people. As a school admin you can stop its sharing.": "Solo el propietario de esta carpeta puede compartirla con más personas. Como administrador escolar, usted puede dejar de compartirla.",
+  "Only the owner": "Solo el propietario",
 };
