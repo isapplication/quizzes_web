@@ -16,6 +16,7 @@ import type { StudentReport, WeakQuestion } from "@/lib/reports";
 import { isoDay } from "@/lib/reports";
 import { StudentStandardsList } from "@/components/MasteryViews";
 import { MyCourses, TeacherCourses } from "@/components/Courses";
+import { TeacherCourseList } from "@/components/TeacherCourseList";
 import { LearnPath } from "@/components/LearnPath";
 import { ArrangedQuizzes } from "@/components/ArrangedQuizzes";
 import { QuizArrangementProvider } from "@/components/QuizArrangement";
@@ -669,6 +670,7 @@ interface MyResult {
 /** The teacher's assignments: link, class, due time, how many started and finished, and the results. */
 function TeacherAssignments() {
   const say = useSay();
+  const me = useMe();
   const [list, setList] = useState<AssignmentSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -681,14 +683,17 @@ function TeacherAssignments() {
   if (!list) return <LoadingState label={say("Loading your assignments")} />;
   if (list.length === 0) {
     return (
+      <>
+      {me.courseBuilder && <TeacherCourseList />}
       <EmptyState title={say("No assignments yet")}>
         {say.parts("Open a quiz (yours or one from the library) and choose {button}: students do it at their own pace.", { button: <strong>{say("Assign it")}</strong> })}
       </EmptyState>
+      </>
     );
   }
   return (
     <>
-    <TeacherCourses assignments={list} />
+    {me.courseBuilder ? <TeacherCourseList /> : <TeacherCourses assignments={list} />}
     <ul className="assignment-list">
       {list.map((a) => (
         <li key={a.assignmentId}>

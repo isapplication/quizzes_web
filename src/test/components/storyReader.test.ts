@@ -49,7 +49,7 @@ describe("reading a story", () => {
   });
 
   it("ends without a mark when nothing was scored", () => {
-    const end = (scored: number, correct: number) => renderToStaticMarkup(createElement(StoryEnd, { state: { scored, correct } as PlayState, justFinished: false }));
+    const end = (scored: number, correct: number) => renderToStaticMarkup(createElement(StoryEnd, { state: { scored, correct } as PlayState, justFinished: false, signedIn: false }));
     expect(end(0, 0)).toContain("You finished this story");
     expect(end(0, 0)).not.toContain("check questions right");
     expect(end(4, 3)).toContain("3 of 4 check questions right");

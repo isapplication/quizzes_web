@@ -1,43 +1,85 @@
 "use client";
 
+import "@/theme/courses.css";
 import Link from "next/link";
+import { Check, Lock } from "lucide-react";
 import { FloatingInput } from "@/components/ui/FloatingField";
-import { useEffect, useId, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useState } from "react";
+import { ErrorState } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import type { AssignmentSummary } from "@/lib/assignments";
 import { useSay } from "@/lib/say";
-import { type Course, courseProblem, lockedText, MAX_STEPS, nextText, orderText, progressText } from "@/lib/courseSequence";
+import { type Course, courseProblem, type CourseStep, lockedText, MAX_STEPS, nextText, orderText, progressText } from "@/lib/courseSequence";
 
-/** Gap 53, for a student: the courses their class assignments belong to, each step done or not, and the next one. */
-/** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
+/**
+ * Gap 53, for a student: the courses their class assignments belong to, each step done or not, and the next one.
+ * {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language.
+ */
 export function MyCourses({ heading = "My courses" }: { heading?: string } = {}) {
   const say = useSay();
   const id = useId();
   const [list, setList] = useState<Course[] | null>(null);
-  useEffect(() => {
-    api<Course[]>("/api/v1/course-sequences/for-me").then(setList).catch(() => setList([]));
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => {
+    setError(null);
+    api<Course[]>("/api/v1/course-sequences/for-me").then(setList)
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your courses."));
   }, []);
-  if (!list || list.length === 0) return null;
+  useEffect(load, [load]);
+  if (list && list.length === 0) return null;
   return (
     <section className="card stack" aria-labelledby={id}>
       <h2 id={id}>{say.known(heading)}</h2>
-      {list.map((c) => (
-        <div key={c.courseId} className="stack">
-          <strong>{c.title}</strong> <span className="muted">{progressText(c, say)}</span>
-          <ol>
-            {c.steps.map((s, i) => (
-              <li key={s.assignmentId}>
-                {s.done ? <span>{s.title} <span className="chip chip-ok">{say("Done")}</span></span>
-                  : s.pastDue ? <span className="muted">{s.title} <span className="chip">{say("Past due")}</span></span>
-                  : s.locked ? <span className="muted">{s.title} <span className="chip">{say("Locked")}</span> {lockedText(c, i, say)}</span>
-                  : <Link href={"/a/" + s.code}>{s.title}{i === c.next && <span className="badge"> {say("Next")}</span>}</Link>}
-              </li>
-            ))}
-          </ol>
-          <p className="muted">{nextText(c, say)}</p>
+      {error && !list && <ErrorState message={say.known(error)} onRetry={load} />}
+      {!error && !list && (
+        <div className="course-steps" role="status">
+          <span className="sr-only">{say("Loading your courses")}</span>
+          <span className="course-shape" /><span className="course-shape" /><span className="course-shape" />
         </div>
-      ))}
+      )}
+      {list?.map((c) => <StudentCourse key={c.courseId} course={c} />)}
     </section>
+  );
+}
+
+/** One course as a student sees it. {@code tryStep}: for its teacher trying it, the button in place of a step's link. */
+export function StudentCourse({ course, tryStep }: { course: Course; tryStep?: (step: CourseStep) => ReactNode }) {
+  const say = useSay();
+  const id = useId();
+  const next = course.next >= 0 ? course.steps[course.next] : null;
+  return (
+    <article className="course" aria-labelledby={id}>
+      <h3 id={id}>{course.title}</h3>
+      <div className="course-progress">
+        <progress max={course.steps.length} value={course.steps.filter((s) => s.done).length} aria-labelledby={id + "-done"} />
+        <span id={id + "-done"}>{progressText(course, say)}</span>
+      </div>
+      <ol className="course-steps">
+        {course.steps.map((s, i) => (
+          <li key={s.assignmentId} className="course-step" data-step={s.done ? "done" : s.pastDue ? "missed" : s.locked ? "locked" : i === course.next ? "next" : "open"}>
+            <span className="course-mark" aria-hidden="true">{s.done ? <Check /> : s.locked ? <Lock /> : i + 1}</span>
+            <span className="course-words">
+              {!tryStep && !s.locked && !s.pastDue && (!s.done || s.story) ? <Link href={"/a/" + s.code}>{s.title}</Link> : <span>{s.title}</span>}
+              <span className="course-chips">
+                {s.story && <span className="chip">{say("Story")}</span>}
+                {s.done ? <span className="chip chip-ok">{say("Done")}</span>
+                  : s.pastDue ? <span className="chip">{say("Past due")}</span>
+                  : s.locked ? <span className="chip">{say("Locked")}</span>
+                  : i === course.next && <span className="chip chip-new">{say("Next")}</span>}
+              </span>
+              {s.locked && <span className="hint">{lockedText(course, i, say)}</span>}
+            </span>
+            {tryStep && !s.done && !s.locked && tryStep(s)}
+          </li>
+        ))}
+      </ol>
+      {!next && <p className="muted">{nextText(course, say)}</p>}
+      {next && !tryStep && (
+        <Link className="btn btn-primary course-continue" href={"/a/" + next.code}>
+          {say("Continue")}<span className="sr-only">: {next.title}</span>
+        </Link>
+      )}
+    </article>
   );
 }
 

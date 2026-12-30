@@ -1501,4 +1501,10 @@ export const words: Record<keyof typeof french, string> = {
   "This assignment isn't read as a story. Carry on with the question shown.": "Esta tarea no se lee como una historia. Sigue con la pregunta que se muestra.",
   "{n} pages": "{n} páginas",
   "The words on this page": "Las palabras de esta página",
+  "Story": "Historia",
+  "Continue": "Continuar",
+  "Loading your courses": "Cargando tus cursos",
+  "Back to your home page": "Volver a tu página de inicio",
+  "IS Quiz could not load your courses.": "IS Quiz no pudo cargar tus cursos.",
+  "This is a step of a course that goes in order, so only signed-in students can do it. Sign in with your school account, then open the link again.": "Este es un paso de un curso que va en orden, así que solo pueden hacerlo los estudiantes con sesión iniciada. Entra con tu cuenta de la escuela y vuelve a abrir el enlace.",
 };

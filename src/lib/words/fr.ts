@@ -1504,4 +1504,10 @@ export const words = {
   "This assignment isn't read as a story. Carry on with the question shown.": "Ce devoir ne se lit pas comme une histoire. Continue avec la question affichée.",
   "{n} pages": "{n} pages",
   "The words on this page": "Les mots de cette page",
+  "Story": "Histoire",
+  "Continue": "Continuer",
+  "Loading your courses": "Chargement de tes parcours",
+  "Back to your home page": "Retour à ta page d'accueil",
+  "IS Quiz could not load your courses.": "IS Quiz n'a pas pu charger tes parcours.",
+  "This is a step of a course that goes in order, so only signed-in students can do it. Sign in with your school account, then open the link again.": "C'est une étape d'un parcours à suivre dans l'ordre : seuls les élèves connectés peuvent la faire. Connecte-toi avec ton compte d'école, puis rouvre le lien.",
 };

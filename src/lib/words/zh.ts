@@ -1501,4 +1501,10 @@ export const words: Record<keyof typeof french, string> = {
   "This assignment isn't read as a story. Carry on with the question shown.": "此作业不是以故事形式阅读的。请继续回答显示的问题。",
   "{n} pages": "{n} 页",
   "The words on this page": "此页上的文字",
+  "Story": "故事",
+  "Continue": "继续",
+  "Loading your courses": "正在加载你的课程",
+  "Back to your home page": "返回你的主页",
+  "IS Quiz could not load your courses.": "IS Quiz 无法加载你的课程。",
+  "This is a step of a course that goes in order, so only signed-in students can do it. Sign in with your school account, then open the link again.": "这是按顺序进行的课程中的一个步骤，只有已登录的学生可以完成。请用学校账号登录，然后重新打开链接。",
 };

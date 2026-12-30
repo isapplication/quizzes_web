@@ -2,6 +2,7 @@
 
 import "@/theme/story.css";
 import { ArrowUp, Check, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { QuestionSound } from "@/components/AudioField";
 import { PassageView, SlideMedia } from "@/components/live/SlideExtras";
@@ -164,7 +165,7 @@ export function PageShape({ label }: { label?: string }) {
 }
 
 /** The end. A story with nothing scored has no mark: it is finished. */
-export function StoryEnd({ state, justFinished }: { state: PlayState; justFinished: boolean }) {
+export function StoryEnd({ state, justFinished, signedIn }: { state: PlayState; justFinished: boolean; signedIn: boolean }) {
   const say = useSay();
   const top = () => {
     const first = document.querySelector<HTMLElement>(".story-title");
@@ -179,6 +180,7 @@ export function StoryEnd({ state, justFinished }: { state: PlayState; justFinish
         <p className="pub-fb-note">{say("{n} of {total} check questions right", { n: state.correct, total: state.scored ?? 0 })}</p>
       )}
       <button type="button" className="btn btn-light story-again" onClick={top}><RotateCcw aria-hidden="true" />{say("Read it again")}<ArrowUp aria-hidden="true" /></button>
+      {signedIn && <Link className="btn btn-primary story-again" href="/home">{say("Back to your home page")}</Link>}
     </section>
   );
 }

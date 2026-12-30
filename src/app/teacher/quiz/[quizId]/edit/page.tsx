@@ -25,6 +25,7 @@ import { QuestionForm } from "@/components/QuestionForm";
 import { QuestionGuide } from "@/components/QuestionHelp";
 import { QuestionPicker } from "@/components/QuestionPicker";
 import { type PickerItem, withPicked } from "@/lib/questionPicker";
+import { courseAddress, keptCourse } from "@/lib/courseBuilder";
 import { StorySwitch } from "@/components/StorySwitch";
 import { QuizVersionHistory } from "@/components/QuizVersionHistory";
 import { GRADES } from "@/lib/school";
@@ -74,6 +75,7 @@ function Editor() {
   const [picking, setPicking] = useState(false);
   const [added, setAdded] = useState<EditorQuestion[]>([]);
   const [fromIdea, setFromIdea] = useState(false);
+  const [course, setCourse] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef<{ quiz: Editing | null; questions: EditorQuestion[] }>({ quiz: null, questions: [] });
 
@@ -99,6 +101,9 @@ function Editor() {
     const asked = new URLSearchParams(window.location.search);
     if (asked.get("pick") === "1") setPicking(true);
     if (asked.get("idea")) setFromIdea(true);
+    // ?course=1: written as a step of the course waiting in this tab.
+    const kept = asked.get("course") ? keptCourse() : null;
+    if (kept) setCourse(courseAddress(kept.courseId));
   }, []);
 
   const save = useCallback(async (): Promise<boolean> => {
@@ -317,6 +322,12 @@ function Editor() {
           </div>
         </div>
       </div>
+      {course && (
+        <div className="alert qpick-note">
+          <span>{quiz.published ? say("This is a step of your course.") : say("This is a step of your course. Publish it, then go back to save the course.")}</span>
+          <Link className="btn btn-light" href={course}>{say("Back to your course")}</Link>
+        </div>
+      )}
       {me.stories && (hasSlides || isStory) && (
         <StorySwitch quizId={quizId} on={isStory} onChanged={(kind) => setQuiz((cur) => (cur ? { ...cur, kind } : cur))} />
       )}
@@ -377,7 +388,7 @@ function Editor() {
             <button type="button" className="btn btn-primary btn-block" onClick={() => add("SLIDE")}><Plus aria-hidden="true" />{say("Add page")}</button>
           )}
           {isStory && me.stories && (
-            <button type="button" className="btn btn-light btn-block" onClick={async () => { if (await save()) router.push("/teacher/quiz/document?into=" + quizId); }}>{say("Add a document")}</button>
+            <button type="button" className="btn btn-light btn-block" onClick={async () => { if (await save()) router.push("/teacher/quiz/document?into=" + quizId + (course ? "&course=1" : "")); }}>{say("Add a document")}</button>
           )}
           <AddQuestion onAdd={add} onPick={() => setPicking(true)} quiet={isStory} />
         </aside>

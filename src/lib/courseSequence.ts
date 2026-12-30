@@ -15,6 +15,25 @@ export interface CourseStep {
   locked?: boolean;
   /** Not finished, and it can't be any more: it was due and takes no late work. It never holds up the later steps. */
   pastDue?: boolean;
+  /** It is read, page after page (missing from an older server). */
+  story?: boolean;
+  /** What only the course's teacher sees; null for a student. */
+  forTeacher?: TeacherStep | null;
+}
+
+export interface TeacherStep {
+  quizId: string | null;
+  libraryQuizId: string | null;
+  classCode: string | null;
+  /** Its quiz was deleted and can be restored; students go on with the step. */
+  inTrash: boolean;
+  /** Its quiz was published again since: the step can be set anew with that version. */
+  newVersion: boolean;
+  /** The teacher closed it: students no longer see it. */
+  closed: boolean;
+  finished: number;
+  /** The students of its class; null when not known. */
+  classSize: number | null;
 }
 
 export interface Course {
@@ -25,6 +44,16 @@ export interface Course {
   next: number;
   /** Part run P3: each step opens only when the one before is finished. */
   inOrder?: boolean;
+}
+
+/** A course as a student would see it with these steps finished, for its teacher to try (nothing of it is saved). */
+export function asTried(course: Course, finished: ReadonlySet<string>): Course {
+  const seen = course.steps.filter((s) => !s.forTeacher?.closed);
+  const next = seen.findIndex((s) => !finished.has(s.assignmentId));
+  return {
+    ...course, next,
+    steps: seen.map((s, i) => ({ ...s, done: finished.has(s.assignmentId), locked: course.inOrder === true && next >= 0 && i > next })),
+  };
 }
 
 export const MIN_STEPS = 2;

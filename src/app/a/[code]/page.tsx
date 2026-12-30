@@ -786,7 +786,7 @@ export default function AssignmentPage() {
           </section>
         )}
 
-        {state && story && !q && <StoryEnd state={state} justFinished={turnedHere} />}
+        {state && story && !q && <StoryEnd state={state} justFinished={turnedHere} signedIn={info?.joinAs === "SIGNED_IN"} />}
         {state && !q && !inBreak && !(review && handInMode) && !story && (
           <div className="feedback neutral">
             {state.testMode ? t("handedIn", { name: state.name }) : t("doneName", { name: state.name })}

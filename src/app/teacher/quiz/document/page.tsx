@@ -16,6 +16,7 @@ import {
   DOCUMENT, type DocumentPage, documentProblem, drawPage, isEmptyPage, needsDescription, openDocument, pagesWithoutWords, pdfReader,
   readWords, storyPagesOf, wordsKept,
 } from "@/lib/documentPages";
+import { addToKeptCourse } from "@/lib/courseBuilder";
 import { PICTURE, uploadPicture } from "@/lib/media";
 import { useMe } from "@/lib/me";
 import { fromServer, toServer } from "@/lib/questionTypes";
@@ -40,7 +41,10 @@ function DocumentStory() {
   const say = useSay();
   const me = useMe();
   const router = useRouter();
-  const into = useSearchParams().get("into");
+  const asked = useSearchParams();
+  const into = asked.get("into");
+  // ?course=1: the story is a step of the course waiting in this tab.
+  const forCourse = asked.get("course") === "1";
   const [fileName, setFileName] = useState("");
   const [title, setTitle] = useState("");
   const [grade, setGrade] = useState(5);
@@ -131,6 +135,7 @@ function DocumentStory() {
           method: "POST", body: { title, subject, grade, courseId: courseId || null, kind: "STORY" },
         })).quizId;
         madeQuiz.current = quizId;
+        if (forCourse) addToKeptCourse({ quizId, title });
       }
       const draft = await api<Editing>("/api/v1/content/quizzes/" + quizId + "/draft");
       const already = (draft.questions as unknown as Record<string, unknown>[]).map(fromServer).filter((q) => !isEmptyPage(q));
@@ -139,7 +144,7 @@ function DocumentStory() {
         method: "PUT",
         body: { title: into ? draft.title : title, subject: draft.subject, grade: draft.grade, questions: [...already, ...added].map(toServer) },
       });
-      router.push("/teacher/quiz/" + quizId + "/edit");
+      router.push("/teacher/quiz/" + quizId + "/edit" + (forCourse ? "?course=1" : ""));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not save the story. Check your internet connection and try again. Your pages are still here.");
       setSaving(false);
@@ -210,7 +215,7 @@ function DocumentStory() {
                   disabled={saving || working || !allReady || undescribed.length > 0 || (!into && !title.trim())}>
             {saving ? say("Saving…") : say(into ? "Add these pages" : "Make the story")}
           </button>
-          <Link className="btn btn-light" href={into ? "/teacher/quiz/" + into + "/edit" : "/teacher/quiz/new?kind=story"}>{say(into ? "Back to your story" : "Write the pages myself")}</Link>
+          <Link className="btn btn-light" href={into ? "/teacher/quiz/" + into + "/edit" + (forCourse ? "?course=1" : "") : "/teacher/quiz/new?kind=story"}>{say(into ? "Back to your story" : "Write the pages myself")}</Link>
         </div>
       </form>
     </div>
