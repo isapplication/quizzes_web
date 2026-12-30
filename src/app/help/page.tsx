@@ -46,6 +46,15 @@ const SECTIONS: { id: string; title: string; faqs: Faq[] }[] = [
     ],
   },
   {
+    id: "stories",
+    title: "Stories",
+    faqs: [
+      { q: "How do I make a story for my students to read?", a: <>If you see &quot;Write a story&quot; under &quot;Create&quot;, choose it. Write short pages with pictures or videos, add check questions where you want them, publish it and assign it to your class. Students read it on their own, and can stop and go on later.</> },
+      { q: "Can I use a PDF?", a: <>Yes. In the story, choose &quot;Add a document&quot;. Your own browser draws each page as a picture, and only those pictures are kept. The file itself is not sent. Check that you are allowed to use the document.</> },
+      { q: "A video in a story does not play. Why?", a: <>Some schools block YouTube on their network. That is why every video page also has a line of text: the student can read it and go on.</> },
+    ],
+  },
+  {
     id: "word-lists",
     title: "Word lists",
     faqs: [

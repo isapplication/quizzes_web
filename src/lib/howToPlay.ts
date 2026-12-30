@@ -740,3 +740,26 @@ export const WORD_PRACTICE_HELP = {
     "For grades 3 to 12, in Spanish, French, English and Arabic.",
   ],
 };
+
+export const STORY_HOW: HowTo = {
+  teacher: [
+    "Open Create and choose Write a story. Write a page at a time: a title, a few lines, and a picture or a YouTube video if you like.",
+    "Put a check question between pages to see who followed. You can also add a PDF: each of its pages becomes a page of the story.",
+    "Choose Preview as a student and read it to the end. Nothing is saved.",
+    "Publish it and assign it to a class, or make it a step of a course.",
+  ],
+  students: "Open the story from the home page and read down the page. Choose Continue for the next page. "
+    + "The pages you have read stay above, and you can stop and go on later on another device.",
+  tip: "Keep a page to one idea, and ask one question every three or four pages.",
+};
+
+export const STORY_HELP = {
+  title: "Stories",
+  summary: "Pages to read at your own pace, with pictures, videos and check questions between them. Each student reads alone, on any device.",
+  points: [
+    "Kindergarten to Grade 2 have larger words and a Read to me button.",
+    "You see who finished and how many check questions were right. Finished means the last page was reached, not that a video was watched.",
+    "A story without questions has no mark and sends nothing to the gradebook.",
+    "Add a line of text to every video page: some schools block YouTube.",
+  ],
+};
