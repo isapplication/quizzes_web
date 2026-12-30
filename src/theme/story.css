@@ -1,0 +1,48 @@
+/* A story read page after page (app/a/[code]). Colours come from the theme; the page card is the assignment's own slide. */
+.story-title { margin: 0; text-align: center; font-size: clamp(24px, 4vw, 38px); text-wrap: balance; overflow-wrap: anywhere; }
+.story-title:focus-visible, .story-place:focus-visible, .story-done:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+.story-title, .story-place, .story-done { scroll-margin-block-start: 16px; }
+/* The page counter of an ordinary question says the same as "Page 3 of 9". */
+.assignment-progress[hidden] { display: none; }
+.story-pages { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.story-pages > li { min-width: 0; }
+.stage .story-page h2 { margin: 0; color: var(--sc-ink, var(--sc)); font-size: clamp(22px, 3.4vw, 34px); text-wrap: balance; overflow-wrap: anywhere; }
+.stage .story-page h3 { margin: 0 0 6px; color: var(--sc-ink, var(--sc)); font-size: 20px; }
+.story-page .story-words { white-space: pre-line; text-wrap: pretty; }
+.story-long { max-inline-size: 65ch; margin-inline: auto; text-align: start; }
+.assignment-slide.story-page .slide-picture { max-height: 80dvh; }
+.story-place { margin: 0; font-weight: 700; text-align: center; }
+.story-tools { display: flex; justify-content: center; }
+.story-tools:empty { display: none; }
+.story-result { display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 700; }
+.story-result svg, .story-read-to-me svg, .story-again svg { inline-size: 1.2em; block-size: 1.2em; flex: none; }
+.story-read-to-me, .story-again { min-block-size: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.story-end { display: grid; justify-items: center; gap: 12px; }
+.story-done { margin: 0; }
+
+.story-young .story-words { font-size: clamp(24px, 4.6vw, 32px); line-height: 1.6; }
+.story-young .stage-main .btn, .story-young .story-read-to-me { min-block-size: 60px; font-size: 22px; padding-inline: 24px; }
+
+.story-shape { justify-items: center; }
+.story-shape > span:not(.sr-only) { display: block; border-radius: 8px; background: var(--border); }
+.story-shape-title { inline-size: 45%; block-size: 30px; }
+.story-shape-line { inline-size: 80%; block-size: 16px; }
+.story-shape-picture { inline-size: 80%; block-size: 180px; }
+
+/* The reader's own text size and font reach a story's words too (Reading settings). */
+[data-reader-size] .story-page .story-words { font-size: calc(var(--reader-scale) * 1.25rem); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .story-shape > span:not(.sr-only) { animation: story-shape 1.2s ease-in-out infinite alternate; }
+  @keyframes story-shape { from { opacity: 0.45; } to { opacity: 1; } }
+}
+
+/* A document becoming pages (app/teacher/quiz/document). */
+.doc-progress { display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+.doc-progress progress { flex: 1; min-inline-size: 0; block-size: 12px; }
+.doc-pages { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.doc-page { display: grid; gap: 8px; align-content: start; min-inline-size: 0; }
+.doc-page img, .doc-shape { inline-size: 100%; block-size: auto; border: 1px solid var(--border); border-radius: 8px; }
+.doc-shape { display: block; aspect-ratio: 1 / 1.3; background: var(--border); opacity: 0.5; }
+.story-page-words > summary { min-block-size: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .doc-shape.is-working { animation: story-shape 1.2s ease-in-out infinite alternate; } }

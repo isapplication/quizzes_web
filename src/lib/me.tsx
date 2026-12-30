@@ -71,6 +71,10 @@ export interface Me {
   wordLists?: boolean;
   /** Cube Lines is switched on and this person teaches, so they may host it (missing from an older server). */
   cubeLines?: boolean;
+  /** This teacher may write stories; false also on an older server. */
+  stories?: boolean;
+  /** This teacher makes courses in the course builder instead of the older form. */
+  courseBuilder?: boolean;
   /** The grades this person said they teach, from the workspace's grades; empty until they have chosen. */
   teachGrades: number[];
 }

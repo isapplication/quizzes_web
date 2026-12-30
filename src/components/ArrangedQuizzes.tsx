@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Copy, Folder as FolderIcon, FolderInput, FolderPlus, Pencil, Star, Trash2 } from "lucide-react";
+import { BookOpenText, Copy, Folder as FolderIcon, FolderInput, FolderPlus, Pencil, Star, Trash2 } from "lucide-react";
 import { LibraryQuizCard } from "@/components/LibraryCards";
 import { ArrangeMenuItems, FolderNameDialog, useQuizArrangement } from "@/components/QuizArrangement";
 import { ColleagueQuizCard, OwnQuizCard } from "@/components/QuizCards";
@@ -16,10 +16,11 @@ import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel, type QuizSummary } from "@/lib/content";
 import {
-  chosenFrom, countByFolder, EVERY_SHOW, FAVOURITE_MARK, type Folder, isOnShelf, matches, type Shelf, shelfAddress, shelfOf, type ShelfQuiz,  shelfQuizzes, sharedPlace,
-  type Show, SHOW_LABEL,
+  chosenFrom, countByFolder, FAVOURITE_MARK, type Folder, isOnShelf, matches, type Shelf, shelfAddress, shelfOf, type ShelfQuiz,  shelfQuizzes, sharedPlace,
+  type Show, SHOW_LABEL, showsFor,
 } from "@/lib/quizFolders";
 import { keepFocus } from "@/lib/keepFocus";
+import { useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { useNewestLoad } from "@/lib/useNewestLoad";
 import { useReturnToPage } from "@/lib/useReturnToPage";
@@ -35,6 +36,7 @@ const CARDS_AT_ONCE = 60;
  */
 export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
   const say = useSay();
+  const me = useMe();
   const router = useRouter();
   const arranged = useQuizArrangement();
   const { show, folderId } = shelfOf(useSearchParams());
@@ -256,7 +258,7 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
     <div className="quiz-shelves stack">
       {problem && <ErrorState message={problem} />}
       <nav className="shelf-filters" aria-label={say("Show")}>
-        {EVERY_SHOW.map((s) => (
+        {showsFor(me).map((s) => (
           <Link key={s} href={shelfAddress({ show: s, folderId })} scroll={false} prefetch={false} aria-current={s === show ? "page" : undefined}>
             {say.known(SHOW_LABEL[s])}</Link>
         ))}
@@ -393,6 +395,14 @@ function NothingHere({ show, inFolder, whenNone }: { show: Show; inFolder: boole
   if (show === "drafts") return <EmptyState icon={Pencil} title={say("No drafts here")}>{say("A quiz you have not published yet shows here.")}</EmptyState>;
   if (show === "shared") {
     return <EmptyState icon={Copy} title={say("Nothing shared with you here")}>{say("Quizzes your colleagues share with the school's staff show here.")}</EmptyState>;
+  }
+  if (show === "stories") {
+    return (
+      <EmptyState icon={BookOpenText} title={say(inFolder ? "No stories in this folder" : "Write your first story")}
+                  action={<Link className="btn btn-primary" href="/teacher/quiz/new?kind=story">{say("Write a story")}</Link>}>
+        {say("A story is made of pages with words, pictures and videos, and check questions between them. Students read it at their own pace.")}
+      </EmptyState>
+    );
   }
   if (inFolder) {
     return <EmptyState icon={FolderIcon} title={say("This folder is empty")}>{say("Choose Move to folder in a quiz's ⋯ menu, or select several quizzes and move them together.")}</EmptyState>;

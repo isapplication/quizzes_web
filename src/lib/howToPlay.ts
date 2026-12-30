@@ -787,3 +787,48 @@ export const WORD_PRACTICE_HELP = {
     "For grades 3 to 12, in Spanish, French, English and Arabic.",
   ],
 };
+
+export const STORY_HOW: HowTo = {
+  teacher: [
+    "Open Create and choose Write a story. Write a page at a time: a title, a few lines, and a picture or a YouTube video if you like.",
+    "Put a check question between pages to see who followed. You can also add a PDF: each of its pages becomes a page of the story.",
+    "Choose Preview as a student and read it to the end. Nothing is saved.",
+    "Publish it and assign it to a class, or make it a step of a course.",
+  ],
+  students: "Open the story from the home page and read down the page. Choose Continue for the next page. "
+    + "The pages you have read stay above, and you can stop and go on later on another device.",
+  tip: "Keep a page to one idea, and ask one question every three or four pages.",
+};
+
+export const STORY_HELP = {
+  title: "Stories",
+  summary: "Pages to read at your own pace, with pictures, videos and check questions between them. Each student reads alone, on any device.",
+  points: [
+    "Kindergarten to Grade 2 have larger words and a Read to me button.",
+    "You see who finished and how many check questions were right. Finished means the last page was reached, not that a video was watched.",
+    "A story without questions has no mark and sends nothing to the gradebook.",
+    "Add a line of text to every video page: some schools block YouTube.",
+  ],
+};
+
+export const COURSE_HOW: HowTo = {
+  teacher: [
+    "On your home page open Assignments and choose Make a course. Give it a name and choose the class.",
+    "Add 2 to 10 steps: a story, a video, a document, a page to read, a quiz or an assignment already set. The up and down buttons change their order.",
+    "Choose Save course. Every new step is set for the class together, with no due date.",
+    "Choose Try the course to go through it as a student. Nothing is saved.",
+  ],
+  students: "Open My courses on the home page and choose Continue. It goes on with the next step, and each finished step gets a tick.",
+  tip: "Start with something short to read or watch, and end with a quiz.",
+};
+
+export const COURSE_HELP = {
+  title: "Courses",
+  summary: "Stories, videos, documents and quizzes put in order for a class, so that everyone knows what comes next.",
+  points: [
+    "In order, a step opens only when the one before is finished.",
+    "You see how many of the class finished each step. Students see only their own progress.",
+    "Only signed-in students of the class do a course. Guests can't.",
+    "If you change a story and publish it again, the course keeps the old version until you choose Use the new version.",
+  ],
+};

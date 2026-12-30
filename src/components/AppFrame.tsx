@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity, CalendarDays, ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Library, Lightbulb, ListChecks, Lock, Mail, Menu,
-  FileSpreadsheet, MessageCircleQuestion, Palette, Pencil, Play, Plug, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Target, Users, X,
+  FileSpreadsheet, FileText, MessageCircleQuestion, Palette, Pencil, Play, Plug, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Target, Users, X,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -173,6 +173,7 @@ function SideNav({ unread, where, onNavigate }: { unread: number; where: "sideba
         <nav aria-label={say("Create")} id={createId + where} popover="auto" className="popover-panel create-panel">
           <PanelLink href="/teacher/quiz/new" icon={Pencil} onNavigate={onNavigate}>{say("A quiz from scratch")}</PanelLink>
           <PanelLink href="/teacher/studio" icon={Sparkles} onNavigate={onNavigate}>{say("Draft with AI Studio")}</PanelLink>
+          {me.stories && <PanelLink href="/teacher/quiz/document" icon={FileText} onNavigate={onNavigate}>{say("A story from a document")}</PanelLink>}
           <PanelLink href="/teacher/quiz/import" icon={Presentation} onNavigate={onNavigate}>{say("Import a slide deck")}</PanelLink>
           <PanelLink href="/teacher/quiz/import-sheet" icon={FileSpreadsheet} onNavigate={onNavigate}>{say("Import questions from a spreadsheet")}</PanelLink>
           <hr />

@@ -16,6 +16,7 @@ import type { StudentReport, WeakQuestion } from "@/lib/reports";
 import { isoDay } from "@/lib/reports";
 import { StudentStandardsList } from "@/components/MasteryViews";
 import { MyCourses, TeacherCourses } from "@/components/Courses";
+import { TeacherCourseList } from "@/components/TeacherCourseList";
 import { LearnPath } from "@/components/LearnPath";
 import { ArrangedQuizzes } from "@/components/ArrangedQuizzes";
 import { QuizArrangementProvider } from "@/components/QuizArrangement";
@@ -54,7 +55,7 @@ import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { SubjectCover } from "@/components/ui/SubjectCover";
 import { toast } from "@/components/ui/Toast";
-import { BookOpen, Bot, Copy, Printer, Languages, Library, Lightbulb, ListChecks, MessageCircleQuestion, Pencil, Pin, PinOff, Play, Rocket, Sparkles, Trash2, type LucideIcon } from "lucide-react";
+import { BookOpen, BookOpenText, Bot, Copy, Printer, Languages, Library, Lightbulb, ListChecks, MessageCircleQuestion, Pencil, Pin, PinOff, Play, Rocket, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -124,6 +125,7 @@ function TeacherHome() {
       <AvatarRequests />
       <section aria-label={say("Start something")} className="quick-actions">
         <QuickAction href="/teacher/quiz/new" icon={Pencil} title={say("Create a quiz")} text={say("Write your own questions in the editor.")} />
+        {me.stories && <QuickAction href="/teacher/quiz/new?kind=story" icon={BookOpenText} title={say("Write a story")} text={say("Pages to read, with check questions between them.")} />}
         <QuickAction href="/teacher/studio" icon={Sparkles} title={say("Draft with AI")} text={say("From a topic, a PDF or your notes.")} />
         <QuickAction onClick={() => setShowTemplates(true)} icon={Rocket} title={say("Quick launch")} text={say("Start from a ready-made game template.")} />
         <QuickAction href="/teacher/quick" icon={MessageCircleQuestion} title={say("Ask the class")} text={say("A quick question or an exit ticket, live in one click.")} />
@@ -668,6 +670,7 @@ interface MyResult {
 /** The teacher's assignments: link, class, due time, how many started and finished, and the results. */
 function TeacherAssignments() {
   const say = useSay();
+  const me = useMe();
   const [list, setList] = useState<AssignmentSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -680,14 +683,17 @@ function TeacherAssignments() {
   if (!list) return <LoadingState label={say("Loading your assignments")} />;
   if (list.length === 0) {
     return (
+      <>
+      {me.courseBuilder && <TeacherCourseList />}
       <EmptyState title={say("No assignments yet")}>
         {say.parts("Open a quiz (yours or one from the library) and choose {button}: students do it at their own pace.", { button: <strong>{say("Assign it")}</strong> })}
       </EmptyState>
+      </>
     );
   }
   return (
     <>
-    <TeacherCourses assignments={list} />
+    {me.courseBuilder ? <TeacherCourseList /> : <TeacherCourses assignments={list} />}
     <ul className="assignment-list">
       {list.map((a) => (
         <li key={a.assignmentId}>
@@ -730,8 +736,9 @@ function MyAssignments({ t }: { t: (key: Key, vars?: Record<string, string>) => 
             <div style={{ width: "100%" }}>
               <strong>{a.title}</strong>
               <div className="muted" style={{ fontSize: 14 }}>
-                {t("questionCount", { n: String(a.questions) })}{a.dueAt && <> · {dueText(a.dueAt, say)}</>}
-                {a.status === "DONE" && <> · {[a.scored !== undefined ? rightText(a, say) : t("rightCount", { n: String(a.correct) }), t("pointsCount", { n: String(a.score) })]
+                {a.story ? say("{n} pages", { n: a.questions }) : t("questionCount", { n: String(a.questions) })}{a.dueAt && <> · {dueText(a.dueAt, say)}</>}
+                {a.status === "DONE" && a.story && (a.scored ?? 0) > 0 && <> · {rightText(a, say)}</>}
+                {a.status === "DONE" && !a.story && <> · {[a.scored !== undefined ? rightText(a, say) : t("rightCount", { n: String(a.correct) }), t("pointsCount", { n: String(a.score) })]
                   .filter(Boolean).join(", ")}</>}
               </div>
               {a.status === "DONE" && a.assignmentId && a.attemptId && reviewing === a.code && (
@@ -741,7 +748,8 @@ function MyAssignments({ t }: { t: (key: Key, vars?: Record<string, string>) => 
             {a.status === "DONE" ? (
               <span className="row" style={{ gap: 8 }}>
                 <span className="chip chip-ok">{t("done")}</span>
-                {a.assignmentId && a.attemptId && (
+                {a.story && <Link className="btn btn-sm" href={"/a/" + a.code}>{say("Read it again")}<span className="sr-only"> {a.title}</span></Link>}
+                {!a.story && a.assignmentId && a.attemptId && (
                   <button type="button" className="btn btn-sm" onClick={() => setReviewing(reviewing === a.code ? null : a.code)}>
                     {reviewing === a.code ? say("Hide") : say("Review")}
                   </button>

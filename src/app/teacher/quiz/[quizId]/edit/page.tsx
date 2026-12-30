@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DeletedQuiz } from "@/components/QuizTrash";
 import { newQuestion, NO_SUBJECT, typesThatFit, useGameFit } from "@/lib/gameFit";
@@ -27,6 +27,8 @@ import { QuestionForm } from "@/components/QuestionForm";
 import { QuestionGuide } from "@/components/QuestionHelp";
 import { QuestionPicker } from "@/components/QuestionPicker";
 import { type PickerItem, withPicked } from "@/lib/questionPicker";
+import { courseAddress, keptCourse } from "@/lib/courseBuilder";
+import { StorySwitch } from "@/components/StorySwitch";
 import { QuizVersionHistory } from "@/components/QuizVersionHistory";
 import { GRADES } from "@/lib/school";
 import { LoadingState, PageHeader } from "@/components/ui/States";
@@ -43,7 +45,9 @@ export default function EditQuizPage() {
 
 /** The questions as the editor API sends them, made whole for the editor (the old single correctIndex is read too). */
 function opened(e: Editing): Editing {
-  return { ...e, questions: (e.questions as unknown as Record<string, unknown>[]).map(fromServer) };
+  const questions = (e.questions as unknown as Record<string, unknown>[]).map(fromServer);
+  // A new story opens on its first blank page, ready to write.
+  return { ...e, questions: e.kind === "STORY" && questions.length === 0 ? [blank("SLIDE")] : questions };
 }
 
 type SaveState = "saved" | "unsaved" | "saving" | "error";
@@ -55,6 +59,7 @@ type SaveState = "saved" | "unsaved" | "saving" | "error";
 function Editor() {
   const say = useSay();
   const { quizId } = useParams<{ quizId: string }>();
+  const router = useRouter();
   const [quiz, setQuiz] = useState<Editing | null>(null);
   const [questions, setQuestions] = useState<EditorQuestion[]>([]);
   const [selected, setSelected] = useState(0);
@@ -73,6 +78,7 @@ function Editor() {
   const [picking, setPicking] = useState(false);
   const [added, setAdded] = useState<EditorQuestion[]>([]);
   const [fromIdea, setFromIdea] = useState(false);
+  const [course, setCourse] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef<{ quiz: Editing | null; questions: EditorQuestion[] }>({ quiz: null, questions: [] });
 
@@ -98,6 +104,9 @@ function Editor() {
     const asked = new URLSearchParams(window.location.search);
     if (asked.get("pick") === "1") setPicking(true);
     if (asked.get("idea")) setFromIdea(true);
+    // ?course=1: written as a step of the course waiting in this tab.
+    const kept = asked.get("course") ? keptCourse() : null;
+    if (kept) setCourse(courseAddress(kept.courseId));
   }, []);
 
   const save = useCallback(async (): Promise<boolean> => {
@@ -268,12 +277,14 @@ function Editor() {
   const notReady = questions.map(missing);
   // Gap 17: the runs of questions that share one passage are multi-part questions.
   const places = partsOf(questions.map((x) => x.payload.passage));
+  const isStory = quiz.kind === "STORY";
   const hasSlides = questions.some((q) => q.type === "SLIDE");
   const status = !quiz.published ? "Draft, not published yet" : quiz.unpublishedChanges ? "Changes not published yet" : "Published";
 
   return (
     <div className="stack">
-      <PageHeader title={say("Edit your quiz")} description={say("Write the questions, check them, then publish.")} />
+      <PageHeader title={say(isStory ? "Edit your story" : "Edit your quiz")}
+                  description={say(isStory ? "Write the pages, add check questions, then publish." : "Write the questions, check them, then publish.")} />
       <div className="editor-head card">
         <div style={{ flex: "2 1 280px" }}>
           <FloatingInput id="ed-title" label={say("Quiz title")} type="text" maxLength={120} value={quiz.title}
@@ -317,6 +328,15 @@ function Editor() {
           </div>
         </div>
       </div>
+      {course && (
+        <div className="alert qpick-note">
+          <span>{quiz.published ? say("This is a step of your course.") : say("This is a step of your course. Publish it, then go back to save the course.")}</span>
+          <Link className="btn btn-light" href={course}>{say("Back to your course")}</Link>
+        </div>
+      )}
+      {me.stories && (hasSlides || isStory) && (
+        <StorySwitch quizId={quizId} on={isStory} onChanged={(kind) => setQuiz((cur) => (cur ? { ...cur, kind } : cur))} />
+      )}
       {history && (
         <QuizVersionHistory quizId={quizId} onClose={() => setHistory(false)} onRestored={reload} />
       )}
@@ -370,7 +390,13 @@ function Editor() {
           {q?.payload.passage && (
             <p className="hint" id="add-part-hint" style={{ margin: "4px 0" }}>{say("A new question under the same passage, after this run. Each part is answered and scored on its own.")}</p>
           )}
-          <AddQuestion onAdd={add} onPick={() => setPicking(true)} first={typesThatFit(quiz, fit)} byCourse={quiz.subject !== NO_SUBJECT} />
+          {isStory && (
+            <button type="button" className="btn btn-primary btn-block" onClick={() => add("SLIDE")}><Plus aria-hidden="true" />{say("Add page")}</button>
+          )}
+          {isStory && me.stories && (
+            <button type="button" className="btn btn-light btn-block" onClick={async () => { if (await save()) router.push("/teacher/quiz/document?into=" + quizId + (course ? "&course=1" : "")); }}>{say("Add a document")}</button>
+          )}
+          <AddQuestion onAdd={add} onPick={() => setPicking(true)} first={typesThatFit(quiz, fit)} byCourse={quiz.subject !== NO_SUBJECT} quiet={isStory} />
         </aside>
 
         <section className="editor-main card stack" aria-label={say("Question")}>
@@ -527,12 +553,19 @@ function UpdateSlidesPanel({
  * "Add a question": multiple choice in one click, every other type in a grouped panel with a line on each. {@code first}: the
  * types that suit the quiz, shown above the groups as well as in them.
  */
-function AddQuestion({ onAdd, onPick, first, byCourse }: { onAdd: (t: QType) => void; onPick: () => void; first: QType[]; byCourse: boolean }) {
+function AddQuestion({ onAdd, onPick, first, byCourse, quiet }: {
+  onAdd: (t: QType) => void;
+  onPick: () => void;
+  first: QType[];
+  byCourse: boolean;
+  /** Another button leads, so "Add multiple choice" is an ordinary one. */
+  quiet: boolean;
+}) {
   const say = useSay();
   const fits = first.length > 0 ? [{ label: byCourse ? "Fits this course" : "Fits these grades", types: first }] : [];
   return (
     <div className="editor-add">
-      <button type="button" className="btn btn-primary btn-block" onClick={() => onAdd("QUIZ")}>
+      <button type="button" className={quiet ? "btn btn-block" : "btn btn-primary btn-block"} onClick={() => onAdd("QUIZ")}>
         <Plus aria-hidden="true" />{say("Add multiple choice")}</button>
       <button type="button" className="btn btn-block" popoverTarget="add-question-types">
         <LayoutGrid aria-hidden="true" />{say("Other question types")}</button>

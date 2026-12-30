@@ -124,6 +124,7 @@ function Quiz() {
     <div className="stack">
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={q.title} description={
         <span className="con-quiz-facts">
+          {q.kind === "STORY" && <span className="chip">{say("Story")}</span>}
           <span className="chip">{say.known(q.subject)}</span>
           <span>
             {say.known(gradeLabel(q.grade, say))}
@@ -189,7 +190,7 @@ function Quiz() {
                   suggestions={view.suggestions} editQuiz={canEdit ? "/teacher/quiz/" + quizId + "/edit" : undefined} />
       </section>
       <section id="assign" className="con-quiz-section" aria-label={say("Assign it")}>
-        <AssignBox target={{ quizId }} />
+        <AssignBox target={{ quizId }} story={me.stories && q.kind === "STORY"} />
       </section>
 
       <RewriteBox view={view} />

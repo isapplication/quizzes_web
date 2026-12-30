@@ -259,4 +259,5 @@ export const FILLED: string[] = [
   "{n}th",
   "This may be a rude word in English: {list}. Keep it?",
   "Students would read a rude word: {list}. Choose another.",
+  "Step {n}: {problem}",
 ];

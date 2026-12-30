@@ -3,11 +3,13 @@
 import { Podium, ToyFilter } from "@/components/ui/Toys";
 import Link from "next/link";
 import { DiscussionBox } from "@/components/DiscussionBox";
+import { PageShape, PassedPages, StoryEnd, StoryPageView, StoryPlace, useStoryPages } from "@/components/StoryReader";
+import { isYoungReader } from "@/lib/story";
 import { WhileYouWait } from "@/components/WhileYouWait";
 import { WorkBox } from "@/components/WorkBox";
 import { Check, Sprout, Volume2, VolumeX, X } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { GameLook } from "@/components/live/GameLook";
 import { BuildCards, Oasis, ResourceIcon } from "@/components/live/Oasis";
 import { type ArcadeItem, type ArcadeWorld, breakTimeText, builtText, plantedItem, showBreak, plantedText, waterLabel } from "@/lib/arcade";
@@ -113,6 +115,10 @@ export default function AssignmentPage() {
   const [dim, setDim] = useState<number[]>([]);
   const [frozenSeconds, setFrozenSeconds] = useState(0);
   useOwnerBrand(info?.brand);
+  // A story: the pages passed stay above; a page turned here (not a story opened again) moves the reader along.
+  const story = !!state?.story;
+  const storyPages = useStoryPages(code, key, state);
+  const [turnedHere, setTurnedHere] = useState(false);
   const world: ArcadeWorld | null = (feedback?.state ?? state)?.arcade ?? null;
   const band = lookBand(world?.grade);
   const { sound, muted, toggle } = useGameSound(band);
@@ -271,10 +277,24 @@ export default function AssignmentPage() {
     setBusy(true);
     setError(null);
     try {
-      const r = await api<Answered>("/api/v1/assignments/play/" + code + "/answer", {
-        method: "POST", body: { attemptKey: key, index: state.question.index, ...given },
+      const asked = state.question;
+      const send = (attemptKey: string | null) => api<Answered>("/api/v1/assignments/play/" + code + "/answer", {
+        method: "POST", body: { attemptKey, index: asked.index, ...given },
       });
+      const r = await send(key).catch(async (failed: unknown) => {
+        const now = story ? await whereNow(failed) : null;
+        if (!now) throw failed;
+        // Read further elsewhere: show that page. Otherwise the same answer goes again, with this device's new key.
+        return now.answered === asked.index && !now.finished ? send(now.attemptKey ?? key) : null;
+      });
+      if (!r) {
+        setBusy(false);
+        return;
+      }
       setLastType(type);
+      if (story) setTurnedHere(true);
+      // A check question joins the pages above once its verdict has been read (next).
+      if (story && (slide || gone || type === "CARD")) storyPages.turned({ question: asked, correct: null });
       setFresh(r.arcade?.planted ? plantedItem(r.state.arcade, r.arcade.planted)?.code ?? null : null);
       if (r.arcade?.planted) sound("build");
       // A slide, a flashcard, or a pin question whose picture was removed has nothing to show after it.
@@ -286,8 +306,25 @@ export default function AssignmentPage() {
     setBusy(false);
   }
 
+  /**
+   * A story carried on somewhere else: a signed-in student's key moves to this device again, and another tab's progress is
+   * picked up. Null when that is not what went wrong.
+   */
+  async function whereNow(failed: unknown): Promise<PlayState | null> {
+    if (!(failed instanceof ApiError)) return null;
+    const moved = failed.status === 404 && info?.joinAs === "SIGNED_IN";
+    const behind = failed.code === "wrong_question" || failed.code === "finished";
+    if (!moved && !behind) return null;
+    const now = await api<PlayState>("/api/v1/assignments/play/" + code + (moved ? "/start" : "/state"), {
+      method: "POST", body: moved ? {} : { attemptKey: key },
+    });
+    keep(now);
+    return now;
+  }
+
   function next() {
     if (!feedback) return;
+    if (story && state?.question) storyPages.turned({ question: state.question, correct: feedback.counted === false ? null : feedback.correct });
     setState(feedback.state);
     setFeedback(null);
     setDim([]);
@@ -360,7 +397,7 @@ export default function AssignmentPage() {
   const step = q?.type === "CARD" ? "Card" : activity && q?.type !== "PUZZLE" ? "Round" : "Question";
   return (
     <SayProvider locale={locale}>
-    <div className="stage">
+    <div className={story && isYoungReader(info?.grade) ? "stage story-young" : "stage"}>
       <div className="stage-bar">
         <OwnerBrandMark brand={info?.brand} />
         <span className="spacer" />
@@ -382,7 +419,7 @@ export default function AssignmentPage() {
         )}
         {testing && <span className="status-pill">{t("testPill")}</span>}
         {handInMode && state?.endsAt && <TestClock endsAt={frozenSeconds > 0 ? new Date(new Date(state.endsAt).getTime() + frozenSeconds * 1000).toISOString() : state.endsAt} onUp={() => void handInAll()} />}
-        {state && !handInMode && !state.testMode && <span className="status-pill">{t("points", { n: String((feedback?.state ?? state).score) })}</span>}
+        {state && !handInMode && !state.testMode && !story && <span className="status-pill">{t("points", { n: String((feedback?.state ?? state).score) })}</span>}
         <Link className="btn btn-light pub-leave" href="/">{t("leave")}</Link>
       </div>
       <main className="stage-main pub-play-main">
@@ -397,7 +434,7 @@ export default function AssignmentPage() {
           <div className="pin-box stack pub-start">
             <div>
               <LanguagePicker locale={locale} onChange={setLocale} label={t("language")} />
-              <p className="muted">{info.workspaceName} · {t("questionCount", { n: String(info.questions) })}{info.dueAt && <> · {dueText(info.dueAt, say)}</>}</p>
+              <p className="muted">{info.workspaceName} · {info.story ? say("{n} pages", { n: info.questions }) : t("questionCount", { n: String(info.questions) })}{info.dueAt && <> · {dueText(info.dueAt, say)}</>}</p>
               <h1 className="pub-start-title">{info.title}</h1>
             </div>
             {info.state === "CLOSED" && <div className="alert alert-warning">{t("closedNote")}</div>}
@@ -458,6 +495,28 @@ export default function AssignmentPage() {
           </>
         )}
 
+        {state && story && (
+          <>
+            <h1 className="story-title" tabIndex={-1}>{state.title}</h1>
+            <ReaderSettings />
+            <PassedPages pages={storyPages.pages} young={isYoungReader(info?.grade)} loading={storyPages.loading} error={storyPages.error}
+                         onRetry={storyPages.retry} />
+          </>
+        )}
+        {q && story && !storyPages.loading && pick === "none" && (
+          <Fragment key={q.index}>
+            <StoryPlace page={q} />
+            <StoryPageView page={q} young={isYoungReader(info?.grade)} />
+            <div className="row pub-center-row">
+              <button type="button" className="btn btn-primary pub-play-btn" disabled={busy} onClick={() => answer(typedAnswer.seen())}>
+                {busy ? t("opening") : t("continue")}
+              </button>
+            </div>
+            {busy && <PageShape />}
+          </Fragment>
+        )}
+        {q && story && !storyPages.loading && pick !== "none" && !feedback && <StoryPlace key={q.index} page={q} />}
+
         {state && inBreak && state.arcade && (
           <GameLook grade={state.arcade.grade} kind="compact" className="oasis-look">
             <section className="stack" aria-labelledby="oasis-break-title">
@@ -478,9 +537,9 @@ export default function AssignmentPage() {
           </GameLook>
         )}
 
-        {state && q && activity && !inBreak && (
+        {state && q && activity && !inBreak && !(story && storyPages.loading) && (
           <>
-            <div className="assignment-progress">
+            <div className="assignment-progress" hidden={story}>
               <span>{t(step === "Card" ? "cardOf" : step === "Round" ? "roundOf" : "questionOf", { n: String(q.index + 1), total: String(q.total) })}{tryText(q.tryNumber, say) && <span className="chip try-chip">{tryText(q.tryNumber, say)}</span>}</span>
               <span>{handInMode ? savedText(state, t) : q.type === "CARD" ? t("knownSoFar", { n: String(state.correct) }) : t("pointsSoFar", { n: String(state.score) })}</span>
             </div>
@@ -494,7 +553,7 @@ export default function AssignmentPage() {
                 {feedback.correct ? <><Check className="inline-icon" aria-hidden="true" />{t("allRight")}</>
                   : comesBack ? t("notQuiteYet")
                   : <><X className="inline-icon" aria-hidden="true" />{t("partsRight", { right: String(feedback.right), parts: String(feedback.parts) })}</>}
-                {feedback.points > 0 && <div className="pub-fb-points">{t("plusPoints", { n: String(feedback.points) })}</div>}
+                {feedback.points > 0 && !story && <div className="pub-fb-points">{t("plusPoints", { n: String(feedback.points) })}</div>}
                 <ArcadeVerdict feedback={feedback} />
                 {comesBack && <div className="pub-fb-note">{t("comesBack")}</div>}
                 {retry && feedback.correct && <div className="pub-fb-note">{t("rightThisTime")}</div>}
@@ -512,14 +571,14 @@ export default function AssignmentPage() {
             {feedback && (
               <div className="row pub-center-row">
                 <button type="button" className="btn btn-primary pub-play-btn" onClick={next} autoFocus>
-                  {feedback.state.finished ? t("seeHowYouDid") : step === "Question" ? t("nextQuestion") : t("nextRound")}
+                  {story ? t("continue") : feedback.state.finished ? t("seeHowYouDid") : step === "Question" ? t("nextQuestion") : t("nextRound")}
                 </button>
               </div>
             )}
           </>
         )}
 
-        {state && q && !activity && pick === "none" && !inBreak && (
+        {state && q && !activity && pick === "none" && !inBreak && !story && (
           <>
             <div className="assignment-progress">
               <span>{t("nOfTotal", { n: String(q.index + 1), total: String(q.total) })}</span>
@@ -545,9 +604,9 @@ export default function AssignmentPage() {
           </>
         )}
 
-        {state && q && !activity && pick !== "none" && !feedback && !inBreak && (
+        {state && q && !activity && pick !== "none" && !feedback && !inBreak && !(story && storyPages.loading) && (
           <>
-            <div className="assignment-progress">
+            <div className="assignment-progress" hidden={story}>
               <span>{t("questionOf", { n: String(q.index + 1), total: String(q.total) })}{tryText(q.tryNumber, say) && <span className="chip try-chip">{tryText(q.tryNumber, say)}</span>}</span>
               <span>{handInMode ? savedText(state, t) : rightSoFar(state, t)}</span>
             </div>
@@ -568,7 +627,7 @@ export default function AssignmentPage() {
               <div className="question-text"><MathText text={q.text} /></div>
               <ReadAloudButton text={questionSpeech(q.text, q.choices, q.choiceImages)} />
             </div>
-            <ReaderSettings />
+            {!story && <ReaderSettings />}
             <CalculatorButton />
             {pick !== "point" && pick !== "label" && <Picture picture={q.image} className="stage-q-picture" main />}
             <QuestionSound audio={q.audio} dark />
@@ -646,7 +705,7 @@ export default function AssignmentPage() {
                 : outcome === "partial" ? <><Check className="inline-icon" aria-hidden="true" />{t("partlyRight")}</>
                 : outcome === "vote" ? t("thanksVoting")
                 : <><X className="inline-icon" aria-hidden="true" />{t("notQuite")}</>}
-              {!comesBack && !retry && (outcome === "correct" || outcome === "partial") && <div className="pub-fb-points">{t("plusPoints", { n: String(feedback.points) })}</div>}
+              {!story && !comesBack && !retry && (outcome === "correct" || outcome === "partial") && <div className="pub-fb-points">{t("plusPoints", { n: String(feedback.points) })}</div>}
               {comesBack && <div className="pub-fb-note">{t("comesBack")}</div>}
               {retry && !comesBack && (outcome === "correct" || outcome === "partial") && (
                 <div className="pub-fb-note">{t("rightThisTime")}</div>
@@ -685,7 +744,7 @@ export default function AssignmentPage() {
             <div className="row pub-center-row">
               <button type="button" className="btn btn-primary pub-play-btn" onClick={next} autoFocus
                       disabled={!!key && !!state.question && !comesBack && stillMissing(state, state.question.index, sentRec)}>
-                {feedback.state.finished ? t("seeHowYouDid") : t("nextQuestion")}
+                {story ? t("continue") : feedback.state.finished ? t("seeHowYouDid") : t("nextQuestion")}
               </button>
             </div>
           </>
@@ -727,7 +786,8 @@ export default function AssignmentPage() {
           </section>
         )}
 
-        {state && !q && !inBreak && !(review && handInMode) && (
+        {state && story && !q && <StoryEnd state={state} justFinished={turnedHere} signedIn={info?.joinAs === "SIGNED_IN"} />}
+        {state && !q && !inBreak && !(review && handInMode) && !story && (
           <div className="feedback neutral">
             {state.testMode ? t("handedIn", { name: state.name }) : t("doneName", { name: state.name })}
             <div className="pub-fb-note">

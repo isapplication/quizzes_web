@@ -14,7 +14,7 @@ import { api, ApiError } from "@/lib/api";
 import { allowedGames, GAME_WORDS } from "@/lib/arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW }
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW }
   from "@/lib/howToPlay";
 import { PictureField } from "@/components/PictureField";
 import type { MediaRef } from "@/lib/media";
@@ -311,7 +311,7 @@ function WaysToPlay() {
         <section className="card stack con-stack-sm" aria-labelledby="ending-cube">
           <h3 id="ending-cube" style={{ margin: 0 }}>{say.known(CUBE_LINES_HELP.title)}</h3>
           <p style={{ margin: 0 }}>{say.known(CUBE_LINES_HELP.summary)}</p>
-        <GradeChip game="CUBE" />
+          <GradeChip game="CUBE" />
           <ul style={{ margin: 0 }}>{CUBE_LINES_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
           <HowToPlay game={CUBE_LINES_HELP.title} how={CUBE_LINES_HOW} scenes={cubeLinesScenes()} />
           {chosen && (
@@ -325,6 +325,29 @@ function WaysToPlay() {
               </div>
             </>
           )}
+        </section>
+      )}
+
+      {me.stories && (
+        <>
+          <h2>{say("Reading")}</h2>
+          <section className="card stack con-stack-sm" aria-labelledby="way-stories">
+            <h3 id="way-stories" style={{ margin: 0 }}>{say.known(STORY_HELP.title)}</h3>
+            <p style={{ margin: 0 }}>{say.known(STORY_HELP.summary)}</p>
+            <ul style={{ margin: 0 }}>{STORY_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+            <HowToPlay game={STORY_HELP.title} how={STORY_HOW} />
+            <div><Link className="btn btn-secondary" href="/teacher/quiz/new?kind=story">{say("Write a story")}</Link></div>
+          </section>
+        </>
+      )}
+
+      {me.courseBuilder && (
+        <section className="card stack con-stack-sm" aria-labelledby="way-courses">
+          <h3 id="way-courses" style={{ margin: 0 }}>{say.known(COURSE_HELP.title)}</h3>
+          <p style={{ margin: 0 }}>{say.known(COURSE_HELP.summary)}</p>
+          <ul style={{ margin: 0 }}>{COURSE_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+          <HowToPlay game={COURSE_HELP.title} how={COURSE_HOW} />
+          <div><Link className="btn btn-secondary" href="/teacher/courses/new">{say("Make a course")}</Link></div>
         </section>
       )}
 

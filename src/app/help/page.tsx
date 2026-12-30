@@ -46,6 +46,23 @@ const SECTIONS: { id: string; title: string; faqs: Faq[] }[] = [
     ],
   },
   {
+    id: "stories",
+    title: "Stories",
+    faqs: [
+      { q: "How do I make a story for my students to read?", a: <>If you see &quot;Write a story&quot; under &quot;Create&quot;, choose it. Write short pages with pictures or videos, add check questions where you want them, publish it and assign it to your class. Students read it on their own, and can stop and go on later.</> },
+      { q: "Can I use a PDF?", a: <>Yes. In the story, choose &quot;Add a document&quot;. Your own browser draws each page as a picture, and only those pictures are kept. The file itself is not sent. Check that you are allowed to use the document.</> },
+      { q: "A video in a story does not play. Why?", a: <>Some schools block YouTube on their network. That is why every video page also has a line of text: the student can read it and go on.</> },
+    ],
+  },
+  {
+    id: "courses",
+    title: "Courses",
+    faqs: [
+      { q: "How do I put stories and quizzes in order for my class?", a: <>If you see &quot;Make a course&quot; under Assignments on your home page, choose it. Name the course, choose the class, add 2 to 10 steps and choose &quot;Save course&quot;. Your students find it under &quot;My courses&quot; on their home page.</> },
+      { q: "I deleted a story that is a step of a course. What happens?", a: <>Students can still do the step. The course tells you that the story is in your trash, and you can restore it there. Deleting the course itself keeps its steps as ordinary assignments, with their results.</> },
+    ],
+  },
+  {
     id: "word-lists",
     title: "Word lists",
     faqs: [

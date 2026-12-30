@@ -17,7 +17,11 @@ import { arcadeHowTo, arcadeScenes } from "@/lib/howToPlay";
  * "Assign it": the same quiz done at each student's own pace instead of live. For a class (its students see it on
  * their home page) or anyone with the link, with an optional open time, due time and late work; then the link to share.
  */
-export function AssignBox({ target }: { target: HostTarget }) {
+export function AssignBox({ target, story = false }: {
+  target: HostTarget;
+  /** A story is read from first page to last: nothing that moves its pages, repeats them or marks them together. */
+  story?: boolean;
+}) {
   const say = useSay();
   const me = useMe();
   const school = !isIndependent(me);
@@ -172,6 +176,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
           <span>{say("Only signed-in students of {name}", { name: me.school.name })}{" "}<span className="muted">{say("(results saved to each student)")}</span></span>
         </label>
       )}
+      {!story && <>
       <label className="check">
         <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
         <span>{say("Shuffle questions and answers")}{" "}<span className="muted">{say("(each student gets their own order, so copying is harder)")}</span></span>
@@ -250,6 +255,7 @@ export function AssignBox({ target }: { target: HostTarget }) {
           </FloatingSelect>
         )}
       </fieldset>
+      </>}
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       <div className="row">
         <button type="submit" className="btn btn-secondary" disabled={busy}>{busy ? say("Assigning…") : say("Assign")}</button>

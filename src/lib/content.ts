@@ -3,6 +3,9 @@ import { api } from "./api";
 import { english, type Say } from "./say";
 import { type EditorQuestion, QTYPE_LABEL, type QType } from "./questionTypes";
 
+/** A story is a quiz of pages (slides) and check questions, read from top to bottom. */
+export type QuizKind = "QUIZ" | "STORY";
+
 export interface QuizSummary {
   quizId: string;
   title: string;
@@ -27,6 +30,8 @@ export interface QuizSummary {
   shared: boolean;
   /** New gaps run N38: pinned to the top of the owner's "My quizzes", for quick access. */
   pinned: boolean;
+  /** Missing from an older server: a quiz. */
+  kind?: QuizKind;
 }
 
 export interface QuestionView {
@@ -94,6 +99,8 @@ export interface Editing {
   course?: string | null;
   /** The course just chosen in the editor; sent with a save, never received. */
   courseId?: string | null;
+  /** Missing from an older server: a quiz. */
+  kind?: QuizKind;
 }
 
 // ---- Slide import: a quiz made from a PowerPoint deck (build plan item 9)
