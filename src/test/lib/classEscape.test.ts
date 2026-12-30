@@ -8,7 +8,7 @@ import {
 import {
   answeredText, answerWords, awardFigure, awardTitle, beatOutcome, decksText, ESCAPE_AWARDS, escapeAfter, escapeMinutes, type EscapePhone, escapeProblem, escapeRequest,
   estimateEscape, type HostEscape, hostEscapeAfter, journeyText, keptBack, leftNow, likelyToFinish, mineText, myAwardText, myPartLines, NEW_ESCAPE, newsText, outcomeText,
-  parseAwards, parseEnding, parseEscapeReport, parseMine, parsePlace, questionsNeeded, rightCountText, routeSteps, SELF_TEST_QUESTIONS, selfTestLegs, stageOf, stepText,
+  parseAwards, parseEnding, parseEscapeReport, parseMine, parsePlace, questionsNeeded, quizToTest, rightCountText, routeSteps, SELF_TEST_QUESTIONS, selfTestLegs, stageOf, stepText,
   stormAt, winnersText,
 } from "../../lib/classEscape";
 import { CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenesOfGame, howToPlayGame } from "../../lib/howToPlay";
@@ -493,5 +493,18 @@ describe("the look", () => {
     expect(css).toMatch(/\.ce-setup \.check \{ min-height: 44px/);
     expect(css).toMatch(/\.ce-chip \{[^}]*font-weight: 800; color: black/);
     expect(css).toContain("@media (forced-colors: active)");
+  });
+});
+
+describe("the quiz a self-test starts with", () => {
+  const quiz = (name: string, playableCount: number, kind = "QUIZ") => ({ name, playableCount, kind });
+
+  it("is the newest one with enough questions, never a story while there is a quiz", () => {
+    expect(quizToTest([quiz("story", 12, "STORY"), quiz("short", 1), quiz("newest", 8), quiz("older", 20)])?.name).toBe("newest");
+  });
+
+  it("is the longest when none has enough, and nothing when there is none", () => {
+    expect(quizToTest([quiz("a", 1), quiz("b", 5), quiz("c", 3)])?.name).toBe("b");
+    expect(quizToTest([])).toBeUndefined();
   });
 });

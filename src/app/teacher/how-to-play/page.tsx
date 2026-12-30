@@ -21,7 +21,7 @@ import type { MediaRef } from "@/lib/media";
 import { NEW_SETUP, revealRequest, setupProblem } from "@/lib/pictureReveal";
 import { cubeRequest, NEW_CUBE } from "@/lib/cubeLines";
 import { mapRequest, NEW_MAP } from "@/lib/mapTeams";
-import { escapeRequest, NEW_ESCAPE, SELF_TEST_QUESTIONS, selfTestLegs } from "@/lib/classEscape";
+import { escapeRequest, NEW_ESCAPE, quizToTest, SELF_TEST_QUESTIONS, selfTestLegs } from "@/lib/classEscape";
 import { useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { serverMode } from "@/lib/presentationPreset";
@@ -58,13 +58,18 @@ function WaysToPlay() {
         // Only a published quiz can be hosted, so only those can carry a self-test.
         const playable = list.filter((q) => q.versionId && q.playableCount > 0);
         setQuizzes(playable);
-        if (playable.length > 0) setQuizId(playable[0].quizId);
+        setQuizId(quizToTest(playable)?.quizId ?? "");
       })
       .catch((e: unknown) => {
         setQuizzes([]);
         setError(e instanceof ApiError ? e.message : "IS Quiz could not load your quizzes, so a game can't be started from here.");
       });
   }, []);
+
+  // The message and the quiz to choose are at the top of a long page, and the button pressed is far below them.
+  useEffect(() => {
+    if (error) window.scrollTo({ top: 0 });
+  }, [error]);
 
   /** Start this way of playing with the chosen quiz and open it: the self-test, or the classroom screen for Unplugged. */
   async function tryIt(choice: ModeChoice) {

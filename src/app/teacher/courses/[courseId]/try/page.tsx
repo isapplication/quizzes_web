@@ -9,7 +9,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { StudentCourse } from "@/components/Courses";
 import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
-import { courseAddress } from "@/lib/courseBuilder";
+import { courseAddress, COURSES_ON_HOME } from "@/lib/courseBuilder";
 import { asTried, type Course, type CourseStep } from "@/lib/courseSequence";
 import { useSay } from "@/lib/say";
 
@@ -59,7 +59,7 @@ function TryCourse() {
 
   return (
     <div className="stack">
-      <PageHeader crumbs={[{ href: "/home?tab=assignments", label: "Assignments" }]} title={say("Try the course")}
+      <PageHeader crumbs={[{ href: COURSES_ON_HOME, label: "Assignments" }]} title={say("Try the course")}
                   description={say("Go through it as a student does. Nothing here is saved or counted for your class.")}
                   action={<Link className="btn btn-light" href={courseAddress(courseId)}>{say("Edit your course")}</Link>} />
       {error && <ErrorState message={say.known(error)} onRetry={course ? undefined : load} />}

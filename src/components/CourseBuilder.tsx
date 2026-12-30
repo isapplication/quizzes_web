@@ -15,7 +15,7 @@ import type { AssignmentSummary } from "@/lib/assignments";
 import type { QuizSummary } from "@/lib/content";
 import {
   type BuilderStep, classIsSettled, courseAddress, courseBody, type CourseDraft, draftOf, draftProblem, EMPTY_COURSE, forgetCourse, gradeOfClass,
-  isSet, isStoryStep, keepCourse, keptCourse, moved, newStep, stepOfAssignment, titleOf, withNewVersion, withQuizzesNow,
+  isSet, isStoryStep, keepCourse, keptCourse, moved, newStep, stepOfAssignment, titleOf, withNewVersion, withQuizzesNow, COURSES_ON_HOME,
 } from "@/lib/courseBuilder";
 import { type Course, MAX_STEPS } from "@/lib/courseSequence";
 import { isIndependent, useMe } from "@/lib/me";
@@ -113,7 +113,7 @@ export function CourseBuilder({ courseId }: { courseId: string | null }) {
       await api("/api/v1/course-sequences" + (courseId ? "/" + courseId : ""), { method: courseId ? "PUT" : "POST", body: courseBody(draft) });
       forgetCourse();
       toast(say("The course is saved."));
-      router.push("/home?tab=assignments");
+      router.push(COURSES_ON_HOME);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "The course was not saved. Everything you chose is still here. Check your internet connection and try again.");
       setSaving(false);
@@ -133,7 +133,7 @@ export function CourseBuilder({ courseId }: { courseId: string | null }) {
 
   return (
     <div className="stack cb">
-      <PageHeader crumbs={[{ href: "/home?tab=assignments", label: "Assignments" }]} title={say(courseId ? "Edit your course" : "Make a course")}
+      <PageHeader crumbs={[{ href: COURSES_ON_HOME, label: "Assignments" }]} title={say(courseId ? "Edit your course" : "Make a course")}
                   description={say("Put stories, videos, documents and quizzes in order. Your class does them step by step.")}
                   action={courseId ? <Link className="btn btn-light" href={courseAddress(courseId) + "/try"}>{say("Try the course")}</Link> : undefined} />
       {cameBack && (

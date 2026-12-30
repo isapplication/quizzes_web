@@ -118,6 +118,10 @@ export function courseBody(draft: CourseDraft) {
   };
 }
 
+/** Where a teacher's courses are listed: a section of the home page. */
+export const COURSE_LIST_ID = "teacher-courses";
+export const COURSES_ON_HOME = "/home?tab=assignments#" + COURSE_LIST_ID;
+
 export function courseAddress(courseId: string | null): string {
   return courseId ? "/teacher/courses/" + courseId : "/teacher/courses/new";
 }

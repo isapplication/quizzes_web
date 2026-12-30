@@ -87,6 +87,12 @@ export function selfTestLegs(usable: number): number | null {
 /** The fewest questions a self-test can finish with: two oases, and three questions of the student's own for each leg. */
 export const SELF_TEST_QUESTIONS = 2 + PUSH_ANSWERS * 2;
 
+/** The quiz a self-test starts with: the newest with enough questions for every way of playing, else the one with the most. */
+export function quizToTest<Q extends { playableCount: number; kind?: string }>(quizzes: Q[]): Q | undefined {
+  return quizzes.find((q) => q.kind !== "STORY" && q.playableCount >= SELF_TEST_QUESTIONS)
+    ?? [...quizzes].sort((a, b) => b.playableCount - a.playableCount)[0];
+}
+
 // ---------------------------------------------------------------- teacher setup
 
 /** What the teacher has chosen on the Own-pace card. */

@@ -3,13 +3,13 @@
 import "@/theme/courses.css";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
-import { courseAddress } from "@/lib/courseBuilder";
+import { courseAddress, COURSE_LIST_ID } from "@/lib/courseBuilder";
 import { type Course, orderText } from "@/lib/courseSequence";
 import { isIndependent, useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
@@ -28,6 +28,13 @@ export function TeacherCourseList() {
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load your courses."));
   }, []);
   useEffect(load, [load]);
+
+  // From the builder ("Save course", "Assignments"): this list is far down the home page, so bring the teacher to it.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const loaded = courses !== null;
+  useEffect(() => {
+    if (loaded && window.location.hash === "#" + COURSE_LIST_ID) heading.current?.focus();
+  }, [loaded]);
 
   async function remove(course: Course) {
     const sure = await confirm({
@@ -49,9 +56,9 @@ export function TeacherCourseList() {
     return <p className="card muted">{say("Courses are for signed-in students, and a personal workspace has no student accounts. Share your stories one by one with a link instead.")}</p>;
   }
   return (
-    <section className="stack" aria-labelledby="teacher-courses">
+    <section className="stack" aria-labelledby={COURSE_LIST_ID}>
       <div className="row course-list-head">
-        <h2 id="teacher-courses">{say("Courses")}</h2>
+        <h2 id={COURSE_LIST_ID} ref={heading} tabIndex={-1} style={{ scrollMarginBlockStart: "6rem" }}>{say("Courses")}</h2>
         {courses && courses.length > 0 && make}
       </div>
       {error && <ErrorState message={say.known(error)} onRetry={load} />}
