@@ -5,6 +5,7 @@ import { ArrowUp, Check, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { QuestionSound } from "@/components/AudioField";
+import { SolidPicture } from "@/components/live/Solid";
 import { PassageView, SlideMedia } from "@/components/live/SlideExtras";
 import { MathText } from "@/components/MathText";
 import { Picture } from "@/components/Picture";
@@ -93,6 +94,7 @@ function PassedCheck({ page }: { page: StoryPage }) {
       <PassageView passage={q.passage} />
       <h2><MathText text={q.text} /></h2>
       <Picture picture={q.image} className="slide-picture" />
+      <SolidPicture solid={q.solid} />
       <p className="story-result">
         {page.correct === null ? say("You answered this")
           : page.correct ? <><Check aria-hidden="true" />{say("You got this right")}</>

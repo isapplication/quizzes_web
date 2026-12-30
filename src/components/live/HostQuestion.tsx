@@ -49,6 +49,8 @@ export interface HostQuestion {
   audio?: QuestionAudio | null;
   /** Gap 11: a passage of text beside the question (any type). */
   passage?: { title?: string; text: string } | null;
+  /** Turn and find: the 3D object beside the question (lib/solids.ts). */
+  solid?: unknown;
 }
 
 /** The question's picture above its text on the classroom screen (and nothing when there is none). */

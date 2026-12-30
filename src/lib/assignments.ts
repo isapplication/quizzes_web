@@ -201,6 +201,8 @@ export interface PlayQuestion {
   audio?: QuestionAudio | null;
   /** Gap 11: a passage of text beside the question (any type). */
   passage?: { title?: string; text: string; part?: number; of?: number } | null;
+  /** Turn and find: the 3D object beside the question (lib/solids.ts). */
+  solid?: unknown;
   /** 1, or 2 or 3 when a practice assignment brings the question back. */
   tryNumber?: number;
 }

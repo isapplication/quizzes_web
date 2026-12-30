@@ -18,9 +18,9 @@ describe("three.js", () => {
 
   it("is imported only by the files in lib/stage3d, and those only with import()", () => {
     const loads = (file: string, what: RegExp) => [...readFileSync(file, "utf8").matchAll(/^(import|export)\b(?! type)[^;]*?from\s+"([^"]+)"|^import\s+"([^"]+)"/gm)].some((m) => what.test(m[2] ?? m[3]));
-    expect(app.filter((f) => loads(f, /^three(\/|$)/)).sort()).toEqual(["src/lib/stage3d/cubeScene.ts", "src/lib/stage3d/stage.ts"]);
-    expect(app.filter((f) => !f.startsWith("src/lib/stage3d/") && loads(f, /stage3d\/(stage|cubeScene)/))).toEqual([]);
-    expect(app.filter((f) => /import\("@\/lib\/stage3d\//.test(readFileSync(f, "utf8")))).toEqual(["src/components/live/CubeLines.tsx"]);
+    expect(app.filter((f) => loads(f, /^three(\/|$)/)).sort()).toEqual(["src/lib/stage3d/cubeScene.ts", "src/lib/stage3d/solidScene.ts", "src/lib/stage3d/stage.ts"]);
+    expect(app.filter((f) => !f.startsWith("src/lib/stage3d/") && loads(f, /stage3d\/(stage|cubeScene|solidScene)/))).toEqual([]);
+    expect(app.filter((f) => /import\("@\/lib\/stage3d\//.test(readFileSync(f, "utf8")))).toEqual(["src/components/live/CubeLines.tsx", "src/components/live/Solid.tsx"]);
   });
 
   it("is looked for in every page's download after each build, and is one exact version", () => {
