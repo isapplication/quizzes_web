@@ -1,3 +1,4 @@
+import type { Passage } from "./media";
 import { pageTag } from "./pageTag";
 
 /** AI use (quiz-docs/docs/ai-activity-plan.md): AI Studio runs, for the school admin and the platform console. */
@@ -48,7 +49,9 @@ export interface AiDraft {
   checkStatus: "PASSED" | "DROPPED_FORMAT" | "DROPPED_ANSWER_CHECK";
   checkDetail: string | null;
   outcome: "KEPT" | "EDITED" | "REMOVED" | "DROPPED" | null;
-  draft: { type: string; question: string; options: string[]; correctOption: string; timeSeconds: number; explanation: string };
+  draft: { type: string; question: string; options: string[]; correctOption: string; timeSeconds: number; explanation: string;
+    /** The text the question is about; missing in older runs. */
+    passage?: Passage | null };
   finalQuestion: { text: string; choices: string[]; correctIndex: number; explanation: string | null } | null;
 }
 

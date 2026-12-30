@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BookA, CircleCheck, Gauge, ListChecks, type LucideIcon, Presentation, Repeat, Ticket,
+  BookA, Bug, CircleCheck, ClipboardCheck, Gauge, ListChecks, type LucideIcon, Map as MapIcon, Presentation, Repeat, Ticket,
 } from "lucide-react";
 import { useId } from "react";
 import { FORMAT_GROUPS, FORMAT_WORDS, type FormatId, type LevelId, LEVELS, type OfferedFormat } from "@/lib/aiFormats";
@@ -9,7 +9,7 @@ import { useSay } from "@/lib/say";
 
 const ICONS: Record<FormatId, LucideIcon> = {
   QUIZ: ListChecks, LESSON: Presentation, VOCABULARY: BookA, EXIT_TICKET: Ticket, READINESS: Gauge, TRUE_FALSE: CircleCheck,
-  DRILL: Repeat,
+  DRILL: Repeat, SPOT_ERROR: Bug, SCENARIO: MapIcon, CHECK_WORK: ClipboardCheck,
 };
 
 export function FormatIcon({ format }: { format: FormatId }) {

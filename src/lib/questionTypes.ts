@@ -461,6 +461,7 @@ export function changeType(q: EditorQuestion, type: QType): EditorQuestion {
   }
   // A sound clip fits every type, so it stays (gap 5).
   if (q.payload.audio) next.payload = { ...next.payload, audio: q.payload.audio };
+  if (q.payload.passage) next.payload = { ...next.payload, passage: q.payload.passage };
   if (q.type === "SLIDE") next.text = q.text.slice(0, LIMITS.question);
   return next;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { countsFor, exampleOf, FORMAT_WORDS, type FormatId, formatsToShow, type OfferedFormat } from "../../lib/aiFormats";
-import { draftKind, type ReviewItem, withNewDrafts } from "../../lib/aiStudio";
-import { fromServer, toServer } from "../../lib/questionTypes";
+import { draftKind, type ReviewItem, sameText, withEdit, withNewDrafts } from "../../lib/aiStudio";
+import { changeType, fromServer, toServer } from "../../lib/questionTypes";
 
 const offer = (format: FormatId): OfferedFormat => ({ format, usualCount: 10, allowedTypes: ["QUIZ"], usualTypes: ["QUIZ"] });
 const item = (text: string, closing = false): ReviewItem =>
@@ -43,5 +43,40 @@ describe("the closing question stays last", () => {
 
   it("isn't needed", () => {
     expect(texts(withNewDrafts([item("one")], [item("two")], null))).toEqual(["one", "two"]);
+  });
+});
+
+describe("questions about the same text", () => {
+  const about = (title: string): ReviewItem => ({ position: 1, q: fromServer({ type: "TRUE_FALSE", text: "Is it right?",
+    choices: ["True", "False"], correctIndexes: [0], payload: { passage: { title, text: "Some work" } } }) });
+  const items = [about("One"), about("One"), about("Two"), item("alone")];
+  const titles = (list: ReviewItem[]) => list.map((i) => i.q.payload.passage?.title);
+
+  it("are found from any of them", () => {
+    expect(sameText(items, 0)).toEqual([0, 1]);
+    expect(sameText(items, 1)).toEqual([0, 1]);
+    expect(sameText(items, 2)).toEqual([2]);
+    expect(sameText(items, 3)).toEqual([3]);
+  });
+
+  it("all get the text when it is edited in one of them", () => {
+    const edited = withEdit(items, 1, { payload: { ...items[1].q.payload, passage: { title: "New", text: "Other work" } } });
+    expect(titles(edited)).toEqual(["New", "New", "Two", undefined]);
+  });
+
+  it("all follow when the text is emptied and typed again, even with another question moved between them", () => {
+    const moved = [items[0], items[2], items[1]];
+    const emptied = withEdit(moved, 0, { payload: { passage: null } });
+    const typed = withEdit(emptied, 0, { payload: { passage: { title: "", text: "Again" } } });
+    expect(typed.map((i) => i.q.payload.passage?.text)).toEqual(["Again", "Some work", "Again"]);
+    expect(titles(typed)).toEqual(["", "Two", ""]);
+  });
+
+  it("change on their own in every other way", () => {
+    expect(texts(withEdit(items, 0, { text: "Changed" }))).toEqual(["Changed", "Is it right?", "Is it right?", "alone"]);
+  });
+
+  it("keep the text when the question's type changes", () => {
+    expect(changeType(items[0].q, "QUIZ").payload.passage?.title).toBe("One");
   });
 });

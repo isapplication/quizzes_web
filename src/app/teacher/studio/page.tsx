@@ -4,16 +4,16 @@ import { pageTag } from "@/lib/pageTag";
 import { Check, X } from "lucide-react";
 import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useId, useRef, useState } from "react";
+import { Fragment, Suspense, useEffect, useId, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { QuestionForm } from "@/components/QuestionForm";
 import { api } from "@/lib/api";
 import {
   DEFAULT_TYPES, draftKind, draftToEditor, type DraftKind, type Estimate, estimateText, overAllowance, type ReviewItem, SOURCES,
-  type SourceKind, sourceProblem, startBody, type StartSettings, toPublish, withNewDrafts, WRITABLE,
+  type SourceKind, sourceProblem, startBody, type StartSettings, sameText, toPublish, withEdit, withNewDrafts, WRITABLE,
 } from "@/lib/aiStudio";
 import {
-  countsFor, exampleOf, FORMAT_WORDS, type FormatId, formatsToShow, LEVELS, type LevelId, type OfferedFormat,
+  countsFor, exampleOf, FORMAT_WORDS, type FormatId, formatsToShow, getsSolutions, LEVELS, type LevelId, type OfferedFormat,
 } from "@/lib/aiFormats";
 import { gradeLabel } from "@/lib/content";
 import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
@@ -23,7 +23,9 @@ import { useMe } from "@/lib/me";
 import { aiEnabled, aiName, type AiStatus, sourceAllowed, visibleSources } from "@/lib/aiSettings";
 import { AiOffNotice } from "@/components/AiOffNotice";
 import { FormatIcon, FormatPicker, LevelPicker } from "@/components/FormatPicker";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { PageHeader } from "@/components/ui/States";
+import type { Passage } from "@/lib/media";
 import { useSay } from "@/lib/say";
 import { changeType, keyText, missing, QTYPE_HINT, QTYPE_LABEL, type QType, scored } from "@/lib/questionTypes";
 
@@ -31,7 +33,7 @@ interface Draft {
   position: number;
   status: "PASSED" | "DROPPED_FORMAT" | "DROPPED_ANSWER_CHECK";
   detail: string | null;
-  question: Record<string, unknown> & { text: string; type: QType };
+  question: Record<string, unknown> & { text: string; type: QType; payload?: { passage?: Passage | null } };
 }
 
 interface Run {
@@ -95,6 +97,7 @@ function Studio() {
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [runId, setRunId] = useState<string | null>(null);
   const [run, setRun] = useState<Run | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
   const [items, setItems] = useState<(ReviewItem & { removed: boolean })[]>([]);
   const [editing, setEditing] = useState<number | null>(null);
   const [title, setTitle] = useState("");
@@ -113,6 +116,7 @@ function Studio() {
   const offered = formats.find((f) => f.format === chosenFormat) ?? formats[0];
   const format = offered.format;
   const kind = draftKind(format);
+  const example = exampleOf(format);
 
   function pickFormat(f: OfferedFormat) {
     setChosenFormat(f.format);
@@ -304,7 +308,15 @@ function Studio() {
   }
 
   function update(index: number, patch: Partial<ReviewItem["q"]>) {
-    setItems((now) => now.map((it, k) => (k === index ? { ...it, q: { ...it.q, ...patch } } : it)));
+    setItems((now) => withEdit(now, index, patch));
+  }
+
+  async function removeText(places: number[]) {
+    const ok = await confirm({ title: say("Remove this text and its questions?"),
+      message: say("You can put each question back from the list."), confirmLabel: "Remove them", danger: true });
+    if (!ok) return;
+    setItems((now) => now.map((it, k) => (places.includes(k) ? { ...it, removed: true } : it)));
+    setEditing(null);
   }
 
   function setRemoved(index: number, removed: boolean) {
@@ -331,6 +343,24 @@ function Studio() {
   const unfinished = kept.map((i) => missing(i.q)).find((m) => m) ?? null;
   const lessonRun = run?.kind === "LESSON";
 
+  /** The text a run of questions is about, once, before the first of them; gone when all of them are removed. */
+  function textAt(index: number) {
+    const passage = items[index].q.payload.passage;
+    const places = sameText(items, index);
+    const left = places.filter((k) => !items[k].removed).length;
+    if (!passage?.text || places[0] !== index || left === 0) return null;
+    return (
+      <li className="review-text">
+        <PassageText passage={passage} />
+        <div className="row">
+          <span className="muted">{left === 1 ? say("For the next question") : say("For the next {n} questions", { n: left })}</span>
+          <span className="spacer" />
+          {left > 1 && <button className="btn btn-light" onClick={() => removeText(places)}>{say("Remove text and questions")}</button>}
+        </div>
+      </li>
+    );
+  }
+
   const typesOnShow = format === "QUIZ" || format === "LESSON";
   const typePick = (
     <fieldset className="type-pick">
@@ -353,6 +383,7 @@ function Studio() {
 
   return (
     <div className="stack">
+      {confirmDialog}
       <PageHeader title={say("AI Studio")} description={<>{say("Pick what you need, tell it the topic, and review the draft. Every question is checked twice before you see it, and nothing is published until you approve it.")}</>} />
       {status && off && <AiOffNotice status={status} id={id + "-off"} />}
       {status?.notice && !off && <div className="alert alert-warning">{say.known(status.notice)}</div>}
@@ -445,7 +476,7 @@ function Studio() {
             </>
           )}
         </div>
-        {(subject === "Math" || subject === "Science") && (
+        {getsSolutions(format, subject) && (
           <p className="hint" style={{ margin: 0 }}>
             {say("{subject} questions that need working out get a worked solution too. Students see it only after they answer.", { subject: say.known(subject) })}</p>
         )}
@@ -479,7 +510,7 @@ function Studio() {
         <section className="card stack" aria-labelledby={id + "-example"}>
           <h2 id={id + "-example"}>{say("What you will get")}</h2>
           <p className="muted">{say("An example. Yours will be about your topic.")}</p>
-          <div className="draft" lang="en"><DraftFace q={exampleOf(format)} /></div>
+          <div className="draft" lang="en">{example.payload.passage && <PassageText passage={example.payload.passage} />}<DraftFace q={example} /></div>
         </section>
       )}
       <div className="stack" aria-live="polite">
@@ -518,7 +549,9 @@ function Studio() {
 
           <ol className="review-list">
             {items.map((it, index) => (
-              <li key={(it.position ?? "copy") + "-" + index} className={"draft" + (it.removed ? " removed" : "")}>
+              <Fragment key={(it.position ?? "copy") + "-" + index}>
+              {textAt(index)}
+              <li className={"draft" + (it.removed ? " removed" : "")}>
                 {it.removed ? (
                   <div className="row">
                     <span className="muted">{say("Removed:")}{" "}{it.q.type === "SLIDE" ? it.q.payload.title : it.q.text}</span>
@@ -540,6 +573,7 @@ function Studio() {
                   <ReviewCard item={it} onEdit={() => setEditing(index)} onRemove={() => setRemoved(index, true)} />
                 )}
               </li>
+              </Fragment>
             ))}
           </ol>
 
@@ -549,6 +583,7 @@ function Studio() {
               <ul>
                 {dropped.map((d) => (
                   <li key={d.position} style={{ margin: "8px 0" }}>
+                    {d.question.payload?.passage?.title && <><bdi>{d.question.payload.passage.title}</bdi><br /></>}
                     <strong><bdi>{d.question.text}</bdi></strong>
                     <br />
                     <span className="muted">{say.known(d.detail)}</span>
@@ -614,6 +649,15 @@ function ReviewCard({ item, onEdit, onRemove }: { item: ReviewItem; onEdit: () =
         <button className="btn btn-light" onClick={onRemove}>{say("Remove")}</button>
       </div>
       <DraftFace q={q} />
+    </div>
+  );
+}
+
+function PassageText({ passage }: { passage: Passage }) {
+  return (
+    <div>
+      {passage.title && <strong><bdi>{passage.title}</bdi></strong>}
+      <p className="passage-text"><bdi>{passage.text}</bdi></p>
     </div>
   );
 }

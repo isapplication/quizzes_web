@@ -6,7 +6,8 @@
 import { DEFAULT_TYPES, WRITABLE } from "./aiStudio";
 import { type EditorQuestion, fromServer, type QType } from "./questionTypes";
 
-export type FormatId = "QUIZ" | "LESSON" | "VOCABULARY" | "EXIT_TICKET" | "READINESS" | "TRUE_FALSE" | "DRILL";
+export type FormatId = "QUIZ" | "LESSON" | "VOCABULARY" | "EXIT_TICKET" | "READINESS" | "TRUE_FALSE" | "DRILL"
+  | "SPOT_ERROR" | "SCENARIO" | "CHECK_WORK";
 export type LevelId = "EASIER" | "ON_GRADE" | "HARDER";
 
 /** A format as the API offers it. */
@@ -60,7 +61,27 @@ export const FORMAT_WORDS: Record<FormatId, FormatWords> = {
     group: "Practise", name: "Practice drill", line: "One skill, many short questions, from easy to hard.",
     how: ["Name one skill.", "Questions start easy and get harder.", "Best as homework, or at students' own pace."],
   },
+  SPOT_ERROR: {
+    group: "Practise", name: "Spot the error", line: "Finished work with one mistake. Students find it.",
+    how: ["Students read the work step by step.", "They choose the step that went wrong.", "The reason shows how to put it right."],
+  },
+  SCENARIO: {
+    group: "Practise", name: "Scenario", line: "A real-life situation, then questions that use it.",
+    how: ["Students read a short situation.", "Two or three questions use it.", "The text stays on screen while they answer."],
+  },
+  CHECK_WORK: {
+    group: "Practise", name: "Check the work", line: "A made-up student's answer. The class judges it and gives advice.",
+    how: ["Students read an answer from \"a student\". No name is used.", "They decide if it is right.", "Then they choose the best advice."],
+  },
 };
+
+/** The formats whose questions are explained by their explanation alone, in any subject (the API's hasSolutions). */
+const WITHOUT_SOLUTIONS: FormatId[] = ["SPOT_ERROR", "SCENARIO", "CHECK_WORK"];
+
+/** Whether a question that needs working out gets a worked solution too. */
+export function getsSolutions(format: FormatId, subject: string): boolean {
+  return (subject === "Math" || subject === "Science") && !WITHOUT_SOLUTIONS.includes(format);
+}
 
 export const FORMAT_GROUPS = ["Teach", "Check", "Practise"] as const;
 
@@ -100,4 +121,16 @@ const EXAMPLES: Record<FormatId, Record<string, unknown>> = {
   TRUE_FALSE: { type: "TRUE_FALSE", text: "1/2 + 1/4 = 2/6", choices: ["True", "False"], correctIndexes: [1],
     explanation: "The tops and bottoms were added. 2/4 + 1/4 = 3/4." },
   DRILL: { type: "TYPE_ANSWER", text: "1/5 + 2/5 = ?", payload: { accept: ["3/5"] }, explanation: "Same bottom number: add the tops." },
+  SPOT_ERROR: { type: "QUIZ", text: "Which step has the mistake?", choices: ["Step 1", "Step 2", "Step 3"], correctIndexes: [1],
+    explanation: "1/4 is 3/12, not 4/12. The answer is 11/12.",
+    payload: { passage: { title: "Work on 2/3 + 1/4",
+      text: "Step 1: A common denominator is 12.\nStep 2: 2/3 = 8/12 and 1/4 = 4/12.\nStep 3: 8/12 + 4/12 = 12/12 = 1." } } },
+  SCENARIO: { type: "QUIZ", text: "How much do the flour and dates weigh together?", choices: ["1¼ kg", "4/6 kg", "1 kg", "1¾ kg"],
+    correctIndexes: [0], explanation: "3/4 + 2/4 = 5/4 = 1¼.",
+    payload: { passage: { title: "Baking for the class",
+      text: "Mariam is making date biscuits in Riyadh. She uses 3/4 kg of flour and 1/2 kg of dates. Her tin holds 1½ kg." } } },
+  CHECK_WORK: { type: "TRUE_FALSE", text: "The student's answer is right.", choices: ["True", "False"], correctIndexes: [1],
+    explanation: "3/4 − 2/4 = 1/4.",
+    payload: { passage: { title: "A student's answer to 3/4 − 1/2",
+      text: "\"3 − 1 = 2 and 4 − 2 = 2, so the answer is 2/2, which is 1.\"" } } },
 };

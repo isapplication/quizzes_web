@@ -76,8 +76,14 @@ export function AiRunDialog({ runId, path, onClose }: { runId: string; path: str
               <summary>{say("Drafts ({n})", { n: detail.drafts.length })}</summary>
               {detail.drafts.length === 0 && <p className="muted">{say("No drafts were stored.")}</p>}
               <ol className="ai-drafts">
-                {detail.drafts.map((d) => (
+                {detail.drafts.map((d, n) => (
                   <li key={d.position}>
+                    {d.draft.passage && d.draft.passage.text !== detail.drafts[n - 1]?.draft.passage?.text && (
+                      <div className="review-text">
+                        {d.draft.passage.title && <strong><bdi>{d.draft.passage.title}</bdi></strong>}
+                        <p className="passage-text"><bdi>{d.draft.passage.text}</bdi></p>
+                      </div>
+                    )}
                     <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "baseline" }}>
                       <strong style={{ overflowWrap: "anywhere" }}>{d.draft.question}</strong>
                       <span className={d.outcome === "DROPPED" || d.checkStatus !== "PASSED" ? "chip chip-danger"

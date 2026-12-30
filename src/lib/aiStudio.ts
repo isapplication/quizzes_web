@@ -4,6 +4,7 @@
  * the page sends, and the cost estimate in words.
  */
 import type { FormatId, LevelId } from "./aiFormats";
+import { partsOf } from "./questionParts";
 import { fromServer, type EditorQuestion, type QType, toServer } from "./questionTypes";
 
 export type SourceKind = "TOPIC" | "TEXT" | "WIKIPEDIA" | "PDF" | "PHOTOS";
@@ -240,4 +241,29 @@ export function explanationsNotice(filled: number, p: ExplanationsProposed): str
     : "";
   const sample = p.mode === "SAMPLE" ? " These are sample explanations because no AI key is set for your school." : "";
   return base + " Read each one before you publish: they are saved as a draft, and you can change any of them." + more + sample;
+}
+
+/** The places in the review of every question about the same text as the one at {@code index}; just that one when none is. */
+export function sameText(items: ReviewItem[], index: number): number[] {
+  const place = partsOf(items.map((i) => i.q.payload.passage))[index];
+  if (!place) return [index];
+  return Array.from({ length: place.of }, (_, k) => index - (place.part - 1) + k);
+}
+
+/**
+ * The review after an edit to one question. Its text changes in every question about the same text, wherever it is in the
+ * list. A shared text that was emptied stays shared, so what the teacher types next goes to all of them too.
+ */
+export function withEdit<T extends ReviewItem>(items: T[], index: number, patch: Partial<EditorQuestion>): T[] {
+  const before = items[index].q.payload.passage;
+  const edited = patch.payload && !patch.type ? patch.payload.passage ?? null : before;
+  const isShared = (it: T) => it.q.payload.passage?.title === before?.title && it.q.payload.passage?.text === before?.text;
+  if (!before || edited === before || items.filter(isShared).length < 2) {
+    return items.map((it, k) => (k === index ? { ...it, q: { ...it.q, ...patch } } : it));
+  }
+  const passage = edited ?? { title: "", text: "" };
+  return items.map((it, k) => {
+    const q = k === index ? { ...it.q, ...patch } : it.q;
+    return isShared(it) ? { ...it, q: { ...q, payload: { ...q.payload, passage } } } : it;
+  });
 }
