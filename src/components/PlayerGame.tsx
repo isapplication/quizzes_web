@@ -458,7 +458,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   // The text of the last free-text answer sent, for the message handler.
   const sentText = useRef("");
   const band = lookBand(lookGrade);
-  const skin = useGameSkin(compact ? null : pin);
+  const skin = useGameSkin(pin);
   const words = lookWords(band, say);
   const { sound: playSound, buzz, muted, toggle } = useGameSound(band);
   // The class simulator shows many players on one screen: they stay silent.

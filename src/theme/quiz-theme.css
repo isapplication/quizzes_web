@@ -31,7 +31,7 @@
 .quiz-theme-screen .is-phone-look { font-size: 9cqi; padding: 8cqi; }
 .quiz-theme-screen .gl-title { font-size: 1.7em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-block: 0.1em; }
 .quiz-theme-screen .gl-card { padding: 0.8em 1em; text-align: center; font-weight: 700; }
-.quiz-theme-screen .gl-tiles { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; padding: 0; font-size: inherit; grid-auto-rows: auto; }
+.quiz-theme-screen .gl .gl-tiles { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; padding: 0; font-size: inherit; grid-auto-rows: auto; }
 .quiz-theme-screen .gl-tile { min-block-size: 2.6em; justify-content: center; padding: 0.4em; }
 
 /* Another quiz's theme, to use again. */
