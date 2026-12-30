@@ -57,6 +57,14 @@ export interface WordListDetail {
   classes: ListClass[];
 }
 
+/** What a class knows of a list; the three counts of a word add up to the class. */
+export interface ClassProgress {
+  classCode: string;
+  className: string;
+  words: { wordId: string; word: string; meaning: string; known: number; learning: number; notMet: number; missed: number }[];
+  students: { userId: string; name: string; known: number; learning: number; lastPractised: string | null }[];
+}
+
 /** The limits the server holds (WordLists.java). */
 export const MAX_WORDS = 200;
 export const MAX_WORD = 60;

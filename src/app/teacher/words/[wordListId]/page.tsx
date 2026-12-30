@@ -6,6 +6,7 @@ import { type KeyboardEvent, Suspense, useCallback, useEffect, useRef, useState 
 import { AppFrame } from "@/components/AppFrame";
 import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { ListClasses } from "@/components/words/ListClasses";
+import { ListProgress } from "@/components/words/ListProgress";
 import { WordsEditor } from "@/components/words/WordsEditor";
 import { api, ApiError } from "@/lib/api";
 import { useSay } from "@/lib/say";
@@ -14,9 +15,10 @@ import { languageName, WORD_LISTS, type WordListDetail } from "@/lib/wordLists";
 const TABS = [
   { id: "words", label: "Words" },
   { id: "classes", label: "Classes" },
+  { id: "progress", label: "Progress" },
 ] as const;
 
-/** One word list: its words and its classes. */
+/** One word list: its words, its classes and what they know of it. */
 export default function WordListRoute() {
   return (
     <AppFrame>
@@ -75,6 +77,7 @@ function WordListPage() {
             {list.canEdit ? <WordsEditor list={list} onSaved={setList} /> : <WordsToRead list={list} />}
           </div>
           {tab === "classes" && <div id="panel-classes" role="tabpanel" aria-labelledby="tab-classes"><ListClasses list={list} onSaved={setList} /></div>}
+          {tab === "progress" && <div id="panel-progress" role="tabpanel" aria-labelledby="tab-progress"><ListProgress list={list} /></div>}
         </>
       )}
     </div>
