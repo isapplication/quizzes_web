@@ -140,7 +140,7 @@ function Quiz() {
                 {" "}{say("· AI Studio ({aiModel}, prompt {aiPromptVersion})", { aiModel: view.aiModel ?? "", aiPromptVersion: view.aiPromptVersion ?? "" })}</>
             )}
             {view.sourceUrl && <> · {say.parts("From {site}", { site: <PageLink address={view.sourceUrl} /> })}</>}
-             · {say("version {n}", { n: view.versionNo })}
+            {" "}· {say("version {n}", { n: view.versionNo })}
           </span>
         </span>
       } action={
