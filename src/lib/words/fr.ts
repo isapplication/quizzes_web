@@ -1426,4 +1426,5 @@ export const words = {
   "Let's build our town!": "Construisons notre ville !",
   "Our town is growing!": "Notre ville grandit !",
   "Our whole town is built!": "Toute notre ville est construite !",
+  "Actions available": "Actions disponibles",
 };

@@ -5,6 +5,7 @@ import { FloatingSelect } from "@/components/ui/FloatingField";
 import { Suspense, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { LibraryQuizCard } from "@/components/LibraryCards";
+import { QuizArrangementProvider } from "@/components/QuizArrangement";
 import { StandardFilter } from "@/components/StandardFilter";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel, SUBJECTS } from "@/lib/content";
@@ -21,7 +22,7 @@ export default function LibraryRoute() {
   return (
     <AppFrame>
       <Suspense>
-        <Library />
+        <QuizArrangementProvider><Library /></QuizArrangementProvider>
       </Suspense>
     </AppFrame>
   );

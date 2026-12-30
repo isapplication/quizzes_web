@@ -1423,4 +1423,5 @@ export const words: Record<keyof typeof french, string> = {
   "Let's build our town!": "هيا نبني بلدتنا!",
   "Our town is growing!": "بلدتنا تكبر!",
   "Our whole town is built!": "اكتمل بناء بلدتنا كلها!",
+  "Actions available": "إجراءات متاحة",
 };

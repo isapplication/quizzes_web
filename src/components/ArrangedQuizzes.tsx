@@ -1,0 +1,340 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Copy, Folder as FolderIcon, FolderInput, FolderPlus, Pencil, Star, Trash2 } from "lucide-react";
+import { LibraryQuizCard } from "@/components/LibraryCards";
+import { ArrangeMenuItems, FolderNameDialog, useQuizArrangement } from "@/components/QuizArrangement";
+import { ColleagueQuizCard, OwnQuizCard } from "@/components/QuizCards";
+import { QuizTrash } from "@/components/QuizTrash";
+import { StandardFilter } from "@/components/StandardFilter";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { MoreMenu } from "@/components/ui/MoreMenu";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
+import { toast } from "@/components/ui/Toast";
+import { api, ApiError } from "@/lib/api";
+import { gradeLabel, type QuizSummary } from "@/lib/content";
+import {
+  chosenFrom, countByFolder, EVERY_SHOW, FAVOURITE_MARK, type Folder, isOnShelf, matches, type Shelf, shelfAddress, shelfOf, type ShelfQuiz, shelfQuizzes,
+  type Show, SHOW_LABEL,
+} from "@/lib/quizFolders";
+import { useSay } from "@/lib/say";
+import { useReturnToPage } from "@/lib/useReturnToPage";
+
+const QUIZZES = "/api/v1/content/quizzes/";
+/** Cards drawn at first and with each "Show more": a teacher with 1,000 quizzes still gets a quick page. */
+const CARDS_AT_ONCE = 60;
+
+/**
+ * "My quizzes" with folders, favourites and a trash. The arrangement is the teacher's own and kept on the server, so
+ * every device shows the same; the list loads again when they come back to the page. {@code whenNone}: shown to a
+ * teacher who has no quiz yet.
+ */
+export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
+  const say = useSay();
+  const router = useRouter();
+  const arranged = useQuizArrangement();
+  const { show, folderId } = shelfOf(useSearchParams());
+  const [mine, setMine] = useState<QuizSummary[] | null>(null);
+  const [shared, setShared] = useState<QuizSummary[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [words, setWords] = useState("");
+  const [grade, setGrade] = useState("");
+  const [standard, setStandard] = useState("");
+  const [withStandard, setWithStandard] = useState<Set<string> | null>(null);
+  const [drawn, setDrawn] = useState(CARDS_AT_ONCE);
+  /** The ids picked in "Select"; null when not selecting. */
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const [naming, setNaming] = useState<"new" | "rename" | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  const reloadArrangement = arranged?.reload;
+  const loadQuizzes = useCallback(async () => {
+    try {
+      const [own, fromColleagues] = await Promise.all([api<QuizSummary[]>(QUIZZES + "mine"), api<QuizSummary[]>(QUIZZES + "shared")]);
+      setMine(own);
+      setShared(fromColleagues);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not load your quizzes.");
+    }
+  }, []);
+  const reload = useCallback(() => Promise.all([loadQuizzes(), reloadArrangement?.()]), [loadQuizzes, reloadArrangement]);
+  useEffect(() => { void loadQuizzes(); }, [loadQuizzes]);
+  useReturnToPage(reload);
+
+  useEffect(() => {
+    if (!standard) {
+      setWithStandard(null);
+      return;
+    }
+    let current = true;
+    api<QuizSummary[]>(QUIZZES + "mine?standard=" + encodeURIComponent(standard))
+      .then((found) => { if (current) setWithStandard(new Set(found.map((q) => q.quizId))); })
+      .catch((e: unknown) => { if (current) setError(e instanceof ApiError ? e.message : "IS Quiz could not load your quizzes."); });
+    return () => { current = false; };
+  }, [standard]);
+
+  // Another list starts from its top, with nothing picked.
+  useEffect(() => { setDrawn(CARDS_AT_ONCE); setPicked(null); }, [show, folderId]);
+
+  const arrangement = arranged?.arrangement ?? null;
+  const quizzes = useMemo(() => (mine && arrangement ? shelfQuizzes(mine, shared, arrangement) : []), [mine, shared, arrangement]);
+  const folderCounts = useMemo(() => countByFolder(quizzes), [quizzes]);
+  const onShelf = useMemo(() => quizzes.filter((q) => isOnShelf(q, { show, folderId })), [quizzes, show, folderId]);
+  const shown = useMemo(() => onShelf.filter((q) => matches(q, { words, grade, withStandard })), [onShelf, words, grade, withStandard]);
+
+  const problem = error ?? arranged?.error ?? null;
+  if (!mine || !arrangement) {
+    return problem ? <ErrorState message={problem} onRetry={reload} /> : <LoadingState label={say("Loading your quizzes")} />;
+  }
+
+  const folder = arrangement.folders.find((f) => f.folderId === folderId) ?? null;
+  const grades = [...new Set(onShelf.map((q) => q.grade))].sort((a, b) => a - b);
+  const pickedQuizzes = picked ? shown.filter((q) => picked.has(q.id)) : [];
+  const open = (shelf: Shelf) => router.push(shelfAddress(shelf), { scroll: false });
+
+  /** A quiz that leaves the list takes its focused button with it, so focus goes to the list's heading first. */
+  function announceFromHeading(tell: () => void) {
+    heading.current?.focus();
+    setTimeout(tell, 100);
+  }
+
+  async function duplicate(quizId: string) {
+    setBusy(quizId);
+    try {
+      const copy = await api<{ quizId: string }>(QUIZZES + quizId + "/duplicate", { method: "POST" });
+      router.push("/teacher/quiz/" + copy.quizId + "/edit");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not copy the quiz.");
+      setBusy(null);
+    }
+  }
+
+  async function restore(quizId: string) {
+    let reason: string | null = null;
+    try {
+      await api(QUIZZES + quizId + "/restore", { method: "POST" });
+    } catch (e) {
+      reason = e instanceof ApiError ? e.message : "IS Quiz could not restore the quiz.";
+    }
+    await reload();
+    if (reason) setError(reason);
+  }
+
+  async function moveToTrash(q: ShelfQuiz) {
+    setBusy(q.id);
+    let reason: string | null = null;
+    try {
+      await api(QUIZZES + q.id, { method: "DELETE" });
+    } catch (e) {
+      reason = e instanceof ApiError ? e.message : "IS Quiz could not delete the quiz.";
+    }
+    await reload();
+    setBusy(null);
+    if (reason) setError(reason);
+    else announceFromHeading(() => toast(say("\"{title}\" was deleted. It stays in the trash for 30 days.", { title: q.title }),
+      { label: say("Undo"), onClick: () => restore(q.id) }));
+  }
+
+  async function deleteFolder(gone: Folder) {
+    const sure = await confirm({
+      title: say("Delete the folder \"{folder}\"?", { folder: gone.name }), message: say("Its quizzes stay, outside any folder."),
+      confirmLabel: say("Delete the folder"),
+    });
+    if (!sure) return;
+    try {
+      await api("/api/v1/content/folders/" + gone.folderId, { method: "DELETE" });
+      open({ show: "all", folderId: null });
+      await reloadArrangement?.();
+      announceFromHeading(() => toast(say("The folder \"{folder}\" was deleted.", { folder: gone.name })));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not delete the folder.");
+    }
+  }
+
+  function pick(id: string) {
+    setPicked((ids) => {
+      const next = new Set(ids);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  function card(q: ShelfQuiz) {
+    const labels = q.favourite ? [FAVOURITE_MARK] : [];
+    const arrange = <ArrangeMenuItems chosen={chosenFrom([q])} favourite={q.favourite} folderId={q.folderId} />;
+    if (q.from === "library") return <LibraryQuizCard quiz={q.quiz} showGrade />;
+    const copy = (label: "Duplicate" | "Use a copy", className?: string) => (
+      <button type="button" className={className} disabled={busy === q.id} onClick={() => duplicate(q.id)}><Copy aria-hidden="true" />{say(label)}</button>
+    );
+    if (q.from === "colleague") {
+      return <ColleagueQuizCard quiz={q.quiz} labels={["Shared", ...labels]} actions={
+        <>{copy("Use a copy", "btn btn-light btn-sm")}<MoreMenu label={say("More for {title}", { title: q.title })}>{arrange}</MoreMenu></>} />;
+    }
+    return <OwnQuizCard quiz={q.quiz} editable={q.quiz.source !== "BANK"} labels={labels} menu={
+      <>
+        {copy("Duplicate")}
+        {arrange}
+        {q.quiz.source !== "BANK" && (
+          <>
+            <hr />
+            <button type="button" className="danger" disabled={busy === q.id} onClick={() => moveToTrash(q)}><Trash2 aria-hidden="true" />{say("Delete")}</button>
+          </>
+        )}
+      </>} />;
+  }
+
+  return (
+    <div className="quiz-shelves stack">
+      {problem && <ErrorState message={problem} />}
+      <nav className="shelf-filters" aria-label={say("Show")}>
+        {EVERY_SHOW.map((s) => (
+          <Link key={s} href={shelfAddress({ show: s, folderId })} scroll={false} prefetch={false} aria-current={s === show ? "page" : undefined}>
+            {say.known(SHOW_LABEL[s])}</Link>
+        ))}
+      </nav>
+      {show === "trash" ? (
+        <>
+          <h2 ref={heading} tabIndex={-1}>{say("Trash")}</h2>
+          <QuizTrash onRestored={reload} />
+        </>
+      ) : (
+        <div className="shelf-columns">
+          <Folders folders={arrangement.folders} counts={folderCounts} show={show} folderId={folder?.folderId ?? null}
+                   onOpen={(id) => open({ show, folderId: id })} onNew={() => setNaming("new")} />
+          <section className="stack shelf-list" aria-labelledby="shelf-heading">
+            <div className="row shelf-head">
+              <h2 id="shelf-heading" ref={heading} tabIndex={-1}>
+                <bdi>{folder ? folder.name : show === "all" ? say("All my quizzes") : say.known(SHOW_LABEL[show])}</bdi>
+                {folder && show !== "all" && <> · {say.known(SHOW_LABEL[show])}</>}{" "}
+                <span className="muted">({shown.length})</span>
+              </h2>
+              {folder && (
+                <MoreMenu label={say("More for the folder {folder}", { folder: folder.name })}>
+                  <button type="button" onClick={() => setNaming("rename")}><Pencil aria-hidden="true" />{say("Rename")}</button>
+                  <button type="button" className="danger" onClick={() => deleteFolder(folder)}><Trash2 aria-hidden="true" />{say("Delete the folder")}</button>
+                </MoreMenu>
+              )}
+              {onShelf.length > 0 && (
+                <button type="button" className="btn btn-light" aria-pressed={picked !== null}
+                        onClick={() => setPicked(picked ? null : new Set())}>{say("Select several")}</button>
+              )}
+            </div>
+            {folderId && !folder && (
+              <div className="alert alert-warning">
+                {say("This folder was deleted, maybe on another device.")}{" "}
+                <Link href={shelfAddress({ show, folderId: null })}>{say("Show all my quizzes")}</Link>
+              </div>
+            )}
+            {onShelf.length > 0 && (
+              <div className="row shelf-search">
+                <input type="search" aria-label={say("Search your quizzes")} placeholder={say("Search your quizzes")} value={words}
+                       onChange={(e) => setWords(e.target.value)} />
+                <select aria-label={say("Grade")} value={grade} onChange={(e) => setGrade(e.target.value)}>
+                  <option value="">{say("All grades")}</option>
+                  {grades.map((g) => <option key={g} value={g}>{say.known(gradeLabel(g, say))}</option>)}
+                </select>
+                {show !== "shared" && <StandardFilter id="my-standard" value={standard} onCommit={setStandard} />}
+              </div>
+            )}
+            {withStandard && onShelf.some((q) => q.from !== "mine") && <p className="muted">{say("Only your own quizzes can be found by standard.")}</p>}
+            {picked && (
+              <div className="shelf-picked card" role="group" aria-label={say("Selected quizzes")}>
+                <span role="status">{say("{n} selected", { n: pickedQuizzes.length })}</span>
+                <button type="button" className="btn btn-light" onClick={() => setPicked(new Set(shown.map((q) => q.id)))}>{say("Select all")}</button>
+                <button type="button" className="btn btn-primary" disabled={pickedQuizzes.length === 0}
+                        onClick={() => arranged?.askWhereToMove(chosenFrom(pickedQuizzes), folderId, () => setPicked(null))}>
+                  <FolderInput aria-hidden="true" />{say("Move to folder…")}</button>
+                <button type="button" className="btn btn-light" disabled={pickedQuizzes.length === 0}
+                        onClick={async () => { if (await arranged?.setFavourite(chosenFrom(pickedQuizzes), true)) setPicked(null); }}>
+                  <Star aria-hidden="true" />{say("Add to favourites")}</button>
+                <button type="button" className="btn btn-ghost" onClick={() => setPicked(null)}>{say("Cancel")}</button>
+              </div>
+            )}
+            {onShelf.length === 0
+              ? !(folderId && !folder) && <NothingHere show={show} inFolder={folder !== null} whenNone={whenNone} />
+              : shown.length === 0 && <p className="muted">{say("No quiz matches. Try another word or grade.")}</p>}
+            <div className="library-grid">
+              {shown.slice(0, drawn).map((q) => (
+                <div key={q.id} className={picked ? "shelf-card picking" : "shelf-card"}>
+                  {card(q)}
+                  {picked && (
+                    <label className="shelf-pick">
+                      <input type="checkbox" checked={picked.has(q.id)} onChange={() => pick(q.id)} />
+                      <span className="sr-only">{say("Select {title}", { title: q.title })}</span>
+                    </label>
+                  )}
+                </div>
+              ))}
+            </div>
+            {shown.length > drawn && (
+              <div className="row">
+                <button type="button" className="btn btn-light" onClick={() => setDrawn(drawn + CARDS_AT_ONCE)}>{say("Show more")}</button>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+      {naming && (
+        <FolderNameDialog folder={naming === "rename" && folder ? folder : undefined} onClose={() => setNaming(null)}
+                          onSaved={(id) => { if (naming === "new") open({ show: "all", folderId: id }); }} />
+      )}
+      {confirmDialog}
+    </div>
+  );
+}
+
+/** The teacher's folders: a list beside the quizzes, a row above them on a tablet, one picker on a phone. */
+function Folders({ folders, counts, show, folderId, onOpen, onNew }: {
+  folders: Folder[];
+  counts: Map<string, number>;
+  show: Show;
+  folderId: string | null;
+  onOpen: (folderId: string | null) => void;
+  onNew: () => void;
+}) {
+  const say = useSay();
+  const label = (f: Folder) => f.name + " (" + (counts.get(f.folderId) ?? 0) + ")";
+  return (
+    <div className="shelf-folders">
+      {folders.length > 0 && (
+        <>
+          <nav aria-label={say("Folders")}>
+            <Link href={shelfAddress({ show, folderId: null })} scroll={false} prefetch={false} aria-current={folderId === null ? "page" : undefined}>
+              {say("Every folder")}</Link>
+            {folders.map((f) => (
+              <Link key={f.folderId} href={shelfAddress({ show, folderId: f.folderId })} scroll={false} prefetch={false}
+                    aria-current={f.folderId === folderId ? "page" : undefined}>
+                <FolderIcon aria-hidden="true" /><bdi>{f.name}</bdi><span className="muted">{counts.get(f.folderId) ?? 0}</span></Link>
+            ))}
+          </nav>
+          <select aria-label={say("Folder")} value={folderId ?? ""} onChange={(e) => onOpen(e.target.value || null)}>
+            <option value="">{say("Every folder")}</option>
+            {folders.map((f) => <option key={f.folderId} value={f.folderId}>{label(f)}</option>)}
+          </select>
+        </>
+      )}
+      <button type="button" className="btn btn-light" onClick={onNew}><FolderPlus aria-hidden="true" />{say("New folder")}</button>
+      {folders.length === 0 && <p className="muted">{say("Folders keep quizzes together by topic, unit or class.")}</p>}
+    </div>
+  );
+}
+
+function NothingHere({ show, inFolder, whenNone }: { show: Show; inFolder: boolean; whenNone: ReactNode }) {
+  const say = useSay();
+  if (show === "favourites") {
+    return <EmptyState icon={Star} title={say("No favourites here yet")}>{say("Choose Add to favourites in a quiz's ⋯ menu, here or in the library.")}</EmptyState>;
+  }
+  if (show === "drafts") return <EmptyState icon={Pencil} title={say("No drafts here")}>{say("A quiz you have not published yet shows here.")}</EmptyState>;
+  if (show === "shared") {
+    return <EmptyState icon={Copy} title={say("Nothing shared with you here")}>{say("Quizzes your colleagues share with the school's staff show here.")}</EmptyState>;
+  }
+  if (inFolder) {
+    return <EmptyState icon={FolderIcon} title={say("This folder is empty")}>{say("Choose Move to folder in a quiz's ⋯ menu, or select several quizzes and move them together.")}</EmptyState>;
+  }
+  return whenNone;
+}

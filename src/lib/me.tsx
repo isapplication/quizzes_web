@@ -65,6 +65,8 @@ export interface Me {
   account: { email: string; verified: boolean; workspaces: number } | null;
   /** The server sends emails. False: they are only stored (Communication), so screens never say "we emailed". */
   mailOn: boolean;
+  /** Staff of a server that has folders, favourites and the trash switched on (missing from an older server). */
+  quizFolders?: boolean;
   /** The grades this person said they teach, from the workspace's grades; empty until they have chosen. */
   teachGrades: number[];
 }

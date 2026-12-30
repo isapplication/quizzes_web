@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { Copy, Eye, ListChecks, Play, Send } from "lucide-react";
 import { useRef, useState } from "react";
 import { HowItPlays } from "@/components/HowToPlay";
+import { ArrangeMenuItems, useQuizArrangement } from "@/components/QuizArrangement";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { SubjectCover } from "@/components/ui/SubjectCover";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
 import { HOW_TO_PLAY } from "@/lib/howToPlay";
+import { FAVOURITE_MARK } from "@/lib/quizFolders";
 import { useSay } from "@/lib/say";
 import { FORMAT_LABEL, LibraryCard, originLabel, partsLabel, REPORT_REASONS } from "@/lib/library";
 
@@ -51,7 +53,12 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
     }
   }
 
-  const labels = [quiz.format ? FORMAT_LABEL[quiz.format] : "Quiz", ...(showGrade ? [gradeLabel(quiz.grade, say)] : [])];
+  const arrangement = useQuizArrangement()?.arrangement;
+  const saved = arrangement?.saved.find((s) => s.libraryQuizId === quiz.libraryQuizId);
+  const arrange = <ArrangeMenuItems chosen={{ quizIds: [], libraryQuizIds: [quiz.libraryQuizId] }} favourite={saved?.favourite ?? false}
+                                    folderId={saved?.folderId ?? null} />;
+  const labels = [quiz.format ? FORMAT_LABEL[quiz.format] : "Quiz", ...(showGrade ? [gradeLabel(quiz.grade, say)] : []),
+    ...(saved?.favourite ? [FAVOURITE_MARK] : [])];
   return (
     <article className="library-card">
       <SubjectCover subject={quiz.subject} format={quiz.format} labels={labels} />
@@ -70,6 +77,7 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
           </Link>
           <Link className="btn btn-ghost btn-sm" href={"/library/" + quiz.libraryQuizId}>{say("Preview")}<span className="sr-only"> {quiz.title}</span>
           </Link>
+          {arrangement && <MoreMenu label={say("More for {title}", { title: quiz.title })}>{arrange}</MoreMenu>}
         </footer>
       ) : <footer>
         <button type="button" className="btn btn-primary btn-sm" onClick={() => host()} disabled={busy !== null}>
@@ -85,6 +93,7 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
             <Copy aria-hidden="true" />{busy === "copy" ? say("Copying…") : say("Edit a copy")}
           </button>
           <Link href={"/library/" + quiz.libraryQuizId + "#assign"}><Send aria-hidden="true" />{say("Assign as homework")}</Link>
+          {arrange}
         </MoreMenu>
         {error && <p className="library-card-error" role="alert">{say.known(error)}</p>}
       </footer>}

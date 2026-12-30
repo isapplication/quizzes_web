@@ -4,6 +4,8 @@ import Link from "next/link";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DeletedQuiz } from "@/components/QuizTrash";
+import { useMe } from "@/lib/me";
 import { applyExplanations, explanationsNotice, type ExplanationsProposed } from "@/lib/aiStudio";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
@@ -55,7 +57,9 @@ function Editor() {
   const [questions, setQuestions] = useState<EditorQuestion[]>([]);
   const [selected, setSelected] = useState(0);
   const [saveState, setSaveState] = useState<SaveState>("saved");
+  const me = useMe();
   const [error, setError] = useState<string | null>(null);
+  const [deleted, setDeleted] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [previewing, setPreviewing] = useState(false);
@@ -73,12 +77,16 @@ function Editor() {
     api<Editing>("/api/v1/content/quizzes/" + quizId + "/draft")
       .then((raw) => {
         const e = opened(raw);
+        setDeleted(false);
         setQuiz(e);
         setQuestions(e.questions);
         latest.current = { quiz: e, questions: e.questions };
       })
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not open this quiz."));
-  }, [quizId]);
+      .catch((e: unknown) => {
+        if (e instanceof ApiError && e.code === "archived" && me.quizFolders) setDeleted(true);
+        else setError(e instanceof ApiError ? e.message : "IS Quiz could not open this quiz.");
+      });
+  }, [quizId, me.quizFolders]);
 
   useEffect(() => { reload(); }, [reload]);
 
@@ -245,6 +253,7 @@ function Editor() {
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
+  if (deleted) return <DeletedQuiz quizId={quizId} onRestored={reload} />;
   if (error && !quiz) return <div className="alert alert-danger">{say.known(error)}</div>;
   if (!quiz) return <LoadingState label={say("Opening the quiz")} />;
   const q = questions[selected];

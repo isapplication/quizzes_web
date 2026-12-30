@@ -17,6 +17,9 @@ import { isoDay } from "@/lib/reports";
 import { StudentStandardsList } from "@/components/MasteryViews";
 import { MyCourses, TeacherCourses } from "@/components/Courses";
 import { LearnPath } from "@/components/LearnPath";
+import { ArrangedQuizzes } from "@/components/ArrangedQuizzes";
+import { QuizArrangementProvider } from "@/components/QuizArrangement";
+import { ColleagueQuizCard, OwnQuizCard } from "@/components/QuizCards";
 import { AvatarRequests } from "@/components/AvatarRequests";
 import { MyAvatar } from "@/components/MyAvatar";
 import { MyPrizes } from "@/components/Prizes";
@@ -65,7 +68,7 @@ export default function HomePage() {
 function Home() {
   const me = useMe();
   if (me.platformTeam && !isStaff(me)) return <PlatformHome />;
-  return isStaff(me) ? <TeacherHome /> : <StudentHome />;
+  return isStaff(me) ? <QuizArrangementProvider><TeacherHome /></QuizArrangementProvider> : <StudentHome />;
 }
 
 function PlatformHome() {
@@ -156,8 +159,7 @@ function TeacherHome() {
       {tab === "quizzes" && (
         <>
           <WeakQuestionsWidget />
-          <MyQuizzes />
-          <SharedByColleagues />
+          {me.quizFolders ? <ArrangedQuizzes whenNone={<NoQuizzesYet />} /> : <><MyQuizzes /><SharedByColleagues /></>}
         </>
       )}
       {tab === "games" && <Games />}
@@ -313,6 +315,19 @@ function Checklist() {
   );
 }
 
+function NoQuizzesYet() {
+  const say = useSay();
+  return (
+    <EmptyState icon={BookOpen} title={say("No quizzes yet")} action={
+      <div className="row" style={{ gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+        <Link className="btn btn-primary" href="/teacher/quiz/new">{say("Create a quiz")}</Link>
+        <Link className="btn btn-light" href="/library">{say("Browse the library")}</Link>
+        <Link className="btn btn-light" href="/teacher/studio">{say("Draft one with AI")}</Link>
+      </div>
+    }>{say("Write your own, pick a ready one, or let AI draft one for you.")}</EmptyState>
+  );
+}
+
 function MyQuizzes() {
   const say = useSay();
   const me = useMe();
@@ -376,17 +391,7 @@ function MyQuizzes() {
   }
 
   if (!quizzes) return error ? <div className="alert alert-danger">{say.known(error)}</div> : <LoadingState label={say("Loading your quizzes")} />;
-  if (quizzes.length === 0 && !standard) {
-    return (
-      <EmptyState icon={BookOpen} title={say("No quizzes yet")} action={
-        <div className="row" style={{ gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
-          <Link className="btn btn-primary" href="/teacher/quiz/new">{say("Create a quiz")}</Link>
-          <Link className="btn btn-light" href="/library">{say("Browse the library")}</Link>
-          <Link className="btn btn-light" href="/teacher/studio">{say("Draft one with AI")}</Link>
-        </div>
-      }>{say("Write your own, pick a ready one, or let AI draft one for you.")}</EmptyState>
-    );
-  }
+  if (quizzes.length === 0 && !standard) return <NoQuizzesYet />;
   const grades = [...new Set(quizzes.map((q) => q.grade))].sort((a, b) => a - b);
 
   return (
@@ -404,42 +409,22 @@ function MyQuizzes() {
       {shown.length === 0 && <p className="muted">{say("No quiz matches. Try another word or grade.")}</p>}
       <div className="library-grid">
         {shown.map((q) => {
-          const published = !!q.versionId;
           const editable = q.source !== "BANK" && (q.ownerUserId === me.userId || isSchoolAdmin(me));
-          const href = "/teacher/quiz/" + q.quizId + (published ? "" : "/edit");
           return (
-            <article key={q.quizId} className="library-card">
-              <SubjectCover subject={q.subject} labels={[gradeLabel(q.grade, say), ...(published ? [] : ["Draft"]), ...(q.pinned ? ["Pinned"] : [])]} />
-              <div className="library-card-body">
-                <h3><Link className="card-link" href={href}>{q.title}</Link></h3>
-                <p className="muted">{say("{subject} · updated {updatedAt}", { subject: say.known(q.subject), updatedAt: new Date(q.updatedAt).toLocaleDateString(pageTag()) })}</p>
-                <p className="library-card-facts">
-                  <span><ListChecks aria-hidden="true" />{say("{questionCount} questions", { questionCount: q.questionCount })}</span>
-                  {q.source === "AI" && <span><Sparkles aria-hidden="true" />{say("AI Studio")}</span>}
-                </p>
-              </div>
-              <footer>
-                {published
-                  ? <Link className="btn btn-primary btn-sm" href={"/teacher/quiz/" + q.quizId}><Play aria-hidden="true" />{say("Host")}<span className="sr-only"> {q.title}</span></Link>
-                  : <Link className="btn btn-primary btn-sm" href={"/teacher/quiz/" + q.quizId + "/edit"}>{say("Finish and publish")}<span className="sr-only"> {q.title}</span></Link>}
-                <MoreMenu label={say("More for {title}", { title: q.title })}>
-                  {editable && published && <Link href={"/teacher/quiz/" + q.quizId + "/edit"}><Pencil aria-hidden="true" />{say("Edit")}</Link>}
-                  <button type="button" disabled={busy === q.quizId} onClick={() => duplicate(q)}><Copy aria-hidden="true" />{say("Duplicate")}</button>
-                  {editable && (
+            <OwnQuizCard key={q.quizId} quiz={q} editable={editable} labels={q.pinned ? ["Pinned"] : []} menu={
+              <>
+                <button type="button" disabled={busy === q.quizId} onClick={() => duplicate(q)}><Copy aria-hidden="true" />{say("Duplicate")}</button>
+                {editable && (
+                  <>
                     <button type="button" disabled={busy === q.quizId} onClick={() => togglePin(q)}>
                       {q.pinned ? <><PinOff aria-hidden="true" />{say("Unpin")}</> : <><Pin aria-hidden="true" />{say("Pin to top")}</>}
                     </button>
-                  )}
-                  {editable && (
-                    <>
-                      <hr />
-                      <button type="button" className="danger" disabled={busy === q.quizId} onClick={() => remove(q)}>
-                        <Trash2 aria-hidden="true" />{say("Delete…")}</button>
-                    </>
-                  )}
-                </MoreMenu>
-              </footer>
-            </article>
+                    <hr />
+                    <button type="button" className="danger" disabled={busy === q.quizId} onClick={() => remove(q)}>
+                      <Trash2 aria-hidden="true" />{say("Delete…")}</button>
+                  </>
+                )}
+              </>} />
           );
         })}
       </div>
@@ -508,17 +493,9 @@ function SharedByColleagues() {
       <h2>{say("Shared by your school's staff")}</h2>
       <div className="library-grid">
         {quizzes.map((q) => (
-          <article key={q.quizId} className="library-card">
-            <SubjectCover subject={q.subject} labels={[gradeLabel(q.grade, say)]} />
-            <div className="library-card-body">
-              <h3><Link className="card-link" href={"/teacher/quiz/" + q.quizId}>{q.title}</Link></h3>
-              <p className="muted">{say("{subject} · updated {updatedAt}", { subject: say.known(q.subject), updatedAt: new Date(q.updatedAt).toLocaleDateString(pageTag()) })}</p>
-            </div>
-            <footer>
-              <button type="button" className="btn btn-light btn-sm" disabled={busy === q.quizId} onClick={() => useCopy(q)}>
-                <Copy aria-hidden="true" />{say("Use a copy")}</button>
-            </footer>
-          </article>
+          <ColleagueQuizCard key={q.quizId} quiz={q} actions={
+            <button type="button" className="btn btn-light btn-sm" disabled={busy === q.quizId} onClick={() => useCopy(q)}>
+              <Copy aria-hidden="true" />{say("Use a copy")}</button>} />
         ))}
       </div>
     </section>

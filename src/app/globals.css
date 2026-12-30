@@ -899,6 +899,65 @@ input[type=email], input[type=tel], input[type=password], input[type=search] {
 .library-card-error { flex-basis: 100%; margin: 0; color: var(--danger-ink); font-size: var(--text-sm); }
 @media (prefers-reduced-motion: reduce) { .library-card:has(a.card-link:hover) { translate: none; } }
 
+/* "My quizzes" with folders (components/ArrangedQuizzes.tsx): folders in a row above, beside the quizzes once there is room. */
+.quiz-shelves { container-type: inline-size; }
+.quiz-shelves h2:focus:not(:focus-visible) { outline: none; }
+.shelf-filters, .shelf-folders, .shelf-folders nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.shelf-filters a, .shelf-folders nav a {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; padding: 0 var(--space-4); max-inline-size: 100%;
+  border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--surface); color: var(--text);
+  font-size: var(--text-sm); font-weight: 600; text-decoration: none;
+}
+.shelf-filters a[aria-current], .shelf-folders nav a[aria-current] { border-color: var(--pc); background: var(--pc-soft); color: var(--pc-ink); box-shadow: inset 0 0 0 1px var(--pc); }
+.shelf-folders nav { max-block-size: 160px; overflow-y: auto; padding: 2px; }
+.shelf-folders nav a > svg.lucide { width: 18px; height: 18px; flex: none; }
+.shelf-folders nav a > bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelf-folders > .btn, .shelf-list .btn { min-block-size: 44px; }
+.shelf-folders > select { display: none; min-block-size: 44px; min-inline-size: 0; flex: 1; }
+.shelf-folders > p { margin: 0; font-size: var(--text-sm); }
+.shelf-columns { display: grid; gap: var(--space-5); }
+.shelf-list { min-inline-size: 0; }
+.shelf-head h2 { flex: 1; min-inline-size: 0; margin: 0; overflow-wrap: anywhere; }
+.shelf-head, .shelf-search, .trash-head { gap: var(--space-2); flex-wrap: wrap; }
+.shelf-search { align-items: flex-end; }
+.shelf-search > input { flex: 1 1 220px; }
+.shelf-search :is(input, select), .quiz-shelves .more-menu :is(a, button) { min-block-size: 44px; }
+.shelf-list .btn-icon { min-inline-size: 44px; }
+.trash-head > p { flex: 1 1 260px; margin: 0; }
+@container (max-width: 520px) {
+  .shelf-folders > nav { display: none; }
+  .shelf-folders > select { display: block; }
+}
+@container (min-width: 860px) {
+  .shelf-columns { grid-template-columns: 220px minmax(0, 1fr); }
+  .shelf-folders { flex-direction: column; flex-wrap: nowrap; align-items: stretch; align-self: start; }
+  .shelf-folders nav { flex-direction: column; flex-wrap: nowrap; align-items: stretch; max-block-size: 70dvh; }
+  .shelf-folders nav a { flex: none; border-color: transparent; border-radius: var(--radius-sm); }
+  .shelf-folders nav a > .muted { margin-inline-start: auto; }
+}
+@media (hover: hover) { .shelf-filters a:not([aria-current]):hover, .shelf-folders nav a:not([aria-current]):hover { background: var(--surface-sunken); } }
+
+/* Selecting several: the whole card is the checkbox's label. */
+.shelf-card { position: relative; display: grid; }
+.shelf-pick { position: absolute; inset: 0; z-index: 2; display: flex; justify-content: flex-end; align-items: flex-start; padding: var(--space-3); border-radius: var(--radius-lg); cursor: pointer; }
+.shelf-pick > input { inline-size: 26px; block-size: 26px; accent-color: var(--pc); }
+.shelf-pick:has(:checked) { box-shadow: inset 0 0 0 3px var(--pc); }
+.shelf-pick:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+.shelf-picked { position: sticky; inset-block-start: var(--space-2); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3); }
+/* Below the phone bar, which sticks to the top too. */
+@media (max-width: 760px) { .shelf-picked { inset-block-start: 68px; } }
+.shelf-picked > [role="status"] { font-weight: 600; margin-inline-end: auto; }
+
+.folder-choices { display: grid; gap: 2px; max-block-size: 45dvh; margin: 0; padding: 0; border: 0; overflow-y: auto; }
+.folder-choice { min-block-size: 44px; align-items: center; overflow-wrap: anywhere; }
+
+.trash-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.trash-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.trash-list > li > div:first-child { flex: 1 1 260px; min-inline-size: 0; }
+.trash-list :is(h3, p) { margin: 0; overflow-wrap: anywhere; }
+.trash-actions { gap: var(--space-2); flex-wrap: wrap; }
+.trash-actions .btn { min-block-size: 44px; }
+
 /* Subject colours come from the school's answer colours (--a1…--a6), so covers follow the school's theme. */
 [data-subject] { --subj: var(--a1); }
 [data-subject="math"] { --subj: var(--a1); }

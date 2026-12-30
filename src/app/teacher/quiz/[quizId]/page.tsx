@@ -3,7 +3,8 @@
 import { Check, CircleHelp, Copy, Languages, Pencil, Play, Printer, Send } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { DeletedQuiz } from "@/components/QuizTrash";
 import { AppFrame } from "@/components/AppFrame";
 import { AnswerShape } from "@/components/AnswerShape";
 import { AssignBox } from "@/components/AssignBox";
@@ -36,6 +37,7 @@ function Quiz() {
   const router = useRouter();
   const [view, setView] = useState<QuizView | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [deleted, setDeleted] = useState(false);
   const [copying, setCopying] = useState(false);
   const [sharing, setSharing] = useState(false);
   // New gaps run N22: a one-click, no-score, no-report link for casual drilling.
@@ -43,15 +45,17 @@ function Quiz() {
   const [makingPracticeLink, setMakingPracticeLink] = useState(false);
   const [practiceLinkCopied, setPracticeLinkCopied] = useState(false);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api<QuizView>("/api/v1/content/quizzes/" + quizId)
-      .then(setView)
+      .then((opened) => { setView(opened); setDeleted(false); })
       .catch((e: unknown) => {
         // A quiz with only a draft opens in the editor.
         if (e instanceof ApiError && e.code === "not_published") router.replace("/teacher/quiz/" + quizId + "/edit");
+        else if (e instanceof ApiError && e.code === "archived" && me.quizFolders) setDeleted(true);
         else setError(e instanceof Error ? e.message : "IS Quiz could not load this quiz.");
       });
-  }, [quizId, router]);
+  }, [quizId, router, me.quizFolders]);
+  useEffect(load, [load]);
 
   async function duplicate() {
     setCopying(true);
@@ -108,6 +112,7 @@ function Quiz() {
     }
   }
 
+  if (deleted) return <DeletedQuiz quizId={quizId} onRestored={load} />;
   if (error && !view) return <ErrorState message={say.known(error)} />;
   if (!view) return <LoadingState label={say("Loading the quiz")} />;
   const q = view.quiz;
