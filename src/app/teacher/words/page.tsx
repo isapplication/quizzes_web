@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { HowToPlay } from "@/components/HowToPlay";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { toast } from "@/components/ui/Toast";
@@ -104,6 +105,7 @@ function WordLists() {
 
 function NewList({ overview, onCancel }: { overview: WordListOverview; onCancel: () => void }) {
   const say = useSay();
+  const [confirm, confirmDialog] = useConfirm();
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [language, setLanguage] = useState(overview.languages[0].code);
@@ -111,37 +113,47 @@ function NewList({ overview, onCancel }: { overview: WordListOverview; onCancel:
   const [making, setMaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function make(e: React.FormEvent) {
-    e.preventDefault();
+  async function make(keepFlagged = false) {
     setMaking(true);
     setError(null);
     try {
-      const list = await api<WordListDetail>(WORD_LISTS, { method: "POST", body: draftOf(title, language, meaningLanguage, [], []) });
+      const list = await api<WordListDetail>(WORD_LISTS, { method: "POST", body: draftOf(title, language, meaningLanguage, [], [], keepFlagged) });
       router.push("/teacher/words/" + list.wordListId);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "IS Quiz could not make the list. Please try again.");
       setMaking(false);
+      if (e instanceof ApiError && e.code === "flagged_words") {
+        const keep = await confirm({
+          title: say("Keep these words?"), message: say.known(e.message),
+          confirmLabel: say("Keep and save"), cancelLabel: say("Change them"),
+        });
+        if (keep) await make(true);
+        return;
+      }
+      setError(e instanceof ApiError ? e.message : "IS Quiz could not make the list. Please try again.");
     }
   }
 
   return (
-    <form className="card stack" onSubmit={make}>
-      <h2>{say("Make a word list")}</h2>
-      <FloatingInput label={say("Name of the list")} type="text" value={title} maxLength={MAX_TITLE} required autoFocus autoComplete="off" onChange={(e) => setTitle(e.target.value)} />
-      <div className="wl-pair">
-        <FloatingSelect label={say("Language of the words")} value={language} onChange={(e) => setLanguage(e.target.value)}>
-          {overview.languages.map((l) => <option key={l.code} value={l.code}>{languageName(l.code, say)}</option>)}
-        </FloatingSelect>
-        <FloatingSelect label={say("Language of the meanings")} value={meaningLanguage} onChange={(e) => setMeaningLanguage(e.target.value)}>
-          {overview.meaningLanguages.map((code) => <option key={code} value={code}>{languageName(code, say)}</option>)}
-        </FloatingSelect>
-      </div>
-      <p className="hint">{say("The language of the words stays with the list: it decides how spelling is marked.")}</p>
-      {error && <p className="alert alert-danger" role="alert">{say.known(error)}</p>}
-      <div className="row">
-        <button type="submit" className="btn btn-primary" disabled={making}>{making ? say("Saving…") : say("Make the list")}</button>
-        <button type="button" className="btn btn-light" onClick={onCancel}>{say("Cancel")}</button>
-      </div>
-    </form>
+    <>
+      <form className="card stack" onSubmit={(e) => { e.preventDefault(); void make(); }}>
+        <h2>{say("Make a word list")}</h2>
+        <FloatingInput label={say("Name of the list")} type="text" value={title} maxLength={MAX_TITLE} required autoFocus autoComplete="off" onChange={(e) => setTitle(e.target.value)} />
+        <div className="wl-pair">
+          <FloatingSelect label={say("Language of the words")} value={language} onChange={(e) => setLanguage(e.target.value)}>
+            {overview.languages.map((l) => <option key={l.code} value={l.code}>{languageName(l.code, say)}</option>)}
+          </FloatingSelect>
+          <FloatingSelect label={say("Language of the meanings")} value={meaningLanguage} onChange={(e) => setMeaningLanguage(e.target.value)}>
+            {overview.meaningLanguages.map((code) => <option key={code} value={code}>{languageName(code, say)}</option>)}
+          </FloatingSelect>
+        </div>
+        <p className="hint">{say("The language of the words stays with the list: it decides how spelling is marked.")}</p>
+        {error && <p className="alert alert-danger" role="alert">{say.known(error)}</p>}
+        <div className="row">
+          <button type="submit" className="btn btn-primary" disabled={making}>{making ? say("Saving…") : say("Make the list")}</button>
+          <button type="button" className="btn btn-light" onClick={onCancel}>{say("Cancel")}</button>
+        </div>
+      </form>
+      {confirmDialog}
+    </>
   );
 }

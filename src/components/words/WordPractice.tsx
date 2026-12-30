@@ -4,7 +4,6 @@ import "@/theme/word-lists.css";
 import { Check, CircleCheck, Delete, EarOff, TriangleAlert, X } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ErrorState, LoadingState } from "@/components/ui/States";
-import { toast } from "@/components/ui/Toast";
 import { HearButton, useVoice, WordSounds } from "@/components/words/WordSound";
 import { ApiError } from "@/lib/api";
 import { useSay } from "@/lib/say";
@@ -40,9 +39,13 @@ export function WordPractice({ language, calls, tilesFirst, onLeave, onAgain }: 
   /** The step whose answer has been marked, if it is the one showing. */
   const [markedStep, setMarkedStep] = useState(-1);
   const [changingToSilent, setChangingToSilent] = useState(false);
+  const [sending, setSending] = useState(false);
   const [results, setResults] = useState<Map<string, Marked>>(new Map());
   const [error, setError] = useState<string | null>(null);
   const [listGone, setListGone] = useState<string | null>(null);
+  /** The first step not answered yet, for a reply that comes after the student has moved on. */
+  const firstOpen = useRef(0);
+  firstOpen.current = markedStep === at ? at + 1 : at;
 
   const load = useCallback(async () => {
     if (voice === undefined) return;
@@ -68,28 +71,23 @@ export function WordPractice({ language, calls, tilesFirst, onLeave, onAgain }: 
     );
   }
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
-  if (!practice || changingToSilent) return <LoadingState label={say("Getting your words ready")} />;
+  if (!practice) return <LoadingState label={say("Getting your words ready")} />;
 
   const step = steps[at];
   if (!step) return <Finished results={[...results.values()]} onLeave={onLeave} onAgain={onAgain} />;
 
   async function stopListening() {
+    setMuted(true);
     setChangingToSilent(true);
-    const from = markedStep === at ? at + 1 : at;
-    try {
-      const silent = await calls.load("NONE");
-      setMuted(true);
-      setSteps(withoutListening(steps, from, silent.rounds));
-      setAt(from);
-    } catch (e) {
-      toast(say.known(e instanceof ApiError ? e.message : "IS Quiz could not start the practice. Check your connection and try again."));
-    } finally {
-      setChangingToSilent(false);
-    }
+    // Without a connection the words to hear are left out, and wait for the next session.
+    const silentRounds = await calls.load("NONE").then((silent) => silent.rounds, () => []);
+    setSteps((all) => withoutListening(all, firstOpen.current, silentRounds));
+    setChangingToSilent(false);
   }
 
   async function send(answers: { wordId: string; answer: string }[]) {
     if (step.kind !== "round") return null;
+    setSending(true);
     try {
       const marked = await calls.send(step.round.task, answers);
       setMarkedStep(at);
@@ -102,9 +100,12 @@ export function WordPractice({ language, calls, tilesFirst, onLeave, onAgain }: 
         return null;
       }
       throw e;
+    } finally {
+      setSending(false);
     }
   }
 
+  const isBeingReplaced = changingToSilent && needsSound(step) && markedStep !== at;
   const listeningAhead = !muted && steps.some((s, i) => i >= at && needsSound(s));
   return (
     <WordSounds voice={voice ?? null} muted={muted}>
@@ -113,11 +114,11 @@ export function WordPractice({ language, calls, tilesFirst, onLeave, onAgain }: 
           <progress max={steps.length} value={at} aria-label={say("Your practice")} />
           <button type="button" className="btn btn-ghost" onClick={onLeave}>{say("Stop")}</button>
         </div>
-        {step.kind === "meet"
+        {isBeingReplaced ? <LoadingState label={say("Getting your words ready")} /> : step.kind === "meet"
           ? <Meet key={at} word={step.word} practice={practice} onNext={() => setAt(at + 1)} />
           : <Ask key={at} round={step.round} practice={practice} tilesFirst={tilesFirst ?? practice.tilesFirst} onSend={send} onNext={() => setAt(at + 1)} />}
         {listeningAhead && (
-          <button type="button" className="btn btn-ghost wp-mute" onClick={() => void stopListening()}><EarOff aria-hidden="true" />{say("I can't listen now")}</button>
+          <button type="button" className="btn btn-ghost wp-mute" disabled={sending} onClick={() => void stopListening()}><EarOff aria-hidden="true" />{say("I can't listen now")}</button>
         )}
       </div>
     </WordSounds>
