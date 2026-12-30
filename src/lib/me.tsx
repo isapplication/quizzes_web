@@ -79,6 +79,8 @@ export interface Me {
   courseBuilder?: boolean;
   /** This teacher may give a quiz its own theme; false also on an older server. */
   quizThemes?: boolean;
+  /** Teachers and admins of a school whose server has staff groups and shared folders switched on. */
+  staffGroups?: boolean;
   /** The grades this person said they teach, from the workspace's grades; empty until they have chosen. */
   teachGrades: number[];
 }

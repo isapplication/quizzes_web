@@ -5,6 +5,21 @@ import type { LibraryCard } from "./library";
 export interface Folder {
   folderId: string;
   name: string;
+  /** Who it is shared with; missing from an older server. */
+  allStaff?: boolean;
+  groupNames?: string[];
+}
+
+export function isShared(folder: Folder): boolean {
+  return folder.allStaff === true || (folder.groupNames?.length ?? 0) > 0;
+}
+
+/** A folder a colleague shares; {@code quizIds}: their quizzes in it. */
+export interface SharedFolder {
+  folderId: string;
+  name: string;
+  ownerName: string;
+  quizIds: string[];
 }
 
 /** One quiz the teacher marked or put in a folder; exactly one of the two quiz ids is set. */
@@ -32,6 +47,8 @@ export interface TrashedQuiz {
   daysLeft: number;
   /** Who deleted it, when that was not its owner. */
   deletedBy: string | null;
+  /** Restored, it opens to colleagues again. */
+  shared?: boolean;
 }
 
 /** The folder all the quizzes are in; null when none is in a folder, undefined when they are in different places. */
@@ -110,6 +127,13 @@ export function shelfQuizzes(mine: QuizSummary[], shared: QuizSummary[], arrange
     ...arrangement.library.map((quiz): ShelfQuiz =>
       ({ id: quiz.libraryQuizId, title: quiz.title, grade: quiz.grade, from: "library", quiz, ...marksOn(quiz.libraryQuizId) })),
   ];
+}
+
+/** "Shared with me" lists a colleague's folder in place of the quizzes in it; {@code searching} finds those one by one too. */
+export function outsideFolders(quizzes: ShelfQuiz[], folders: SharedFolder[], searching: boolean): ShelfQuiz[] {
+  if (searching || folders.length === 0) return quizzes;
+  const inFolders = new Set(folders.flatMap((f) => f.quizIds));
+  return quizzes.filter((q) => !inFolders.has(q.id));
 }
 
 export function isDraft(q: ShelfQuiz): boolean {

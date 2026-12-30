@@ -10,6 +10,15 @@ import { pageTag } from "@/lib/pageTag";
 import { FAVOURITE_MARK } from "@/lib/quizFolders";
 import { useSay } from "@/lib/say";
 
+/** A quiz's main button: a story is assigned, everything else is hosted. */
+export function PlayLink({ quiz }: { quiz: QuizSummary }) {
+  const say = useSay();
+  const page = "/teacher/quiz/" + quiz.quizId;
+  return quiz.kind === "STORY"
+    ? <Link className="btn btn-primary btn-sm" href={page + "#assign"}><Send aria-hidden="true" />{say("Assign")}<span className="sr-only"> {quiz.title}</span></Link>
+    : <Link className="btn btn-primary btn-sm" href={page}><Play aria-hidden="true" />{say("Host")}<span className="sr-only"> {quiz.title}</span></Link>;
+}
+
 /** One of the teacher's own quizzes. {@code menu}: the "⋯" lines after Edit; {@code labels}: on the cover, after the grade. */
 export function OwnQuizCard({ quiz, editable, labels = [], menu }: {
   quiz: QuizSummary; editable: boolean; labels?: string[]; menu: ReactNode;
@@ -33,9 +42,7 @@ export function OwnQuizCard({ quiz, editable, labels = [], menu }: {
       </div>
       <footer>
         {published
-          ? story
-            ? <Link className="btn btn-primary btn-sm" href={page + "#assign"}><Send aria-hidden="true" />{say("Assign")}<span className="sr-only"> {quiz.title}</span></Link>
-            : <Link className="btn btn-primary btn-sm" href={page}><Play aria-hidden="true" />{say("Host")}<span className="sr-only"> {quiz.title}</span></Link>
+          ? <PlayLink quiz={quiz} />
           : <Link className="btn btn-primary btn-sm" href={page + "/edit"}>{say("Finish and publish")}<span className="sr-only"> {quiz.title}</span></Link>}
         <MoreMenu label={say("More for {title}", { title: quiz.title })}>
           {editable && published && <Link href={page + "/edit"}><Pencil aria-hidden="true" />{say("Edit")}</Link>}

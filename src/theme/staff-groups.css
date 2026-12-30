@@ -1,0 +1,27 @@
+/* Staff groups (/teacher/groups). The list of groups beside the chosen one is the look of "My quizzes" (.quiz-shelves in globals.css). */
+.sg-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.sg-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-block-size: 52px; padding-block: var(--space-1); border-block-end: 1px solid var(--border); }
+.sg-list > li:last-child { border-block-end: 0; }
+.sg-list > li > div { flex: 1 1 10rem; min-inline-size: 0; display: grid; overflow-wrap: anywhere; }
+.sg-list :is(.btn, a) { min-block-size: 44px; }
+.sg-list a { display: inline-flex; align-items: center; }
+.sg-list .btn-icon { min-inline-size: 44px; }
+.sg-part { display: grid; gap: var(--space-3); }
+.sg-part :is(h3, p) { margin: 0; }
+.sg-others { font-size: var(--text-sm); font-weight: 600; margin: 0; padding: var(--space-2) var(--space-4) 0; }
+
+/* The sharing window. */
+.sg-choices { display: grid; gap: 2px; margin-inline-start: 28px; }
+.sg-choices > p { margin: 0; }
+.sg-note { margin: 0; overflow-wrap: anywhere; }
+.sg-note > svg { flex: none; }
+.sg-block > p { margin: 0; }
+.sg-titles { margin: var(--space-1) 0 0; padding-inline-start: 1.2em; max-block-size: 9.5em; overflow-y: auto; overflow-wrap: anywhere; font-weight: 400; }
+
+/* Colleagues' shared folders, above their single quizzes in "Shared with me". */
+.sg-folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.sg-folders a { display: flex; align-items: center; gap: var(--space-3); block-size: 100%; min-block-size: 64px; color: var(--text); text-decoration: none; }
+.sg-folders a > svg { flex: none; inline-size: 28px; block-size: 28px; color: var(--pc); }
+.sg-folders a > span { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
+.sg-folders a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (hover: hover) { .sg-folders a:hover { background: var(--surface-sunken); } }
