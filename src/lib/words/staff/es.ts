@@ -4399,4 +4399,5 @@ export const words: Record<keyof typeof french, string> = {
   "{n} selected": "{n} seleccionados",
   "Favourite": "Favorito",
   "Only some of the quizzes were changed. Choose the rest and try again.": "Solo se cambiaron algunos cuestionarios. Elija el resto e inténtelo de nuevo.",
+  "IS Quiz could not check which quizzes have this standard, so all of them are shown.": "IS Quiz no pudo comprobar qué cuestionarios tienen este estándar, así que se muestran todos.",
 };

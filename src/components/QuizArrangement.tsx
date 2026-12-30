@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/lib/me";
 import { type Arrangement, type ChosenQuizzes, type Folder, inBatches, inReadingOrder, MAX_FOLDER_NAME } from "@/lib/quizFolders";
+import { useNewestLoad } from "@/lib/useNewestLoad";
 import { useSay } from "@/lib/say";
 
 interface QuizArrangement {
@@ -16,8 +17,10 @@ interface QuizArrangement {
   reload: () => Promise<void>;
   /** Gives the reason when it fails, for the screen to show beside the quiz; null when it worked. */
   setFavourite: (chosen: ChosenQuizzes, favourite: boolean) => Promise<string | null>;
-  /** Asks for the folder, then moves the quizzes; {@code from} is the folder they are in now. */
-  askWhereToMove: (chosen: ChosenQuizzes, from: string | null, onMoved?: () => void) => void;
+  /** Asks for the folder, then moves the quizzes; {@code from}: where they are now, see {@link Moving}. */
+  askWhereToMove: (chosen: ChosenQuizzes, from: Moving["from"], onMoved?: () => void) => void;
+  /** Goes up when a change was refused: a quiz may have been deleted elsewhere, so a page's own lists are out of date. */
+  refusals: number;
 }
 
 const ArrangementContext = createContext<QuizArrangement | null>(null);
@@ -37,20 +40,20 @@ function LoadedArrangement({ children }: { children: ReactNode }) {
   const [arrangement, setArrangement] = useState<Arrangement | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [moving, setMoving] = useState<Moving | null>(null);
+  const [refusals, setRefusals] = useState(0);
 
-  const newestLoad = useRef(0);
+  const startLoad = useNewestLoad();
   const reload = useCallback(async () => {
-    const load = ++newestLoad.current;
+    const isNewest = startLoad();
     try {
       const loaded = await api<Arrangement>("/api/v1/content/arrangement");
-      if (load !== newestLoad.current) return;
+      if (!isNewest()) return;
       setArrangement(inReadingOrder(loaded));
       setError(null);
     } catch (e) {
-      if (load !== newestLoad.current) return;
-      setError(e instanceof ApiError ? e.message : "IS Quiz could not load your folders and favourites.");
+      if (isNewest()) setError(e instanceof ApiError ? e.message : "IS Quiz could not load your folders and favourites.");
     }
-  }, []);
+  }, [startLoad]);
   useEffect(() => { void reload(); }, [reload]);
 
   const setFavourite = useCallback(async (chosen: ChosenQuizzes, favourite: boolean) => {
@@ -60,20 +63,27 @@ function LoadedArrangement({ children }: { children: ReactNode }) {
       toast(favourite ? say("Added to your favourites.") : say("Taken out of your favourites."));
     } catch (e) {
       failure = e instanceof ApiError ? e.message : "IS Quiz could not change your favourites.";
+      setRefusals((n) => n + 1);
     }
     await reload();
     return failure;
   }, [reload, say]);
 
-  const askWhereToMove = useCallback((chosen: ChosenQuizzes, from: string | null, onMoved?: () => void) =>
+  const askWhereToMove = useCallback((chosen: ChosenQuizzes, from: Moving["from"], onMoved?: () => void) =>
     setMoving({ chosen, from, onMoved }), []);
 
-  const value = useMemo(() => ({ arrangement, error, reload, setFavourite, askWhereToMove }),
-    [arrangement, error, reload, setFavourite, askWhereToMove]);
+  const moveRefused = useCallback(async () => {
+    setRefusals((n) => n + 1);
+    await reload();
+  }, [reload]);
+
+  const value = useMemo(() => ({ arrangement, error, reload, setFavourite, askWhereToMove, refusals }),
+    [arrangement, error, reload, setFavourite, askWhereToMove, refusals]);
   return (
     <ArrangementContext.Provider value={value}>
       {children}
-      {moving && <MoveDialog {...moving} folders={arrangement?.folders ?? []} onChanged={reload} onClose={() => setMoving(null)} />}
+      {moving && <MoveDialog {...moving} folders={arrangement?.folders ?? []} onChanged={reload} onRefused={moveRefused}
+                             onClose={() => setMoving(null)} />}
     </ArrangementContext.Provider>
   );
 }
@@ -109,20 +119,24 @@ export function ArrangeMenuItems({ chosen, favourite, folderId, onProblem }: {
 
 interface Moving {
   chosen: ChosenQuizzes;
-  from: string | null;
+  /** The folder all of them are in, null when none is in a folder, undefined when they are in different places. */
+  from: string | null | undefined;
   onMoved?: () => void;
 }
 
 const NO_FOLDER = "";
 const NEW_FOLDER = "new";
 
-function MoveDialog({ chosen, from, folders, onMoved, onChanged, onClose }: Moving & {
+function MoveDialog({ chosen, from, folders, onMoved, onChanged, onRefused, onClose }: Moving & {
   folders: Folder[];
   onChanged: () => Promise<void>;
+  onRefused: () => Promise<void>;
   onClose: () => void;
 }) {
   const say = useSay();
-  const [target, setTarget] = useState(from ?? (folders.length === 0 ? NEW_FOLDER : NO_FOLDER));
+  const placeNow = from === null ? NO_FOLDER : from;
+  // Quizzes in different places start with nothing chosen: a quick "Move" must not take them all out of their folders.
+  const [target, setTarget] = useState(folders.length === 0 ? NEW_FOLDER : placeNow);
   const [name, setName] = useState("");
   const group = useId();
   const count = chosen.quizIds.length + chosen.libraryQuizIds.length;
@@ -152,7 +166,8 @@ function MoveDialog({ chosen, from, folders, onMoved, onChanged, onClose }: Movi
   );
   return (
     <FormDialog title={count === 1 ? say("Move to a folder") : say("Move {count} quizzes to a folder", { count })} submitLabel={say("Move")}
-                failure="IS Quiz could not move the quizzes." onSubmit={move} onFailure={onChanged} onClose={onClose}>
+                failure="IS Quiz could not move the quizzes." ready={target !== undefined && target !== placeNow}
+                onSubmit={move} onFailure={onRefused} onClose={onClose}>
       <fieldset className="folder-choices">
         <legend className="sr-only">{say("Folder")}</legend>
         {choice(NO_FOLDER, say("No folder"))}
@@ -197,11 +212,13 @@ function FolderNameField({ value, onChange }: { value: string; onChange: (name: 
 }
 
 /** A small modal form that stays open, with the reason, when saving fails. */
-function FormDialog({ title, submitLabel, failure, onSubmit, onFailure, onClose, children }: {
+function FormDialog({ title, submitLabel, failure, ready = true, onSubmit, onFailure, onClose, children }: {
   title: string;
   submitLabel: string;
   /** Said when the server gave no reason of its own. */
   failure: string;
+  /** False while there is nothing to save yet. */
+  ready?: boolean;
   onSubmit: () => Promise<void>;
   onFailure?: () => Promise<void>;
   onClose: () => void;
@@ -240,7 +257,7 @@ function FormDialog({ title, submitLabel, failure, onSubmit, onFailure, onClose,
         </div>
         <div className="dialog-actions">
           <button type="button" className="btn btn-light" onClick={() => ref.current?.close()}>{say("Cancel")}</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? say("Saving…") : submitLabel}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy || !ready}>{busy ? say("Saving…") : submitLabel}</button>
         </div>
       </form>
     </dialog>

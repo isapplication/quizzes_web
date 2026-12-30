@@ -4397,4 +4397,5 @@ export const words = {
   "{n} selected": "{n} sélectionnés",
   "Favourite": "Favori",
   "Only some of the quizzes were changed. Choose the rest and try again.": "Seuls certains quiz ont été modifiés. Choisissez les autres et réessayez.",
+  "IS Quiz could not check which quizzes have this standard, so all of them are shown.": "IS Quiz n'a pas pu vérifier quels quiz ont ce standard ; ils sont donc tous affichés.",
 };

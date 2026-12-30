@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { QuizSummary } from "@/lib/content";
 import type { LibraryCard } from "@/lib/library";
-import { type Arrangement, chosenFrom, countByFolder, inBatches, inReadingOrder, isOnShelf, matches, type SavedQuiz, shelfAddress, shelfOf, shelfQuizzes, type Show } from "@/lib/quizFolders";
+import { type Arrangement, chosenFrom, countByFolder, inBatches, inReadingOrder, isOnShelf, matches, type SavedQuiz, shelfAddress, shelfOf, shelfQuizzes, sharedPlace, type Show } from "@/lib/quizFolders";
 
 const quiz = (quizId: string, more: Partial<QuizSummary> = {}) => ({ quizId, title: "Quiz " + quizId, grade: 5, versionId: "v", ...more }) as QuizSummary;
 const mark = (more: Partial<SavedQuiz>): SavedQuiz => ({ quizId: null, libraryQuizId: null, folderId: null, favourite: false, ...more });
@@ -37,6 +37,13 @@ describe("a teacher's folders and favourites", () => {
     expect(found({ words: " LIBRARY " })).toEqual(["l"]);
     expect(found({ grade: "0" })).toEqual(["l"]);
     expect(found({ withStandard: new Set(["b"]) })).toEqual(["b"]);
+  });
+
+  it("knows where picked quizzes are only when they are all in one place", () => {
+    const at = (...ids: string[]) => sharedPlace(quizzes.filter((q) => ids.includes(q.id)));
+    expect(at("a", "c")).toBe("f1");
+    expect(at("b")).toBeNull();
+    expect(at("a", "b")).toBeUndefined();
   });
 
   it("sorts folders the way a person would", () => {

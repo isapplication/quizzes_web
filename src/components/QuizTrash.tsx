@@ -1,36 +1,46 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel } from "@/lib/content";
+import { keepFocus } from "@/lib/keepFocus";
 import { pageTag } from "@/lib/pageTag";
 import type { TrashedQuiz } from "@/lib/quizFolders";
+import { useNewestLoad } from "@/lib/useNewestLoad";
 import { useReturnToPage } from "@/lib/useReturnToPage";
 import { useSay } from "@/lib/say";
 
 const QUIZZES = "/api/v1/content/quizzes/";
 
-/** The teacher's deleted quizzes: each can be restored for 30 days. {@code onRestored} loads the other lists again. */
-export function QuizTrash({ onRestored }: { onRestored: () => void }) {
+/**
+ * The teacher's deleted quizzes: each can be restored for 30 days. {@code onRestored} loads the other lists again.
+ * {@code restoredOutside}: how many were restored with "Undo" instead of here; the trash loads again when it changes.
+ */
+export function QuizTrash({ restoredOutside, onRestored }: { restoredOutside: number; onRestored: () => void }) {
   const say = useSay();
   const [trash, setTrash] = useState<TrashedQuiz[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirm, confirmDialog] = useConfirm();
+  const heading = useRef<HTMLHeadingElement>(null);
 
+  const startLoad = useNewestLoad();
   const load = useCallback(async () => {
+    const isNewest = startLoad();
     try {
-      setTrash(await api<TrashedQuiz[]>(QUIZZES + "trash"));
+      const loaded = await api<TrashedQuiz[]>(QUIZZES + "trash");
+      if (!isNewest()) return;
+      setTrash(loaded);
       setError(null);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "IS Quiz could not load your trash.");
+      if (isNewest()) setError(e instanceof ApiError ? e.message : "IS Quiz could not load your trash.");
     }
-  }, []);
-  useEffect(() => { void load(); }, [load]);
+  }, [startLoad]);
+  useEffect(() => { void load(); }, [load, restoredOutside]);
   useReturnToPage(load);
 
   async function change(send: () => Promise<unknown>, done: string, failure: string) {
@@ -38,13 +48,15 @@ export function QuizTrash({ onRestored }: { onRestored: () => void }) {
     let reason: string | null = null;
     try {
       await send();
-      toast(done);
+      keepFocus(heading.current);
+      setTimeout(() => toast(done), 100);
     } catch (e) {
       reason = e instanceof ApiError ? e.message : failure;
     }
     await load();
     if (reason) setError(reason);
     setBusy(false);
+    keepFocus(heading.current);
   }
 
   async function restore(q: TrashedQuiz) {
@@ -70,9 +82,13 @@ export function QuizTrash({ onRestored }: { onRestored: () => void }) {
     if (sure) await change(() => api(QUIZZES + "trash/empty", { method: "POST" }), say("Your trash is empty."), "IS Quiz could not empty your trash.");
   }
 
-  if (!trash) return error ? <ErrorState message={error} onRetry={load} /> : <LoadingState label={say("Loading your trash")} />;
+  const title = <h2 ref={heading} tabIndex={-1}>{say("Trash")}</h2>;
+  if (!trash) {
+    return <div className="stack">{title}{error ? <ErrorState message={error} onRetry={load} /> : <LoadingState label={say("Loading your trash")} />}</div>;
+  }
   return (
     <div className="stack">
+      {title}
       {error && <ErrorState message={error} />}
       {trash.length === 0
         ? <EmptyState icon={Trash2} title={say("Your trash is empty")}>{say("A quiz you delete stays here for 30 days, so you can restore it.")}</EmptyState>

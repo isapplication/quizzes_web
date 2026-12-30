@@ -34,6 +34,12 @@ export interface TrashedQuiz {
   deletedBy: string | null;
 }
 
+/** The folder all the quizzes are in; null when none is in a folder, undefined when they are in different places. */
+export function sharedPlace(quizzes: ShelfQuiz[]): string | null | undefined {
+  const places = new Set(quizzes.map((q) => q.folderId));
+  return places.size === 1 ? [...places][0] : undefined;
+}
+
 /** Folders as a person would sort them: "Unit 2" before "Unit 10". */
 export function inReadingOrder(arrangement: Arrangement): Arrangement {
   const folders = [...arrangement.folders].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
