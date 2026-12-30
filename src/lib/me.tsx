@@ -69,6 +69,8 @@ export interface Me {
   quizFolders?: boolean;
   /** Word lists (language learning) are switched on and are for this person: staff or a student of a school. */
   wordLists?: boolean;
+  /** Cube Lines is switched on and this person teaches, so they may host it (missing from an older server). */
+  cubeLines?: boolean;
   /** The grades this person said they teach, from the workspace's grades; empty until they have chosen. */
   teachGrades: number[];
 }

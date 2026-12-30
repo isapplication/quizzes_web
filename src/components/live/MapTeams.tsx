@@ -2,6 +2,7 @@
 
 import { type CSSProperties, type KeyboardEvent, memo, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNow } from "@/components/live/OwnPace";
+import { useOneTapAtATime, useReplay } from "@/components/live/payoffHooks";
 import { TeamBadge } from "@/components/Stage";
 import {
   bestFirst, boardMinWidth, boardSpan, boardText, canAfford, cellLabel, closedText, countNotes, decidedText, estimateBoard, gainedText, gardenText, heldLabel, type HostMap,
@@ -166,22 +167,8 @@ export function MapHost({ map, own, serverNow, onEnd }: { map: HostMap; own: Own
  */
 export function MapEnd({ ending, quiet = false, cheer }: { ending: MapEnding; quiet?: boolean; cheer?: ReactNode }) {
   const say = useSay();
-  const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [elapsed, setElapsed] = useState(0);
   const total = replayMs(ending);
-  useEffect(() => {
-    if (total > 0 && !quiet && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStartedAt(performance.now());
-  }, [total, quiet]);
-  useEffect(() => {
-    if (startedAt === null) return;
-    const id = window.setInterval(() => {
-      const t = performance.now() - startedAt;
-      if (t >= total + 600) setStartedAt(null);
-      else setElapsed(t);
-    }, 100);
-    return () => window.clearInterval(id);
-  }, [startedAt, total]);
-  const playing = startedAt !== null;
+  const { playing, elapsed, play, skip } = useReplay(total, quiet);
   const shown = playing ? replayAt(ending, elapsed) : null;
   const { board } = ending;
   const auto = useMemo(() => new Set(ending.order.filter((c) => c.auto).map((c) => c.cell)), [ending]);
@@ -203,8 +190,8 @@ export function MapEnd({ ending, quiet = false, cheer }: { ending: MapEnding; qu
         <div className="mt-side">
           {/* While it plays the teams stay in their own order, so nobody reads the winner off the list before the count. */}
           <TeamFigures teams={playing ? board.land.teams : bestFirst(board.land.teams)} count={shown?.count} winners={playing ? undefined : ending.winners} />
-          {total > 0 && (playing ? <button type="button" className="gl-quiet" onClick={() => setStartedAt(null)}>{say("Skip the replay")}</button>
-            : <button type="button" className="gl-quiet" onClick={() => { setElapsed(0); setStartedAt(performance.now()); }}>{say("Play the replay")}</button>)}
+          {total > 0 && (playing ? <button type="button" className="gl-quiet" onClick={skip}>{say("Skip the replay")}</button>
+            : <button type="button" className="gl-quiet" onClick={play}>{say("Play the replay")}</button>)}
         </div>
       </div>
     </div>
@@ -215,8 +202,6 @@ export function MapEnd({ ending, quiet = false, cheer }: { ending: MapEnding; qu
 
 /** A little longer than the count itself, for a class screen that began it late. */
 const COUNT_MS = 1_500;
-/** How long a tap waits for the game server before it may be tried again. */
-const ANSWER_MS = 4_000;
 
 /** The garden: the board as a scrolling grid with one tab stop, and the same cells as a numbered list. */
 export function Garden({ phone, more, onPlant }: { phone: MapPhone; more: boolean; onPlant: (cell: number) => void }) {
@@ -227,22 +212,14 @@ export function Garden({ phone, more, onPlant }: { phone: MapPhone; more: boolea
   const open = useMemo(() => new Set(cells), [cells]);
   const rows = useMemo(() => rowsOfCells(board), [board.layout]); // eslint-disable-line react-hooks/exhaustive-deps
   const [active, setActive] = useState(0);
-  const [late, setLate] = useState(false);
+  const { late, sendOnce } = useOneTapAtATime(phone.note);
   const panel = useRef<HTMLDivElement>(null);
   const last = useRef<"grid" | "list" | null>(null);
-  const sent = useRef<number | null>(null);
   const afford = canAfford(phone.tiles);
   const home = board.homes[phone.team - 1] ?? 0;
   const current = nearestCell(active || home, board, cells);
   const teams = board.land.teams;
 
-  // An answer has come: the next tap may go, and whatever was said here about waiting is over.
-  useEffect(() => {
-    if (sent.current !== null) window.clearTimeout(sent.current);
-    sent.current = null;
-    setLate(false);
-  }, [phone.note]);
-  useEffect(() => () => { if (sent.current !== null) window.clearTimeout(sent.current); }, []);
   // The student's own land comes into view first: a big board opens on their side of it, not on a far corner.
   useEffect(() => {
     // The dialog around it is shown in the next frame, asked for just before this one; nothing scrolls before that.
@@ -263,11 +240,8 @@ export function Garden({ phone, more, onPlant }: { phone: MapPhone; more: boolea
   function plant(cell: number, from: "grid" | "list") {
     last.current = from;
     setActive(cell);
-    // One tap at a time: a double tap must not come back as "your own team got there first".
-    if (sent.current !== null) return;
-    sent.current = window.setTimeout(() => { sent.current = null; setLate(true); }, ANSWER_MS);
-    setLate(false);
-    onPlant(cell);
+    // A double tap must not come back as "your own team got there first".
+    sendOnce(() => onPlant(cell));
   }
 
   function keyed(e: KeyboardEvent<HTMLDivElement>) {

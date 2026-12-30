@@ -87,7 +87,9 @@ import { PictureHost, PictureRevealEnd, PictureVoteHost } from "@/components/liv
 import { type HostCanvas, type HostVote, parseHostCanvas, parseHostVote, parseReveal, PICTURE_PAYOFF, type Reveal } from "@/lib/pictureReveal";
 import { type OwnFirst, type OwnHost, parseOwnFirst, parseOwnHost } from "@/lib/ownPace";
 import { EscapeEnd, EscapeHost } from "@/components/live/ClassEscape";
+import { CubeEnd, CubeHost } from "@/components/live/CubeLines";
 import { MapEnd, MapHost } from "@/components/live/MapTeams";
+import { CUBE_PAYOFF, type CubeEnding, type HostCube, hostCubeAfter, lobbyCubeText, parseCubeEnding } from "@/lib/cubeLines";
 import { type HostMap, hostMapAfter, lobbyBoardText, MAP_PAYOFF, type MapEnding, parseMapEnding } from "@/lib/mapTeams";
 import { type Ending, ESCAPE_PAYOFF, type EscapeAward, type HostEscape, hostEscapeAfter, parseAwards, parseEnding } from "@/lib/classEscape";
 
@@ -294,6 +296,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const [mapOn, setMapOn] = useState(false);
   const [land, setLand] = useState<HostMap | null>(null);
   const [landEnd, setLandEnd] = useState<MapEnding | null>(null);
+  // Cube Lines (the other payoff with teams): the cube, and the count at the end.
+  const [cubeOn, setCubeOn] = useState(false);
+  const [cube, setCube] = useState<HostCube | null>(null);
+  const [cubeEnd, setCubeEnd] = useState<CubeEnding | null>(null);
   // Class escape (the other payoff): the journey and its shared questions, the ending, and the points once the teacher asks.
   const [escapeOn, setEscapeOn] = useState(false);
   const [escape, setEscape] = useState<HostEscape | null>(null);
@@ -365,6 +371,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     if (m.howSure && typeof m.howSure === "object") setHsVotes(parseHostVotes(m.howSure));
     // Map teams: every message that is the board's is folded into it (lib/mapTeams.ts).
     setLand((l) => hostMapAfter(l, m as Record<string, unknown>));
+    // Cube Lines: the same for the cube (lib/cubeLines.ts).
+    setCube((c) => hostCubeAfter(c, m as Record<string, unknown>));
     // Class escape: every message that is the journey's is folded into it (lib/classEscape.ts).
     setEscape((e) => hostEscapeAfter(e, m as Record<string, unknown>));
     switch (m.type) {
@@ -446,8 +454,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           setPictureOn(m.payoff === PICTURE_PAYOFF);
           setEscapeOn(m.payoff === ESCAPE_PAYOFF);
           setMapOn(m.payoff === MAP_PAYOFF);
+          setCubeOn(m.payoff === CUBE_PAYOFF);
         }
         if (phase === "PODIUM" && m.payoff === MAP_PAYOFF) setLandEnd(parseMapEnding(m.map));
+        if (phase === "PODIUM" && m.payoff === CUBE_PAYOFF) setCubeEnd(parseCubeEnding(m.cube));
         if (phase === "PODIUM" && m.payoff === ESCAPE_PAYOFF) {
           setEnding(parseEnding(m.escape));
           setEscapeAwards(parseAwards(m.awards));
@@ -652,6 +662,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       case "podium":
         setOwnFirst(parseOwnFirst(m.ownFirst));
         setLandEnd(parseMapEnding(m.map));
+        setCubeEnd(parseCubeEnding(m.cube));
         setEnding(parseEnding(m.escape));
         setEscapeAwards(parseAwards(m.awards));
         if (m.reveal) setReveal(parseReveal(m.reveal));
@@ -786,6 +797,17 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     if (view === "podium") sound("fanfare");
   }, [view, sound, tileGame]);
 
+  // Cube Lines: one sound for each new drop on the class screen, the longer one when it finished a line.
+  const drop = cube?.last?.drop ?? 0;
+  const dropMadeLine = (cube?.last?.lines ?? 0) > 0;
+  const heardDrop = useRef(0);
+  useEffect(() => {
+    // A screen opened again in the middle of a round hears of an old drop first, and stays silent.
+    if (heardDrop.current > 0 ? drop > heardDrop.current : drop === 1) sound(dropMadeLine ? "line" : "bead");
+    heardDrop.current = drop;
+  }, [drop, dropMadeLine, sound]);
+  const countLine = useCallback(() => sound("bead"), [sound]);
+
   // The host's option "Read questions aloud": each new question is read on this screen, in this person's language.
   const spoken = view === "question" && question && pickFor(question) !== "none"
     ? questionSpeech(question.text, question.choices, question.choiceImages) : null;
@@ -793,7 +815,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
 
   // The build step: each team's "block" cue as its new blocks land, one after another (B11).
   const building = mode === "BUILD";
-  const teamMode = mode === "TEAM" || mode === "RELAY" || building || mapOn;
+  const teamMode = mode === "TEAM" || mode === "RELAY" || building || mapOn || cubeOn;
   const onSkyline = view === "results" && showBoard && building && !!build;
   useEffect(() => {
     if (!onSkyline || !build) return;
@@ -945,9 +967,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               {pacing.mastery && <>{" "}{say("· questions the class gets wrong come back")}</>}
             </p>
             {mapOn && land && lobbyBoardText(land, say) && <p style={{ textAlign: "center", margin: 0 }}>{lobbyBoardText(land, say)}</p>}
-            <HowToPlay game={pictureOn ? "Picture reveal" : escapeOn ? "Class escape" : mapOn ? "Map teams" : confidence && mode === "CLASSIC" ? "Confidence" : GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"}
-                       how={howToPlayGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : escapeOn ? ESCAPE_PAYOFF : mapOn ? MAP_PAYOFF : null)}
-                       scenes={demoScenesOfGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : escapeOn ? ESCAPE_PAYOFF : mapOn ? MAP_PAYOFF : null)} folded />
+            {cubeOn && cube && lobbyCubeText(cube, say) && <p style={{ textAlign: "center", margin: 0 }}>{lobbyCubeText(cube, say)}</p>}
+            <HowToPlay game={pictureOn ? "Picture reveal" : escapeOn ? "Class escape" : mapOn ? "Map teams" : cubeOn ? "Cube Lines" : confidence && mode === "CLASSIC" ? "Confidence" : GAME_MODES.find((g) => g.value === mode)?.label ?? "Classic"}
+                       how={howToPlayGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : escapeOn ? ESCAPE_PAYOFF : mapOn ? MAP_PAYOFF : cubeOn ? CUBE_PAYOFF : null)}
+                       scenes={demoScenesOfGame(mode, confidence, pictureOn ? PICTURE_PAYOFF : escapeOn ? ESCAPE_PAYOFF : mapOn ? MAP_PAYOFF : cubeOn ? CUBE_PAYOFF : null)} folded />
             {building && build && <Skyline build={build} band={band} variant="lobby" />}
             {brawl && <MonsterBrawl brawl={brawl} band={band} variant="lobby" />}
             {tag && <LaserTag tag={tag} band={band} variant="lobby" />}
@@ -1225,13 +1248,14 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           <EscapeHost escape={escape} own={own} band={band} serverNow={serverNow} onAddMinute={() => send("addMinute")} onEnd={endGame} />
         )}
         {view === "round" && mapOn && land?.board && <MapHost map={land} own={own} serverNow={serverNow} onEnd={endGame} />}
-        {view === "round" && !pictureOn && !escapeOn && !mapOn && own && <OwnPaceHost own={own} serverNow={serverNow} onEnd={endGame} />}
+        {view === "round" && cubeOn && cube?.board && <CubeHost cube={cube} own={own} serverNow={serverNow} nameOf={nameOf} onEnd={endGame} />}
+        {view === "round" && !pictureOn && !escapeOn && !mapOn && !cubeOn && own && <OwnPaceHost own={own} serverNow={serverNow} onEnd={endGame} />}
 
         {view === "race" && race && <RaceStream race={race} serverNow={serverNow} onSkip={() => send("next")} />}
 
         {view === "podium" && podium && raceResult && <RaceResults race={raceResult} />}
 
-        {view === "podium" && podium && ownFirst.length > 0 && !pictureOn && !escapeOn && !mapOn && <OwnFirstList first={ownFirst} />}
+        {view === "podium" && podium && ownFirst.length > 0 && !pictureOn && !escapeOn && !mapOn && !cubeOn && <OwnFirstList first={ownFirst} />}
 
         {view === "podium" && podium && building && build && (
           <>
@@ -1279,6 +1303,16 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
+        {/* Cube Lines ends the same way, on each team's lines. */}
+        {view === "podium" && podium && cubeOn && (
+          <>
+            {cubeEnd ? <CubeEnd ending={cubeEnd} quiet={quiet} cheer={quiet ? null : <Confetti band={band} />} onLine={countLine} /> : <h1 className="gl-title">{say("The game ended before the cube was set up.")}</h1>}
+            <div className="gl-row center">
+              {game && !guestKey && <Link className="gl-btn" href={"/teacher/games/" + game.gameId}>{say("See the full report")}</Link>}
+            </div>
+          </>
+        )}
+
         {/* A class escape ends on the class's journey and three awards. Places and points show only when the teacher chose them. */}
         {view === "podium" && podium && escapeOn && (
           <>
@@ -1299,7 +1333,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "podium" && podium && !tiles && !climb && podium.ranked === false && !building && !pictureOn && !escapeOn && !mapOn && (
+        {view === "podium" && podium && !tiles && !climb && podium.ranked === false && !building && !pictureOn && !escapeOn && !mapOn && !cubeOn && (
           <>
             {/* Grade-fit (wave 1, F4c): a game with no places ends with a class celebration. */}
             {mode !== "LECTURE" && !quiet && <Confetti band={band} />}
@@ -1311,7 +1345,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {view === "podium" && podium && !tiles && !climb && podium.ranked !== false && !escapeOn && !mapOn && (
+        {view === "podium" && podium && !tiles && !climb && podium.ranked !== false && !escapeOn && !mapOn && !cubeOn && (
           <>
             {!quiet && <Confetti band={band} />}
             <h1 className="gl-title">{!playersJoin ? say("The class finished!") : say.known(words.podium)}</h1>
