@@ -69,7 +69,10 @@ export function ClassMasteryPanel({ classCode, from, to }: { classCode: string; 
   if (!data) return <LoadingState label={say("Loading mastery by standard")} />;
   if (data.standards.length === 0) {
     return (
+      <div className="stack">
       <EmptyState title={say("No standards in these results yet")}>{say("Mastery follows the standard codes on questions. Add a standard code to your questions in the quiz editor (quizzes from the library already carry theirs), play them with this class, and each student's level appears here.")}</EmptyState>
+      <ClassWorldCard classCode={classCode} />
+      </div>
     );
   }
   const selected = data.standards.find((s) => s.standard === open) ?? null;

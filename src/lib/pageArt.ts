@@ -24,7 +24,7 @@ export const PAGE_ICONS: [RegExp, LucideIcon][] = [
   [/^\/admin\/ai$/, KeyRound], [/^\/admin\/brand$/, Palette],
   [/^\/account\/courses$/, GraduationCap], [/^\/account\/notifications$/, Bell], [/^\/account\/password$/, KeyRound],
   [/^\/communication$/, Inbox], [/^\/workspaces$/, Building2], [/^\/lti\/pick$/, ListChecks], [/^\/profile\//, UserRound],
-  [/^\/platform/, ShieldCheck],
+  [/^\/town\//, Building2], [/^\/platform/, ShieldCheck],
 ];
 
 export function pageIcon(path: string): LucideIcon | null {

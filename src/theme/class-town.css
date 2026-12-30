@@ -1,0 +1,75 @@
+/* IStopia, the class town. Every colour is mixed from the theme's own, so it follows a school's colours and each look. */
+.town-art {
+  --grass: color-mix(in oklab, var(--success) 42%, white);
+  --leaf: color-mix(in oklab, var(--success) 88%, black);
+  --leaf-2: color-mix(in oklab, var(--success) 72%, var(--warning));
+  --water: color-mix(in oklab, var(--pc) 45%, white);
+  --road: color-mix(in oklab, var(--sc) 16%, white);
+  --wall: color-mix(in oklab, var(--warning) 14%, white);
+  --stone: color-mix(in oklab, var(--sc) 22%, white);
+  --glass: color-mix(in oklab, var(--sc) 70%, var(--pc));
+  --lit: color-mix(in oklab, var(--warning) 80%, white);
+  --wood: color-mix(in oklab, var(--warning) 45%, var(--sc));
+  display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-lg);
+}
+.town-art[data-season="autumn"] {
+  --leaf: color-mix(in oklab, var(--warning) 62%, var(--danger)); --leaf-2: var(--warning);
+  --grass: color-mix(in oklab, color-mix(in oklab, var(--success) 62%, var(--warning)) 42%, white);
+}
+.town-art[data-season="winter"] {
+  --leaf: color-mix(in oklab, var(--success) 40%, var(--sc)); --leaf-2: color-mix(in oklab, var(--sc) 26%, white);
+  --grass: color-mix(in oklab, var(--pc) 9%, white); --water: color-mix(in oklab, var(--pc) 26%, white);
+}
+.town-art[data-season="spring"] { --leaf-2: color-mix(in oklab, var(--danger) 38%, white); }
+.town-art-pick .plot { cursor: pointer; }
+.town-art-pick .plot:hover .pad { stroke: var(--sc); stroke-width: 2.5; }
+.town-art .plot[data-on] .pad { stroke: var(--sc); stroke-width: 3.5; }
+.town-art .ghost * { fill: color-mix(in oklab, white 86%, var(--sc)) !important; stroke: color-mix(in oklab, var(--sc) 45%, white); stroke-width: 1.5; }
+
+/* The page. It measures its own width, so it fits beside the staff menu as well as on a student's phone. */
+.town-page { container: town / inline-size; }
+.town-layout { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.town-layout h2 { margin: 0; }
+.town-card { padding: var(--space-3); }
+.town-card > p { margin: var(--space-3) var(--space-2) var(--space-1); }
+.street-scroll { overflow-x: auto; border-radius: var(--radius-lg); }
+.street-scroll:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.street-scroll .town-art { min-inline-size: 960px; }
+.town-side { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.town-detail h2 { scroll-margin-block-start: var(--space-4); }
+.now-next { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); max-inline-size: 24rem; }
+.now-next figure { margin: 0; text-align: center; font-size: var(--text-sm); font-weight: 600; }
+.now-next .town-art { border: 1px solid var(--border); border-radius: var(--radius); margin-block-end: 4px; }
+.grow-bar { block-size: 14px; border-radius: var(--radius-full); background: var(--surface-sunken); border: 1px solid var(--border-strong); overflow: clip; }
+.grow-bar i { display: block; block-size: 100%; background: var(--pc-ink); transform-origin: 0 50%; }
+[dir="rtl"] .grow-bar i { transform-origin: 100% 50%; }
+.town-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); }
+.town-list button {
+  inline-size: 100%; min-block-size: 76px; padding: 6px; display: grid; grid-template-columns: 76px 1fr; gap: var(--space-3); align-items: center; text-align: start;
+  font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); cursor: pointer;
+}
+.town-list button:hover { background: var(--surface-sunken); }
+.town-list button[aria-pressed="true"] { background: var(--pc-soft); border-color: var(--pc-ink); box-shadow: inset 0 0 0 1px var(--pc-ink); }
+.town-list button:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.town-list .town-art { border-radius: var(--radius-sm); }
+.town-list b, .town-list small { display: block; line-height: 1.3; }
+.town-list small { color: var(--text-muted); font-size: var(--text-sm); }
+.town-how summary { min-block-size: 44px; align-content: center; font-weight: 700; cursor: pointer; }
+.town-how ul { margin: var(--space-2) 0 0; padding-inline-start: 1.2em; display: grid; gap: 6px; }
+.town-page[data-style="little"] { font-size: var(--text-xl); }
+.town-page[data-style="little"] .btn { min-block-size: 64px; font-size: var(--text-xl); }
+
+@container town (min-width: 700px) {
+  .town-side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+}
+@container town (min-width: 940px) {
+  .town-layout:not(.town-layout-street) { grid-template-columns: minmax(0, 1fr) 21rem; }
+  .town-layout:not(.town-layout-street) .town-side { grid-template-columns: minmax(0, 1fr); }
+  .town-buildings { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .town-art .grew { transform-box: fill-box; transform-origin: 50% 100%; animation: town-rise 700ms cubic-bezier(0.2, 1.5, 0.4, 1); }
+  .grow-bar i { transition: scale 500ms var(--ease-out); }
+}
+@keyframes town-rise { from { scale: 1 0.35; opacity: 0.4; } }

@@ -1,0 +1,75 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { mapMarkup, plotMarkup, streetMarkup } from "@/components/town/townScenes";
+import { growLine, howItWorks, PLOTS, pretendPlayed, progressOf, seasonOf, STAGE_NAMES, stageAt, type Town, townLine, townStyle } from "@/lib/classTown";
+import { sayIn } from "@/lib/say";
+import { words as STUDENT } from "@/lib/words/fr";
+
+const STAGE_FROM = [0, 3, 15, 40, 80];
+const town = (grade: number | null, perStudent: Record<string, number> = {}): Town => ({
+  grade, stageFrom: STAGE_FROM,
+  buildings: PLOTS.map(({ area }) => ({ area, perStudent: perStudent[area] ?? 0, stage: stageAt(perStudent[area] ?? 0, STAGE_FROM) })),
+});
+const building = (t: Town, area: string) => t.buildings.find((b) => b.area === area)!;
+
+describe("IStopia, the class town", () => {
+  it("shows a street to K to 2, a map to the middle grades and a calm map to 9 to 12", () => {
+    expect([0, 2, 3, 8, 9, 12, null].map(townStyle)).toEqual(["little", "little", "middle", "middle", "senior", "senior", "middle"]);
+  });
+
+  it("says what a building needs next, with no numbers for the youngest", () => {
+    const seven = town(7, { Science: 14.5, Math: 12, Arts: 90 });
+    expect(growLine(building(seven, "Science"), seven)).toBe("1 more question for each student and it reaches “First rooms”.");
+    expect(growLine(building(seven, "Math"), seven)).toBe("3 more questions for each student and it reaches “First rooms”.");
+    expect(growLine(building(seven, "Arts"), seven)).toContain("Finished and shining");
+    const one = town(1, { Science: 14.5 });
+    expect(growLine(building(one, "Science"), one)).toBe("Play Science to give it more colour.");
+    expect(townLine(seven)).toBe("1 of 11 buildings are built.");
+  });
+
+  it("measures progress between one stage and the next", () => {
+    const t = town(7, { Science: 27.5, Arts: 500 });
+    expect(progressOf(building(t, "Science"), STAGE_FROM)).toBe(0.5);
+    expect(progressOf(building(t, "Arts"), STAGE_FROM)).toBe(1);
+    expect(progressOf(building(t, "Math"), STAGE_FROM)).toBe(0);
+  });
+
+  it("pretends without touching the real town, and never takes a stage away", () => {
+    const real = town(7, { Math: 9 });
+    const after = pretendPlayed(real, "Math", 10);
+    expect(building(after, "Math")).toEqual({ area: "Math", perStudent: 19, stage: 2 });
+    expect(building(real, "Math")).toEqual({ area: "Math", perStudent: 9, stage: 1 });
+  });
+
+  it("follows the calendar", () => {
+    expect([0, 2, 5, 8, 11].map((month) => seasonOf(new Date(2026, month, 15)))).toEqual(["winter", "spring", "summer", "autumn", "winter"]);
+  });
+
+  it("draws every building at every stage, on the map and in the street", () => {
+    for (const { drawing } of PLOTS) {
+      const pictures = STAGE_NAMES.map((_, stage) => plotMarkup(drawing, stage));
+      expect(new Set(pictures).size, drawing).toBe(5);
+      for (const picture of pictures) expect(picture, drawing).not.toMatch(/NaN|undefined/);
+    }
+    const t = town(4, { Science: 90, Math: 20 });
+    for (const picture of [mapMarkup(t, { chosen: "Math", grew: "Math" }), streetMarkup(t, "a")]) {
+      expect(picture).not.toMatch(/NaN|undefined/);
+      expect(picture.match(/data-area=/g)).toHaveLength(11);
+    }
+  });
+
+  it("uses theme colours only", () => {
+    for (const file of ["components/town/townShapes.ts", "components/town/townBuildings.ts", "components/town/streetFronts.ts", "components/town/townScenes.ts", "theme/class-town.css"]) {
+      expect(readFileSync("src/" + file, "utf8").match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/gi), file).toBeNull();
+    }
+  });
+
+  it("speaks to a student in the language they chose", () => {
+    const fr = sayIn("fr");
+    for (const t of [town(1), town(4), town(11)]) {
+      for (const line of [...howItWorks(t), ...PLOTS.flatMap((p) => [p.name, p.area]), ...STAGE_NAMES]) expect(Object.hasOwn(STUDENT, line), line).toBe(true);
+      expect(townLine(t, fr)).not.toBe(townLine(t));
+      expect(growLine(t.buildings[0], t, fr)).not.toBe(growLine(t.buildings[0], t));
+    }
+  });
+});

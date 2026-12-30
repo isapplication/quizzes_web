@@ -1,10 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { BRAND } from "@/lib/brand";
+import { seasonOf, type Town, townLine } from "@/lib/classTown";
 import { lookOf, parts, Scene, WORLD_LOOKS, type WorldLook, worldLine } from "@/lib/classWorld";
 import { useSay } from "@/lib/say";
 import { FloatingSelect } from "@/components/ui/FloatingField";
+
+/** Only a class with a town downloads the drawings. */
+const TownPicture = dynamic(() => import("@/components/town/TownPicture").then((m) => m.TownPicture), {
+  loading: () => <div style={{ aspectRatio: "860 / 560" }} />,
+});
 
 /** The scene of a class's world: ground, sprouts, flowers, trees, a pond and birds, each stage adding to the last. */
 function IslandPicture({ level, label }: { level: number; label: string }) {
@@ -101,6 +110,17 @@ function WorldPicture({ look, level, label }: { look: WorldLook; level: number; 
   return <IslandPicture level={level} label={say.known(label)} />;
 }
 
+function TownSummary({ code, name, town }: { code: string; name: string; town: Town }) {
+  const say = useSay();
+  return (
+    <>
+      <TownPicture town={town} season={seasonOf(new Date())} />
+      <p>{name}: {townLine(town, say)}</p>
+      <Link className="btn btn-primary" href={"/town/" + encodeURIComponent(code)} prefetch={false} aria-label={say("Visit the town") + ": " + name}>{say("Visit the town")}</Link>
+    </>
+  );
+}
+
 /**
  * Gap 41: a world the whole class grows together. It grows with the questions the class answers, shared out per student, and only
  * ever grows. No student is named. A teacher shows one class; a student sees each of their own.
@@ -134,23 +154,24 @@ export function ClassWorldCard({ classCode, singular = "Class world", plural = "
 
   if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
   if (!scenes || scenes.length === 0) return null;
+  const title = scenes.every((s) => s.town) ? BRAND.town : say.known(scenes.length === 1 ? singular : plural);
   return (
     <section className="card stack" aria-labelledby={id}>
-      <h2 id={id}>{scenes.length === 1 ? say.known(singular) : say.known(plural)}</h2>
+      <h2 id={id}>{title}</h2>
       {scenes.map((s) => (
         <div key={s.code} className="stack">
-          <WorldPicture look={lookOf(s)} level={s.level} label={say("{name} world, stage {n} of 7: {stage}", { name: s.name, n: s.level, stage: say.known(s.stage) })} />
+          {s.town ? <TownSummary code={s.code} name={s.name} town={s.town} /> : <WorldPicture look={lookOf(s)} level={s.level} label={say("{name} world, stage {n} of 7: {stage}", { name: s.name, n: s.level, stage: say.known(s.stage) })} />}
           {classCode && (
             <>
               <FloatingSelect id={id + "-look"} label={say("Picture for this class")} value={lookOf(s)}
                               onChange={(e) => void choose(e.target.value as WorldLook)}>
-                {WORLD_LOOKS.map((l) => <option key={l.value} value={l.value}>{say.known(l.label)}</option>)}
+                {WORLD_LOOKS.map((l) => <option key={l.value} value={l.value}>{s.townsOn && l.value === "ISLAND" ? say("{town}: a building for each subject", { town: BRAND.town }) : say.known(l.label)}</option>)}
               </FloatingSelect>
               {lookError && <p className="field-error" role="alert">{say.known(lookError)}</p>}
             </>
           )}
-          <p>{worldLine(s, say)}</p>
-          {s.nextName && <progress max={100} value={s.progress} aria-label={say("Progress towards {name}", { name: say.known(s.nextName) })} style={{ width: "100%" }} />}
+          {!s.town && <p>{worldLine(s, say)}</p>}
+          {!s.town && s.nextName && <progress max={100} value={s.progress} aria-label={say("Progress towards {name}", { name: say.known(s.nextName) })} style={{ width: "100%" }} />}
         </div>
       ))}
     </section>

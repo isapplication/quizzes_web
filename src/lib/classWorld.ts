@@ -1,4 +1,5 @@
 /** Gap 41: the class world. The Quiz API works out the stage; these only decide what is drawn and said. */
+import type { Town } from "./classTown";
 import { english, type Say } from "./say";
 
 export interface Scene {
@@ -6,6 +7,8 @@ export interface Scene {
   nextName: string | null; nextAt: number; students: number; answers: number;
   /** Part run P7: how the world is drawn, chosen by a teacher of the class (ISLAND when an older API sends nothing). */
   look?: string;
+  /** IStopia is on at this school's server, and the class's town when its look is the Island. Both missing from an older API. */
+  townsOn?: boolean; town?: Town | null;
 }
 
 /** Part run P7: the designs a class world can be drawn in, all of our own. */

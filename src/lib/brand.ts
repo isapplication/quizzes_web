@@ -6,6 +6,8 @@
  */
 export const BRAND = {
   name: "IS Quiz",
+  /** The class town. A trademark check is still open, so the name is written only here. */
+  town: "IStopia",
   tagline: "Every lesson, a live game.",
   supportEmail: "support@internationalschooling.org",
   year: 2026,
