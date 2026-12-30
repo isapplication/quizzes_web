@@ -53,7 +53,7 @@ function NewQuiz() {
     setBusy(true);
     setError(null);
     try {
-      const r = await api<{ quizId: string }>("/api/v1/content/quizzes", { method: "POST", body: { title, subject, grade } });
+      const r = await api<{ quizId: string }>("/api/v1/content/quizzes", { method: "POST", body: { title, subject, grade, courseId: courseId || null } });
       router.push("/teacher/quiz/" + r.quizId + "/edit");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not create the quiz. Please try again.");

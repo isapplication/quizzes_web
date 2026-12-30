@@ -120,7 +120,7 @@ function ImportSheet() {
     setBusy("import");
     setError(null);
     try {
-      const made = await importSheet(file, title.trim(), subject, grade);
+      const made = await importSheet(file, title.trim(), subject, grade, courseId || null);
       router.push("/teacher/quiz/" + made.quizId + "/edit");
     } catch (e) {
       failed(e, "IS Quiz could not import the questions. Check your internet connection and try again.");

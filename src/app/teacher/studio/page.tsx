@@ -241,7 +241,8 @@ function Studio() {
     setEditing(null);
     seen.current = new Set();
     setTitle("");
-    const settings: StartSettings = { kind, sourceKind, topic, text, wikipedia, grade, subject, count,
+    const settings: StartSettings = { kind, sourceKind, topic, text, wikipedia, grade, subject,
+      courseId: courseId && courseId !== NO_COURSE ? courseId : null, count,
       classCode: classCode || null, types: kind === "LESSON" ? [...types, "SLIDE"] : types };
     try {
       const r = await api<{ runId: string }>("/api/v1/ai/drafts", { method: "POST", body: startBody(settings, files) });

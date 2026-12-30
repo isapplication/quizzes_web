@@ -83,6 +83,8 @@ export interface StartSettings {
   wikipedia: string;
   grade: number;
   subject: string;
+  /** The course it is for: the AI is told its name and the quiz is filed under it. Null: a subject only. */
+  courseId: string | null;
   count: number;
   classCode: string | null;
   types: QType[];
@@ -93,6 +95,7 @@ export function startJson(s: StartSettings) {
     topic: s.topic.trim(),
     grade: s.grade,
     subject: s.subject,
+    courseId: s.courseId,
     count: s.count,
     classCode: s.classCode || null,
     types: s.types,

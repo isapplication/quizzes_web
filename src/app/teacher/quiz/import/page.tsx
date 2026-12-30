@@ -76,7 +76,7 @@ function ImportSlides() {
     setBusy(true);
     setError(null);
     try {
-      const made = await importSlides(file, subject, grade);
+      const made = await importSlides(file, subject, grade, courseId || null);
       router.push("/teacher/quiz/" + made.quizId + "/edit");
     } catch (e) {
       setError(e instanceof ApiError ? e.message

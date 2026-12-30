@@ -126,11 +126,12 @@ export interface ImportedDeck {
 }
 
 /** Sends the deck up and gets back a quiz of slides, saved as a draft for the teacher to add questions between. */
-export function importSlides(file: File, subject: string, grade: number): Promise<ImportedDeck> {
+export function importSlides(file: File, subject: string, grade: number, courseId: string | null): Promise<ImportedDeck> {
   const body = new FormData();
   body.append("file", file);
   body.append("subject", subject);
   body.append("grade", String(grade));
+  if (courseId) body.append("courseId", courseId);
   return api<ImportedDeck>("/api/v1/content/quizzes/import-slides", { method: "POST", body });
 }
 

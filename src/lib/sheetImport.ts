@@ -62,9 +62,11 @@ export function checkSheet(file: File): Promise<SheetResult> {
 }
 
 /** Makes a draft quiz of the file's good rows. */
-export function importSheet(file: File, title: string, subject: string, grade: number): Promise<SheetResult> {
-  return api<SheetResult>("/api/v1/content/quizzes/import-sheet",
-    { method: "POST", body: form(file, { confirm: "true", title, subject, grade: String(grade) }) });
+export function importSheet(file: File, title: string, subject: string, grade: number, courseId: string | null): Promise<SheetResult> {
+  return api<SheetResult>("/api/v1/content/quizzes/import-sheet", {
+    method: "POST",
+    body: form(file, { confirm: "true", title, subject, grade: String(grade), ...(courseId && { courseId }) }),
+  });
 }
 
 export function downloadSheetTemplate(): Promise<void> {
