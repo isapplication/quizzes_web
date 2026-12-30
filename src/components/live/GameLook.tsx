@@ -3,7 +3,7 @@
 import { Andika, Fredoka, Inter, Lexend, Space_Grotesk } from "next/font/google";
 import type { CSSProperties, ReactNode } from "react";
 import { lookBand, lookGrade } from "@/lib/gameLook";
-import type { Skin } from "@/lib/gameSkin";
+import type { GameSkin } from "@/lib/gameSkin";
 import { useSiteTheme } from "@/theme/ThemeProvider";
 import { LookScene } from "@/components/theme/LookScene";
 import { GameSeasonAccent } from "./GameSeasonAccent";
@@ -27,11 +27,11 @@ const FONTS = [andika, fredoka, lexend, spaceGrotesk, inter].map((f) => f.variab
  */
 export function GameLook({ grade, kind, className = "", background = null, skin = null, quiet = false, scene = true, children }: {
   grade: number | null | undefined;
-  /** Gap 42: the host's cosmetic skin (colours and backdrop only); null is the look's own colours. */
-  skin?: Skin | null;
+  /** Gap 42: the host's cosmetic skin (colours and backdrop only), or the quiz's own theme; null is the look's own colours. */
+  skin?: GameSkin | null;
   kind: "host" | "player" | "compact";
   className?: string;
-  /** The hosting school's own background (Brand settings): shown in place of the look's art, under a dark layer. */
+  /** The hosting school's own background (Brand settings) or the quiz's: shown in place of the look's art, under a dark layer. */
   background?: string | null;
   /** New gaps run N1: skip the decorative scene/background for a plain, quiet screen. */
   quiet?: boolean;
@@ -42,10 +42,15 @@ export function GameLook({ grade, kind, className = "", background = null, skin 
   const g = lookGrade(grade);
   const own = kind !== "compact" && background && !quiet;
   const theme = useSiteTheme();
+  const quizTheme = skin !== null && typeof skin === "object" ? skin : null;
+  const style = {
+    ...(own && { "--gl-background": `url("${background}")` }),
+    ...(quizTheme && { "--g1": quizTheme.glow, "--g2": quizTheme.wall }),
+  } as CSSProperties;
   return (
-    <div className={`gl gl-${kind} ${FONTS} ${className}${own ? " has-background" : ""}`} data-band={lookBand(g)} data-grade={g} data-skin={skin ?? undefined}
+    <div className={`gl gl-${kind} ${FONTS} ${className}${own ? " has-background" : ""}`} data-band={lookBand(g)} data-grade={g} data-skin={quizTheme ? "QUIZ" : (skin as string | null) ?? undefined}
          data-quiet={quiet || undefined} data-site-theme={theme.id}
-         style={own ? ({ "--gl-background": `url("${background}")` } as CSSProperties) : undefined}>
+         style={own || quizTheme ? style : undefined}>
       {scene && kind !== "compact" && !own && !quiet && <Scene grade={g} tall={kind === "player"} />}
       {scene && kind !== "compact" && !own && !quiet && <LookScene at="live" />}
       {own && <div className="gl-school-background" aria-hidden="true" />}

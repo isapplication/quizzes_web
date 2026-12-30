@@ -71,7 +71,7 @@ export type HostTarget = { quizId: string } | { libraryQuizId: string };
  * or another), who can join (a school can limit it to its signed-in students and a class), then the host screen. The
  * same box on a teacher's own quiz and on a library quiz.
  */
-export function HostGame({ target, playable, total, grade, moving = playable, suggestions, editQuiz }: {
+export function HostGame({ target, playable, total, grade, moving = playable, suggestions, editQuiz, themed = false }: {
   target: HostTarget; playable: number; total: number; grade: number;
   /** How sure are we?: how many of those questions can move a team (a one-answer question). */
   moving?: number;
@@ -79,6 +79,8 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
   suggestions?: GameSuggestions | null;
   /** The quiz's editor, for a teacher who may add a course to it. */
   editQuiz?: string;
+  /** The quiz has its own theme, so a game starts with it unless the teacher picks another skin. */
+  themed?: boolean;
 }) {
   const say = useSay();
   const me = useMe();
@@ -175,7 +177,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
   const [teamNames, setTeamNames] = useState<string[]>([]);
   const looks = lookChoices(grade);
   const [look, setLook] = useState(looks[0].value);
-  const [skin, setSkin] = useState<string>("");
+  const [skin, setSkin] = useState<string>(themed ? "QUIZ" : "");
   const [shuffle, setShuffle] = useState(false);
   const [hideNames, setHideNames] = useState(start.hideNames ?? false);
   const [roomCheck, setRoomCheck] = useState(false);
@@ -642,6 +644,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <label htmlFor="game-skin" style={{ fontWeight: 600 }}>{say("Skin")}</label>
         <select id="game-skin" value={skin} onChange={(e) => setSkin(e.target.value)} aria-describedby="game-skin-hint">
+          {themed && <option value="QUIZ">{say("This quiz's own theme")}</option>}
           <option value="">{say("The look's own colours")}</option>
           {SKINS.map((k) => <option key={k.value} value={k.value}>{say.known(k.label)}</option>)}
         </select>

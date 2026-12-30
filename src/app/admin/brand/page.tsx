@@ -5,6 +5,7 @@ import { FileText, ImageOff } from "lucide-react";
 import { AnswerShape } from "@/components/AnswerShape";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
+import { QuizThemesSwitch } from "@/components/QuizThemesSwitch";
 import { applyIcon, isSchoolAdmin, SchoolBrand, useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { LoadingState, PageHeader } from "@/components/ui/States";
@@ -104,6 +105,7 @@ function Brand() {
                         kind={f.kind} termsName={brand.termsName} busy={busy === f.kind}
                         onPick={(file) => upload(f.kind, file)} onRemove={() => remove(f.kind)} />
             ))}
+            {me.quizThemes && <QuizThemesSwitch />}
 
             <section className="card stack" aria-labelledby="colours-title">
               <h2 id="colours-title" className="brand-h2">{say("Colours")}</h2>

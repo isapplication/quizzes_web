@@ -65,6 +65,8 @@ export interface QuizView {
   sourceUrl?: string | null;
   /** The games that suit it; null while suggestions are switched off. */
   suggestions?: GameSuggestions | null;
+  /** Its own theme, when a game may be hosted in it. */
+  theme?: { wall: string; glow: string } | null;
 }
 
 export const TYPE_LABEL: Record<QuestionView["type"], string> = { ...QTYPE_LABEL, QUIZ: "Quiz" };

@@ -71,6 +71,14 @@ const SECTIONS: { id: string; title: string; faqs: Faq[] }[] = [
     ],
   },
   {
+    id: "quiz-themes",
+    title: "Quiz themes",
+    faqs: [
+      { q: "Can one quiz have its own colours and picture?", a: <>If you see &quot;Theme&quot; in the quiz editor, choose &quot;Add a theme&quot; there. Pick two colours and, if you like, a picture for the class screen. When you host the quiz, its own theme is already chosen under &quot;Skin&quot;.</> },
+      { q: "My theme does not show in a game. Why?", a: <>Look under &quot;Skin&quot; before you host: another one may be chosen. A school admin can also keep one look for every game in Brand settings; your theme is then kept, and not shown.</> },
+    ],
+  },
+  {
     id: "your-school",
     title: "Your school",
     faqs: [
