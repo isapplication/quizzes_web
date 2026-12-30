@@ -71,6 +71,8 @@ export interface Me {
   wordLists?: boolean;
   /** Cube Lines is switched on and this person teaches, so they may host it (missing from an older server). */
   cubeLines?: boolean;
+  /** Turn and find is switched on and this person teaches: 3D objects in the editor, and the 3D maths sets. */
+  turnAndFind?: boolean;
   /** This teacher may write stories; false also on an older server. */
   stories?: boolean;
   /** This teacher makes courses in the course builder instead of the older form. */

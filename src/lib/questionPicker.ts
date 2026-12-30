@@ -1,4 +1,5 @@
 import { fromServer, type EditorQuestion, type QType } from "./questionTypes";
+import { sameSolid } from "./solids";
 
 /** Where the picker looks: the IS Quiz library, the teacher's own quizzes, or quizzes colleagues shared. */
 export type PickerSource = "library" | "mine" | "shared";
@@ -67,10 +68,11 @@ export function picked(item: PickerItem): EditorQuestion {
 
 const same = (a: string, b: string) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
 
-/** Whether the quiz already holds this question: picked before, or a question with the same words. */
+/** Whether the quiz already holds this question: picked before, or a question with the same words (and the same 3D object). */
 export function alreadyIn(questions: EditorQuestion[], item: PickerItem): boolean {
   const text = String(item.question.text ?? "");
-  return questions.some((q) => q.pickedFrom?.id === item.questionId || (text.trim() !== "" && same(q.text, text)));
+  const solid = (item.question.payload as { solid?: unknown } | null | undefined)?.solid;
+  return questions.some((q) => q.pickedFrom?.id === item.questionId || (text.trim() !== "" && same(q.text, text) && sameSolid(q.payload.solid, solid)));
 }
 
 /** How many more questions the quiz can take. */

@@ -15,7 +15,7 @@ import { applySlideUpdate, EditorQuestion, Editing, previewSlideUpdate, type Sli
 import type { AssignmentSummary } from "@/lib/assignments";
 import { blank, changeType, fromServer, missing, QTYPE_HINT, QTYPE_LABEL, toServer, type QType } from "@/lib/questionTypes";
 import {
-  ChartNoAxesColumn, CheckCheck, Cloud, Gauge, LayoutGrid, Lightbulb, ListChecks, ListOrdered, ListPlus, MapPin, MapPinned,
+  Box, ChartNoAxesColumn, CheckCheck, Cloud, Gauge, LayoutGrid, Lightbulb, ListChecks, ListOrdered, ListPlus, MapPin, MapPinned,
   MessageSquareText, Plus, Presentation, SlidersHorizontal, Tags, TextCursorInput, ToggleLeft, type LucideIcon,
   Underline,
   WholeWord,
@@ -25,6 +25,7 @@ import { closePopoverOf } from "@/lib/popover";
 import { QuizCourseField } from "@/components/QuizCourseField";
 import { QuestionForm } from "@/components/QuestionForm";
 import { QuestionGuide } from "@/components/QuestionHelp";
+import { MathsSetDialog } from "@/components/MathsSetDialog";
 import { QuestionPicker } from "@/components/QuestionPicker";
 import { type PickerItem, withPicked } from "@/lib/questionPicker";
 import { courseAddress, keptCourse } from "@/lib/courseBuilder";
@@ -76,6 +77,7 @@ function Editor() {
   const [updateSlides, setUpdateSlides] = useState(false);
   // The question picker: open or not, the questions it last added (for Undo), and whether an idea card made this draft.
   const [picking, setPicking] = useState(false);
+  const [makingSet, setMakingSet] = useState(false);
   const [added, setAdded] = useState<EditorQuestion[]>([]);
   const [fromIdea, setFromIdea] = useState(false);
   const [course, setCourse] = useState<string | null>(null);
@@ -163,8 +165,9 @@ function Editor() {
   }
 
   /** The picker's ticked questions go to the end as the teacher's own copies; the usual save keeps them. */
-  function addPicked(items: PickerItem[]) {
-    const next = withPicked(questions, items);
+  const addPicked = (items: PickerItem[]) => addAtEnd(withPicked(questions, items));
+
+  function addAtEnd(next: EditorQuestion[]) {
     if (next.length === questions.length) return;
     setQuestionsAndSave(next, questions.length);
     setAdded(next.slice(questions.length));
@@ -357,6 +360,9 @@ function Editor() {
       {picking && quiz && (
         <QuestionPicker quizId={quizId} questions={questions} grade={quiz.grade} onAdd={addPicked} onClose={() => setPicking(false)} />
       )}
+      {makingSet && quiz && (
+        <MathsSetDialog questions={questions} grade={quiz.grade} onAdd={(drafts) => addAtEnd([...questions, ...drafts])} onClose={() => setMakingSet(false)} />
+      )}
       {updateSlides && (
         <UpdateSlidesPanel
           quizId={quizId}
@@ -396,7 +402,7 @@ function Editor() {
           {isStory && me.stories && (
             <button type="button" className="btn btn-light btn-block" onClick={async () => { if (await save()) router.push("/teacher/quiz/document?into=" + quizId + (course ? "&course=1" : "")); }}>{say("Add a document")}</button>
           )}
-          <AddQuestion onAdd={add} onPick={() => setPicking(true)} first={typesThatFit(quiz, fit)} byCourse={quiz.subject !== NO_SUBJECT} quiet={isStory} />
+          <AddQuestion onAdd={add} onPick={() => setPicking(true)} onMakeSet={me.turnAndFind && !isStory ? () => setMakingSet(true) : undefined} first={typesThatFit(quiz, fit)} byCourse={quiz.subject !== NO_SUBJECT} quiet={isStory} />
         </aside>
 
         <section className="editor-main card stack" aria-label={say("Question")}>
@@ -553,9 +559,11 @@ function UpdateSlidesPanel({
  * "Add a question": multiple choice in one click, every other type in a grouped panel with a line on each. {@code first}: the
  * types that suit the quiz, shown above the groups as well as in them.
  */
-function AddQuestion({ onAdd, onPick, first, byCourse, quiet }: {
+function AddQuestion({ onAdd, onPick, onMakeSet, first, byCourse, quiet }: {
   onAdd: (t: QType) => void;
   onPick: () => void;
+  /** Not given where 3D maths sets are off or don't fit. */
+  onMakeSet?: () => void;
   first: QType[];
   byCourse: boolean;
   /** Another button leads, so "Add multiple choice" is an ordinary one. */
@@ -571,6 +579,7 @@ function AddQuestion({ onAdd, onPick, first, byCourse, quiet }: {
         <LayoutGrid aria-hidden="true" />{say("Other question types")}</button>
       <button type="button" className="btn btn-block" onClick={onPick}>
         <ListPlus aria-hidden="true" />{say("Pick ready questions")}</button>
+      {onMakeSet && <button type="button" className="btn btn-block" onClick={onMakeSet}><Box aria-hidden="true" />{say("Make a 3D maths set")}</button>}
       <QuestionGuide />
       <div id="add-question-types" popover="auto" className="popover-panel add-types" aria-label={say("Question types")}>
         {[...fits, ...QTYPE_GROUPS].map((g) => (

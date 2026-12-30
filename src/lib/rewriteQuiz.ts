@@ -31,7 +31,7 @@ export function focusLine(r: Rewrite): string | null {
 const LETTERS = "ABCDEFGH";
 
 /** The questions as plain material, right answers marked, for the pasted-text source (100 to 20,000 characters). */
-export function materialOf(questions: Pick<QuestionView, "text" | "choices" | "correctIndexes" | "correctIndex" | "type">[]): string {
+export function materialOf(questions: (Pick<QuestionView, "text" | "choices" | "correctIndexes" | "correctIndex" | "type"> & { answer?: QuestionView["answer"] })[]): string {
   return questions.slice(0, MAX_QUESTIONS).map((q, i) => {
     const right = q.correctIndexes && q.correctIndexes.length ? q.correctIndexes : q.correctIndex >= 0 ? [q.correctIndex] : [];
     const options = q.choices.map((c, j) => `${LETTERS[j] ?? j + 1}) ${c}`).join("\n");
@@ -54,9 +54,11 @@ export interface Handoff {
 export function handoff(r: Rewrite, quiz: { grade: number; subject: string; course?: string | null }, questions: Parameters<typeof materialOf>[0]): Handoff | string {
   const topic = focusLine(r);
   if (!topic) return "Choose one of the languages or levels in the list.";
-  const text = materialOf(questions);
+  // Without its 3D object a question can't be answered, and the AI gets words only: those questions stay behind.
+  const inWords = questions.filter((q) => !q.answer?.solid);
+  const text = materialOf(inWords);
   if (text.length < 100) return "This quiz has too little text to rewrite. Add a few more questions first.";
-  return { topic, text: text.slice(0, 20000), grade: quiz.grade, subject: quiz.subject, course: quiz.course ?? null, count: Math.min(questions.length, MAX_QUESTIONS) };
+  return { topic, text: text.slice(0, 20000), grade: quiz.grade, subject: quiz.subject, course: quiz.course ?? null, count: Math.min(inWords.length, MAX_QUESTIONS) };
 }
 
 export const HANDOFF_KEY = "qp:rewrite";
