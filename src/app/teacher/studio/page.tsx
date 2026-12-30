@@ -10,14 +10,14 @@ import { AppFrame } from "@/components/AppFrame";
 import { QuestionForm } from "@/components/QuestionForm";
 import { api } from "@/lib/api";
 import {
-  DEFAULT_TYPES, draftKind, draftToEditor, type DraftKind, type Estimate, estimateText, overAllowance, type ReviewItem, SOURCES,
+  draftKind, draftToEditor, type DraftKind, type Estimate, estimateText, overAllowance, type ReviewItem, SOURCES,
   type SourceKind, sourceProblem, startBody, type StartSettings, sameText, toPublish, withEdit, withNewDrafts, WRITABLE,
 } from "@/lib/aiStudio";
 import {
   countsFor, exampleOf, FORMAT_WORDS, type FormatId, formatsToShow, getsSolutions, LEVELS, type LevelId, type OfferedFormat, takesSource,
 } from "@/lib/aiFormats";
 import { gradeLabel } from "@/lib/content";
-import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
+import { chosenCourses, courseOfQuiz, SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
 import { HANDOFF_KEY } from "@/lib/rewriteQuiz";
 import { parsePageHandoff } from "@/lib/pageHandoff";
 import { useMe } from "@/lib/me";
@@ -27,6 +27,7 @@ import { FormatIcon, FormatPicker, LevelPicker } from "@/components/FormatPicker
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { PageHeader } from "@/components/ui/States";
 import type { Passage } from "@/lib/media";
+import { draftTypes, useGameFit } from "@/lib/gameFit";
 import { useSay } from "@/lib/say";
 import { changeType, keyText, missing, QTYPE_HINT, QTYPE_LABEL, type QType, scored } from "@/lib/questionTypes";
 
@@ -95,9 +96,12 @@ function Studio() {
   const [courseId, setCourseId] = useState("");
   const [subject, setSubject] = useState("");
   const [myCourses, setMyCourses] = useState<MyCourses | null>(null);
+  const [rewrittenCourse, setRewrittenCourse] = useState<string | null>(null);
   const [count, setCount] = useState(10);
   const [classCode, setClassCode] = useState("");
-  const [types, setTypes] = useState<QType[]>(DEFAULT_TYPES);
+  // Null until the teacher changes the ticks: then the types that suit the course, or the format's usual ones, are ticked.
+  const [tickedTypes, setTickedTypes] = useState<QType[] | null>(null);
+  const fit = useGameFit();
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [runId, setRunId] = useState<string | null>(null);
   const [run, setRun] = useState<Run | null>(null);
@@ -114,18 +118,20 @@ function Studio() {
     api<MyCourses>("/api/v1/courses/mine").then(setMyCourses).catch(() => setMyCourses(null));
   }, []);
 
-  const gradeCourses = myCourses?.grades.find((x) => x.grade === grade)?.courses.filter((c) => c.chosen) ?? [];
+  const gradeCourses = chosenCourses(myCourses, grade);
 
   const formats = formatsToShow(status?.formats);
   const offered = formats.find((f) => f.format === chosenFormat) ?? formats[0];
   const format = offered.format;
   const kind = draftKind(format);
   const example = exampleOf(format);
+  const courseTypes = format === "QUIZ" || format === "LESSON" ? draftTypes({ grade, subject }, offered.allowedTypes, fit) : null;
+  const types = tickedTypes ?? courseTypes ?? offered.usualTypes;
 
   function pickFormat(f: OfferedFormat) {
     setChosenFormat(f.format);
     setCount(f.usualCount);
-    setTypes(f.usualTypes);
+    setTickedTypes(null);
     if (!takesSource(f.format, sourceKind)) setSourceKind(sourceAllowed("PDF", status) ? "PDF" : "TEXT");
     setError(null);
   }
@@ -165,7 +171,7 @@ function Studio() {
     } catch { /* storage is off: the form is simply left empty */ }
     if (!raw) return;
     try {
-      const h = JSON.parse(raw) as { topic?: unknown; text?: unknown; grade?: unknown; subject?: unknown; count?: unknown };
+      const h = JSON.parse(raw) as { topic?: unknown; text?: unknown; grade?: unknown; subject?: unknown; course?: unknown; count?: unknown };
       if (typeof h.topic !== "string" || typeof h.text !== "string") return;
       setSourceKind("TEXT");
       setTopic(h.topic.slice(0, 300));
@@ -175,10 +181,19 @@ function Studio() {
       if (area) {
         setCourseId(NO_COURSE);
         setSubject(area);
+        if (typeof h.course === "string") setRewrittenCourse(h.course);
       }
       if (typeof h.count === "number") setCount(Math.min(Math.max(Math.round(h.count), 1), 10));
     } catch { /* an unreadable handoff is ignored */ }
   }, [rewrite]);
+
+  // The rewritten quiz's own course is chosen as soon as the teacher's courses are here, if it is one of them.
+  useEffect(() => {
+    if (!myCourses || !rewrittenCourse) return;
+    const same = courseOfQuiz(chosenCourses(myCourses, grade), { subject, course: rewrittenCourse, courseId: null });
+    if (same) setCourseId(same.courseId);
+    setRewrittenCourse(null);
+  }, [myCourses, rewrittenCourse, grade, subject]);
 
   // The browser extension (gap 62) opens the studio with a page's text after the "#": filled in, never sent until Draft.
   const fromPage = params.get("page");
@@ -378,13 +393,14 @@ function Studio() {
         {offered.allowedTypes.map((t) => (
           <label key={t} title={say.known(QTYPE_HINT[t])}>
             <input type="checkbox" name="types" value={t} checked={types.includes(t)}
-                   onChange={(e) => setTypes((now) => e.target.checked ? offered.allowedTypes.filter((x) => x === t || now.includes(x))
-                     : now.filter((x) => x !== t))} />
+                   onChange={(e) => setTickedTypes(e.target.checked ? offered.allowedTypes.filter((x) => x === t || types.includes(x))
+                     : types.filter((x) => x !== t))} />
             {say.known(QTYPE_LABEL[t])}
           </label>
         ))}
       </div>
       <p className="hint" id={id + "-types-hint"}>
+        {tickedTypes === null && courseTypes && say("Ticked to suit {course}. Change them as you like.", { course: say.known(subject) }) + " "}
         {types.length === 0 ? say("Pick at least one type.") : say("{status} mixes the types you pick. A poll has no right answer, so it gets the format check only.", { status: say.known(aiName(status)) })}{kind === "LESSON" && " " + say("The lesson adds slides between the questions.")}
       </p>
     </fieldset>

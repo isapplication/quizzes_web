@@ -1,5 +1,6 @@
 "use client";
 
+import { GradeChip } from "@/components/GradeChip";
 import { type CSSProperties, type KeyboardEvent, memo, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNow } from "@/components/live/OwnPace";
 import { TeamBadge } from "@/components/Stage";
@@ -89,13 +90,13 @@ export function MapSetup({ value, onChange, minutes, teamNames, names, note }: {
       <label className="check">
         <input type="checkbox" checked={value.on} onChange={(e) => set({ on: e.target.checked })} />
         <span>{say("Make it Map teams")}{" "}
-          <span className="muted">{say("(teams fill one board by answering: a right answer earns tiles, and tiles plant empty cells; nothing is ever taken from anyone)")}</span></span>
+          <span className="muted">{say("(teams fill one board by answering: a right answer earns tiles, and tiles plant empty cells; nothing is ever taken from anyone)")}</span>{" "}<GradeChip game="MAP" /></span>
       </label>
       {/* What the switch changed elsewhere on this card, said where the teacher is looking. */}
       <p className="muted" role="status">{note}</p>
       {value.on && (
         <>
-          <p className="muted">{say("Every student needs their own device, and the class screen should be where everyone can see it. Best for grades 4 to 12.")}</p>
+          <p className="muted">{say("Every student needs their own device, and the class screen should be where everyone can see it.")}</p>
           <label htmlFor={id + "teams"} className="mt-label">{say("Teams")}</label>
           <select id={id + "teams"} value={value.teams} onChange={(e) => set({ teams: Number(e.target.value) })} aria-describedby={id + "teams-hint"}>
             {MAP_TEAM_COUNTS.map((n) => <option key={n} value={n}>{say("{n} teams", { n })}</option>)}

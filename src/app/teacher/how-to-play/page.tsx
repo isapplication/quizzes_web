@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Clock, Send, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
+import { GradeChip } from "@/components/GradeChip";
 import { HowToPlay } from "@/components/HowToPlay";
 import { MODE_CHOICES } from "@/components/HostGame";
 import { FloatingSelect } from "@/components/ui/FloatingField";
@@ -186,6 +187,7 @@ function WaysToPlay() {
             <span><Users size={14} aria-hidden="true" /> <span className="sr-only">{say("Players:")}{" "}</span>{say.known(m.players)}</span>
           </p>
           <p style={{ margin: 0 }}>{say.known(m.text)}</p>
+          <GradeChip game={m.value} />
           <HowToPlay game={m.label} how={HOW_TO_PLAY[m.value]} scenes={demoScenes(m.value)} />
           {quizzes.length > 0 && (
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
@@ -208,6 +210,7 @@ function WaysToPlay() {
       {games.map((g) => (
         <section key={g} className="card stack con-stack-sm" aria-labelledby={"way-" + g}>
           <h3 id={"way-" + g} style={{ margin: 0 }}>{say.known(GAME_WORDS[g].title)}</h3>
+          <GradeChip game={g} />
           <HowToPlay game={GAME_WORDS[g].title} how={arcadeHowTo(g, BREAK_EVERY)} scenes={arcadeScenes(g, BREAK_EVERY)} />
           {chosen && (
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
@@ -222,12 +225,14 @@ function WaysToPlay() {
       <section className="card stack con-stack-sm" aria-labelledby="ending-race">
         <h3 id="ending-race" style={{ margin: 0 }}>{say.known(RACE_FINISH_HELP.title)}</h3>
         <p style={{ margin: 0 }}>{say.known(RACE_FINISH_HELP.summary)}</p>
+        <GradeChip game="RACE_FINISH" />
         <ul style={{ margin: 0 }}>{RACE_FINISH_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
       </section>
 
       <section className="card stack con-stack-sm" aria-labelledby="ending-picture">
         <h3 id="ending-picture" style={{ margin: 0 }}>{say.known(PICTURE_REVEAL_HELP.title)}</h3>
         <p style={{ margin: 0 }}>{say.known(PICTURE_REVEAL_HELP.summary)}</p>
+        <GradeChip game="PICTURE" />
         <ul style={{ margin: 0 }}>{PICTURE_REVEAL_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
         <HowToPlay game={PICTURE_REVEAL_HELP.title} how={PICTURE_REVEAL_HOW} scenes={pictureRevealScenes()} />
         {chosen && (
@@ -247,6 +252,7 @@ function WaysToPlay() {
       <section className="card stack con-stack-sm" aria-labelledby="ending-escape">
         <h3 id="ending-escape" style={{ margin: 0 }}>{say.known(CLASS_ESCAPE_HELP.title)}</h3>
         <p style={{ margin: 0 }}>{say.known(CLASS_ESCAPE_HELP.summary)}</p>
+        <GradeChip game="ESCAPE" />
         <ul style={{ margin: 0 }}>{CLASS_ESCAPE_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
         <HowToPlay game={CLASS_ESCAPE_HELP.title} how={CLASS_ESCAPE_HOW} scenes={classEscapeScenes()} />
         {chosen && (escapeLegs === null ? (
@@ -268,6 +274,7 @@ function WaysToPlay() {
       <section className="card stack con-stack-sm" aria-labelledby="ending-map">
         <h3 id="ending-map" style={{ margin: 0 }}>{say.known(MAP_TEAMS_HELP.title)}</h3>
         <p style={{ margin: 0 }}>{say.known(MAP_TEAMS_HELP.summary)}</p>
+        <GradeChip game="MAP" />
         <ul style={{ margin: 0 }}>{MAP_TEAMS_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
         <HowToPlay game={MAP_TEAMS_HELP.title} how={MAP_TEAMS_HOW} scenes={mapTeamsScenes()} />
         {chosen && (

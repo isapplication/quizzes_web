@@ -1,3 +1,4 @@
+import type { GameSuggestions } from "./gameFit";
 import { api } from "./api";
 import { english, type Say } from "./say";
 import { type EditorQuestion, QTYPE_LABEL, type QType } from "./questionTypes";
@@ -57,6 +58,8 @@ export interface QuizView {
   questions: QuestionView[];
   /** The web page AI Studio drafted it from; the API sends it to staff only. */
   sourceUrl?: string | null;
+  /** The games that suit it; null while suggestions are switched off. */
+  suggestions?: GameSuggestions | null;
 }
 
 export const TYPE_LABEL: Record<QuestionView["type"], string> = { ...QTYPE_LABEL, QUIZ: "Quiz" };
@@ -87,6 +90,10 @@ export interface Editing {
   published: boolean;
   unpublishedChanges: boolean;
   questions: EditorQuestion[];
+  /** The name of the course it is filed under. */
+  course?: string | null;
+  /** The course just chosen in the editor; sent with a save, never received. */
+  courseId?: string | null;
 }
 
 // ---- Slide import: a quiz made from a PowerPoint deck (build plan item 9)

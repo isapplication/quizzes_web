@@ -105,7 +105,7 @@ function LibraryQuiz() {
       {activity ? (
         <p className="muted" style={{ margin: 0 }}>{say("Activities are done at each student's own pace, so they aren't played live. Assign it to a class or share its link.")}</p>
       ) : (
-        <HostGame target={{ libraryQuizId: q.libraryQuizId }} playable={q.questionCount} total={q.questionCount} grade={q.grade} />
+        <HostGame target={{ libraryQuizId: q.libraryQuizId }} playable={q.questionCount} total={q.questionCount} grade={q.grade} suggestions={detail.suggestions} />
       )}
       <div id="assign"><AssignBox target={{ libraryQuizId: q.libraryQuizId }} /></div>
 

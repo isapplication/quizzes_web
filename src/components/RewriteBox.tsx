@@ -22,7 +22,7 @@ export function RewriteBox({ view }: { view: QuizView }) {
     const rewrite: Rewrite = choice.startsWith("L:")
       ? { kind: "LANGUAGE", language: choice.slice(2) }
       : { kind: "LEVEL", level: choice.slice(2) };
-    const h = handoff(rewrite, { grade: view.quiz.grade, subject: view.quiz.subject }, view.questions);
+    const h = handoff(rewrite, view.quiz, view.questions);
     if (typeof h === "string") {
       setProblem(h);
       return;

@@ -138,7 +138,7 @@ describe("where the picker and the idea cards are found", () => {
 
   it("the editor offers the picker under Add a question and in an empty quiz, with Undo after adding", () => {
     expect(editor.match(/say\("Pick ready questions"\)/g)).toHaveLength(2);
-    expect(editor).toContain("<AddQuestion onAdd={add} onPick={() => setPicking(true)} />");
+    expect(editor).toContain("<AddQuestion onAdd={add} onPick={() => setPicking(true)}");
     expect(editor).toContain("onClick={undoPicked}>{say(\"Undo\")}");
     expect(editor).toContain("withPicked(questions, items)");
   });

@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
+import { QuizCourseField } from "@/components/QuizCourseField";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
-import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
+import { NO_QUIZ_COURSE, type QuizCourse } from "@/lib/courses";
 import { useMe } from "@/lib/me";
 import { GRADES } from "@/lib/school";
 import {
@@ -36,29 +37,14 @@ function ImportSheet() {
   const [result, setResult] = useState<SheetResult | null>(null);
   const [title, setTitle] = useState("");
   const [grade, setGrade] = useState<number>(me.teachGrades?.[0] ?? me.grade ?? me.school.grades[0] ?? 5);
-  const [courseId, setCourseId] = useState("");
-  const [subject, setSubject] = useState<string>("Other");
+  const [filedUnder, setFiledUnder] = useState<QuizCourse>(NO_QUIZ_COURSE);
   const [busy, setBusy] = useState<"check" | "import" | "template" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
-  const [mine, setMine] = useState<MyCourses | null>(null);
-
-  useEffect(() => {
-    api<MyCourses>("/api/v1/courses/mine").then(setMine).catch(() => setMine(null));
-  }, []);
-
-  const courses = mine?.grades.find((x) => x.grade === grade)?.courses.filter((c) => c.chosen) ?? [];
 
   function pickGrade(g: number) {
     setGrade(g);
-    setCourseId("");
-    setSubject("Other");
-  }
-
-  function pickCourse(id: string) {
-    setCourseId(id);
-    const c = courses.find((x) => x.courseId === id);
-    setSubject(c?.subjectArea ?? "Other");
+    setFiledUnder(NO_QUIZ_COURSE);
   }
 
   // The check's answer appears below the form: take the keyboard and screen reader to it.
@@ -120,7 +106,7 @@ function ImportSheet() {
     setBusy("import");
     setError(null);
     try {
-      const made = await importSheet(file, title.trim(), subject, grade, courseId || null);
+      const made = await importSheet(file, title.trim(), filedUnder.subject, grade, filedUnder.courseId);
       router.push("/teacher/quiz/" + made.quizId + "/edit");
     } catch (e) {
       failed(e, "IS Quiz could not import the questions. Check your internet connection and try again.");
@@ -211,16 +197,7 @@ function ImportSheet() {
               <FloatingSelect id="sheet-grade" label={say("Grade")} value={grade} onChange={(e) => pickGrade(Number(e.target.value))}>
                 {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? say("Kindergarten") : say("Grade {g}", { g })}</option>)}
               </FloatingSelect>
-              {courses.length > 0 ? (
-                <FloatingSelect id="sheet-course" label={say("Course")} value={courseId} onChange={(e) => pickCourse(e.target.value)}>
-                  <option value="">{say("Choose a course")}</option>
-                  {courses.map((c) => <option key={c.courseId} value={c.courseId}>{c.name}</option>)}
-                </FloatingSelect>
-              ) : (
-                <FloatingSelect id="sheet-subject" label={say("Subject")} value={subject} onChange={(e) => setSubject(e.target.value)}>
-                  {SUBJECT_AREAS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
-                </FloatingSelect>
-              )}
+              <QuizCourseField id="sheet" grade={grade} value={filedUnder} onChange={setFiledUnder} />
               {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
               <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                 <button className="btn btn-primary" type="submit" disabled={busy === "import"}>

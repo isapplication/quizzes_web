@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 /** No consent game has a student act against a classmate (consent-gated-games-plan.md C2 to C6), so no public page may say one does. */
 describe("the consent games on the public pages", () => {
   const games = readFileSync("src/app/(public)/games/page.tsx", "utf8");
-  const cards = [...games.matchAll(/\{ name: "([^"]+)", cat: "\w+", text: "([^"]+)" \}/g)].map((m) => ({ name: m[1], text: m[2] }));
+  const cards = [...games.matchAll(/\{ name: "([^"]+)", cat: "\w+", text: "([^"]+)"(?:, mode: "\w+")? \}/g)].map((m) => ({ name: m[1], text: m[2] }));
 
   it("lists all eight by the names the app uses", () => {
     expect(cards.map((c) => c.name)).toEqual(["Monster Brawl", "Laser Tag", "Strike and Shield", "Chest Quest", "Code Breaker",

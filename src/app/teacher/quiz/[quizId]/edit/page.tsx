@@ -5,12 +5,13 @@ import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DeletedQuiz } from "@/components/QuizTrash";
+import { newQuestion, NO_SUBJECT, typesThatFit, useGameFit } from "@/lib/gameFit";
+import { readLastChoices, rememberChoice } from "@/lib/lastChoices";
 import { useMe } from "@/lib/me";
 import { applyExplanations, explanationsNotice, type ExplanationsProposed } from "@/lib/aiStudio";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { applySlideUpdate, EditorQuestion, Editing, previewSlideUpdate, type SlideChange, type SlideUpdate } from "@/lib/content";
-import { SUBJECT_AREAS } from "@/lib/courses";
 import type { AssignmentSummary } from "@/lib/assignments";
 import { blank, changeType, fromServer, missing, QTYPE_HINT, QTYPE_LABEL, toServer, type QType } from "@/lib/questionTypes";
 import {
@@ -21,6 +22,7 @@ import {
   Highlighter,
 } from "lucide-react";
 import { closePopoverOf } from "@/lib/popover";
+import { QuizCourseField } from "@/components/QuizCourseField";
 import { QuestionForm } from "@/components/QuestionForm";
 import { QuestionGuide } from "@/components/QuestionHelp";
 import { QuestionPicker } from "@/components/QuestionPicker";
@@ -58,6 +60,7 @@ function Editor() {
   const [selected, setSelected] = useState(0);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const me = useMe();
+  const fit = useGameFit();
   const [error, setError] = useState<string | null>(null);
   const [deleted, setDeleted] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -104,7 +107,7 @@ function Editor() {
     setSaveState("saving");
     try {
       const saved = await api<Editing>("/api/v1/content/quizzes/" + quizId + "/draft", {
-        method: "PUT", body: { title: q.title, subject: q.subject, grade: q.grade, questions: qs.map(toServer) },
+        method: "PUT", body: { title: q.title, subject: q.subject, grade: q.grade, courseId: q.courseId ?? null, questions: qs.map(toServer) },
       });
       setQuiz((cur) => (cur ? { ...cur, published: saved.published, unpublishedChanges: saved.unpublishedChanges } : saved));
       setSaveState("saved");
@@ -138,11 +141,16 @@ function Editor() {
   }
 
   function update(i: number, patch: Partial<EditorQuestion>) {
+    // The next new question of this type starts with the time the teacher chose here.
+    if (patch.timeLimitSeconds && fit?.defaults && quiz) {
+      rememberChoice(me.userId, quiz.grade, { seconds: { [questions[i].type]: patch.timeLimitSeconds } });
+    }
     setQuestionsAndSave(questions.map((q, k) => (k === i ? { ...q, ...patch } : q)));
   }
 
   function add(type: QType) {
-    setQuestionsAndSave([...questions, blank(type)], questions.length);
+    if (!quiz) return;
+    setQuestionsAndSave([...questions, newQuestion(type, quiz, fit, readLastChoices(me.userId, quiz.grade))], questions.length);
   }
 
   /** The picker's ticked questions go to the end as the teacher's own copies; the usual save keeps them. */
@@ -271,15 +279,13 @@ function Editor() {
           <FloatingInput id="ed-title" label={say("Quiz title")} type="text" maxLength={120} value={quiz.title}
                          onChange={(e) => setMeta({ title: e.target.value })} />
         </div>
-        <div style={{ flex: "1 1 140px" }}>
-          <FloatingSelect id="ed-subject" label={say("Subject")} value={quiz.subject}
-                          onChange={(e) => setMeta({ subject: e.target.value })}>
-            {SUBJECT_AREAS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
-          </FloatingSelect>
+        <div style={{ flex: "1 1 180px" }}>
+          <QuizCourseField id="ed" grade={quiz.grade} value={{ subject: quiz.subject, course: quiz.course ?? null, courseId: quiz.courseId ?? null }}
+                           onChange={setMeta} />
         </div>
         <div style={{ flex: "1 1 140px" }}>
           <FloatingSelect id="ed-grade" label={say("Grade")} value={quiz.grade}
-                          onChange={(e) => setMeta({ grade: Number(e.target.value) })}>
+                          onChange={(e) => setMeta({ grade: Number(e.target.value), course: null, courseId: null })}>
             {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? say("Kindergarten") : say("Grade {g}", { g })}</option>)}
           </FloatingSelect>
         </div>
@@ -364,7 +370,7 @@ function Editor() {
           {q?.payload.passage && (
             <p className="hint" id="add-part-hint" style={{ margin: "4px 0" }}>{say("A new question under the same passage, after this run. Each part is answered and scored on its own.")}</p>
           )}
-          <AddQuestion onAdd={add} onPick={() => setPicking(true)} />
+          <AddQuestion onAdd={add} onPick={() => setPicking(true)} first={typesThatFit(quiz, fit)} byCourse={quiz.subject !== NO_SUBJECT} />
         </aside>
 
         <section className="editor-main card stack" aria-label={say("Question")}>
@@ -517,9 +523,13 @@ function UpdateSlidesPanel({
   );
 }
 
-/** "Add a question": multiple choice in one click, every other type in a grouped panel with a line on each. */
-function AddQuestion({ onAdd, onPick }: { onAdd: (t: QType) => void; onPick: () => void }) {
+/**
+ * "Add a question": multiple choice in one click, every other type in a grouped panel with a line on each. {@code first}: the
+ * types that suit the quiz, shown above the groups as well as in them.
+ */
+function AddQuestion({ onAdd, onPick, first, byCourse }: { onAdd: (t: QType) => void; onPick: () => void; first: QType[]; byCourse: boolean }) {
   const say = useSay();
+  const fits = first.length > 0 ? [{ label: byCourse ? "Fits this course" : "Fits these grades", types: first }] : [];
   return (
     <div className="editor-add">
       <button type="button" className="btn btn-primary btn-block" onClick={() => onAdd("QUIZ")}>
@@ -530,7 +540,7 @@ function AddQuestion({ onAdd, onPick }: { onAdd: (t: QType) => void; onPick: () 
         <ListPlus aria-hidden="true" />{say("Pick ready questions")}</button>
       <QuestionGuide />
       <div id="add-question-types" popover="auto" className="popover-panel add-types" aria-label={say("Question types")}>
-        {QTYPE_GROUPS.map((g) => (
+        {[...fits, ...QTYPE_GROUPS].map((g) => (
           <div key={g.label} role="group" aria-label={say.known(g.label)} className="add-types-group">
             <span className="add-types-label" aria-hidden="true">{say.known(g.label)}</span>
             {g.types.map((t) => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { GradeChip } from "@/components/GradeChip";
 import { type CSSProperties, type ReactNode, useId } from "react";
 import { useNow } from "@/components/live/OwnPace";
 import { HostOpenAnswers, type HostQuestion, HostQuestionPicture } from "@/components/live/HostQuestion";
@@ -41,13 +42,13 @@ export function EscapeSetup({ value, onChange, minutes, questions, note }: {
       <label className="check">
         <input type="checkbox" checked={value.on} onChange={(e) => set({ on: e.target.checked })} />
         <span>{say("Make it a class escape")}{" "}
-          <span className="muted">{say("(the class crosses a desert ahead of a sandstorm: every three right answers push everyone forward, and at each oasis the whole class answers one question together)")}</span></span>
+          <span className="muted">{say("(the class crosses a desert ahead of a sandstorm: every three right answers push everyone forward, and at each oasis the whole class answers one question together)")}</span>{" "}<GradeChip game="ESCAPE" /></span>
       </label>
       {/* What the switch changed elsewhere on this card, said where the teacher is looking. */}
       <p className="muted" role="status" style={{ margin: 0 }}>{note}</p>
       {value.on && (
         <>
-          <p className="muted">{say("Put the class screen where everyone can see it: the journey is on it. Best for grades 2 to 8.")}</p>
+          <p className="muted">{say("Put the class screen where everyone can see it: the journey is on it.")}</p>
           <fieldset className="ce-legs">
             <legend>{say("How long the journey is")}</legend>
             {LEG_CHOICES.map((n) => (

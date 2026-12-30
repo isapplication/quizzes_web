@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GradeChip } from "@/components/GradeChip";
 import type { ReactNode } from "react";
 import {
   Accessibility, ChartColumn, ListChecks, MonitorPlay, NotebookPen, Printer, School, Sparkles,
@@ -76,6 +77,7 @@ export function ModeGrid() {
           <h3>{m.name}</h3>
           <div className="meta"><span>{m.trains}</span><span>{m.meta}</span></div>
           <p>{m.text}</p>
+          <GradeChip game={m.mode} />
         </article>
       ))}
     </div>
