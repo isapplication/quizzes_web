@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity, CalendarDays, ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Library, Lightbulb, ListChecks, Lock, Mail, Menu,
-  FileSpreadsheet, FileText, MessageCircleQuestion, Palette, Pencil, Play, Plug, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Target, Users, X,
+  FileSpreadsheet, FileText, MessageCircleQuestion, Palette, Pencil, Play, Plug, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Target, Users, UsersRound, X,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -117,6 +117,7 @@ function navGroups(me: Me): { label: string; items: NavItem[] }[] {
     { href: "/teacher/reports", label: "Reports", icon: ChartColumn, match: ["/teacher/reports"] },
     { href: "/teacher/student-questions", label: "Student questions", icon: MessageCircleQuestion },
     { href: "/teacher/pictures", label: "Pictures", icon: ImageIcon },
+    ...(me.staffGroups ? [{ href: "/teacher/groups", label: "Staff groups", icon: UsersRound }] : []),
     { href: "/teacher/how-to-play", label: "Ways to play", icon: Gamepad2 },
     { href: "/teacher/game-consent", label: "Consent games", icon: Target },
   ];

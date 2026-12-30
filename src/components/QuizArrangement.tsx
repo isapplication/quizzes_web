@@ -212,7 +212,7 @@ function FolderNameField({ value, onChange }: { value: string; onChange: (name: 
 }
 
 /** A small modal form that stays open, with the reason, when saving fails. */
-function FormDialog({ title, submitLabel, failure, ready = true, onSubmit, onFailure, onClose, children }: {
+export function FormDialog({ title, submitLabel, failure, ready = true, onSubmit, onFailure, onClose, children }: {
   title: string;
   submitLabel: string;
   /** Said when the server gave no reason of its own. */

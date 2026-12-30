@@ -2,7 +2,7 @@ import {
   Armchair, BookOpen, Bell, Bot, Building2, CalendarDays, ChartColumn, ChartLine, ClipboardCheck, ClipboardList, Combine, FileSpreadsheet,
   Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Languages, Library, Lightbulb, Link2, ListChecks, Lock, type LucideIcon, Mail,
   MessageCircleQuestion, Activity, Palette, Pencil, Plug, Presentation, Printer, Rocket, Scale, Route, ScanLine, ShieldCheck, Sparkles, Target,
-  Trophy, UserCog, UserRound, Users, Zap,
+  Trophy, UserCog, UserRound, Users, UsersRound, Zap,
 } from "lucide-react";
 
 /** The object standing in a staff page's heading, by address. The first match wins, so the longer addresses come first. */
@@ -13,7 +13,7 @@ export const PAGE_ICONS: [RegExp, LucideIcon][] = [
   [/^\/teacher\/quiz\/[^/]+\/worksheet$/, Printer], [/^\/teacher\/quiz\/(new|[^/]+\/edit)$/, Pencil], [/^\/teacher\/quiz\//, ListChecks],
   [/^\/teacher\/quizzes$/, ListChecks], [/^\/teacher\/studio/, Sparkles], [/^\/teacher\/quick$/, Zap], [/^\/teacher\/practice-test$/, ClipboardCheck],
   [/^\/teacher\/paper$/, ScanLine], [/^\/teacher\/pictures$/, ImageIcon], [/^\/teacher\/how-to-play$/, Gamepad2],
-  [/^\/teacher\/words/, Languages], [/^\/teacher\/courses\//, Route], [/^\/teacher\/game-consent$/, Target], [/^\/teacher\/student-questions$/, MessageCircleQuestion],
+  [/^\/teacher\/groups$/, UsersRound], [/^\/teacher\/words/, Languages], [/^\/teacher\/courses\//, Route], [/^\/teacher\/game-consent$/, Target], [/^\/teacher\/student-questions$/, MessageCircleQuestion],
   [/^\/teacher\/assignments\//, ClipboardList], [/^\/teacher\/games\//, Trophy], [/^\/teacher\/assistant$/, Bot], [/^\/teacher\/ideas$/, Lightbulb],
   [/^\/teacher\/reports\/combine$/, Combine], [/^\/teacher\/reports\/compare$/, Scale], [/^\/teacher\/reports\/students\//, UserRound],
   [/^\/teacher\/reports\/roster\/[^/]+\/seating$/, Armchair], [/^\/teacher\/reports\/roster\//, Users], [/^\/teacher\/reports$/, ChartColumn],

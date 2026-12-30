@@ -75,6 +75,8 @@ export interface Me {
   stories?: boolean;
   /** This teacher makes courses in the course builder instead of the older form. */
   courseBuilder?: boolean;
+  /** Teachers and admins of a school whose server has staff groups and shared folders switched on. */
+  staffGroups?: boolean;
   /** The grades this person said they teach, from the workspace's grades; empty until they have chosen. */
   teachGrades: number[];
 }
