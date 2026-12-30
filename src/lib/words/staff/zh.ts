@@ -4419,4 +4419,7 @@ export const words: Record<keyof typeof french, string> = {
   "This page took too long to answer. Try again later, or copy the text and use Pasted text.": "此网页响应时间过长。请稍后再试，或复制文字并使用“粘贴的文本”。",
   "IS Quiz found almost no text here. The page may need JavaScript. Copy the text and paste it instead.": "IS Quiz 在这里几乎没有找到文字。该网页可能需要 JavaScript。请复制文字并粘贴。",
   "You have drafted from 20 web pages in an hour, which is the limit. Try again later, or copy the text and use Pasted text.": "您在一小时内已使用 20 个网页，已达上限。请稍后再试，或复制文字并使用“粘贴的文本”。",
+  "IS Quiz couldn't read that page just now. Try again in a minute, or paste the text instead.": "IS Quiz 暂时无法读取该页面。请一分钟后重试，或改为粘贴文字。",
+  "IS Quiz couldn't reach Wikipedia just now. Try again in a minute, or paste the text instead.": "IS Quiz 暂时无法连接维基百科。请一分钟后重试，或改为粘贴文字。",
+  "Wikipedia's answer couldn't be read. Try again, or paste the text instead.": "无法读取维基百科的回应。请重试，或改为粘贴文字。",
 };

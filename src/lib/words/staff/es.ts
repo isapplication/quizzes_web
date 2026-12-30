@@ -4419,4 +4419,7 @@ export const words: Record<keyof typeof french, string> = {
   "This page took too long to answer. Try again later, or copy the text and use Pasted text.": "Esta página tardó demasiado en responder. Inténtelo más tarde, o copie el texto y use Texto pegado.",
   "IS Quiz found almost no text here. The page may need JavaScript. Copy the text and paste it instead.": "IS Quiz casi no encontró texto aquí. Es posible que la página necesite JavaScript. Copie el texto y péguelo.",
   "You have drafted from 20 web pages in an hour, which is the limit. Try again later, or copy the text and use Pasted text.": "Ha usado 20 páginas web en una hora, que es el límite. Inténtelo más tarde, o copie el texto y use Texto pegado.",
+  "IS Quiz couldn't read that page just now. Try again in a minute, or paste the text instead.": "IS Quiz no pudo leer esa página en este momento. Inténtelo de nuevo en un minuto o pegue el texto.",
+  "IS Quiz couldn't reach Wikipedia just now. Try again in a minute, or paste the text instead.": "IS Quiz no pudo conectar con Wikipedia en este momento. Inténtelo de nuevo en un minuto o pegue el texto.",
+  "Wikipedia's answer couldn't be read. Try again, or paste the text instead.": "No se pudo leer la respuesta de Wikipedia. Inténtelo de nuevo o pegue el texto.",
 };

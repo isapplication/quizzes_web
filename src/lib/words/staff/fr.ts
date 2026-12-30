@@ -4417,4 +4417,7 @@ export const words = {
   "This page took too long to answer. Try again later, or copy the text and use Pasted text.": "Cette page a mis trop de temps à répondre. Réessayez plus tard, ou copiez le texte et utilisez Texte collé.",
   "IS Quiz found almost no text here. The page may need JavaScript. Copy the text and paste it instead.": "IS Quiz n’a presque pas trouvé de texte ici. La page a peut-être besoin de JavaScript. Copiez le texte et collez-le.",
   "You have drafted from 20 web pages in an hour, which is the limit. Try again later, or copy the text and use Pasted text.": "Vous avez utilisé 20 pages web en une heure, ce qui est la limite. Réessayez plus tard, ou copiez le texte et utilisez Texte collé.",
+  "IS Quiz couldn't read that page just now. Try again in a minute, or paste the text instead.": "IS Quiz n’a pas pu lire cette page pour le moment. Réessayez dans une minute, ou collez plutôt le texte.",
+  "IS Quiz couldn't reach Wikipedia just now. Try again in a minute, or paste the text instead.": "IS Quiz n’a pas pu joindre Wikipédia pour le moment. Réessayez dans une minute, ou collez plutôt le texte.",
+  "Wikipedia's answer couldn't be read. Try again, or paste the text instead.": "La réponse de Wikipédia n’a pas pu être lue. Réessayez, ou collez plutôt le texte.",
 };

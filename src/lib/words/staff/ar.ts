@@ -4419,4 +4419,7 @@ export const words: Record<keyof typeof french, string> = {
   "This page took too long to answer. Try again later, or copy the text and use Pasted text.": "استغرقت هذه الصفحة وقتًا طويلاً للرد. حاول لاحقًا، أو انسخ النص واختر «نص ملصق».",
   "IS Quiz found almost no text here. The page may need JavaScript. Copy the text and paste it instead.": "لم يجد IS Quiz نصًا يُذكر هنا. قد تحتاج الصفحة إلى JavaScript. انسخ النص والصقه بدلاً من ذلك.",
   "You have drafted from 20 web pages in an hour, which is the limit. Try again later, or copy the text and use Pasted text.": "لقد استخدمت 20 صفحة ويب في ساعة، وهذا هو الحد. حاول لاحقًا، أو انسخ النص واختر «نص ملصق».",
+  "IS Quiz couldn't read that page just now. Try again in a minute, or paste the text instead.": "تعذّر على IS Quiz قراءة هذه الصفحة الآن. حاول مرة أخرى بعد دقيقة، أو الصق النص بدلًا من ذلك.",
+  "IS Quiz couldn't reach Wikipedia just now. Try again in a minute, or paste the text instead.": "تعذّر على IS Quiz الوصول إلى ويكيبيديا الآن. حاول مرة أخرى بعد دقيقة، أو الصق النص بدلًا من ذلك.",
+  "Wikipedia's answer couldn't be read. Try again, or paste the text instead.": "تعذّرت قراءة رد ويكيبيديا. حاول مرة أخرى، أو الصق النص بدلًا من ذلك.",
 };
