@@ -25,6 +25,9 @@ export interface GroupMember {
 export interface GroupPage {
   group: StaffGroup;
   members: GroupMember[];
+  /** What its members share with it, by name. */
+  folders: { folderId: string; name: string; ownerName: string }[];
+  quizzes: { quizId: string; title: string; ownerName: string }[];
 }
 
 export interface Colleague {

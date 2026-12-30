@@ -263,6 +263,23 @@ function ChosenGroup({ groupId, onChanged, onGone }: { groupId: string; onChange
             say("{name} is in the group now.", { name: c.name }), "IS Quiz could not add your colleague. Please try again.")} />
         </section>
       )}
+      <section className="card sg-part" aria-labelledby="group-shared">
+        <h3 id="group-shared">{say("Shared with this group")} <span className="muted">({page.folders.length + page.quizzes.length})</span></h3>
+        {page.folders.length + page.quizzes.length === 0
+          ? <p className="muted">{say("Nothing yet. Open one of your quizzes or folders, and choose Share with colleagues in its ⋯ menu.")}</p>
+          : (
+            <ul className="sg-list">
+              {page.folders.map((f) => (
+                <li key={f.folderId}><div><Link href={"/teacher/shared/" + f.folderId}><bdi>{f.name}</bdi></Link>
+                  <span className="muted">{say("Shared folder · by {name}", { name: f.ownerName })}</span></div></li>
+              ))}
+              {page.quizzes.map((q) => (
+                <li key={q.quizId}><div><Link href={"/teacher/quiz/" + q.quizId}><bdi>{q.title}</bdi></Link>
+                  <span className="muted">{say("by {name}", { name: q.ownerName })}</span></div></li>
+              ))}
+            </ul>
+          )}
+      </section>
       {renaming && <GroupNameDialog group={group} onClose={() => setRenaming(false)} onSaved={async (saved) => { setPage(saved); await onChanged(); }} />}
       {confirmDialog}
     </section>

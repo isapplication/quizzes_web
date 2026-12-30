@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CircleHelp, Copy, Languages, Pencil, Play, Printer, Send } from "lucide-react";
+import { Check, CircleHelp, Copy, Languages, Pencil, Play, Printer, Send, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -11,6 +11,7 @@ import { AssignBox } from "@/components/AssignBox";
 import { HostGame } from "@/components/HostGame";
 import { RewriteBox } from "@/components/RewriteBox";
 import { ShareLinks } from "@/components/ShareLinks";
+import { SharingWindow } from "@/components/staff/SharingWindow";
 import { api, ApiError } from "@/lib/api";
 import type { AssignmentSummary } from "@/lib/assignments";
 import { gradeLabel, QuizView, TYPE_LABEL } from "@/lib/content";
@@ -41,6 +42,7 @@ function Quiz() {
   const [deleted, setDeleted] = useState(false);
   const [copying, setCopying] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [choosingWho, setChoosingWho] = useState(false);
   // New gaps run N22: a one-click, no-score, no-report link for casual drilling.
   const [practiceLink, setPracticeLink] = useState<AssignmentSummary | null>(null);
   const [makingPracticeLink, setMakingPracticeLink] = useState(false);
@@ -159,7 +161,10 @@ function Quiz() {
             <a href="#rewrite"><Languages aria-hidden="true" />{say("Rewrite with AI")}</a>
             <Link href="/teacher/how-to-play"><CircleHelp aria-hidden="true" />{say("Every way to play")}</Link>
             <Link href={"/teacher/quiz/" + quizId + "/worksheet"}><Printer aria-hidden="true" />{say("Print a worksheet")}</Link>
-            {owner && q.source !== "BANK" && (
+            {me.staffGroups && canEdit && (
+              <button type="button" onClick={() => setChoosingWho(true)}><UsersRound aria-hidden="true" />{say("Share with colleagues…")}</button>
+            )}
+            {!me.staffGroups && owner && q.source !== "BANK" && (
               <button type="button" onClick={toggleShared} disabled={sharing}>
                 <Send aria-hidden="true" />{q.shared ? say("Stop sharing with staff") : say("Share with school staff")}
               </button>
@@ -168,6 +173,8 @@ function Quiz() {
         </>
       } />
       {error && <ErrorState message={say.known(error)} />}
+      {choosingWho && <SharingWindow quizId={quizId} title={q.title} onClose={() => setChoosingWho(false)}
+                                     onSaved={(shared) => setView({ ...view, quiz: { ...q, shared } })} />}
 
       {practiceLink && (
         <div className="card stack" aria-live="polite">
