@@ -3,11 +3,11 @@
  * are, how many questions each usually has and which types it may have (GET /api/v1/ai/status); this file holds the words
  * and the example a teacher reads before choosing.
  */
-import { DEFAULT_TYPES, WRITABLE } from "./aiStudio";
+import { DEFAULT_TYPES, type SourceKind, WRITABLE } from "./aiStudio";
 import { type EditorQuestion, fromServer, type QType } from "./questionTypes";
 
 export type FormatId = "QUIZ" | "LESSON" | "VOCABULARY" | "EXIT_TICKET" | "READINESS" | "TRUE_FALSE" | "DRILL"
-  | "SPOT_ERROR" | "SCENARIO" | "CHECK_WORK";
+  | "SPOT_ERROR" | "SCENARIO" | "CHECK_WORK" | "FROM_FILE";
 export type LevelId = "EASIER" | "ON_GRADE" | "HARDER";
 
 /** A format as the API offers it. */
@@ -45,6 +45,11 @@ export const FORMAT_WORDS: Record<FormatId, FormatWords> = {
     group: "Teach", name: "Vocabulary", line: "The topic's key words: meaning, use and sorting.",
     how: ["It picks the key words of your topic.", "Students meet each word in a different way.", "Good before a new unit, or to revise one."],
   },
+  FROM_FILE: {
+    group: "Teach", name: "Questions from my file", line: "Your own worksheet or PDF, turned into a playable quiz.",
+    how: ["Choose a worksheet, photo or text with questions in it.", "It copies the questions; it doesn't write new ones.",
+      "Check the answers marked \"Worked out by AI\"."],
+  },
   EXIT_TICKET: {
     group: "Check", name: "Exit ticket", line: "Three quick checks before class ends, then \"How sure do you feel?\"",
     how: ["Start it in the last five minutes.", "Three questions check today's topic.", "The last one asks how sure students feel. It earns no points."],
@@ -75,8 +80,13 @@ export const FORMAT_WORDS: Record<FormatId, FormatWords> = {
   },
 };
 
+/** Copying questions needs material that has them: a file, photos or text, never a topic or an article. */
+export function takesSource(format: FormatId, source: SourceKind): boolean {
+  return format !== "FROM_FILE" || (source !== "TOPIC" && source !== "WIKIPEDIA");
+}
+
 /** The formats whose questions are explained by their explanation alone, in any subject (the API's hasSolutions). */
-const WITHOUT_SOLUTIONS: FormatId[] = ["SPOT_ERROR", "SCENARIO", "CHECK_WORK"];
+const WITHOUT_SOLUTIONS: FormatId[] = ["SPOT_ERROR", "SCENARIO", "CHECK_WORK", "FROM_FILE"];
 
 /** Whether a question that needs working out gets a worked solution too. */
 export function getsSolutions(format: FormatId, subject: string): boolean {
@@ -129,6 +139,8 @@ const EXAMPLES: Record<FormatId, Record<string, unknown>> = {
     correctIndexes: [0], explanation: "3/4 + 2/4 = 5/4 = 1¼.",
     payload: { passage: { title: "Baking for the class",
       text: "Mariam is making date biscuits in Riyadh. She uses 3/4 kg of flour and 1/2 kg of dates. Her tin holds 1½ kg." } } },
+  FROM_FILE: { type: "QUIZ", text: "What is 2/5 + 1/10?", choices: ["1/2", "3/15", "3/10", "3/5"], correctIndexes: [0],
+    explanation: "4/10 + 1/10 = 5/10 = 1/2." },
   CHECK_WORK: { type: "TRUE_FALSE", text: "The student's answer is right.", choices: ["True", "False"], correctIndexes: [1],
     explanation: "3/4 − 2/4 = 1/4.",
     payload: { passage: { title: "A student's answer to 3/4 − 1/2",

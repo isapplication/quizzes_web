@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countsFor, exampleOf, FORMAT_WORDS, type FormatId, formatsToShow, type OfferedFormat } from "../../lib/aiFormats";
+import { countsFor, exampleOf, FORMAT_WORDS, type FormatId, formatsToShow, type OfferedFormat, takesSource, getsSolutions } from "../../lib/aiFormats";
 import { draftKind, type ReviewItem, sameText, withEdit, withNewDrafts } from "../../lib/aiStudio";
 import { changeType, fromServer, toServer } from "../../lib/questionTypes";
 
@@ -21,6 +21,18 @@ describe("formats AI Studio offers", () => {
   it.each(Object.keys(FORMAT_WORDS) as FormatId[])("%s has three steps and an example that can be read", (format) => {
     expect(FORMAT_WORDS[format].how).toHaveLength(3);
     expect(toServer(exampleOf(format)).text).not.toBe("");
+  });
+
+  it("copies questions only from a file, photos or text; the others take any source", () => {
+    const sources = ["TOPIC", "TEXT", "WIKIPEDIA", "PDF", "PHOTOS"] as const;
+    expect(sources.filter((s) => takesSource("FROM_FILE", s))).toEqual(["TEXT", "PDF", "PHOTOS"]);
+    expect(sources.filter((s) => takesSource("SCENARIO", s))).toHaveLength(5);
+  });
+
+  it("promises worked solutions only where the API writes them", () => {
+    expect(getsSolutions("DRILL", "Math")).toBe(true);
+    expect(getsSolutions("DRILL", "Language Arts")).toBe(false);
+    expect((["SPOT_ERROR", "SCENARIO", "CHECK_WORK", "FROM_FILE"] as const).some((f) => getsSolutions(f, "Math"))).toBe(false);
   });
 
   it("offers the format's usual count once, in order", () => {

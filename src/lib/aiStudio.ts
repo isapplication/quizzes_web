@@ -186,6 +186,8 @@ export interface ReviewItem {
   q: EditorQuestion;
   /** The question IS Quiz puts at the end itself (an exit ticket's "How sure do you feel?"); it always stays last. */
   closing?: boolean;
+  /** For a question copied from the teacher's file: whether the file gave its answer or the AI worked it out. */
+  answerFrom?: "FILE" | "AI" | null;
 }
 
 /** The review with newly checked drafts added, and the closing question, if there is one, after them. */

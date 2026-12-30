@@ -13,7 +13,7 @@ import {
   type SourceKind, sourceProblem, startBody, type StartSettings, sameText, toPublish, withEdit, withNewDrafts, WRITABLE,
 } from "@/lib/aiStudio";
 import {
-  countsFor, exampleOf, FORMAT_WORDS, type FormatId, formatsToShow, getsSolutions, LEVELS, type LevelId, type OfferedFormat,
+  countsFor, exampleOf, FORMAT_WORDS, type FormatId, formatsToShow, getsSolutions, LEVELS, type LevelId, type OfferedFormat, takesSource,
 } from "@/lib/aiFormats";
 import { gradeLabel } from "@/lib/content";
 import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
@@ -34,6 +34,7 @@ interface Draft {
   status: "PASSED" | "DROPPED_FORMAT" | "DROPPED_ANSWER_CHECK";
   detail: string | null;
   question: Record<string, unknown> & { text: string; type: QType; payload?: { passage?: Passage | null } };
+  answerFrom?: "FILE" | "AI" | null;
 }
 
 interface Run {
@@ -122,6 +123,7 @@ function Studio() {
     setChosenFormat(f.format);
     setCount(f.usualCount);
     setTypes(f.usualTypes);
+    if (!takesSource(f.format, sourceKind)) setSourceKind(sourceAllowed("PDF", status) ? "PDF" : "TEXT");
     setError(null);
   }
 
@@ -190,7 +192,7 @@ function Studio() {
   // A source this workspace's AI can't read (photos without a vision model, PDFs) isn't offered.
   useEffect(() => {
     if (status && !sourceAllowed(sourceKind, status)) {
-      setSourceKind("TOPIC");
+      setSourceKind(takesSource(format, "TOPIC") ? "TOPIC" : "TEXT");
       setFiles([]);
     }
   }, [status, sourceKind]);
@@ -229,7 +231,7 @@ function Studio() {
             const closing = r.status === "READY" && r.closingQuestion
               ? { position: null, q: draftToEditor(r.closingQuestion), removed: false, closing: true } : null;
             setItems((current) => withNewDrafts(current,
-              fresh.map((d) => ({ position: d.position, q: draftToEditor(d.question), removed: false })), closing));
+              fresh.map((d) => ({ position: d.position, q: draftToEditor(d.question), removed: false, answerFrom: d.answerFrom })), closing));
             setTitle((t) => t || r.suggestedTitle || "");
             setBusy(false);
             return;
@@ -400,7 +402,7 @@ function Studio() {
 
         <fieldset className="studio-choice">
           <legend>{say("Draft from")}</legend>
-          {visibleSources(SOURCES, status).map((s) => (
+          {visibleSources(SOURCES, status).filter((s) => takesSource(format, s.kind)).map((s) => (
             <label key={s.kind} className="check">
               <input type="radio" name="source" value={s.kind} checked={sourceKind === s.kind}
                      aria-describedby={id + "-src-" + s.kind}
@@ -427,7 +429,7 @@ function Studio() {
         {(sourceKind === "PDF" || sourceKind === "PHOTOS") && (
           <div className="field">
             <label htmlFor={id + "-files"}>{sourceKind === "PDF" ? say("PDF") : say("Photos of notes")}</label>
-            <input id={id + "-files"} type="file" multiple={sourceKind === "PHOTOS"} aria-describedby={id + "-files-hint"}
+            <input key={sourceKind} id={id + "-files"} type="file" multiple={sourceKind === "PHOTOS"} aria-describedby={id + "-files-hint"}
                    accept={sourceKind === "PDF" ? "application/pdf,.pdf" : "image/jpeg,image/png"}
                    onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
             <p className="hint" id={id + "-files-hint"}>{say("IS Quiz reads the file for this draft only and doesn't keep it.")}</p>
@@ -495,6 +497,7 @@ function Studio() {
           <button className="btn btn-primary" type="submit" disabled={busy || off}
                   aria-describedby={off ? id + "-off" : id + "-types-hint"}>
             {busy && !run ? say("Starting…") : kind === "LESSON" ? say("Draft a lesson of {count}", { count })
+              : format === "FROM_FILE" ? say("Copy up to {count} questions", { count })
               : format === "EXIT_TICKET" ? say("Draft {count} questions and the last check", { count }) : say("Draft {count} questions", { count })}
           </button>
         </div>
@@ -643,6 +646,8 @@ function ReviewCard({ item, onEdit, onRemove }: { item: ReviewItem; onEdit: () =
         <span className="chip">{say.known(QTYPE_LABEL[q.type]) ?? say.known(q.type)}</span>
         {item.closing ? <span className="chip">{say("Added by IS Quiz")}</span>
           : <span className="chip chip-ok"><Check className="inline-icon" aria-hidden="true" />{scored(q.type) ? say("Passed both checks") : say("Passed the format check")}</span>}
+        {item.answerFrom === "FILE" && <span className="chip">{say("Answer given in the file")}</span>}
+        {item.answerFrom === "AI" && <span className="chip chip-warn">{say("Worked out by AI")}</span>}
         {q.solution && <span className="chip">{say("Worked solution")}</span>}
         <span className="spacer" />
         <button className="btn btn-light" onClick={onEdit}>{say("Edit")}</button>
