@@ -5,7 +5,7 @@
   "description": "IS Quiz web app: teacher (bank, AI Studio, host screen) and student (join, play)",
   "scripts": {
     "dev": "next dev -p ${PORT:-7100}",
-    "build": "next build",
+    "build": "next build && node scripts/check-3d-bundle.mjs",
     "start": "next start -p ${PORT:-7100}",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

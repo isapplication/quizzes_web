@@ -3,10 +3,11 @@
 import { type CSSProperties, type KeyboardEvent, memo, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNow } from "@/components/live/OwnPace";
 import { useOneTapAtATime, useReplay } from "@/components/live/payoffHooks";
+import { Stage3D } from "@/components/live/Stage3D";
 import { TeamBadge } from "@/components/Stage";
 import {
   bestFirst, broughtText, countAt, countMs, type Cube, cubeAdvice, type CubeBoard, cubeClosedText, cubeDecidedText, type CubeEnding, type CubeMine, cubeNews, type CubePhone,
-  cubeProblem, type CubeReport, type CubeSetupValue, type CubeTeam, CUBE_TEAM_COUNTS, cubeText, cubeWinnerText, droppedText, finishesLine, hintsShown, type HostCube,
+  cubeProblem, type CubeReport, type CubeSetupValue, type CubeTeam, CUBE_TEAM_COUNTS, cubeText, cubeWinnerText, type CubeView, droppedText, finishesLine, hintsShown, type HostCube,
   landingPlace, lastDropText, layerOf, linedPlaces, myPartLines, myTeamText, newCubeText, nextPeg, pegLabel, pegName, pegOf, pegRows, teamMarks, whatNowText,
 } from "@/lib/cubeLines";
 import { clock, type OwnHost, stuckText } from "@/lib/ownPace";
@@ -18,8 +19,12 @@ import "@/theme/cube-lines.css";
  * Cube Lines: the setup on the Own-pace card, the cube on the class screen, the pegs on the phone, the count and the
  * report. The game server decides every bead and line; these only draw what it says (lib/cubeLines.ts). Nothing here is
  * only a colour: each team has a shape and a letter, a line has a heavy outline, and every count is a number. The flat
- * picture, one grid for each layer, is the whole game.
+ * picture, one grid for each layer, is the whole game; the 3D one (lib/stage3d/cubeScene.ts) is laid over it where the
+ * device can draw it.
  */
+
+/** three.js comes with it, so it is fetched only when a cube is on the screen. */
+const loadCube3D = () => import("@/lib/stage3d/cubeScene").then((m) => m.openCube3D);
 
 // ---------------------------------------------------------------- beads and the flat picture
 
@@ -69,22 +74,8 @@ const Layer = memo(function Layer({ size, teams, signs, marks, caption }: { size
   );
 });
 
-/** What a picture of the cube shows. The same for the flat picture and the 3D one. */
-export interface CubeView {
-  cube: Cube;
-  teams: CubeTeam[];
-  /** Quarters walked round the cube. */
-  turns?: number;
-  /** The peg the student has chosen: its column is marked, and where the bead would land. */
-  chosen?: number;
-  /** The beads that have just landed. */
-  fresh?: number[];
-  /** The line being counted. */
-  lit?: number[];
-}
-
 /** The cube as one grid for each layer, the bottom one first. {@code label} says it in words. */
-export function FlatCube({ cube, teams, turns = 0, chosen = 0, fresh, lit, label }: CubeView & { label: string }) {
+export function FlatCube({ cube, teams, turns = 0, chosen = 0, fresh, lit, label }: CubeView & { turns?: number; label: string }) {
   const say = useSay();
   const { size, places } = cube;
   const lined = useMemo(() => linedPlaces(cube), [cube]);
@@ -180,12 +171,13 @@ export function CubeHost({ cube, own, serverNow, nameOf, onEnd }: {
 }) {
   const say = useSay();
   const now = useNow(serverNow, 500);
-  const { board, last } = cube;
+  const { board, last, fresh } = cube;
+  const view = useMemo((): CubeView | null => (board ? { cube: board, teams: board.teams, fresh } : null), [board, fresh]);
   if (own && now < own.startsAt) {
     const n = Math.max(1, Math.ceil((own.startsAt - now) / 1000));
     return <div className="cu-count" role="status" aria-label={say("Starting in {n}", { n })}><b aria-hidden="true">{n}</b></div>;
   }
-  if (!board) return null;
+  if (!board || !view) return null;
   const left = own ? own.endsAt - now : 0;
   const news = own ? cubeNews(cube, left, own.moving, say) : "";
   return (
@@ -199,7 +191,7 @@ export function CubeHost({ cube, own, serverNow, nameOf, onEnd }: {
       <p className={"cu-news" + (news ? "" : " is-empty")} role="status">{news}</p>
       <div className="cu-stage">
         <div className="cu-picture">
-          <FlatCube cube={board} teams={board.teams} fresh={cube.fresh} label={cubeText(board, say)} />
+          <Stage3D flat={<FlatCube {...view} label={cubeText(board, say)} />} load={loadCube3D} state={view} label={cubeText(board, say)} flatOnly={cube.flatOnly} idle />
           <p className={"cu-last" + (last && last.lines > 0 ? " is-line" : "")} dir="auto">
             {last && <BeadMark team={last.team} mark={teamMarks(board.teams)[last.team] ?? ""} />}
             {lastDropText(cube, last ? nameOf(last.id, last.name) : "", say)}
@@ -234,6 +226,9 @@ export function CubeEnd({ ending, quiet = false, cheer, onLine }: { ending: Cube
     if (counted > 0) lineCounted.current?.();
   }, [counted]);
   const cube = now?.cube ?? ending.cubes[picked];
+  const lit = now?.line?.places;
+  const view = useMemo((): CubeView => ({ cube, teams: ending.teams, lit }), [cube, ending.teams, lit]);
+  const label = playing ? say("The lines are counted in the order they were made.") : cubeText(cube, say);
   return (
     <div className="cu">
       {!playing && ending.winners.length > 0 && cheer}
@@ -248,7 +243,7 @@ export function CubeEnd({ ending, quiet = false, cheer, onLine }: { ending: Cube
       </div>
       <div className="cu-stage">
         <div className="cu-picture">
-          <FlatCube cube={cube} teams={ending.teams} lit={now?.line?.places} label={playing ? say("The lines are counted in the order they were made.") : cubeText(cube, say)} />
+          <Stage3D flat={<FlatCube {...view} label={label} />} load={loadCube3D} state={view} label={label} flatOnly={ending.flatOnly} />
           {!playing && ending.cubes.length > 1 && (
             <div className="cu-turns" role="group" aria-label={say("Which cube to show")}>
               {ending.cubes.map((c, i) => (
@@ -332,6 +327,10 @@ export function DropPanel({ phone, more, onDrop }: { phone: CubePhone; more: boo
   const say = useSay();
   const board = phone.board as CubeBoard;
   const [chosen, setChosen] = useState(0);
+  /** Quarters walked round the cube: the picture and the pegs turn together, so "in front" is the same on both. */
+  const [turns, setTurns] = useState(0);
+  const { team, fresh } = phone;
+  const view = useMemo((): CubeView => ({ cube: board, teams: board.teams, chosen, mine: team, fresh }), [board, chosen, team, fresh]);
   const { late, sendOnce } = useOneTapAtATime(phone.note);
   /** The layer the phone showed for the bead that is on its way. */
   const expected = useRef(0);
@@ -361,8 +360,9 @@ export function DropPanel({ phone, more, onDrop }: { phone: CubePhone; more: boo
       </div>
       {fullNews && <p className="cu-said" role="status">{fullNews}</p>}
       <div className="cu-both">
-        <FlatCube cube={board} teams={board.teams} chosen={chosen} fresh={phone.fresh} label={cubeText(board, say)} />
-        <Pegs board={board} team={phone.team} turns={0} chosen={chosen} onChoose={setChosen} />
+        <Stage3D flat={<FlatCube {...view} turns={turns} label={cubeText(board, say)} />} load={loadCube3D} state={view} label={cubeText(board, say)} flatOnly={phone.flatOnly}
+                 turns={turns} onTurns={setTurns} onTap={setChosen} />
+        <Pegs board={board} team={phone.team} turns={turns} chosen={chosen} onChoose={setChosen} />
       </div>
       <div className="cu-drop">
         <p className={"cu-said" + (note && (late || !phone.note?.ok) ? " is-warn" : "")} role="status" ref={said}>{note}</p>

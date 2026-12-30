@@ -205,6 +205,20 @@ export const nameOfTeam = (teams: CubeTeam[], team: number): string => teamOf(te
 /** Each team's letter, at its number; the figure 0 has none. Both pictures write it on the team's beads. */
 export const teamMarks = (teams: CubeTeam[]): string[] => ["", ...teams.map((t) => teamMark(teams, t.team))];
 
+/** What a picture of the cube shows: the same for the flat one and the 3D one. */
+export interface CubeView {
+  cube: Cube;
+  teams: CubeTeam[];
+  /** The peg the student has chosen: its column is marked, and where the bead would land. */
+  chosen?: number;
+  /** The student's own team, whose bead it would be. */
+  mine?: number;
+  /** The beads that have just landed. */
+  fresh?: number[];
+  /** The line being counted. */
+  lit?: number[];
+}
+
 // ---------------------------------------------------------------- the phone
 
 /** What came of the last bead. A new object each time, so that the same words twice are still news. */

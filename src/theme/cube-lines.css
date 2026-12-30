@@ -45,8 +45,8 @@
 .cu-teams { display: grid; gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 @container (min-width: 900px) {
   /* The whole cube fits under the clock and the class screen's own buttons, so nobody scrolls a projector. */
-  .cu-stage { grid-template-columns: minmax(0, 1fr) clamp(15rem, 25cqi, 26rem); align-items: start; --cu-h: max(18rem, calc(100dvh - 21rem)); }
-  .cu-result + .cu-stage { --cu-h: max(18rem, calc(100dvh - 24rem)); }
+  .cu-stage { grid-template-columns: minmax(0, 1fr) clamp(15rem, 25cqi, 26rem); align-items: start; --cu-h: max(18rem, calc(100dvh - 24.5rem)); }
+  .cu-result + .cu-stage { --cu-h: max(18rem, calc(100dvh - 27.5rem)); }
   .cu-teams { grid-template-columns: minmax(0, 1fr); }
 }
 .gl .cu-team { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 10px 14px; }
@@ -89,7 +89,7 @@ dialog.dialog.cu-dialog { inline-size: min(860px, calc(100vw - 16px)); max-block
 .gl .cu-inline { padding: 14px; justify-items: stretch; }
 .cu-panel { container-type: inline-size; display: grid; gap: 12px; min-width: 0; width: 100%; }
 .cu-panel p { margin: 0; }
-.cu-both { --cu-h: 44vh; display: grid; gap: 14px; align-items: center; }
+.cu-both { --cu-h: 44vh; --s3-min: 16rem; display: grid; gap: 14px; align-items: center; }
 @container (min-width: 600px) { .cu-both { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .cu-pegs { direction: ltr; display: grid; gap: 6px; width: min(100%, 26rem); margin-inline: auto; }
 .cu-row { display: grid; gap: 6px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
