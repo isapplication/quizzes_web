@@ -76,13 +76,33 @@ export async function openDocument(pdf: PdfReader, bytes: Uint8Array): Promise<P
   return document;
 }
 
-/** A page's words as they are read aloud: a line that ends a sentence ends a paragraph, any other line runs on. */
-export function wordsOf(lines: { str: string; hasEOL: boolean }[]): string {
-  return lines.map((line) => line.str + (line.hasEOL ? "\n" : "")).join("")
-    // Characters that are not text: some PDFs carry them, and they cannot be saved.
-    .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, " ")
-    .split("\n").map((line) => line.replace(/\s+/g, " ").trim())
-    .reduce((words, line) => (!line ? words : !words ? line : words + (/[.!?:؟。！？]$/.test(words) ? "\n" : " ") + line), "");
+/** A piece of a page's text. {@code height}: how tall its letters are; left out when not known. */
+export interface TextPiece { str: string; hasEOL: boolean; height?: number }
+
+/** Letters this much taller or shorter than the line before start something new: a heading, a caption. */
+const NEW_SIZE = 1.15;
+
+function linesOf(pieces: TextPiece[]): { text: string; height: number }[] {
+  const lines = [{ text: "", height: 0 }];
+  for (const { str, hasEOL, height = 0 } of pieces) {
+    const line = lines[lines.length - 1];
+    line.text += str;
+    if (str.trim()) line.height = Math.max(line.height, height);
+    if (hasEOL) lines.push({ text: "", height: 0 });
+  }
+  // Characters that are not text: some PDFs carry them, and they cannot be saved.
+  return lines.map((line) => ({ ...line, text: line.text.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim() }))
+    .filter((line) => line.text);
+}
+
+/** A page's words as they are read aloud. A line runs on into the next, unless it ends a sentence or the letters change size. */
+export function wordsOf(pieces: TextPiece[]): string {
+  return linesOf(pieces).reduce((words, line, i, lines) => {
+    if (i === 0) return line.text;
+    const before = lines[i - 1].height;
+    const newSize = before > 0 && line.height > 0 && Math.max(before, line.height) / Math.min(before, line.height) > NEW_SIZE;
+    return words + (newSize || /[.!?:؟。！？]$/.test(words) ? "\n" : " ") + line.text;
+  }, "");
 }
 
 /** A page with no words to read: a scan or a drawing. */
@@ -100,7 +120,7 @@ export function wordsKept(words: string): string {
 
 export async function readWords(page: PDFPageProxy): Promise<string> {
   const { items } = await page.getTextContent();
-  return wordsOf(items.flatMap((item) => ("str" in item ? [{ str: item.str, hasEOL: item.hasEOL }] : [])));
+  return wordsOf(items.flatMap((item) => ("str" in item ? [{ str: item.str, hasEOL: item.hasEOL, height: item.height }] : [])));
 }
 
 /** Draws a page as a picture, on white as on paper. */

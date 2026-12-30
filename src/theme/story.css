@@ -44,5 +44,5 @@
 .doc-page { display: grid; gap: 8px; align-content: start; min-inline-size: 0; }
 .doc-page img, .doc-shape { inline-size: 100%; block-size: auto; border: 1px solid var(--border); border-radius: 8px; }
 .doc-shape { display: block; aspect-ratio: 1 / 1.3; background: var(--border); opacity: 0.5; }
-.story-page-words > summary { min-block-size: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 600; }
+.story-page-words > summary { padding-block: 10px; list-style-position: inside; text-align: center; cursor: pointer; font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) { .doc-shape.is-working { animation: story-shape 1.2s ease-in-out infinite alternate; } }

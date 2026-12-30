@@ -988,7 +988,8 @@
 
 /* Immersive reader (gap 58): the reader's own text size, spacing and plain font. Theme variables and numbers only. */
 .reader-settings { font-size: 0.9rem; }
-.reader-settings > summary { cursor: pointer; }
+/* The page's own ink: homework is on a dark page, where the usual link ink cannot be read. */
+.reader-settings > summary { cursor: pointer; color: inherit; padding-block: 12px; }
 [data-reader-size="large"] { --reader-scale: 1.25; }
 [data-reader-size="xlarge"] { --reader-scale: 1.5; }
 [data-reader-size] .gl-player .gl-q, [data-reader-size] .question-text { font-size: calc(var(--reader-scale) * 1.25rem); }

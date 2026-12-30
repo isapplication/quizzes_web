@@ -67,6 +67,13 @@ describe("a document becoming the pages of a story", () => {
       .toBe("Rain falls on hills.\nIt runs.");
   });
 
+  it("keeps a heading apart from the sentence under it, so that it is not read as one", () => {
+    expect(wordsOf([{ str: "A seed wakes up", hasEOL: true, height: 34 }, { str: "A bean seed", hasEOL: true, height: 20 }, { str: "drinks water.", hasEOL: false, height: 20 }]))
+      .toBe("A seed wakes up\nA bean seed drinks water.");
+    expect(wordsOf([{ str: "H", hasEOL: false, height: 20 }, { str: "2", hasEOL: false, height: 11 }, { str: "O is", hasEOL: true, height: 20 }, { str: "water", hasEOL: false, height: 20 }]))
+      .toBe("H2O is water");
+  });
+
   it("keeps the words that fit, ended at a whole word", () => {
     const kept = wordsKept("word ".repeat(700).trim());
     expect(kept.length).toBeLessThanOrEqual(3000);
