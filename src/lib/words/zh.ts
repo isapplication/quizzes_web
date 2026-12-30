@@ -1416,7 +1416,8 @@ export const words: Record<keyof typeof french, string> = {
   "Nobody sees who voted for what. You can change your vote until your teacher closes it.": "没有人能看到谁投了什么。在老师结束投票之前，你可以更改。",
   "Choose one of the three things to vote for.": "请从三项中选择一项投票。",
   "This vote is closed. Open the town again to see what was built.": "投票已结束。请重新打开小镇，看看建了什么。",
-  "This class has no town now, so there is nothing to vote for.": "这个班现在没有小镇，所以没有可投票的内容。",
+  "This class has no town now. Its teacher may have chosen another picture for it.": "这个班现在没有小镇。老师可能为它选了别的图画。",
   "Quiz could not save your vote.": "Quiz 无法保存你的投票。",
   "When 1, 3, 5, 7 and 9 buildings are built, the class votes for something new in the town square.": "建成 1、3、5、7、9 座建筑时，全班投票为小镇广场添加新东西。",
+  "Neighbouring towns": "邻近的小镇",
 };

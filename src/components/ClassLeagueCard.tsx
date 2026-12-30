@@ -10,8 +10,11 @@ import { League, LEAGUE_RULE, pastSeasons, periodText, placeLine, seasonName, st
  * Gap 40: a league between the school's classes of one grade. A teacher sees every class's name and score; a student sees only
  * how their own class stands, and never any other class's name. It ranks effort (answers per student), never marks or people.
  */
-/** {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language. */
-export function ClassLeagueCard({ classCode, heading = "Class league" }: { classCode?: string; heading?: string }) {
+/**
+ * {@code heading}: Part run P23 phase 2, this card's own title translated for the student's chosen language.
+ * {@code only}: a student's one class, for a page about it; the card then shows only when that class has a place.
+ */
+export function ClassLeagueCard({ classCode, only, heading = "Class league" }: { classCode?: string; only?: string; heading?: string }) {
   const say = useSay();
   const id = useId();
   const [leagues, setLeagues] = useState<League[] | null>(null);
@@ -19,12 +22,12 @@ export function ClassLeagueCard({ classCode, heading = "Class league" }: { class
   const [season, setSeason] = useState("");
   const [months] = useState(() => pastSeasons(new Date()));
   useEffect(() => {
-    const done = (l: League | League[]) => setLeagues(Array.isArray(l) ? l : [l]);
+    const done = (l: League | League[]) => setLeagues((Array.isArray(l) ? l : [l]).filter((league) => !only || league.mine?.code === only));
     const path = classCode ? "/api/v1/reports/classes/" + encodeURIComponent(classCode) + "/league" : "/api/v1/me/league";
     setError(null);
     api<League | League[]>(path + (season ? "?season=" + season : "")).then(done)
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load the league."));
-  }, [classCode, season]);
+  }, [classCode, only, season]);
 
   if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
   if (!leagues || leagues.length === 0) return null;

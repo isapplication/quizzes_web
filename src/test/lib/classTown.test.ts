@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { extraMarkup, mapMarkup, plotMarkup, streetMarkup } from "@/components/town/townScenes";
-import { EXTRA_NAMES, growLine, howItWorks, PLOTS, pretendPlayed, progressOf, seasonOf, STAGE_NAMES, stageAt, type Town, type TownExtra, townLine, townStyle } from "@/lib/classTown";
+import { EXTRA_NAMES, growLine, howItWorks, nextToGrow, PLOTS, pretendPlayed, progressOf, seasonOf, STAGE_NAMES, stageAt, type Town, type TownExtra, townLine, townSeason, townStyle } from "@/lib/classTown";
 import { sayIn } from "@/lib/say";
 import { words as STUDENT } from "@/lib/words/fr";
 
 const STAGE_FROM = [0, 3, 15, 40, 80];
 const town = (grade: number | null, perStudent: Record<string, number> = {}): Town => ({
-  grade, stageFrom: STAGE_FROM, placed: [], vote: null,
+  grade, stageFrom: STAGE_FROM, placed: [], vote: null, settings: { shown: true, votes: true, place: true, seasons: true },
   buildings: PLOTS.map(({ area }) => ({ area, perStudent: perStudent[area] ?? 0, stage: stageAt(perStudent[area] ?? 0, STAGE_FROM) })),
 });
 const building = (t: Town, area: string) => t.buildings.find((b) => b.area === area)!;
@@ -34,6 +34,11 @@ describe("IStopia, the class town", () => {
     expect(progressOf(building(t, "Math"), STAGE_FROM)).toBe(0);
   });
 
+  it("opens on the building closest to growing, not on a finished one", () => {
+    expect(nextToGrow(town(7, { Science: 90, Math: 38, Arts: 41 })).area).toBe("Math");
+    expect(nextToGrow(town(7)).area).toBe(PLOTS[0].area);
+  });
+
   it("pretends without touching the real town, and never takes a stage away", () => {
     const real = town(7, { Math: 9 });
     const after = pretendPlayed(real, "Math", 10);
@@ -43,6 +48,8 @@ describe("IStopia, the class town", () => {
 
   it("follows the calendar", () => {
     expect([0, 2, 5, 8, 11].map((month) => seasonOf(new Date(2026, month, 15)))).toEqual(["winter", "spring", "summer", "autumn", "winter"]);
+    const still = { ...town(5), settings: { ...town(5).settings, seasons: false } };
+    expect([townSeason(town(5), new Date(2026, 0, 15)), townSeason(still, new Date(2026, 0, 15))]).toEqual(["winter", "summer"]);
   });
 
   it("draws every building at every stage, on the map and in the street", () => {

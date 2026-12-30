@@ -1416,7 +1416,8 @@ export const words: Record<keyof typeof french, string> = {
   "Nobody sees who voted for what. You can change your vote until your teacher closes it.": "Nadie ve quién votó por qué. Puedes cambiar tu voto hasta que tu docente la cierre.",
   "Choose one of the three things to vote for.": "Elige una de las tres opciones para votar.",
   "This vote is closed. Open the town again to see what was built.": "Esta votación está cerrada. Abre el pueblo de nuevo para ver qué se construyó.",
-  "This class has no town now, so there is nothing to vote for.": "Esta clase no tiene pueblo ahora, así que no hay nada que votar.",
+  "This class has no town now. Its teacher may have chosen another picture for it.": "Esta clase no tiene pueblo ahora. Puede que su docente haya elegido otra imagen.",
   "Quiz could not save your vote.": "Quiz no pudo guardar tu voto.",
   "When 1, 3, 5, 7 and 9 buildings are built, the class votes for something new in the town square.": "Cuando hay 1, 3, 5, 7 y 9 edificios construidos, la clase vota por algo nuevo para la plaza.",
+  "Neighbouring towns": "Pueblos vecinos",
 };

@@ -3,13 +3,15 @@
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
+import { ClassLeagueCard } from "@/components/ClassLeagueCard";
 import { PlotPicture, TownPicture } from "@/components/town/TownPicture";
+import { TownSettingsCard } from "@/components/town/TownSettingsCard";
 import { TownVoteCard } from "@/components/town/TownVoteCard";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
 import {
-  growLine, howItWorks, introOf, PLOTS, pretendPlayed, progressOf, type Season, seasonOf, SHINING, STAGE_NAMES, type Town, townLine, townStyle,
+  growLine, howItWorks, introOf, nextToGrow, PLOTS, pretendPlayed, progressOf, type Season, SHINING, STAGE_NAMES, type Town, townLine, townSeason, townStyle,
 } from "@/lib/classTown";
 import type { Scene } from "@/lib/classWorld";
 import { isStaff, useMe } from "@/lib/me";
@@ -53,11 +55,11 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
   const say = useSay();
   const [pretend, setPretend] = useState<Town | null>(null);
   const town = pretend ?? real;
-  const [chosen, setChosen] = useState<string>(() => real.buildings.reduce((most, b) => (b.perStudent > most.perStudent ? b : most)).area);
+  const [chosen, setChosen] = useState<string>(() => nextToGrow(real).area);
   const [grew, setGrew] = useState<string | undefined>();
   const [news, setNews] = useState("");
   const detailTitle = useRef<HTMLHeadingElement>(null);
-  const season = seasonOf(new Date());
+  const season = townSeason(town, new Date());
   const style = townStyle(town.grade);
   const marks = useMemo(() => ({ chosen, grew }), [chosen, grew]);
   const plot = PLOTS.find((p) => p.area === chosen)!;
@@ -68,6 +70,12 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
     setChosen(area);
     setGrew(undefined);
     setNews(say(picked.name) + ". " + growLine(town.buildings.find((b) => b.area === area)!, town, say));
+  }
+
+  function saved(scene: Scene, whatHappened: string) {
+    onSaved(scene);
+    setGrew(undefined);
+    setNews(whatHappened);
   }
 
   /** From the list: on a narrow page the building's card is far above, so take the reader to it. */
@@ -116,8 +124,9 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
           </section>
           {real.vote && !pretend && (
             <TownVoteCard key={real.vote.round} code={code} vote={real.vote} teaches={teaches} season={season}
-                          onSaved={(scene, saved) => { onSaved(scene); setNews(saved); }} />
+                          onSaved={saved} />
           )}
+          {teaches && !pretend && <TownSettingsCard code={code} town={real} onSaved={saved} />}
         </div>
         <section className="town-buildings" aria-labelledby="town-buildings-title">
           <h2 id="town-buildings-title">{say(style === "little" ? "Our buildings" : "Buildings")}</h2>
@@ -136,6 +145,7 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
           </ul>
         </section>
       </div>
+      {style === "middle" && real.settings.place && <ClassLeagueCard classCode={teaches ? code : undefined} only={teaches ? undefined : code} heading="Neighbouring towns" />}
       <details className="card town-how">
         <summary>{say("How {town} works", { town: BRAND.town })}</summary>
         <ul>

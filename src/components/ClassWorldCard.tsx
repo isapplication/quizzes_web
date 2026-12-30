@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
-import { seasonOf, type Town, townLine } from "@/lib/classTown";
+import { type Town, townLine, townSeason } from "@/lib/classTown";
 import { lookOf, parts, Scene, WORLD_LOOKS, type WorldLook, worldLine } from "@/lib/classWorld";
 import { useSay } from "@/lib/say";
 import { FloatingSelect } from "@/components/ui/FloatingField";
@@ -114,7 +114,7 @@ function TownSummary({ code, name, town }: { code: string; name: string; town: T
   const say = useSay();
   return (
     <>
-      <TownPicture town={town} season={seasonOf(new Date())} />
+      <TownPicture town={town} season={townSeason(town, new Date())} />
       <p>{name}: {townLine(town, say)}</p>
       <Link className="btn btn-primary" href={"/town/" + encodeURIComponent(code)} prefetch={false} aria-label={say("Visit the town") + ": " + name}>{say("Visit the town")}</Link>
     </>

@@ -9,7 +9,11 @@ export interface Town {
   /** What the class has voted into its square, the first vote first. */
   placed: TownExtra[];
   vote: TownVote | null;
+  settings: TownSettings;
 }
+
+/** The teacher's switches: the class sees its town, votes, sees its place among other towns, and the town follows the calendar. */
+export interface TownSettings { shown: boolean; votes: boolean; place: boolean; seasons: boolean }
 
 /** The class's open vote. A student gets their own choice, a teacher the totals, one for each choice; the other is null. */
 export interface TownVote { round: number; choices: TownExtra[]; mine: TownExtra | null; votes: number[] | null }
@@ -62,6 +66,12 @@ export function progressOf(b: TownBuilding, stageFrom: number[]): number {
   return (b.perStudent - stageFrom[b.stage]) / (stageFrom[b.stage + 1] - stageFrom[b.stage]);
 }
 
+/** The building closest to growing, for the page to open on: it is what the class can do something about. */
+export function nextToGrow(town: Town): TownBuilding {
+  const closeness = (b: TownBuilding) => (b.stage >= SHINING ? -1 : progressOf(b, town.stageFrom));
+  return town.buildings.reduce((closest, b) => (closeness(b) > closeness(closest) ? b : closest));
+}
+
 /** The town as it would be after a game of {@code questions} in one subject. For the teacher's pretend game; nothing is saved. */
 export function pretendPlayed(town: Town, area: string, questions: number): Town {
   return { ...town, buildings: town.buildings.map((b) => {
@@ -96,7 +106,7 @@ const INTRO: Record<TownStyle, Phrase> = {
 export const introOf = (town: Town): Phrase => INTRO[townStyle(town.grade)];
 
 /** The youngest and the oldest classes have no vote. The API decides; this is for the words on the page. */
-const hasVotes = (town: Town) => town.grade === null || (town.grade >= 3 && town.grade <= 8);
+export const hasVotes = (town: Town) => town.grade === null || (town.grade >= 3 && town.grade <= 8);
 
 export function howItWorks(town: Town): Phrase[] {
   if (townStyle(town.grade) === "little") return ["We play a game.", "A building gets more colour.", "The town never gets smaller."];
@@ -109,6 +119,10 @@ export function howItWorks(town: Town): Phrase[] {
 }
 
 export type Season = "spring" | "summer" | "autumn" | "winter";
+/** The town's season: the calendar's, or always summer when the teacher has switched seasons off. */
+export const townSeason = (town: Town, today: Date): Season => (town.settings.seasons ? seasonOf(today) : "summer");
+
+/** The months of the northern half of the world. */
 export function seasonOf(date: Date): Season {
   return (["winter", "spring", "summer", "autumn"] as const)[Math.floor(((date.getMonth() + 1) % 12) / 3)];
 }

@@ -64,6 +64,9 @@ ul.town-choices { margin-block-start: var(--space-3); }
 .town-choices label span { display: grid; justify-items: center; gap: 4px; }
 .town-choices input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--pc-ink); }
 .town-choices .town-art { border-radius: var(--radius-sm); }
+.town-switches { display: grid; }
+.town-switches label { display: flex; align-items: center; gap: var(--space-3); min-block-size: 44px; margin: 0; font-weight: 500; cursor: pointer; }
+.town-switches input { inline-size: 20px; block-size: 20px; flex: none; margin: 0; accent-color: var(--pc-ink); }
 .town-how summary { min-block-size: 44px; align-content: center; font-weight: 700; cursor: pointer; }
 .town-how ul { margin: var(--space-2) 0 0; padding-inline-start: 1.2em; display: grid; gap: 6px; }
 .town-page[data-style="little"] { font-size: var(--text-xl); }

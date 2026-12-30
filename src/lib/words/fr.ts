@@ -1419,7 +1419,8 @@ export const words = {
   "Nobody sees who voted for what. You can change your vote until your teacher closes it.": "Personne ne voit qui a voté pour quoi. Tu peux changer ton vote jusqu'à ce que ton professeur le ferme.",
   "Choose one of the three things to vote for.": "Choisis l'une des trois propositions.",
   "This vote is closed. Open the town again to see what was built.": "Ce vote est fermé. Rouvre la ville pour voir ce qui a été construit.",
-  "This class has no town now, so there is nothing to vote for.": "Cette classe n'a plus de ville, il n'y a donc rien à voter.",
+  "This class has no town now. Its teacher may have chosen another picture for it.": "Cette classe n'a plus de ville. Son professeur a peut-être choisi une autre image.",
   "Quiz could not save your vote.": "Quiz n'a pas pu enregistrer ton vote.",
   "When 1, 3, 5, 7 and 9 buildings are built, the class votes for something new in the town square.": "Quand 1, 3, 5, 7 et 9 bâtiments sont construits, la classe vote pour une nouveauté sur la place.",
+  "Neighbouring towns": "Villes voisines",
 };
