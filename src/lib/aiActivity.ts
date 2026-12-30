@@ -39,9 +39,11 @@ export interface AiRun {
   /** Wave 3: QUIZ, LESSON, RETEACH (3g: new questions like a report's hard ones) or SUMMARY (3g: a class report's
    *  summary), and what it was drafted from; only the source's title and size are kept. */
   kind?: string | null;
-  sourceKind?: "TOPIC" | "TEXT" | "WIKIPEDIA" | "PDF" | "PHOTOS" | null;
+  sourceKind?: "TOPIC" | "TEXT" | "WIKIPEDIA" | "WEB" | "PDF" | "PHOTOS" | null;
   sourceTitle?: string | null;
   sourcePages?: number | null;
+  /** The web page it was drafted from. */
+  sourceUrl?: string | null;
 }
 
 export interface AiDraft {

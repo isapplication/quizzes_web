@@ -3,6 +3,7 @@
 import { pageTag } from "@/lib/pageTag";
 import { Check, X } from "lucide-react";
 import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
+import { PageLink } from "@/components/PageLink";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useEffect, useId, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -55,6 +56,7 @@ interface Run {
   sourceKind?: SourceKind;
   sourceTitle?: string | null;
   sourcePages?: number | null;
+  sourceUrl?: string | null;
   format?: FormatId;
   level?: LevelId;
   closingQuestion?: Record<string, unknown> | null;
@@ -87,6 +89,7 @@ function Studio() {
   const [topic, setTopic] = useState("");
   const [text, setText] = useState("");
   const [wikipedia, setWikipedia] = useState("");
+  const [webAddress, setWebAddress] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [grade, setGrade] = useState(8);
   const [courseId, setCourseId] = useState("");
@@ -250,15 +253,18 @@ function Studio() {
     };
   }, [runId, run?.status === "DRAFTING" || run?.status === "CHECKING" ? 1 : 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const problem = sourceProblem(sourceKind, { topic, text, wikipedia,
+  const problem = sourceProblem(sourceKind, { topic, text, wikipedia, webAddress,
     files: files.map((f) => ({ name: f.name, size: f.size, type: f.type })) })
     ?? (subject ? null : "Choose a course or a subject for this draft.")
     ?? (types.length === 0 ? "Pick at least one kind of question." : null);
+
+  const noAddress = sourceKind === "WEB" && !webAddress.trim();
 
   async function start(e: React.FormEvent) {
     e.preventDefault();
     if (problem) {
       setError(problem);
+      if (noAddress) document.getElementById(id + "-web")?.focus();
       return;
     }
     setError(null);
@@ -268,7 +274,7 @@ function Studio() {
     setEditing(null);
     seen.current = new Set();
     setTitle("");
-    const settings: StartSettings = { format, level, sourceKind, topic, text, wikipedia, grade, subject,
+    const settings: StartSettings = { format, level, sourceKind, topic, text, wikipedia, webAddress, grade, subject,
       courseId: courseId && courseId !== NO_COURSE ? courseId : null, count,
       classCode: classCode || null, types: kind === "LESSON" ? [...types, "SLIDE"] : types };
     try {
@@ -341,6 +347,7 @@ function Studio() {
   const solutionNotes = run?.drafts.filter((d) => d.status === "PASSED" && d.detail) ?? [];
   const kept = items.filter((i) => !i.removed);
   const fromSource = !!run?.sourceKind && run.sourceKind !== "TOPIC";
+  const readingPage = run?.sourceKind === "WEB" && run.status === "DRAFTING" && !run.sourceTitle;
   const runSubject = run?.subject ?? subject;
   const unfinished = kept.map((i) => missing(i.q)).find((m) => m) ?? null;
   const lessonRun = run?.kind === "LESSON";
@@ -407,7 +414,7 @@ function Studio() {
               <input type="radio" name="source" value={s.kind} checked={sourceKind === s.kind}
                      aria-describedby={id + "-src-" + s.kind}
                      onChange={() => { setSourceKind(s.kind); setFiles([]); setError(null); }} />
-              <span>{say.known(s.label)} <span className="muted" id={id + "-src-" + s.kind}>{say.known(s.hint)}</span></span>
+              <span>{say.known(s.label)} <span className="muted" id={id + "-src-" + s.kind}>{s.kind === "WIKIPEDIA" && status?.webPages ? say("Its title or its wikipedia.org link.") : say.known(s.hint)}</span></span>
             </label>
           ))}
         </fieldset>
@@ -424,6 +431,14 @@ function Studio() {
             <FloatingInput id={id + "-wiki"} label={say("Wikipedia article")} type="text" maxLength={500} value={wikipedia}
                            autoCorrect="off" autoCapitalize="off" spellCheck={false}
                            onChange={(e) => setWikipedia(e.target.value)} />
+          </div>
+        )}
+        {sourceKind === "WEB" && (
+          <div className="field">
+            <FloatingInput id={id + "-web"} label={say("The page's address")} type="text" inputMode="url" dir="ltr" maxLength={2000}
+                           value={webAddress} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
+                           aria-invalid={noAddress && !!error} aria-describedby={id + "-src-WEB"}
+                           onChange={(e) => { setWebAddress(e.target.value); setError(null); }} />
           </div>
         )}
         {(sourceKind === "PDF" || sourceKind === "PHOTOS") && (
@@ -520,7 +535,7 @@ function Studio() {
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {working && (
         <div className="alert" role="status">
-          {run.status === "DRAFTING" ? say("{status} is drafting…", { status: say.known(aiName(status)) }) : say("Checking each draft: format, then answering it without the key…")}
+          {readingPage ? say("Reading the page…") : run.status === "DRAFTING" ? say("{status} is drafting…", { status: say.known(aiName(status)) }) : say("Checking each draft: format, then answering it without the key…")}
         </div>
       )}
       {run?.status === "FAILED" && <div className="alert alert-danger">{say.known(run.errorMessage)}</div>}
@@ -544,7 +559,10 @@ function Studio() {
           </div>
           {fromSource && run.sourceTitle && (
             <p className="muted" style={{ margin: 0 }}>
-              {say("From {title}.", { title: run.sourceTitle })}{" "}
+              {run.sourceUrl
+                ? <>{say.parts("From {title}.", { title: <PageLink address={run.sourceUrl}>{run.sourceTitle}</PageLink> })}{" "}
+                    {say("Checked against the page, not against other sources.")}{" "}</>
+                : say("From {title}.", { title: run.sourceTitle }) + " "}
               {run.sourcePages ? say(run.sourceKind === "PHOTOS" ? "Photos: {n}." : "Pages: {n}.", { n: run.sourcePages }) + " " : ""}
               {say("IS Quiz didn't keep it: to draft more from it, start a new draft.")}
             </p>

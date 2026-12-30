@@ -7,7 +7,7 @@ import type { FormatId, LevelId } from "./aiFormats";
 import { partsOf } from "./questionParts";
 import { fromServer, type EditorQuestion, type QType, toServer } from "./questionTypes";
 
-export type SourceKind = "TOPIC" | "TEXT" | "WIKIPEDIA" | "PDF" | "PHOTOS";
+export type SourceKind = "TOPIC" | "TEXT" | "WIKIPEDIA" | "WEB" | "PDF" | "PHOTOS";
 export type DraftKind = "QUIZ" | "LESSON";
 
 /** The limits the API checks (AiSources): shown next to each source, and checked here first. */
@@ -25,6 +25,7 @@ export const SOURCES: { kind: SourceKind; label: string; hint: string }[] = [
   { kind: "TOPIC", label: "A topic", hint: "Describe it in 3 to 300 characters." },
   { kind: "TEXT", label: "Pasted text", hint: "100 to 20,000 characters, such as a reading passage or your notes." },
   { kind: "WIKIPEDIA", label: "A Wikipedia article", hint: "Its title or its wikipedia.org link. Other sites can't be used." },
+  { kind: "WEB", label: "A web page", hint: "A public page anyone can open. IS Quiz reads up to 20,000 characters of its text. Use pages you are allowed to use." },
   { kind: "PDF", label: "A PDF", hint: "Up to 20 pages and 10 MB, not password-protected. Save slides as a PDF first." },
   { kind: "PHOTOS", label: "Photos of notes", hint: "Up to 5 JPEG or PNG photos, 10 MB each. Only the picture is sent, never the camera's details." },
 ];
@@ -38,6 +39,7 @@ export interface SourceInput {
   topic: string;
   text: string;
   wikipedia: string;
+  webAddress: string;
   files: { name: string; size: number; type: string }[];
 }
 
@@ -58,6 +60,8 @@ export function sourceProblem(kind: SourceKind, input: SourceInput): string | nu
     }
     case "WIKIPEDIA":
       return input.wikipedia.trim() ? null : "Type a Wikipedia article's title, or paste its link.";
+    case "WEB":
+      return input.webAddress.trim() ? null : "Paste the page's address.";
     case "PDF": {
       if (input.files.length !== 1) return "Choose one PDF.";
       const f = input.files[0];
@@ -84,6 +88,7 @@ export interface StartSettings {
   topic: string;
   text: string;
   wikipedia: string;
+  webAddress: string;
   grade: number;
   subject: string;
   /** The course it is for: the AI is told its name and the quiz is filed under it. Null: a subject only. */
@@ -113,11 +118,12 @@ export function startJson(s: StartSettings) {
     sourceKind: s.sourceKind,
     text: s.sourceKind === "TEXT" ? s.text : null,
     wikipedia: s.sourceKind === "WIKIPEDIA" ? s.wikipedia.trim() : null,
+    webAddress: s.sourceKind === "WEB" ? s.webAddress.trim() : null,
   };
 }
 
 /**
- * The request body: JSON for a topic, text or Wikipedia; for a PDF or photos, a FormData upload with the settings as a
+ * The request body: JSON for a topic, text, Wikipedia or a web page; for a PDF or photos, a FormData upload with the settings as a
  * JSON part named "request" and each file as "files" (the API reads them in memory and keeps none, W48).
  */
 export function startBody(s: StartSettings, files: File[]): unknown {
@@ -126,6 +132,17 @@ export function startBody(s: StartSettings, files: File[]): unknown {
   form.append("request", new Blob([JSON.stringify(startJson(s))], { type: "application/json" }), "request.json");
   files.forEach((f) => form.append("files", f, f.name));
   return form;
+}
+
+/** The site's name for a link to the page a quiz was drafted from; null when it can't be a link (only https pages are). */
+export function siteName(address: string | null | undefined): string | null {
+  if (!address) return null;
+  try {
+    const url = new URL(address);
+    return url.protocol === "https:" ? url.hostname.replace(/^www\./, "") : null;
+  } catch {
+    return null;
+  }
 }
 
 /**

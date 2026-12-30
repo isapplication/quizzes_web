@@ -15,6 +15,7 @@ import { api, ApiError } from "@/lib/api";
 import type { AssignmentSummary } from "@/lib/assignments";
 import { gradeLabel, QuizView, TYPE_LABEL } from "@/lib/content";
 import { type AnswerKey, keyText } from "@/lib/questionTypes";
+import { PageLink } from "@/components/PageLink";
 import { Picture } from "@/components/Picture";
 import { shown } from "@/lib/media";
 import { isSchoolAdmin, useMe } from "@/lib/me";
@@ -138,6 +139,7 @@ function Quiz() {
               <>
                 {" "}{say("· AI Studio ({aiModel}, prompt {aiPromptVersion})", { aiModel: view.aiModel ?? "", aiPromptVersion: view.aiPromptVersion ?? "" })}</>
             )}
+            {view.sourceUrl && <> · {say.parts("From {site}", { site: <PageLink address={view.sourceUrl} /> })}</>}
              · {say("version {n}", { n: view.versionNo })}
           </span>
         </span>

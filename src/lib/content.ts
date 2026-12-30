@@ -55,6 +55,8 @@ export interface QuizView {
   aiModel: string | null;
   aiPromptVersion: string | null;
   questions: QuestionView[];
+  /** The web page AI Studio drafted it from; the API sends it to staff only. */
+  sourceUrl?: string | null;
 }
 
 export const TYPE_LABEL: Record<QuestionView["type"], string> = { ...QTYPE_LABEL, QUIZ: "Quiz" };
