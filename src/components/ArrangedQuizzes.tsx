@@ -58,6 +58,8 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
   const heading = useRef<HTMLHeadingElement>(null);
+  /** False until the first list is there: opening the page must not move the focus. */
+  const wasOnShelf = useRef(false);
 
   const reloadArrangement = arranged?.reload;
   const startLoad = useNewestLoad();
@@ -75,20 +77,26 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
   }, [startLoad]);
 
   const startStandardLoad = useNewestLoad();
+  /** Read when a load starts: "Undo" can come seconds after the delete, when the box already holds another standard. */
+  const standardNow = useRef(standard);
   const loadWithStandard = useCallback(async () => {
     const isNewest = startStandardLoad();
+    const code = standardNow.current;
     let ids: Set<string> | null = null;
     let failure: string | null = null;
     try {
-      if (standard) ids = new Set((await api<QuizSummary[]>(QUIZZES + "mine?standard=" + encodeURIComponent(standard))).map((q) => q.quizId));
+      if (code) ids = new Set((await api<QuizSummary[]>(QUIZZES + "mine?standard=" + encodeURIComponent(code))).map((q) => q.quizId));
     } catch {
       failure = "IS Quiz could not check which quizzes have this standard, so all of them are shown.";
     }
     if (!isNewest()) return;
     setWithStandard(ids);
     setStandardError(failure);
-  }, [standard, startStandardLoad]);
-  useEffect(() => { void loadWithStandard(); }, [loadWithStandard]);
+  }, [startStandardLoad]);
+  useEffect(() => {
+    standardNow.current = standard;
+    void loadWithStandard();
+  }, [loadWithStandard, standard]);
 
   const reload = useCallback(() => Promise.all([loadQuizzes(), loadWithStandard(), reloadArrangement?.()]),
     [loadQuizzes, loadWithStandard, reloadArrangement]);
@@ -96,8 +104,14 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
   useEffect(() => { void loadQuizzes(); }, [loadQuizzes, refusals]);
   useReturnToPage(reload);
 
-  // Another list starts from its top, with nothing picked.
-  useEffect(() => { setDrawn(CARDS_AT_ONCE); setPicked(null); setRefused(null); }, [show, folderId]);
+  // Another list starts from its top, with nothing picked. A deleted folder's menu, which had the focus, is gone by now.
+  useEffect(() => {
+    setDrawn(CARDS_AT_ONCE);
+    setPicked(null);
+    setRefused(null);
+    if (wasOnShelf.current) keepFocus(heading.current);
+    wasOnShelf.current = true;
+  }, [show, folderId]);
 
   const arrangement = arranged?.arrangement ?? null;
   const quizzes = useMemo(() => (mine && arrangement ? shelfQuizzes(mine, shared, arrangement) : []), [mine, shared, arrangement]);
@@ -166,6 +180,7 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
     setRefused(reason);
     setUndone((n) => n + 1);
     await reload();
+    keepFocus(heading.current);
   }
 
   async function moveToTrash(q: ShelfQuiz) {
@@ -247,7 +262,7 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
         ))}
       </nav>
       {show === "trash" ? (
-        <QuizTrash restoredOutside={undone} onRestored={reload} />
+        <QuizTrash heading={heading} restoredOutside={undone} onRestored={reload} />
       ) : (
         <div className="shelf-columns">
           <Folders folders={arrangement.folders} counts={folderCounts} show={show} folderId={folder?.folderId ?? null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useState } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
@@ -20,13 +20,16 @@ const QUIZZES = "/api/v1/content/quizzes/";
  * The teacher's deleted quizzes: each can be restored for 30 days. {@code onRestored} loads the other lists again.
  * {@code restoredOutside}: how many were restored with "Undo" instead of here; the trash loads again when it changes.
  */
-export function QuizTrash({ restoredOutside, onRestored }: { restoredOutside: number; onRestored: () => void }) {
+export function QuizTrash({ heading, restoredOutside, onRestored }: {
+  heading: RefObject<HTMLHeadingElement | null>;
+  restoredOutside: number;
+  onRestored: () => void;
+}) {
   const say = useSay();
   const [trash, setTrash] = useState<TrashedQuiz[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirm, confirmDialog] = useConfirm();
-  const heading = useRef<HTMLHeadingElement>(null);
 
   const startLoad = useNewestLoad();
   const load = useCallback(async () => {
