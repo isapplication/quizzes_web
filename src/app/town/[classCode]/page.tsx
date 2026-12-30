@@ -3,20 +3,24 @@
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
+import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 import { ClassLeagueCard } from "@/components/ClassLeagueCard";
 import { PlotPicture, TownPicture } from "@/components/town/TownPicture";
 import { TownSettingsCard } from "@/components/town/TownSettingsCard";
 import { TownVoteCard } from "@/components/town/TownVoteCard";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
+import type { Avatar } from "@/lib/avatarItems";
 import { BRAND } from "@/lib/brand";
+import { extraNews, extraOf, extraOfBuilding } from "@/lib/classExtras";
 import {
-  growLine, howItWorks, introOf, nextToGrow, PLOTS, pretendPlayed, progressOf, type Season, SHINING, STAGE_NAMES, type Town, townLine, townSeason, townStyle,
+  BUILT, growLine, howItWorks, introOf, nextToGrow, PLOTS, pretendPlayed, progressOf, type Season, SHINING, STAGE_NAMES, type Town, townLine, townSeason, townStyle,
 } from "@/lib/classTown";
 import type { Scene } from "@/lib/classWorld";
 import { isStaff, useMe } from "@/lib/me";
 import { useSpeech } from "@/lib/readAloud";
 import { useSay } from "@/lib/say";
+import { useExtraNews } from "@/lib/useExtraNews";
 
 const PRETEND_QUESTIONS = 10;
 
@@ -53,6 +57,8 @@ function ClassTownPage() {
 
 function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name: string; real: Town; teaches: boolean; onSaved: (scene: Scene) => void }) {
   const say = useSay();
+  const { userId } = useMe();
+  const [avatar, setAvatar] = useState<Avatar | null>(null);
   const [pretend, setPretend] = useState<Town | null>(null);
   const town = pretend ?? real;
   const [chosen, setChosen] = useState<string>(() => nextToGrow(real).area);
@@ -64,6 +70,21 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
   const marks = useMemo(() => ({ chosen, grew }), [chosen, grew]);
   const plot = PLOTS.find((p) => p.area === chosen)!;
   const building = town.buildings.find((b) => b.area === chosen)!;
+
+  const showsExtras = town.extras === true;
+  const extra = extraOf(plot.area);
+
+  // Which extras this student has. The town never waits for it, and without it the page still says what each building gives.
+  useEffect(() => {
+    if (showsExtras && !teaches) api<Avatar>("/api/v1/me/avatar").then(setAvatar).catch(() => undefined);
+  }, [showsExtras, teaches]);
+  const builtHere = useMemo(() => {
+    const areas = new Set(real.buildings.filter((b) => b.stage >= BUILT).map((b) => b.area));
+    return avatar?.extras?.filter((e) => areas.has(e.area));
+  }, [avatar, real]);
+  const isWaiting = avatar?.extras?.some((e) => e.key === extra.key && e.earnedAt === null);
+  const extraStatus = building.stage < BUILT ? "locked" : isWaiting ? "waiting" : "earned";
+  const newExtras = useExtraNews("town", userId, builtHere);
 
   /** For a screen reader. Each piece of news is a new element, so the same words twice ("Saved.") are read out twice. */
   const announce = (text: string) => setNews((last) => ({ text, count: last.count + 1 }));
@@ -99,7 +120,12 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
     const next = after.buildings.find((b) => b.area === chosen)!;
     setPretend(after);
     setGrew(next.stage > building.stage || style === "little" ? chosen : undefined);
-    announce(next.stage > building.stage ? say("{building} grew: {stage}.", { building: say(plot.name), stage: say(STAGE_NAMES[next.stage]) }) : growLine(next, after, say));
+    if (next.stage === building.stage) {
+      announce(growLine(next, after, say));
+      return;
+    }
+    const grown = say("{building} grew: {stage}.", { building: say(plot.name), stage: say(STAGE_NAMES[next.stage]) });
+    announce(showsExtras && building.stage < BUILT && next.stage >= BUILT ? grown + " " + extraOfBuilding(plot.area, "earned", say) : grown);
   }
 
   const picture = <TownPicture town={town} season={season} marks={marks} onPick={pick} />;
@@ -109,6 +135,7 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
                   title={style === "little" ? say("Our town") : BRAND.town + ": " + name} description={say(introOf(town))}
                   action={style === "little" ? <HearIt text={[say("Our town"), say(introOf(town)), townLine(town, say)].join(". ")} /> : undefined} />
       <p className="sr-only" role="status"><span key={news.count}>{news.text}</span></p>
+      {newExtras.length > 0 && <p className="alert alert-success" role="status">{extraNews(newExtras, town.grade, say)}</p>}
       {pretend && (
         <div className="alert alert-warning row" style={{ justifyContent: "space-between" }}>
           <span>{say("This is a pretend town. Nothing is saved.")}</span>
@@ -127,6 +154,12 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
             <NowAndNext drawing={plot.drawing} stage={building.stage} season={season} />
             <div className="grow-bar" aria-hidden="true"><i style={{ scale: progressOf(building, town.stageFrom).toFixed(2) + " 1" }} /></div>
             <p>{growLine(building, town, say)}</p>
+            {showsExtras && (
+              <p className="town-extra">
+                <CharacterAvatar character={avatar?.character ?? 0} item={extra.key} size={64} />
+                <span>{extraOfBuilding(plot.area, extraStatus, say)}</span>
+              </p>
+            )}
             {teaches && building.stage < SHINING && (
               <button type="button" className="btn btn-primary" onClick={pretendGame}>{say("Pretend we played {subject}", { subject: say(plot.area) })}</button>
             )}

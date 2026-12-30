@@ -5,12 +5,15 @@
  */
 import { english, type Say } from "./say";
 import type { Piece } from "./characters";
+import type { ClassExtra } from "./classExtras";
 import type { Prize } from "./prizes";
 
 export interface ItemView { key: string; name: string; how: string; unlocked: boolean }
 export interface Avatar { character: number; item: string | null; items: ItemView[]; photo?: string | null;
   /** The prize pack items owned, wearable like the earned ones; absent for a student with none to see. */
-  prizes?: Prize[] }
+  prizes?: Prize[];
+  /** What the student's classes have earned or can still earn in IStopia; absent when there is nothing to list. */
+  extras?: ClassExtra[] }
 
 const path = (d: string, fill?: Piece["fill"], outline = true): Piece =>
   ({ tag: "path", attrs: { d }, fill, stroke: outline ? "ink" : undefined });
