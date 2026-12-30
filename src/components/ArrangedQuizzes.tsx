@@ -46,20 +46,24 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
   const [drawn, setDrawn] = useState(CARDS_AT_ONCE);
   /** The ids picked in "Select"; null when not selecting. */
   const [picked, setPicked] = useState<Set<string> | null>(null);
-  const [naming, setNaming] = useState<"new" | "rename" | null>(null);
+  /** The folder dialog: naming a new one, or renaming the folder it was opened for, even if that one goes meanwhile. */
+  const [naming, setNaming] = useState<"new" | Folder | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
   const heading = useRef<HTMLHeadingElement>(null);
 
   const reloadArrangement = arranged?.reload;
+  const newestLoad = useRef(0);
   const loadQuizzes = useCallback(async () => {
+    const load = ++newestLoad.current;
     try {
       const [own, fromColleagues] = await Promise.all([api<QuizSummary[]>(QUIZZES + "mine"), api<QuizSummary[]>(QUIZZES + "shared")]);
+      if (load !== newestLoad.current) return;
       setMine(own);
       setShared(fromColleagues);
       setError(null);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "IS Quiz could not load your quizzes.");
+      if (load === newestLoad.current) setError(e instanceof ApiError ? e.message : "IS Quiz could not load your quizzes.");
     }
   }, []);
   const reload = useCallback(() => Promise.all([loadQuizzes(), reloadArrangement?.()]), [loadQuizzes, reloadArrangement]);
@@ -85,7 +89,21 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
   const quizzes = useMemo(() => (mine && arrangement ? shelfQuizzes(mine, shared, arrangement) : []), [mine, shared, arrangement]);
   const folderCounts = useMemo(() => countByFolder(quizzes), [quizzes]);
   const onShelf = useMemo(() => quizzes.filter((q) => isOnShelf(q, { show, folderId })), [quizzes, show, folderId]);
-  const shown = useMemo(() => onShelf.filter((q) => matches(q, { words, grade, withStandard })), [onShelf, words, grade, withStandard]);
+  const grades = useMemo(() => [...new Set(onShelf.map((q) => q.grade))].sort((a, b) => a - b), [onShelf]);
+  // A filter counts only where its box can show it: a grade this list has, a standard where the box is.
+  const gradeHere = grades.includes(Number(grade)) ? grade : "";
+  const standardsHere = show === "shared" ? null : withStandard;
+  const shown = useMemo(() => onShelf.filter((q) => matches(q, { words, grade: gradeHere, withStandard: standardsHere })),
+    [onShelf, words, gradeHere, standardsHere]);
+
+  // A quiz that leaves the list takes its focused button with it: the keyboard goes on from the list's heading.
+  const shownBefore = useRef(shown);
+  useEffect(() => {
+    const stillShown = new Set(shown.map((q) => q.id));
+    const oneLeft = shownBefore.current.some((q) => !stillShown.has(q.id));
+    shownBefore.current = shown;
+    if (oneLeft && document.activeElement === document.body) heading.current?.focus({ preventScroll: true });
+  }, [shown]);
 
   const problem = error ?? arranged?.error ?? null;
   if (!mine || !arrangement) {
@@ -93,13 +111,12 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
   }
 
   const folder = arrangement.folders.find((f) => f.folderId === folderId) ?? null;
-  const grades = [...new Set(onShelf.map((q) => q.grade))].sort((a, b) => a - b);
   const pickedQuizzes = picked ? shown.filter((q) => picked.has(q.id)) : [];
   const open = (shelf: Shelf) => router.push(shelfAddress(shelf), { scroll: false });
 
-  /** A quiz that leaves the list takes its focused button with it, so focus goes to the list's heading first. */
+  /** Moves the focus first: moving it afterwards would cut the message short in a screen reader. */
   function announceFromHeading(tell: () => void) {
-    heading.current?.focus();
+    heading.current?.focus({ preventScroll: true });
     setTimeout(tell, 100);
   }
 
@@ -156,6 +173,12 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
     }
   }
 
+  async function addPickedToFavourites() {
+    const reason = await arranged!.setFavourite(chosenFrom(pickedQuizzes), true);
+    setError(reason);
+    if (!reason) setPicked(null);
+  }
+
   function pick(id: string) {
     setPicked((ids) => {
       const next = new Set(ids);
@@ -166,7 +189,7 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
 
   function card(q: ShelfQuiz) {
     const labels = q.favourite ? [FAVOURITE_MARK] : [];
-    const arrange = <ArrangeMenuItems chosen={chosenFrom([q])} favourite={q.favourite} folderId={q.folderId} />;
+    const arrange = <ArrangeMenuItems chosen={chosenFrom([q])} favourite={q.favourite} folderId={q.folderId} onProblem={setError} />;
     if (q.from === "library") return <LibraryQuizCard quiz={q.quiz} showGrade />;
     const copy = (label: "Duplicate" | "Use a copy", className?: string) => (
       <button type="button" className={className} disabled={busy === q.id} onClick={() => duplicate(q.id)}><Copy aria-hidden="true" />{say(label)}</button>
@@ -215,7 +238,7 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
               </h2>
               {folder && (
                 <MoreMenu label={say("More for the folder {folder}", { folder: folder.name })}>
-                  <button type="button" onClick={() => setNaming("rename")}><Pencil aria-hidden="true" />{say("Rename")}</button>
+                  <button type="button" onClick={() => setNaming(folder)}><Pencil aria-hidden="true" />{say("Rename")}</button>
                   <button type="button" className="danger" onClick={() => deleteFolder(folder)}><Trash2 aria-hidden="true" />{say("Delete the folder")}</button>
                 </MoreMenu>
               )}
@@ -234,14 +257,14 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
               <div className="row shelf-search">
                 <input type="search" aria-label={say("Search your quizzes")} placeholder={say("Search your quizzes")} value={words}
                        onChange={(e) => setWords(e.target.value)} />
-                <select aria-label={say("Grade")} value={grade} onChange={(e) => setGrade(e.target.value)}>
+                <select aria-label={say("Grade")} value={gradeHere} onChange={(e) => setGrade(e.target.value)}>
                   <option value="">{say("All grades")}</option>
                   {grades.map((g) => <option key={g} value={g}>{say.known(gradeLabel(g, say))}</option>)}
                 </select>
                 {show !== "shared" && <StandardFilter id="my-standard" value={standard} onCommit={setStandard} />}
               </div>
             )}
-            {withStandard && onShelf.some((q) => q.from !== "mine") && <p className="muted">{say("Only your own quizzes can be found by standard.")}</p>}
+            {standardsHere && onShelf.some((q) => q.from !== "mine") && <p className="muted">{say("Only your own quizzes can be found by standard.")}</p>}
             {picked && (
               <div className="shelf-picked card" role="group" aria-label={say("Selected quizzes")}>
                 <span role="status">{say("{n} selected", { n: pickedQuizzes.length })}</span>
@@ -250,7 +273,7 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
                         onClick={() => arranged?.askWhereToMove(chosenFrom(pickedQuizzes), folderId, () => setPicked(null))}>
                   <FolderInput aria-hidden="true" />{say("Move to folder…")}</button>
                 <button type="button" className="btn btn-light" disabled={pickedQuizzes.length === 0}
-                        onClick={async () => { if (await arranged?.setFavourite(chosenFrom(pickedQuizzes), true)) setPicked(null); }}>
+                        onClick={addPickedToFavourites}>
                   <Star aria-hidden="true" />{say("Add to favourites")}</button>
                 <button type="button" className="btn btn-ghost" onClick={() => setPicked(null)}>{say("Cancel")}</button>
               </div>
@@ -280,7 +303,7 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
         </div>
       )}
       {naming && (
-        <FolderNameDialog folder={naming === "rename" && folder ? folder : undefined} onClose={() => setNaming(null)}
+        <FolderNameDialog folder={naming === "new" ? undefined : naming} onClose={() => setNaming(null)}
                           onSaved={(id) => { if (naming === "new") open({ show: "all", folderId: id }); }} />
       )}
       {confirmDialog}

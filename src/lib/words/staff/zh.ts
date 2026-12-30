@@ -4397,4 +4397,6 @@ export const words: Record<keyof typeof french, string> = {
   "\"{title}\" was deleted. It stays in the trash for 30 days.": "“{title}”已删除，将在回收站中保留 30 天。",
   "{n} days left": "还剩 {n} 天",
   "{n} selected": "已选 {n} 个",
+  "Favourite": "收藏",
+  "Only some of the quizzes were changed. Choose the rest and try again.": "只更改了部分测验。请选择其余的测验并重试。",
 };

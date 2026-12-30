@@ -56,7 +56,7 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
   const arrangement = useQuizArrangement()?.arrangement;
   const saved = arrangement?.saved.find((s) => s.libraryQuizId === quiz.libraryQuizId);
   const arrange = <ArrangeMenuItems chosen={{ quizIds: [], libraryQuizIds: [quiz.libraryQuizId] }} favourite={saved?.favourite ?? false}
-                                    folderId={saved?.folderId ?? null} />;
+                                    folderId={saved?.folderId ?? null} onProblem={setError} />;
   const labels = [quiz.format ? FORMAT_LABEL[quiz.format] : "Quiz", ...(showGrade ? [gradeLabel(quiz.grade, say)] : []),
     ...(saved?.favourite ? [FAVOURITE_MARK] : [])];
   return (
@@ -64,6 +64,7 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
       <SubjectCover subject={quiz.subject} format={quiz.format} labels={labels} />
       <div className="library-card-body">
         <h3><Link className="card-link" href={"/library/" + quiz.libraryQuizId}>{quiz.title}</Link></h3>
+        {saved?.favourite && <p className="sr-only">{say("Favourite")}</p>}
         <p className="muted">{quiz.courseName}{quiz.unit && <> · {quiz.unit}</>}</p>
         <p className="library-card-facts">
           <span><ListChecks aria-hidden="true" />{say.known(partsLabel(quiz))}</span>
@@ -78,6 +79,7 @@ export function LibraryQuizCard({ quiz, showGrade = false }: { quiz: LibraryCard
           <Link className="btn btn-ghost btn-sm" href={"/library/" + quiz.libraryQuizId}>{say("Preview")}<span className="sr-only"> {quiz.title}</span>
           </Link>
           {arrangement && <MoreMenu label={say("More for {title}", { title: quiz.title })}>{arrange}</MoreMenu>}
+          {error && <p className="library-card-error" role="alert">{say.known(error)}</p>}
         </footer>
       ) : <footer>
         <button type="button" className="btn btn-primary btn-sm" onClick={() => host()} disabled={busy !== null}>

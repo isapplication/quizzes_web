@@ -4395,4 +4395,6 @@ export const words = {
   "\"{title}\" was deleted. It stays in the trash for 30 days.": "« {title} » a été supprimé. Il reste 30 jours dans la corbeille.",
   "{n} days left": "{n} jours restants",
   "{n} selected": "{n} sélectionnés",
+  "Favourite": "Favori",
+  "Only some of the quizzes were changed. Choose the rest and try again.": "Seuls certains quiz ont été modifiés. Choisissez les autres et réessayez.",
 };

@@ -14,7 +14,8 @@ interface QuizArrangement {
   arrangement: Arrangement | null;
   error: string | null;
   reload: () => Promise<void>;
-  setFavourite: (chosen: ChosenQuizzes, favourite: boolean) => Promise<boolean>;
+  /** Gives the reason when it fails, for the screen to show beside the quiz; null when it worked. */
+  setFavourite: (chosen: ChosenQuizzes, favourite: boolean) => Promise<string | null>;
   /** Asks for the folder, then moves the quizzes; {@code from} is the folder they are in now. */
   askWhereToMove: (chosen: ChosenQuizzes, from: string | null, onMoved?: () => void) => void;
 }
@@ -37,11 +38,16 @@ function LoadedArrangement({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [moving, setMoving] = useState<Moving | null>(null);
 
+  const newestLoad = useRef(0);
   const reload = useCallback(async () => {
+    const load = ++newestLoad.current;
     try {
-      setArrangement(inReadingOrder(await api<Arrangement>("/api/v1/content/arrangement")));
+      const loaded = await api<Arrangement>("/api/v1/content/arrangement");
+      if (load !== newestLoad.current) return;
+      setArrangement(inReadingOrder(loaded));
       setError(null);
     } catch (e) {
+      if (load !== newestLoad.current) return;
       setError(e instanceof ApiError ? e.message : "IS Quiz could not load your folders and favourites.");
     }
   }, []);
@@ -50,16 +56,13 @@ function LoadedArrangement({ children }: { children: ReactNode }) {
   const setFavourite = useCallback(async (chosen: ChosenQuizzes, favourite: boolean) => {
     let failure: string | null = null;
     try {
-      for (const batch of inBatches(chosen)) {
-        await api("/api/v1/content/arrangement/favourite", { method: "PUT", body: { ...batch, favourite } });
-      }
+      await changeInBatches(chosen, (batch) => api("/api/v1/content/arrangement/favourite", { method: "PUT", body: { ...batch, favourite } }));
       toast(favourite ? say("Added to your favourites.") : say("Taken out of your favourites."));
     } catch (e) {
       failure = e instanceof ApiError ? e.message : "IS Quiz could not change your favourites.";
     }
     await reload();
-    if (failure) setError(failure);
-    return failure === null;
+    return failure;
   }, [reload, say]);
 
   const askWhereToMove = useCallback((chosen: ChosenQuizzes, from: string | null, onMoved?: () => void) =>
@@ -75,14 +78,28 @@ function LoadedArrangement({ children }: { children: ReactNode }) {
   );
 }
 
-/** The two "⋯" menu lines every quiz card shares: favourite and folder. */
-export function ArrangeMenuItems({ chosen, favourite, folderId }: { chosen: ChosenQuizzes; favourite: boolean; folderId: string | null }) {
+/** Changes the quizzes a batch at a time. Once one batch is saved, "nothing was changed" is no longer true. */
+async function changeInBatches(chosen: ChosenQuizzes, change: (batch: ChosenQuizzes) => Promise<unknown>) {
+  for (const [saved, batch] of inBatches(chosen).entries()) {
+    try {
+      await change(batch);
+    } catch (e) {
+      if (saved === 0 || !(e instanceof ApiError)) throw e;
+      throw new ApiError(e.status, e.code, "Only some of the quizzes were changed. Choose the rest and try again.");
+    }
+  }
+}
+
+/** The two "⋯" menu lines every quiz card shares: favourite and folder. {@code onProblem}: shows why a change failed. */
+export function ArrangeMenuItems({ chosen, favourite, folderId, onProblem }: {
+  chosen: ChosenQuizzes; favourite: boolean; folderId: string | null; onProblem: (reason: string | null) => void;
+}) {
   const say = useSay();
   const arranged = useQuizArrangement();
   if (!arranged?.arrangement) return null;
   return (
     <>
-      <button type="button" onClick={() => arranged.setFavourite(chosen, !favourite)}>
+      <button type="button" onClick={async () => onProblem(await arranged.setFavourite(chosen, !favourite))}>
         <Star aria-hidden="true" />{favourite ? say("Remove from favourites") : say("Add to favourites")}</button>
       <button type="button" onClick={() => arranged.askWhereToMove(chosen, folderId)}>
         <FolderInput aria-hidden="true" />{say("Move to folder…")}</button>
@@ -117,10 +134,11 @@ function MoveDialog({ chosen, from, folders, onMoved, onChanged, onClose }: Movi
       // Should the move itself fail, trying again must not make the folder twice.
       setTarget(folder.folderId);
       await onChanged();
+    } else if (target !== NO_FOLDER && !folder) {
+      throw new ApiError(409, "folder_gone", "This folder was deleted, maybe on another device. Nothing was changed.");
     }
-    for (const batch of inBatches(chosen)) {
-      await api("/api/v1/content/arrangement/folder", { method: "PUT", body: { ...batch, folderId: folder?.folderId ?? null } });
-    }
+    await changeInBatches(chosen, (batch) =>
+      api("/api/v1/content/arrangement/folder", { method: "PUT", body: { ...batch, folderId: folder?.folderId ?? null } }));
     toast(folder ? say("Moved to {folder}.", { folder: folder.name }) : say("Taken out of the folder."));
     await onChanged();
     onMoved?.();

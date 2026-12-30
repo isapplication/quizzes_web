@@ -4397,4 +4397,6 @@ export const words: Record<keyof typeof french, string> = {
   "\"{title}\" was deleted. It stays in the trash for 30 days.": "حُذف «{title}». يبقى في سلة المحذوفات 30 يومًا.",
   "{n} days left": "متبقٍ {n} يومًا",
   "{n} selected": "{n} محدد",
+  "Favourite": "مفضل",
+  "Only some of the quizzes were changed. Choose the rest and try again.": "تغيّرت بعض الاختبارات فقط. اختر الباقي وحاول مرة أخرى.",
 };

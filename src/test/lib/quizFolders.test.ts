@@ -50,6 +50,7 @@ describe("a teacher's folders and favourites", () => {
       expect(of(shelfAddress(s))).toEqual(s);
     }
     expect(of("/home?show=nonsense")).toEqual({ show: "all", folderId: null });
+    expect(of("/home?show=trash&folder=f1")).toEqual({ show: "trash", folderId: null });
     expect(shelfAddress({ show: "trash", folderId: "f1" })).toBe("/home?show=trash");
   });
 

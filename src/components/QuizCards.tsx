@@ -7,6 +7,7 @@ import { SubjectCover } from "@/components/ui/SubjectCover";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { gradeLabel, type QuizSummary } from "@/lib/content";
 import { pageTag } from "@/lib/pageTag";
+import { FAVOURITE_MARK } from "@/lib/quizFolders";
 import { useSay } from "@/lib/say";
 
 /** One of the teacher's own quizzes. {@code menu}: the "⋯" lines after Edit; {@code labels}: on the cover, after the grade. */
@@ -16,11 +17,13 @@ export function OwnQuizCard({ quiz, editable, labels = [], menu }: {
   const say = useSay();
   const published = !!quiz.versionId;
   const page = "/teacher/quiz/" + quiz.quizId;
+  const marks = [...(published ? [] : ["Draft"]), ...labels];
   return (
     <article className="library-card">
-      <SubjectCover subject={quiz.subject} labels={[gradeLabel(quiz.grade, say), ...(published ? [] : ["Draft"]), ...labels]} />
+      <SubjectCover subject={quiz.subject} labels={[gradeLabel(quiz.grade, say), ...marks]} />
       <div className="library-card-body">
         <h3><Link className="card-link" href={published ? page : page + "/edit"}>{quiz.title}</Link></h3>
+        <MarksInWords marks={marks} />
         <QuizUpdated quiz={quiz} />
         <p className="library-card-facts">
           <span><ListChecks aria-hidden="true" />{quiz.questionCount === 1 ? say("1 question") : say("{questionCount} questions", { questionCount: quiz.questionCount })}</span>
@@ -48,11 +51,19 @@ export function ColleagueQuizCard({ quiz, labels = [], actions }: { quiz: QuizSu
       <SubjectCover subject={quiz.subject} labels={[gradeLabel(quiz.grade, say), ...labels]} />
       <div className="library-card-body">
         <h3><Link className="card-link" href={"/teacher/quiz/" + quiz.quizId}>{quiz.title}</Link></h3>
+        <MarksInWords marks={labels} />
         <QuizUpdated quiz={quiz} />
       </div>
       <footer>{actions}</footer>
     </article>
   );
+}
+
+/** The cover is a picture to a screen reader, so its marks are said here. */
+function MarksInWords({ marks }: { marks: string[] }) {
+  const say = useSay();
+  if (marks.length === 0) return null;
+  return <p className="sr-only">{marks.map((m) => (m === FAVOURITE_MARK ? say("Favourite") : say.known(m))).join(", ")}</p>;
 }
 
 function QuizUpdated({ quiz }: { quiz: QuizSummary }) {
