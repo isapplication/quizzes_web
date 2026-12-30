@@ -1500,4 +1500,5 @@ export const words: Record<keyof typeof french, string> = {
   "That page is not in this story.": "Essa página não está nesta história.",
   "This assignment isn't read as a story. Carry on with the question shown.": "Esta tarefa não é lida como uma história. Continue com a pergunta mostrada.",
   "{n} pages": "{n} páginas",
+  "The words on this page": "As palavras desta página",
 };

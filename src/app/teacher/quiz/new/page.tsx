@@ -90,6 +90,7 @@ function NewQuiz() {
           <button className="btn btn-primary" type="submit" disabled={busy || !title.trim()}>
             {busy ? say("Creating…") : say(story ? "Create and write the first page" : "Create and add questions")}
           </button>
+          {story && <Link className="btn btn-light" href="/teacher/quiz/document">{say("Make it from a PDF")}</Link>}
           {!story && <Link className="btn btn-light" href="/teacher/quiz/import">{say("Import a PowerPoint deck")}</Link>}
           {!story && <Link className="btn btn-light" href="/teacher/quiz/import-sheet">{say("Import from a spreadsheet")}</Link>}
         </div>

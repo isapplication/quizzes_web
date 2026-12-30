@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DeletedQuiz } from "@/components/QuizTrash";
 import { useMe } from "@/lib/me";
@@ -56,6 +56,7 @@ type SaveState = "saved" | "unsaved" | "saving" | "error";
 function Editor() {
   const say = useSay();
   const { quizId } = useParams<{ quizId: string }>();
+  const router = useRouter();
   const [quiz, setQuiz] = useState<Editing | null>(null);
   const [questions, setQuestions] = useState<EditorQuestion[]>([]);
   const [selected, setSelected] = useState(0);
@@ -374,6 +375,9 @@ function Editor() {
           )}
           {isStory && (
             <button type="button" className="btn btn-primary btn-block" onClick={() => add("SLIDE")}><Plus aria-hidden="true" />{say("Add page")}</button>
+          )}
+          {isStory && me.stories && (
+            <button type="button" className="btn btn-light btn-block" onClick={async () => { if (await save()) router.push("/teacher/quiz/document?into=" + quizId); }}>{say("Add a document")}</button>
           )}
           <AddQuestion onAdd={add} onPick={() => setPicking(true)} quiet={isStory} />
         </aside>

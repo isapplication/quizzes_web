@@ -42,6 +42,8 @@ export function middleware(request: NextRequest) {
     `frame-ancestors ${frameAncestors}`,
     "base-uri 'self'",
     "object-src 'none'",
+    // The PDF reader's worker, from our own site only (a document becoming the pages of a story).
+    "worker-src 'self'",
   ].join("; ");
 
   const headers = new Headers(request.headers);
@@ -55,10 +57,11 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Pages only: not the Quiz API paths the web app forwards, nor Next.js's own files.
+  // Pages only: not the Quiz API paths the web app forwards, nor Next.js's own files, nor the PDF reader's, which carry
+  // a stricter policy of their own (app/pdf-reader).
   matcher: [
     {
-      source: "/((?!api/|\\.well-known/|_next/static|_next/image|icon.svg|favicon.ico).*)",
+      source: "/((?!api/|\\.well-known/|pdf-reader/|_next/static|_next/image|icon.svg|favicon.ico).*)",
       missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }],
     },
   ],

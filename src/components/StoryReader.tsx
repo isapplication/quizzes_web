@@ -62,14 +62,24 @@ export function StoryPageView({ page, young }: { page: PlayQuestion; young: bool
       {page.text && <p className="story-words"><MathText text={page.text} /></p>}
       <SlideMedia picture={page.image} video={page.video} title={page.title || say("Page {n}", { n: page.index + 1 })} />
       <QuestionSound audio={page.audio} />
-      {page.passage?.text && (
-        <div className="story-long">
-          {page.passage.title?.trim() && <h3>{page.passage.title}</h3>}
-          <p className="story-words">{page.passage.text}</p>
-        </div>
-      )}
+      {page.passage?.text && (page.image ? (
+        // A page of a document: the words are already in its picture, so they open only for whoever wants them.
+        <details className="story-long story-page-words">
+          <summary>{say("The words on this page")}</summary>
+          <LongText passage={page.passage} />
+        </details>
+      ) : <div className="story-long"><LongText passage={page.passage} /></div>)}
       <div className="story-tools"><ReadToMe page={page} young={young} /></div>
     </article>
+  );
+}
+
+function LongText({ passage }: { passage: NonNullable<PlayQuestion["passage"]> }) {
+  return (
+    <>
+      {passage.title?.trim() && <h3>{passage.title}</h3>}
+      <p className="story-words">{passage.text}</p>
+    </>
   );
 }
 

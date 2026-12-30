@@ -1503,4 +1503,5 @@ export const words = {
   "That page is not in this story.": "Cette page n'est pas dans cette histoire.",
   "This assignment isn't read as a story. Carry on with the question shown.": "Ce devoir ne se lit pas comme une histoire. Continue avec la question affichée.",
   "{n} pages": "{n} pages",
+  "The words on this page": "Les mots de cette page",
 };
