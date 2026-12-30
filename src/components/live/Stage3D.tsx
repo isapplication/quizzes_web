@@ -93,7 +93,7 @@ export function Stage3D<State>({ flat, load, state, label, flatOnly = false, idl
   const is3D = drawing !== "FLAT";
   return (
     <div className="s3">
-      <div className={"s3-box" + (ready ? " is-3d" : "")}>
+      <div className={"s3-box" + (is3D ? " for-3d" : "") + (ready ? " is-3d" : "")}>
         <div className="s3-flat">{flat}</div>
         <div ref={host} className="s3-host" {...(ready ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />
       </div>

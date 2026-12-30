@@ -2,12 +2,14 @@
  * Turn and find (components/live/Solid.tsx): the object beside a question. Every colour is a theme variable; a coloured
  * slice has a dot and a marked part a letter, so nothing is only a colour. Laid out by the room it has, not the screen.
  */
-.so { container-type: inline-size; display: grid; gap: 12px; width: 100%; min-width: 0; margin-block: 8px; color: var(--card-ink, var(--text)); }
+.so { --so-h: clamp(210px, 60cqi, 340px); container-type: inline-size; display: grid; gap: 12px; width: 100%; min-width: 0; margin-block: 8px; color: var(--card-ink, var(--text)); }
 .so-card { display: grid; gap: 10px; min-width: 0; padding: 12px; border-radius: 16px; background: var(--card, var(--surface)); border: 1px solid color-mix(in oklab, currentColor 22%, transparent); }
 .so { --so-ink: color-mix(in oklab, var(--card-ink, var(--text)) 85%, var(--card, var(--surface))); --so-act: var(--j-act, var(--pc)); }
 
 /* The flat picture keeps the space, and the 3D one is laid over it. Left and right are the object's own in every language. */
-.so-flat { direction: ltr; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; min-height: var(--so-h, clamp(210px, 60cqi, 340px)); }
+.so-flat { direction: ltr; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; min-height: var(--so-h); }
+/* The 3D picture needs less room than all the flat drawings one under another. Kept from the start, so nothing moves when it arrives. */
+.so .s3-box.for-3d > .s3-flat { max-height: var(--so-h); overflow: hidden; }
 .so-flat figure { display: grid; justify-items: center; gap: 4px; margin: 0; min-width: 0; }
 .so-flat figcaption { font-weight: 600; font-size: 0.85rem; text-align: center; }
 .so-flat svg { display: block; max-width: 100%; overflow: visible; }
@@ -54,11 +56,24 @@
 .so-words li { overflow-wrap: anywhere; }
 
 /* On a class screen, beside the question: as large as it can be without pushing the answers off. */
-.so.is-host { --so-h: clamp(220px, 40vh, 460px); }
+.so.is-host { --so-h: clamp(200px, 32vh, 460px); margin-block: 0; }
+.so.is-host:has(.has-drawings) { --so-h: clamp(180px, 25vh, 420px); }
+.so.is-host .so-under { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 20px; }
+.so.is-host .so-row .btn { font-size: 0.8em; }
 .so.is-host .so-big svg { width: min(42cqi, 34vh); height: min(42cqi, 34vh); }
 .so.is-host .so-side svg { width: min(18cqi, 15vh); height: min(18cqi, 15vh); }
 .so.is-host .so-drawing svg { width: min(100%, 22vh); height: min(20vh, 200px); }
 .so.is-host .so-drawing b { font-size: clamp(1.2rem, 2cqi, 2rem); }
+/* The answers keep a size the back row can read; on a low or narrow screen the page scrolls instead. */
+.gl-host .gl-main:has(> .so) .gl-tiles { flex: 1 0 auto; min-height: min(9em, 30vh); }
+/* A wide class screen has the object on one side and the answers on the other. Drawings to choose from need the whole width. */
+@container (min-width: 900px) {
+  .gl-host .gl-main:has(> .so + .gl-tiles) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-content: start; }
+  .gl-host .gl-main:has(> .so + .gl-tiles) > * { grid-column: 1 / -1; }
+  .gl-host .gl-main > .so:not(:has(.has-drawings)):has(+ .gl-tiles) { grid-column: 1; }
+  .gl-host .gl-main > .so:not(:has(.has-drawings)) + .gl-tiles { grid-column: 2; }
+  .gl-host .gl-main > .so:has(.has-drawings) + .gl-tiles { grid-template-columns: repeat(auto-fit, minmax(8em, 1fr)); min-height: 4em; }
+}
 @container (min-width: 760px) { .so-card.has-drawings { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; } .so-card.has-drawings > .so-under { grid-column: 1 / -1; } }
 
 /* ---------- The editor: the stack's places ---------- */
@@ -83,6 +98,7 @@
 @media print {
   .so { break-inside: avoid; }
   .so-row, .so-words { display: none; }
+  .so .s3-box.for-3d > .s3-flat { max-height: none; overflow: visible; }
 }
 
 .so-ticks { display: flex; flex-wrap: wrap; gap: 4px 18px; }
