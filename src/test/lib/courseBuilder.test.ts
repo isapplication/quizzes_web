@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addToKeptCourse, classIsSettled, courseBody, type CourseDraft, draftOf, draftProblem, EMPTY_COURSE, forgetCourse, gradeOfClass, isSet, keepCourse, keptCourse,
-  moved, newStep, type SetStep, withNewVersion, withQuizzesNow } from "@/lib/courseBuilder";
+  moved, newStep, type SetStep, withNewVersion, withQuizzesNow, withStep } from "@/lib/courseBuilder";
 import { asTried, type Course } from "@/lib/courseSequence";
 import type { QuizSummary } from "@/lib/content";
 import { loadWords, sayIn } from "@/lib/say";
@@ -44,6 +44,17 @@ describe("the course builder", () => {
     });
     expect(classIsSettled(opened)).toBe(true);
     expect(classIsSettled(draft)).toBe(false);
+  });
+
+  it("takes the class of a set step when none is chosen, so the course can be saved", () => {
+    const setFor8B = draftOf(course).steps[0];
+    const begun = withStep({ ...draft, classCode: "", steps: [story] }, setFor8B);
+    expect(begun.classCode).toBe("8B");
+    expect(begun.steps).toEqual([story, setFor8B]);
+    expect(classIsSettled(begun)).toBe(true);
+    expect(draftProblem(begun)).toBeNull();
+    expect(withStep({ ...draft, classCode: "7A" }, setFor8B).classCode).toBe("7A");
+    expect(withStep({ ...draft, classCode: "" }, quiz).classCode).toBe("");
   });
 
   it("moves a step one place and stops at either end", () => {

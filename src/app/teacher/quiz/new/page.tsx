@@ -8,6 +8,7 @@ import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { QuizCourseField } from "@/components/QuizCourseField";
 import { api, ApiError } from "@/lib/api";
+import { addToKeptCourse } from "@/lib/courseBuilder";
 import { NO_QUIZ_COURSE, type QuizCourse } from "@/lib/courses";
 import { GRADES } from "@/lib/school";
 import { useSay } from "@/lib/say";
@@ -26,8 +27,10 @@ function NewQuiz() {
   const say = useSay();
   const router = useRouter();
   const me = useMe();
-  const askedKind = useSearchParams().get("kind");
-  const story = askedKind === "story" && me.stories === true;
+  const asked = useSearchParams();
+  const story = asked.get("kind") === "story" && me.stories === true;
+  // ?course=1: the story is a step of the course waiting in this tab.
+  const forCourse = story && asked.get("course") === "1";
   const [title, setTitle] = useState("");
   const [grade, setGrade] = useState(5);
   const [filedUnder, setFiledUnder] = useState<QuizCourse>(NO_QUIZ_COURSE);
@@ -44,7 +47,8 @@ function NewQuiz() {
     setError(null);
     try {
       const r = await api<{ quizId: string }>("/api/v1/content/quizzes", { method: "POST", body: { title, subject: filedUnder.subject, grade, courseId: filedUnder.courseId, kind: story ? "STORY" : "QUIZ" } });
-      router.push("/teacher/quiz/" + r.quizId + "/edit");
+      if (forCourse) addToKeptCourse({ quizId: r.quizId, title });
+      router.push("/teacher/quiz/" + r.quizId + "/edit" + (forCourse ? "?course=1" : ""));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not create the quiz. Please try again.");
       setBusy(false);
@@ -67,7 +71,7 @@ function NewQuiz() {
           <button className="btn btn-primary" type="submit" disabled={busy || !title.trim()}>
             {busy ? say("Creating…") : say(story ? "Create and write the first page" : "Create and add questions")}
           </button>
-          {story && <Link className="btn btn-light" href="/teacher/quiz/document">{say("Make it from a PDF")}</Link>}
+          {story && <Link className="btn btn-light" href={"/teacher/quiz/document" + (forCourse ? "?course=1" : "")}>{say("Make it from a PDF")}</Link>}
           {!story && <Link className="btn btn-light" href="/teacher/quiz/import">{say("Import a PowerPoint deck")}</Link>}
           {!story && <Link className="btn btn-light" href="/teacher/quiz/import-sheet">{say("Import from a spreadsheet")}</Link>}
         </div>

@@ -233,6 +233,12 @@ function Editor() {
     setExplaining(false);
   }
 
+  /** Goes to another page once the draft is saved; when it can't be, stays here with the reason. */
+  async function saveAndGo(address: string) {
+    setError(null);
+    if (await save()) router.push(address);
+  }
+
   async function publish() {
     setPublishing(true);
     setError(null);
@@ -336,7 +342,7 @@ function Editor() {
       {course && (
         <div className="alert qpick-note">
           <span>{quiz.published ? say("This is a step of your course.") : say("This is a step of your course. Publish it, then go back to save the course.")}</span>
-          <Link className="btn btn-light" href={course}>{say("Back to your course")}</Link>
+          <button type="button" className="btn btn-light" onClick={() => void saveAndGo(course)}>{say("Back to your course")}</button>
         </div>
       )}
       {me.stories && (hasSlides || isStory) && (
@@ -403,7 +409,7 @@ function Editor() {
             <button type="button" className="btn btn-primary btn-block" onClick={() => add("SLIDE")}><Plus aria-hidden="true" />{say("Add page")}</button>
           )}
           {isStory && me.stories && (
-            <button type="button" className="btn btn-light btn-block" onClick={async () => { if (await save()) router.push("/teacher/quiz/document?into=" + quizId + (course ? "&course=1" : "")); }}>{say("Add a document")}</button>
+            <button type="button" className="btn btn-light btn-block" onClick={() => void saveAndGo("/teacher/quiz/document?into=" + quizId + (course ? "&course=1" : ""))}>{say("Add a document")}</button>
           )}
           <AddQuestion onAdd={add} onPick={() => setPicking(true)} onMakeSet={me.turnAndFind && !isStory ? () => setMakingSet(true) : undefined} first={typesThatFit(quiz, fit)} byCourse={quiz.subject !== NO_SUBJECT} quiet={isStory} />
         </aside>

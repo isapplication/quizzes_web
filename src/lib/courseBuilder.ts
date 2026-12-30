@@ -69,6 +69,12 @@ export function draftOf(course: Course): CourseDraft {
   };
 }
 
+/** The course with one more step. A step already set brings its class with it when none is chosen yet. */
+export function withStep(draft: CourseDraft, step: BuilderStep): CourseDraft {
+  const classOfStep = isSet(step) ? step.set.forTeacher?.classCode : null;
+  return { ...draft, classCode: draft.classCode || classOfStep || "", steps: [...draft.steps, step] };
+}
+
 /** The class is settled once a step has been set for it. */
 export function classIsSettled(draft: CourseDraft): boolean {
   return draft.steps.some((s) => isSet(s) && s.set.forTeacher?.classCode);

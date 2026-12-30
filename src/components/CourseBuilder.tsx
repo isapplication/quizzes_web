@@ -15,7 +15,7 @@ import type { AssignmentSummary } from "@/lib/assignments";
 import type { QuizSummary } from "@/lib/content";
 import {
   type BuilderStep, classIsSettled, courseAddress, courseBody, type CourseDraft, draftOf, draftProblem, EMPTY_COURSE, forgetCourse, gradeOfClass,
-  isSet, isStoryStep, keepCourse, keptCourse, moved, newStep, stepOfAssignment, titleOf, withNewVersion, withQuizzesNow, COURSES_ON_HOME,
+  isSet, isStoryStep, keepCourse, keptCourse, moved, newStep, stepOfAssignment, titleOf, withNewVersion, withQuizzesNow, withStep, COURSES_ON_HOME,
 } from "@/lib/courseBuilder";
 import { type Course, MAX_STEPS } from "@/lib/courseSequence";
 import { isIndependent, useMe } from "@/lib/me";
@@ -74,7 +74,7 @@ export function CourseBuilder({ courseId }: { courseId: string | null }) {
 
   function add(step: BuilderStep) {
     if (!draft) return;
-    change({ steps: [...draft.steps, step] });
+    change(withStep(draft, step));
     setOpenKey(step.key);
     setAdding(false);
   }
@@ -221,7 +221,7 @@ export function CourseBuilder({ courseId }: { courseId: string | null }) {
       </div>
       {adding && (
         <AddStep draft={draft} quizzes={quizzes} onAdd={add} onClose={() => setAdding(false)}
-                 onMade={(step) => { keepCourse({ ...draft, steps: [...draft.steps, step] }); router.push("/teacher/quiz/" + step.quizId + "/edit?course=1"); }}
+                 onMade={(step) => { keepCourse(withStep(draft, step)); router.push("/teacher/quiz/" + step.quizId + "/edit?course=1"); }}
                  onDocument={() => { keepCourse(draft); router.push("/teacher/quiz/document?course=1"); }} />
       )}
       {confirmDialog}

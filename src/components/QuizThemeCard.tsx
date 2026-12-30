@@ -103,7 +103,8 @@ export function QuizThemeCard({ quizId, title, grade, story }: { quizId: string;
         : !theme.allowed ? (
           <p style={{ margin: 0 }}>{say("Your school keeps one look for every game.")}{saved && <>{" "}{say("This quiz's saved theme is kept.")}</>}</p>
         ) : draft ? (
-          <ThemeForm draft={draft} title={title} grade={grade} busy={busy === "save"} onChange={setDraft} onSave={save} onCancel={() => close(null)} />
+          <ThemeForm draft={draft} title={title} grade={grade} busy={busy === "save"}
+                     onChange={(change) => setDraft((latest) => latest && { ...latest, ...change })} onSave={save} onCancel={() => close(null)} />
         ) : (
           <div className="quiz-theme-row">
             <div>

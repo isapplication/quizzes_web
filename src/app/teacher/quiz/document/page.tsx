@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { FileUp } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { EmptyState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
@@ -14,7 +15,7 @@ import type { Editing } from "@/lib/content";
 import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
 import {
   DOCUMENT, type DocumentPage, documentProblem, drawPage, isEmptyPage, needsDescription, openDocument, pagesWithoutWords, pdfReader,
-  readWords, storyPagesOf, wordsKept,
+  readWords, storyPagesOf, withoutPagesSentBefore, wordsKept,
 } from "@/lib/documentPages";
 import { addToKeptCourse } from "@/lib/courseBuilder";
 import { PICTURE, uploadPicture } from "@/lib/media";
@@ -58,6 +59,9 @@ function DocumentStory() {
   const opened = useRef<PDFDocumentProxy | null>(null);
   // Kept when only the second half of saving failed, so trying again never makes a second story.
   const madeQuiz = useRef<string | null>(null);
+  // The pages were sent once: after a failure they may be in the story all the same.
+  const pagesWereSent = useRef(false);
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     if (!into) api<MyCourses>("/api/v1/courses/mine").then(setMine).catch(() => setMine(null));
@@ -101,7 +105,15 @@ function DocumentStory() {
       setError(problem);
       return;
     }
+    if (ready.some((p) => p.description.trim())) {
+      const sure = await confirm({
+        title: say("Use the new PDF?"), confirmLabel: say("Use the new PDF"), danger: true,
+        message: say("What you wrote about the pages of this PDF is lost."),
+      });
+      if (!sure) return;
+    }
     closeDocument();
+    pagesWereSent.current = false;
     setPages([]);
     setOpening(true);
     try {
@@ -139,10 +151,13 @@ function DocumentStory() {
       }
       const draft = await api<Editing>("/api/v1/content/quizzes/" + quizId + "/draft");
       const already = (draft.questions as unknown as Record<string, unknown>[]).map(fromServer).filter((q) => !isEmptyPage(q));
-      const added = storyPagesOf(ready, (n) => say("Page {n}", { n }), into ? fileName.replace(/\.pdf$/i, "") : title);
+      const before = pagesWereSent.current ? withoutPagesSentBefore(already, ready) : already;
+      const pagesBefore = before.filter((q) => q.type === "SLIDE").length;
+      const added = storyPagesOf(ready, (n) => say("Page {n}", { n }), into ? fileName.replace(/\.pdf$/i, "") : title, pagesBefore);
+      pagesWereSent.current = true;
       await api("/api/v1/content/quizzes/" + quizId + "/draft", {
         method: "PUT",
-        body: { title: into ? draft.title : title, subject: draft.subject, grade: draft.grade, questions: [...already, ...added].map(toServer) },
+        body: { title: into ? draft.title : title, subject: draft.subject, grade: draft.grade, questions: [...before, ...added].map(toServer) },
       });
       router.push("/teacher/quiz/" + quizId + "/edit" + (forCourse ? "?course=1" : ""));
     } catch (e) {
@@ -215,9 +230,10 @@ function DocumentStory() {
                   disabled={saving || working || !allReady || undescribed.length > 0 || (!into && !title.trim())}>
             {saving ? say("Saving…") : say(into ? "Add these pages" : "Make the story")}
           </button>
-          <Link className="btn btn-light" href={into ? "/teacher/quiz/" + into + "/edit" + (forCourse ? "?course=1" : "") : "/teacher/quiz/new?kind=story"}>{say(into ? "Back to your story" : "Write the pages myself")}</Link>
+          <Link className="btn btn-light" href={into ? "/teacher/quiz/" + into + "/edit" + (forCourse ? "?course=1" : "") : "/teacher/quiz/new?kind=story" + (forCourse ? "&course=1" : "")}>{say(into ? "Back to your story" : "Write the pages myself")}</Link>
         </div>
       </form>
+      {confirmDialog}
     </div>
   );
 }

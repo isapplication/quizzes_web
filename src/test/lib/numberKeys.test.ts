@@ -1,10 +1,23 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { digitOf } from "../../lib/numberKeys";
 
 const press = (key: string, extra: Record<string, unknown> = {}) =>
   ({ key, repeat: false, ctrlKey: false, metaKey: false, altKey: false, defaultPrevented: false, target: { tagName: "BODY" }, ...extra }) as unknown as Parameters<typeof digitOf>[0];
 
 describe("digitOf: which key presses belong to the game (Part item A1)", () => {
+  let openDialog: object | null = null;
+  beforeEach(() => {
+    openDialog = null;
+    vi.stubGlobal("document", { querySelector: (selector: string) => (selector === "dialog[open]" ? openDialog : null) });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("leaves the question alone while a dialog covers it", () => {
+    openDialog = {};
+    expect(digitOf(press("1"))).toBeNull();
+    openDialog = null;
+    expect(digitOf(press("1"))).toBe(1);
+  });
   it("reads a plain digit", () => {
     expect(digitOf(press("1"))).toBe(1);
     expect(digitOf(press("0"))).toBe(0);

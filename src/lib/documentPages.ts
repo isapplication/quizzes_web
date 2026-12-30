@@ -160,10 +160,13 @@ export function pagesWithoutWords(pages: DocumentPage[]): DocumentPage[] {
   return pages.filter((p) => needsDescription(p.words) && !p.description.trim());
 }
 
-/** The story's pages: the picture, and the page's words for reading aloud and for screen readers. */
-export function storyPagesOf(pages: DocumentPage[], pageName: (n: number) => string, documentTitle: string): EditorQuestion[] {
+/**
+ * The story's pages: the picture, and the page's words for reading aloud and for screen readers. {@code pagesBefore}: how
+ * many pages the story has already, so the numbers go on from there.
+ */
+export function storyPagesOf(pages: DocumentPage[], pageName: (n: number) => string, documentTitle: string, pagesBefore = 0): EditorQuestion[] {
   return pages.map((p) => {
-    const name = pageName(p.number);
+    const name = pageName(pagesBefore + p.number);
     const alt = needsDescription(p.words) ? p.description.trim() : (name + ", " + documentTitle.trim()).slice(0, PICTURE.maxAlt).trim();
     const page = blank("SLIDE");
     return {
@@ -176,6 +179,16 @@ export function storyPagesOf(pages: DocumentPage[], pageName: (n: number) => str
       },
     };
   });
+}
+
+/**
+ * The story without {@code pages} at its end: they are there when they were saved but the answer never arrived, and are then
+ * added again. Only for a second try, because the same document may be added twice on purpose, and its pictures are the same.
+ */
+export function withoutPagesSentBefore(story: EditorQuestion[], pages: DocumentPage[]): EditorQuestion[] {
+  const beforeThem = story.length - pages.length;
+  const werePagesSaved = beforeThem >= 0 && pages.every((p, i) => story[beforeThem + i].image?.mediaId === p.mediaId);
+  return werePagesSaved ? story.slice(0, beforeThem) : story;
 }
 
 /** A page nobody has written on yet, such as the blank one a new story opens with. */

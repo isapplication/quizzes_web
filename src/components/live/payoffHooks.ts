@@ -10,15 +10,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /** How long a finished count stays before the result is said. */
 const LAST_LOOK_MS = 600;
 
+function startsByItself(total: number, quiet: boolean): boolean {
+  return total > 0 && !quiet && typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 /**
  * The replay a class screen ends on, {@code total} milliseconds long. It starts by itself, unless the class screen is quiet
  * or the reader asked for less motion: then the result is there at once, and the replay is one press away.
  */
 export function useReplay(total: number, quiet: boolean): { playing: boolean; elapsed: number; play: () => void; skip: () => void } {
-  const [startedAt, setStartedAt] = useState<number | null>(null);
+  // Playing from the first drawing on: begun only after it, the winner would be shown and said before the count.
+  const [startedAt, setStartedAt] = useState<number | null>(() => (startsByItself(total, quiet) ? performance.now() : null));
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
-    if (total > 0 && !quiet && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStartedAt(performance.now());
+    if (startsByItself(total, quiet)) setStartedAt(performance.now());
   }, [total, quiet]);
   useEffect(() => {
     if (startedAt === null) return;

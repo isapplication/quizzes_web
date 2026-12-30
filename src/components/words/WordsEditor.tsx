@@ -1,11 +1,11 @@
 "use client";
 
 import { ClipboardPaste, Plus, Trash2 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { FloatingInput } from "@/components/ui/FloatingField";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { toast } from "@/components/ui/Toast";
-import { WordRecorder } from "@/components/words/WordRecorder";
+import { useReportBusy, WordRecorder } from "@/components/words/WordRecorder";
 import { api, ApiError } from "@/lib/api";
 import { PICTURE, pictureProblem, uploadPicture } from "@/lib/media";
 import { useSay } from "@/lib/say";
@@ -22,6 +22,9 @@ export function WordsEditor({ list, onSaved }: { list: WordListDetail; onSaved: 
   const [removed, setRemoved] = useState<string[]>([]);
   const [changed, setChanged] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Recordings and pictures on their way: saving now would lose them, as a new word's row is replaced by the saved one.
+  const [beingAdded, setBeingAdded] = useState(0);
+  const countAdding = useCallback((busy: boolean) => setBeingAdded((n) => n + (busy ? 1 : -1)), []);
   const [problem, setProblem] = useState<{ key?: string; message: string } | null>(null);
   const [pasting, setPasting] = useState(list.words.length === 0);
   const [confirm, confirmDialog] = useConfirm();
@@ -90,49 +93,55 @@ export function WordsEditor({ list, onSaved }: { list: WordListDetail; onSaved: 
   const full = rows.length >= MAX_WORDS;
   return (
     <div className="stack">
-      <div className="card stack">
-        <FloatingInput label={say("Name of the list")} type="text" maxLength={MAX_TITLE} value={title} required autoComplete="off"
-                       onChange={(e) => { setTitle(e.target.value); setChanged(true); }} />
-        <p className="muted">
-          {say("{language} words, with their meaning in {meaning}.",
-            { language: languageName(list.language.code, say), meaning: languageName(list.meaningLanguage, say) })}
-        </p>
-        <div>
-          <button type="button" className="btn btn-light" aria-expanded={pasting} onClick={() => setPasting(!pasting)}>
-            <ClipboardPaste aria-hidden="true" />{say("Paste words")}
-          </button>
+      {/* Closed while saving: the reply replaces the rows, and would take what is typed meanwhile with it. */}
+      <fieldset className="stack pub-fieldset" disabled={saving}>
+        <legend className="sr-only">{say("Words")}</legend>
+        <div className="card stack">
+          <FloatingInput label={say("Name of the list")} type="text" maxLength={MAX_TITLE} value={title} required autoComplete="off"
+                         onChange={(e) => { setTitle(e.target.value); setChanged(true); }} />
+          <p className="muted">
+            {say("{language} words, with their meaning in {meaning}.",
+              { language: languageName(list.language.code, say), meaning: languageName(list.meaningLanguage, say) })}
+          </p>
+          <div>
+            <button type="button" className="btn btn-light" aria-expanded={pasting} onClick={() => setPasting(!pasting)}>
+              <ClipboardPaste aria-hidden="true" />{say("Paste words")}
+            </button>
+          </div>
+          {pasting && <PasteWords rows={rows} unsaved={changed} onAdd={(added) => { setRows((all) => [...all.filter((r) => r.word || r.meaning || r.wordId), ...added]); setChanged(true); }} />}
         </div>
-        {pasting && <PasteWords rows={rows} unsaved={changed} onAdd={(added) => { setRows((all) => [...all.filter((r) => r.word || r.meaning || r.wordId), ...added]); setChanged(true); }} />}
-      </div>
 
-      {silent > 0 && (
-        <p className="alert alert-warning">
-          {say(silent === 1 ? "{n} word has no recording. Some devices have no voice for this language and stay silent: record it so every student can hear it."
-            : "{n} words have no recording. Some devices have no voice for this language and stay silent: record them so every student can hear them.", { n: silent })}
-        </p>
-      )}
-      {twoWords && (
-        <p className="alert alert-warning">
-          {say("Two words mean “{meaning}”. Add each one to the other's accepted spellings, or a student who types the other word is marked wrong.", { meaning: twoWords })}
-        </p>
-      )}
+        {silent > 0 && (
+          <p className="alert alert-warning">
+            {say(silent === 1 ? "{n} word has no recording. Some devices have no voice for this language and stay silent: record it so every student can hear it."
+              : "{n} words have no recording. Some devices have no voice for this language and stay silent: record them so every student can hear them.", { n: silent })}
+          </p>
+        )}
+        {twoWords && (
+          <p className="alert alert-warning">
+            {say("Two words mean “{meaning}”. Add each one to the other's accepted spellings, or a student who types the other word is marked wrong.", { meaning: twoWords })}
+          </p>
+        )}
 
-      <ol className="wl-rows">
-        {rows.map((row, i) => (
-          <WordFields key={row.key} row={row} number={i + 1} list={list} invalid={problem?.key === row.key} focused={focusRow === row.key}
-                      onChange={(c) => change(row.key, c)} onRemove={() => remove(row)} />
-        ))}
-      </ol>
-      <div className="row">
-        <button type="button" className="btn btn-light" disabled={full} onClick={addRow}><Plus aria-hidden="true" />{say("Add a word")}</button>
-        <span className="muted">{say("{n} of {m} words", { n: rows.length, m: MAX_WORDS })}</span>
-      </div>
+        <ol className="wl-rows">
+          {rows.map((row, i) => (
+            <WordFields key={row.key} row={row} number={i + 1} list={list} invalid={problem?.key === row.key} focused={focusRow === row.key}
+                        onChange={(c) => change(row.key, c)} onRemove={() => remove(row)} onBusy={countAdding} />
+          ))}
+        </ol>
+        <div className="row">
+          <button type="button" className="btn btn-light" disabled={full} onClick={addRow}><Plus aria-hidden="true" />{say("Add a word")}</button>
+          <span className="muted">{say("{n} of {m} words", { n: rows.length, m: MAX_WORDS })}</span>
+        </div>
+      </fieldset>
 
       <div className="wl-save">
         {problem && <p className="alert alert-danger" role="alert">{say.known(problem.message)}</p>}
         <div className="row">
-          <button type="button" className="btn btn-primary" disabled={saving || !changed} onClick={() => void save()}>{saving ? say("Saving…") : say("Save")}</button>
+          <button type="button" className="btn btn-primary" disabled={saving || !changed || beingAdded > 0} onClick={() => void save()}>{saving ? say("Saving…") : say("Save")}</button>
           <span className="muted" role="status">{changed ? say("You have changes that are not saved.") : say("All changes are saved.")}</span>
+          {/* Not announced: a screen reader's voice would be on the recording. */}
+          {beingAdded > 0 && <span className="muted">{say("You can save when the recording or picture has been added.")}</span>}
         </div>
       </div>
       {confirmDialog}
@@ -180,9 +189,9 @@ function PasteWords({ rows, unsaved, onAdd }: { rows: WordRow[]; unsaved: boolea
   );
 }
 
-function WordFields({ row, number, list, invalid, focused, onChange, onRemove }: {
+function WordFields({ row, number, list, invalid, focused, onChange, onRemove, onBusy }: {
   row: WordRow; number: number; list: WordListDetail; invalid: boolean; focused: boolean;
-  onChange: (change: Partial<WordRow>) => void; onRemove: () => void;
+  onChange: (change: Partial<WordRow>) => void; onRemove: () => void; onBusy: (busy: boolean) => void;
 }) {
   const say = useSay();
   const [more, setMore] = useState(false);
@@ -201,7 +210,7 @@ function WordFields({ row, number, list, invalid, focused, onChange, onRemove }:
         <FloatingInput label={say("Meaning")} type="text" lang={list.meaningLanguage} dir="auto" maxLength={MAX_MEANING}
                        value={row.meaning} autoComplete="off" aria-invalid={invalid || undefined} onChange={(e) => onChange({ meaning: e.target.value })} />
       </div>
-      <WordRecorder word={word} audioUrl={row.audioUrl} onChange={(sound) => onChange(sound ?? { audioId: null, audioUrl: null })} />
+      <WordRecorder word={word} audioUrl={row.audioUrl} onChange={(sound) => onChange(sound ?? { audioId: null, audioUrl: null })} onBusy={onBusy} />
       <details className="wl-more" onToggle={(e) => setMore(e.currentTarget.open)}>
         <summary>{say("Other spellings and a picture")}<span className="sr-only">{" "}{word}</span></summary>
         {more && (
@@ -211,7 +220,7 @@ function WordFields({ row, number, list, invalid, focused, onChange, onRemove }:
                              autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => onChange({ alsoAccept: e.target.value })} />
               <p className="hint">{say("Up to 5, with a comma between them: el perro, un perro.")}</p>
             </div>
-            <WordPicture row={row} word={word} onChange={onChange} />
+            <WordPicture row={row} word={word} onChange={onChange} onBusy={onBusy} />
           </div>
         )}
       </details>
@@ -220,10 +229,13 @@ function WordFields({ row, number, list, invalid, focused, onChange, onRemove }:
   );
 }
 
-function WordPicture({ row, word, onChange }: { row: WordRow; word: string; onChange: (change: Partial<WordRow>) => void }) {
+function WordPicture({ row, word, onChange, onBusy }: {
+  row: WordRow; word: string; onChange: (change: Partial<WordRow>) => void; onBusy: (busy: boolean) => void;
+}) {
   const say = useSay();
   const input = useRef<HTMLInputElement>(null);
   const [adding, setAdding] = useState(false);
+  useReportBusy(adding, onBusy);
   const [problem, setProblem] = useState<string | null>(null);
 
   async function add(file: File | undefined) {

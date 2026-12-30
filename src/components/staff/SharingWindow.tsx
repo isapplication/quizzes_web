@@ -91,7 +91,7 @@ export function SharingWindow({ quizId, folderId, title, asAdmin = false, onSave
                   </label>
                 ))}
                 {sharing.groups.length === 0
-                  ? <p className="muted">{say("The owner isn't in a staff group yet.")} <Link href="/teacher/groups">{say("Open Staff groups")}</Link></p>
+                  ? <p className="muted">{asAdmin ? say("The owner isn't in a staff group yet.") : say("You aren't in a staff group yet.")} <Link href="/teacher/groups">{say("Open Staff groups")}</Link></p>
                   : noGroupTicked && <p className="muted">{say("Tick at least one group.")}</p>}
               </div>
             )}

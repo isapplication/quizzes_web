@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * Keyboard-only play (Part item A1): the digit a key press means, or null when the press is not for the game: a
- * modifier is held, the key is repeating, someone is typing in a field, or it is not a digit.
+ * modifier is held, the key is repeating, someone is typing in a field, a dialog covers the question, or it is not a digit.
  */
 export function digitOf(e: Pick<KeyboardEvent, "key" | "repeat" | "ctrlKey" | "metaKey" | "altKey" | "defaultPrevented"> & {
   target: EventTarget | null;
@@ -10,6 +10,7 @@ export function digitOf(e: Pick<KeyboardEvent, "key" | "repeat" | "ctrlKey" | "m
   if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !/^[0-9]$/.test(e.key)) return null;
   const t = e.target as { tagName?: string; isContentEditable?: boolean } | null;
   if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName ?? ""))) return null;
+  if (document.querySelector("dialog[open]")) return null;
   return Number(e.key);
 }
 

@@ -197,7 +197,13 @@ function ChosenGroup({ groupId, onChanged, onGone }: { groupId: string; onChange
       title: say("Leave {group}?", { group: name }), confirmLabel: say("Leave the group"),
       message: say("You can't open this group's quizzes any more, and what you shared with it stops being shared with it. Copies you made stay yours."),
     });
-    if (sure) await goAway(address + "/members/" + me.userId, say("You left {group}.", { group: name }), "IS Quiz could not take you out of the group. Please try again.");
+    if (!sure) return;
+    const myMembership = address + "/members/" + me.userId;
+    const done = say("You left {group}.", { group: name });
+    const failure = "IS Quiz could not take you out of the group. Please try again.";
+    // A school admin still sees the group they left, so it stays open, without them in it.
+    if (isSchoolAdmin(me)) await change(() => api(myMembership, { method: "DELETE" }), done, failure);
+    else await goAway(myMembership, done, failure);
   }
 
   async function deleteGroup(name: string) {

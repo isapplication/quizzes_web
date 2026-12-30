@@ -18,7 +18,8 @@ export interface ThemeDraft extends QuizColours {
 /** The two colours and the picture of a quiz's theme, beside a preview of the class screen and a phone. */
 export function ThemeForm({ draft, title, grade, busy, onChange, onSave, onCancel }: {
   draft: ThemeDraft; title: string; grade: number; busy: boolean;
-  onChange: (draft: ThemeDraft) => void; onSave: (draft: ThemeDraft) => void; onCancel: () => void;
+  /** Only what changed: a picture arrives late, and must not bring back the colours of before. */
+  onChange: (change: Partial<ThemeDraft>) => void; onSave: (draft: ThemeDraft) => void; onCancel: () => void;
 }) {
   const say = useSay();
   const file = useRef<HTMLInputElement>(null);
@@ -31,7 +32,7 @@ export function ThemeForm({ draft, title, grade, busy, onChange, onSave, onCance
   const tooLight = typed && (drawn.wall !== draft.wall.trim().toLowerCase() || drawn.glow !== draft.glow.trim().toLowerCase());
 
   function choose(part: keyof QuizColours, colour: string) {
-    onChange({ ...draft, [part]: colour });
+    onChange({ [part]: colour });
     if (isColour(colour)) setDrawn((was) => ({ ...was, [part]: readableColour(colour) }));
   }
 
@@ -49,7 +50,7 @@ export function ThemeForm({ draft, title, grade, busy, onChange, onSave, onCance
       if (added.width < MIN_BACKGROUND_WIDTH) {
         setPictureError(`This picture is ${added.width} pixels wide. A class screen needs at least ${MIN_BACKGROUND_WIDTH}. Choose a larger one.`);
       } else {
-        onChange({ ...draft, background: { mediaId: added.mediaId, alt: "", url: added.url, width: added.width, height: added.height } });
+        onChange({ background: { mediaId: added.mediaId, alt: "", url: added.url, width: added.width, height: added.height } });
       }
     } catch (e) {
       setPictureError(e instanceof ApiError ? e.message : "IS Quiz could not add that picture. Please try again.");
@@ -81,7 +82,7 @@ export function ThemeForm({ draft, title, grade, busy, onChange, onSave, onCance
               {uploading ? say("Adding…") : picture ? say("Choose another picture") : say("+ Add a picture")}
             </button>
             {picture && (
-              <button type="button" className="btn btn-light" disabled={uploading || busy} onClick={() => onChange({ ...draft, background: null })}>
+              <button type="button" className="btn btn-light" disabled={uploading || busy} onClick={() => onChange({ background: null })}>
                 {say("Take the picture off")}
               </button>
             )}

@@ -8,14 +8,25 @@ import { BITS, deviceProblem, pickMime } from "@/lib/recorder";
 import { useSay } from "@/lib/say";
 import { MAX_RECORDING_SECONDS, secondsLeft } from "@/lib/wordLists";
 
+/** Tells the page around it while something is being added, and that it ended when the control goes away. */
+export function useReportBusy(busy: boolean, onBusy: (busy: boolean) => void) {
+  useEffect(() => {
+    if (!busy) return;
+    onBusy(true);
+    return () => onBusy(false);
+  }, [busy, onBusy]);
+}
+
 /**
  * Records a teacher saying one word, in the page. It stops by itself after ten seconds, is added to the school's files at
  * once, and joins the word when the list is saved.
  */
-export function WordRecorder({ word, audioUrl, onChange }: {
+export function WordRecorder({ word, audioUrl, onChange, onBusy }: {
   word: string;
   audioUrl: string | null;
   onChange: (recording: { audioId: string; audioUrl: string } | null) => void;
+  /** Told when a recording starts, and when it has been added or given up. */
+  onBusy: (busy: boolean) => void;
 }) {
   const say = useSay();
   const [state, setState] = useState<"ready" | "asking" | "recording" | "sending">("ready");
@@ -25,6 +36,7 @@ export function WordRecorder({ word, audioUrl, onChange }: {
   const microphone = useRef<MediaStream | null>(null);
   const clock = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const gone = useRef(false);
+  useReportBusy(state !== "ready", onBusy);
 
   function letGoOfMicrophone() {
     clearInterval(clock.current);

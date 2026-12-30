@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { generateStaticParams } from "@/app/pdf-reader/[...file]/route";
 import {
   documentProblem, type DocumentPage, isEmptyPage, needsDescription, openDocument, pagesWithoutWords, PDF_READER_VERSION, readWords, storyPagesOf,
-  wordsKept, wordsOf,
+  withoutPagesSentBefore, wordsKept, wordsOf,
 } from "@/lib/documentPages";
 import { blank } from "@/lib/questionTypes";
 
@@ -94,6 +94,20 @@ describe("a document becoming the pages of a story", () => {
     expect(scan.payload.passage).toBeUndefined();
     expect(isEmptyPage(words)).toBe(false);
     expect(isEmptyPage(blank("SLIDE"))).toBe(true);
+  });
+
+  it("numbers on from the pages the story has already", () => {
+    const added = storyPagesOf([page(1, "Rain falls."), page(2, "It runs.")], (n) => "Page " + n, "Water", 3);
+    expect(added.map((q) => q.payload.title)).toEqual(["Page 4", "Page 5"]);
+  });
+
+  it("finds the pages a lost answer had saved, so a second try adds them once", () => {
+    const pages = [page(1, "Rain falls."), page(2, "It runs.")];
+    const first = { ...blank("SLIDE"), text: "Before" };
+    const sent = storyPagesOf(pages, (n) => "Page " + n, "Water", 1);
+    expect(withoutPagesSentBefore([first, ...sent], pages)).toEqual([first]);
+    expect(withoutPagesSentBefore([first, sent[0]], pages)).toEqual([first, sent[0]]);
+    expect(withoutPagesSentBefore([first], pages)).toEqual([first]);
   });
 });
 
