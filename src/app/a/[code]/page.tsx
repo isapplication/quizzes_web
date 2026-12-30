@@ -355,7 +355,7 @@ export default function AssignmentPage() {
 
   /**
    * A story or a puzzle carried on somewhere else: a signed-in student's key moves to this device again, and another tab's
-   * progress is picked up. Null when that is not what went wrong.
+   * progress is picked up. It never starts a new attempt, which would use up a try. Null when that is not what went wrong.
    */
   async function whereNow(failed: unknown): Promise<PlayState | null> {
     if (!(failed instanceof ApiError)) return null;
@@ -363,7 +363,7 @@ export default function AssignmentPage() {
     const behind = ["wrong_question", "finished", "board_moved_on"].includes(failed.code ?? "");
     if (!moved && !behind) return null;
     return api<PlayState>("/api/v1/assignments/play/" + code + (moved ? "/start" : "/state"), {
-      method: "POST", body: moved ? {} : { attemptKey: key },
+      method: "POST", body: moved ? { carryOn: true } : { attemptKey: key },
     });
   }
 
