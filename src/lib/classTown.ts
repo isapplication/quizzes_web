@@ -10,6 +10,8 @@ export interface Town {
   /** What the class has voted into its square, the first vote first. */
   placed: TownExtra[];
   vote: TownVote | null;
+  /** Whether a finished building gives every student something to wear (lib/classExtras.ts). */
+  extras?: boolean;
   settings: TownSettings;
 }
 
@@ -117,12 +119,15 @@ export const introOf = (town: Town): Phrase => INTRO[townStyle(town.grade)];
 export const hasVotes = (town: Town) => town.grade === null || (town.grade >= 3 && town.grade <= 8);
 
 export function howItWorks(town: Town): Phrase[] {
-  if (townStyle(town.grade) === "little") return ["We play a game.", "A building gets more colour.", "The town never gets smaller."];
+  if (townStyle(town.grade) === "little") return ["We play a game.", "A building gets more colour.", "The town never gets smaller.",
+    ...(town.extras ? ["When a building is built, we all get something to wear."] as const : [])];
   return [
     "Each subject has its own building. Live games and homework both make it grow.",
     "Every answer counts, right or wrong. The total is shared out by class size, so a small class grows as fast as a big one.",
     "The town belongs to the whole class. No student is named or ranked, and it never shrinks.",
     ...(hasVotes(town) ? ["When 1, 3, 5, 7 and 9 buildings are built, the class votes for something new in the town square."] as const : []),
+    ...(town.extras ? ["When a building is built, every student in the class gets something for their avatar to wear, and keeps it for good.",
+      "A student who joins later gets it after the class's next game or homework."] as const : []),
   ];
 }
 

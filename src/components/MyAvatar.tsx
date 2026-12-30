@@ -5,10 +5,14 @@ import { api, ApiError, fetchBlobUrl } from "@/lib/api";
 import { Avatar, lockedText } from "@/lib/avatarItems";
 import { photoProblem, photoText, PhotoStatus } from "@/lib/avatarPhoto";
 import { CHARACTERS } from "@/lib/characters";
+import { extraLine, extraNews } from "@/lib/classExtras";
+import { townStyle } from "@/lib/classTown";
 import { type Key, translate } from "@/lib/i18n";
+import { useMe } from "@/lib/me";
 import { cannotWear, prizeName } from "@/lib/prizeItems";
 import { PrizeArt } from "@/components/Prizes";
 import { useSay } from "@/lib/say";
+import { useExtraNews } from "@/lib/useExtraNews";
 import { CharacterAvatar } from "@/components/live/CharacterAvatar";
 
 /**
@@ -23,6 +27,7 @@ export function MyAvatar({ heading = "My avatar", refresh = 0, t = (key, vars) =
   heading?: string; refresh?: number; t?: (key: Key, vars?: Record<string, string>) => string;
 } = {}) {
   const say = useSay();
+  const { userId, grade } = useMe();
   const id = useId();
   const [saved, setSaved] = useState<Avatar | null>(null);
   const [character, setCharacter] = useState(0);
@@ -31,6 +36,7 @@ export function MyAvatar({ heading = "My avatar", refresh = 0, t = (key, vars) =
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
+  const newExtras = useExtraNews("avatar", userId, saved?.extras);
   const status = (saved?.photo ?? null) as PhotoStatus | null;
   useEffect(() => {
     api<Avatar>("/api/v1/me/avatar").then((a) => { setSaved(a); setCharacter(a.character); setItem(a.item); })
@@ -100,6 +106,7 @@ export function MyAvatar({ heading = "My avatar", refresh = 0, t = (key, vars) =
   return (
     <section className="card stack" aria-labelledby={id}>
       <h2 id={id}>{say.known(heading)}</h2>
+      {newExtras.length > 0 && <p className="alert alert-success" role="status">{extraNews(newExtras, grade, say)}</p>}
       {photo
         /* eslint-disable-next-line @next/next/no-img-element */
         ? <img src={photo} alt={say("Your avatar, your own picture")} width={96} height={96} style={{ objectFit: "cover", borderRadius: 12 }} />
@@ -142,6 +149,21 @@ export function MyAvatar({ heading = "My avatar", refresh = 0, t = (key, vars) =
                     <input type="radio" name={id + "-i"} checked={item === p.key} onChange={() => { setItem(p.key); setNote(null); }} />
                     <PrizeArt prizeKey={p.key} size={36} />
                     <span>{prizeName(p, t)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {saved.extras && (
+            <fieldset className="practice-choices">
+              <legend>{say("Earned with your class")}</legend>
+              <div className="prize-choices">
+                {saved.extras.map((extra) => (
+                  <label key={extra.key} className="check extra-choice">
+                    <input type="radio" name={id + "-i"} checked={item === extra.key} disabled={extra.earnedAt === null}
+                           onChange={() => { setItem(extra.key); setNote(null); }} />
+                    <CharacterAvatar character={character} item={extra.key} size={townStyle(grade) === "little" ? 72 : 48} />
+                    <span><b>{say.known(extra.name)}</b><small>{extraLine(extra, grade, say)}</small></span>
                   </label>
                 ))}
               </div>
