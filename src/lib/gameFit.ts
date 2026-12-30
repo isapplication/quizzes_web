@@ -12,6 +12,9 @@ import { blank, type EditorQuestion, type QType } from "./questionTypes";
  * suggestion: no page takes a game or a question type away because of it.
  */
 
+/** The subject area of a quiz that has none of the others. */
+export const NO_SUBJECT = "Other";
+
 /** The four groups of grades the map is written for. */
 export type FitBand = "K-2" | "3-5" | "6-8" | "9-12";
 
@@ -93,4 +96,23 @@ export function newQuestion(type: QType, quiz: { grade: number; subject: string 
   if (!defaults || type === "SLIDE") return question;
   const suited = quiz.subject === "Math" && type === "TYPE_ANSWER" ? defaults.typedMathSeconds : defaults.questionSeconds;
   return { ...question, timeLimitSeconds: last.seconds?.[type] ?? Math.max(question.timeLimitSeconds, suited) };
+}
+
+const FIRST_TYPES = 4;
+
+/** The question types to offer first for a quiz, best first; none while suggestions are off. A quiz with no subject goes by its grade. */
+export function typesThatFit(quiz: { grade: number; subject: string }, fit: GameFit | null): QType[] {
+  const byArea = fit?.types?.[fitBand(quiz.grade)];
+  return (byArea?.[quiz.subject] ?? byArea?.[NO_SUBJECT] ?? []).slice(0, FIRST_TYPES);
+}
+
+/**
+ * The types AI Studio ticks for a course: multiple choice and the first three of the course's own that it can draft. Null
+ * without a subject, or while suggestions are off: the format's usual types stay ticked.
+ */
+export function draftTypes(quiz: { grade: number; subject: string }, allowed: readonly QType[], fit: GameFit | null): QType[] | null {
+  const byArea = fit?.types?.[fitBand(quiz.grade)];
+  if (!byArea?.[quiz.subject] || quiz.subject === NO_SUBJECT) return null;
+  const courseOwn = byArea[quiz.subject].filter((t) => t !== "QUIZ" && allowed.includes(t)).slice(0, 3);
+  return allowed.filter((t) => t === "QUIZ" || courseOwn.includes(t));
 }

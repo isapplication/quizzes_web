@@ -4601,4 +4601,7 @@ export const words = {
   "A boat race at the end gives every right answer something to cheer for.": "Une course de bateaux à la fin donne à chaque bonne réponse de quoi se réjouir.",
   "Quick number facts are more fun with a race at the end.": "Le calcul rapide est plus amusant avec une course à la fin.",
   "Kept for your next games with these grades.": "Conservé pour vos prochains jeux avec ces niveaux.",
+  "Fits this course": "Adaptées à ce cours",
+  "Fits these grades": "Adaptées à ces niveaux",
+  "Ticked to suit {course}. Change them as you like.": "Cochées pour {course}. Changez-les comme vous voulez.",
 };

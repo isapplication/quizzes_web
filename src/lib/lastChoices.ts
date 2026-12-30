@@ -29,7 +29,8 @@ const browser = (): Store | null => {
   }
 };
 
-export function readLastChoices(userId: string, grade: number, store: Store | null = browser()): LastChoices {
+export function readLastChoices(userId: string | null, grade: number, store: Store | null = browser()): LastChoices {
+  if (userId === null) return {};
   try {
     const kept: unknown = JSON.parse(store?.getItem(key(userId, fitBand(grade))) ?? "{}");
     return kept !== null && typeof kept === "object" ? kept as LastChoices : {};
@@ -39,7 +40,8 @@ export function readLastChoices(userId: string, grade: number, store: Store | nu
 }
 
 /** Keeps one more choice beside the ones already there. A browser that stores nothing simply starts from the defaults next time. */
-export function rememberChoice(userId: string, grade: number, choice: LastChoices, store: Store | null = browser()): void {
+export function rememberChoice(userId: string | null, grade: number, choice: LastChoices, store: Store | null = browser()): void {
+  if (userId === null) return;
   const kept = readLastChoices(userId, grade, store);
   try {
     store?.setItem(key(userId, fitBand(grade)), JSON.stringify({ ...kept, ...choice, seconds: { ...kept.seconds, ...choice.seconds } }));

@@ -10,7 +10,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { QuestionForm } from "@/components/QuestionForm";
 import { api } from "@/lib/api";
 import {
-  DEFAULT_TYPES, draftKind, draftToEditor, type DraftKind, type Estimate, estimateText, overAllowance, type ReviewItem, SOURCES,
+  draftKind, draftToEditor, type DraftKind, type Estimate, estimateText, overAllowance, type ReviewItem, SOURCES,
   type SourceKind, sourceProblem, startBody, type StartSettings, sameText, toPublish, withEdit, withNewDrafts, WRITABLE,
 } from "@/lib/aiStudio";
 import {
@@ -27,6 +27,7 @@ import { FormatIcon, FormatPicker, LevelPicker } from "@/components/FormatPicker
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { PageHeader } from "@/components/ui/States";
 import type { Passage } from "@/lib/media";
+import { draftTypes, useGameFit } from "@/lib/gameFit";
 import { useSay } from "@/lib/say";
 import { changeType, keyText, missing, QTYPE_HINT, QTYPE_LABEL, type QType, scored } from "@/lib/questionTypes";
 
@@ -98,7 +99,9 @@ function Studio() {
   const [rewrittenCourse, setRewrittenCourse] = useState<string | null>(null);
   const [count, setCount] = useState(10);
   const [classCode, setClassCode] = useState("");
-  const [types, setTypes] = useState<QType[]>(DEFAULT_TYPES);
+  // Null until the teacher changes the ticks: then the types that suit the course, or the format's usual ones, are ticked.
+  const [tickedTypes, setTickedTypes] = useState<QType[] | null>(null);
+  const fit = useGameFit();
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [runId, setRunId] = useState<string | null>(null);
   const [run, setRun] = useState<Run | null>(null);
@@ -122,11 +125,13 @@ function Studio() {
   const format = offered.format;
   const kind = draftKind(format);
   const example = exampleOf(format);
+  const courseTypes = format === "QUIZ" || format === "LESSON" ? draftTypes({ grade, subject }, offered.allowedTypes, fit) : null;
+  const types = tickedTypes ?? courseTypes ?? offered.usualTypes;
 
   function pickFormat(f: OfferedFormat) {
     setChosenFormat(f.format);
     setCount(f.usualCount);
-    setTypes(f.usualTypes);
+    setTickedTypes(null);
     if (!takesSource(f.format, sourceKind)) setSourceKind(sourceAllowed("PDF", status) ? "PDF" : "TEXT");
     setError(null);
   }
@@ -388,13 +393,14 @@ function Studio() {
         {offered.allowedTypes.map((t) => (
           <label key={t} title={say.known(QTYPE_HINT[t])}>
             <input type="checkbox" name="types" value={t} checked={types.includes(t)}
-                   onChange={(e) => setTypes((now) => e.target.checked ? offered.allowedTypes.filter((x) => x === t || now.includes(x))
-                     : now.filter((x) => x !== t))} />
+                   onChange={(e) => setTickedTypes(e.target.checked ? offered.allowedTypes.filter((x) => x === t || types.includes(x))
+                     : types.filter((x) => x !== t))} />
             {say.known(QTYPE_LABEL[t])}
           </label>
         ))}
       </div>
       <p className="hint" id={id + "-types-hint"}>
+        {tickedTypes === null && courseTypes && say("Ticked to suit {course}. Change them as you like.", { course: say.known(subject) }) + " "}
         {types.length === 0 ? say("Pick at least one type.") : say("{status} mixes the types you pick. A poll has no right answer, so it gets the format check only.", { status: say.known(aiName(status)) })}{kind === "LESSON" && " " + say("The lesson adds slides between the questions.")}
       </p>
     </fieldset>

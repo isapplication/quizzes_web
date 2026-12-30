@@ -4603,4 +4603,7 @@ export const words: Record<keyof typeof french, string> = {
   "A boat race at the end gives every right answer something to cheer for.": "Uma corrida de barcos no fim dá a cada resposta certa algo para comemorar.",
   "Quick number facts are more fun with a race at the end.": "Contas rápidas são mais divertidas com uma corrida no fim.",
   "Kept for your next games with these grades.": "Mantido para seus próximos jogos com estas séries.",
+  "Fits this course": "Combinam com este curso",
+  "Fits these grades": "Combinam com estas séries",
+  "Ticked to suit {course}. Change them as you like.": "Marcadas para {course}. Mude como quiser.",
 };

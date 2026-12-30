@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GAME_WORDS } from "../../lib/arcade";
-import { gradesText, inFitOrder } from "../../lib/gameFit";
+import { draftTypes, type GameFit, gradesText, inFitOrder, typesThatFit } from "../../lib/gameFit";
 import { HOW_TO_PLAY } from "../../lib/howToPlay";
+import type { QType } from "../../lib/questionTypes";
 import { words as arabic } from "../../lib/words/staff/ar";
 import { words as spanish } from "../../lib/words/staff/es";
 import { words as french } from "../../lib/words/staff/fr";
@@ -49,5 +50,25 @@ describe("inFitOrder", () => {
 
   it("keeps the usual order without suggestions", () => {
     expect(inFitOrder(cards, [])).toEqual(cards);
+  });
+});
+
+describe("the question types that suit a course", () => {
+  const areas: Record<string, QType[]> = { Science: ["LABEL_DIAGRAM", "CATEGORISE", "PUZZLE", "SLIDER", "QUIZ"], Other: ["QUIZ", "SLIDER"] };
+  const FIT_READ: GameFit = { games: {}, defaults: null, types: { "K-2": areas, "3-5": areas, "6-8": areas, "9-12": areas } };
+
+  it("are the first four of the course, or of the grade without a subject", () => {
+    expect(typesThatFit({ grade: 6, subject: "Science" }, FIT_READ)).toEqual(["LABEL_DIAGRAM", "CATEGORISE", "PUZZLE", "SLIDER"]);
+    expect(typesThatFit({ grade: 6, subject: "Astronomy club" }, FIT_READ)).toEqual(["QUIZ", "SLIDER"]);
+    expect(typesThatFit({ grade: 6, subject: "Science" }, null)).toEqual([]);
+    expect(typesThatFit({ grade: 6, subject: "Science" }, { ...FIT_READ, types: null })).toEqual([]);
+  });
+
+  it("are ticked in AI Studio beside multiple choice, only where it can draft them", () => {
+    const allowed = ["QUIZ", "TRUE_FALSE", "SLIDER", "PUZZLE", "CATEGORISE"] as const;
+    expect(draftTypes({ grade: 6, subject: "Science" }, allowed, FIT_READ)).toEqual(["QUIZ", "SLIDER", "PUZZLE", "CATEGORISE"]);
+    expect(draftTypes({ grade: 6, subject: "Other" }, allowed, FIT_READ)).toBeNull();
+    expect(draftTypes({ grade: 6, subject: "" }, allowed, FIT_READ)).toBeNull();
+    expect(draftTypes({ grade: 6, subject: "Science" }, allowed, null)).toBeNull();
   });
 });
