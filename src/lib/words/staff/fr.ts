@@ -4600,4 +4600,5 @@ export const words = {
   "Teams share out a map as they answer.": "Les équipes se partagent une carte en répondant.",
   "A boat race at the end gives every right answer something to cheer for.": "Une course de bateaux à la fin donne à chaque bonne réponse de quoi se réjouir.",
   "Quick number facts are more fun with a race at the end.": "Le calcul rapide est plus amusant avec une course à la fin.",
+  "Kept for your next games with these grades.": "Conservé pour vos prochains jeux avec ces niveaux.",
 };

@@ -33,6 +33,7 @@ import { GoodForThisQuiz } from "@/components/GoodForThisQuiz";
 import { GradeChip } from "@/components/GradeChip";
 import { HowToPlay } from "@/components/HowToPlay";
 import { type GameSuggestions, inFitOrder } from "@/lib/gameFit";
+import { type LastChoices, type Places, readLastChoices, rememberChoice } from "@/lib/lastChoices";
 import { CLASS_ESCAPE_HELP, demoScenes, HOW_TO_PLAY, MAP_TEAMS_HELP, PICTURE_REVEAL_HELP, RACE_FINISH_HELP } from "@/lib/howToPlay";
 import { useSay } from "@/lib/say";
 import { GRADE_CHOICES } from "@/lib/joinDetails";
@@ -81,6 +82,9 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
   const me = useMe();
   const router = useRouter();
   const school = !isIndependent(me);
+  // What suits these grades, and what this teacher last chose for them, which wins. Both only while suggestions are on.
+  const [start] = useState<LastChoices>(() => (suggestions ? { ...suggestions.defaults, ...readLastChoices(me.userId, grade) } : {}));
+  const remember = (choice: LastChoices) => { if (suggestions) rememberChoice(me.userId, grade, choice); };
   const [signedInOnly, setSignedInOnly] = useState(false);
   const [classCode, setClassCode] = useState("");
   // "Confidence" is a card in the list, but the server sees a Classic game with the bet switched on (Part item G4).
@@ -147,8 +151,9 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
   /** What switching one payoff on changed elsewhere on the card: the other payoff went off, or the round got longer. */
   const [payoffNote, setPayoffNote] = useState<{ on: "PICTURE" | "ESCAPE" | "MAP"; text: string } | null>(null);
   const canRank = mode !== "LECTURE" && mode !== "BUILD" && !revealing && !escaping && !mapping;
-  const [places, setPlaces] = useState<"GRADE" | "SHOW" | "HIDE">("GRADE");
-  const [teams, setTeams] = useState(2);
+  const [places, setPlaces] = useState<Places>(start.places ?? "GRADE");
+  // Never more teams than questions, so each has a turn.
+  const [teams, setTeams] = useState(() => Math.max(2, Math.min(start.teams ?? 2, playable)));
   // Team and Build Together share the team settings; Build Together adds the class goal (build-together-plan.md B6).
   const teamMode = mode === "TEAM" || mode === "BUILD" || mode === "RELAY" || mode === "LASER_TAG" || striking || tileBoard || howSure;
   const relay = mode === "RELAY";
@@ -167,7 +172,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
   const [look, setLook] = useState(looks[0].value);
   const [skin, setSkin] = useState<string>("");
   const [shuffle, setShuffle] = useState(false);
-  const [hideNames, setHideNames] = useState(false);
+  const [hideNames, setHideNames] = useState(start.hideNames ?? false);
   const [roomCheck, setRoomCheck] = useState(false);
   // Where the game ends, and how it is paced. Empty minutes or points mean the game ends with its questions.
   const [endMinutes, setEndMinutes] = useState("");
@@ -468,7 +473,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
           <div className="stack" style={{ gap: 10 }}>
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               <label htmlFor="team-count">{say("Teams")}</label>
-              <select id="team-count" value={teams} onChange={(e) => setTeams(Number(e.target.value))}>
+              <select id="team-count" value={teams} onChange={(e) => { setTeams(Number(e.target.value)); remember({ teams: Number(e.target.value) }); }}>
                 {[2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{say("{n} teams", { n })}</option>)}
               </select>
               {!tileBoard && !howSure && <>
@@ -620,14 +625,14 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
       {canRank && (
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <label htmlFor="game-places" style={{ fontWeight: 600 }}>{say("Leaderboard and places")}</label>
-          <select id="game-places" value={places} onChange={(e) => setPlaces(e.target.value as "GRADE" | "SHOW" | "HIDE")}
+          <select id="game-places" value={places} onChange={(e) => { setPlaces(e.target.value as Places); remember({ places: e.target.value as Places }); }}
                   aria-describedby="game-places-hint">
             <option value="GRADE">{say("Suit the grade (recommended)")}</option>
             <option value="SHOW">{say("Show")}</option>
             <option value="HIDE">{say("Hide")}</option>
           </select>
           <span id="game-places-hint" className="muted">
-            {places !== "GRADE" ? say("For this game only.")
+            {places !== "GRADE" ? suggestions ? say("Kept for your next games with these grades.") : say("For this game only.")
               : tileBoard ? say(look <= 2 ? "K-2: no places at the end; the class celebrates together." : "The podium shows which team came first.")
               : look <= 2 ? say("K-2: no leaderboard or places; phones show stars and the class celebrates together.")
               : look <= 5 ? say("Grades 3-5: a player sees their place only while in the top 5.")
@@ -643,7 +648,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
       )}
       {!unplugged && (
         <label className="check">
-          <input type="checkbox" checked={hideNames} onChange={(e) => setHideNames(e.target.checked)} />
+          <input type="checkbox" checked={hideNames} onChange={(e) => { setHideNames(e.target.checked); remember({ hideNames: e.target.checked }); }} />
           <span>{say("Hide student names on the class screen")}{" "}<span className="muted">{say("(players show as Player 1, Player 2… on the lobby, leaderboard and podium; phones and reports keep real names; you can switch it during the game)")}</span></span>
         </label>
       )}

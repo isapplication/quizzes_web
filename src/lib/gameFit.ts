@@ -3,13 +3,31 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
 import { english, type Say } from "./say";
-import type { QType } from "./questionTypes";
+import type { LastChoices } from "./lastChoices";
+import { blank, type EditorQuestion, type QType } from "./questionTypes";
 
 /*
  * Which games and question types suit a grade and a course (grade-and-course-games-plan.md). The Quiz API holds the map
  * (game-fit.json) and the rule (libs/scoring/GameFit.java); this file only reads what it answers. Everything here is a
  * suggestion: no page takes a game or a question type away because of it.
  */
+
+/** The four groups of grades the map is written for. */
+export type FitBand = "K-2" | "3-5" | "6-8" | "9-12";
+
+export function fitBand(grade: number): FitBand {
+  return grade <= 2 ? "K-2" : grade <= 5 ? "3-5" : grade <= 8 ? "6-8" : "9-12";
+}
+
+/** What a setup starts with for a band; the teacher's own last choice wins over it. */
+export interface FitDefaults {
+  /** The least time a new question gets. */
+  questionSeconds: number;
+  /** The same for a typed answer in Math, which may take several steps. */
+  typedMathSeconds: number;
+  teams: number;
+  hideNames: boolean;
+}
 
 /** What the API suggests for one quiz; null or missing while suggestions are switched off. */
 export interface GameSuggestions {
@@ -19,13 +37,16 @@ export interface GameSuggestions {
   lower: string[];
   /** False when the quiz has no course or subject, so only its grade was used. */
   byCourse: boolean;
+  defaults: FitDefaults;
 }
 
 /** The part of the map every page may read. */
 export interface GameFit {
   games: Record<string, { gradeMin: number; gradeMax: number }>;
   /** Best first, by band ("6-8") and then subject area; null while suggestions are switched off. */
-  types: Record<string, Record<string, QType[]>> | null;
+  types: Record<FitBand, Record<string, QType[]>> | null;
+  /** By band; null while suggestions are switched off. */
+  defaults: Record<FitBand, FitDefaults> | null;
 }
 
 let asked: Promise<GameFit | null> | null = null;
@@ -60,4 +81,16 @@ export function gradesText(from: number, to: number, say: Say = english): string
 /** The same ways to play, with the ones that suit other grades better at the end. Nothing is left out. */
 export function inFitOrder<T extends { value: string }>(choices: readonly T[], lower: readonly string[]): T[] {
   return [...choices.filter((c) => !lower.includes(c.value)), ...choices.filter((c) => lower.includes(c.value))];
+}
+
+/**
+ * A new question of this type with the time that suits the quiz: the teacher's own last choice for the type, else the longer
+ * of the type's usual time and the band's. A slide has no clock.
+ */
+export function newQuestion(type: QType, quiz: { grade: number; subject: string }, fit: GameFit | null, last: LastChoices): EditorQuestion {
+  const question = blank(type);
+  const defaults = fit?.defaults?.[fitBand(quiz.grade)];
+  if (!defaults || type === "SLIDE") return question;
+  const suited = quiz.subject === "Math" && type === "TYPE_ANSWER" ? defaults.typedMathSeconds : defaults.questionSeconds;
+  return { ...question, timeLimitSeconds: last.seconds?.[type] ?? Math.max(question.timeLimitSeconds, suited) };
 }

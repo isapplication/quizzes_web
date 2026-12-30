@@ -5,6 +5,8 @@ import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DeletedQuiz } from "@/components/QuizTrash";
+import { newQuestion, useGameFit } from "@/lib/gameFit";
+import { readLastChoices, rememberChoice } from "@/lib/lastChoices";
 import { useMe } from "@/lib/me";
 import { applyExplanations, explanationsNotice, type ExplanationsProposed } from "@/lib/aiStudio";
 import { AppFrame } from "@/components/AppFrame";
@@ -58,6 +60,7 @@ function Editor() {
   const [selected, setSelected] = useState(0);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const me = useMe();
+  const fit = useGameFit();
   const [error, setError] = useState<string | null>(null);
   const [deleted, setDeleted] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -138,11 +141,16 @@ function Editor() {
   }
 
   function update(i: number, patch: Partial<EditorQuestion>) {
+    // The next new question of this type starts with the time the teacher chose here.
+    if (patch.timeLimitSeconds && fit?.defaults && quiz) {
+      rememberChoice(me.userId, quiz.grade, { seconds: { [questions[i].type]: patch.timeLimitSeconds } });
+    }
     setQuestionsAndSave(questions.map((q, k) => (k === i ? { ...q, ...patch } : q)));
   }
 
   function add(type: QType) {
-    setQuestionsAndSave([...questions, blank(type)], questions.length);
+    if (!quiz) return;
+    setQuestionsAndSave([...questions, newQuestion(type, quiz, fit, readLastChoices(me.userId, quiz.grade))], questions.length);
   }
 
   /** The picker's ticked questions go to the end as the teacher's own copies; the usual save keeps them. */

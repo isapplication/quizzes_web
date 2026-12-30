@@ -4602,4 +4602,5 @@ export const words: Record<keyof typeof french, string> = {
   "Teams share out a map as they answer.": "各组边答题边划分一张地图。",
   "A boat race at the end gives every right answer something to cheer for.": "最后的赛船让每个正确答案都值得欢呼。",
   "Quick number facts are more fun with a race at the end.": "快速口算加上最后的比赛会更有趣。",
+  "Kept for your next games with these grades.": "会保留到您下次为这些年级开的游戏。",
 };

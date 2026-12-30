@@ -4602,4 +4602,5 @@ export const words: Record<keyof typeof french, string> = {
   "Teams share out a map as they answer.": "As equipes dividem um mapa conforme respondem.",
   "A boat race at the end gives every right answer something to cheer for.": "Uma corrida de barcos no fim dá a cada resposta certa algo para comemorar.",
   "Quick number facts are more fun with a race at the end.": "Contas rápidas são mais divertidas com uma corrida no fim.",
+  "Kept for your next games with these grades.": "Mantido para seus próximos jogos com estas séries.",
 };

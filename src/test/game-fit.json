@@ -85,6 +85,12 @@
     {"game": "PEARL_DIVE", "kind": "SOLO", "gradeMin": 0, "gradeMax": 12, "minQuestions": 1},
     {"game": "CARAVAN", "kind": "SOLO", "gradeMin": 0, "gradeMax": 12, "minQuestions": 1}
   ],
+  "defaults": {
+    "K-2":  { "questionSeconds": 60, "typedMathSeconds": 60, "teams": 2, "hideNames": false },
+    "3-5":  { "questionSeconds": 30, "typedMathSeconds": 30, "teams": 3, "hideNames": false },
+    "6-8":  { "questionSeconds": 20, "typedMathSeconds": 30, "teams": 4, "hideNames": false },
+    "9-12": { "questionSeconds": 20, "typedMathSeconds": 60, "teams": 4, "hideNames": true }
+  },
   "typesByBand": {
     "K-2": ["QUIZ", "TRUE_FALSE", "SLIDER", "PUZZLE", "PIN_ANSWER"],
     "3-5": ["QUIZ", "TRUE_FALSE", "SLIDER", "PUZZLE", "CATEGORISE", "POLL", "PIN_ANSWER", "DRAG_WORDS"],
