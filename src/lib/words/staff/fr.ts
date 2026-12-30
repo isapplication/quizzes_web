@@ -4677,6 +4677,8 @@ export const words = {
   "Give it a name; you write the first page next.": "Donnez-lui un nom ; vous écrivez ensuite la première page.",
   "Create and write the first page": "Créer et écrire la première page",
   "Edit your story": "Modifier votre histoire",
+  "Story title": "Titre de l'histoire",
+  "Page": "Page",
   "Write the pages, add check questions, then publish.": "Écrivez les pages, ajoutez des questions de vérification, puis publiez.",
   "Add page": "Ajouter une page",
   "Show as a story": "Afficher comme une histoire",

@@ -4679,6 +4679,8 @@ export const words: Record<keyof typeof french, string> = {
   "Give it a name; you write the first page next.": "اختر له اسمًا؛ ثم تكتب الصفحة الأولى.",
   "Create and write the first page": "إنشاء وكتابة الصفحة الأولى",
   "Edit your story": "عدّل قصتك",
+  "Story title": "عنوان القصة",
+  "Page": "صفحة",
   "Write the pages, add check questions, then publish.": "اكتب الصفحات، وأضف أسئلة للتحقق من الفهم، ثم انشر.",
   "Add page": "إضافة صفحة",
   "Show as a story": "اعرضه كقصة",

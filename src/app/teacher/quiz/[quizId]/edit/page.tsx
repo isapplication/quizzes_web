@@ -278,6 +278,7 @@ function Editor() {
   // Gap 17: the runs of questions that share one passage are multi-part questions.
   const places = partsOf(questions.map((x) => x.payload.passage));
   const isStory = quiz.kind === "STORY";
+  const canAddPart = !!q?.payload.passage && q.type !== "SLIDE";
   const hasSlides = questions.some((q) => q.type === "SLIDE");
   const status = !quiz.published ? "Draft, not published yet" : quiz.unpublishedChanges ? "Changes not published yet" : "Published";
 
@@ -287,7 +288,7 @@ function Editor() {
                   description={say(isStory ? "Write the pages, add check questions, then publish." : "Write the questions, check them, then publish.")} />
       <div className="editor-head card">
         <div style={{ flex: "2 1 280px" }}>
-          <FloatingInput id="ed-title" label={say("Quiz title")} type="text" maxLength={120} value={quiz.title}
+          <FloatingInput id="ed-title" label={say(isStory ? "Story title" : "Quiz title")} type="text" maxLength={120} value={quiz.title}
                          onChange={(e) => setMeta({ title: e.target.value })} />
         </div>
         <div style={{ flex: "1 1 180px" }}>
@@ -374,7 +375,7 @@ function Editor() {
                         aria-current={i === selected ? "true" : undefined}>
                   <span className="editor-num">{i + 1}</span>
                   <span className="editor-preview">
-                    <span className="editor-type">{say.known(QTYPE_LABEL[item.type])}</span>
+                    <span className="editor-type">{isStory && item.type === "SLIDE" ? say("Page") : say.known(QTYPE_LABEL[item.type])}</span>
                     <bdi>{(item.type === "SLIDE" ? item.payload.title ?? "" : item.text).trim() || <em className="muted">{item.type === "SLIDE" ? say("No title yet") : say("No question yet")}</em>}</bdi>
                     {places[i] && <span className="chip">{say.known(partText(places[i] as PartPlace))}</span>}
                   </span>
@@ -383,11 +384,11 @@ function Editor() {
               </li>
             ))}
           </ol>
-          {q?.payload.passage && (
+          {canAddPart && (
             <button type="button" className="btn btn-light btn-sm" onClick={() => addPart(selected)}
                     aria-describedby="add-part-hint">{say("Add another part")}</button>
           )}
-          {q?.payload.passage && (
+          {canAddPart && (
             <p className="hint" id="add-part-hint" style={{ margin: "4px 0" }}>{say("A new question under the same passage, after this run. Each part is answered and scored on its own.")}</p>
           )}
           {isStory && (
