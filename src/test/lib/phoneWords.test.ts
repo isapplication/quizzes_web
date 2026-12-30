@@ -15,6 +15,7 @@ const PHONE: Record<string, string[] | null> = {
   "components/live/PictureReveal.tsx": ["Under", "PaintedPicture", "Corner", "PictureVotePhone", "PaintPanel", "PicturePhoneBar", "PictureAward"],
   "components/live/ClassEscape.tsx": ["EscapeRoute", "EscapeStep", "EscapePush", "EscapeStop", "EscapeBeatBar", "EscapeThrough", "EscapeFinal"],
   "components/live/MapTeams.tsx": ["MapPicture", "Mark", "Garden", "MapPhoneBar", "MapFinal"],
+  "components/live/Stage3D.tsx": null,
   "components/live/CubeLines.tsx": ["FlatCube", "Pegs", "DropPanel", "CubePhoneBar", "CubeFinal"],
   "components/words/WordPractice.tsx": null,
   "components/words/WordSound.tsx": null,

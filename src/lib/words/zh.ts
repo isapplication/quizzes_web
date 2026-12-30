@@ -1534,4 +1534,9 @@ export const words: Record<keyof typeof french, string> = {
   "You have no bead to drop. A right answer brings the next one closer.": "你没有珠子可投。答对题目，下一颗就更近了。",
   "There is no such peg on this cube. Choose one of the pegs you see.": "这个立方体上没有这根立柱。请从你看到的立柱中选一根。",
   "That peg is full. Choose another peg.": "那根立柱已满。请选另一根。",
+  "Flat view": "平面视图",
+  "3D view": "3D 视图",
+  "Turn left": "向左转",
+  "Turn right": "向右转",
+  "3D is off on this device. The game is the same.": "此设备已关闭 3D。游戏内容不变。",
 };

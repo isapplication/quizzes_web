@@ -1537,4 +1537,9 @@ export const words = {
   "You have no bead to drop. A right answer brings the next one closer.": "Tu n'as pas de perle à lâcher. Une bonne réponse rapproche la prochaine.",
   "There is no such peg on this cube. Choose one of the pegs you see.": "Cette tige n'existe pas sur ce cube. Choisis une des tiges que tu vois.",
   "That peg is full. Choose another peg.": "Cette tige est pleine. Choisis-en une autre.",
+  "Flat view": "Vue à plat",
+  "3D view": "Vue en 3D",
+  "Turn left": "Tourner à gauche",
+  "Turn right": "Tourner à droite",
+  "3D is off on this device. The game is the same.": "La 3D est désactivée sur cet appareil. Le jeu est le même.",
 };

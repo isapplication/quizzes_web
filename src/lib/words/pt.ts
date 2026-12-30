@@ -1534,4 +1534,9 @@ export const words: Record<keyof typeof french, string> = {
   "You have no bead to drop. A right answer brings the next one closer.": "Você não tem bolinha para soltar. Uma resposta certa deixa a próxima mais perto.",
   "There is no such peg on this cube. Choose one of the pegs you see.": "Essa haste não existe neste cubo. Escolha uma das hastes que você vê.",
   "That peg is full. Choose another peg.": "Essa haste está cheia. Escolha outra.",
+  "Flat view": "Visão plana",
+  "3D view": "Visão em 3D",
+  "Turn left": "Girar para a esquerda",
+  "Turn right": "Girar para a direita",
+  "3D is off on this device. The game is the same.": "O 3D está desligado neste dispositivo. O jogo é o mesmo.",
 };
