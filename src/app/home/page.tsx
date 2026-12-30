@@ -731,8 +731,9 @@ function MyAssignments({ t }: { t: (key: Key, vars?: Record<string, string>) => 
             <div style={{ width: "100%" }}>
               <strong>{a.title}</strong>
               <div className="muted" style={{ fontSize: 14 }}>
-                {t("questionCount", { n: String(a.questions) })}{a.dueAt && <> · {dueText(a.dueAt, say)}</>}
-                {a.status === "DONE" && <> · {[a.scored !== undefined ? rightText(a, say) : t("rightCount", { n: String(a.correct) }), t("pointsCount", { n: String(a.score) })]
+                {a.story ? say("{n} pages", { n: a.questions }) : t("questionCount", { n: String(a.questions) })}{a.dueAt && <> · {dueText(a.dueAt, say)}</>}
+                {a.status === "DONE" && a.story && (a.scored ?? 0) > 0 && <> · {rightText(a, say)}</>}
+                {a.status === "DONE" && !a.story && <> · {[a.scored !== undefined ? rightText(a, say) : t("rightCount", { n: String(a.correct) }), t("pointsCount", { n: String(a.score) })]
                   .filter(Boolean).join(", ")}</>}
               </div>
               {a.status === "DONE" && a.assignmentId && a.attemptId && reviewing === a.code && (
@@ -742,7 +743,8 @@ function MyAssignments({ t }: { t: (key: Key, vars?: Record<string, string>) => 
             {a.status === "DONE" ? (
               <span className="row" style={{ gap: 8 }}>
                 <span className="chip chip-ok">{t("done")}</span>
-                {a.assignmentId && a.attemptId && (
+                {a.story && <Link className="btn btn-sm" href={"/a/" + a.code}>{say("Read it again")}<span className="sr-only"> {a.title}</span></Link>}
+                {!a.story && a.assignmentId && a.attemptId && (
                   <button type="button" className="btn btn-sm" onClick={() => setReviewing(reviewing === a.code ? null : a.code)}>
                     {reviewing === a.code ? say("Hide") : say("Review")}
                   </button>

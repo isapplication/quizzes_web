@@ -1377,7 +1377,6 @@ export const words: Record<keyof typeof french, string> = {
   "1 photo": "1 foto",
   "{n} photos": "{n} fotos",
   "1 page": "1 página",
-  "{n} pages": "{n} páginas",
   "Not kept: only its title, size and fingerprint are recorded.": "Não guardado: apenas o título, o tamanho e a impressão digital são registrados.",
   "Published": "Publicado",
   "Yes": "Sim",
@@ -4568,4 +4567,5 @@ export const words: Record<keyof typeof french, string> = {
   "A story needs at least one page. Add a page, or turn off “Show as a story”, then publish.": "Uma história precisa de pelo menos uma página. Adicione uma página ou desative “Mostrar como história” e publique.",
   "The published quiz has no pages to read, only questions. Add a page and publish it, then show it as a story.": "O quiz publicado não tem páginas para ler, só perguntas. Adicione uma página e publique, depois mostre como história.",
   "Choose a quiz or a story.": "Escolha um quiz ou uma história.",
+  "A story is read from the first page to the last, so it can't be shuffled, practised, played as a game or given as a test. Leave those choices off.": "Uma história é lida da primeira à última página, por isso não pode ser embaralhada, praticada, jogada nem dada como prova. Deixe essas opções desligadas.",
 };

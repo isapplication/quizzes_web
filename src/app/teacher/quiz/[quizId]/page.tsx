@@ -189,7 +189,7 @@ function Quiz() {
                   moving={view.questions.filter((x) => x.playableLive && (x.type === "QUIZ" || x.type === "TRUE_FALSE")).length} />
       </section>
       <section id="assign" className="con-quiz-section" aria-label={say("Assign it")}>
-        <AssignBox target={{ quizId }} />
+        <AssignBox target={{ quizId }} story={me.stories && q.kind === "STORY"} />
       </section>
 
       <RewriteBox view={view} />

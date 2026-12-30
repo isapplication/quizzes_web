@@ -135,6 +135,8 @@ function Results() {
   if (!results) return <LoadingState label={say("Loading the results")} />;
   const a = results.assignment;
   const done = results.attempts.filter((t) => t.finishedAt).length;
+  // A story of pages only has nothing to mark: who finished is all there is to see.
+  const noMarks = a.story === true && results.attempts.every((t) => t.scored === 0);
 
   return (
     <div className="stack">
@@ -179,14 +181,14 @@ function Results() {
       )}
       <ScheduleBox key={a.opensAt + "|" + a.dueAt + "|" + a.allowLate + "|" + a.closedAt} a={a}
                    onSaved={() => { toast(say("The schedule is saved.")); load(); }} />
-      <DrawAdmin assignmentId={id} />
-      <TimeLimitAdmin assignmentId={id} />
-      {!a.testMode && <MiniGameAdmin assignmentId={id} />}
-      {a.classCode && <VersionsAdmin assignmentId={id} />}
+      {!a.story && <DrawAdmin assignmentId={id} />}
+      {!a.story && <TimeLimitAdmin assignmentId={id} />}
+      {!a.testMode && !a.story && <MiniGameAdmin assignmentId={id} />}
+      {a.classCode && !a.story && <VersionsAdmin assignmentId={id} />}
       <DiscussionAdmin assignmentId={id} allowed={!a.handIn && !a.testMode} />
       <div className="report-cards">
         <div className="card"><span className="muted">{say("Started")}</span><strong>{results.attempts.length}</strong></div>
-        <div className="card"><span className="muted">{say("Finished")}</span><strong>{done}</strong></div>
+        <div className="card"><span className="muted">{say("Finished")}</span><strong>{a.story && results.classSize ? say("{n} of {total}", { n: done, total: results.classSize }) : done}</strong></div>
       </div>
 
       <h2>{say("Students")}</h2>
@@ -196,7 +198,7 @@ function Results() {
         <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="attempts-caption">
           <table className="sticky-head">
             <caption id="attempts-caption" className="sr-only">{say("Students and their scores")}</caption>
-            <thead><tr><th>{say("Name")}</th><th>{say("Score")}</th><th>{say("Right")}{a.practice && " " + say("(first try)")}</th>
+            <thead><tr><th>{say("Name")}</th>{!noMarks && <><th>{say("Score")}</th><th>{say("Right")}{a.practice && " " + say("(first try)")}</th></>}
               {a.practice && <th>{a.redemption ? say("Right by the second try") : say("Right by the third try")}</th>}
               {a.practice && <th>{say("Retries")}</th>}
               {a.game && a.game !== "NONE" && <th>{say.known(wordsOf(a.game).title)}</th>}{a.testMode && <th>{say("Page focus")}</th>}<th>{say("Answered")}</th><th>{say("Finished")}</th></tr></thead>
@@ -212,11 +214,11 @@ function Results() {
                     )}
                     {t.attemptId && t.recordings && <RecordingView assignmentId={id} attemptId={t.attemptId} recordings={t.recordings} onChanged={load} />}
                     {missingText(t.recordingsMissing) && <span className="chip chip-warn">{say.known(missingText(t.recordingsMissing))}</span>}</td>
-                  <td>{t.attemptId && t.finishedAt
+                  {!noMarks && <><td>{t.attemptId && t.finishedAt
                     ? <GradeCell assignmentId={id} attemptId={t.attemptId} name={t.name} score={t.score} earnedScore={t.earnedScore}
                                  note={t.teacherNote} onSaved={() => { toast(say("The score is saved.")); load(); }} />
                     : t.score}</td>
-                  <td>{say.known(rightText(t, say)) ?? <span className="muted">{say("Nothing to mark")}</span>}</td>
+                  <td>{say.known(rightText(t, say)) ?? <span className="muted">{say("Nothing to mark")}</span>}</td></>}
                   {a.practice && <td>{t.rightInTheEnd ?? t.correct}{t.scored ? " " + say("of {scored}", { scored: t.scored }) : ""}</td>}
                   {a.practice && <td>{t.retries ? <span className="chip chip-warn" title={say("A struggle signal: how many times a question came back and was answered again.")}>{t.retries}</span> : 0}</td>}
                   {a.game && a.game !== "NONE" && <td>{say.known(reportText(t.built, 8, a.game).replace(wordsOf(a.game).title + ": ", ""))}</td>}

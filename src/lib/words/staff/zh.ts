@@ -1377,7 +1377,6 @@ export const words: Record<keyof typeof french, string> = {
   "1 photo": "1 张照片",
   "{n} photos": "{n} 张照片",
   "1 page": "1 页",
-  "{n} pages": "{n} 页",
   "Not kept: only its title, size and fingerprint are recorded.": "未保留原文件：仅记录其标题、大小和指纹。",
   "Published": "已发布",
   "Yes": "是",
@@ -4568,4 +4567,5 @@ export const words: Record<keyof typeof french, string> = {
   "A story needs at least one page. Add a page, or turn off “Show as a story”, then publish.": "故事至少需要一个页面。请添加页面，或关闭“显示为故事”，然后发布。",
   "The published quiz has no pages to read, only questions. Add a page and publish it, then show it as a story.": "已发布的测验只有问题，没有可阅读的页面。请添加页面并发布，然后将其显示为故事。",
   "Choose a quiz or a story.": "请选择测验或故事。",
+  "A story is read from the first page to the last, so it can't be shuffled, practised, played as a game or given as a test. Leave those choices off.": "故事要从第一页读到最后一页，因此不能打乱顺序、用于练习、作为游戏或测试。请不要选择这些选项。",
 };

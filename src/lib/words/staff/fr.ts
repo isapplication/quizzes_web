@@ -1375,7 +1375,6 @@ export const words = {
   "1 photo": "1 photo",
   "{n} photos": "{n} photos",
   "1 page": "1 page",
-  "{n} pages": "{n} pages",
   "Not kept: only its title, size and fingerprint are recorded.": "Non conservé : seuls son titre, sa taille et son empreinte sont enregistrés.",
   "Published": "Publié",
   "Yes": "Oui",
@@ -4566,4 +4565,5 @@ export const words = {
   "A story needs at least one page. Add a page, or turn off “Show as a story”, then publish.": "Une histoire a besoin d'au moins une page. Ajoutez une page ou désactivez « Afficher comme une histoire », puis publiez.",
   "The published quiz has no pages to read, only questions. Add a page and publish it, then show it as a story.": "Le quiz publié n'a pas de pages à lire, seulement des questions. Ajoutez une page et publiez-le, puis affichez-le comme une histoire.",
   "Choose a quiz or a story.": "Choisissez un quiz ou une histoire.",
+  "A story is read from the first page to the last, so it can't be shuffled, practised, played as a game or given as a test. Leave those choices off.": "Une histoire se lit de la première à la dernière page : elle ne peut pas être mélangée, travaillée en entraînement, jouée comme un jeu ni donnée comme un contrôle. Laissez ces options désactivées.",
 };

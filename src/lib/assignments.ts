@@ -54,6 +54,8 @@ export interface AssignmentSummary {
   redemption?: boolean;
   /** Gap 29: which quiz it is of (so assignments of one quiz can be compared across classes). */
   quizKey?: string;
+  /** Read as a story, page after page (missing from an older server). */
+  story?: boolean;
 }
 
 /**
@@ -99,6 +101,8 @@ export interface AssignmentResults {
     retries?: number }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
   questions: (ReportQuestion & { rightInTheEnd?: number })[];
+  /** The students in its class, for "18 of 24 finished"; null without a class. */
+  classSize?: number | null;
 }
 
 /** A student's own: {@code status} NOT_STARTED, IN_PROGRESS or DONE. */
@@ -136,6 +140,8 @@ export interface MyAssignment {
   /** New gaps run N6: present once finished, so the student can review their own marked answers. */
   assignmentId?: string;
   attemptId?: string;
+  /** Read as a story, page after page (missing from an older server). */
+  story?: boolean;
 }
 
 export interface PlayInfo {
@@ -156,6 +162,9 @@ export interface PlayInfo {
   game?: Game;
   /** Test mode (gap 14): the start screen says it is a test and that the teacher is told if the student leaves the page. */
   testMode?: boolean;
+  /** Read as a story, page after page, and the grade it is written for (missing from an older server). */
+  story?: boolean;
+  grade?: number | null;
 }
 
 export interface PlayQuestion {
@@ -240,6 +249,8 @@ export interface PlayState {
   /** Part run P16: the places (from 0) whose question needs a recording, and those that have one. */
   recordingRequired?: number[];
   recorded?: number[];
+  /** Read as a story: the pages passed stay above the one being read (missing from an older server). */
+  story?: boolean;
 }
 
 /** Hand in at the end (gap 4): each question's verdict in order (their state is null), and the finished attempt. */
