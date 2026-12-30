@@ -21,6 +21,12 @@ describe("courses in sequence", () => {
     expect(nextText(course([], -1))).toBe("");
   });
 
+  it("never says every step is finished when one was missed", () => {
+    const missed = { ...step("A", false), pastDue: true };
+    expect(nextText(course([missed, step("B", true)], -1))).toContain("Nothing left to do");
+    expect(nextText(course([missed, step("B", false)], 1))).toBe("Next: B");
+  });
+
   it("says what a locked step waits for in a course that goes in order (Part run P3)", () => {
     const c = {
       courseId: "c", title: "Fractions", next: 1, inOrder: true,

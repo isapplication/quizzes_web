@@ -1427,4 +1427,6 @@ export const words = {
   "Our town is growing!": "Notre ville grandit !",
   "Our whole town is built!": "Toute notre ville est construite !",
   "Actions available": "Actions disponibles",
+  "Past due": "Date limite dépassée",
+  "Nothing left to do. Ask your teacher if you need more time for what you missed.": "Il ne reste rien à faire. Demande à ton enseignant s'il te faut plus de temps pour ce que tu as manqué.",
 };

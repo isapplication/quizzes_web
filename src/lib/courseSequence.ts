@@ -13,13 +13,15 @@ export interface CourseStep {
   mine: boolean;
   /** Part run P3: in a course that goes in order, a step after the next one to do: it opens when that one is finished. */
   locked?: boolean;
+  /** Not finished, and it can't be any more: it was due and takes no late work. It never holds up the later steps. */
+  pastDue?: boolean;
 }
 
 export interface Course {
   courseId: string;
   title: string;
   steps: CourseStep[];
-  /** The first step a student has not finished (0-based); -1 when all are done, or in a teacher's own list. */
+  /** The first step a student has still to do (0-based); -1 when none is left, or in a teacher's own list. */
   next: number;
   /** Part run P3: each step opens only when the one before is finished. */
   inOrder?: boolean;
@@ -54,9 +56,10 @@ export function orderText(c: Course): string {
   return c.inOrder ? "In order: each step opens when the one before is finished" : "Any order";
 }
 
-/** The sentence under a course: what to do next, or that it is finished. */
+/** The sentence under a course: what to do next, or that nothing is left to do. */
 export function nextText(c: Course, say: Say = english): string {
   if (c.steps.length === 0) return "";
+  if (c.next < 0 && c.steps.some((s) => s.pastDue)) return say("Nothing left to do. Ask your teacher if you need more time for what you missed.");
   if (c.next < 0) return say("You finished every step.");
   return say("Next: {title}", { title: c.steps[c.next].title });
 }

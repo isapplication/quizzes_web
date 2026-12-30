@@ -28,6 +28,7 @@ export function MyCourses({ heading = "My courses" }: { heading?: string } = {})
             {c.steps.map((s, i) => (
               <li key={s.assignmentId}>
                 {s.done ? <span>{s.title} <span className="chip chip-ok">{say("Done")}</span></span>
+                  : s.pastDue ? <span className="muted">{s.title} <span className="chip">{say("Past due")}</span></span>
                   : s.locked ? <span className="muted">{s.title} <span className="chip">{say("Locked")}</span> {lockedText(c, i, say)}</span>
                   : <Link href={"/a/" + s.code}>{s.title}{i === c.next && <span className="badge"> {say("Next")}</span>}</Link>}
               </li>
