@@ -76,6 +76,17 @@ describe("the solid look's styles", () => {
     expect(css("solid")).toContain("--wall: linear-gradient(");
   });
 
+  it("writes a grade 6 to 8 game's big lines in the wall's ink, and light on a school's own dark-layered picture", () => {
+    // Six light themes write these lines dark, since gold cannot be read on a light wall. The school's picture is always dark.
+    const lines = css("looks").match(/\.gl\[data-band="m68"\] :is\(\.gl-title, \.sky-outcome, \.brawl-outcome\) \{ color: var\((--[\w-]+)\); \}/);
+    const ink = lines?.[1];
+    expect(ink).toBeTruthy();
+    const onPicture = css("looks").match(/html\[data-dressed\] \.gl\.has-background\[data-band\] \{([^}]*)\}/)?.[1] ?? "";
+    expect(onPicture).toContain(`${ink}: var(--j-light);`);
+    const onWall = css("live-solid").match(/\.gl\[data-band\] \{([^}]*)\}/)?.[1] ?? "";
+    expect(onWall).toContain(`${ink}: var(--wall-ink);`);
+  });
+
   it("turns the stage's light words dark again on the live game's paper", () => {
     const live = css("live-solid");
     expect(live).toMatch(/\.gl\[data-band\] \{\s*--stage-ink: var\(--wall-ink\)/);

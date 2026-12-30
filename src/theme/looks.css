@@ -213,7 +213,7 @@ html[data-dressed] .gl-compact[data-band] .gl-tile { border-radius: min(var(--lk
 html[data-dressed] .gl[data-band][data-grade] { --stage-bg: var(--lk-wall); --dim-base: var(--card); --card-edge: color-mix(in oklab, var(--pc) 26%, var(--card)); }
 html[data-site-theme="blocks"] .gl[data-band][data-grade] { --stage-bg: color-mix(in oklab, var(--lk-hue) 30%, var(--j-light)); --wall-ink: var(--lk-dark); }
 /* Grades 6 to 8 write their big lines in gold, which a light wall cannot carry. */
-html:is([data-site-theme="paper"], [data-site-theme="blocks"], [data-site-theme="glass"], [data-site-theme="bold"], [data-site-theme="clay"], [data-site-theme="sketch"]) .gl[data-band="m68"] :is(.gl-title, .sky-outcome, .brawl-outcome) { color: var(--wall-ink); }
+html:is([data-site-theme="paper"], [data-site-theme="blocks"], [data-site-theme="glass"], [data-site-theme="bold"], [data-site-theme="clay"], [data-site-theme="sketch"]) .gl[data-band="m68"] :is(.gl-title, .sky-outcome, .brawl-outcome) { color: var(--stage-ink); }
 html[data-site-theme="blocks"] .gl .j-panel { --wall-ink: var(--j-light); }
 html[data-site-theme="bold"] .gl[data-band][data-grade] { --stage-bg: color-mix(in oklab, var(--lk-hue) 38%, var(--j-light)); }
 html[data-dressed] .gl.has-background[data-band] { --stage-ink: var(--j-light); --pc-ink: var(--j-light); }
