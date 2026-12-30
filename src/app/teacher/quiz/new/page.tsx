@@ -6,8 +6,7 @@ import { useEffect, useState } from "react";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
-import { SUBJECTS } from "@/lib/content";
-import type { MyCourses } from "@/lib/courses";
+import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
 import { GRADES } from "@/lib/school";
 import { useSay } from "@/lib/say";
 import { PageHeader } from "@/components/ui/States";
@@ -78,7 +77,7 @@ function NewQuiz() {
           </FloatingSelect>
         ) : (
           <FloatingSelect id="nq-subject" label={say("Subject")} value={subject} onChange={(e) => setSubject(e.target.value)}>
-            {SUBJECTS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
+            {SUBJECT_AREAS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
           </FloatingSelect>
         )}
         {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}

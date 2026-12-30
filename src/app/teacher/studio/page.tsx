@@ -13,7 +13,7 @@ import {
   type SourceKind, sourceProblem, startBody, type StartSettings, toPublish, WRITABLE,
 } from "@/lib/aiStudio";
 import { gradeLabel } from "@/lib/content";
-import type { MyCourses } from "@/lib/courses";
+import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
 import { HANDOFF_KEY } from "@/lib/rewriteQuiz";
 import { parsePageHandoff } from "@/lib/pageHandoff";
 import { useMe } from "@/lib/me";
@@ -50,8 +50,9 @@ interface Run {
   sourcePages?: number | null;
 }
 
-const SUBJECTS = ["Math", "Science", "ELA", "Social Studies"];
 const COUNTS = [5, 10, 15];
+/** The course list's last choice: the topic is in none of the teacher's courses, so they pick a subject instead. */
+const NO_COURSE = "none";
 const LESSON_TYPES: QType[] = [...WRITABLE, "SLIDE"];
 
 export default function StudioPage() {
@@ -79,7 +80,7 @@ function Studio() {
   const [files, setFiles] = useState<File[]>([]);
   const [grade, setGrade] = useState(8);
   const [courseId, setCourseId] = useState("");
-  const [subject, setSubject] = useState("Science");
+  const [subject, setSubject] = useState("");
   const [myCourses, setMyCourses] = useState<MyCourses | null>(null);
   const [count, setCount] = useState(10);
   const [classCode, setClassCode] = useState("");
@@ -104,13 +105,13 @@ function Studio() {
   function pickGrade(g: number) {
     setGrade(g);
     setCourseId("");
-    setSubject("Science");
+    setSubject("");
   }
 
   function pickCourse(cid: string) {
     setCourseId(cid);
     const c = gradeCourses.find((x) => x.courseId === cid);
-    setSubject(c?.subjectArea ?? "Science");
+    setSubject(c?.subjectArea ?? "");
   }
 
   // A run started elsewhere ("Re-teach with AI" on a report) opens here for review: ?run=<id>.
@@ -142,7 +143,11 @@ function Studio() {
       setTopic(h.topic.slice(0, 300));
       setText(h.text.slice(0, 20000));
       if (typeof h.grade === "number" && h.grade >= 0 && h.grade <= 12) setGrade(h.grade);
-      if (typeof h.subject === "string" && SUBJECTS.includes(h.subject)) setSubject(h.subject);
+      const area = SUBJECT_AREAS.find((a) => a === h.subject);
+      if (area) {
+        setCourseId(NO_COURSE);
+        setSubject(area);
+      }
       if (typeof h.count === "number") setCount(Math.min(Math.max(Math.round(h.count), 1), 10));
     } catch { /* an unreadable handoff is ignored */ }
   }, [rewrite]);
@@ -220,6 +225,7 @@ function Studio() {
 
   const problem = sourceProblem(sourceKind, { topic, text, wikipedia,
     files: files.map((f) => ({ name: f.name, size: f.size, type: f.type })) })
+    ?? (subject ? null : "Choose a course or a subject for this draft.")
     ?? (types.length === 0 ? "Pick at least one kind of question." : null);
 
   async function start(e: React.FormEvent) {
@@ -368,19 +374,22 @@ function Studio() {
           <select id={id + "-grade"} value={grade} onChange={(e) => pickGrade(Number(e.target.value))}>
             {Array.from({ length: 13 }, (_, g) => <option key={g} value={g}>{say.known(gradeLabel(g, say))}</option>)}
           </select>
-          {gradeCourses.length > 0 ? (
+          {gradeCourses.length > 0 && (
             <>
               <label htmlFor={id + "-course"}>{say("Course")}</label>
-              <select id={id + "-course"} value={courseId} onChange={(e) => pickCourse(e.target.value)}>
+              <select id={id + "-course"} value={courseId} style={{ maxWidth: "100%" }} onChange={(e) => pickCourse(e.target.value)}>
                 <option value="">{say("Choose a course")}</option>
                 {gradeCourses.map((c) => <option key={c.courseId} value={c.courseId}>{c.name}</option>)}
+                <option value={NO_COURSE}>{say("Another subject")}</option>
               </select>
             </>
-          ) : (
+          )}
+          {(gradeCourses.length === 0 || courseId === NO_COURSE) && (
             <>
               <label htmlFor={id + "-subject"}>{say("Subject")}</label>
               <select id={id + "-subject"} value={subject} onChange={(e) => setSubject(e.target.value)}>
-                {SUBJECTS.map((s) => <option key={s}>{say.known(s)}</option>)}
+                <option value="">{say("Choose a subject")}</option>
+                {SUBJECT_AREAS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
               </select>
             </>
           )}

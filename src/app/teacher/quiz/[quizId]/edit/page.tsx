@@ -7,7 +7,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { applyExplanations, explanationsNotice, type ExplanationsProposed } from "@/lib/aiStudio";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
-import { applySlideUpdate, EditorQuestion, Editing, previewSlideUpdate, SUBJECTS, type SlideChange, type SlideUpdate } from "@/lib/content";
+import { applySlideUpdate, EditorQuestion, Editing, previewSlideUpdate, type SlideChange, type SlideUpdate } from "@/lib/content";
+import { SUBJECT_AREAS } from "@/lib/courses";
 import type { AssignmentSummary } from "@/lib/assignments";
 import { blank, changeType, fromServer, missing, QTYPE_HINT, QTYPE_LABEL, toServer, type QType } from "@/lib/questionTypes";
 import {
@@ -264,7 +265,7 @@ function Editor() {
         <div style={{ flex: "1 1 140px" }}>
           <FloatingSelect id="ed-subject" label={say("Subject")} value={quiz.subject}
                           onChange={(e) => setMeta({ subject: e.target.value })}>
-            {SUBJECTS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
+            {SUBJECT_AREAS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
           </FloatingSelect>
         </div>
         <div style={{ flex: "1 1 140px" }}>

@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
-import { DECK, SUBJECTS, deckProblem, importSlides } from "@/lib/content";
-import type { MyCourses } from "@/lib/courses";
+import { DECK, deckProblem, importSlides } from "@/lib/content";
+import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
 import { GRADES } from "@/lib/school";
 import { PageHeader } from "@/components/ui/States";
 import { useSay } from "@/lib/say";
@@ -112,7 +112,7 @@ function ImportSlides() {
           </FloatingSelect>
         ) : (
           <FloatingSelect id="is-subject" label={say("Subject")} value={subject} onChange={(e) => setSubject(e.target.value)}>
-            {SUBJECTS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
+            {SUBJECT_AREAS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
           </FloatingSelect>
         )}
         {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}

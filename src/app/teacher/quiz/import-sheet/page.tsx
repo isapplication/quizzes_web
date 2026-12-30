@@ -6,8 +6,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
-import { SUBJECTS } from "@/lib/content";
-import type { MyCourses } from "@/lib/courses";
+import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
 import { useMe } from "@/lib/me";
 import { GRADES } from "@/lib/school";
 import {
@@ -219,7 +218,7 @@ function ImportSheet() {
                 </FloatingSelect>
               ) : (
                 <FloatingSelect id="sheet-subject" label={say("Subject")} value={subject} onChange={(e) => setSubject(e.target.value)}>
-                  {SUBJECTS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
+                  {SUBJECT_AREAS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
                 </FloatingSelect>
               )}
               {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
