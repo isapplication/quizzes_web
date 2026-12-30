@@ -1,0 +1,20 @@
+/* Word lists and word practice. Sizes follow the box they are in, so they fit beside the staff menu and on a phone. */
+.wl-lists, .wl-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.wl-lists > li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.wl-lists > li > div { min-inline-size: 0; display: grid; gap: var(--space-1); overflow-wrap: anywhere; }
+.wl-lists h2 { font-size: var(--text-lg); }
+.wl-lists h2 a { display: inline-block; padding-block: var(--space-1); }
+.wl-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: var(--space-3); }
+
+.wl-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); padding: var(--space-3); }
+.wl-row[data-invalid] { border-color: var(--danger); }
+.wl-number { align-self: center; color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; min-inline-size: 1.6em; text-align: end; }
+.wl-remove { grid-column: 3; grid-row: 1; align-self: center; }
+.wl-recorder, .wl-more { grid-column: 2 / -1; }
+.wl-more > summary { cursor: pointer; color: var(--pc-ink); font-size: var(--text-sm); padding-block: 11px; }
+.wl-picture { inline-size: 72px; block-size: 72px; object-fit: contain; border-radius: var(--radius); background: var(--surface-sunken); }
+.wl-row :is(.btn, .wl-remove), .wl-lists .btn-icon, .wl-save .btn { min-block-size: 44px; min-inline-size: 44px; }
+.wl-save { position: sticky; inset-block-end: 0; z-index: 1; display: grid; gap: var(--space-2); padding-block: var(--space-3); padding-block-end: max(var(--space-3), env(safe-area-inset-bottom)); background: var(--surface-sunken); border-block-start: 1px solid var(--border); }
+.wl-classes { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.wl-classes legend { font-weight: 600; padding: 0; margin-block-end: var(--space-2); }
+.wl-classes .check { min-block-size: 44px; align-items: center; }

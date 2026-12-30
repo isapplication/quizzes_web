@@ -67,6 +67,8 @@ export interface Me {
   mailOn: boolean;
   /** Staff of a server that has folders, favourites and the trash switched on (missing from an older server). */
   quizFolders?: boolean;
+  /** Word lists (language learning) are switched on and are for this person: staff or a student of a school. */
+  wordLists?: boolean;
   /** The grades this person said they teach, from the workspace's grades; empty until they have chosen. */
   teachGrades: number[];
 }

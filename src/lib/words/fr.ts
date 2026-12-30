@@ -1427,4 +1427,8 @@ export const words = {
   "Our town is growing!": "Notre ville grandit !",
   "Our whole town is built!": "Toute notre ville est construite !",
   "Actions available": "Actions disponibles",
+  "Listen": "Écouter",
+  "Meaning": "Sens",
+  "{n} word": "{n} mot",
+  "{n} words": "{n} mots",
 };
