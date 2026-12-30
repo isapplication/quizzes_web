@@ -714,3 +714,29 @@ export const CHOICE_HELP = {
     "Doing nothing means no. The student still plays every question, and the class is never told.",
   ],
 };
+
+/** Language learning (language-learning-plan.md): practice from a word list. Not a game, so it sits beside HOW_TO_PLAY too. */
+export const WORD_PRACTICE_HOW: HowTo = {
+  teacher: [
+    "On your home page, under Start something, open Word lists and make a list. Type the words with their meanings, or paste them from a sheet.",
+    "Record how each word sounds, if you can. A word you have not recorded is read by the device's own voice, where the device has one.",
+    "Open Try it yourself on the list and do a practice the way your students will. Nothing is saved.",
+    "On the Classes tab, give the list to your classes. On the Progress tab, see the words they miss most.",
+  ],
+  students: "Open Words to practise on the home page. Each practice is about ten words: meet a new word, match it to its meaning, then hear it, then spell it. "
+    + "A word you miss comes back tomorrow, and a word you know comes back later.",
+  tip: "Five to ten minutes on most days teaches more than one long session. Start with 10 to 20 words and add more each week.",
+};
+
+export const WORD_PRACTICE_HELP = {
+  title: "Word practice",
+  summary: "Words of a new language, a few minutes at a time. You make the list and give it to a class, and each student practises the words that are due for them.",
+  points: [
+    "A missing accent is \"Almost\": the right spelling is shown and the word comes back tomorrow.",
+    "Grades 3 to 5 spell with letter tiles, and grades 6 to 12 type. Older students can ask for the tiles too.",
+    "A student who cannot listen now can leave the listening out. Those words wait for the next practice.",
+    "Nobody is ranked. A student sees only their own words, and what they type is not kept.",
+    "It is not a mark: it never reaches the gradebook, mastery or a class town.",
+    "For grades 3 to 12, in Spanish, French, English and Arabic.",
+  ],
+};

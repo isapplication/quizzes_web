@@ -6,10 +6,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
+import { HowToPlay } from "@/components/HowToPlay";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
+import { WORD_PRACTICE_HELP, WORD_PRACTICE_HOW } from "@/lib/howToPlay";
 import { useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { draftOf, languageName, MAX_TITLE, WORD_LISTS, type WordListDetail, type WordListOverview, type WordListSummary } from "@/lib/wordLists";
@@ -73,6 +75,7 @@ function WordLists() {
           {say("A word list is up to 200 words with their meanings. Give it to a class, and each student practises about ten words at a time.")}
         </EmptyState>
       )}
+      {overview && !making && <HowToPlay game={WORD_PRACTICE_HELP.title} how={WORD_PRACTICE_HOW} folded />}
       {overview && overview.lists.length > 0 && (
         <ul className="wl-lists">
           {overview.lists.map((list) => (

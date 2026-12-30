@@ -7,6 +7,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { ListClasses } from "@/components/words/ListClasses";
 import { ListProgress } from "@/components/words/ListProgress";
+import { TryPractice } from "@/components/words/TryPractice";
 import { WordsEditor } from "@/components/words/WordsEditor";
 import { api, ApiError } from "@/lib/api";
 import { useSay } from "@/lib/say";
@@ -16,9 +17,10 @@ const TABS = [
   { id: "words", label: "Words" },
   { id: "classes", label: "Classes" },
   { id: "progress", label: "Progress" },
+  { id: "try", label: "Try it yourself" },
 ] as const;
 
-/** One word list: its words, its classes and what they know of it. */
+/** One word list: its words, its classes, what they know of it, and the practice for the teacher to try. */
 export default function WordListRoute() {
   return (
     <AppFrame>
@@ -78,6 +80,7 @@ function WordListPage() {
           </div>
           {tab === "classes" && <div id="panel-classes" role="tabpanel" aria-labelledby="tab-classes"><ListClasses list={list} onSaved={setList} /></div>}
           {tab === "progress" && <div id="panel-progress" role="tabpanel" aria-labelledby="tab-progress"><ListProgress list={list} /></div>}
+          {tab === "try" && <div id="panel-try" role="tabpanel" aria-labelledby="tab-try"><TryPractice list={list} /></div>}
         </>
       )}
     </div>

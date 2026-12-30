@@ -45,6 +45,14 @@ const SECTIONS: { id: string; title: string; faqs: Faq[] }[] = [
     ],
   },
   {
+    id: "word-lists",
+    title: "Word lists",
+    faqs: [
+      { q: "How do my students practise the words of a new language?", a: <>If you see &quot;Word lists&quot; under &quot;Start something&quot; on your home page, make a list there and give it to a class of grade 3 or above. Students find it on their own home page under &quot;Words to practise&quot;.</> },
+      { q: "A word has no sound. Why?", a: <>It has no recording, and the student&apos;s device has no voice for that language. Record the word in the list, and every student hears it.</> },
+    ],
+  },
+  {
     id: "your-school",
     title: "Your school",
     faqs: [
