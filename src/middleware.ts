@@ -42,8 +42,10 @@ export function middleware(request: NextRequest) {
     `frame-ancestors ${frameAncestors}`,
     "base-uri 'self'",
     "object-src 'none'",
-    // The PDF reader's worker, from our own site only (a document becoming the pages of a story).
-    "worker-src 'self'",
+    // Two workers: the PDF reader's, from our own site (a document becoming the pages of a story), and the live game
+    // connection's timer, which CometD makes in the page itself (blob:). Without it a class screen in a background tab
+    // loses its game. On every page, because a page opened by a link inside the app keeps the first page's policy.
+    "worker-src 'self' blob:",
   ].join("; ");
 
   const headers = new Headers(request.headers);

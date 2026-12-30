@@ -98,9 +98,4 @@ describe("the PDF reader's own files", () => {
     expect(files).toContain(PDF_READER_VERSION + "/pdf.worker.min.mjs");
     expect(files.filter((f) => /quickjs|sandbox/.test(f))).toEqual([]);
   });
-
-  it("may run a worker from our own site only", () => {
-    const policy = readFileSync(path.join(process.cwd(), "src/middleware.ts"), "utf8");
-    expect(policy).toContain("\"worker-src 'self'\"");
-  });
 });
