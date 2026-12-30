@@ -69,6 +69,10 @@ export interface Me {
   quizFolders?: boolean;
   /** Word lists (language learning) are switched on and are for this person: staff or a student of a school. */
   wordLists?: boolean;
+  /** This teacher may write stories; false also on an older server. */
+  stories?: boolean;
+  /** This teacher makes courses in the course builder instead of the older form. */
+  courseBuilder?: boolean;
   /** The grades this person said they teach, from the workspace's grades; empty until they have chosen. */
   teachGrades: number[];
 }

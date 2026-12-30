@@ -58,13 +58,17 @@ export const MAX_FOLDER_NAME = 60;
 /** On the cover of a favourite: short, so it fits beside the grade. The "⋯" menu says it in words. */
 export const FAVOURITE_MARK = "★";
 
-const SHOWS = ["all", "favourites", "drafts", "shared", "trash"] as const;
+const SHOWS = ["all", "stories", "favourites", "drafts", "shared", "trash"] as const;
 export type Show = (typeof SHOWS)[number];
 
 export const SHOW_LABEL: Record<Show, string> = {
-  all: "All", favourites: "Favourites", drafts: "Drafts", shared: "Shared with me", trash: "Trash",
+  all: "All", stories: "Stories", favourites: "Favourites", drafts: "Drafts", shared: "Shared with me", trash: "Trash",
 };
-export const EVERY_SHOW: readonly Show[] = SHOWS;
+
+/** The filters above the list. Stories show only where the server has them switched on. */
+export function showsFor(me: { stories?: boolean }): readonly Show[] {
+  return me.stories ? SHOWS : SHOWS.filter((s) => s !== "stories");
+}
 
 /** Which quizzes the page shows. It is kept in the page's address, so Back and a saved link open the same list. */
 export interface Shelf {
@@ -112,11 +116,16 @@ export function isDraft(q: ShelfQuiz): boolean {
   return q.from === "mine" && !q.quiz.versionId;
 }
 
+export function isStory(q: ShelfQuiz): boolean {
+  return q.from !== "library" && q.quiz.kind === "STORY";
+}
+
 /** "All" is the teacher's own quizzes; inside a folder it is everything in the folder. */
 export function isOnShelf(q: ShelfQuiz, { show, folderId }: Shelf): boolean {
   if (folderId && q.folderId !== folderId) return false;
   switch (show) {
     case "all": return folderId !== null || q.from === "mine";
+    case "stories": return isStory(q) && (folderId !== null || q.from === "mine");
     case "favourites": return q.favourite;
     case "drafts": return isDraft(q);
     case "shared": return q.from === "colleague";

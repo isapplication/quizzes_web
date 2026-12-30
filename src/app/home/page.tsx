@@ -54,7 +54,7 @@ import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { SubjectCover } from "@/components/ui/SubjectCover";
 import { toast } from "@/components/ui/Toast";
-import { BookOpen, Bot, Copy, Printer, Languages, Library, Lightbulb, ListChecks, MessageCircleQuestion, Pencil, Pin, PinOff, Play, Rocket, Sparkles, Trash2, type LucideIcon } from "lucide-react";
+import { BookOpen, BookOpenText, Bot, Copy, Printer, Languages, Library, Lightbulb, ListChecks, MessageCircleQuestion, Pencil, Pin, PinOff, Play, Rocket, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -124,6 +124,7 @@ function TeacherHome() {
       <AvatarRequests />
       <section aria-label={say("Start something")} className="quick-actions">
         <QuickAction href="/teacher/quiz/new" icon={Pencil} title={say("Create a quiz")} text={say("Write your own questions in the editor.")} />
+        {me.stories && <QuickAction href="/teacher/quiz/new?kind=story" icon={BookOpenText} title={say("Write a story")} text={say("Pages to read, with check questions between them.")} />}
         <QuickAction href="/teacher/studio" icon={Sparkles} title={say("Draft with AI")} text={say("From a topic, a PDF or your notes.")} />
         <QuickAction onClick={() => setShowTemplates(true)} icon={Rocket} title={say("Quick launch")} text={say("Start from a ready-made game template.")} />
         <QuickAction href="/teacher/quick" icon={MessageCircleQuestion} title={say("Ask the class")} text={say("A quick question or an exit ticket, live in one click.")} />

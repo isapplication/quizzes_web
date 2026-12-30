@@ -124,6 +124,7 @@ function Quiz() {
     <div className="stack">
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={q.title} description={
         <span className="con-quiz-facts">
+          {q.kind === "STORY" && <span className="chip">{say("Story")}</span>}
           <span className="chip">{say.known(q.subject)}</span>
           <span>
             {say.known(gradeLabel(q.grade, say))}

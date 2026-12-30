@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { QuizSummary } from "@/lib/content";
 import type { LibraryCard } from "@/lib/library";
-import { type Arrangement, chosenFrom, countByFolder, inBatches, inReadingOrder, isOnShelf, matches, type SavedQuiz, shelfAddress, shelfOf, shelfQuizzes, sharedPlace, type Show } from "@/lib/quizFolders";
+import { type Arrangement, chosenFrom, countByFolder, inBatches, inReadingOrder, isOnShelf, matches, type SavedQuiz, shelfAddress, shelfOf, shelfQuizzes, sharedPlace, type Show, showsFor } from "@/lib/quizFolders";
 
 const quiz = (quizId: string, more: Partial<QuizSummary> = {}) => ({ quizId, title: "Quiz " + quizId, grade: 5, versionId: "v", ...more }) as QuizSummary;
 const mark = (more: Partial<SavedQuiz>): SavedQuiz => ({ quizId: null, libraryQuizId: null, folderId: null, favourite: false, ...more });
@@ -25,6 +25,15 @@ describe("a teacher's folders and favourites", () => {
     expect(shelf("shared")).toEqual(["c"]);
     expect(shelf("shared", "f1")).toEqual(["c"]);
     expect(shelf("drafts", "f1")).toEqual([]);
+  });
+
+  it("shows a teacher's own stories, and every story of a folder inside it", () => {
+    const list = shelfQuizzes([quiz("a", { kind: "STORY" }), quiz("b", { kind: "QUIZ" })], [quiz("c", { kind: "STORY" })], arrangement);
+    const stories = (folderId: string | null) => list.filter((q) => isOnShelf(q, { show: "stories", folderId })).map((q) => q.id);
+    expect(stories(null)).toEqual(["a"]);
+    expect(stories("f1")).toEqual(["a", "c"]);
+    expect(showsFor({ stories: true })).toContain("stories");
+    expect(showsFor({})).not.toContain("stories");
   });
 
   it("counts only quizzes the teacher can still see", () => {

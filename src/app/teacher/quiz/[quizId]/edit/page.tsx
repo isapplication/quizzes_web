@@ -25,6 +25,7 @@ import { QuestionForm } from "@/components/QuestionForm";
 import { QuestionGuide } from "@/components/QuestionHelp";
 import { QuestionPicker } from "@/components/QuestionPicker";
 import { type PickerItem, withPicked } from "@/lib/questionPicker";
+import { StorySwitch } from "@/components/StorySwitch";
 import { QuizVersionHistory } from "@/components/QuizVersionHistory";
 import { GRADES } from "@/lib/school";
 import { LoadingState, PageHeader } from "@/components/ui/States";
@@ -41,7 +42,9 @@ export default function EditQuizPage() {
 
 /** The questions as the editor API sends them, made whole for the editor (the old single correctIndex is read too). */
 function opened(e: Editing): Editing {
-  return { ...e, questions: (e.questions as unknown as Record<string, unknown>[]).map(fromServer) };
+  const questions = (e.questions as unknown as Record<string, unknown>[]).map(fromServer);
+  // A new story opens on its first blank page, ready to write.
+  return { ...e, questions: e.kind === "STORY" && questions.length === 0 ? [blank("SLIDE")] : questions };
 }
 
 type SaveState = "saved" | "unsaved" | "saving" | "error";
@@ -260,12 +263,14 @@ function Editor() {
   const notReady = questions.map(missing);
   // Gap 17: the runs of questions that share one passage are multi-part questions.
   const places = partsOf(questions.map((x) => x.payload.passage));
+  const isStory = quiz.kind === "STORY";
   const hasSlides = questions.some((q) => q.type === "SLIDE");
   const status = !quiz.published ? "Draft, not published yet" : quiz.unpublishedChanges ? "Changes not published yet" : "Published";
 
   return (
     <div className="stack">
-      <PageHeader title={say("Edit your quiz")} description={say("Write the questions, check them, then publish.")} />
+      <PageHeader title={say(isStory ? "Edit your story" : "Edit your quiz")}
+                  description={say(isStory ? "Write the pages, add check questions, then publish." : "Write the questions, check them, then publish.")} />
       <div className="editor-head card">
         <div style={{ flex: "2 1 280px" }}>
           <FloatingInput id="ed-title" label={say("Quiz title")} type="text" maxLength={120} value={quiz.title}
@@ -311,6 +316,9 @@ function Editor() {
           </div>
         </div>
       </div>
+      {me.stories && (hasSlides || isStory) && (
+        <StorySwitch quizId={quizId} on={isStory} onChanged={(kind) => setQuiz((cur) => (cur ? { ...cur, kind } : cur))} />
+      )}
       {history && (
         <QuizVersionHistory quizId={quizId} onClose={() => setHistory(false)} onRestored={reload} />
       )}
@@ -364,7 +372,10 @@ function Editor() {
           {q?.payload.passage && (
             <p className="hint" id="add-part-hint" style={{ margin: "4px 0" }}>{say("A new question under the same passage, after this run. Each part is answered and scored on its own.")}</p>
           )}
-          <AddQuestion onAdd={add} onPick={() => setPicking(true)} />
+          {isStory && (
+            <button type="button" className="btn btn-primary btn-block" onClick={() => add("SLIDE")}><Plus aria-hidden="true" />{say("Add page")}</button>
+          )}
+          <AddQuestion onAdd={add} onPick={() => setPicking(true)} quiet={isStory} />
         </aside>
 
         <section className="editor-main card stack" aria-label={say("Question")}>
@@ -518,11 +529,16 @@ function UpdateSlidesPanel({
 }
 
 /** "Add a question": multiple choice in one click, every other type in a grouped panel with a line on each. */
-function AddQuestion({ onAdd, onPick }: { onAdd: (t: QType) => void; onPick: () => void }) {
+function AddQuestion({ onAdd, onPick, quiet }: {
+  onAdd: (t: QType) => void;
+  onPick: () => void;
+  /** Another button leads, so "Add multiple choice" is an ordinary one. */
+  quiet: boolean;
+}) {
   const say = useSay();
   return (
     <div className="editor-add">
-      <button type="button" className="btn btn-primary btn-block" onClick={() => onAdd("QUIZ")}>
+      <button type="button" className={quiet ? "btn btn-block" : "btn btn-primary btn-block"} onClick={() => onAdd("QUIZ")}>
         <Plus aria-hidden="true" />{say("Add multiple choice")}</button>
       <button type="button" className="btn btn-block" popoverTarget="add-question-types">
         <LayoutGrid aria-hidden="true" />{say("Other question types")}</button>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ListChecks, Pencil, Play, Sparkles } from "lucide-react";
+import { ListChecks, Pencil, Play, Send, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { SubjectCover } from "@/components/ui/SubjectCover";
 import { MoreMenu } from "@/components/ui/MoreMenu";
@@ -17,7 +17,8 @@ export function OwnQuizCard({ quiz, editable, labels = [], menu }: {
   const say = useSay();
   const published = !!quiz.versionId;
   const page = "/teacher/quiz/" + quiz.quizId;
-  const marks = [...(published ? [] : ["Draft"]), ...labels];
+  const story = quiz.kind === "STORY";
+  const marks = [...(story ? ["Story"] : []), ...(published ? [] : ["Draft"]), ...labels];
   return (
     <article className="library-card">
       <SubjectCover subject={quiz.subject} labels={[gradeLabel(quiz.grade, say), ...marks]} />
@@ -32,7 +33,9 @@ export function OwnQuizCard({ quiz, editable, labels = [], menu }: {
       </div>
       <footer>
         {published
-          ? <Link className="btn btn-primary btn-sm" href={page}><Play aria-hidden="true" />{say("Host")}<span className="sr-only"> {quiz.title}</span></Link>
+          ? story
+            ? <Link className="btn btn-primary btn-sm" href={page + "#assign"}><Send aria-hidden="true" />{say("Assign")}<span className="sr-only"> {quiz.title}</span></Link>
+            : <Link className="btn btn-primary btn-sm" href={page}><Play aria-hidden="true" />{say("Host")}<span className="sr-only"> {quiz.title}</span></Link>
           : <Link className="btn btn-primary btn-sm" href={page + "/edit"}>{say("Finish and publish")}<span className="sr-only"> {quiz.title}</span></Link>}
         <MoreMenu label={say("More for {title}", { title: quiz.title })}>
           {editable && published && <Link href={page + "/edit"}><Pencil aria-hidden="true" />{say("Edit")}</Link>}
@@ -46,12 +49,13 @@ export function OwnQuizCard({ quiz, editable, labels = [], menu }: {
 /** A quiz a colleague shares with the school's staff. {@code actions}: its buttons. */
 export function ColleagueQuizCard({ quiz, labels = [], actions }: { quiz: QuizSummary; labels?: string[]; actions: ReactNode }) {
   const say = useSay();
+  const marks = [...(quiz.kind === "STORY" ? ["Story"] : []), ...labels];
   return (
     <article className="library-card">
-      <SubjectCover subject={quiz.subject} labels={[gradeLabel(quiz.grade, say), ...labels]} />
+      <SubjectCover subject={quiz.subject} labels={[gradeLabel(quiz.grade, say), ...marks]} />
       <div className="library-card-body">
         <h3><Link className="card-link" href={"/teacher/quiz/" + quiz.quizId}>{quiz.title}</Link></h3>
-        <MarksInWords marks={labels} />
+        <MarksInWords marks={marks} />
         <QuizUpdated quiz={quiz} />
       </div>
       <footer>{actions}</footer>

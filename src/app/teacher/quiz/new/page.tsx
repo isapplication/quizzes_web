@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useMe } from "@/lib/me";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
@@ -19,10 +20,13 @@ export default function NewQuizPage() {
   );
 }
 
-/** "Create a quiz": grade first, then course (from teacher's chosen courses), then the editor. */
+/** "Create a quiz", or a story with {@code ?kind=story}: grade first, then course (from teacher's chosen courses), then the editor. */
 function NewQuiz() {
   const say = useSay();
   const router = useRouter();
+  const me = useMe();
+  const askedKind = useSearchParams().get("kind");
+  const story = askedKind === "story" && me.stories === true;
   const [title, setTitle] = useState("");
   const [grade, setGrade] = useState(5);
   const [courseId, setCourseId] = useState("");
@@ -53,7 +57,7 @@ function NewQuiz() {
     setBusy(true);
     setError(null);
     try {
-      const r = await api<{ quizId: string }>("/api/v1/content/quizzes", { method: "POST", body: { title, subject, grade, courseId: courseId || null } });
+      const r = await api<{ quizId: string }>("/api/v1/content/quizzes", { method: "POST", body: { title, subject, grade, courseId: courseId || null, kind: story ? "STORY" : "QUIZ" } });
       router.push("/teacher/quiz/" + r.quizId + "/edit");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not create the quiz. Please try again.");
@@ -63,7 +67,8 @@ function NewQuiz() {
 
   return (
     <div className="stack" style={{ maxWidth: 560 }}>
-      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={say("Create a quiz")} description={say("Give it a name; you add the questions next.")} />
+      <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={say(story ? "Write a story" : "Create a quiz")}
+                  description={say(story ? "Give it a name; you write the first page next." : "Give it a name; you add the questions next.")} />
       <form className="card stack" onSubmit={(e) => { e.preventDefault(); create(); }}>
         <FloatingInput id="nq-title" label={say("Title")} type="text" required maxLength={120} value={title} autoFocus
                        onChange={(e) => setTitle(e.target.value)} />
@@ -83,10 +88,10 @@ function NewQuiz() {
         {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
         <div className="row">
           <button className="btn btn-primary" type="submit" disabled={busy || !title.trim()}>
-            {busy ? say("Creating…") : say("Create and add questions")}
+            {busy ? say("Creating…") : say(story ? "Create and write the first page" : "Create and add questions")}
           </button>
-          <Link className="btn btn-light" href="/teacher/quiz/import">{say("Import a PowerPoint deck")}</Link>
-          <Link className="btn btn-light" href="/teacher/quiz/import-sheet">{say("Import from a spreadsheet")}</Link>
+          {!story && <Link className="btn btn-light" href="/teacher/quiz/import">{say("Import a PowerPoint deck")}</Link>}
+          {!story && <Link className="btn btn-light" href="/teacher/quiz/import-sheet">{say("Import from a spreadsheet")}</Link>}
         </div>
       </form>
     </div>
