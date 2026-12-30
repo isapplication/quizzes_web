@@ -4660,7 +4660,6 @@ export const words: Record<keyof typeof french, string> = {
   "Flat view shows one grid for each layer. It is the whole game, on any device, with a keyboard or a screen reader.": "平面视图为每一层显示一个网格。它就是完整的游戏，适用于任何设备，可用键盘或屏幕阅读器。",
   "Teams are told apart by a shape and a letter as well as a colour. Hints mark the pegs that finish a line, and you can switch them on or off.": "各队除了颜色，还用形状和字母区分。提示会标出能连成线的立柱，你可以打开或关闭。",
   "No student gets a place. Lines and beads are not a mark and never reach the gradebook. Nothing is left to chance and nothing is bought, so it needs no consent.": "学生没有名次。连线和珠子不是分数，绝不会进入成绩册。没有任何运气成分，也不需要购买，所以无需同意。",
-  "Best for grades 3 to 12, and for Math above all: rows, layers and slanted lines are geometry the class can see.": "最适合 3 至 12 年级，尤其是数学：行、层和斜线都是全班看得见的几何。",
   "Your screen shows the Game PIN, the teams filling up and how big the cube will be. Move a student to another team if you need to, then press Start game.": "你的屏幕显示游戏 PIN 码、各队的加入情况和立方体的大小。需要时可以把学生调到另一队，然后点击“开始游戏”。",
   "Answers earn beads": "答题得珠子",
   "Your screen shows the cube, each team's lines and the clock.": "你的屏幕显示立方体、各队的连线和计时。",

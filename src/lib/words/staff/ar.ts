@@ -4660,7 +4660,6 @@ export const words: Record<keyof typeof french, string> = {
   "Flat view shows one grid for each layer. It is the whole game, on any device, with a keyboard or a screen reader.": "يعرض العرض المسطّح شبكة لكل طبقة. إنه اللعبة كاملة، على أي جهاز، بلوحة المفاتيح أو بقارئ الشاشة.",
   "Teams are told apart by a shape and a letter as well as a colour. Hints mark the pegs that finish a line, and you can switch them on or off.": "تتميز الفرق بشكل وحرف إضافةً إلى اللون. تُعلِّم التلميحات الأعمدة التي تُكمل خطًا، ويمكنك تشغيلها أو إيقافها.",
   "No student gets a place. Lines and beads are not a mark and never reach the gradebook. Nothing is left to chance and nothing is bought, so it needs no consent.": "لا مركز لأي طالب. الخطوط والخرز ليست درجة ولا تصل أبدًا إلى سجل الدرجات. لا شيء متروك للحظ ولا شيء يُشترى، لذا لا حاجة إلى موافقة.",
-  "Best for grades 3 to 12, and for Math above all: rows, layers and slanted lines are geometry the class can see.": "الأنسب للصفوف من 3 إلى 12، وللرياضيات خصوصًا: الصفوف والطبقات والخطوط المائلة هندسة يراها الصف.",
   "Your screen shows the Game PIN, the teams filling up and how big the cube will be. Move a student to another team if you need to, then press Start game.": "تعرض شاشتك رمز اللعبة والفرق وهي تمتلئ وحجم المكعب. انقل طالبًا إلى فريق آخر إن لزم، ثم اضغط ابدأ اللعبة.",
   "Answers earn beads": "الإجابات تكسب خرزًا",
   "Your screen shows the cube, each team's lines and the clock.": "تعرض شاشتك المكعب وخطوط كل فريق والوقت.",

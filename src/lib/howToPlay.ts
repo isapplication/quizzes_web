@@ -728,7 +728,6 @@ export const CUBE_LINES_HELP = {
     "Flat view shows one grid for each layer. It is the whole game, on any device, with a keyboard or a screen reader.",
     "Teams are told apart by a shape and a letter as well as a colour. Hints mark the pegs that finish a line, and you can switch them on or off.",
     "No student gets a place. Lines and beads are not a mark and never reach the gradebook. Nothing is left to chance and nothing is bought, so it needs no consent.",
-    "Best for grades 3 to 12, and for Math above all: rows, layers and slanted lines are geometry the class can see.",
   ],
 };
 
