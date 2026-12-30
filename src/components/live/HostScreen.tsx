@@ -19,7 +19,7 @@ import { Buddy, Confetti } from "@/components/live/LookArt";
 import { FairGameNotices, type HeldGuest } from "@/components/live/FairGameNotices";
 import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/components/live/GameBits";
 import { finishLabel, lookBand, lookWords, type Band } from "@/lib/gameLook";
-import { useGameSkin } from "@/lib/gameSkin";
+import { gameBackground, useGameSkin } from "@/lib/gameSkin";
 import { readHideNames, shownName, writeHideNames } from "@/lib/hideNames";
 import { readQuietMode, writeQuietMode } from "@/lib/quietMode";
 import { useGameSound, useLobbyMusic } from "@/lib/gameSound";
@@ -106,6 +106,8 @@ interface Hosted {
   lookGrade: number | null;
   /** Players must tap the pattern on this screen to join with the PIN. */
   roomCheck?: boolean;
+  /** The picture of the quiz's own theme, when this game is shown in it. */
+  quizBackgroundUrl?: string | null;
 }
 
 interface Player {
@@ -841,7 +843,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     && closed !== null && question !== null && reasonRead !== closed.index && stopsOnReason(closed);
 
   return (
-    <GameLook grade={look} kind="host" background={shown.backgroundUrl} skin={skin} quiet={quiet}>
+    <GameLook grade={look} kind="host" background={gameBackground(skin, shown.backgroundUrl, game?.quizBackgroundUrl)} skin={skin} quiet={quiet}>
       <header className="gl-bar">
         <OwnerBrandMark brand={shown} />
         <span className="gl-spacer" />

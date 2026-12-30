@@ -4864,4 +4864,10 @@ export const words: Record<keyof typeof french, string> = {
   "The glow must be a colour like #1A73E8.": "光晕必须是像 #1A73E8 这样的颜色。",
   "Your school keeps one look for every game, so a quiz can't have its own theme. A school admin can change this in Brand settings.": "你的学校为所有游戏保持同一外观，因此测验不能有自己的主题。学校管理员可以在品牌设置中更改。",
   "Quiz themes aren't switched on yet.": "测验主题尚未启用。",
+  "This quiz's own theme": "此测验自己的主题",
+  "Quiz themes": "测验主题",
+  "Teachers may give a quiz its own colours and picture": "教师可以为测验设置自己的颜色和图片",
+  "In a game, a quiz's theme takes the place of your game background. Your logo, your name and the answer colours always stay. Off, every game keeps your school's look, and saved themes are kept.": "在游戏中，测验的主题会取代你的游戏背景。你的标志、名称和答案颜色始终保留。关闭后，所有游戏保持学校外观，已保存的主题会保留。",
+  "IS Quiz could not load this setting. Please try again.": "IS Quiz 无法加载此设置。请重试。",
+  "A quiz theme that uses it keeps only its colours.": "使用此图片的测验主题只保留颜色。",
 };

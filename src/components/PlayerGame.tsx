@@ -27,7 +27,7 @@ import { LastSecondsTicks, PlayerBadge, SoundToggle, TalkCountdown } from "@/com
 import { PlayerQuestions, type QaAck } from "@/components/live/ClassQuestions";
 import { type PlayerQa, playerQaOf } from "@/lib/classQuestions";
 import { lookBand, lookWords } from "@/lib/gameLook";
-import { useGameSkin } from "@/lib/gameSkin";
+import { gameBackground, useGameSkin } from "@/lib/gameSkin";
 import { type GameSoundName, useGameSound } from "@/lib/gameSound";
 import { connectLive, LiveConnection, LiveMessage, LiveStatus } from "@/lib/live";
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
@@ -1386,7 +1386,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const pointsText = (n: number) => holding ?? say("{n} points", { n: n.toLocaleString() });
 
   return (
-    <GameLook grade={lookGrade} kind={compact ? "compact" : "player"} background={brand?.backgroundUrl} skin={skin}>
+    <GameLook grade={lookGrade} kind={compact ? "compact" : "player"} background={gameBackground(skin, brand?.backgroundUrl)} skin={skin}>
       <header className="gl-bar">
         {compact ? <span className="brand">{shownName}</span> : <OwnerBrandMark brand={brand} />}
         <span className="gl-spacer" />

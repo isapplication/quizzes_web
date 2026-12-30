@@ -94,6 +94,7 @@ function PictureCard({ picture: p, showOwner, onRemoved }: {
   onRemoved: () => void;
 }) {
   const say = useSay();
+  const me = useMe();
   const id = useId();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -138,7 +139,7 @@ function PictureCard({ picture: p, showOwner, onRemoved }: {
         {asking ? (
           <div className="picture-confirm" role="group" aria-labelledby={id + "-ask"} aria-describedby={id + "-warn"}>
             <p id={id + "-ask"} className="picture-confirm-ask">{say("Remove this picture for good?")}</p>
-            <p id={id + "-warn"} className="hint">{say.known(removalWarning(p))}</p>
+            <p id={id + "-warn"} className="hint">{say.known(removalWarning(p, me.quizThemes))}</p>
             <div className="row" style={{ gap: 6 }}>
               <button type="button" className="btn btn-danger" disabled={busy} onClick={confirmRemove}>
                 {busy ? say("Removing…") : say("Remove picture")}

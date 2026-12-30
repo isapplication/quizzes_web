@@ -26,6 +26,7 @@ describe("the confirm step's words", () => {
     expect(removalWarning({ quizzes: 7, quizTitles: ["A", "B", "C", "D", "E"] }))
       .toContain("“A”, “B”, “C” and 4 other quizzes");
     expect(removalWarning({ quizzes: 4, quizTitles: ["A", "B", "C"] })).toContain("and 1 other quiz ");
+    expect(removalWarning({ quizzes: 1, quizTitles: ["A"] }, true)).toContain("instead. A quiz theme that uses it keeps only its colours. Phones");
     const unused = removalWarning({ quizzes: 0, quizTitles: [] });
     expect(unused).toContain("No quiz uses it now.");
     expect(unused).toContain("48 hours");

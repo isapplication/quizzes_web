@@ -4862,4 +4862,10 @@ export const words = {
   "The glow must be a colour like #1A73E8.": "La lueur doit être une couleur comme #1A73E8.",
   "Your school keeps one look for every game, so a quiz can't have its own theme. A school admin can change this in Brand settings.": "Votre école garde la même apparence pour tous les jeux : un quiz ne peut pas avoir son propre thème. Un administrateur peut changer cela dans Réglages de la marque.",
   "Quiz themes aren't switched on yet.": "Les thèmes de quiz ne sont pas encore activés.",
+  "This quiz's own theme": "Le thème de ce quiz",
+  "Quiz themes": "Thèmes de quiz",
+  "Teachers may give a quiz its own colours and picture": "Les enseignants peuvent donner à un quiz ses propres couleurs et son image",
+  "In a game, a quiz's theme takes the place of your game background. Your logo, your name and the answer colours always stay. Off, every game keeps your school's look, and saved themes are kept.": "Dans un jeu, le thème du quiz remplace votre arrière-plan de jeu. Votre logo, votre nom et les couleurs des réponses restent toujours. Désactivé, chaque jeu garde l'apparence de votre école et les thèmes enregistrés sont conservés.",
+  "IS Quiz could not load this setting. Please try again.": "IS Quiz n'a pas pu charger ce réglage. Veuillez réessayer.",
+  "A quiz theme that uses it keeps only its colours.": "Un thème de quiz qui l'utilise ne garde que ses couleurs.",
 };

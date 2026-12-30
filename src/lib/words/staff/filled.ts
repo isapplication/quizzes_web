@@ -39,6 +39,7 @@ export const FILLED: string[] = [
   "Each gap accepts up to {blankAccepted} answers of {blank} characters or fewer.",
   "\"{name}\" is already in the list above. Tick it there instead.",
   "Questions in {quizzes} will show “{a}” and its description instead.",
+  "This picture is {n} pixels wide. A class screen needs at least {m}. Choose a larger one.",
   "Describe {name} in a few words, for people who can't see it.",
   "Shorten each accepted answer to {accept} characters or fewer.",
   "\"{name}\" is already one of your own courses in this grade.",

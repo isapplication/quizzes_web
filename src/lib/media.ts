@@ -110,11 +110,12 @@ export function removePicture(mediaId: string): Promise<void> {
   return api<void>("/api/v1/media/" + encodeURIComponent(mediaId), { method: "DELETE" });
 }
 
-/** What removing a picture changes, in the words the confirm step shows. */
-export function removalWarning(p: Pick<TeacherPicture, "quizzes" | "quizTitles">): string {
+/** What removing a picture changes, in the words the confirm step shows. {@code quizThemes}: it may be behind a quiz's theme too. */
+export function removalWarning(p: Pick<TeacherPicture, "quizzes" | "quizTitles">, quizThemes = false): string {
   const where = p.quizzes === 0
     ? "No quiz uses it now."
-    : "Questions in " + quizList(p.quizzes, p.quizTitles) + " will show \u201c" + PICTURE_REMOVED + "\u201d and its description instead.";
+    : "Questions in " + quizList(p.quizzes, p.quizTitles) + " will show \u201c" + PICTURE_REMOVED + "\u201d and its description instead."
+      + (quizThemes ? " A quiz theme that uses it keeps only its colours." : "");
   return where + " Phones and browsers that already opened it may still show it for up to 48 hours, until their"
     + " links expire. This can't be undone.";
 }
