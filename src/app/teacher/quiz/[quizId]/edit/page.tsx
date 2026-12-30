@@ -28,6 +28,7 @@ import { QuestionGuide } from "@/components/QuestionHelp";
 import { QuestionPicker } from "@/components/QuestionPicker";
 import { type PickerItem, withPicked } from "@/lib/questionPicker";
 import { courseAddress, keptCourse } from "@/lib/courseBuilder";
+import { QuizThemeCard } from "@/components/QuizThemeCard";
 import { StorySwitch } from "@/components/StorySwitch";
 import { QuizVersionHistory } from "@/components/QuizVersionHistory";
 import { GRADES } from "@/lib/school";
@@ -337,6 +338,7 @@ function Editor() {
       {me.stories && (hasSlides || isStory) && (
         <StorySwitch quizId={quizId} on={isStory} onChanged={(kind) => setQuiz((cur) => (cur ? { ...cur, kind } : cur))} />
       )}
+      {me.quizThemes && <QuizThemeCard quizId={quizId} title={quiz.title} grade={quiz.grade} story={isStory} />}
       {history && (
         <QuizVersionHistory quizId={quizId} onClose={() => setHistory(false)} onRestored={reload} />
       )}

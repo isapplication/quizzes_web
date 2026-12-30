@@ -14,6 +14,15 @@ export const SKINS = [
 
 export type Skin = (typeof SKINS)[number]["value"];
 
+/** A quiz's own theme, used as a skin: the colour of the wall and of the glow on it, each {@code #rrggbb}. */
+export interface QuizColours {
+  wall: string;
+  glow: string;
+}
+
+/** What a live game screen is coloured with, besides its grade's look. */
+export type GameSkin = Skin | QuizColours;
+
 /** A skin the app knows, else null (anything else is drawn in the look's own colours). */
 export function parseSkin(value: unknown): Skin | null {
   return SKINS.find((s) => s.value === value)?.value ?? null;

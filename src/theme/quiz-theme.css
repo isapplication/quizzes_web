@@ -1,0 +1,46 @@
+/*
+ * A quiz's own theme, in the quiz editor (QuizThemeCard.tsx): the colours beside a class screen and a phone drawn in them.
+ * On a phone and a tablet the preview comes first; on a laptop it stands on the right.
+ */
+.quiz-theme-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.quiz-theme-row > :first-child { flex: 1 1 240px; min-inline-size: 0; }
+.quiz-theme-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.quiz-theme-actions .btn { min-block-size: 44px; }
+
+.quiz-theme-swatches { display: inline-flex; gap: 4px; vertical-align: middle; margin-inline-end: 8px; }
+.quiz-theme-swatches > i { inline-size: 24px; block-size: 24px; border-radius: 50%; border: 1px solid var(--border-strong, var(--border)); }
+
+.quiz-theme { display: grid; gap: 20px; }
+.quiz-theme-choices { display: grid; gap: 16px; align-content: start; order: 1; min-inline-size: 0; }
+.quiz-theme-choices .colour-input :is(input[type="color"], input[type="text"]) { min-block-size: 44px; }
+@media (min-width: 1000px) {
+  .quiz-theme { grid-template-columns: minmax(280px, 1fr) minmax(0, 1.4fr); }
+  .quiz-theme-choices { order: 0; }
+}
+
+.quiz-theme-picture { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.quiz-theme-picture img { inline-size: 128px; aspect-ratio: 16 / 9; block-size: auto; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+/* The real game screens, small: their own sizes follow the window, so they are set again here. */
+.quiz-theme-preview { display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(72px, 0.9fr); gap: 12px; align-items: end; margin: 0; }
+.quiz-theme-preview figure { margin: 0; display: grid; gap: 6px; min-inline-size: 0; }
+.quiz-theme-preview figcaption { font-size: 0.875rem; color: var(--muted); }
+.quiz-theme-screen { container-type: inline-size; overflow: hidden; border-radius: 10px; border: 1px solid var(--border); aspect-ratio: 16 / 9; }
+.quiz-theme-screen.is-phone { aspect-ratio: 9 / 17; }
+.quiz-theme-screen .gl { block-size: 100%; min-block-size: 0; font-size: 3.4cqi; padding: 3.5cqi; gap: 3cqi; justify-content: space-between; }
+.quiz-theme-screen .is-phone-look { font-size: 9cqi; padding: 8cqi; }
+.quiz-theme-screen .gl-title { font-size: 1.7em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-block: 0.1em; }
+.quiz-theme-screen .gl-card { padding: 0.8em 1em; text-align: center; font-weight: 700; }
+.quiz-theme-screen .gl-tiles { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; padding: 0; font-size: inherit; grid-auto-rows: auto; }
+.quiz-theme-screen .gl-tile { min-block-size: 2.6em; justify-content: center; padding: 0.4em; }
+
+/* Another quiz's theme, to use again. */
+.quiz-theme-reuse { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); max-block-size: 320px; overflow-y: auto; }
+.quiz-theme-reuse .btn { inline-size: 100%; min-block-size: 48px; justify-content: flex-start; text-align: start; overflow-wrap: anywhere; }
+
+.quiz-theme-shape { min-block-size: 44px; border-radius: 10px; background: var(--border); opacity: 0.6; }
+
+@media (forced-colors: active) {
+  /* The colours themselves are the point of a swatch and a preview. */
+  .quiz-theme-swatches > i, .quiz-theme-screen { forced-color-adjust: none; }
+}

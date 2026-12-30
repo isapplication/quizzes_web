@@ -75,6 +75,8 @@ export interface Me {
   stories?: boolean;
   /** This teacher makes courses in the course builder instead of the older form. */
   courseBuilder?: boolean;
+  /** This teacher may give a quiz its own theme; false also on an older server. */
+  quizThemes?: boolean;
   /** The grades this person said they teach, from the workspace's grades; empty until they have chosen. */
   teachGrades: number[];
 }

@@ -17,6 +17,9 @@ html[data-dressed] {
 /* .gl carries the same attribute, so a teacher's skin (its --lk-hue) mixes a wall of its own. */
 [data-site-theme] { --lk-hue: var(--pc); }
 .gl[data-skin][data-site-theme] { --lk-hue: var(--g1); }
+/* A quiz's own theme names the colour of its wall (--g2), so that is the one a light theme tints its wall with; the sketch pad's sheet too, or only its dots would show it. */
+.gl[data-skin="QUIZ"][data-site-theme] { --lk-hue: var(--g2); }
+.gl[data-skin="QUIZ"][data-site-theme="sketch"] { --lk-sheet: color-mix(in oklab, var(--lk-hue) 16%, var(--j-light)); }
 [data-site-theme="paper"] { --lk-wall: color-mix(in oklab, var(--lk-hue) 24%, var(--j-light)); }
 [data-site-theme="blocks"] { --lk-wall: color-mix(in oklab, var(--j-act), var(--j-dark) 8%); }
 [data-site-theme="glass"] { --lk-wall: linear-gradient(120deg, color-mix(in oklab, var(--lk-hue) 26%, var(--j-light)), color-mix(in oklab, var(--lk-hue) 13%, var(--j-light)) 60%, color-mix(in oklab, var(--a4) 13%, var(--j-light))); }
