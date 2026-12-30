@@ -18,6 +18,7 @@ export function TownVoteCard({ code, vote, teaches, season, onSaved }: {
   const nobodyVoted = vote.votes !== null && vote.votes.every((n) => n === 0);
 
   async function save(request: () => Promise<Scene>, newsOf: (scene: Scene) => string, failed: string) {
+    if (saving) return;
     setSaving(true);
     setError(null);
     try {
@@ -56,7 +57,7 @@ export function TownVoteCard({ code, vote, teaches, season, onSaved }: {
               <li key={choice}><ExtraPicture extra={choice} season={season} /><b>{say(EXTRA_NAMES[choice])}</b><span>{say("Votes: {n}", { n: vote.votes?.[i] ?? 0 })}</span></li>
             ))}
           </ul>
-          <button type="button" className="btn btn-primary" disabled={saving || nobodyVoted} onClick={() => void closeVote()}>{say("Close the vote and build the winner")}</button>
+          <button type="button" className="btn btn-primary" disabled={nobodyVoted} aria-disabled={saving} onClick={() => void closeVote()}>{say("Close the vote and build the winner")}</button>
           <p className="muted">{say(nobodyVoted ? "Nobody has voted yet. Your students vote on this page." : "If two are equal, the first one shown is built. You can't see who voted for what.")}</p>
         </>
       ) : (
@@ -70,7 +71,7 @@ export function TownVoteCard({ code, vote, teaches, season, onSaved }: {
               </label>
             ))}
           </fieldset>
-          <button type="submit" className="btn btn-primary" disabled={saving}>{say(vote.mine ? "Change my vote" : "Send my vote")}</button>
+          <button type="submit" className="btn btn-primary" aria-disabled={saving}>{say(vote.mine ? "Change my vote" : "Send my vote")}</button>
           <p className="muted">
             {vote.mine && say("You voted for: {thing}.", { thing: say(EXTRA_NAMES[vote.mine]) }) + " "}
             {say("Nobody sees who voted for what. You can change your vote until your teacher closes it.")}

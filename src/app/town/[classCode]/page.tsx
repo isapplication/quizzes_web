@@ -48,7 +48,7 @@ function ClassTownPage() {
   if (!scene?.town) {
     return <EmptyState title={say("There is no town here")}>{say("This class may have another picture, or its town may be switched off.")}</EmptyState>;
   }
-  return <ClassTown code={code} name={scene.name} real={scene.town} teaches={teaches} onSaved={setScene} />;
+  return <ClassTown key={code} code={code} name={scene.name} real={scene.town} teaches={teaches} onSaved={setScene} />;
 }
 
 function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name: string; real: Town; teaches: boolean; onSaved: (scene: Scene) => void }) {
@@ -57,7 +57,7 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
   const town = pretend ?? real;
   const [chosen, setChosen] = useState<string>(() => nextToGrow(real).area);
   const [grew, setGrew] = useState<string | undefined>();
-  const [news, setNews] = useState("");
+  const [news, setNews] = useState({ text: "", count: 0 });
   const detailTitle = useRef<HTMLHeadingElement>(null);
   const season = townSeason(town, new Date());
   const style = townStyle(town.grade);
@@ -65,17 +65,26 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
   const plot = PLOTS.find((p) => p.area === chosen)!;
   const building = town.buildings.find((b) => b.area === chosen)!;
 
+  /** For a screen reader. Each piece of news is a new element, so the same words twice ("Saved.") are read out twice. */
+  const announce = (text: string) => setNews((last) => ({ text, count: last.count + 1 }));
+
   function pick(area: string) {
     const picked = PLOTS.find((p) => p.area === area)!;
     setChosen(area);
     setGrew(undefined);
-    setNews(say(picked.name) + ". " + growLine(town.buildings.find((b) => b.area === area)!, town, say));
+    announce(say(picked.name) + ". " + growLine(town.buildings.find((b) => b.area === area)!, town, say));
   }
 
   function saved(scene: Scene, whatHappened: string) {
     onSaved(scene);
     setGrew(undefined);
-    setNews(whatHappened);
+    announce(whatHappened);
+  }
+
+  /** A closed vote takes its card and the pressed button away, so the reader goes on at the building above it. */
+  function voteSaved(scene: Scene, whatHappened: string) {
+    saved(scene, whatHappened);
+    if (scene.town?.vote?.round !== real.vote?.round) detailTitle.current?.focus();
   }
 
   /** From the list: on a narrow page the building's card is far above, so take the reader to it. */
@@ -90,7 +99,7 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
     const next = after.buildings.find((b) => b.area === chosen)!;
     setPretend(after);
     setGrew(next.stage > building.stage || style === "little" ? chosen : undefined);
-    setNews(next.stage > building.stage ? say("{building} grew: {stage}.", { building: say(plot.name), stage: say(STAGE_NAMES[next.stage]) }) : growLine(next, after, say));
+    announce(next.stage > building.stage ? say("{building} grew: {stage}.", { building: say(plot.name), stage: say(STAGE_NAMES[next.stage]) }) : growLine(next, after, say));
   }
 
   const picture = <TownPicture town={town} season={season} marks={marks} onPick={pick} />;
@@ -99,7 +108,7 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
       <PageHeader crumbs={[teaches ? { href: "/teacher/reports", label: "Reports" } : { href: "/home", label: "Home" }]}
                   title={style === "little" ? say("Our town") : BRAND.town + ": " + name} description={say(introOf(town))}
                   action={style === "little" ? <HearIt text={[say("Our town"), say(introOf(town)), townLine(town, say)].join(". ")} /> : undefined} />
-      <p className="sr-only" role="status">{news}</p>
+      <p className="sr-only" role="status"><span key={news.count}>{news.text}</span></p>
       {pretend && (
         <div className="alert alert-warning row" style={{ justifyContent: "space-between" }}>
           <span>{say("This is a pretend town. Nothing is saved.")}</span>
@@ -124,7 +133,7 @@ function ClassTown({ code, name, real, teaches, onSaved }: { code: string; name:
           </section>
           {real.vote && !pretend && (
             <TownVoteCard key={real.vote.round} code={code} vote={real.vote} teaches={teaches} season={season}
-                          onSaved={saved} />
+                          onSaved={voteSaved} />
           )}
           {teaches && !pretend && <TownSettingsCard code={code} town={real} onSaved={saved} />}
         </div>

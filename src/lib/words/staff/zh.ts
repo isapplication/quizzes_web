@@ -4315,4 +4315,5 @@ export const words: Record<keyof typeof french, string> = {
   "The new town has started.": "新的小镇已经开始。",
   "For a new year or a new class, start again from empty plots.": "新学年或新班级可以从空地重新开始。",
   "Quiz could not save the town settings.": "Quiz 无法保存小镇设置。",
+  "Library": "题库",
 };

@@ -1,8 +1,9 @@
 /** IStopia, the class town: the names and words of its buildings. The Quiz API counts the answers; nothing here is a score. */
 import { english, type Phrase, type Say } from "./say";
 
-/** {@code perStudent}: questions the class has answered in this subject, for each student. */
-export interface TownBuilding { area: string; perStudent: number; stage: number }
+/** {@code perStudent}: the most questions the class has reached in this subject, for each student; it sets the stage and never
+ *  goes back. {@code now}: the count its next stage is measured from, which is lower after students join. */
+export interface TownBuilding { area: string; perStudent: number; now: number; stage: number }
 /** {@code stageFrom}: the questions for each student at which a building reaches each stage. */
 export interface Town {
   grade: number | null; stageFrom: number[]; buildings: TownBuilding[];
@@ -22,7 +23,7 @@ export interface TownVote { round: number; choices: TownExtra[]; mine: TownExtra
 export const EXTRA_NAMES = {
   FOUNTAIN: "Fountain", BANDSTAND: "Bandstand", STORY_TREE: "Story tree",
   FLOWER_BEDS: "Flower beds", PICNIC_TABLE: "Picnic table", BIRD_HOUSE: "Bird house",
-  SLIDE: "Slide", SWINGS: "Swings", SANDPIT: "Sandpit",
+  SLIDE: "Playground slide", SWINGS: "Swings", SANDPIT: "Sandpit",
   ICE_CREAM_CART: "Ice cream cart", LEMONADE_STAND: "Lemonade stand", BOOK_SWAP_BOX: "Book swap box",
   STATUE: "Star statue", SUNDIAL: "Sundial", BIG_KITE: "Big kite",
 } as const satisfies Record<string, Phrase>;
@@ -36,7 +37,7 @@ export const SHINING = 4;
 export const PLOTS = [
   { area: "Science", name: "Observatory", drawing: "observatory", column: 0, row: 0 },
   { area: "Math", name: "Clock tower", drawing: "clockTower", column: 1, row: 0 },
-  { area: "ELA", name: "Library", drawing: "library", column: 2, row: 0 },
+  { area: "ELA", name: "Town library", drawing: "library", column: 2, row: 0 },
   { area: "Computer Science & AI", name: "Signal lab", drawing: "signalLab", column: 3, row: 0 },
   { area: "Arts", name: "Theatre", drawing: "theatre", column: 0, row: 1 },
   { area: "Other", name: "Town hall", drawing: "townHall", column: 2, row: 1 },
@@ -63,7 +64,7 @@ export function stageAt(perStudent: number, stageFrom: number[]): number {
 /** How far a building is towards its next stage, 0 to 1; 1 once it is shining. */
 export function progressOf(b: TownBuilding, stageFrom: number[]): number {
   if (b.stage >= SHINING) return 1;
-  return (b.perStudent - stageFrom[b.stage]) / (stageFrom[b.stage + 1] - stageFrom[b.stage]);
+  return Math.max(0, (b.now - stageFrom[b.stage]) / (stageFrom[b.stage + 1] - stageFrom[b.stage]));
 }
 
 /** The building closest to growing, for the page to open on: it is what the class can do something about. */
@@ -76,8 +77,9 @@ export function nextToGrow(town: Town): TownBuilding {
 export function pretendPlayed(town: Town, area: string, questions: number): Town {
   return { ...town, buildings: town.buildings.map((b) => {
     if (b.area !== area) return b;
-    const perStudent = b.perStudent + questions;
-    return { ...b, perStudent, stage: Math.max(b.stage, stageAt(perStudent, town.stageFrom)) };
+    const now = b.now + questions;
+    const perStudent = Math.max(b.perStudent, now);
+    return { ...b, perStudent, now, stage: Math.max(b.stage, stageAt(perStudent, town.stageFrom)) };
   }) };
 }
 
@@ -85,15 +87,21 @@ export const builtCount = (town: Town) => town.buildings.filter((b) => b.stage >
 
 export function townLine(town: Town, say: Say = english): string {
   const built = builtCount(town);
-  if (townStyle(town.grade) === "little") return say("Buildings we have built: {n}.", { n: built });
+  if (townStyle(town.grade) === "little") return say(littleTownLine(town, built));
   return say("{n} of {m} buildings are built.", { n: built, m: town.buildings.length });
+}
+
+/** For children who do not read numbers yet. */
+function littleTownLine(town: Town, built: number): Phrase {
+  if (built === town.buildings.length) return "Our whole town is built!";
+  return town.buildings.some((b) => b.stage > 0) ? "Our town is growing!" : "Let's build our town!";
 }
 
 /** What makes a building grow next. */
 export function growLine(b: TownBuilding, town: Town, say: Say = english): string {
   if (b.stage >= SHINING) return say("Finished and shining! It can't grow any more.");
   if (townStyle(town.grade) === "little") return say("Play {subject} to give it more colour.", { subject: say(b.area as Phrase) });
-  const left = Math.max(1, Math.ceil(town.stageFrom[b.stage + 1] - b.perStudent));
+  const left = Math.max(1, Math.ceil(town.stageFrom[b.stage + 1] - b.now));
   return say(left === 1 ? "{n} more question for each student and it reaches “{stage}”." : "{n} more questions for each student and it reaches “{stage}”.",
     { n: left, stage: say(STAGE_NAMES[b.stage + 1]) });
 }

@@ -125,9 +125,10 @@ function TownSummary({ code, name, town }: { code: string; name: string; town: T
  * Gap 41: a world the whole class grows together. It grows with the questions the class answers, shared out per student, and only
  * ever grows. No student is named. A teacher shows one class; a student sees each of their own.
  */
-/** {@code singular}/{@code plural}: Part run P23 phase 2, this card's title translated for the student's chosen language. */
-export function ClassWorldCard({ classCode, singular = "Class world", plural = "Class worlds" }: {
-  classCode?: string; singular?: string; plural?: string;
+/** {@code singular}/{@code plural}: Part run P23 phase 2, this card's title translated for the student's chosen language.
+ *  {@code townOnly}: show nothing while IStopia is switched off. */
+export function ClassWorldCard({ classCode, singular = "Class world", plural = "Class worlds", townOnly }: {
+  classCode?: string; townOnly?: boolean; singular?: string; plural?: string;
 }) {
   const say = useSay();
   const id = useId();
@@ -154,6 +155,7 @@ export function ClassWorldCard({ classCode, singular = "Class world", plural = "
 
   if (error) return <div className="alert alert-danger" role="alert">{say.known(error)}</div>;
   if (!scenes || scenes.length === 0) return null;
+  if (townOnly && !scenes.some((s) => s.townsOn)) return null;
   const title = scenes.every((s) => s.town) ? BRAND.town : say.known(scenes.length === 1 ? singular : plural);
   return (
     <section className="card stack" aria-labelledby={id}>

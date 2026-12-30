@@ -4313,4 +4313,5 @@ export const words = {
   "The new town has started.": "La nouvelle ville a commencé.",
   "For a new year or a new class, start again from empty plots.": "Pour une nouvelle année ou une nouvelle classe, recommencez avec des terrains vides.",
   "Quiz could not save the town settings.": "Quiz n'a pas pu enregistrer les réglages de la ville.",
+  "Library": "Bibliothèque",
 };

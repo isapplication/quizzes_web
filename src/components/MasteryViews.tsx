@@ -71,7 +71,7 @@ export function ClassMasteryPanel({ classCode, from, to }: { classCode: string; 
     return (
       <div className="stack">
       <EmptyState title={say("No standards in these results yet")}>{say("Mastery follows the standard codes on questions. Add a standard code to your questions in the quiz editor (quizzes from the library already carry theirs), play them with this class, and each student's level appears here.")}</EmptyState>
-      <ClassWorldCard classCode={classCode} />
+      <ClassWorldCard classCode={classCode} townOnly />
       </div>
     );
   }

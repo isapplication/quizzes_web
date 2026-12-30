@@ -8,7 +8,7 @@ import { words as STUDENT } from "@/lib/words/fr";
 const STAGE_FROM = [0, 3, 15, 40, 80];
 const town = (grade: number | null, perStudent: Record<string, number> = {}): Town => ({
   grade, stageFrom: STAGE_FROM, placed: [], vote: null, settings: { shown: true, votes: true, place: true, seasons: true },
-  buildings: PLOTS.map(({ area }) => ({ area, perStudent: perStudent[area] ?? 0, stage: stageAt(perStudent[area] ?? 0, STAGE_FROM) })),
+  buildings: PLOTS.map(({ area }) => ({ area, perStudent: perStudent[area] ?? 0, now: perStudent[area] ?? 0, stage: stageAt(perStudent[area] ?? 0, STAGE_FROM) })),
 });
 const building = (t: Town, area: string) => t.buildings.find((b) => b.area === area)!;
 
@@ -25,6 +25,16 @@ describe("IStopia, the class town", () => {
     const one = town(1, { Science: 14.5 });
     expect(growLine(building(one, "Science"), one)).toBe("Play Science to give it more colour.");
     expect(townLine(seven)).toBe("1 of 11 buildings are built.");
+    const allBuilt = town(1, Object.fromEntries(PLOTS.map((p) => [p.area, 40])));
+    expect([town(1), one, allBuilt].map((t) => townLine(t))).toEqual(["Let's build our town!", "Our town is growing!", "Our whole town is built!"]);
+  });
+
+  it("measures the next stage from the count now, after students have joined", () => {
+    const t = town(7);
+    const math = { area: "Math", perStudent: 41, now: 25, stage: 3 };
+    expect(growLine(math, t)).toBe("55 more questions for each student and it reaches “Shining”.");
+    expect(progressOf(math, STAGE_FROM)).toBe(0);
+    expect(building(pretendPlayed({ ...t, buildings: [math] }, "Math", 10), "Math")).toEqual({ area: "Math", perStudent: 41, now: 35, stage: 3 });
   });
 
   it("measures progress between one stage and the next", () => {
@@ -42,8 +52,8 @@ describe("IStopia, the class town", () => {
   it("pretends without touching the real town, and never takes a stage away", () => {
     const real = town(7, { Math: 9 });
     const after = pretendPlayed(real, "Math", 10);
-    expect(building(after, "Math")).toEqual({ area: "Math", perStudent: 19, stage: 2 });
-    expect(building(real, "Math")).toEqual({ area: "Math", perStudent: 9, stage: 1 });
+    expect(building(after, "Math")).toEqual({ area: "Math", perStudent: 19, now: 19, stage: 2 });
+    expect(building(real, "Math")).toEqual({ area: "Math", perStudent: 9, now: 9, stage: 1 });
   });
 
   it("follows the calendar", () => {
@@ -72,6 +82,12 @@ describe("IStopia, the class town", () => {
     const placed: TownExtra[] = ["BANDSTAND", "BIRD_HOUSE", "SWINGS", "BOOK_SWAP_BOX", "SUNDIAL"];
     const sizes = [0, 1, 2, 3, 4, 5].map((n) => mapMarkup({ ...town(5), placed: placed.slice(0, n) }));
     expect(new Set(sizes).size).toBe(6);
+  });
+
+  it("has its own words for the playground slide and the library building", () => {
+    const fr = sayIn("fr");
+    expect([fr("Playground slide"), fr("Slide")]).toEqual(["Toboggan", "Diapositive"]);
+    expect(PLOTS.find((p) => p.area === "ELA")!.name).toBe("Town library");
   });
 
   it("tells only the classes that vote about the vote", () => {

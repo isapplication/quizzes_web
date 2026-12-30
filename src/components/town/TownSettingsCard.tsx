@@ -8,7 +8,10 @@ import { hasVotes, type Town, type TownSettings, townStyle } from "@/lib/classTo
 import type { Scene } from "@/lib/classWorld";
 import { useSay } from "@/lib/say";
 
-/** The teacher's switches for a class's town, each saved as it is changed, and starting the town again. */
+/**
+ * The teacher's switches for a class's town, each saved by itself as it is changed, and starting the town again. While one is
+ * saved the others stay focusable and wait, so a keyboard user keeps their place.
+ */
 export function TownSettingsCard({ code, town, onSaved }: { code: string; town: Town; onSaved: (scene: Scene, news: string) => void }) {
   const say = useSay();
   const [confirm, confirmDialog] = useConfirm();
@@ -23,6 +26,7 @@ export function TownSettingsCard({ code, town, onSaved }: { code: string; town: 
   ];
 
   async function save(request: () => Promise<Scene>, news: string) {
+    if (saving) return;
     setSaving(true);
     setError(null);
     try {
@@ -48,14 +52,14 @@ export function TownSettingsCard({ code, town, onSaved }: { code: string; town: 
       <div className="town-switches">
         {switches.map(({ key, label }) => (
           <label key={key}>
-            <input type="checkbox" checked={town.settings[key]} disabled={saving}
-                   onChange={(e) => void save(() => api<Scene>(address, { method: "PUT", body: { ...town.settings, [key]: e.target.checked } }), say("Saved."))} />
+            <input type="checkbox" checked={town.settings[key]} aria-disabled={saving}
+                   onChange={(e) => void save(() => api<Scene>(address, { method: "PUT", body: { [key]: e.target.checked } }), say("Saved."))} />
             {label}
           </label>
         ))}
       </div>
       <p className="muted">{say("For a new year or a new class, start again from empty plots.")}</p>
-      <button type="button" className="btn btn-light" disabled={saving} onClick={() => void startAgain()}>{say("Start a new town")}</button>
+      <button type="button" className="btn btn-light" aria-disabled={saving} onClick={() => void startAgain()}>{say("Start a new town")}</button>
       {error && <p className="field-error" role="alert">{say.known(error)}</p>}
       {confirmDialog}
     </section>
