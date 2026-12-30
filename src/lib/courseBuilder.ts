@@ -26,6 +26,8 @@ export type BuilderStep = NewStep | SetStep;
 export interface CourseDraft {
   /** Null for a new course. */
   courseId: string | null;
+  /** Whose it is: on a shared computer the next person in this tab must not find it. */
+  teacherId?: string | null;
   title: string;
   classCode: string;
   inOrder: boolean;

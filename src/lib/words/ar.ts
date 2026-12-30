@@ -1503,8 +1503,8 @@ export const words: Record<keyof typeof french, string> = {
   "The words on this page": "الكلمات في هذه الصفحة",
   "Story": "قصة",
   "Continue": "متابعة",
-  "Loading your courses": "جارٍ تحميل مساراتك",
+  "Loading your courses": "جارٍ تحميل دوراتك",
   "Back to your home page": "العودة إلى صفحتك الرئيسية",
-  "IS Quiz could not load your courses.": "تعذّر على IS Quiz تحميل مساراتك.",
-  "This is a step of a course that goes in order, so only signed-in students can do it. Sign in with your school account, then open the link again.": "هذه خطوة من مسار مرتّب، لذا لا ينجزها إلا الطلاب المسجّلون. سجّل الدخول بحساب مدرستك ثم افتح الرابط مرة أخرى.",
+  "IS Quiz could not load your courses.": "تعذّر على IS Quiz تحميل دوراتك.",
+  "This is a step of a course that goes in order, so only signed-in students can do it. Sign in with your school account, then open the link again.": "هذه خطوة من دورة مرتّبة، لذا لا ينجزها إلا الطلاب المسجّلون. سجّل الدخول بحساب مدرستك ثم افتح الرابط مرة أخرى.",
 };

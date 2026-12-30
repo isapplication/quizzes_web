@@ -50,11 +50,11 @@ describe("the words only staff read", () => {
   });
 
   it("knows every way to play, question help, consent game and question type", () => {
-    const { arcadeHowTo, arcadeScenes, CHOICE_HELP, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, STORY_HELP, STORY_HOW, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW } = howTo;
+    const { arcadeHowTo, arcadeScenes, CHOICE_HELP, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW } = howTo;
     const tables = [HOW_TO_PLAY, QTYPE_HELP, QTYPE_HINT, QTYPE_LABEL, GAME_MODES, CONSENT_CATEGORIES, GAME_WORDS, FEATURE_HELP, CHOICE_HELP, SOURCES, FORMAT_WORDS, LEVELS,
       CONFIDENCE_PRESET, PRESENTATION_PRESET, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes(),
       CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes(),
-      MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes(), STORY_HELP, STORY_HOW, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW,
+      MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes(), COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW,
       CONSENT_CATEGORIES.map(gamesList), GAME_MODES.map((m) => demoScenes(m.value)),
       (["OASIS", "PEARL_DIVE", "CARAVAN"] as const).flatMap((g) => [arcadeHowTo(g, 3), arcadeScenes(g, 3)])];
     const zh = sayIn("zh");

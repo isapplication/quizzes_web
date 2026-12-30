@@ -13,7 +13,7 @@ import { api, ApiError } from "@/lib/api";
 import { allowedGames, GAME_WORDS } from "@/lib/arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, STORY_HELP, STORY_HOW, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW }
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW }
   from "@/lib/howToPlay";
 import { PictureField } from "@/components/PictureField";
 import type { MediaRef } from "@/lib/media";
@@ -294,6 +294,16 @@ function WaysToPlay() {
             <div><Link className="btn btn-secondary" href="/teacher/quiz/new?kind=story">{say("Write a story")}</Link></div>
           </section>
         </>
+      )}
+
+      {me.courseBuilder && (
+        <section className="card stack con-stack-sm" aria-labelledby="way-courses">
+          <h3 id="way-courses" style={{ margin: 0 }}>{say.known(COURSE_HELP.title)}</h3>
+          <p style={{ margin: 0 }}>{say.known(COURSE_HELP.summary)}</p>
+          <ul style={{ margin: 0 }}>{COURSE_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+          <HowToPlay game={COURSE_HELP.title} how={COURSE_HOW} />
+          <div><Link className="btn btn-secondary" href="/teacher/courses/new">{say("Make a course")}</Link></div>
+        </section>
       )}
 
       {me.wordLists && (

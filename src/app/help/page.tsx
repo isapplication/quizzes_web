@@ -55,6 +55,14 @@ const SECTIONS: { id: string; title: string; faqs: Faq[] }[] = [
     ],
   },
   {
+    id: "courses",
+    title: "Courses",
+    faqs: [
+      { q: "How do I put stories and quizzes in order for my class?", a: <>If you see &quot;Make a course&quot; under Assignments on your home page, choose it. Name the course, choose the class, add 2 to 10 steps and choose &quot;Save course&quot;. Your students find it under &quot;My courses&quot; on their home page.</> },
+      { q: "I deleted a story that is a step of a course. What happens?", a: <>Students can still do the step. The course tells you that the story is in your trash, and you can restore it there. Deleting the course itself keeps its steps as ordinary assignments, with their results.</> },
+    ],
+  },
+  {
     id: "word-lists",
     title: "Word lists",
     faqs: [

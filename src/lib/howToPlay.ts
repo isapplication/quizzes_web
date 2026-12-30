@@ -763,3 +763,25 @@ export const STORY_HELP = {
     "Add a line of text to every video page: some schools block YouTube.",
   ],
 };
+
+export const COURSE_HOW: HowTo = {
+  teacher: [
+    "On your home page open Assignments and choose Make a course. Give it a name and choose the class.",
+    "Add 2 to 10 steps: a story, a video, a document, a page to read, a quiz or an assignment already set. The up and down buttons change their order.",
+    "Choose Save course. Every new step is set for the class together, with no due date.",
+    "Choose Try the course to go through it as a student. Nothing is saved.",
+  ],
+  students: "Open My courses on the home page and choose Continue. It goes on with the next step, and each finished step gets a tick.",
+  tip: "Start with something short to read or watch, and end with a quiz.",
+};
+
+export const COURSE_HELP = {
+  title: "Courses",
+  summary: "Stories, videos, documents and quizzes put in order for a class, so that everyone knows what comes next.",
+  points: [
+    "In order, a step opens only when the one before is finished.",
+    "You see how many of the class finished each step. Students see only their own progress.",
+    "Only signed-in students of the class do a course. Guests can't.",
+    "If you change a story and publish it again, the course keeps the old version until you choose Use the new version.",
+  ],
+};

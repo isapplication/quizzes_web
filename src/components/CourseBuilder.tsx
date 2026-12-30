@@ -55,13 +55,13 @@ export function CourseBuilder({ courseId }: { courseId: string | null }) {
       const kept = useKept ? keptCourse() : null;
       const saved = courses.find((c) => c.courseId === courseId);
       if (courseId && !saved) throw new ApiError(404, "not_found", "That course was not found. It may have been deleted.");
-      const opened = kept && kept.courseId === courseId ? kept : saved ? draftOf(saved) : EMPTY_COURSE;
+      const opened = kept && kept.courseId === courseId && kept.teacherId === me.userId ? kept : saved ? draftOf(saved) : EMPTY_COURSE;
       setCameBack(opened === kept);
-      setDraft({ ...opened, steps: withQuizzesNow(opened.steps, all) });
+      setDraft({ ...opened, teacherId: me.userId, steps: withQuizzesNow(opened.steps, all) });
     } catch (e) {
       setLoadError(e instanceof ApiError ? e.message : "IS Quiz could not open the course builder. Check your internet connection and try again.");
     }
-  }, [courseId]);
+  }, [courseId, me.userId]);
   useEffect(() => { void load(true); }, [load]);
 
   function change(patch: Partial<CourseDraft>) {
