@@ -45,16 +45,18 @@ export interface Handoff {
   text: string;
   grade: number;
   subject: string;
+  /** The quiz's course, so that the new quiz is filed under it too. */
+  course: string | null;
   count: number;
 }
 
 /** What the studio is prefilled with, or the reason it cannot be: too few words to be material, or an unknown choice. */
-export function handoff(r: Rewrite, quiz: { grade: number; subject: string }, questions: Parameters<typeof materialOf>[0]): Handoff | string {
+export function handoff(r: Rewrite, quiz: { grade: number; subject: string; course?: string | null }, questions: Parameters<typeof materialOf>[0]): Handoff | string {
   const topic = focusLine(r);
   if (!topic) return "Choose one of the languages or levels in the list.";
   const text = materialOf(questions);
   if (text.length < 100) return "This quiz has too little text to rewrite. Add a few more questions first.";
-  return { topic, text: text.slice(0, 20000), grade: quiz.grade, subject: quiz.subject, count: Math.min(questions.length, MAX_QUESTIONS) };
+  return { topic, text: text.slice(0, 20000), grade: quiz.grade, subject: quiz.subject, course: quiz.course ?? null, count: Math.min(questions.length, MAX_QUESTIONS) };
 }
 
 export const HANDOFF_KEY = "qp:rewrite";

@@ -87,6 +87,10 @@ export interface Editing {
   published: boolean;
   unpublishedChanges: boolean;
   questions: EditorQuestion[];
+  /** The name of the course it is filed under. */
+  course?: string | null;
+  /** The course just chosen in the editor; sent with a save, never received. */
+  courseId?: string | null;
 }
 
 // ---- Slide import: a quiz made from a PowerPoint deck (build plan item 9)

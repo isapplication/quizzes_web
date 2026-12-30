@@ -10,7 +10,6 @@ import { applyExplanations, explanationsNotice, type ExplanationsProposed } from
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
 import { applySlideUpdate, EditorQuestion, Editing, previewSlideUpdate, type SlideChange, type SlideUpdate } from "@/lib/content";
-import { SUBJECT_AREAS } from "@/lib/courses";
 import type { AssignmentSummary } from "@/lib/assignments";
 import { blank, changeType, fromServer, missing, QTYPE_HINT, QTYPE_LABEL, toServer, type QType } from "@/lib/questionTypes";
 import {
@@ -21,6 +20,7 @@ import {
   Highlighter,
 } from "lucide-react";
 import { closePopoverOf } from "@/lib/popover";
+import { QuizCourseField } from "@/components/QuizCourseField";
 import { QuestionForm } from "@/components/QuestionForm";
 import { QuestionGuide } from "@/components/QuestionHelp";
 import { QuestionPicker } from "@/components/QuestionPicker";
@@ -104,7 +104,7 @@ function Editor() {
     setSaveState("saving");
     try {
       const saved = await api<Editing>("/api/v1/content/quizzes/" + quizId + "/draft", {
-        method: "PUT", body: { title: q.title, subject: q.subject, grade: q.grade, questions: qs.map(toServer) },
+        method: "PUT", body: { title: q.title, subject: q.subject, grade: q.grade, courseId: q.courseId ?? null, questions: qs.map(toServer) },
       });
       setQuiz((cur) => (cur ? { ...cur, published: saved.published, unpublishedChanges: saved.unpublishedChanges } : saved));
       setSaveState("saved");
@@ -271,15 +271,13 @@ function Editor() {
           <FloatingInput id="ed-title" label={say("Quiz title")} type="text" maxLength={120} value={quiz.title}
                          onChange={(e) => setMeta({ title: e.target.value })} />
         </div>
-        <div style={{ flex: "1 1 140px" }}>
-          <FloatingSelect id="ed-subject" label={say("Subject")} value={quiz.subject}
-                          onChange={(e) => setMeta({ subject: e.target.value })}>
-            {SUBJECT_AREAS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
-          </FloatingSelect>
+        <div style={{ flex: "1 1 180px" }}>
+          <QuizCourseField id="ed" grade={quiz.grade} value={{ subject: quiz.subject, course: quiz.course ?? null, courseId: quiz.courseId ?? null }}
+                           onChange={setMeta} />
         </div>
         <div style={{ flex: "1 1 140px" }}>
           <FloatingSelect id="ed-grade" label={say("Grade")} value={quiz.grade}
-                          onChange={(e) => setMeta({ grade: Number(e.target.value) })}>
+                          onChange={(e) => setMeta({ grade: Number(e.target.value), course: null, courseId: null })}>
             {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? say("Kindergarten") : say("Grade {g}", { g })}</option>)}
           </FloatingSelect>
         </div>

@@ -17,7 +17,7 @@ import {
   countsFor, exampleOf, FORMAT_WORDS, type FormatId, formatsToShow, getsSolutions, LEVELS, type LevelId, type OfferedFormat, takesSource,
 } from "@/lib/aiFormats";
 import { gradeLabel } from "@/lib/content";
-import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
+import { chosenCourses, courseOfQuiz, SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
 import { HANDOFF_KEY } from "@/lib/rewriteQuiz";
 import { parsePageHandoff } from "@/lib/pageHandoff";
 import { useMe } from "@/lib/me";
@@ -95,6 +95,7 @@ function Studio() {
   const [courseId, setCourseId] = useState("");
   const [subject, setSubject] = useState("");
   const [myCourses, setMyCourses] = useState<MyCourses | null>(null);
+  const [rewrittenCourse, setRewrittenCourse] = useState<string | null>(null);
   const [count, setCount] = useState(10);
   const [classCode, setClassCode] = useState("");
   const [types, setTypes] = useState<QType[]>(DEFAULT_TYPES);
@@ -114,7 +115,7 @@ function Studio() {
     api<MyCourses>("/api/v1/courses/mine").then(setMyCourses).catch(() => setMyCourses(null));
   }, []);
 
-  const gradeCourses = myCourses?.grades.find((x) => x.grade === grade)?.courses.filter((c) => c.chosen) ?? [];
+  const gradeCourses = chosenCourses(myCourses, grade);
 
   const formats = formatsToShow(status?.formats);
   const offered = formats.find((f) => f.format === chosenFormat) ?? formats[0];
@@ -165,7 +166,7 @@ function Studio() {
     } catch { /* storage is off: the form is simply left empty */ }
     if (!raw) return;
     try {
-      const h = JSON.parse(raw) as { topic?: unknown; text?: unknown; grade?: unknown; subject?: unknown; count?: unknown };
+      const h = JSON.parse(raw) as { topic?: unknown; text?: unknown; grade?: unknown; subject?: unknown; course?: unknown; count?: unknown };
       if (typeof h.topic !== "string" || typeof h.text !== "string") return;
       setSourceKind("TEXT");
       setTopic(h.topic.slice(0, 300));
@@ -175,10 +176,19 @@ function Studio() {
       if (area) {
         setCourseId(NO_COURSE);
         setSubject(area);
+        if (typeof h.course === "string") setRewrittenCourse(h.course);
       }
       if (typeof h.count === "number") setCount(Math.min(Math.max(Math.round(h.count), 1), 10));
     } catch { /* an unreadable handoff is ignored */ }
   }, [rewrite]);
+
+  // The rewritten quiz's own course is chosen as soon as the teacher's courses are here, if it is one of them.
+  useEffect(() => {
+    if (!myCourses || !rewrittenCourse) return;
+    const same = courseOfQuiz(chosenCourses(myCourses, grade), { subject, course: rewrittenCourse, courseId: null });
+    if (same) setCourseId(same.courseId);
+    setRewrittenCourse(null);
+  }, [myCourses, rewrittenCourse, grade, subject]);
 
   // The browser extension (gap 62) opens the studio with a page's text after the "#": filled in, never sent until Draft.
   const fromPage = params.get("page");

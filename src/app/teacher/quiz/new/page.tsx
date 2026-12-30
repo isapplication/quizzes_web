@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { AppFrame } from "@/components/AppFrame";
+import { QuizCourseField } from "@/components/QuizCourseField";
 import { api, ApiError } from "@/lib/api";
-import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
+import { NO_QUIZ_COURSE, type QuizCourse } from "@/lib/courses";
 import { GRADES } from "@/lib/school";
 import { useSay } from "@/lib/say";
 import { PageHeader } from "@/components/ui/States";
@@ -25,35 +26,20 @@ function NewQuiz() {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [grade, setGrade] = useState(5);
-  const [courseId, setCourseId] = useState("");
-  const [subject, setSubject] = useState<string>("Other");
+  const [filedUnder, setFiledUnder] = useState<QuizCourse>(NO_QUIZ_COURSE);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mine, setMine] = useState<MyCourses | null>(null);
-
-  useEffect(() => {
-    api<MyCourses>("/api/v1/courses/mine").then(setMine).catch(() => setMine(null));
-  }, []);
-
-  const courses = mine?.grades.find((x) => x.grade === grade)?.courses.filter((c) => c.chosen) ?? [];
 
   function pickGrade(g: number) {
     setGrade(g);
-    setCourseId("");
-    setSubject("Other");
-  }
-
-  function pickCourse(id: string) {
-    setCourseId(id);
-    const c = courses.find((x) => x.courseId === id);
-    setSubject(c?.subjectArea ?? "Other");
+    setFiledUnder(NO_QUIZ_COURSE);
   }
 
   async function create() {
     setBusy(true);
     setError(null);
     try {
-      const r = await api<{ quizId: string }>("/api/v1/content/quizzes", { method: "POST", body: { title, subject, grade, courseId: courseId || null } });
+      const r = await api<{ quizId: string }>("/api/v1/content/quizzes", { method: "POST", body: { title, subject: filedUnder.subject, grade, courseId: filedUnder.courseId } });
       router.push("/teacher/quiz/" + r.quizId + "/edit");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not create the quiz. Please try again.");
@@ -70,16 +56,7 @@ function NewQuiz() {
         <FloatingSelect id="nq-grade" label={say("Grade")} value={grade} onChange={(e) => pickGrade(Number(e.target.value))}>
           {GRADES.map((g) => <option key={g} value={g}>{g === 0 ? say("Kindergarten") : say("Grade {g}", { g })}</option>)}
         </FloatingSelect>
-        {courses.length > 0 ? (
-          <FloatingSelect id="nq-course" label={say("Course")} value={courseId} onChange={(e) => pickCourse(e.target.value)}>
-            <option value="">{say("Choose a course")}</option>
-            {courses.map((c) => <option key={c.courseId} value={c.courseId}>{c.name}</option>)}
-          </FloatingSelect>
-        ) : (
-          <FloatingSelect id="nq-subject" label={say("Subject")} value={subject} onChange={(e) => setSubject(e.target.value)}>
-            {SUBJECT_AREAS.map((s) => <option key={s} value={s}>{say.known(s)}</option>)}
-          </FloatingSelect>
-        )}
+        <QuizCourseField id="nq" grade={grade} value={filedUnder} onChange={setFiledUnder} />
         {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
         <div className="row">
           <button className="btn btn-primary" type="submit" disabled={busy || !title.trim()}>

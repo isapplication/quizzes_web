@@ -96,3 +96,22 @@ export function gradesMissingCourse(mine: MyCourses, picked: Set<string>): numbe
 
 /** The library's "show all courses" switch is remembered on this device. */
 export const SHOW_ALL_KEY = "isquiz.library.showAllCourses";
+
+/** What a quiz is filed under. `course` is a course's name, `courseId` the library course just chosen; both null for "Another subject". */
+export interface QuizCourse {
+  subject: string;
+  course: string | null;
+  courseId: string | null;
+}
+
+export const NO_QUIZ_COURSE: QuizCourse = { subject: "Other", course: null, courseId: null };
+
+/** The courses this person chose for a grade; empty before their list is here. */
+export function chosenCourses(mine: MyCourses | null, grade: number): CourseItem[] {
+  return mine?.grades.find((g) => g.grade === grade)?.courses.filter((c) => c.chosen) ?? [];
+}
+
+/** The one of these courses a quiz is filed under, by its id or, for a quiz saved earlier, by its name and subject. */
+export function courseOfQuiz(courses: CourseItem[], quiz: QuizCourse): CourseItem | undefined {
+  return courses.find((c) => (quiz.courseId ? c.courseId === quiz.courseId : c.name === quiz.course && c.subjectArea === quiz.subject));
+}
