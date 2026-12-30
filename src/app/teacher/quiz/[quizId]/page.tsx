@@ -12,11 +12,14 @@ import { HostGame } from "@/components/HostGame";
 import { RewriteBox } from "@/components/RewriteBox";
 import { ShareLinks } from "@/components/ShareLinks";
 import { api, ApiError } from "@/lib/api";
+import { allowedGames, type Game, gameTitle, isPuzzle } from "@/lib/arcade";
 import type { AssignmentSummary } from "@/lib/assignments";
 import { gradeLabel, QuizView, TYPE_LABEL } from "@/lib/content";
 import { type AnswerKey, keyText } from "@/lib/questionTypes";
 import { PageLink } from "@/components/PageLink";
 import { Picture } from "@/components/Picture";
+import { FloatingSelect } from "@/components/ui/FloatingField";
+import { puzzleCardText } from "@/lib/soloPuzzle";
 import { shown } from "@/lib/media";
 import { isSchoolAdmin, useMe } from "@/lib/me";
 import { MoreMenu } from "@/components/ui/MoreMenu";
@@ -45,6 +48,10 @@ function Quiz() {
   const [practiceLink, setPracticeLink] = useState<AssignmentSummary | null>(null);
   const [makingPracticeLink, setMakingPracticeLink] = useState(false);
   const [practiceLinkCopied, setPracticeLinkCopied] = useState(false);
+  /** Cube Lines and Tower can go on a practice link: the choice is asked before the link is made. */
+  const practiceGames = allowedGames(me.school.arcadeGames).filter((g) => isPuzzle(g));
+  const [choosingPractice, setChoosingPractice] = useState(false);
+  const [practiceGame, setPracticeGame] = useState<Game>("NONE");
 
   const load = useCallback(() => {
     api<QuizView>("/api/v1/content/quizzes/" + quizId)
@@ -78,8 +85,9 @@ function Quiz() {
     setMakingPracticeLink(true);
     setError(null);
     try {
-      const made = await api<AssignmentSummary>("/api/v1/assignments/practice-link", { method: "POST", body: { quizId } });
+      const made = await api<AssignmentSummary>("/api/v1/assignments/practice-link", { method: "POST", body: { quizId, game: practiceGame } });
       setPracticeLink(made);
+      setChoosingPractice(false);
       setPracticeLinkCopied(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Quiz could not make a practice link for this quiz.");
@@ -153,7 +161,7 @@ function Quiz() {
               <Copy aria-hidden="true" />{copying ? say("Copying…") : say("Duplicate")}
             </button>
             <a href="#assign"><Send aria-hidden="true" />{say("Assign it")}</a>
-            <button type="button" onClick={makePracticeLink} disabled={makingPracticeLink}>
+            <button type="button" onClick={practiceGames.length > 0 ? () => { setPracticeLink(null); setChoosingPractice(true); } : makePracticeLink} disabled={makingPracticeLink}>
               <Send aria-hidden="true" />{makingPracticeLink ? say("Making the link…") : say("Practice link (no score, no report)")}
             </button>
             <a href="#rewrite"><Languages aria-hidden="true" />{say("Rewrite with AI")}</a>
@@ -168,6 +176,22 @@ function Quiz() {
         </>
       } />
       {error && <ErrorState message={say.known(error)} />}
+
+      {choosingPractice && (
+        <form className="card stack" onSubmit={(e) => { e.preventDefault(); void makePracticeLink(); }}>
+          <h2>{say("Practice link")}</h2>
+          <FloatingSelect id="practice-game" label={say("Game")} value={practiceGame} aria-describedby={practiceGame === "NONE" ? undefined : "practice-game-hint"}
+                          autoFocus onChange={(e) => setPracticeGame(e.target.value as Game)}>
+            <option value="NONE">{say("None, questions only")}</option>
+            {practiceGames.map((g) => <option key={g} value={g}>{say.known(gameTitle(g))}</option>)}
+          </FloatingSelect>
+          {isPuzzle(practiceGame) && <p className="hint" id="practice-game-hint" style={{ margin: 0 }}>{puzzleCardText(practiceGame, say)}</p>}
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <button type="submit" className="btn btn-primary" disabled={makingPracticeLink}>{makingPracticeLink ? say("Making the link…") : say("Make the link")}</button>
+            <button type="button" className="btn btn-light" onClick={() => setChoosingPractice(false)}>{say("Cancel")}</button>
+          </div>
+        </form>
+      )}
 
       {practiceLink && (
         <div className="card stack" aria-live="polite">

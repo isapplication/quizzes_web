@@ -37,6 +37,8 @@ export const SOLO_GAMES = [
   { value: "OASIS", label: "Oasis: build as you answer" },
   { value: "PEARL_DIVE", label: "Pearl dive: dive for pearls as you answer" },
   { value: "CARAVAN", label: "Caravan: cross the desert as you answer" },
+  { value: "CUBE", label: "Cube Lines: drop beads and make lines" },
+  { value: "TOWER", label: "Tower: build floors that match" },
 ] as const;
 
 /** Part run P44: {@link SOLO_GAMES} cut down to NONE plus the games the school has not switched off. */

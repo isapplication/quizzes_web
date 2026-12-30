@@ -192,6 +192,7 @@ describe("where the shared numbers are written down", () => {
         "CubeBoard.SMALL", "CubeBoard.LARGE", "CubeBoard.SMALL_UP_TO", "CubeBoard.HINTS_UP_TO_GRADE"]],
       ["towerTeams.ts", readFileSync("src/lib/towerTeams.ts", "utf8"), ["Payoff.TOWER", "Tower.MIN_TEAMS", "Tower.MAX_TEAMS", "Tower.DEFAULT_TEAMS", "Tower.LENGTHS",
         "Tower.SMALL", "Tower.LARGE", "Tower.SMALL_UP_TO", "Tower.KINDS", "Tower.HINTS_UP_TO_GRADE"]],
+      ["soloPuzzle.ts", readFileSync("src/lib/soloPuzzle.ts", "utf8"), ["SoloPuzzle.FEWEST_QUESTIONS"]],
     ] as const) {
       for (const name of names) expect(text, file + " should name " + name).toContain(name);
     }

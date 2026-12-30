@@ -138,7 +138,7 @@ export function parseTowers(raw: unknown): TowerBoard | null {
 export const towerOf = (board: TowerBoard | null, team: number): TeamTower | null => board?.towers.find((t) => t.team === team) ?? null;
 /** Each team's letter, by its number. */
 export type Marks = Record<number, string>;
-export const towerMarks = (towers: Pick<TeamTower, "team" | "name">[]): Marks => Object.fromEntries(towers.map((t) => [t.team, teamMark(towers, t.team)]));
+export const towerMarks = (towers: Pick<TeamTower, "team" | "name">[]): Marks => Object.fromEntries(towers.map((t) => [t.team, towers.length > 1 ? teamMark(towers, t.team) : ""]));
 /** The number of the floor being built. */
 export const openFloorOf = (tower: TeamTower): number => tower.floors.length + 1;
 export const floorHeight = (floor: Floor): number => (floor.matching ? 2 : 1);
@@ -231,6 +231,8 @@ export interface TowerPhone {
   /** What the last answer brought: whole blocks, or only a step closer. Null before the first answer. */
   gained: { blocks: number; closer: boolean } | null;
   note: PlaceNote | null;
+  /** Played alone in an assignment (soloPuzzle.ts): no team and no class screen to look at. */
+  alone?: boolean;
 }
 
 const NEW_PHONE: TowerPhone = { flatOnly: false, hints: false, board: null, team: 0, blocks: 0, percent: 0, gained: null, note: null };
@@ -298,7 +300,7 @@ export function placeLabel(place: number, tower: TeamTower, size: number, hints:
 
 /** The one line that says what to do now. {@code more}: this student still has questions to earn a block from. */
 export function towerNowText(p: TowerPhone, chosen: number, kind: number, more: boolean, say: Say): string {
-  if (p.blocks === 0) return more ? say("You need a block to build. A right answer brings the next one closer.") : say("You have placed all your blocks. Watch the towers on the class screen.");
+  if (p.blocks === 0) return more ? say("You need a block to build. A right answer brings the next one closer.") : p.alone ? say("You have placed all your blocks.") : say("You have placed all your blocks. Watch the towers on the class screen.");
   const tower = towerOf(p.board, p.team);
   if (!tower || !p.board || !chosen) return say("Choose a free place on the floor.");
   const name = placeName(chosen, p.board.size);

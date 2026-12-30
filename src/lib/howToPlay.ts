@@ -7,7 +7,7 @@
  * tried before a class sees it, and show up on "Every way to play" (/teacher/how-to-play).
  */
 // A relative import: the unit tests run without the "@/" alias, and this one is needed at run time.
-import { wordsOf, type Game } from "./arcade";
+import { isPuzzle, type PuzzleGame, wordsOf, type Game } from "./arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";
 
 /**
@@ -262,8 +262,50 @@ export function howToPlayGame(mode: string, confidence: boolean, payoff?: string
   return mode in HOW_TO_PLAY ? HOW_TO_PLAY[mode as ModeChoice] : HOW_TO_PLAY.CLASSIC;
 }
 
-/** How a student's own-pace assignment game goes; the three games share one set of rules and differ in their words. */
+/** Cube Lines and Tower played alone, in an assignment or from a practice link (solo-3d-games-design.md). */
+const PUZZLE_HOW: Record<PuzzleGame, HowTo> = {
+  CUBE: {
+    teacher: [
+      "Choose Cube Lines when you assign the quiz. It needs at least 4 questions with a right answer.",
+      "Share the assignment link, or give it to a class.",
+      "Students open it and answer at their own pace. Their score is the same as without the game.",
+      "Open the report to see each student's score, and how many lines they made of the goal their page showed them.",
+    ],
+    students: "Each right answer earns a bead, and a right answer on a second try earns half of one. Whenever they like, they choose a peg in a cube of their own and drop a bead: it falls to the lowest free place. "
+      + "Four beads in a row make a line, across, up or slanted.",
+    tip: "Beads can be dropped between questions or all together at the end, so a student can plan. Wrong answers never take anything away, and the game never changes a score or a grade.",
+  },
+  TOWER: {
+    teacher: [
+      "Choose Tower when you assign the quiz. It needs at least 4 questions with a right answer.",
+      "Share the assignment link, or give it to a class.",
+      "Students open it and answer at their own pace. Their score is the same as without the game.",
+      "Open the report to see each student's score, and how high their tower is against the goal their page showed them.",
+    ],
+    students: "Each right answer earns a block, and a right answer on a second try earns half of one. Whenever they like, they put a block of stone, window or garden on the open floor of their own tower. "
+      + "A full floor makes the tower 1 higher, and a floor that matches across its fold line makes it 2 higher.",
+    tip: "Ask students to draw the fold line of their best floor on paper afterwards. Wrong answers never take anything away, and the game never changes a score or a grade.",
+  },
+};
+
+function puzzleScenes(game: PuzzleGame): Scene[] {
+  const cube = game === "CUBE";
+  return [
+    { kind: "join", title: "You share the assignment", teacher: cube ? "Assign the quiz with Cube Lines and share the link, or give it to a class." : "Assign the quiz with Tower and share the link, or give it to a class.",
+      student: "Opens the link, at school or at home. There is no live game to wait for." },
+    { kind: "question", title: "Students answer at their own pace", teacher: "Nothing to run: each student works alone, when they like.",
+      student: cube ? "Answers one question at a time. Each right answer earns a bead." : "Answers one question at a time. Each right answer earns a block." },
+    { kind: "result", title: cube ? "A bead drops" : "A block goes on", teacher: "You see nothing here: the board is the student's own.",
+      student: cube ? "Opens their cube, chooses a peg, sees where the bead would land, and drops it. Four in a row make a line."
+        : "Opens their tower, chooses a place and what the block is, and builds. A floor that matches across its fold line counts double." },
+    { kind: "end", title: "You read the report", teacher: cube ? "The report shows each student's score and the lines they made. The game never changes a score." : "The report shows each student's score and how high their tower is. The game never changes a score.",
+      student: "Sees their score, places the pieces they still hold, and can go on past their goal." },
+  ];
+}
+
+/** How a student's own-pace assignment game goes; the three world games share one set of rules and differ in their words. */
 export function arcadeHowTo(game: Exclude<Game, "NONE">, breakEvery: number): HowTo {
+  if (isPuzzle(game)) return PUZZLE_HOW[game];
   const w = wordsOf(game);
   return {
     teacher: [
@@ -475,6 +517,7 @@ export function demoScenes(choice: ModeChoice): Scene[] {
 
 /** The four moments of an own-pace assignment with an arcade game. */
 export function arcadeScenes(game: Exclude<Game, "NONE">, breakEvery: number): Scene[] {
+  if (isPuzzle(game)) return puzzleScenes(game);
   const w = wordsOf(game);
   return [
     { kind: "join", title: "You share the assignment", teacher: "Assign the quiz with " + w.title + " and share the link, or give it to a class.",

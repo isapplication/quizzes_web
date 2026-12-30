@@ -354,11 +354,12 @@ export function DropPanel({ phone, more, onDrop }: { phone: CubePhone; more: boo
 
   const note = late ? say("The game has not answered yet. Check your connection, then drop the bead again.") : droppedText(phone, expected.current, say);
   const fullNews = newCubeText(board, say);
+  const linesText = (n: number) => (n === 1 ? say("1 line") : say("{n} lines", { n }));
   return (
     <div className="cu-panel">
       <div className="cu-bar">
         <span className="cu-pill">{say("Beads: {n}", { n: phone.beads })}</span>
-        <span className="cu-pill">{say("Cube {n}", { n: board.cube })}</span>
+        {phone.alone ? <span className="cu-pill">{linesText(board.teams[0]?.lines ?? 0)}</span> : <span className="cu-pill">{say("Cube {n}", { n: board.cube })}</span>}
       </div>
       {fullNews && <p className="cu-said" role="status">{fullNews}</p>}
       <div className="cu-both">
@@ -371,11 +372,13 @@ export function DropPanel({ phone, more, onDrop }: { phone: CubePhone; more: boo
         <p className="cu-now" role="status">{whatNowText(phone, chosen, more, say)}</p>
         <button type="button" className="gl-btn" aria-disabled={ready ? undefined : true} onClick={drop}>{say("Drop the bead")}</button>
       </div>
-      <ul className="cu-key" aria-label={say("The teams")}>
-        {board.teams.map((t) => (
-          <li key={t.team}><BeadMark team={t.team} mark={teamMarks(board.teams)[t.team]} /><span dir="auto">{t.name}</span> <b>{t.lines === 1 ? say("1 line") : say("{n} lines", { n: t.lines })}</b></li>
-        ))}
-      </ul>
+      {!phone.alone && (
+        <ul className="cu-key" aria-label={say("The teams")}>
+          {board.teams.map((t) => (
+            <li key={t.team}><BeadMark team={t.team} mark={teamMarks(board.teams)[t.team]} /><span dir="auto">{t.name}</span> <b>{linesText(t.lines)}</b></li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

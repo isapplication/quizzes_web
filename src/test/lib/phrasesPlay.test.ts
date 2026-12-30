@@ -39,7 +39,7 @@ describe("whole sentences in another language", () => {
     const items = [{ name: "Palm tree", built: true }] as never;
     expect(worldLabel({ built: 1, total: 8, items }, fr)).toBe("Ton oasis : 1 sur 8. Palmier");
     expect(plantedText("Palm tree", "OASIS", fr)).toBe("Nouveau dans ton oasis : Palmier !");
-    expect(waterLabel(3, "NONE", fr)).toBe("3 d'eau");
+    expect(waterLabel(3, "OASIS", fr)).toBe("3 d'eau");
     expect(builtText({ built: 2, total: 8, auto: false }, zh)).toBe("你已建造 2/8");
   });
   it("leaves English as it was", () => {

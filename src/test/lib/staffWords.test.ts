@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { GAME_MODES } from "@/components/Stage";
 import { FORMAT_WORDS, LEVELS } from "@/lib/aiFormats";
 import { SOURCES } from "@/lib/aiStudio";
-import { GAME_WORDS } from "@/lib/arcade";
+import { ASSIGNMENT_GAMES, GAME_WORDS } from "@/lib/arcade";
 import { CONFIDENCE_PRESET } from "@/lib/confidencePreset";
 import { CONSENT_CATEGORIES, gamesList } from "@/lib/consentGames";
 import * as howTo from "@/lib/howToPlay";
@@ -56,7 +56,7 @@ describe("the words only staff read", () => {
       CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes(),
       MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes(), CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes(), TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes(), COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW,
       CONSENT_CATEGORIES.map(gamesList), GAME_MODES.map((m) => demoScenes(m.value)),
-      (["OASIS", "PEARL_DIVE", "CARAVAN"] as const).flatMap((g) => [arcadeHowTo(g, 3), arcadeScenes(g, 3)])];
+      ASSIGNMENT_GAMES.flatMap((g) => [arcadeHowTo(g, 3), arcadeScenes(g, 3)])];
     const zh = sayIn("zh");
     const names = /^(Monster Brawl|Laser Tag|Strike and Shield|Chest Quest|Code Breaker|Gem Rush|Fossil Hunt|Trust No One|Build Together)$/;
     const missing = [...new Set(strings(tables))].filter((text) => !names.test(text) && zh.known(text) === text);

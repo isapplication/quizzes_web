@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES } from "../../lib/arcade";
 import { CONFIDENCE_PRESET } from "../../lib/confidencePreset";
-import { arcadeHowTo, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, howToPlayGame, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes } from "../../lib/howToPlay";
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, howToPlayGame, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes } from "../../lib/howToPlay";
 import { PRESENTATION_PRESET } from "../../lib/presentationPreset";
 import { raceAllowed } from "../../lib/raceFinish";
 
@@ -39,6 +39,19 @@ describe("how to play", () => {
     expect(arcadeHowTo("PEARL_DIVE", 3).students).toContain("pearls");
     expect(arcadeHowTo("CARAVAN", 3).students).toContain("supplies");
     expect(arcadeHowTo("OASIS", 3).students).toContain("water");
+  });
+
+  it("tells Cube Lines and Tower alone in their own words, with no build break in them", () => {
+    for (const [game, piece] of [["CUBE", "bead"], ["TOWER", "block"]] as const) {
+      const how = arcadeHowTo(game, 5);
+      const scenes = arcadeScenes(game, 5);
+      expect(how.teacher).toHaveLength(4);
+      expect(how.students).toContain(piece);
+      expect(scenes.map((s) => s.kind)).toEqual(["join", "question", "result", "end"]);
+      const told = [...how.teacher, how.students, how.tip, ...scenes.flatMap((s) => [s.title, s.teacher, s.student ?? ""])].join(" ");
+      expect(told).not.toMatch(/build break|water|opponent|\bwins?\b/i);
+      expect(told).toContain("never take anything away");
+    }
   });
 });
 

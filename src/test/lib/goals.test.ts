@@ -19,7 +19,7 @@ describe("learning goals", () => {
     expect(cleanStandard("   ")).toBe("");
   });
   it("offers only the games the API accepts for a solo practice", () => {
-    expect(SOLO_GAMES.map((g) => g.value)).toEqual(["NONE", "OASIS", "PEARL_DIVE", "CARAVAN"]);
+    expect(SOLO_GAMES.map((g) => g.value)).toEqual(["NONE", "OASIS", "PEARL_DIVE", "CARAVAN", "CUBE", "TOWER"]);
   });
   it("Part run P44: keeps NONE and drops a game the school switched off", () => {
     expect(allowedSoloGames(["OASIS", "PEARL_DIVE"]).map((g) => g.value)).toEqual(["NONE", "OASIS", "PEARL_DIVE"]);
