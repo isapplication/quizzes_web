@@ -49,6 +49,11 @@
 .cu-report .tw-flat { --tw-h: 32vh; }
 
 /* ---------- The phone ---------- */
+/* A low picture on a phone, so that the floor's places are in view under it; the same height as the cube's once they stand side by side. */
+.cu-both:has(.tw-flat) { --cu-h: max(11rem, 24vh); --s3-min: 11rem; }
+@container (min-width: 600px) { .cu-both:has(.tw-flat) { --cu-h: 44vh; --s3-min: 16rem; } }
+.cu-both .s3-bar { gap: 6px; }
+.cu-both .s3-bar button { padding-inline: 0.55em; font-size: 0.86rem; }
 .tw-build { display: grid; gap: 10px; min-width: 0; }
 .tw-build p { text-align: center; text-wrap: balance; }
 .tw-fold-text { font-weight: 700; }

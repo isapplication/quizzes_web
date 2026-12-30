@@ -248,6 +248,15 @@ details summary { cursor: pointer; color: var(--sc-ink, var(--sc)); font-weight:
 .stage h1, .stage h2, .stage h3 { color: var(--on-dark); }
 .stage-bar { display: flex; align-items: center; gap: 16px; padding: 12px 24px; background: var(--pgc); }
 .stage-bar .brand { font-weight: 700; font-size: 18px; }
+.stage-bar > .status-pill { flex: none; white-space: nowrap; }
+/* On a phone a long school name is cut short on one line instead of making the bar three lines tall. */
+@media (max-width: 480px) {
+  .stage-bar { gap: 8px; padding-inline: 14px; }
+  .stage-bar > .brand { flex: 1 1 auto; min-width: 0; }
+  .stage-bar > .brand > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stage-bar > .spacer { display: none; }
+  .stage-bar > .btn { flex: none; }
+}
 .stage-main { flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 20px; max-width: 1400px; width: 100%; margin: 0 auto; }
 .stage .muted { color: var(--on-dark-muted); }
 .stage .card { background: var(--on-dark-fill); border-color: var(--on-dark-line); color: var(--on-dark); box-shadow: none; }
