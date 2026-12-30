@@ -1,0 +1,98 @@
+/*
+ * Tower teams (components/live/TowerTeams.tsx): the towers from the front, their open floors from above, and the floor and
+ * the blocks on the phone. The bar, the chips, the lists, the ending and the setup are cube-lines.css (cu-), because the two
+ * games are one family. Every colour is a theme variable, and a team's is the one its badge has (.team-1 to .team-4).
+ * Stone, window and garden are drawn differently, so a block is never only a colour.
+ */
+:is(.tw-flat, .tw-kind-mark, .tw-places, .tw-kinds) { --edge: color-mix(in oklab, var(--card-ink, var(--text)) 62%, var(--card, var(--surface))); }
+
+/* ---------- Blocks ---------- */
+.tw-stone .tw-wall { fill: color-mix(in oklab, var(--team-bg) 66%, white); }
+.tw-window .tw-wall { fill: color-mix(in oklab, var(--team-bg) 86%, black); }
+.tw-garden .tw-wall { fill: color-mix(in oklab, var(--team-bg) 14%, white); }
+.tw-wall { stroke: color-mix(in oklab, var(--team-bg) 55%, black); stroke-width: 0.035; }
+.tw-joint { fill: none; stroke: color-mix(in oklab, var(--team-bg) 60%, black); stroke-width: 0.035; }
+.tw-pane { fill: color-mix(in oklab, var(--warning) 26%, white); stroke: color-mix(in oklab, var(--team-bg) 45%, black); stroke-width: 0.04; }
+.tw-bar { fill: none; stroke: color-mix(in oklab, var(--team-bg) 45%, black); stroke-width: 0.045; }
+.tw-leaf { fill: color-mix(in oklab, var(--success) 78%, black); }
+.tw-box { fill: color-mix(in oklab, var(--team-bg) 62%, black); }
+.tw-kind-mark { display: block; width: 2.4em; height: 2.1em; overflow: visible; }
+
+/* ---------- The towers from the front ---------- */
+/* Left to right in every language: the picture follows the towers, not the reading direction. */
+.tw-flat { direction: ltr; display: grid; gap: 10px; width: 100%; min-width: 0; margin-inline: auto; }
+.tw-front { display: block; width: 100%; height: auto; max-height: var(--tw-h, var(--cu-h, 60vh)); }
+.tw-ground { fill: none; stroke: color-mix(in oklab, var(--success) 70%, black); stroke-width: 0.12; }
+.tw-foot { fill: color-mix(in oklab, var(--card-ink, var(--text)) 34%, var(--card, var(--surface))); }
+.tw-ledge { fill: color-mix(in oklab, var(--team-bg) 26%, white); stroke: color-mix(in oklab, var(--team-bg) 55%, black); stroke-width: 0.03; }
+.tw-rule { fill: none; stroke: color-mix(in oklab, var(--card-ink, var(--text)) 28%, transparent); stroke-width: 0.03; stroke-dasharray: 0.12 0.12; }
+.tw-rule-n { font: 700 0.42px/1 var(--font-body, sans-serif); text-anchor: end; fill: var(--card-ink, var(--text)); }
+/* A matching floor: a heavy dark band on both sides, a dark cornice and a diamond on it. */
+.tw-band { fill: none; stroke: var(--card-ink, var(--text)); stroke-width: 0.13; }
+.is-matching .tw-ledge { fill: var(--card-ink, var(--text)); stroke: var(--card, var(--surface)); }
+.tw-diamond { fill: color-mix(in oklab, var(--a3, var(--pc)) 70%, white); stroke: var(--card-ink, var(--text)); stroke-width: 0.05; }
+.tw-free { fill: color-mix(in oklab, var(--team-bg) 9%, var(--card, var(--surface))); stroke: var(--edge); stroke-width: 0.035; stroke-dasharray: 0.1 0.08; }
+.tw-free.is-chosen { stroke: var(--j-act, var(--pc)); stroke-width: 0.08; stroke-dasharray: none; }
+.tw-ghost { opacity: 0.55; }
+.tw-roof { fill: color-mix(in oklab, var(--a3, var(--pc)) 70%, white); stroke: var(--card-ink, var(--text)); stroke-width: 0.06; stroke-linejoin: round; }
+.tw-pole { fill: none; stroke: var(--card-ink, var(--text)); stroke-width: 0.07; }
+
+/* ---------- The open floors from above ---------- */
+.tw-plans { display: grid; margin-inline-start: var(--ruler); grid-template-columns: repeat(var(--teams), minmax(0, 1fr)); justify-items: center; }
+.tw-plan { display: block; width: min(94%, 7.5rem); height: auto; }
+.tw-deck { fill: color-mix(in oklab, var(--team-bg) 26%, white); stroke: color-mix(in oklab, var(--team-bg) 55%, black); stroke-width: 0.05; }
+.tw-fold { fill: none; stroke: var(--card-ink, var(--text)); stroke-width: 0.06; stroke-dasharray: 0.16 0.1; }
+
+/* On the class screen the towers and the plans together take the height the picture has. */
+.cu-stage .tw-flat { --tw-h: calc(var(--cu-h, 60vh) - 8.5rem); }
+.cu-stage .s3-box { --s3-min: max(16rem, var(--cu-h, 52vh)); }
+.cu-report .tw-flat { --tw-h: 32vh; }
+
+/* ---------- The phone ---------- */
+.tw-build { display: grid; gap: 10px; min-width: 0; }
+.tw-build p { text-align: center; text-wrap: balance; }
+.tw-fold-text { font-weight: 700; }
+.tw-places { position: relative; direction: ltr; display: grid; gap: 10px; width: min(100%, 22rem); margin-inline: auto; padding: 8px; border-radius: 16px;
+  background: color-mix(in oklab, var(--team-bg) 24%, white); border: 2px solid color-mix(in oklab, var(--team-bg) 55%, black); }
+.tw-row { display: grid; gap: 10px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+/* The fold line: dashed, over the middle, from edge to edge. */
+.tw-places::after { content: ""; position: absolute; pointer-events: none; border: 0 dashed black; }
+.tw-places.folds-down::after { inset-block: -6px; inset-inline-start: calc(50% - 1.5px); border-inline-start-width: 3px; }
+.tw-places.folds-over::after { inset-inline: -6px; inset-block-start: calc(50% - 1.5px); border-block-start-width: 3px; }
+.tw-place { display: grid; align-content: center; justify-items: center; gap: 2px; width: 100%; min-height: 72px; min-width: 44px; padding: 4px 2px; font: inherit; font-weight: 800; line-height: 1;
+  cursor: pointer; touch-action: manipulation; border-radius: 10px; color: var(--text, var(--card-ink)); background: var(--surface, var(--card)); border: 2px solid var(--edge); }
+.tw-place-name { font-size: 1rem; padding: 1px 5px; border-radius: 6px; background: var(--surface, var(--card)); position: relative; z-index: 1; }
+.tw-place[aria-pressed="true"] { border: 4px solid var(--j-act, var(--pc)); background: color-mix(in oklab, var(--j-act, var(--pc)) 24%, white); color: black; padding: 2px 0; }
+.tw-place[aria-pressed="true"] .tw-place-name { background: white; }
+.tw-place[aria-disabled="true"] { cursor: not-allowed; border-style: dotted; background: color-mix(in oklab, var(--edge) 14%, var(--surface, var(--card))); }
+/* A hint is a small picture with a question mark and a dashed edge, never only a colour. */
+.tw-place.is-hint { border-style: dashed; border-width: 3px; }
+.tw-match { display: inline-flex; align-items: end; gap: 2px; }
+.tw-match .tw-kind-mark { width: 1.6em; height: 1.4em; }
+.tw-place:focus-visible { outline: 3px solid var(--text, currentColor); outline-offset: 2px; }
+.tw-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: 0; width: min(100%, 22rem); margin: 0 auto; padding: 0; border: 0; }
+.tw-kinds legend { padding: 0 0 6px; font-weight: 700; }
+.tw-kind { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 76px; padding: 6px 4px; font-weight: 700; text-align: center; overflow-wrap: anywhere; cursor: pointer;
+  border-radius: 12px; color: var(--text, var(--card-ink)); background: var(--surface, var(--card)); border: 2px solid var(--edge); }
+/* The radio button itself covers the card, so the whole card is the target and the focus is its own. */
+.tw-kind input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tw-kind:has(:checked) { border: 4px solid var(--j-act, var(--pc)); background: color-mix(in oklab, var(--j-act, var(--pc)) 24%, white); color: black; padding: 4px 2px; }
+.tw-kind:has(:checked) > span::before { content: "✓ "; }
+.tw-kind:has(:focus-visible) { outline: 3px solid var(--text, currentColor); outline-offset: 2px; }
+
+/* A finished floor rises, and a new block comes down, only for people who have not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .tw-rise { transform-box: fill-box; transform-origin: 50% 100%; animation: tw-rise 0.5s cubic-bezier(0.3, 1.25, 0.5, 1); }
+  .tw-new { animation: tw-come 0.45s cubic-bezier(0.3, 1.25, 0.5, 1); }
+}
+@keyframes tw-rise { from { transform: scaleY(0.4); opacity: 0; } }
+@keyframes tw-come { from { translate: 0 -0.8px; opacity: 0; } }
+
+/* Colours are replaced here: the drawings, the bands and these edges are what is left, and they are enough. */
+@media (forced-colors: active) {
+  .tw-wall, .tw-pane, .tw-ledge, .tw-deck, .tw-free, .tw-roof { fill: Canvas; stroke: CanvasText; }
+  .tw-joint, .tw-bar, .tw-fold, .tw-pole, .tw-ground, .tw-band { stroke: CanvasText; }
+  .tw-leaf, .tw-box, .tw-foot, .tw-diamond, .is-matching .tw-ledge { fill: CanvasText; }
+  .tw-rule-n { fill: CanvasText; }
+  .tw-place[aria-pressed="true"], .tw-kind:has(:checked) { border-color: Highlight; }
+}

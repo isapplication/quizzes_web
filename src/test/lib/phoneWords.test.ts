@@ -17,6 +17,8 @@ const PHONE: Record<string, string[] | null> = {
   "components/live/MapTeams.tsx": ["MapPicture", "Mark", "Garden", "MapPhoneBar", "MapFinal"],
   "components/live/Stage3D.tsx": null,
   "components/live/CubeLines.tsx": ["FlatCube", "Pegs", "DropPanel", "CubePhoneBar", "CubeFinal"],
+  "components/live/PiecePhoneBar.tsx": null,
+  "components/live/TowerTeams.tsx": ["FlatTowers", "Places", "KindChoice", "PlacePanel", "TowerPhoneBar", "TowerFinal"],
   "components/words/WordPractice.tsx": null,
   "components/words/WordSound.tsx": null,
   "components/words/MyWordLists.tsx": null,
@@ -27,6 +29,7 @@ const PHONE: Record<string, string[] | null> = {
   "lib/classEscape.ts": ["answerWords", "oasisText", "stepText", "beatOutcome", "mineText", "outcomeText", "myAwardText", "myPartLines"],
   "lib/mapTeams.ts": ["cellLabel", "heldLabel", "gainedText", "nowHas", "plantText", "gardenText", "closedText", "nudgeText", "myTeamText", "myPartLines"],
   "lib/cubeLines.ts": ["cubeText", "newCubeText", "pegLabel", "whatNowText", "droppedText", "broughtText", "cubeClosedText", "myTeamText", "myPartLines"],
+  "lib/towerTeams.ts": ["KIND_NAMES", "kindName", "towerText", "foldText", "matchText", "placeLabel", "towerNowText", "placedText", "blocksBroughtText", "towerClosedText", "myTowerText", "myBlocksLines"],
 };
 /** Codes in PlayerGame that happen to be spelled like a staff word. */
 const CODES = ["vote", "votes", "player"];

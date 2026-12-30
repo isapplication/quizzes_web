@@ -14,12 +14,13 @@ import { api, ApiError } from "@/lib/api";
 import { allowedGames, GAME_WORDS } from "@/lib/arcade";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW }
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW }
   from "@/lib/howToPlay";
 import { PictureField } from "@/components/PictureField";
 import type { MediaRef } from "@/lib/media";
 import { NEW_SETUP, revealRequest, setupProblem } from "@/lib/pictureReveal";
 import { cubeRequest, NEW_CUBE } from "@/lib/cubeLines";
+import { NEW_TOWER, towerRequest } from "@/lib/towerTeams";
 import { mapRequest, NEW_MAP } from "@/lib/mapTeams";
 import { escapeRequest, NEW_ESCAPE, SELF_TEST_QUESTIONS, selfTestLegs } from "@/lib/classEscape";
 import { useMe } from "@/lib/me";
@@ -156,6 +157,22 @@ function WaysToPlay() {
     try {
       const game = await api<{ pin: string }>("/api/v1/live/games", {
         method: "POST", body: { quizId, mode: "OWN_PACE", confidence: false, worldMap: null, endAfterMinutes: 10, ranked: false, ...cubeRequest({ ...NEW_CUBE, on: true, hints: true }, [], true) },
+      });
+      window.location.assign("/teacher/host/" + game.pin + "/test");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
+      setStarting(null);
+    }
+  }
+
+  /** Tower teams with two teams and hints: one of the self-test's two students in each, so both towers can be built. */
+  async function tryTower() {
+    if (!quizId) return;
+    setStarting("TOWER");
+    setError(null);
+    try {
+      const game = await api<{ pin: string }>("/api/v1/live/games", {
+        method: "POST", body: { quizId, mode: "OWN_PACE", confidence: false, worldMap: null, endAfterMinutes: 10, ranked: false, ...towerRequest({ ...NEW_TOWER, on: true, hints: true }, [], true) },
       });
       window.location.assign("/teacher/host/" + game.pin + "/test");
     } catch (e) {
@@ -321,6 +338,27 @@ function WaysToPlay() {
                 <button type="button" className="btn btn-secondary" disabled={starting !== null} onClick={() => void tryCube()}>
                   {starting === "CUBE" ? say("Starting…") : say("Test it yourself")}
                   <span className="sr-only">{" "}{say("in a {label} game", { label: say.known(CUBE_LINES_HELP.title) })}</span>
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
+      {me.towerTeams && (
+        <section className="card stack con-stack-sm" aria-labelledby="ending-tower">
+          <h3 id="ending-tower" style={{ margin: 0 }}>{say.known(TOWER_TEAMS_HELP.title)}</h3>
+          <p style={{ margin: 0 }}>{say.known(TOWER_TEAMS_HELP.summary)}</p>
+          <GradeChip game="TOWER" />
+          <ul style={{ margin: 0 }}>{TOWER_TEAMS_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+          <HowToPlay game={TOWER_TEAMS_HELP.title} how={TOWER_TEAMS_HOW} scenes={towerTeamsScenes()} />
+          {chosen && (
+            <>
+              <p className="muted" style={{ margin: 0 }}>{say("The test has 2 teams, 10 minutes and two test students, one in each team. Answer as either of them, then open the tower and place a block. Press End now on the class screen to see the towers go up.")}</p>
+              <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+                <button type="button" className="btn btn-secondary" disabled={starting !== null} onClick={() => void tryTower()}>
+                  {starting === "TOWER" ? say("Starting…") : say("Test it yourself")}
+                  <span className="sr-only">{" "}{say("in a {label} game", { label: say.known(TOWER_TEAMS_HELP.title) })}</span>
                 </button>
               </div>
             </>

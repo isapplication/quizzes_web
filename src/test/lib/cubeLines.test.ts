@@ -350,8 +350,8 @@ describe("how to play, and where it is wired", () => {
       const text = readFileSync(file, "utf8");
       for (const part of parts) expect(text, file).toContain(part);
     };
-    has("src/components/HostGame.tsx", ["...cubeRequest(cube,", "cubeProblem(cube, shownNames, roundMinutes, say)", "{me.cubeLines && <CubeSetup", "mapping || cubing ? false"]);
-    has("src/components/live/HostScreen.tsx", ["hostCubeAfter(c, m", "<CubeHost", "<CubeEnd", "|| mapOn || cubeOn;"]);
+    has("src/components/HostGame.tsx", ["...cubeRequest(cube,", "cubeProblem(cube, shownNames, roundMinutes, say)", "{me.cubeLines && <CubeSetup", "payoffTeams > 0 ? false"]);
+    has("src/components/live/HostScreen.tsx", ["hostCubeAfter(c, m", "<CubeHost", "<CubeEnd", "|| mapOn || cubeOn || towerOn;"]);
     has("src/components/PlayerGame.tsx", ["cubeAfter(c, m", 'type: "cubeDrop", peg, cube: n', "<CubeFinal"]);
     has("src/app/teacher/games/[gameId]/page.tsx", ["<CubeReportView report={cubeReport}"]);
     has("src/app/teacher/how-to-play/page.tsx", ["{me.cubeLines && (", "tryCube()", "CUBE_LINES_HELP.points", "how={CUBE_LINES_HOW} scenes={cubeLinesScenes()}"]);

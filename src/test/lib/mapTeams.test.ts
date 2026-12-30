@@ -468,8 +468,8 @@ describe("how to play, and where it is wired", () => {
       const text = readFileSync(file, "utf8");
       for (const part of parts) expect(text, file).toContain(part);
     };
-    has("src/components/HostGame.tsx", ["...mapRequest(land,", "mapProblem(land, shownNames, roundMinutes, say)", "setLand({ ...land, on: false })", "mapping || cubing ? false"]);
-    has("src/components/live/HostScreen.tsx", ["hostMapAfter(l, m", "<MapHost", "<MapEnd", "|| building || mapOn || cubeOn;"]);
+    has("src/components/HostGame.tsx", ["...mapRequest(land,", "mapProblem(land, shownNames, roundMinutes, say)", "setLand({ ...land, on: false })", "payoffTeams > 0 ? false"]);
+    has("src/components/live/HostScreen.tsx", ["hostMapAfter(l, m", "<MapHost", "<MapEnd", "|| building || mapOn || cubeOn || towerOn;"]);
     has("src/components/PlayerGame.tsx", ["mapAfter(l, m", 'type: "mapPlant", cell', "<MapFinal"]);
     has("src/app/teacher/games/[gameId]/page.tsx", ["<MapReportView report={mapReport}"]);
     has("src/app/teacher/how-to-play/page.tsx", ["tryMap()", "MAP_TEAMS_HELP.points", "how={MAP_TEAMS_HOW} scenes={mapTeamsScenes()}"]);

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES } from "../../lib/arcade";
 import { CONFIDENCE_PRESET } from "../../lib/confidencePreset";
-import { arcadeHowTo, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, howToPlayGame, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP } from "../../lib/howToPlay";
+import { arcadeHowTo, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, howToPlayGame, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes } from "../../lib/howToPlay";
 import { PRESENTATION_PRESET } from "../../lib/presentationPreset";
 import { raceAllowed } from "../../lib/raceFinish";
 
@@ -147,6 +147,19 @@ describe("the newest ways to play each carry their own how-to-play", () => {
     expect(cubeLinesScenes()).toHaveLength(4);
     expect(page).toContain("CUBE_LINES_HELP.summary");
     expect(page).toContain("cubeRequest({ ...NEW_CUBE, on: true, hints: true }, [], true)");
+  });
+
+  it("gives Tower teams a note, a demo, help and a self-test with a student in each team", () => {
+    expect(Object.keys(HOW_TO_PLAY)).not.toContain("TOWER");
+    expect(TOWER_TEAMS_HOW.teacher).toHaveLength(4);
+    expect(TOWER_TEAMS_HOW.tip.length).toBeGreaterThan(20);
+    // What a teacher must know before switching it on.
+    expect(TOWER_TEAMS_HELP.points.join(" ")).toMatch(/Nothing falls and nothing is taken/);
+    expect(TOWER_TEAMS_HELP.points.join(" ")).toMatch(/keyboard or a screen reader/);
+    expect(TOWER_TEAMS_HELP.points.join(" ")).toMatch(/needs no consent/);
+    expect(towerTeamsScenes()).toHaveLength(4);
+    expect(page).toContain("TOWER_TEAMS_HELP.summary");
+    expect(page).toContain("towerRequest({ ...NEW_TOWER, on: true, hints: true }, [], true)");
   });
 
   it("gives Race finish help of its own, since an ending is not a mode", () => {

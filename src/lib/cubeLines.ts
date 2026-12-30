@@ -397,10 +397,15 @@ export function lastDropText(s: HostCube, who: string, say: Say): string {
  * few times in a round and never with every bead.
  */
 export function cubeNews(s: HostCube, left: number, moving: number, say: Say): string {
+  return clockNews(left, moving, say) || (s.board ? newCubeText(s.board, say) : "");
+}
+
+/** The clock's own news: a minute left, half a minute, and that time is up; empty for the rest of the round. */
+export function clockNews(left: number, moving: number, say: Say): string {
   if (left <= 0) return moving > 0 ? say("Time is up. Students are finishing the question they are on.") : say("Time is up.");
   if (left <= 30_000 && left > 30_000 - NEWS_MS) return say("30 seconds left");
   if (left <= 60_000 && left > 60_000 - NEWS_MS) return say("1 minute left");
-  return s.board ? newCubeText(s.board, say) : "";
+  return "";
 }
 
 // ---------------------------------------------------------------- the ending

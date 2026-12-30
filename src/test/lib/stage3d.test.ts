@@ -2,7 +2,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { Color, type InstancedMesh, Matrix4, Mesh, type Object3D, Points, Raycaster, Texture, Vector2, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { type CubeView, parseBoard, pegRows } from "../../lib/cubeLines";
+import { parseTowers, type TowerView } from "../../lib/towerTeams";
 import { cubeScene, fallen, pegAt, placeAt } from "../../lib/stage3d/cubeScene";
+import { deckHeight, fitFor, standsAt, towerScene } from "../../lib/stage3d/towerScene";
 import { type Dress, newCamera, placeCamera } from "../../lib/stage3d/stage";
 
 /*
@@ -18,9 +20,9 @@ describe("three.js", () => {
 
   it("is imported only by the files in lib/stage3d, and those only with import()", () => {
     const loads = (file: string, what: RegExp) => [...readFileSync(file, "utf8").matchAll(/^(import|export)\b(?! type)[^;]*?from\s+"([^"]+)"|^import\s+"([^"]+)"/gm)].some((m) => what.test(m[2] ?? m[3]));
-    expect(app.filter((f) => loads(f, /^three(\/|$)/)).sort()).toEqual(["src/lib/stage3d/cubeScene.ts", "src/lib/stage3d/stage.ts"]);
-    expect(app.filter((f) => !f.startsWith("src/lib/stage3d/") && loads(f, /stage3d\/(stage|cubeScene)/))).toEqual([]);
-    expect(app.filter((f) => /import\("@\/lib\/stage3d\//.test(readFileSync(f, "utf8")))).toEqual(["src/components/live/CubeLines.tsx"]);
+    expect(app.filter((f) => loads(f, /^three(\/|$)/)).sort()).toEqual(["src/lib/stage3d/cubeScene.ts", "src/lib/stage3d/stage.ts", "src/lib/stage3d/towerScene.ts"]);
+    expect(app.filter((f) => !f.startsWith("src/lib/stage3d/") && loads(f, /stage3d\/(stage|cubeScene|towerScene)/))).toEqual([]);
+    expect(app.filter((f) => /import\("@\/lib\/stage3d\//.test(readFileSync(f, "utf8")))).toEqual(["src/components/live/CubeLines.tsx", "src/components/live/TowerTeams.tsx"]);
   });
 
   it("is looked for in every page's download after each build, and is one exact version", () => {
@@ -167,5 +169,98 @@ describe("the cube in 3D", () => {
     };
     expect(calls("FULL")).toBeLessThan(35);
     expect(calls("LIGHT")).toBeLessThan(calls("FULL"));
+  });
+});
+
+// ---------------------------------------------------------------- the towers on the stage
+
+const FLOOR_OF_9 = { kinds: "121333121", matching: true };
+const towers = (count: number, floors: number, open = "000000000", size = 3): TowerView => {
+  const kinds = FLOOR_OF_9.kinds.slice(0, size * size);
+  const board = parseTowers({ size, teams: ["Green", "Blue", "Red", "Yellow"].slice(0, count).map((name, i) => ({ team: i + 1, name, rank: 1, height: floors * 2, blocks: 1, members: 3, open,
+    floors: Array.from({ length: floors }, () => ({ kinds, matching: true })) })) })!;
+  return { size: board.size, towers: board.towers };
+};
+const drawn = (root: Object3D) => counts(root).reduce((sum, n) => sum + n, 0);
+
+describe("the towers in 3D", () => {
+  it("keeps every tower in the picture from every side, however tall they get, and does not leave them small", () => {
+    const camera = newCamera();
+    for (const count of [2, 3, 4]) {
+      for (const floors of [0, 3, 12]) {
+        const scene = towerScene(towers(count, 0), dress);
+        const view = towers(count, floors);
+        for (const m of scene.show(view)) m.step(1);
+        const fit = fitFor(view);
+        const top = (deckHeight(view.towers[0], false) + 1.7) * fit;
+        expect(top).toBeLessThanOrEqual(scene.high + 0.001);
+        const corners = standsAt(count, 3).flatMap(({ x, z }) => [-1.75, 1.75].flatMap((dx) => [-1.75, 1.75].flatMap((dz) => [0, top].map((y) => new Vector3(x + dx * fit, y, z + dz * fit)))));
+        for (const shape of [0.8, 1.4, 2]) {
+          for (let turns = 0; turns < 4; turns += 0.25) {
+            placeCamera(camera, scene, turns, shape);
+            for (const corner of corners) {
+              const p = corner.clone().project(camera);
+              expect(Math.max(Math.abs(p.x), Math.abs(p.y)), count + " towers of " + floors + " at " + shape).toBeLessThanOrEqual(1);
+            }
+          }
+        }
+      }
+    }
+    expect(fitFor(towers(2, 2))).toBe(1);
+    expect(fitFor(towers(2, 12))).toBeGreaterThan(0.3);
+  });
+
+  it("shows the open floor from the side the buttons show it from, and gives back the place that was tapped", () => {
+    const camera = newCamera();
+    for (const size of [2, 3]) {
+      const view: TowerView = { ...towers(1, 2, "0".repeat(size * size), size), close: true };
+      const scene = towerScene(view, dress);
+      scene.show(view);
+      const ray = new Raycaster();
+      const y = (deckHeight(view.towers[0], true) + 0.62) * fitFor(view);
+      for (const turns of [0, 1, 2, 3]) {
+        placeCamera(camera, scene, turns, 1);
+        scene.root.updateMatrixWorld(true);
+        for (let place = 1; place <= size * size; place++) {
+          const { x, z } = pegAt(place, size);
+          const p = new Vector3(x * fitFor(view), y, z * fitFor(view)).project(camera);
+          ray.setFromCamera(new Vector2(p.x, p.y), camera);
+          expect(scene.tapped!(ray.intersectObject(scene.tappable!, false)[0].instanceId!), size + " wide, turned " + turns).toBe(place);
+        }
+      }
+      // The floor went up: the same tap still finds its place.
+      const higher: TowerView = { ...towers(1, 3, "0".repeat(size * size), size), close: true };
+      for (const m of scene.show(higher)) m.step(1);
+      placeCamera(camera, scene, 0, 1);
+      scene.root.updateMatrixWorld(true);
+      const p = new Vector3(pegAt(1, size).x * fitFor(higher), (deckHeight(higher.towers[0], true) + 0.62) * fitFor(higher), pegAt(1, size).z * fitFor(higher)).project(camera);
+      ray.setFromCamera(new Vector2(p.x, p.y), camera);
+      expect(scene.tapped!(ray.intersectObject(scene.tappable!, false)[0].instanceId!)).toBe(1);
+    }
+    expect(towerScene(towers(2, 0), dress).tappable).toBeUndefined();
+  });
+
+  it("moves only for what is new, and never when a place is only chosen", () => {
+    const scene = towerScene(towers(2, 1), dress);
+    expect(scene.show(towers(2, 1))).toEqual([]);
+    expect(scene.show(towers(2, 1))).toEqual([]);
+    const view: TowerView = { ...towers(1, 1), close: true };
+    const phone = towerScene(view, dress);
+    phone.show(view);
+    const before = drawn(phone.root);
+    expect(phone.show({ ...view, chosen: 5 })).toEqual([]);
+    expect(phone.show({ ...view, chosen: 5, kind: 2 })).toEqual([]);
+    expect(drawn(phone.root)).toBeGreaterThan(before);
+    const built = towers(1, 1, "000030000");
+    built.towers[0].blocks = 2;
+    expect(phone.show({ ...built, close: true })).toHaveLength(1);
+  });
+
+  it("stays a small drawing: four tall towers are few calls", () => {
+    for (const drawing of ["FULL", "LIGHT"] as const) {
+      const scene = towerScene(towers(4, 12), { ...dress, drawing });
+      scene.show(towers(4, 12));
+      expect(parts(scene.root).filter((o) => o.visible && ((o as Mesh).isMesh || (o as Points).isPoints)).length).toBeLessThan(35);
+    }
   });
 });
