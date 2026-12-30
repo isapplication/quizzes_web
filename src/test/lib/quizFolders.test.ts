@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { QuizSummary } from "@/lib/content";
 import type { LibraryCard } from "@/lib/library";
-import { type Arrangement, chosenFrom, countByFolder, inBatches, inReadingOrder, isOnShelf, matches, type SavedQuiz, shelfAddress, shelfOf, shelfQuizzes, sharedPlace, type Show, showsFor } from "@/lib/quizFolders";
+import { type Arrangement, chosenFrom, countByFolder, inBatches, inReadingOrder, isOnShelf, isShared, matches, outsideFolders, type SavedQuiz, shelfAddress, shelfOf, shelfQuizzes, sharedPlace, type Show, showsFor } from "@/lib/quizFolders";
 
 const quiz = (quizId: string, more: Partial<QuizSummary> = {}) => ({ quizId, title: "Quiz " + quizId, grade: 5, versionId: "v", ...more }) as QuizSummary;
 const mark = (more: Partial<SavedQuiz>): SavedQuiz => ({ quizId: null, libraryQuizId: null, folderId: null, favourite: false, ...more });
@@ -34,6 +34,20 @@ describe("a teacher's folders and favourites", () => {
     expect(stories("f1")).toEqual(["a", "c"]);
     expect(showsFor({ stories: true })).toContain("stories");
     expect(showsFor({})).not.toContain("stories");
+  });
+
+  it("lists a colleague's folder in place of its quizzes, until the teacher searches", () => {
+    const folder = { folderId: "f9", name: "Sara's", ownerName: "Sara", quizIds: ["c"] };
+    const ids = (searching: boolean) => outsideFolders(quizzes, [folder], searching).map((q) => q.id);
+    expect(ids(false)).toEqual(["a", "b", "l"]);
+    expect(ids(true)).toEqual(["a", "b", "c", "l"]);
+  });
+
+  it("knows a shared folder, also from a server that says nothing about sharing", () => {
+    expect(isShared({ folderId: "f", name: "F" })).toBe(false);
+    expect(isShared({ folderId: "f", name: "F", allStaff: false, groupNames: [] })).toBe(false);
+    expect(isShared({ folderId: "f", name: "F", allStaff: false, groupNames: ["Math team"] })).toBe(true);
+    expect(isShared({ folderId: "f", name: "F", allStaff: true, groupNames: [] })).toBe(true);
   });
 
   it("counts only quizzes the teacher can still see", () => {

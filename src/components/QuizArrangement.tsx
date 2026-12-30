@@ -1,12 +1,13 @@
 "use client";
 
 import { createContext, type FormEvent, type ReactNode, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
-import { FolderInput, Star } from "lucide-react";
+import { FolderInput, Star, UsersRound } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { FloatingInput } from "@/components/ui/FloatingField";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/lib/me";
-import { type Arrangement, type ChosenQuizzes, type Folder, inBatches, inReadingOrder, MAX_FOLDER_NAME } from "@/lib/quizFolders";
+import { type Arrangement, type ChosenQuizzes, type Folder, inBatches, inReadingOrder, isShared, MAX_FOLDER_NAME } from "@/lib/quizFolders";
 import { useNewestLoad } from "@/lib/useNewestLoad";
 import { useSay } from "@/lib/say";
 
@@ -88,13 +89,16 @@ function LoadedArrangement({ children }: { children: ReactNode }) {
   );
 }
 
+/** The API's answer to moving a private quiz into a shared folder before the teacher said yes to sharing it. */
+const FOLDER_IS_SHARED = "folder_is_shared";
+
 /** Changes the quizzes a batch at a time. Once one batch is saved, "nothing was changed" is no longer true. */
 async function changeInBatches(chosen: ChosenQuizzes, change: (batch: ChosenQuizzes) => Promise<unknown>) {
   for (const [saved, batch] of inBatches(chosen).entries()) {
     try {
       await change(batch);
     } catch (e) {
-      if (saved === 0 || !(e instanceof ApiError)) throw e;
+      if (saved === 0 || !(e instanceof ApiError) || e.code === FOLDER_IS_SHARED) throw e;
       throw new ApiError(e.status, e.code, "Only some of the quizzes were changed. Choose the rest and try again.");
     }
   }
@@ -140,6 +144,22 @@ function MoveDialog({ chosen, from, folders, onMoved, onChanged, onRefused, onCl
   const [name, setName] = useState("");
   const group = useId();
   const count = chosen.quizIds.length + chosen.libraryQuizIds.length;
+  const [confirm, confirmDialog] = useConfirm();
+
+  const moveTo = (folderId: string | null, shareAgreed: boolean) => changeInBatches(chosen, (batch) =>
+    api("/api/v1/content/arrangement/folder", { method: "PUT", body: { ...batch, folderId, shareAgreed } }));
+
+  /** The server knows best who the folder is shared with now, so it is asked first, and the teacher with its words. */
+  async function moveAskingToShare(folderId: string | null) {
+    try {
+      await moveTo(folderId, false);
+    } catch (e) {
+      if (!(e instanceof ApiError) || e.code !== FOLDER_IS_SHARED) throw e;
+      const agreed = await confirm({ title: say("Share them too?"), message: say.known(e.message), confirmLabel: say("Move and share") });
+      if (!agreed) throw new ApiError(e.status, e.code, "Nothing was shared. Choose another folder, or cancel.");
+      await moveTo(folderId, true);
+    }
+  }
 
   async function move() {
     let folder = folders.find((f) => f.folderId === target) ?? null;
@@ -151,32 +171,40 @@ function MoveDialog({ chosen, from, folders, onMoved, onChanged, onRefused, onCl
     } else if (target !== NO_FOLDER && !folder) {
       throw new ApiError(409, "folder_gone", "This folder was deleted, maybe on another device. Nothing was changed.");
     }
-    await changeInBatches(chosen, (batch) =>
-      api("/api/v1/content/arrangement/folder", { method: "PUT", body: { ...batch, folderId: folder?.folderId ?? null } }));
+    await moveAskingToShare(folder?.folderId ?? null);
     toast(folder ? say("Moved to {folder}.", { folder: folder.name }) : say("Taken out of the folder."));
     await onChanged();
     onMoved?.();
   }
 
-  const choice = (value: string, label: string) => (
+  const choice = (value: string, label: string, shared = false) => (
     <label key={value} className="check folder-choice">
       <input type="radio" name={group} value={value} checked={target === value} onChange={() => setTarget(value)} />
-      <span><bdi>{label}</bdi></span>
+      <span><bdi>{label}</bdi>{shared && <> <SharedMark /></>}</span>
     </label>
   );
   return (
+    <>
     <FormDialog title={count === 1 ? say("Move to a folder") : say("Move {count} quizzes to a folder", { count })} submitLabel={say("Move")}
                 failure="IS Quiz could not move the quizzes." ready={target !== undefined && target !== placeNow}
                 onSubmit={move} onFailure={onRefused} onClose={onClose}>
       <fieldset className="folder-choices">
         <legend className="sr-only">{say("Folder")}</legend>
         {choice(NO_FOLDER, say("No folder"))}
-        {folders.map((f) => choice(f.folderId, f.name))}
+        {folders.map((f) => choice(f.folderId, f.name, isShared(f)))}
         {choice(NEW_FOLDER, say("New folder…"))}
       </fieldset>
       {target === NEW_FOLDER && <FolderNameField value={name} onChange={setName} />}
     </FormDialog>
+    {confirmDialog}
+    </>
   );
+}
+
+/** Says of a folder that colleagues can open it, with an icon and in words. */
+export function SharedMark() {
+  const say = useSay();
+  return <span className="chip"><UsersRound size={14} aria-hidden="true" />{say("Shared")}</span>;
 }
 
 /** Names a new folder, or renames {@code folder}. */

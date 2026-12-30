@@ -64,7 +64,8 @@ export function QuizTrash({ heading, restoredOutside, onRestored }: {
 
   async function restore(q: TrashedQuiz) {
     await change(() => api(QUIZZES + q.quizId + "/restore", { method: "POST" }),
-      say("\"{title}\" is back in your quizzes.", { title: q.title }), "IS Quiz could not restore the quiz.");
+      q.shared ? say("\"{title}\" is back in your quizzes, and shared with colleagues as before.", { title: q.title })
+        : say("\"{title}\" is back in your quizzes.", { title: q.title }), "IS Quiz could not restore the quiz.");
     onRestored();
   }
 

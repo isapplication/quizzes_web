@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BookOpenText, Copy, Folder as FolderIcon, FolderInput, FolderPlus, Pencil, Star, Trash2 } from "lucide-react";
+import { BookOpenText, Copy, Folder as FolderIcon, FolderInput, FolderPlus, Pencil, Star, Trash2, UsersRound } from "lucide-react";
 import { LibraryQuizCard } from "@/components/LibraryCards";
-import { ArrangeMenuItems, FolderNameDialog, useQuizArrangement } from "@/components/QuizArrangement";
+import { ArrangeMenuItems, FolderNameDialog, SharedMark, useQuizArrangement } from "@/components/QuizArrangement";
 import { ColleagueQuizCard, OwnQuizCard } from "@/components/QuizCards";
 import { QuizTrash } from "@/components/QuizTrash";
+import { SharedFolders } from "@/components/staff/SharedFolders";
+import { SharingWindow } from "@/components/staff/SharingWindow";
 import { StandardFilter } from "@/components/StandardFilter";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { MoreMenu } from "@/components/ui/MoreMenu";
@@ -16,7 +18,7 @@ import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel, type QuizSummary } from "@/lib/content";
 import {
-  chosenFrom, countByFolder, FAVOURITE_MARK, type Folder, isOnShelf, matches, type Shelf, shelfAddress, shelfOf, type ShelfQuiz,  shelfQuizzes, sharedPlace,
+  chosenFrom, countByFolder, FAVOURITE_MARK, type Folder, isOnShelf, isShared, matches, outsideFolders, type SharedFolder, type Shelf, shelfAddress, shelfOf, type ShelfQuiz,  shelfQuizzes, sharedPlace,
   type Show, SHOW_LABEL, showsFor,
 } from "@/lib/quizFolders";
 import { keepFocus } from "@/lib/keepFocus";
@@ -42,6 +44,9 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
   const { show, folderId } = shelfOf(useSearchParams());
   const [mine, setMine] = useState<QuizSummary[] | null>(null);
   const [shared, setShared] = useState<QuizSummary[]>([]);
+  const [sharedFolders, setSharedFolders] = useState<SharedFolder[]>([]);
+  /** What the sharing window is open for. */
+  const [sharing, setSharing] = useState<{ quizId: string; title: string } | { folderId: string; title: string } | null>(null);
   /** Why the lists could not load; the next load that works clears it. */
   const [loadError, setLoadError] = useState<string | null>(null);
   /** Why the teacher's last change failed; it stays while the lists load again. */
@@ -68,15 +73,19 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
   const loadQuizzes = useCallback(async () => {
     const isNewest = startLoad();
     try {
-      const [own, fromColleagues] = await Promise.all([api<QuizSummary[]>(QUIZZES + "mine"), api<QuizSummary[]>(QUIZZES + "shared")]);
+      const [own, fromColleagues, theirFolders] = await Promise.all([
+        api<QuizSummary[]>(QUIZZES + "mine"), api<QuizSummary[]>(QUIZZES + "shared"),
+        me.staffGroups ? api<SharedFolder[]>("/api/v1/content/shared-folders") : [],
+      ]);
       if (!isNewest()) return;
       setMine(own);
       setShared(fromColleagues);
+      setSharedFolders(theirFolders);
       setLoadError(null);
     } catch (e) {
       if (isNewest()) setLoadError(e instanceof ApiError ? e.message : "IS Quiz could not load your quizzes.");
     }
-  }, [startLoad]);
+  }, [startLoad, me.staffGroups]);
 
   const startStandardLoad = useNewestLoad();
   /** Read when a load starts: "Undo" can come seconds after the delete, when the box already holds another standard. */
@@ -119,12 +128,15 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
   const quizzes = useMemo(() => (mine && arrangement ? shelfQuizzes(mine, shared, arrangement) : []), [mine, shared, arrangement]);
   const folderCounts = useMemo(() => countByFolder(quizzes), [quizzes]);
   const onShelf = useMemo(() => quizzes.filter((q) => isOnShelf(q, { show, folderId })), [quizzes, show, folderId]);
+  /** Colleagues' folders show first in "Shared with me", and their quizzes inside them. */
+  const foldersHere = useMemo(() => (show === "shared" && !folderId ? sharedFolders : []), [show, folderId, sharedFolders]);
   const grades = useMemo(() => [...new Set(onShelf.map((q) => q.grade))].sort((a, b) => a - b), [onShelf]);
   // A filter counts only where its box can show it: a grade this list has, a standard where the box is.
   const gradeHere = grades.includes(Number(grade)) ? grade : "";
   const standardsHere = show === "shared" ? null : withStandard;
-  const shown = useMemo(() => onShelf.filter((q) => matches(q, { words, grade: gradeHere, withStandard: standardsHere })),
-    [onShelf, words, gradeHere, standardsHere]);
+  const searching = words.trim() !== "" || gradeHere !== "";
+  const shown = useMemo(() => outsideFolders(onShelf, foldersHere, searching).filter((q) => matches(q, { words, grade: gradeHere, withStandard: standardsHere })),
+    [onShelf, foldersHere, searching, words, gradeHere, standardsHere]);
 
   // A quiz that leaves the list takes its focused button with it: the keyboard goes on from the list's heading.
   const shownBefore = useRef(shown);
@@ -202,7 +214,9 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
 
   async function deleteFolder(gone: Folder) {
     const sure = await confirm({
-      title: say("Delete the folder \"{folder}\"?", { folder: gone.name }), message: say("Its quizzes stay, outside any folder."),
+      title: say("Delete the folder \"{folder}\"?", { folder: gone.name }), message: isShared(gone)
+        ? say("Its quizzes stay yours, outside any folder. Colleagues can't open the ones that only this folder shared any more.")
+        : say("Its quizzes stay, outside any folder."),
       confirmLabel: say("Delete the folder"),
     });
     if (!sure) return;
@@ -245,6 +259,9 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
       <>
         {copy("Duplicate")}
         {arrange}
+        {me.staffGroups && q.quiz.versionId && q.quiz.source !== "BANK" && (
+          <button type="button" onClick={() => setSharing({ quizId: q.id, title: q.title })}><UsersRound aria-hidden="true" />{say("Share with colleagues…")}</button>
+        )}
         {q.quiz.source !== "BANK" && (
           <>
             <hr />
@@ -274,10 +291,14 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
               <h2 id="shelf-heading" ref={heading} tabIndex={-1}>
                 <bdi>{folder ? folder.name : show === "all" ? say("All my quizzes") : say.known(SHOW_LABEL[show])}</bdi>
                 {folder && show !== "all" && <> · {say.known(SHOW_LABEL[show])}</>}{" "}
-                <span className="muted">({shown.length})</span>
+                <span className="muted">({shown.length + (searching ? 0 : foldersHere.length)})</span>
               </h2>
               {folder && (
                 <MoreMenu label={say("More for the folder {folder}", { folder: folder.name })}>
+                  {me.staffGroups && (
+                    <button type="button" onClick={() => setSharing({ folderId: folder.folderId, title: folder.name })}>
+                      <UsersRound aria-hidden="true" />{say("Share with colleagues…")}</button>
+                  )}
                   <button type="button" onClick={() => setNaming(folder)}><Pencil aria-hidden="true" />{say("Rename")}</button>
                   <button type="button" className="danger" onClick={() => deleteFolder(folder)}><Trash2 aria-hidden="true" />{say("Delete the folder")}</button>
                 </MoreMenu>
@@ -287,6 +308,9 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
                         onClick={() => setPicked(picked ? null : new Set())}>{say("Select several")}</button>
               )}
             </div>
+            {folder && isShared(folder) && (
+              <p className="muted">{folder.allStaff ? say("Shared with all staff of the school") : say("Shared with {groups}", { groups: folder.groupNames!.join(", ") })}</p>
+            )}
             {folderId && !folder && (
               <div className="alert alert-warning">
                 {say("This folder was deleted, maybe on another device.")}{" "}
@@ -318,9 +342,10 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
                 <button type="button" className="btn btn-ghost" onClick={() => setPicked(null)}>{say("Cancel")}</button>
               </div>
             )}
+            {!searching && <SharedFolders folders={foldersHere} />}
             {onShelf.length === 0
-              ? !(folderId && !folder) && <NothingHere show={show} inFolder={folder !== null} whenNone={whenNone} />
-              : shown.length === 0 && <p className="muted">{say("No quiz matches. Try another word or grade.")}</p>}
+              ? !(folderId && !folder) && foldersHere.length === 0 && <NothingHere show={show} inFolder={folder !== null} whenNone={whenNone} />
+              : shown.length === 0 && (searching || foldersHere.length === 0) && <p className="muted">{say("No quiz matches. Try another word or grade.")}</p>}
             <div className="library-grid">
               {shown.slice(0, drawn).map((q) => (
                 <div key={q.id} className={picked ? "shelf-card picking" : "shelf-card"}>
@@ -346,6 +371,7 @@ export function ArrangedQuizzes({ whenNone }: { whenNone: ReactNode }) {
         <FolderNameDialog folder={naming === "new" ? undefined : naming} onClose={() => setNaming(null)}
                           onSaved={(id) => { if (naming === "new") open({ show: "all", folderId: id }); }} />
       )}
+      {sharing && <SharingWindow {...sharing} onSaved={async () => { await reload(); }} onClose={() => setSharing(null)} />}
       {confirmDialog}
     </div>
   );
@@ -361,7 +387,7 @@ function Folders({ folders, counts, show, folderId, onOpen, onNew }: {
   onNew: () => void;
 }) {
   const say = useSay();
-  const label = (f: Folder) => f.name + " (" + (counts.get(f.folderId) ?? 0) + ")";
+  const label = (f: Folder) => f.name + " (" + (counts.get(f.folderId) ?? 0) + ")" + (isShared(f) ? " · " + say("Shared") : "");
   return (
     <div className="shelf-folders">
       {folders.length > 0 && (
@@ -372,7 +398,7 @@ function Folders({ folders, counts, show, folderId, onOpen, onNew }: {
             {folders.map((f) => (
               <Link key={f.folderId} href={shelfAddress({ show, folderId: f.folderId })} scroll={false} prefetch={false}
                     aria-current={f.folderId === folderId ? "page" : undefined}>
-                <FolderIcon aria-hidden="true" /><bdi>{f.name}</bdi><span className="muted">{counts.get(f.folderId) ?? 0}</span></Link>
+                <FolderIcon aria-hidden="true" /><bdi>{f.name}</bdi>{isShared(f) && <SharedMark />}<span className="muted">{counts.get(f.folderId) ?? 0}</span></Link>
             ))}
           </nav>
           <select aria-label={say("Folder")} value={folderId ?? ""} onChange={(e) => onOpen(e.target.value || null)}>
