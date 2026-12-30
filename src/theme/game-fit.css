@@ -1,5 +1,5 @@
 /* Games that suit a quiz: the row above the full list, and the grades on every game's card. */
-.good-games { container: good-games / inline-size; display: grid; gap: var(--space-2); }
+.good-games { container: good-games / inline-size; display: grid; gap: var(--space-2); margin-block-end: var(--space-3); }
 .good-games h3 { font-size: var(--text-base); }
 .good-games ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .good-games li { display: grid; min-inline-size: 0; }
