@@ -15,6 +15,8 @@ const PHONE: Record<string, string[] | null> = {
   "components/live/PictureReveal.tsx": ["Under", "PaintedPicture", "Corner", "PictureVotePhone", "PaintPanel", "PicturePhoneBar", "PictureAward"],
   "components/live/ClassEscape.tsx": ["EscapeRoute", "EscapeStep", "EscapePush", "EscapeStop", "EscapeBeatBar", "EscapeThrough", "EscapeFinal"],
   "components/live/MapTeams.tsx": ["MapPicture", "Mark", "Garden", "MapPhoneBar", "MapFinal"],
+  "components/live/Stage3D.tsx": null,
+  "components/live/CubeLines.tsx": ["FlatCube", "Pegs", "DropPanel", "CubePhoneBar", "CubeFinal"],
   "components/words/WordPractice.tsx": null,
   "components/words/WordSound.tsx": null,
   "components/words/MyWordLists.tsx": null,
@@ -24,6 +26,7 @@ const PHONE: Record<string, string[] | null> = {
   "lib/pictureReveal.ts": ["pieceLabel", "paintedText", "tookPart", "awardText", "awardFigures", "paintNoteText", "costText", "earnText", "needsText", "needsLabel", "gainedText", "piecesText", "outcomeText"],
   "lib/classEscape.ts": ["answerWords", "oasisText", "stepText", "beatOutcome", "mineText", "outcomeText", "myAwardText", "myPartLines"],
   "lib/mapTeams.ts": ["cellLabel", "heldLabel", "gainedText", "nowHas", "plantText", "gardenText", "closedText", "nudgeText", "myTeamText", "myPartLines"],
+  "lib/cubeLines.ts": ["cubeText", "newCubeText", "pegLabel", "whatNowText", "droppedText", "broughtText", "cubeClosedText", "myTeamText", "myPartLines"],
 };
 /** Codes in PlayerGame that happen to be spelled like a staff word. */
 const CODES = ["vote", "votes", "player"];

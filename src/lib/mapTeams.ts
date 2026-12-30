@@ -87,10 +87,11 @@ export function estimateBoard(v: MapSetupValue, say: Say): string {
 
 // ---------------------------------------------------------------- what the game server sends
 
-const num = (v: unknown, fallback = 0) => (typeof v === "number" && Number.isFinite(v) ? v : fallback);
-const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
-const rowsOf = (v: unknown) => (Array.isArray(v) ? v.flatMap((x) => { const o = obj(x); return o ? [o] : []; }) : []);
-const nums = (v: unknown) => (Array.isArray(v) ? v.filter((n): n is number => typeof n === "number" && Number.isFinite(n)) : []);
+/** Reading a message safely: what is not the expected kind becomes nothing. Shared with the other team payoff (cubeLines.ts). */
+export const num = (v: unknown, fallback = 0) => (typeof v === "number" && Number.isFinite(v) ? v : fallback);
+export const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+export const rowsOf = (v: unknown) => (Array.isArray(v) ? v.flatMap((x) => { const o = obj(x); return o ? [o] : []; }) : []);
+export const nums = (v: unknown) => (Array.isArray(v) ? v.filter((n): n is number => typeof n === "number" && Number.isFinite(n)) : []);
 
 /** The board as it is laid out, which never changes in a game. Every second row is drawn half a cell to the right. */
 export interface Shape {

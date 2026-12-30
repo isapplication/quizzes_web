@@ -1,0 +1,159 @@
+/*
+ * Cube Lines (components/live/CubeLines.tsx): the cube on the class screen and the phone, the pegs, the ending, the setup
+ * group and the report. Cards, buttons and dialogs are the shared ones (game-looks.css, live-solid.css, globals.css), so
+ * every site theme dresses them; this file only lays them out. Every colour is a theme variable, and a team's is the one
+ * its badge has (.team-1 to .team-4). A team is never only a colour: it has a shape and a letter.
+ */
+.cu { display: grid; gap: 14px; width: 100%; max-width: 1700px; margin-inline: auto; justify-items: center; container-type: inline-size; }
+.cu :is(p, h1, h2, h3) { margin: 0; }
+.cu :is(.gl-btn, .gl-quiet, .btn) { min-height: 44px; }
+
+/* ---------- Beads ---------- */
+:is(.cu-mark, .cu-layer, .cu-peg) { --edge: color-mix(in oklab, var(--card-ink, var(--text)) 62%, var(--card, var(--surface))); }
+.cu-body { fill: var(--team-bg); stroke: color-mix(in oklab, var(--team-bg) 55%, black); stroke-width: 0.045; }
+/* The ring is drawn as a thick line; its letter stands in the hole. */
+.cu-body.is-ring { fill: white; stroke: var(--team-bg); stroke-width: 0.17; }
+.cu-letter { font: 800 0.38px/1 var(--font-body, sans-serif); text-anchor: middle; fill: black; stroke: white; stroke-width: 0.12; paint-order: stroke; stroke-linejoin: round; }
+.cu-mark { flex: none; width: 1.7em; height: 1.7em; overflow: visible; }
+
+/* ---------- The flat picture: a plate for each layer ---------- */
+/* Left to right in every language: the picture follows the cube, not the reading direction. */
+.cu-layers { direction: ltr; container-type: inline-size; display: grid; gap: clamp(6px, 1.6cqi, 18px) clamp(8px, 2cqi, 24px); grid-template-columns: repeat(var(--across, 3), minmax(0, 1fr));
+  align-content: center; justify-items: center; width: min(100%, calc(var(--cu-h, 60vh) * var(--shape, 1.35))); margin-inline: auto; }
+.cu-layers[data-size="4"] { --across: 2; --shape: 0.88; }
+.cu-layer { display: grid; justify-items: center; gap: 2px; width: 100%; margin: 0; }
+.cu-layer svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cu-layer figcaption { font-weight: 600; font-size: clamp(0.75rem, 2.1cqi, 1.15rem); text-align: center; }
+.cu-plate { fill: color-mix(in oklab, var(--card-ink, var(--text)) 8%, var(--card, var(--surface))); stroke: var(--edge); stroke-width: 0.03; }
+.cu-plate-side { fill: color-mix(in oklab, var(--card-ink, var(--text)) 38%, var(--card, var(--surface))); }
+.cu-socket { fill: color-mix(in oklab, var(--card-ink, var(--text)) 34%, var(--card, var(--surface))); }
+.cu-sign { fill: none; stroke: none; }
+/* Part of a line: a heavy ring. The line being counted: the same ring, filled. */
+.is-line > .cu-sign, .is-lit > .cu-sign { stroke: var(--card-ink, var(--text)); stroke-width: 0.07; }
+.is-lit > .cu-sign { fill: color-mix(in oklab, var(--a3, var(--team-bg)) 55%, white); stroke-width: 0.1; }
+.is-new > .cu-sign { stroke: var(--team-bg); stroke-width: 0.05; stroke-dasharray: 0.16 0.1; }
+/* The peg a student has chosen, on every layer, and the one place where the bead would land. */
+.is-column > .cu-sign { stroke: var(--edge); stroke-width: 0.04; stroke-dasharray: 0.08 0.08; }
+.is-ghost > .cu-sign { fill: color-mix(in oklab, var(--j-act, var(--pc)) 30%, white); stroke: var(--card-ink, var(--text)); stroke-width: 0.06; stroke-dasharray: 0.18 0.1; }
+/* On a small plate a letter would be a smudge: the shape and the colour are left, and the pegs and the key have the letters. */
+@container (max-width: 380px) { .cu-layers:not([data-size="4"]) .cu-letter { display: none; } }
+
+/* ---------- The class screen ---------- */
+.cu-stage { --cu-h: 52vh; display: grid; gap: 16px; width: 100%; align-items: center; justify-items: center; }
+.cu-picture { display: grid; gap: 12px; width: 100%; justify-items: center; }
+.cu-side { display: grid; gap: 12px; width: 100%; justify-items: center; align-content: center; }
+.cu-teams { display: grid; gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+@container (min-width: 900px) {
+  /* The whole cube fits under the clock and the class screen's own buttons, so nobody scrolls a projector. */
+  .cu-stage { grid-template-columns: minmax(0, 1fr) clamp(15rem, 25cqi, 26rem); align-items: start; --cu-h: max(18rem, calc(100dvh - 24.5rem)); }
+  .cu-result + .cu-stage { --cu-h: max(18rem, calc(100dvh - 27.5rem)); }
+  .cu-teams { grid-template-columns: minmax(0, 1fr); }
+}
+.gl .cu-team { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 10px 14px; }
+.cu-team > .cu-mark { grid-row: span 3; font-size: clamp(1.7rem, 3cqi, 2.8rem); }
+.cu-team.is-winner { outline: 4px solid var(--a3, currentColor); outline-offset: 0; }
+.cu-name { font-weight: 800; overflow-wrap: anywhere; font-size: clamp(1rem, 1.5cqi, 1.5rem); }
+.cu-figure { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4em; font-weight: 700; font-size: clamp(1rem, 1.4cqi, 1.4rem); }
+.cu-figure b { font-size: 1.5em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.cu-figure.is-small { font-weight: 600; font-size: clamp(0.95rem, 1.15cqi, 1.15rem); }
+.cu-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cu-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 14px; border-radius: 99px; font-weight: 800; color: black;
+  background: color-mix(in oklab, var(--j-act, var(--pc)) 26%, white); border: 1px solid color-mix(in oklab, black 30%, transparent); font-size: clamp(1rem, 1.4cqi, 1.4rem); }
+.cu-chip b { font-variant-numeric: tabular-nums; }
+.cu-news { font-weight: 700; text-align: center; min-height: 1.5em; font-size: clamp(1rem, 1.6cqi, 1.6rem); }
+.cu-news:not(.is-empty) { outline: 3px dashed var(--a3, currentColor); outline-offset: 4px; padding: 4px 12px; border-radius: 10px; }
+.cu-last { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 2.6em; padding: 0.3em 1em; font-weight: 700; text-align: center; overflow-wrap: anywhere;
+  font-size: clamp(1rem, 1.6cqi, 1.6rem); border-radius: 12px; border: 2px solid transparent; }
+.cu-last.is-line { font-weight: 800; border-color: currentColor; }
+.cu-rule { font-weight: 600; text-align: center; text-wrap: balance; }
+.cu-count { display: grid; place-items: center; min-height: 40vh; }
+.cu-count b { font-size: clamp(5rem, 22cqi, 14rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.cu-result { display: grid; gap: 4px; justify-items: center; text-align: center; font-weight: 600; font-size: clamp(1rem, 1.6cqi, 1.6rem); }
+.cu-winner { font-family: var(--font-display, inherit); font-weight: 800; font-size: clamp(1.7rem, 4.4cqi, 4rem); line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+.cu-turns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cu-turns .gl-quiet { min-width: 44px; justify-content: center; }
+.cu-turns .gl-quiet[aria-pressed="true"] { outline: 3px solid currentColor; outline-offset: -3px; font-weight: 800; }
+
+/* ---------- The phone ---------- */
+.cu-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; width: 100%; }
+.cu-pill { display: inline-flex; align-items: center; min-height: 32px; padding: 0.25em 0.9em; border-radius: 999px; font-weight: 800; font-variant-numeric: tabular-nums; color: black;
+  background: color-mix(in oklab, var(--j-act, var(--pc)) 26%, white); border: 1px solid color-mix(in oklab, black 30%, transparent); }
+.cu-next { display: grid; gap: 4px; flex: 1 1 6rem; font-weight: 700; font-size: 0.95rem; }
+.cu-meter { display: block; height: 12px; border-radius: 99px; overflow: hidden; background: color-mix(in oklab, currentColor 14%, transparent); border: 1px solid color-mix(in oklab, currentColor 55%, transparent); }
+.cu-meter > i { display: block; height: 100%; width: var(--p, 0%); background: var(--j-act, var(--pc)); }
+.cu-gain { font-weight: 800; min-height: 1.5em; text-align: center; }
+.cu-go { min-width: 44px; }
+dialog.dialog.cu-dialog { inline-size: min(860px, calc(100vw - 16px)); max-block-size: calc(100dvh - 16px); overscroll-behavior: contain; }
+.cu-dialog .dialog-body { padding: var(--space-4); min-width: 0; }
+.cu-dialog-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.gl .cu-inline { padding: 14px; justify-items: stretch; }
+.cu-panel { container-type: inline-size; display: grid; gap: 12px; min-width: 0; width: 100%; }
+.cu-panel p { margin: 0; }
+.cu-both { --cu-h: 44vh; --s3-min: 16rem; display: grid; gap: 14px; align-items: center; }
+@container (min-width: 600px) { .cu-both { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.cu-pegs { direction: ltr; display: grid; gap: 6px; width: min(100%, 26rem); margin-inline: auto; }
+.cu-row { display: grid; gap: 6px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.cu-peg { display: grid; align-content: center; justify-items: center; gap: 3px; width: 100%; min-height: 52px; min-width: 44px; padding: 4px 2px; font: inherit; font-weight: 800; line-height: 1;
+  cursor: pointer; touch-action: manipulation; border-radius: 12px; color: var(--text, var(--card-ink)); background: var(--surface, var(--card)); border: 2px solid var(--edge);
+  box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--edge) 28%, transparent); }
+.cu-peg-name { display: inline-flex; align-items: center; gap: 2px; font-size: 1rem; }
+.cu-pips { display: flex; gap: 1px; align-items: center; justify-content: center; }
+.cu-pips .cu-mark { width: 11px; height: 11px; }
+.cu-pips .cu-letter { display: none; }
+.cu-pips > i { width: 11px; height: 11px; border-radius: 50%; scale: 0.45; background: color-mix(in oklab, var(--edge) 45%, transparent); }
+.cu-peg[aria-pressed="true"] { border: 4px solid var(--j-act, var(--pc)); background: color-mix(in oklab, var(--j-act, var(--pc)) 24%, white); color: black; padding: 2px 0; }
+/* Finishes a line for this team: a star and a dashed edge, so it is never only a colour. */
+.cu-peg.is-hint { border-style: dashed; border-width: 3px; }
+.cu-star { font-size: 0.9em; }
+.cu-peg[aria-disabled="true"] { cursor: not-allowed; border-style: dotted; box-shadow: none; background: color-mix(in oklab, var(--edge) 14%, var(--surface, var(--card))); }
+.cu-peg:focus-visible { outline: 3px solid var(--text, currentColor); outline-offset: 2px; }
+/* What to do now and the bead to drop stay in reach while the pegs scroll. */
+.cu-drop { position: sticky; inset-block-end: 0; z-index: 1; display: grid; gap: 6px; padding-block: 8px; justify-items: stretch; text-align: center; background: var(--surface, var(--card)); }
+.gl .cu-inline .cu-drop { position: static; background: none; }
+.cu-drop .gl-btn { width: min(100%, 26rem); margin-inline: auto; justify-content: center; }
+.cu-drop .gl-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.cu-now { font-weight: 600; text-wrap: balance; }
+.cu-said { font-weight: 700; min-height: 1.5em; overflow-wrap: anywhere; text-align: center; }
+.cu-said.is-warn { border: 3px dashed var(--a3, currentColor); padding: 6px 10px; border-radius: 10px; }
+.cu-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+.cu-key li { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.gl .cu-mine { display: grid; gap: 8px; padding: 18px 20px; text-align: center; width: min(100%, 32rem); }
+.cu-mine p { margin: 0; text-wrap: balance; }
+
+/* ---------- Setup (Host a live game) and the report ---------- */
+.cu-setup { display: grid; gap: 10px; }
+.cu-setup > p { margin: 0; }
+.cu-setup .check { min-height: 44px; }
+.cu-setup :is(input[type="number"], input[type="text"], select) { min-height: 44px; }
+.cu-setup > :is(input[type="number"], select) { max-width: 10rem; }
+.cu-label { font-weight: 600; }
+.cu-estimate { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-strong, currentColor); }
+.cu-estimate.is-short { border-style: dashed; border-width: 2px; }
+.cu-report { display: grid; gap: 12px; }
+.cu-report p { margin: 0; }
+.cu-report .cu { --cu-h: 40vh; max-width: 44rem; margin-inline: 0; }
+.cu-report h3 { font-size: 1rem; justify-self: start; }
+.cu-report .table-scroll { max-width: 100%; }
+.cu-report caption { text-align: start; font-weight: 700; padding: 8px 16px; }
+
+/* A bead falls onto its layer, and the bar fills, only for people who have not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-new > .cu-bead { animation: cu-fall 0.45s cubic-bezier(0.3, 1.25, 0.5, 1); }
+  .is-lit > .cu-sign { animation: cu-lit 0.25s ease-out; }
+  .cu-meter > i { transition: width 0.5s ease-out; }
+}
+@keyframes cu-fall { from { translate: 0 -0.9px; scale: 1.25; opacity: 0; } }
+@keyframes cu-lit { from { scale: 1.3; opacity: 0; } }
+
+/* Colours are replaced here: the shapes, the letters and these edges are what is left, and they are enough. */
+@media (forced-colors: active) {
+  .cu-body { fill: Canvas; stroke: CanvasText; }
+  .cu-body.is-ring { stroke: CanvasText; stroke-width: 0.12; }
+  .cu-letter { fill: CanvasText; stroke: Canvas; }
+  .cu-plate { fill: Canvas; stroke: CanvasText; }
+  .cu-plate-side, .cu-socket { fill: GrayText; }
+  .is-line > .cu-sign, .is-lit > .cu-sign, .is-ghost > .cu-sign { stroke: Highlight; }
+  .cu-chip, .cu-pill { border: 1px solid CanvasText; }
+  .cu-meter > i { background: Highlight; }
+  .cu-peg[aria-pressed="true"] { border-color: Highlight; }
+}

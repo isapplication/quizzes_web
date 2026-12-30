@@ -256,6 +256,7 @@ export function howToPlayGame(mode: string, confidence: boolean, payoff?: string
   if (mode === "OWN_PACE" && payoff === "PICTURE") return PICTURE_REVEAL_HOW;
   if (mode === "OWN_PACE" && payoff === "ESCAPE") return CLASS_ESCAPE_HOW;
   if (mode === "OWN_PACE" && payoff === "MAP") return MAP_TEAMS_HOW;
+  if (mode === "OWN_PACE" && payoff === "CUBE") return CUBE_LINES_HOW;
   if (confidence && mode === "CLASSIC") return HOW_TO_PLAY.CONFIDENCE;
   return mode in HOW_TO_PLAY ? HOW_TO_PLAY[mode as ModeChoice] : HOW_TO_PLAY.CLASSIC;
 }
@@ -491,6 +492,7 @@ export function demoScenesOfGame(mode: string, confidence: boolean, payoff?: str
   if (mode === "OWN_PACE" && payoff === "PICTURE") return pictureRevealScenes();
   if (mode === "OWN_PACE" && payoff === "ESCAPE") return classEscapeScenes();
   if (mode === "OWN_PACE" && payoff === "MAP") return mapTeamsScenes();
+  if (mode === "OWN_PACE" && payoff === "CUBE") return cubeLinesScenes();
   if (confidence && mode === "CLASSIC") return demoScenes("CONFIDENCE");
   return demoScenes(mode in HOW_TO_PLAY ? (mode as ModeChoice) : "CLASSIC");
 }
@@ -695,6 +697,52 @@ export function mapTeamsScenes(): Scene[] {
       student: "Opens the garden, picks a marked cell next to the team's land or from the numbered list, and goes back to the questions." },
     end: { teacher: "The board grows again in the order it was planted, then your screen names the winner and what decided it. The report shows each team's cells and each student's tiles left over.",
       student: "Sees how their team did and what they planted themselves. There are no places for students." },
+  };
+  return demoScenes("OWN_PACE").map((s) => ({ ...s, ...changes[s.kind] }));
+}
+
+/**
+ * Cube Lines (cube-lines-design.md) is a payoff on the Own-pace round too, with its own note and demo. It never says how
+ * many right answers a bead takes: the server decides, and the phone shows how far the next one is.
+ */
+export const CUBE_LINES_HOW: HowTo = {
+  teacher: [
+    "On the Own-pace round, switch on Make it Cube Lines. Choose 2, 3 or 4 teams, name them if you like, and 5 or 10 minutes.",
+    JOIN + " They are put in even teams, and you can move a student in the lobby. Keep that screen where everyone can see it: the cube is on it.",
+    "Press Start. Students answer at their own speed, and right answers earn beads. On the cube they choose a peg, see where the bead would land, and drop it. The clock keeps running while they choose.",
+    "Four beads of one team in a row, in any direction, is a line. When the time is up your screen counts each team's lines, and the most lines wins.",
+  ],
+  students: "Answer your own questions at your own speed: right answers earn beads. Open the cube, choose a peg, and drop your bead: it falls to the lowest free place. "
+    + "Four of your team's beads in a row make a line, across, up or slanted. Nobody can take a bead away, and you can block a line with one of your own.",
+  tip: "Before you start, ask the class to find a line that goes up through the layers. Afterwards, ask which line was the hardest to see, and why.",
+};
+
+export const CUBE_LINES_HELP = {
+  title: "Cube Lines",
+  summary: "An Own-pace round where 2 to 4 teams share one cube of pegs. Right answers earn beads, a bead falls onto the peg a student chooses, and four in a row is a line.",
+  points: [
+    "Every student answers on their own device. Your screen shows the cube, each team's lines and who dropped the last bead; Hide names covers that name too.",
+    "The cube is smaller for a small class. A full cube is put aside with its lines and a fresh one starts, so nobody is left without a move.",
+    "A shorter team earns its beads a little faster, so teams do not have to be the same size.",
+    "Two students can drop on the same peg at once: both beads stay, one on the other, and the phone says so.",
+    "Flat view shows one grid for each layer. It is the whole game, on any device, with a keyboard or a screen reader.",
+    "Teams are told apart by a shape and a letter as well as a colour. Hints mark the pegs that finish a line, and you can switch them on or off.",
+    "No student gets a place. Lines and beads are not a mark and never reach the gradebook. Nothing is left to chance and nothing is bought, so it needs no consent.",
+    "Best for grades 3 to 12, and for Math above all: rows, layers and slanted lines are geometry the class can see.",
+  ],
+};
+
+/** The four moments of an Own-pace round with Cube Lines: the round's own, with the cube in each. */
+export function cubeLinesScenes(): Scene[] {
+  const changes: Partial<Record<SceneKind, Partial<Scene>>> = {
+    join: { teacher: "Your screen shows the Game PIN, the teams filling up and how big the cube will be. Move a student to another team if you need to, then press Start game.",
+      student: "Types the Game PIN and a name, and sees which team they are in." },
+    question: { title: "Answers earn beads", teacher: "Your screen shows the cube, each team's lines and the clock.",
+      student: "Answers their own questions. A bar shows how close the next bead is." },
+    result: { title: "Beads drop, lines appear", teacher: "Each bead falls into the cube with its team's colour, shape and letter. A finished line gets a heavy ring and its own sound.",
+      student: "Opens the cube, chooses a peg, sees which layer the bead would land on, and presses Drop the bead. Then back to the questions." },
+    end: { teacher: "Your screen counts the lines one by one, then names the winning team. The report shows every cube, and the beads each student earned, dropped and had left over.",
+      student: "Sees how their team did and the lines they finished themselves. There are no places for students." },
   };
   return demoScenes("OWN_PACE").map((s) => ({ ...s, ...changes[s.kind] }));
 }
