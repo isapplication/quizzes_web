@@ -112,6 +112,12 @@ dialog.dialog.cu-dialog { inline-size: min(860px, calc(100vw - 16px)); max-block
 .gl .cu-inline .cu-drop { position: static; background: none; }
 .cu-drop .gl-btn { width: min(100%, 26rem); margin-inline: auto; justify-content: center; }
 .cu-drop .gl-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+/* A phone held sideways: one slim row, so that the bar does not cover the cube. */
+@media (max-height: 520px) {
+  .cu-drop { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 0; padding-block: 4px; text-align: start; }
+  .cu-drop > p { grid-column: 1; min-height: 0; text-align: start; }
+  .cu-drop .gl-btn { grid-column: 2; grid-row: 1 / span 2; width: auto; }
+}
 .cu-now { font-weight: 600; text-wrap: balance; }
 .cu-said { font-weight: 700; min-height: 1.5em; overflow-wrap: anywhere; text-align: center; }
 .cu-said.is-warn { border: 3px dashed var(--a3, currentColor); padding: 6px 10px; border-radius: 10px; }
