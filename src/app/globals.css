@@ -1491,9 +1491,36 @@ button.hand-in-row:hover { background: color-mix(in oklab, var(--on-dark) 18%, t
 .studio-choice .check:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
 .studio-choice .check input { margin-top: 2px; }
 .studio-choice .check .muted { display: block; font-weight: 400; font-size: var(--text-xs); margin-top: 2px; }
+/* AI Studio's formats: a card per format in three groups; the whole card is the radio button's label. */
+.fmt-groups { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.fmt-groups h2, .fmt-now h2 { margin: 0; }
+.fmt-groups h3 { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); }
+.fmt-cards { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+.fmt-card {
+  position: relative; display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-3); align-items: start; align-content: start;
+  margin: 0; padding: var(--space-3); min-block-size: 76px; font-weight: 400; cursor: pointer;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius);
+}
+.fmt-card:hover { background: var(--surface-sunken); }
+.fmt-card input { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--pc-ink); }
+.fmt-card:has(input:checked), .level-row label:has(input:checked) { background: var(--pc-soft); border-color: var(--pc-ink); box-shadow: inset 0 0 0 1px var(--pc-ink); }
+.fmt-card:has(input:focus-visible), .level-row label:has(input:focus-visible) { outline: 3px solid var(--ring); outline-offset: 2px; }
+.fmt-icon { grid-row: span 2; inline-size: 40px; block-size: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--pc-soft-strong); color: var(--pc-ink); }
+.fmt-icon svg { inline-size: 22px; block-size: 22px; }
+.fmt-name { font-weight: 700; padding-inline-end: 26px; }
+.fmt-line { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.4; }
+.fmt-now { display: flex; gap: var(--space-3); align-items: center; }
+.fmt-steps { margin: var(--space-2) 0 0; padding-inline-start: 1.2em; display: grid; gap: 4px; }
+.level { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.level legend { font-weight: 600; font-size: var(--text-sm); padding: 0; margin-bottom: var(--space-2); }
+.level-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.level-row label { position: relative; display: grid; place-items: center; text-align: center; min-block-size: 44px; margin: 0; padding: 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.level-row input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* The chosen level is also underlined, so it isn't told by colour alone. */
+.level-row label:has(input:checked) { text-decoration: underline; text-underline-offset: 4px; }
 .studio-estimate { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--pc-soft); color: var(--text); font-size: var(--text-sm); }
 .studio-estimate.over { background: var(--flc); }
-.review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.review-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: 10px; }
 .review-choices { margin: 0; padding-inline-start: 20px; display: grid; gap: 2px; }
 .review-choices li.correct { font-weight: 600; }
 .steps { padding: 12px 16px; }

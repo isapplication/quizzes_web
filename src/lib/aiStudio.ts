@@ -3,6 +3,7 @@
  * teacher can draft from and its limits (the same as the API's, so the page can say so before sending), the request
  * the page sends, and the cost estimate in words.
  */
+import type { FormatId, LevelId } from "./aiFormats";
 import { fromServer, type EditorQuestion, type QType, toServer } from "./questionTypes";
 
 export type SourceKind = "TOPIC" | "TEXT" | "WIKIPEDIA" | "PDF" | "PHOTOS";
@@ -76,7 +77,8 @@ export function sourceProblem(kind: SourceKind, input: SourceInput): string | nu
 
 /** The run's settings, as POST /api/v1/ai/drafts takes them. */
 export interface StartSettings {
-  kind: DraftKind;
+  format: FormatId;
+  level: LevelId;
   sourceKind: SourceKind;
   topic: string;
   text: string;
@@ -90,6 +92,11 @@ export interface StartSettings {
   types: QType[];
 }
 
+/** A lesson has slides; everything else is a quiz to the rest of IS Quiz. */
+export function draftKind(format: FormatId): DraftKind {
+  return format === "LESSON" ? "LESSON" : "QUIZ";
+}
+
 export function startJson(s: StartSettings) {
   return {
     topic: s.topic.trim(),
@@ -99,7 +106,9 @@ export function startJson(s: StartSettings) {
     count: s.count,
     classCode: s.classCode || null,
     types: s.types,
-    kind: s.kind,
+    format: s.format,
+    level: s.level,
+    kind: draftKind(s.format),
     sourceKind: s.sourceKind,
     text: s.sourceKind === "TEXT" ? s.text : null,
     wikipedia: s.sourceKind === "WIKIPEDIA" ? s.wikipedia.trim() : null,
@@ -174,6 +183,14 @@ export function overAllowance(e: Estimate): boolean {
 export interface ReviewItem {
   position: number | null;
   q: EditorQuestion;
+  /** The question IS Quiz puts at the end itself (an exit ticket's "How sure do you feel?"); it always stays last. */
+  closing?: boolean;
+}
+
+/** The review with newly checked drafts added, and the closing question, if there is one, after them. */
+export function withNewDrafts<T extends ReviewItem>(now: T[], fresh: T[], closing: T | null): T[] {
+  const last = now.filter((i) => i.closing);
+  return [...now.filter((i) => !i.closing), ...fresh, ...(last.length > 0 ? last : closing ? [closing] : [])];
 }
 
 /** A draft from the API (AiStudioController.QuestionOut) in the editor's shape; AI drafts are standard points. */

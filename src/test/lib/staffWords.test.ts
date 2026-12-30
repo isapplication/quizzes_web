@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GAME_MODES } from "@/components/Stage";
+import { FORMAT_WORDS, LEVELS } from "@/lib/aiFormats";
 import { SOURCES } from "@/lib/aiStudio";
 import { GAME_WORDS } from "@/lib/arcade";
 import { CONFIDENCE_PRESET } from "@/lib/confidencePreset";
@@ -50,7 +51,7 @@ describe("the words only staff read", () => {
 
   it("knows every way to play, question help, consent game and question type", () => {
     const { arcadeHowTo, arcadeScenes, CHOICE_HELP, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, demoScenes, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes } = howTo;
-    const tables = [HOW_TO_PLAY, QTYPE_HELP, QTYPE_HINT, QTYPE_LABEL, GAME_MODES, CONSENT_CATEGORIES, GAME_WORDS, FEATURE_HELP, CHOICE_HELP, SOURCES,
+    const tables = [HOW_TO_PLAY, QTYPE_HELP, QTYPE_HINT, QTYPE_LABEL, GAME_MODES, CONSENT_CATEGORIES, GAME_WORDS, FEATURE_HELP, CHOICE_HELP, SOURCES, FORMAT_WORDS, LEVELS,
       CONFIDENCE_PRESET, PRESENTATION_PRESET, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes(),
       CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes(),
       MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes(),

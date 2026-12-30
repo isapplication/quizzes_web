@@ -3,6 +3,7 @@
  * key, which its school admin sets in AI settings. The shapes the Quiz API sends, and small pure helpers for the
  * AI settings page, AI Studio and every AI button.
  */
+import type { OfferedFormat } from "./aiFormats";
 import type { SourceKind } from "./aiStudio";
 import { english, type Say } from "./say";
 
@@ -73,6 +74,8 @@ export interface AiStatus {
   pdf: boolean;
   canManage: boolean;
   message: string | null;
+  /** What a teacher can choose to make; missing from an API older than formats. */
+  formats?: OfferedFormat[];
 }
 
 /** The model select's choice for a model id that isn't on the provider's list. */

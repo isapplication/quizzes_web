@@ -1,7 +1,7 @@
 "use client";
 
 import { pageTag } from "@/lib/pageTag";
-import { Check, Sparkles, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
@@ -9,9 +9,12 @@ import { AppFrame } from "@/components/AppFrame";
 import { QuestionForm } from "@/components/QuestionForm";
 import { api } from "@/lib/api";
 import {
-  DEFAULT_TYPES, draftToEditor, type DraftKind, type Estimate, estimateText, overAllowance, type ReviewItem, SOURCES,
-  type SourceKind, sourceProblem, startBody, type StartSettings, toPublish, WRITABLE,
+  DEFAULT_TYPES, draftKind, draftToEditor, type DraftKind, type Estimate, estimateText, overAllowance, type ReviewItem, SOURCES,
+  type SourceKind, sourceProblem, startBody, type StartSettings, toPublish, withNewDrafts, WRITABLE,
 } from "@/lib/aiStudio";
+import {
+  countsFor, exampleOf, FORMAT_WORDS, type FormatId, formatsToShow, LEVELS, type LevelId, type OfferedFormat,
+} from "@/lib/aiFormats";
 import { gradeLabel } from "@/lib/content";
 import { SUBJECT_AREAS, type MyCourses } from "@/lib/courses";
 import { HANDOFF_KEY } from "@/lib/rewriteQuiz";
@@ -19,7 +22,8 @@ import { parsePageHandoff } from "@/lib/pageHandoff";
 import { useMe } from "@/lib/me";
 import { aiEnabled, aiName, type AiStatus, sourceAllowed, visibleSources } from "@/lib/aiSettings";
 import { AiOffNotice } from "@/components/AiOffNotice";
-import { EmptyState, PageHeader } from "@/components/ui/States";
+import { FormatIcon, FormatPicker, LevelPicker } from "@/components/FormatPicker";
+import { PageHeader } from "@/components/ui/States";
 import { useSay } from "@/lib/say";
 import { changeType, keyText, missing, QTYPE_HINT, QTYPE_LABEL, type QType, scored } from "@/lib/questionTypes";
 
@@ -48,9 +52,11 @@ interface Run {
   sourceKind?: SourceKind;
   sourceTitle?: string | null;
   sourcePages?: number | null;
+  format?: FormatId;
+  level?: LevelId;
+  closingQuestion?: Record<string, unknown> | null;
 }
 
-const COUNTS = [5, 10, 15];
 /** The course list's last choice: the topic is in none of the teacher's courses, so they pick a subject instead. */
 const NO_COURSE = "none";
 const LESSON_TYPES: QType[] = [...WRITABLE, "SLIDE"];
@@ -72,7 +78,8 @@ function Studio() {
   const me = useMe();
   const id = useId();
   const [status, setStatus] = useState<AiStatus | null>(null);
-  const [kind, setKind] = useState<DraftKind>("QUIZ");
+  const [chosenFormat, setChosenFormat] = useState<FormatId>("QUIZ");
+  const [level, setLevel] = useState<LevelId>("ON_GRADE");
   const [sourceKind, setSourceKind] = useState<SourceKind>("TOPIC");
   const [topic, setTopic] = useState("");
   const [text, setText] = useState("");
@@ -101,6 +108,18 @@ function Studio() {
   }, []);
 
   const gradeCourses = myCourses?.grades.find((x) => x.grade === grade)?.courses.filter((c) => c.chosen) ?? [];
+
+  const formats = formatsToShow(status?.formats);
+  const offered = formats.find((f) => f.format === chosenFormat) ?? formats[0];
+  const format = offered.format;
+  const kind = draftKind(format);
+
+  function pickFormat(f: OfferedFormat) {
+    setChosenFormat(f.format);
+    setCount(f.usualCount);
+    setTypes(f.usualTypes);
+    setError(null);
+  }
 
   function pickGrade(g: number) {
     setGrade(g);
@@ -183,12 +202,12 @@ function Studio() {
     const timer = setTimeout(() => {
       api<Estimate>("/api/v1/ai/estimate", {
         method: "POST",
-        body: { count, subject, kind, sourceKind, textLength: sourceKind === "TEXT" ? text.trim().length : null,
+        body: { count, subject, kind, format, sourceKind, textLength: sourceKind === "TEXT" ? text.trim().length : null,
           pages: null, photos: sourceKind === "PHOTOS" ? files.length : null },
       }).then(setEstimate).catch(() => setEstimate(null));
     }, 400);
     return () => clearTimeout(timer);
-  }, [count, subject, kind, sourceKind, text, files.length, off]);
+  }, [count, subject, kind, format, sourceKind, text, files.length, off]);
 
   // Poll the run while the AI drafts and checks.
   useEffect(() => {
@@ -203,8 +222,10 @@ function Studio() {
             // New drafts that passed are kept by default, in the run's order; the teacher removes what they don't want.
             const fresh = r.drafts.filter((d) => d.status === "PASSED" && !seen.current.has(d.position));
             fresh.forEach((d) => seen.current.add(d.position));
-            setItems((current) => [...current,
-              ...fresh.map((d) => ({ position: d.position, q: draftToEditor(d.question), removed: false }))]);
+            const closing = r.status === "READY" && r.closingQuestion
+              ? { position: null, q: draftToEditor(r.closingQuestion), removed: false, closing: true } : null;
+            setItems((current) => withNewDrafts(current,
+              fresh.map((d) => ({ position: d.position, q: draftToEditor(d.question), removed: false })), closing));
             setTitle((t) => t || r.suggestedTitle || "");
             setBusy(false);
             return;
@@ -241,7 +262,7 @@ function Studio() {
     setEditing(null);
     seen.current = new Set();
     setTitle("");
-    const settings: StartSettings = { kind, sourceKind, topic, text, wikipedia, grade, subject,
+    const settings: StartSettings = { format, level, sourceKind, topic, text, wikipedia, grade, subject,
       courseId: courseId && courseId !== NO_COURSE ? courseId : null, count,
       classCode: classCode || null, types: kind === "LESSON" ? [...types, "SLIDE"] : types };
     try {
@@ -310,25 +331,41 @@ function Studio() {
   const unfinished = kept.map((i) => missing(i.q)).find((m) => m) ?? null;
   const lessonRun = run?.kind === "LESSON";
 
+  const typesOnShow = format === "QUIZ" || format === "LESSON";
+  const typePick = (
+    <fieldset className="type-pick">
+      <legend>{kind === "LESSON" ? say("Kinds of question in the lesson") : say("Question types")}</legend>
+      <div className="type-pick-options">
+        {offered.allowedTypes.map((t) => (
+          <label key={t} title={say.known(QTYPE_HINT[t])}>
+            <input type="checkbox" name="types" value={t} checked={types.includes(t)}
+                   onChange={(e) => setTypes((now) => e.target.checked ? offered.allowedTypes.filter((x) => x === t || now.includes(x))
+                     : now.filter((x) => x !== t))} />
+            {say.known(QTYPE_LABEL[t])}
+          </label>
+        ))}
+      </div>
+      <p className="hint" id={id + "-types-hint"}>
+        {types.length === 0 ? say("Pick at least one type.") : say("{status} mixes the types you pick. A poll has no right answer, so it gets the format check only.", { status: say.known(aiName(status)) })}{kind === "LESSON" && " " + say("The lesson adds slides between the questions.")}
+      </p>
+    </fieldset>
+  );
+
   return (
     <div className="stack">
-      <PageHeader title={say("AI Studio")} description={<>{say("Draft a quiz or a lesson from a topic or your own material. Every question is checked twice before you see it, and nothing is published until you approve it.")}</>} />
+      <PageHeader title={say("AI Studio")} description={<>{say("Pick what you need, tell it the topic, and review the draft. Every question is checked twice before you see it, and nothing is published until you approve it.")}</>} />
       {status && off && <AiOffNotice status={status} id={id + "-off"} />}
       {status?.notice && !off && <div className="alert alert-warning">{say.known(status.notice)}</div>}
 
+      <FormatPicker formats={formats} chosen={format} onChoose={pickFormat} />
+
       <div className="studio-layout">
       <form className="card stack" onSubmit={start} noValidate>
-        <fieldset className="studio-choice">
-          <legend>{say("What to draft")}</legend>
-          <label className="check">
-            <input type="radio" name="kind" value="QUIZ" checked={kind === "QUIZ"} onChange={() => setKind("QUIZ")} />
-            <span>{say("A quiz")}{" "}<span className="muted">{say("questions only")}</span></span>
-          </label>
-          <label className="check">
-            <input type="radio" name="kind" value="LESSON" checked={kind === "LESSON"} onChange={() => setKind("LESSON")} />
-            <span>{say("A lesson")}{" "}<span className="muted">{say("slides that teach, and questions that check")}</span></span>
-          </label>
-        </fieldset>
+        <div className="fmt-now"><FormatIcon format={format} /><h2>{say.known(FORMAT_WORDS[format].name)}</h2></div>
+        <details key={format}>
+          <summary>{say("How this works")}</summary>
+          <ol className="fmt-steps">{FORMAT_WORDS[format].how.map((step) => <li key={step}>{say.known(step)}</li>)}</ol>
+        </details>
 
         <fieldset className="studio-choice">
           <legend>{say("Draft from")}</legend>
@@ -396,7 +433,7 @@ function Studio() {
           )}
           <label htmlFor={id + "-count"}>{kind === "LESSON" ? say("Slides and questions") : say("Questions")}</label>
           <select id={id + "-count"} value={count} onChange={(e) => setCount(Number(e.target.value))}>
-            {COUNTS.map((c) => <option key={c} value={c}>{c}</option>)}
+            {countsFor(offered.usualCount, count).map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           {me.classes.length > 0 && (
             <>
@@ -413,22 +450,11 @@ function Studio() {
             {say("{subject} questions that need working out get a worked solution too. Students see it only after they answer.", { subject: say.known(subject) })}</p>
         )}
 
-        <fieldset className="type-pick">
-          <legend>{kind === "LESSON" ? say("Kinds of question in the lesson") : say("Question types")}</legend>
-          <div className="type-pick-options">
-            {WRITABLE.map((t) => (
-              <label key={t} title={say.known(QTYPE_HINT[t])}>
-                <input type="checkbox" name="types" value={t} checked={types.includes(t)}
-                       onChange={(e) => setTypes((now) => e.target.checked ? WRITABLE.filter((x) => x === t || now.includes(x))
-                         : now.filter((x) => x !== t))} />
-                {say.known(QTYPE_LABEL[t])}
-              </label>
-            ))}
-          </div>
-          <p className="hint" id={id + "-types-hint"}>
-            {types.length === 0 ? say("Pick at least one type.") : say("{status} mixes the types you pick. A poll has no right answer, so it gets the format check only.", { status: say.known(aiName(status)) })}{kind === "LESSON" && " " + say("The lesson adds slides between the questions.")}
-          </p>
-        </fieldset>
+        <LevelPicker level={level} onChange={setLevel} />
+
+        {typesOnShow ? typePick : offered.allowedTypes.length > 1 && (
+          <details><summary>{say("Change question types")}</summary>{typePick}</details>
+        )}
 
         {estimate && (
           <p className={"studio-estimate" + (overAllowance(estimate) ? " over" : "")} role="status">{say.known(estimateText(estimate))}</p>
@@ -437,7 +463,8 @@ function Studio() {
           <span className="spacer" />
           <button className="btn btn-primary" type="submit" disabled={busy || off}
                   aria-describedby={off ? id + "-off" : id + "-types-hint"}>
-            {busy && !run ? say("Starting…") : kind === "LESSON" ? say("Draft a lesson of {count}", { count }) : say("Draft {count} questions", { count })}
+            {busy && !run ? say("Starting…") : kind === "LESSON" ? say("Draft a lesson of {count}", { count })
+              : format === "EXIT_TICKET" ? say("Draft {count} questions and the last check", { count }) : say("Draft {count} questions", { count })}
           </button>
         </div>
         {status && !off && status.model && (
@@ -447,10 +474,15 @@ function Studio() {
         )}
       </form>
 
-      <div className="studio-output stack" aria-live="polite">
+      <div className="studio-output stack">
       {!error && !working && !(run && run.received > 0) && run?.status !== "FAILED" && (
-        <EmptyState icon={Sparkles} title={say("Your drafts appear here")}>{say("Choose what to draft, then start. Questions that fail a check are dropped, so you only review good ones.")}</EmptyState>
+        <section className="card stack" aria-labelledby={id + "-example"}>
+          <h2 id={id + "-example"}>{say("What you will get")}</h2>
+          <p className="muted">{say("An example. Yours will be about your topic.")}</p>
+          <div className="draft" lang="en"><DraftFace q={exampleOf(format)} /></div>
+        </section>
       )}
+      <div className="stack" aria-live="polite">
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
       {working && (
         <div className="alert" role="status">
@@ -466,6 +498,8 @@ function Studio() {
         <div className="card stack">
           <div className="row" style={{ flexWrap: "wrap" }}>
             <h2>{say("Drafts")}</h2>
+            {run.format && <span className="chip">{say.known(FORMAT_WORDS[run.format]?.name)}</span>}
+            {run.level && run.level !== "ON_GRADE" && <span className="chip">{say.known(LEVELS.find((l) => l.id === run.level)?.label)}</span>}
             <span className="chip">{say("{received} drafted", { received: run.received })}</span>
             <span className="chip chip-ok"><Check className="inline-icon" aria-hidden="true" />{say("{passed} passed", { passed: run.passed })}</span>
             {run.dropped > 0 && <span className="chip chip-danger"><X className="inline-icon" aria-hidden="true" />{say("{dropped} dropped", { dropped: run.dropped })}</span>}
@@ -494,7 +528,7 @@ function Studio() {
                 ) : editing === index ? (
                   <div className="stack">
                     <QuestionForm index={index} q={it.q} total={items.length} problem={missing(it.q)} subject={runSubject}
-                                  types={lessonRun ? LESSON_TYPES : WRITABLE} pictures={false}
+                                  types={it.closing ? [it.q.type] : lessonRun ? LESSON_TYPES : WRITABLE} pictures={false}
                                   onChange={(patch) => update(index, patch)}
                                   onType={(t) => update(index, changeType(it.q, t))}
                                   onMove={(by) => move(index, by)}
@@ -559,14 +593,34 @@ function Studio() {
       )}
       </div>
       </div>
+      </div>
     </div>
   );
 }
 
-/** A kept draft at a glance: its type, its text, its answer in words, and its worked solution if it has one. */
+/** A kept draft at a glance: its type, how it was checked, and what it says. */
 function ReviewCard({ item, onEdit, onRemove }: { item: ReviewItem; onEdit: () => void; onRemove: () => void }) {
   const say = useSay();
   const q = item.q;
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      <div className="row" style={{ flexWrap: "wrap" }}>
+        <span className="chip">{say.known(QTYPE_LABEL[q.type]) ?? say.known(q.type)}</span>
+        {item.closing ? <span className="chip">{say("Added by IS Quiz")}</span>
+          : <span className="chip chip-ok"><Check className="inline-icon" aria-hidden="true" />{scored(q.type) ? say("Passed both checks") : say("Passed the format check")}</span>}
+        {q.solution && <span className="chip">{say("Worked solution")}</span>}
+        <span className="spacer" />
+        <button className="btn btn-light" onClick={onEdit}>{say("Edit")}</button>
+        <button className="btn btn-light" onClick={onRemove}>{say("Remove")}</button>
+      </div>
+      <DraftFace q={q} />
+    </div>
+  );
+}
+
+/** A question as the teacher reads it: its text, its answer in words, why it is right, and its worked solution if any. */
+function DraftFace({ q }: { q: ReviewItem["q"] }) {
+  const say = useSay();
   const slide = q.type === "SLIDE";
   const withChoices = q.type === "QUIZ" || q.type === "TRUE_FALSE" || q.type === "MULTI_SELECT" || q.type === "POLL";
   const answer = slide || withChoices ? null
@@ -575,14 +629,6 @@ function ReviewCard({ item, onEdit, onRemove }: { item: ReviewItem; onEdit: () =
       catItems: q.payload.catItems, blanks: q.payload.blanks }, q.choices, q.correctIndexes, q.payload.step ?? 1, say);
   return (
     <div className="stack" style={{ gap: 6 }}>
-      <div className="row" style={{ flexWrap: "wrap" }}>
-        <span className="chip">{say.known(QTYPE_LABEL[q.type]) ?? say.known(q.type)}</span>
-        <span className="chip chip-ok"><Check className="inline-icon" aria-hidden="true" />{scored(q.type) ? say("Passed both checks") : say("Passed the format check")}</span>
-        {q.solution && <span className="chip">{say("Worked solution")}</span>}
-        <span className="spacer" />
-        <button className="btn btn-light" onClick={onEdit}>{say("Edit")}</button>
-        <button className="btn btn-light" onClick={onRemove}>{say("Remove")}</button>
-      </div>
       {slide ? (
         <>
           <strong>{q.payload.title}</strong>
@@ -599,6 +645,9 @@ function ReviewCard({ item, onEdit, onRemove }: { item: ReviewItem; onEdit: () =
             </li>
           ))}
         </ul>
+      )}
+      {q.type === "SCALE" && (
+        <p style={{ margin: 0 }}>{q.payload.min} ({q.payload.lowLabel}) – {q.payload.max} ({q.payload.highLabel})</p>
       )}
       {answer && <p style={{ margin: 0 }}>{say.parts("The answer: {answer}", { answer: <strong>{answer}</strong> })}</p>}
       {q.explanation && <p className="muted" style={{ margin: 0 }}>{q.explanation}</p>}

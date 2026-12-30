@@ -37,11 +37,11 @@ describe("sourceProblem: each source's limits, said before anything is sent", ()
 });
 
 describe("startBody: JSON for text sources, an upload for files", () => {
-  const base: StartSettings = { kind: "LESSON", sourceKind: "TEXT", topic: "  Rain ", text: "Rain falls.", wikipedia: "",
+  const base: StartSettings = { format: "LESSON", level: "HARDER", sourceKind: "TEXT", topic: "  Rain ", text: "Rain falls.", wikipedia: "",
     grade: 6, subject: "Science", courseId: "c-1", count: 10, classCode: "", types: ["QUIZ", "SLIDE"] };
 
   it("sends only the chosen source's own field", () => {
-    expect(startJson(base)).toMatchObject({ topic: "Rain", kind: "LESSON", sourceKind: "TEXT", text: "Rain falls.",
+    expect(startJson(base)).toMatchObject({ topic: "Rain", format: "LESSON", level: "HARDER", kind: "LESSON", sourceKind: "TEXT", text: "Rain falls.",
       wikipedia: null, classCode: null, types: ["QUIZ", "SLIDE"] });
     expect(startJson({ ...base, sourceKind: "TOPIC" }).text).toBeNull();
     expect(startJson(base).courseId).toBe("c-1");
