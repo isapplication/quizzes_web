@@ -476,7 +476,7 @@ function SharedByColleagues() {
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "IS Quiz could not load shared quizzes."));
   }, []);
 
-  async function useCopy(q: QuizSummary) {
+  async function takeCopy(q: QuizSummary) {
     setBusy(q.quizId);
     try {
       const copy = await api<{ quizId: string }>("/api/v1/content/quizzes/" + q.quizId + "/duplicate", { method: "POST" });
@@ -496,7 +496,7 @@ function SharedByColleagues() {
       <div className="library-grid">
         {quizzes.map((q) => (
           <ColleagueQuizCard key={q.quizId} quiz={q} actions={
-            <button type="button" className="btn btn-light btn-sm" disabled={busy === q.quizId} onClick={() => useCopy(q)}>
+            <button type="button" className="btn btn-light btn-sm" disabled={busy === q.quizId} onClick={() => takeCopy(q)}>
               <Copy aria-hidden="true" />{say("Use a copy")}</button>} />
         ))}
       </div>

@@ -33,7 +33,8 @@ function WordListPage() {
   const say = useSay();
   const router = useRouter();
   const { wordListId } = useParams<{ wordListId: string }>();
-  const tab = TABS.find((t) => t.id === useSearchParams().get("tab"))?.id ?? "words";
+  const tabInAddress = useSearchParams().get("tab");
+  const tab = TABS.find((t) => t.id === tabInAddress)?.id ?? "words";
   const [list, setList] = useState<WordListDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const tabs = useRef<HTMLDivElement>(null);
