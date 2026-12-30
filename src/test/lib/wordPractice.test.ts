@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listLine, type Marked, MAX_RETURNS, type MyWordList, type Round, type Step, stepsOf, voiceFor, withMissed, withoutListening } from "@/lib/wordPractice";
+import { listLine, type Marked, MAX_RETURNS, type MyWordList, type Round, type Step, stepsOf, voiceFor, withAnswers, withMissed, withoutListening } from "@/lib/wordPractice";
 
 const match: Round = { task: "MATCH", prompts: [{ wordId: "a", word: "casa" }, { wordId: "b", word: "sol" }], meanings: ["sun", "house"] };
 const listen: Round = { task: "LISTEN", prompts: [{ wordId: "c", audioUrl: "/x" }], meanings: ["dog", "cat"] };
@@ -21,6 +21,12 @@ describe("a practice session", () => {
     for (let i = 0; i < 5; i++) all = withMissed(all, all.at(-1)!, [marked("b", "WRONG")]);
     expect(all).toHaveLength(steps.length + MAX_RETURNS);
     expect(withMissed(steps, steps[1], [marked("a", "RIGHT")])).toBe(steps);
+  });
+
+  it("tells a word as missed when any answer to it was, whatever came before or after", () => {
+    let results = withAnswers(new Map(), [marked("a", "RIGHT"), marked("b", "WRONG"), marked("c", "RIGHT")]);
+    results = withAnswers(results, [marked("a", "WRONG"), marked("b", "RIGHT"), marked("c", "RIGHT")]);
+    expect([...results.values()].map((m) => m.result)).toEqual(["WRONG", "WRONG", "RIGHT"]);
   });
 
   it("leaves out everything to be heard once listening is off", () => {

@@ -9,7 +9,7 @@ import { ApiError } from "@/lib/api";
 import { useSay } from "@/lib/say";
 import type { WordLanguage } from "@/lib/wordLists";
 import {
-  type Marked, needsSound, type NewWord, type Practice, type Prompt, type Round, type Sound, type Step, stepsOf, type Task, withMissed, withoutListening,
+  type Marked, needsSound, type NewWord, type Practice, type Prompt, type Round, type Sound, type Step, stepsOf, type Task, withAnswers, withMissed, withoutListening,
 } from "@/lib/wordPractice";
 
 export interface PracticeCalls {
@@ -36,7 +36,7 @@ export function WordPractice({ language, calls, tilesFirst, onLeave, onAgain }: 
   const [practice, setPractice] = useState<Practice | null>(null);
   const [steps, setSteps] = useState<Step[]>([]);
   const [at, setAt] = useState(0);
-  const [firstResults, setFirstResults] = useState<Map<string, Marked>>(new Map());
+  const [results, setResults] = useState<Map<string, Marked>>(new Map());
   const [error, setError] = useState<string | null>(null);
   const [listGone, setListGone] = useState<string | null>(null);
 
@@ -67,7 +67,7 @@ export function WordPractice({ language, calls, tilesFirst, onLeave, onAgain }: 
   if (!practice) return <LoadingState label={say("Getting your words ready")} />;
 
   const step = steps[at];
-  if (!step) return <Finished results={[...firstResults.values()]} onLeave={onLeave} onAgain={onAgain} />;
+  if (!step) return <Finished results={[...results.values()]} onLeave={onLeave} onAgain={onAgain} />;
 
   function stopListening() {
     setMuted(true);
@@ -78,7 +78,7 @@ export function WordPractice({ language, calls, tilesFirst, onLeave, onAgain }: 
     if (step.kind !== "round") return null;
     try {
       const marked = await calls.send(step.round.task, answers);
-      setFirstResults((seen) => new Map([...marked.map((m): [string, Marked] => [m.wordId, m]), ...seen]));
+      setResults((seen) => withAnswers(seen, marked));
       setSteps((all) => withMissed(all, step, marked));
       return marked;
     } catch (e) {

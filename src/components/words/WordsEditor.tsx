@@ -102,7 +102,7 @@ export function WordsEditor({ list, onSaved }: { list: WordListDetail; onSaved: 
             <ClipboardPaste aria-hidden="true" />{say("Paste words")}
           </button>
         </div>
-        {pasting && <PasteWords rows={rows} onAdd={(added) => { setRows((all) => [...all.filter((r) => r.word || r.meaning || r.wordId), ...added]); setChanged(true); }} />}
+        {pasting && <PasteWords rows={rows} unsaved={changed} onAdd={(added) => { setRows((all) => [...all.filter((r) => r.word || r.meaning || r.wordId), ...added]); setChanged(true); }} />}
       </div>
 
       {silent > 0 && (
@@ -140,7 +140,7 @@ export function WordsEditor({ list, onSaved }: { list: WordListDetail; onSaved: 
   );
 }
 
-function PasteWords({ rows, onAdd }: { rows: WordRow[]; onAdd: (added: WordRow[]) => void }) {
+function PasteWords({ rows, unsaved, onAdd }: { rows: WordRow[]; unsaved: boolean; onAdd: (added: WordRow[]) => void }) {
   const say = useSay();
   const id = useId();
   const [text, setText] = useState("");
@@ -166,7 +166,7 @@ function PasteWords({ rows, onAdd }: { rows: WordRow[]; onAdd: (added: WordRow[]
       </div>
       <div><button type="button" className="btn btn-light" disabled={!text.trim()} onClick={add}>{say("Add these words")}</button></div>
       <div role="status">
-        {added !== null && <p>{say(added === 1 ? "{n} word added below. Save the list to keep it." : "{n} words added below. Save the list to keep them.", { n: added })}</p>}
+        {added !== null && unsaved && <p>{say(added === 1 ? "{n} word added below. Save the list to keep it." : "{n} words added below. Save the list to keep them.", { n: added })}</p>}
         {unread.length > 0 && (
           <div className="alert alert-warning">
             <strong>{say(unread.length === 1 ? "{n} line was not added:" : "{n} lines were not added:", { n: unread.length })}</strong>

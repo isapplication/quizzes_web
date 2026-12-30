@@ -74,6 +74,13 @@ export function stepsOf(practice: Practice): Step[] {
   ];
 }
 
+/** What each word is told as at the end: right only if no answer to it was a miss, whichever task it was. */
+export function withAnswers(results: Map<string, Marked>, marked: Marked[]): Map<string, Marked> {
+  const all = new Map(results);
+  for (const m of marked) if ((all.get(m.wordId)?.result ?? "RIGHT") === "RIGHT") all.set(m.wordId, m);
+  return all;
+}
+
 /** The steps with the words just missed asked once more at the end. */
 export function withMissed(steps: Step[], step: Step, marked: Marked[]): Step[] {
   if (step.kind !== "round" || step.turn >= MAX_RETURNS) return steps;
