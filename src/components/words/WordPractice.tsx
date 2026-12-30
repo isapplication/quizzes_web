@@ -4,6 +4,7 @@ import "@/theme/word-lists.css";
 import { Check, CircleCheck, Delete, EarOff, TriangleAlert, X } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ErrorState, LoadingState } from "@/components/ui/States";
+import { toast } from "@/components/ui/Toast";
 import { HearButton, useVoice, WordSounds } from "@/components/words/WordSound";
 import { ApiError } from "@/lib/api";
 import { useSay } from "@/lib/say";
@@ -36,6 +37,9 @@ export function WordPractice({ language, calls, tilesFirst, onLeave, onAgain }: 
   const [practice, setPractice] = useState<Practice | null>(null);
   const [steps, setSteps] = useState<Step[]>([]);
   const [at, setAt] = useState(0);
+  /** The step whose answer has been marked, if it is the one showing. */
+  const [markedStep, setMarkedStep] = useState(-1);
+  const [changingToSilent, setChangingToSilent] = useState(false);
   const [results, setResults] = useState<Map<string, Marked>>(new Map());
   const [error, setError] = useState<string | null>(null);
   const [listGone, setListGone] = useState<string | null>(null);
@@ -64,20 +68,31 @@ export function WordPractice({ language, calls, tilesFirst, onLeave, onAgain }: 
     );
   }
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
-  if (!practice) return <LoadingState label={say("Getting your words ready")} />;
+  if (!practice || changingToSilent) return <LoadingState label={say("Getting your words ready")} />;
 
   const step = steps[at];
   if (!step) return <Finished results={[...results.values()]} onLeave={onLeave} onAgain={onAgain} />;
 
-  function stopListening() {
-    setMuted(true);
-    setSteps(withoutListening(steps, at));
+  async function stopListening() {
+    setChangingToSilent(true);
+    const from = markedStep === at ? at + 1 : at;
+    try {
+      const silent = await calls.load("NONE");
+      setMuted(true);
+      setSteps(withoutListening(steps, from, silent.rounds));
+      setAt(from);
+    } catch (e) {
+      toast(say.known(e instanceof ApiError ? e.message : "IS Quiz could not start the practice. Check your connection and try again."));
+    } finally {
+      setChangingToSilent(false);
+    }
   }
 
   async function send(answers: { wordId: string; answer: string }[]) {
     if (step.kind !== "round") return null;
     try {
       const marked = await calls.send(step.round.task, answers);
+      setMarkedStep(at);
       setResults((seen) => withAnswers(seen, marked));
       setSteps((all) => withMissed(all, step, marked));
       return marked;
@@ -102,7 +117,7 @@ export function WordPractice({ language, calls, tilesFirst, onLeave, onAgain }: 
           ? <Meet key={at} word={step.word} practice={practice} onNext={() => setAt(at + 1)} />
           : <Ask key={at} round={step.round} practice={practice} tilesFirst={tilesFirst ?? practice.tilesFirst} onSend={send} onNext={() => setAt(at + 1)} />}
         {listeningAhead && (
-          <button type="button" className="btn btn-ghost wp-mute" onClick={stopListening}><EarOff aria-hidden="true" />{say("I can't listen now")}</button>
+          <button type="button" className="btn btn-ghost wp-mute" onClick={() => void stopListening()}><EarOff aria-hidden="true" />{say("I can't listen now")}</button>
         )}
       </div>
     </WordSounds>
@@ -143,8 +158,11 @@ function Ask({ round, practice, tilesFirst, onSend, onNext }: {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const next = useRef<HTMLButtonElement>(null);
+  const task = useRef<HTMLElement>(null);
   const ready = round.prompts.every((p) => (answers[p.wordId] ?? "").trim() !== "");
 
+  // A new task takes the focus the last one's "Next" had, unless its answer box already did.
+  useEffect(() => { if (!task.current?.contains(document.activeElement)) task.current?.querySelector("h2")?.focus(); }, []);
   useEffect(() => { if (marked) next.current?.focus(); }, [marked]);
 
   const check = useCallback(async () => {
@@ -161,13 +179,16 @@ function Ask({ round, practice, tilesFirst, onSend, onNext }: {
   }, [ready, sending, marked, onSend, round, answers]);
 
   return (
-    <section className="card wp-task">
+    <section ref={task} className="card wp-task">
       <form className="wp-form" onSubmit={(e: FormEvent) => { e.preventDefault(); void check(); }}>
         {round.task === "SPELL"
           ? <Spell prompt={round.prompts[0]} practice={practice} tilesFirst={tilesFirst} locked={sending || marked !== null}
                    answer={answers[round.prompts[0].wordId] ?? ""} onAnswer={(answer) => setAnswers({ [round.prompts[0].wordId]: answer })} />
           : <Pair round={round} practice={practice} answers={answers} marked={marked} locked={sending || marked !== null} onAnswers={setAnswers} onEnter={check} />}
-        {marked && <Results marked={marked} answers={answers} round={round} practice={practice} />}
+        {/* Always in the page: a screen reader reads out only what changes in a region it already knows. */}
+        <div role="status" className={marked ? "wp-marked" : "sr-only"}>
+          {marked && <Results marked={marked} answers={answers} round={round} practice={practice} />}
+        </div>
         {error && <p className="alert alert-danger" role="alert">{say.known(error)}</p>}
         {marked
           ? <button ref={next} type="button" className="btn btn-primary wp-go" onClick={onNext}>{say("Next")}</button>
@@ -211,7 +232,12 @@ function Pair({ round, practice, answers, marked, locked, onAnswers, onEnter }: 
   const markOf = (wordId: string) => marked?.find((m) => m.wordId === wordId)?.result;
   return (
     <>
-      <h2>{hearing ? say("What does it mean?") : say("Match each word with its meaning")}</h2>
+      <h2 tabIndex={-1}>{hearing ? say("What does it mean?") : say("Match each word with its meaning")}</h2>
+      {!hearing && !locked && (
+        <p className="sr-only" role="status">
+          {say.parts("Choose the meaning of {word}.", { word: <Foreign language={practice.language}>{prompts[chosen].word ?? ""}</Foreign> })}
+        </p>
+      )}
       {hearing && <HearButton audioUrl={prompts[0].audioUrl} word={prompts[0].word} big atOnce />}
       <div className={hearing ? "wp-choices" : "wp-pairs"}>
         {!hearing && (
@@ -270,7 +296,7 @@ function Spell({ prompt, practice, tilesFirst, answer, locked, onAnswer }: {
 
   return (
     <>
-      <h2>{prompt.meaning ? say("Spell the word that means") : say("Listen, then spell the word")}</h2>
+      <h2 tabIndex={-1}>{prompt.meaning ? say("Spell the word that means") : say("Listen, then spell the word")}</h2>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {prompt.pictureUrl && <img className="wp-picture" src={prompt.pictureUrl} alt="" />}
       {prompt.meaning && <p className="wp-meaning"><bdi lang={practice.meaningLanguage}>{prompt.meaning}</bdi></p>}
@@ -318,7 +344,7 @@ function Results({ marked, answers, round, practice }: { marked: Marked[]; answe
   const say = useSay();
   const label = { RIGHT: say("Right"), ALMOST: say("Almost"), WRONG: say("Not yet") };
   return (
-    <ul className="wp-results" role="status">
+    <ul className="wp-results">
       {marked.map((m) => {
         const Icon = RESULT_ICON[m.result];
         return (

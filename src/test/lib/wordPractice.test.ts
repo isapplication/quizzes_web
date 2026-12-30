@@ -30,7 +30,14 @@ describe("a practice session", () => {
   });
 
   it("leaves out everything to be heard once listening is off", () => {
-    expect(withoutListening(steps, 2)).toEqual([steps[0], steps[1], steps[4]]);
+    expect(withoutListening(steps, 2, [])).toEqual([steps[0], steps[1], steps[4]]);
+  });
+
+  it("asks a student who cannot listen to spell the word instead", () => {
+    const silently: Round = { task: "SPELL", prompts: [{ wordId: "c", meaning: "dog", tiles: ["o", "g", "d"] }], meanings: [] };
+    const silent = withoutListening(steps, 2, [match, silently]);
+    expect(silent).toEqual([steps[0], steps[1], { kind: "round", round: silently, turn: 0 }, steps[4]]);
+    expect(withoutListening(steps, 3, [silently])[2]).toBe(steps[2]);
   });
 });
 

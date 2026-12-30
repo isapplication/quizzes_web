@@ -44,7 +44,9 @@ export function useVoice(language: string): SpeechSynthesisVoice | null | undefi
 
 /** Plays words for everything inside: the teacher's recording when there is one, else the device's own voice. */
 export function WordSounds({ voice, muted, children }: { voice: SpeechSynthesisVoice | null; muted: boolean; children: React.ReactNode }) {
+  const say = useSay();
   const playing = useRef<HTMLAudioElement | null>(null);
+  const [failed, setFailed] = useState(false);
 
   const speak = useCallback((word: string | undefined) => {
     if (!voice || !word) return;
@@ -66,16 +68,24 @@ export function WordSounds({ voice, muted, children }: { voice: SpeechSynthesisV
     canPlay: (audioUrl, word) => Boolean(audioUrl) || Boolean(voice && word),
     play: (audioUrl, word) => {
       stop();
+      setFailed(false);
       if (!audioUrl) {
         speak(word);
         return;
       }
-      playing.current = new Audio(audioUrl);
+      const recording = new Audio(audioUrl);
+      playing.current = recording;
+      recording.onerror = () => { if (playing.current === recording) setFailed(true); };
       // A browser may refuse to start a sound by itself: the button is there to press.
-      playing.current.play().catch(() => undefined);
+      recording.play().catch(() => undefined);
     },
   }), [muted, voice, speak, stop]);
-  return <PlayerContext.Provider value={player}>{children}</PlayerContext.Provider>;
+  return (
+    <PlayerContext.Provider value={player}>
+      {children}
+      {failed && !muted && <p className="hint hint-danger wp-silent" role="alert">{say("The recording could not be played. Press Listen to try again.")}</p>}
+    </PlayerContext.Provider>
+  );
 }
 
 /** A button that says a word; nothing at all where this device cannot. {@code atOnce}: also plays when it appears. */

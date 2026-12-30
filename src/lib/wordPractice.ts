@@ -89,9 +89,18 @@ export function withMissed(steps: Step[], step: Step, marked: Marked[]): Step[] 
   return prompts.length === 0 ? steps : [...steps, { kind: "round", round: { ...step.round, prompts }, turn: step.turn + 1 }];
 }
 
-/** "I can't listen now": whatever still has to be heard is left out, and waits for the next session. */
-export function withoutListening(steps: Step[], from: number): Step[] {
-  return steps.filter((step, i) => i < from || !needsSound(step));
+/**
+ * "I can't listen now": a word still to be heard is spelled from its meaning instead, so that a student who never listens
+ * learns every word too. {@code silentRounds}: the same practice as the server makes it without sound. What it no longer
+ * asks, such as a word already answered, is left out.
+ */
+export function withoutListening(steps: Step[], from: number, silentRounds: Round[]): Step[] {
+  return steps.flatMap((step, i): Step[] => {
+    if (i < from || step.kind !== "round" || !needsSound(step)) return [step];
+    const { wordId } = step.round.prompts[0];
+    const spelling = step.turn > 0 ? undefined : silentRounds.find((round) => round.task === "SPELL" && round.prompts[0].wordId === wordId);
+    return spelling ? [{ kind: "round", round: spelling, turn: 0 }] : [];
+  });
 }
 
 export function needsSound(step: Step): boolean {

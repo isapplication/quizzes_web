@@ -1479,4 +1479,7 @@ export const words: Record<keyof typeof french, string> = {
   "That was a lot of answers in one minute. Wait a moment, then try again.": "一分钟内的答案太多了。请稍等片刻再试。",
   "These answers could not be read. Leave this practice and start it again.": "无法读取这些答案。请退出练习后重新开始。",
   "Your teacher has taken this list away, or changed the words in it. What you learned is kept.": "老师已收回这个单词表或更改了其中的单词。你学会的内容会保留。",
+  "This practice is out of date. Leave it and start it again.": "这次练习已过期。请退出后重新开始。",
+  "Choose the meaning of {word}.": "选择 {word} 的意思。",
+  "The recording could not be played. Press Listen to try again.": "录音无法播放。请按“听”再试一次。",
 };

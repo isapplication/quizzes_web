@@ -4545,4 +4545,5 @@ export const words = {
   "Word practice": "Entraînement aux mots",
   "Words of a new language, a few minutes at a time. You make the list and give it to a class, and each student practises the words that are due for them.": "Les mots d'une nouvelle langue, quelques minutes à la fois. Vous créez la liste et la donnez à une classe, et chaque élève travaille les mots qui lui reviennent ce jour-là.",
   "You are trying this list. Nothing is saved.": "Vous essayez cette liste. Rien n'est enregistré.",
+  "Students would read a rude word: {list}. Choose another.": "Les élèves liraient un mot grossier : {list}. Choisissez-en un autre.",
 };

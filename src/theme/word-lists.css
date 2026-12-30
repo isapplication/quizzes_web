@@ -36,6 +36,8 @@
 .wp-task, .wp-form { display: grid; gap: var(--space-4); justify-items: center; text-align: center; }
 .wp-task { max-inline-size: 40rem; margin-inline: auto; padding: var(--space-4); }
 .wp-form { inline-size: 100%; }
+.wp-silent { text-align: center; }
+.wp-marked { inline-size: 100%; }
 .wp-word { font-size: var(--text-3xl); overflow-wrap: anywhere; }
 .wp-meaning { font-size: var(--text-xl); overflow-wrap: anywhere; }
 .wp-picture { inline-size: min(200px, 60%); aspect-ratio: 1; object-fit: contain; border-radius: var(--radius-lg); }

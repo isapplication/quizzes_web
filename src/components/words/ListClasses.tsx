@@ -6,10 +6,12 @@ import { api, ApiError } from "@/lib/api";
 import { useSay } from "@/lib/say";
 import { WORD_LISTS, type WordListDetail } from "@/lib/wordLists";
 
+const givenIn = (list: WordListDetail) => new Set(list.classes.filter((c) => c.given).map((c) => c.classGroupId));
+
 /** The Classes tab: who practises this list. */
 export function ListClasses({ list, onSaved }: { list: WordListDetail; onSaved: (list: WordListDetail) => void }) {
   const say = useSay();
-  const [chosen, setChosen] = useState(() => new Set(list.classes.filter((c) => c.given).map((c) => c.classGroupId)));
+  const [chosen, setChosen] = useState(() => givenIn(list));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,7 +30,10 @@ export function ListClasses({ list, onSaved }: { list: WordListDetail; onSaved: 
     setSaving(true);
     setError(null);
     try {
-      onSaved(await api<WordListDetail>(WORD_LISTS + "/" + list.wordListId + "/classes", { method: "PUT", body: { classGroupIds: [...chosen] } }));
+      const saved = await api<WordListDetail>(WORD_LISTS + "/" + list.wordListId + "/classes", { method: "PUT", body: { classGroupIds: [...chosen] } });
+      // What an admin gave stays given, so its tick comes back.
+      setChosen(givenIn(saved));
+      onSaved(saved);
       toast(say("The classes are saved."));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not save the classes. Please try again.");

@@ -4547,4 +4547,5 @@ export const words: Record<keyof typeof french, string> = {
   "Word practice": "التدرب على الكلمات",
   "Words of a new language, a few minutes at a time. You make the list and give it to a class, and each student practises the words that are due for them.": "كلمات لغة جديدة، بضع دقائق في كل مرة. تنشئ القائمة وتعطيها لصف، ويتدرب كل طالب على الكلمات التي حان موعدها له.",
   "You are trying this list. Nothing is saved.": "أنت تجرّب هذه القائمة. لا يُحفظ شيء.",
+  "Students would read a rude word: {list}. Choose another.": "سيقرأ الطلاب كلمة بذيئة: {list}. اختر كلمة أخرى.",
 };

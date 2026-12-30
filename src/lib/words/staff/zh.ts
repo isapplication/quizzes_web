@@ -4547,4 +4547,5 @@ export const words: Record<keyof typeof french, string> = {
   "Word practice": "单词练习",
   "Words of a new language, a few minutes at a time. You make the list and give it to a class, and each student practises the words that are due for them.": "新语言的单词，每次几分钟。你制作单词表并布置给班级，每个学生练习自己当天该练的单词。",
   "You are trying this list. Nothing is saved.": "你正在试用这个单词表，不会保存任何内容。",
+  "Students would read a rude word: {list}. Choose another.": "学生会看到不雅词：{list}。请换一个。",
 };

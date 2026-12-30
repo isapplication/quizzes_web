@@ -105,10 +105,12 @@ export function draftOf(title: string, language: string, meaningLanguage: string
     title, language, meaningLanguage, removedWordIds, keepFlagged,
     words: rows.filter((row) => !isEmpty(row)).map((row) => ({
       wordId: row.wordId, word: row.word, meaning: row.meaning, audioId: row.audioId, pictureId: row.pictureId,
-      alsoAccept: row.alsoAccept.split(/[,،]/).map((spelling) => spelling.trim()).filter(Boolean),
+      alsoAccept: spellingsIn(row.alsoAccept),
     })),
   };
 }
+
+const spellingsIn = (typed: string) => typed.split(/[,،]/).map((spelling) => spelling.trim()).filter(Boolean);
 
 const isEmpty = (row: WordRow) => row.wordId === null && !row.word.trim() && !row.meaning.trim();
 
@@ -171,16 +173,17 @@ function splitLine(raw: string): [string, string] {
   return comma < 0 ? [raw.trim(), ""] : [raw.slice(0, comma).trim(), raw.slice(comma + 1).trim()];
 }
 
-/** Two words with the same meaning: a student spelling from the meaning may type either, so the teacher is told. */
+/** Two words with the same meaning, unless each accepts the other: a student spelling from the meaning may type either, so the teacher is told. */
 export function sameMeaning(rows: WordRow[]): string | null {
-  const wordByMeaning = new Map<string, string>();
+  const spellingsByMeaning = new Map<string, { word: string; accepted: string[] }[]>();
   for (const row of rows) {
     const meaning = row.meaning.trim().toLocaleLowerCase();
     const word = row.word.trim().toLocaleLowerCase();
     if (!meaning || !word) continue;
-    const other = wordByMeaning.get(meaning);
-    if (other !== undefined && other !== word) return row.meaning.trim();
-    wordByMeaning.set(meaning, word);
+    const accepted = [word, ...spellingsIn(row.alsoAccept).map((spelling) => spelling.toLocaleLowerCase())];
+    const others = spellingsByMeaning.get(meaning) ?? [];
+    if (others.some((other) => !other.accepted.includes(word) || !accepted.includes(other.word))) return row.meaning.trim();
+    spellingsByMeaning.set(meaning, [...others, { word, accepted }]);
   }
   return null;
 }

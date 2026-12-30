@@ -43,6 +43,9 @@ describe("saving a list", () => {
   it("notices two words with one meaning", () => {
     expect(sameMeaning([newRow("carro", "car"), newRow("coche", "Car")])).toBe("Car");
     expect(sameMeaning([newRow("banco", "bank"), newRow("banco", "bench")])).toBeNull();
+    const carro = { ...newRow("carro", "car"), alsoAccept: "auto, Coche" };
+    expect(sameMeaning([carro, newRow("coche", "car")]), "only one accepts the other").toBe("car");
+    expect(sameMeaning([carro, { ...newRow("coche", "car"), alsoAccept: "carro" }])).toBeNull();
     expect(languageName("es")).toBe("Spanish");
   });
 });

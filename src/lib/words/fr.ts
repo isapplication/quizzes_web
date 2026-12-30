@@ -1482,4 +1482,7 @@ export const words = {
   "That was a lot of answers in one minute. Wait a moment, then try again.": "Cela fait beaucoup de réponses en une minute. Attends un moment, puis réessaie.",
   "These answers could not be read. Leave this practice and start it again.": "Ces réponses n'ont pas pu être lues. Quitte cet exercice et recommence-le.",
   "Your teacher has taken this list away, or changed the words in it. What you learned is kept.": "Ton professeur a retiré cette liste ou changé ses mots. Ce que tu as appris est gardé.",
+  "This practice is out of date. Leave it and start it again.": "Cet entraînement n'est plus à jour. Quitte-le et recommence.",
+  "Choose the meaning of {word}.": "Choisis le sens de {word}.",
+  "The recording could not be played. Press Listen to try again.": "L'enregistrement n'a pas pu être lu. Appuie sur Écouter pour réessayer.",
 };
