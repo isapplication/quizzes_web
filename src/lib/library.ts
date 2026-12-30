@@ -1,5 +1,6 @@
 /** The shared IS Quiz library and a workspace's starter shelf (quiz-docs/docs/starter-library-plan.md). */
 
+import type { GameSuggestions } from "./gameFit";
 import type { MediaRef } from "./media";
 import type { AnswerKey, PinArea, QType } from "./questionTypes";
 
@@ -85,6 +86,8 @@ export interface LibraryQuestion {
 export interface LibraryDetail {
   quiz: LibraryCard;
   questions: LibraryQuestion[];
+  /** The games that suit it; null for an activity, or while suggestions are switched off. */
+  suggestions?: GameSuggestions | null;
 }
 
 export interface LibraryPage {

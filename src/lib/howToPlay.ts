@@ -109,7 +109,7 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
   },
   HOW_SURE: {
     teacher: [
-      "Choose how many teams, how long each team talks, and how tall the mountain is. Best for grades 6 to 12.",
+      "Choose how many teams, how long each team talks, and how tall the mountain is.",
       JOIN,
       "Each team talks, votes on one answer and says how sure it is: Maybe, Yes or Totally. Press Lock now when the teams are ready, or wait for the clock.",
       "The answer shows and every team moves up or down the mountain. Keep playing, or end the game when a team reaches the summit.",
@@ -137,7 +137,7 @@ export const HOW_TO_PLAY: Record<ModeChoice, HowTo> = {
       "Watch the skyline grow after every question until the class reaches its goal.",
     ],
     students: "Teams earn blocks for right answers and build one skyline together. Wrong answers never take blocks away, and every team ends with a badge.",
-    tip: "Great for younger classes. Nobody is ranked, so talk about the goal, not about who is ahead.",
+    tip: "Nobody is ranked, so talk about the goal, not about who is ahead.",
   },
   EXPLORE: {
     teacher: [
@@ -559,7 +559,7 @@ export const RACE_FINISH_HELP = {
     "A bit of luck decides the race. It changes no points, no leaderboard place, no report row and no mark.",
     "The class screen shows two results side by side: Race winners, and Most right answers, so luck never hides who knew the most.",
     "Press Skip race to go straight to the result. Where places are hidden, no winner is named and the boats cross together.",
-    "Nothing is bought, bet or lost, so it needs no consent. Best for kindergarten to grade 8.",
+    "Nothing is bought, bet or lost, so it needs no consent.",
   ],
 };
 
@@ -635,7 +635,7 @@ export const CLASS_ESCAPE_HELP = {
     "The class screen names nobody until the three awards at the end: Knew the most, Pushed the hardest and Kept going. Places are off unless you switch them on.",
     "The journey is also written in words, so it does not depend on seeing the picture or the movement.",
     "Your report shows each shared question, what to teach again and who landed the pushes. A push is never a mark.",
-    "Nothing is bought, bet, random or lost, so it needs no consent. Best for grades 2 to 8.",
+    "Nothing is bought, bet, random or lost, so it needs no consent.",
   ],
 };
 
@@ -681,7 +681,6 @@ export const MAP_TEAMS_HELP = {
     "No student gets a place, and your screen names teams and never a student. Cells and tiles are not a mark and never reach the gradebook.",
     "Nothing is left to chance and nothing is bought, so it needs no consent.",
     "Every cell can also be chosen from a numbered list or with a keyboard, and teams are told apart by a letter and a pattern as well as a colour.",
-    "Best for grades 4 to 12.",
   ],
 };
 

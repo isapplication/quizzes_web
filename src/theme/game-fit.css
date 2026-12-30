@@ -1,0 +1,21 @@
+/* Games that suit a quiz: the row above the full list, and the grades on every game's card. */
+.good-games { container: good-games / inline-size; display: grid; gap: var(--space-2); }
+.good-games h3 { font-size: var(--text-base); }
+.good-games ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.good-games li { display: grid; min-inline-size: 0; }
+@container good-games (inline-size >= 560px) { .good-games ul { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+.good-game {
+  display: grid; align-content: start; gap: 4px; min-block-size: 44px; padding: var(--space-3); text-align: start; font: inherit; color: var(--ink); cursor: pointer;
+  background: var(--card); border: 2px solid var(--border-strong); border-radius: var(--radius); overflow-wrap: anywhere;
+}
+.good-game:hover { background: var(--surface-sunken); }
+.good-game[aria-pressed="true"] { background: var(--plc); border-color: var(--pc); }
+.good-game:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+.good-game strong { display: flex; align-items: center; gap: 6px; }
+.good-game strong svg { inline-size: 18px; block-size: 18px; flex: none; }
+.good-game span { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.45; text-wrap: pretty; }
+.good-games a { display: inline-block; padding-block: 11px; }
+.grade-chip, .mode-choice > .grade-chip {
+  display: inline-flex; align-items: center; inline-size: fit-content; padding: 1px 8px; border: 1px solid var(--border-strong); border-radius: 999px;
+  background: var(--surface); color: var(--tag-ink, #000); font-size: 12px; font-weight: 700; line-height: 1.5;
+}

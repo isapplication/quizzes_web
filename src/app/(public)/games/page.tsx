@@ -2,6 +2,7 @@ import { LookScene } from "@/components/theme/LookScene";
 import { Podium } from "@/components/ui/Toys";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { GradeChip } from "@/components/GradeChip";
 import { ModeGrid } from "@/components/site/SiteBits";
 import { GAME_MODE_COUNT } from "@/lib/siteFeatures";
 import { FEATURE_HELP } from "@/lib/howToPlay";
@@ -14,14 +15,14 @@ export const metadata: Metadata = {
 
 /** What each game really does, in short: the teacher's help (HOW_TO_PLAY) is the long form. No game targets a classmate. */
 const CONSENT_GAMES = [
-  { name: "Monster Brawl", cat: "COMBAT", text: "The whole class works on one cartoon monster. Every right answer takes its energy down. Empty the bar and the class wins." },
-  { name: "Laser Tag", cat: "COMBAT", text: "Teams light up targets on their own board with right answers. Lit targets stay lit, and nobody is tagged or out." },
-  { name: "Strike and Shield", cat: "COMBAT", text: "Two to six teams, each behind a wall of blocks. A right answer earns a pick: strike every other wall at once, or shield your own. A wall that falls goes straight back up." },
-  { name: "Chest Quest", cat: "TAKE", text: "A right answer opens one of three chests: gold, a double, or a take. A take collects a little from the whole class, never from one student." },
-  { name: "Code Breaker", cat: "TAKE", text: "A right answer earns credits and one guess at a code. Crack it for a take shared across the whole class. A wrong guess costs nothing." },
-  { name: "Gem Rush", cat: "TAKE", text: "A right answer is a choice: collect gems, put up a shield, or take a little from the whole class. Nobody is told who took." },
-  { name: "Fossil Hunt", cat: "DEDUCTION", text: "Everyone plays under a dinosaur name. Dig for fossils with right answers, and work out which dinosaur holds the Trickster card. A guess names a dinosaur, never a classmate." },
-  { name: "Trust No One", cat: "DEDUCTION", text: "Play in a small crew under an alias. Share hints, then vote on which alias holds the Decoy card. A vote names an alias, never a classmate." },
+  { name: "Monster Brawl", cat: "COMBAT", text: "The whole class works on one cartoon monster. Every right answer takes its energy down. Empty the bar and the class wins.", mode: "MONSTER_BRAWL" },
+  { name: "Laser Tag", cat: "COMBAT", text: "Teams light up targets on their own board with right answers. Lit targets stay lit, and nobody is tagged or out.", mode: "LASER_TAG" },
+  { name: "Strike and Shield", cat: "COMBAT", text: "Two to six teams, each behind a wall of blocks. A right answer earns a pick: strike every other wall at once, or shield your own. A wall that falls goes straight back up.", mode: "STRIKE_SHIELD" },
+  { name: "Chest Quest", cat: "TAKE", text: "A right answer opens one of three chests: gold, a double, or a take. A take collects a little from the whole class, never from one student.", mode: "CHEST_QUEST" },
+  { name: "Code Breaker", cat: "TAKE", text: "A right answer earns credits and one guess at a code. Crack it for a take shared across the whole class. A wrong guess costs nothing.", mode: "CODE_BREAKER" },
+  { name: "Gem Rush", cat: "TAKE", text: "A right answer is a choice: collect gems, put up a shield, or take a little from the whole class. Nobody is told who took.", mode: "GEM_RUSH" },
+  { name: "Fossil Hunt", cat: "DEDUCTION", text: "Everyone plays under a dinosaur name. Dig for fossils with right answers, and work out which dinosaur holds the Trickster card. A guess names a dinosaur, never a classmate.", mode: "FOSSIL_HUNT" },
+  { name: "Trust No One", cat: "DEDUCTION", text: "Play in a small crew under an alias. Share hints, then vote on which alias holds the Decoy card. A vote names an alias, never a classmate.", mode: "TRUST_NO_ONE" },
 ];
 
 export default function Games() {
@@ -55,6 +56,7 @@ export default function Games() {
               <span className="pill pill-sm">{g.cat}</span>
               <h3>{g.name}</h3>
               <p>{g.text}</p>
+              <GradeChip game={g.mode} />
             </div>
           ))}</div>
           <div style={{ marginTop: 32 }}>

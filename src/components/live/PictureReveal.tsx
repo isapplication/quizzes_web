@@ -1,5 +1,6 @@
 "use client";
 
+import { GradeChip } from "@/components/GradeChip";
 import { type CSSProperties, type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { PictureField } from "@/components/PictureField";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
@@ -93,7 +94,7 @@ export function PictureSetup({ value, onChange, minutes }: { value: RevealSetup;
       <label className="check">
         <input type="checkbox" checked={value.on} onChange={(e) => set({ on: e.target.checked })} />
         <span>{say("Make it a picture reveal")}{" "}
-          <span className="muted">{say("(right answers earn brushes, and the class paints a covered picture together)")}</span></span>
+          <span className="muted">{say("(right answers earn brushes, and the class paints a covered picture together)")}</span>{" "}<GradeChip game="PICTURE" /></span>
       </label>
       {value.on && (
         <>

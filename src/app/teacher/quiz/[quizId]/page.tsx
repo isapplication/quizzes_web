@@ -185,7 +185,8 @@ function Quiz() {
 
       <section id="host" className="con-quiz-section" aria-label={say("Host a live game")}>
         <HostGame target={{ quizId }} playable={q.playableCount} total={q.questionCount} grade={q.grade}
-                  moving={view.questions.filter((x) => x.playableLive && (x.type === "QUIZ" || x.type === "TRUE_FALSE")).length} />
+                  moving={view.questions.filter((x) => x.playableLive && (x.type === "QUIZ" || x.type === "TRUE_FALSE")).length}
+                  suggestions={view.suggestions} editQuiz={canEdit ? "/teacher/quiz/" + quizId + "/edit" : undefined} />
       </section>
       <section id="assign" className="con-quiz-section" aria-label={say("Assign it")}>
         <AssignBox target={{ quizId }} />

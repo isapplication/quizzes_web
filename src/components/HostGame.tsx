@@ -29,13 +29,26 @@ import { DEFAULT_ROUND_MINUTES, estimateText, MIN_ROUND_QUESTIONS, ROUND_MINUTES
 import { BUILD_GOALS, type BuildGoalLevel, type BuildTheme, STEP_THEMES, type StepTheme } from "@/lib/build";
 import { MONSTERS, type MonsterKind, TOUGHNESS, type ToughnessLevel } from "@/lib/combat";
 import { Clock, Copy, Check, Users } from "lucide-react";
+import { GoodForThisQuiz } from "@/components/GoodForThisQuiz";
+import { GradeChip } from "@/components/GradeChip";
 import { HowToPlay } from "@/components/HowToPlay";
-import { demoScenes, HOW_TO_PLAY } from "@/lib/howToPlay";
+import { type GameSuggestions, inFitOrder } from "@/lib/gameFit";
+import { CLASS_ESCAPE_HELP, demoScenes, HOW_TO_PLAY, MAP_TEAMS_HELP, PICTURE_REVEAL_HELP, RACE_FINISH_HELP } from "@/lib/howToPlay";
 import { useSay } from "@/lib/say";
 import { GRADE_CHOICES } from "@/lib/joinDetails";
 
 /** Every way to play, in the order the cards show: Classic, its Confidence preset, the other modes, Presentation. */
 export const MODE_CHOICES = [GAME_MODES[0], CONFIDENCE_PRESET, ...GAME_MODES.slice(1), PRESENTATION_PRESET];
+
+/** The ways to play that are a switch on one of those modes, by their names on the server. */
+const SWITCHED_ON: Record<string, string> = {
+  PICTURE: PICTURE_REVEAL_HELP.title, ESCAPE: CLASS_ESCAPE_HELP.title, MAP: MAP_TEAMS_HELP.title, RACE_FINISH: RACE_FINISH_HELP.title,
+};
+
+/** The title of any way to play; undefined for one this page has no card or switch for. */
+function gameName(game: string): string | undefined {
+  return SWITCHED_ON[game] ?? MODE_CHOICES.find((m) => m.value === game)?.label;
+}
 
 /** How long a wrong answer can hold a player back on the next question. */
 const WRONG_PENALTY_SECONDS = [0, 3, 5, 10];
@@ -55,10 +68,14 @@ export type HostTarget = { quizId: string } | { libraryQuizId: string };
  * or another), who can join (a school can limit it to its signed-in students and a class), then the host screen. The
  * same box on a teacher's own quiz and on a library quiz.
  */
-export function HostGame({ target, playable, total, grade, moving = playable }: {
+export function HostGame({ target, playable, total, grade, moving = playable, suggestions, editQuiz }: {
   target: HostTarget; playable: number; total: number; grade: number;
   /** How sure are we?: how many of those questions can move a team (a one-answer question). */
   moving?: number;
+  /** The games that suit this quiz, from the API; without them the list is in its usual order. */
+  suggestions?: GameSuggestions | null;
+  /** The quiz's editor, for a teacher who may add a course to it. */
+  editQuiz?: string;
 }) {
   const say = useSay();
   const me = useMe();
@@ -264,6 +281,33 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
     setPayoffNote({ on: "PICTURE", text: escape.on ? say("Class escape is off now, because a round has one payoff.") : say("Map teams is off now, because a round has one payoff.") });
   }
 
+  /** Choose a suggested game in the full list: a mode by itself, or the mode that carries a payoff or an ending with it on. */
+  function chooseSuggested(game: string) {
+    if (game === "PICTURE" || game === "ESCAPE" || game === "MAP") {
+      setChoice("OWN_PACE");
+      if (game === "PICTURE") changeReveal({ ...reveal, on: true });
+      if (game === "ESCAPE") changeEscape({ ...escape, on: true });
+      if (game === "MAP") changeMap({ ...land, on: true });
+      return;
+    }
+    const mode = MODE_CHOICES.find((m) => m.value === game);
+    setRace(game === "RACE_FINISH");
+    setReveal({ ...reveal, on: false });
+    setEscape({ ...escape, on: false });
+    setLand({ ...land, on: false });
+    setPayoffNote(null);
+    setChoice(mode?.value ?? "CLASSIC");
+  }
+
+  function isChosen(game: string): boolean {
+    if (game === "PICTURE") return revealing;
+    if (game === "ESCAPE") return escaping;
+    if (game === "MAP") return mapping;
+    const raceOn = raceAllowed(mode) && race;
+    if (game === "RACE_FINISH") return raceOn;
+    return choice === game && !raceOn && !revealing && !escaping && !mapping;
+  }
+
   // test: the same game, opened on the self-test page where the teacher plays as a few named test students first.
   async function host(test = false) {
     // A picture reveal's own fields are checked here first, so the teacher reads what to fix and not a failed request.
@@ -329,10 +373,11 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
       <p>
         {say("{playable} of {total} questions play live.", { playable, total })}{skipped > 0 && <>{" "}{say("{skipped} type-answer, puzzle or slider questions are skipped in this version.", { skipped })}</>}
       </p>
+      {suggestions && <GoodForThisQuiz suggestions={suggestions} nameOf={gameName} isChosen={isChosen} onChoose={chooseSuggested} editQuiz={editQuiz} />}
       <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
         <legend style={{ fontWeight: 600, marginBottom: 6 }}>{say("How do you want to play?")}</legend>
         <div className="mode-choices">
-          {MODE_CHOICES.map((m) => (
+          {inFitOrder(MODE_CHOICES, suggestions?.lower ?? []).map((m) => (
             <label key={m.value} className="mode-choice">
               <input type="radio" name="mode" value={m.value} checked={choice === m.value} onChange={() => setChoice(m.value)} />
               <strong>{say.known(m.label)}</strong>
@@ -342,6 +387,7 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
                 <span><Users size={14} aria-hidden="true" /> <span className="sr-only">{say("Players:")}{" "}</span>{say.known(m.players)}</span>
               </span>
               <span>{say.known(m.text)}</span>
+              <GradeChip game={m.value} />
             </label>
           ))}
         </div>
@@ -536,7 +582,7 @@ export function HostGame({ target, playable, total, grade, moving = playable }: 
         {raceAllowed(mode) && (
           <label className="check">
             <input type="checkbox" checked={race} onChange={(e) => setRace(e.target.checked)} />
-            <span>{say("Race finish")}{" "}<span className="muted">{say("(ends with a boat race. Each player starts with one boat and gets one more for every right answer. A bit of luck decides the race; points and reports are not changed. Best for kindergarten to grade 8.)")}</span>
+            <span>{say("Race finish")}{" "}<span className="muted">{say("(ends with a boat race. Each player starts with one boat and gets one more for every right answer. A bit of luck decides the race; points and reports are not changed.)")}</span>{" "}<GradeChip game="RACE_FINISH" />
               {race && look >= 9 && <>{" "}<span className="muted">{say("Younger classes enjoy this most.")}</span></>}
               {race && (places === "HIDE" || (places === "GRADE" && look <= 2)) && <>{" "}<span className="muted">{say("No winner will be named.")}</span></>}
             </span>
