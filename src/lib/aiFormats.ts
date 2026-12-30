@@ -80,9 +80,9 @@ export const FORMAT_WORDS: Record<FormatId, FormatWords> = {
   },
 };
 
-/** Copying questions needs material that has them: a file, photos or text, never a topic or an article. */
+/** Copying questions needs material that has them: a file, photos or text, never a topic, an article or a web page. */
 export function takesSource(format: FormatId, source: SourceKind): boolean {
-  return format !== "FROM_FILE" || (source !== "TOPIC" && source !== "WIKIPEDIA");
+  return format !== "FROM_FILE" || (source !== "TOPIC" && source !== "WIKIPEDIA" && source !== "WEB");
 }
 
 /** The formats whose questions are explained by their explanation alone, in any subject (the API's hasSolutions). */

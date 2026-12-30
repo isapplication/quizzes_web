@@ -76,7 +76,12 @@ export interface AiStatus {
   message: string | null;
   /** What a teacher can choose to make; missing from an API older than formats. */
   formats?: OfferedFormat[];
+  /** Whether a teacher can draft from a web page's address; missing from an API older than that, or with it off. */
+  webPages?: boolean;
 }
+
+/** What decides the sources AI Studio offers. */
+type SourceSupport = Pick<AiStatus, "vision" | "pdf" | "webPages">;
 
 /** The model select's choice for a model id that isn't on the provider's list. */
 export const OTHER_MODEL = "__other__";
@@ -217,14 +222,15 @@ export function aiEnabled(status: Pick<AiStatus, "enabled"> | null | undefined):
   return status?.enabled !== false;
 }
 
-/** Photos need a model that reads pictures; PDFs need the provider's PDF support. Everything else is always offered. */
-export function sourceAllowed(kind: SourceKind, status: Pick<AiStatus, "vision" | "pdf"> | null | undefined): boolean {
+/** Photos need a model that reads pictures; PDFs need the provider's PDF support; web pages are switched on for a server. Everything else is always offered. */
+export function sourceAllowed(kind: SourceKind, status: SourceSupport | null | undefined): boolean {
   if (kind === "PHOTOS") return status?.vision !== false;
   if (kind === "PDF") return status?.pdf !== false;
+  if (kind === "WEB") return status?.webPages === true;
   return true;
 }
 
-export function visibleSources<T extends { kind: SourceKind }>(sources: T[], status: Pick<AiStatus, "vision" | "pdf"> | null | undefined): T[] {
+export function visibleSources<T extends { kind: SourceKind }>(sources: T[], status: SourceSupport | null | undefined): T[] {
   return sources.filter((s) => sourceAllowed(s.kind, status));
 }
 

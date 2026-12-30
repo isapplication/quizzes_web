@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  allowanceText, draftToEditor, estimateText, money, overAllowance, sourceProblem, startBody, startJson, type StartSettings, toPublish,
+  allowanceText, draftToEditor, estimateText, money, overAllowance, siteName, sourceProblem, startBody, startJson, type StartSettings, toPublish,
   WRITABLE,
 } from "../../lib/aiStudio";
 import { tryText } from "../../lib/assignments";
 import { changeType, fromServer, offersSolution, toServer } from "../../lib/questionTypes";
 
-const empty = { topic: "", text: "", wikipedia: "", files: [] as { name: string; size: number; type: string }[] };
+const empty = { topic: "", text: "", wikipedia: "", webAddress: "", files: [] as { name: string; size: number; type: string }[] };
 const MB = 1024 * 1024;
 
 describe("sourceProblem: each source's limits, said before anything is sent", () => {
@@ -37,7 +37,7 @@ describe("sourceProblem: each source's limits, said before anything is sent", ()
 });
 
 describe("startBody: JSON for text sources, an upload for files", () => {
-  const base: StartSettings = { format: "LESSON", level: "HARDER", sourceKind: "TEXT", topic: "  Rain ", text: "Rain falls.", wikipedia: "",
+  const base: StartSettings = { format: "LESSON", level: "HARDER", sourceKind: "TEXT", topic: "  Rain ", text: "Rain falls.", wikipedia: "", webAddress: "",
     grade: 6, subject: "Science", courseId: "c-1", count: 10, classCode: "", types: ["QUIZ", "SLIDE"] };
 
   it("sends only the chosen source's own field", () => {
@@ -130,5 +130,20 @@ describe("tryText: a practice assignment's later tries", () => {
     expect(tryText(1)).toBeNull();
     expect(tryText(2)).toBe("Second try");
     expect(tryText(3)).toBe("Third try");
+  });
+});
+
+describe("a web page", () => {
+  it("needs an address, which the API checks", () => {
+    const input = { topic: "", text: "", wikipedia: "", webAddress: "  ", files: [] };
+    expect(sourceProblem("WEB", input)).toBe("Paste the page's address.");
+    expect(sourceProblem("WEB", { ...input, webAddress: "example.com/rain" })).toBeNull();
+  });
+
+  it("is named by its site, and is a link only when it is https", () => {
+    expect(siteName("https://www.example.com/a?b=c")).toBe("example.com");
+    for (const unsafe of ["javascript:alert(1)", "http://example.com/", "data:text/html,x", "example.com", "", null, undefined]) {
+      expect(siteName(unsafe), String(unsafe)).toBeNull();
+    }
   });
 });

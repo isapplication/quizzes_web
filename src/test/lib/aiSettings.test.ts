@@ -138,4 +138,12 @@ describe("which sources AI Studio offers", () => {
     expect(sourceAllowed("TOPIC", { vision: false, pdf: false })).toBe(true);
     expect(sourceAllowed("PHOTOS", null)).toBe(true);
   });
+
+  it("offers a web page only when the server says it reads them", () => {
+    const all = { vision: true, pdf: true };
+    expect(sourceAllowed("WEB", { ...all, webPages: true })).toBe(true);
+    expect(sourceAllowed("WEB", { ...all, webPages: false })).toBe(false);
+    expect(sourceAllowed("WEB", all)).toBe(false);
+    expect(sourceAllowed("WEB", null)).toBe(false);
+  });
 });

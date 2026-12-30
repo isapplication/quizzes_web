@@ -24,9 +24,9 @@ describe("formats AI Studio offers", () => {
   });
 
   it("copies questions only from a file, photos or text; the others take any source", () => {
-    const sources = ["TOPIC", "TEXT", "WIKIPEDIA", "PDF", "PHOTOS"] as const;
+    const sources = ["TOPIC", "TEXT", "WIKIPEDIA", "WEB", "PDF", "PHOTOS"] as const;
     expect(sources.filter((s) => takesSource("FROM_FILE", s))).toEqual(["TEXT", "PDF", "PHOTOS"]);
-    expect(sources.filter((s) => takesSource("SCENARIO", s))).toHaveLength(5);
+    expect(sources.filter((s) => takesSource("SCENARIO", s))).toHaveLength(6);
   });
 
   it("promises worked solutions only where the API writes them", () => {

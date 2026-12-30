@@ -1,5 +1,6 @@
 "use client";
 
+import { PageLink } from "@/components/PageLink";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { AiRunDetail, forWhom, kindText, OUTCOME, PURPOSE, runChip, runStatusText, tokens, usd } from "@/lib/aiActivity";
@@ -50,7 +51,8 @@ export function AiRunDialog({ runId, path, onClose }: { runId: string; path: str
                   {run.sourcePages ? <span className="muted"> · {run.sourceKind === "PHOTOS"
                     ? (run.sourcePages === 1 ? say("1 photo") : say("{n} photos", { n: run.sourcePages }))
                     : (run.sourcePages === 1 ? say("1 page") : say("{n} pages", { n: run.sourcePages }))}</span> : null}
-                  <div className="muted">{say("Not kept: only its title, size and fingerprint are recorded.")}</div></dd></>
+                  {run.sourceUrl && <div><PageLink address={run.sourceUrl}>{run.sourceUrl}</PageLink></div>}
+                  <div className="muted">{say(run.sourceUrl ? "Not kept: only its title, address and fingerprint are recorded." : "Not kept: only its title, size and fingerprint are recorded.")}</div></dd></>
               )}
               <dt>{say("Status")}</dt><dd><span className={runChip(run.status, run.kind)}>{say.known(runStatusText(run))}</span>
                 {run.errorMessage && <div className="muted">{say.known(run.errorMessage)}</div>}</dd>
