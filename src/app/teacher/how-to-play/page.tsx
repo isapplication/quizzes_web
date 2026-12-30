@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Clock, Send, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
+import { QuizThemeHowTo } from "@/components/QuizThemeHowTo";
 import { GradeChip } from "@/components/GradeChip";
 import { HowToPlay } from "@/components/HowToPlay";
 import { MODE_CHOICES } from "@/components/HostGame";
@@ -327,6 +328,8 @@ function WaysToPlay() {
           )}
         </section>
       )}
+
+      {me.quizThemes && <QuizThemeHowTo quizId={quizId} />}
 
       {me.stories && (
         <>

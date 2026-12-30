@@ -832,3 +832,26 @@ export const COURSE_HELP = {
     "If you change a story and publish it again, the course keeps the old version until you choose Use the new version.",
   ],
 };
+
+export const QUIZ_THEME_HOW: HowTo = {
+  teacher: [
+    "Open your quiz in the editor, find Theme and choose Add a theme.",
+    "Choose a wall and a glow. The preview shows the class screen and a phone, and a colour that is too light is made darker.",
+    "Add a picture for the class screen if you like. No photos of students: everyone in the room will see it.",
+    "Choose Save the theme. When you host the quiz, its own theme is chosen under Skin, and you can pick another there.",
+  ],
+  students: "Join as always. Your phone shows the quiz's colours, and the picture is on the class screen only.",
+  tip: "A calm picture with little detail in the middle keeps the question easy to read from the back of the room.",
+};
+
+export const QUIZ_THEME_HELP = {
+  title: "A quiz's own theme",
+  summary: "Two colours and a picture for one quiz, shown in its live games in place of your school's game background.",
+  points: [
+    "Your school's logo and name stay, and so do the answer colours and shapes.",
+    "Students choose their own phone theme as before. A quiz's theme changes only the wall and the light.",
+    "Quiet mode hides the picture, and a picture reveal shows only the colours.",
+    "A copy of the quiz keeps its theme, and you can use a theme again in another quiz.",
+    "A school admin can keep one look for every game in Brand settings.",
+  ],
+};
