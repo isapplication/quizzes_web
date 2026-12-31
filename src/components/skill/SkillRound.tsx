@@ -56,7 +56,7 @@ export default function SkillRound<Checked extends SkillChecked>({ game, ask, on
   const howTo = useRef<HTMLDialogElement>(null);
   const isLocked = isBusy || round.solved;
 
-  const { host, scene, is3D, drawing, draw, hasSound, setSound, sky, nextSky } = useScene(game, isFlatOnly, { round, work, isBusy }, (after) => change(after));
+  const { host, scene, is3D, canDraw3D, drawing, draw, hasSound, setSound, sky, nextSky } = useScene(game, isFlatOnly, { round, work, isBusy }, (after) => change(after));
   // A reconnect can bring a try whose answer never reached this page.
   const saved = game.round;
   useEffect(() => {
@@ -147,7 +147,7 @@ export default function SkillRound<Checked extends SkillChecked>({ game, ask, on
             <button type="button" className="sk-tool" onClick={nextSky} aria-label={say("Sky: {name}. Change it.", { name: skyName })}><CloudSun aria-hidden="true" /></button>
           </>
         )}
-        {!isFlatOnly && <button type="button" className="sk-tool" onClick={() => draw(drawing === "FLAT" ? "3D" : "FLAT")}>
+        {!isFlatOnly && canDraw3D && <button type="button" className="sk-tool" onClick={() => draw(drawing === "FLAT" ? "3D" : "FLAT")}>
           {drawing === "FLAT" ? <><Box aria-hidden="true" /><span>{say("3D view")}</span></> : <><FlatIcon aria-hidden="true" /><span>{say("Flat view")}</span></>}
         </button>}
       </div>
@@ -197,7 +197,9 @@ export default function SkillRound<Checked extends SkillChecked>({ game, ask, on
 function useScene(game: SkillGameShown, isFlatOnly: boolean, now: { round: RoundSoFar; work: unknown; isBusy: boolean }, onChange: (work: unknown) => void) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<SkillScene<unknown, unknown> | null>(null);
-  const [drawing, setDrawing] = useState<Drawing | null>(null);
+  // This part of the page is only ever drawn in the browser, so the device can be asked before the first picture.
+  const [device] = useState(thisDevice);
+  const [drawing, setDrawing] = useState<Drawing>(() => firstDrawing(device, recall(), isFlatOnly));
   const [is3D, set3D] = useState(false);
   const [hasSound, setHasSound] = useState(chosen.hasSound);
   const [sky, setSky] = useState(chosen.sky);
@@ -207,11 +209,11 @@ function useScene(game: SkillGameShown, isFlatOnly: boolean, now: { round: Round
   // The same level can arrive again as a new object (a reconnect); that is no reason to build the picture again.
   const levelKey = JSON.stringify(game.level);
 
-  useEffect(() => setDrawing(isFlatOnly ? "FLAT" : firstDrawing(thisDevice(), recall(), false)), [isFlatOnly]);
+  useEffect(() => setDrawing(firstDrawing(device, recall(), isFlatOnly)), [device, isFlatOnly]);
 
   useEffect(() => {
     const box = host.current;
-    if (!box || drawing === null || drawing === "FLAT") return;
+    if (!box || drawing === "FLAT") return;
     let isOpen = true;
     let judging = 0;
     const hasFirstPicture = () => {
@@ -262,10 +264,10 @@ function useScene(game: SkillGameShown, isFlatOnly: boolean, now: { round: Round
   }, [drawing, game.name, levelKey]);
 
   return {
-    host, scene, is3D, drawing, hasSound, sky,
+    host, scene, is3D, canDraw3D: device.draws3D, drawing, hasSound, sky,
     draw(wanted: "3D" | "FLAT") {
       remember({ wanted });
-      setDrawing(firstDrawing(thisDevice(), recall(), false));
+      setDrawing(firstDrawing(device, recall(), false));
     },
     setSound(isOn: boolean) {
       chosen.hasSound = isOn;
