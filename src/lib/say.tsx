@@ -62,6 +62,10 @@ const FILLED: string[] = [
   "Your next cell costs {n} tiles and you have {m} tile.",
   "Your next cell costs {n} tiles and you have {m} tiles.",
   "Each right answer earns {n}, so keep answering.",
+  // Skill games: a work that is not complete, in the server's words (the rules of libs/scoring).
+  "You can use up to {n} cards.",
+  "You can pour up to {n} cups.",
+  "Fill the row with {n} shapes, then try the code.",
 ];
 let shapes: Shape[] | undefined;
 interface Shape { phrase: string; names: string[]; test: RegExp; loose: RegExp }

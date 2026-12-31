@@ -261,4 +261,10 @@ export const FILLED: string[] = [
   "This may be a rude word in English: {list}. Keep it?",
   "Students would read a rude word: {list}. Choose another.",
   "Step {n}: {problem}",
+  "This level can't be played yet: {problem}.",
+  "the scale is not level: the left weighs {n} and the right {m}",
+  "these cups can't fill the jar to exactly {target}. Change a cup, or allow more cups",
+  "give each event a name of up to {n} characters",
+  "give each event a date of up to {n} characters",
+  "say what \"{part}\" means, in up to 40 characters",
 ];

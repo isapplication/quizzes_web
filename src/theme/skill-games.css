@@ -1,0 +1,181 @@
+/*
+ * A skill game's round (components/skill/SkillRound.tsx): the picture, the game's buttons and what the server said. The 3D
+ * picture lies over the flat one, which always keeps its space, so nothing moves when the 3D one arrives.
+ */
+.sk { container: skill / inline-size; display: grid; gap: 10px; width: 100%; min-width: 0; padding: 12px; border-radius: 16px; background: var(--card); color: var(--ink); text-align: start; }
+.sk svg { flex: none; }
+.sk :is(.sk-btn, .sk-go, .sk-tool) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 6px 14px; font: inherit; font-weight: 700; border-radius: 12px; cursor: pointer; }
+.sk :is(.sk-btn, .sk-tool) { border: 2px solid color-mix(in oklab, var(--ink) 30%, transparent); background: var(--card); color: var(--ink); }
+.sk :is(.sk-btn, .sk-tool) svg:not(.sk-shape) { width: 20px; height: 20px; }
+.sk .sk-btn[aria-pressed="true"] { border-color: var(--ink); background: var(--plc); box-shadow: inset 0 0 0 2px var(--ink); }
+.sk .sk-go { border: 0; background: var(--a1); color: var(--a1-text); font-size: 1.1rem; min-height: 52px; padding-inline: 24px; }
+.sk [aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.sk :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) { .sk :is(.sk-btn, .sk-tool):not([aria-disabled="true"]):hover { background: var(--plc); } }
+
+.sk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sk-bar > strong { flex: 1 1 auto; font-size: 1.15rem; }
+.sk .sk-tool { font-size: 0.875rem; font-weight: 600; padding: 4px 10px; border-width: 1px; }
+/* On a phone the tools are icons in one row beside the name; a screen reader still says their words. */
+@container skill (inline-size < 30rem) {
+  .sk-bar { flex-wrap: nowrap; gap: 4px; }
+  .sk-bar > strong { min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+  .sk-bar .sk-tool > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* ---------- The two pictures ---------- */
+.sk-picture { position: relative; height: clamp(250px, 46dvh, 560px); border-radius: 12px; overflow: hidden; background: var(--plc); }
+.sk-flat { display: grid; place-items: center; width: 100%; height: 100%; padding: 12px; overflow: auto; }
+.sk-picture.is-3d > .sk-flat { visibility: hidden; }
+.sk-host { position: absolute; inset: 0; pointer-events: none; }
+.sk-picture.is-3d > .sk-host { pointer-events: auto; }
+.sk-host > canvas { display: block; width: 100%; height: 100%; }
+
+.sk-said { margin: 0; min-height: 3em; padding: 8px 12px; border-inline-start: 5px solid var(--border); font-weight: 600; text-wrap: pretty; overflow-wrap: anywhere; }
+.sk-said.is-ok { border-color: var(--success); background: color-mix(in oklab, var(--success) 12%, var(--card)); }
+.sk-said.is-no { border-color: var(--warning); background: color-mix(in oklab, var(--warning) 16%, var(--card)); }
+
+/* ---------- The buttons ---------- */
+.sk-controls { display: grid; gap: 10px; justify-items: center; }
+.sk-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.sk-name { font-weight: 700; }
+.sk .is-tile { min-width: 56px; min-height: 56px; padding: 6px; font-size: 1.15rem; }
+.sk-counters { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; }
+.sk-counter { display: grid; gap: 4px; justify-items: center; }
+.sk-steps { display: inline-flex; align-items: center; gap: 8px; }
+.sk-steps output { min-width: 2.6em; text-align: center; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sk-slider { display: grid; grid-template-columns: 1fr; gap: 2px; width: min(100%, 34rem); }
+.sk-slider label { font-weight: 700; }
+.sk-slider .sk-steps { width: 100%; }
+.sk-slider input { flex: 1 1 0; min-width: 0; min-height: 44px; margin: 0; accent-color: var(--a1); cursor: pointer; }
+.sk-slider output { min-width: 3.4em; }
+.sk-sum { margin: 0; font-size: 1.2rem; font-weight: 800; text-align: center; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.sk-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; min-height: 44px; }
+.sk-none { align-self: center; color: var(--muted); }
+@container skill (inline-size > 44rem) {
+  .sk-slider { grid-template-columns: 8.5rem 1fr; align-items: center; }
+}
+.sk-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 0.95rem; }
+.sk-leave { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 2px dashed var(--warning); border-radius: 12px; }
+.sk-leave p { flex: 1 1 14rem; margin: 0; font-weight: 600; }
+
+/* ---------- How to play ---------- */
+.sk-how { width: min(92vw, 32rem); max-height: 86dvh; padding: 0; border: 0; border-radius: 16px; background: var(--card); color: var(--ink); overscroll-behavior: contain; }
+.sk-how::backdrop { background: color-mix(in oklab, black 55%, transparent); overflow: hidden; overscroll-behavior: contain; }
+.sk-how > div { display: grid; gap: 12px; padding: 20px; }
+.sk-how :is(h2, p, ol) { margin: 0; color: inherit; }
+.sk-how ol { display: grid; gap: 8px; padding-inline-start: 1.4em; }
+
+/* ---------- The flat pictures ---------- */
+.sk-svg { width: 100%; height: 100%; max-width: 40rem; }
+.sk-svg text { fill: var(--ink); font: 700 16px/1 var(--font); }
+.sk-svg text.is-small { font-size: 11px; }
+.sk-svg :is(.sk-outline, .sk-axis line, .sk-thin, .sk-goal, .sk-before, .sk-ring, .sk-barrel) { fill: none; stroke: var(--ink); stroke-width: 3; }
+.sk-svg .sk-axis line { stroke-width: 2; }
+.sk-svg :is(.sk-thin, .sk-thin line, .sk-ring) { stroke: color-mix(in oklab, var(--ink) 30%, transparent); stroke-width: 1; }
+.sk-svg .sk-goal { stroke: var(--danger); }
+.sk-svg .sk-before { stroke-dasharray: 5 4; stroke-width: 2; opacity: 0.55; }
+.sk-svg .sk-barrel { stroke-width: 7; stroke-linecap: round; }
+.sk-svg .sk-juice { fill: var(--warning); }
+.sk-svg .sk-gem { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
+.sk-svg .sk-gem.is-hit { fill: var(--success); }
+.sk-svg .sk-core { fill: color-mix(in oklab, var(--warning) 45%, var(--card)); stroke: var(--ink); stroke-width: 2; }
+.sk-svg .sk-electron { fill: var(--pc); stroke: var(--ink); }
+.sk-svg :is(.sk-pan, .sk-dot, .sk-rover) { fill: var(--ink); }
+.sk-svg .sk-sack { fill: color-mix(in oklab, var(--warning) 45%, var(--card)); stroke: var(--ink); }
+.sk-svg :is(.sk-top, .sk-left, .sk-right) { stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.sk-svg .sk-top { fill: color-mix(in oklab, var(--warning) 35%, white); }
+.sk-svg .sk-left { fill: color-mix(in oklab, var(--warning) 70%, white); }
+.sk-svg .sk-right { fill: color-mix(in oklab, var(--warning) 80%, black); }
+.sk-svg .sk-block { fill: color-mix(in oklab, var(--tc) calc(12% + var(--high, 0) * 16%), white); stroke: var(--ink); stroke-width: 1.5; }
+.sk-block.is-h1 { --high: 1; } .sk-block.is-h2 { --high: 2; } .sk-block.is-h3 { --high: 3; } .sk-block.is-h4 { --high: 4; }
+.sk-svg .sk-star { fill: var(--warning); stroke: black; }
+.sk-svg .sk-flag { fill: var(--danger); stroke: black; stroke-width: 2; }
+/* The map's blocks stay pale in every theme, so what stands on them is black. */
+.sk-svg :is(.sk-rover) { fill: black; }
+.sk-svg g:has(> .sk-block) text { fill: black; }
+.sk-svg .sk-sea { fill: color-mix(in oklab, var(--pc) 45%, var(--card)); }
+.sk-svg .sk-land { fill: color-mix(in oklab, var(--tc) 55%, var(--card)); }
+.sk-svg .sk-rock { fill: var(--muted); }
+.sk-svg .sk-mat { fill: var(--danger); }
+
+.sk-tries { align-self: end; display: grid; gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.sk-tries li { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; font-size: 0.9rem; }
+.sk-tries .is-now .sk-line { padding: 4px; border: 3px solid var(--warning); border-radius: 12px; }
+.sk-line { display: inline-flex; gap: 4px; }
+.sk-shape { width: 32px; height: 32px; }
+.sk-shape path { fill: var(--shape, var(--danger)); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.sk-shape.is-circle { --shape: var(--pc); } .sk-shape.is-square { --shape: var(--success); } .sk-shape.is-star { --shape: var(--warning); }
+.sk-shape.is-diamond { --shape: var(--sc); } .sk-shape.is-cross { --shape: var(--tc); }
+.sk-hole { width: 32px; height: 32px; border: 2px dashed var(--muted); border-radius: 8px; }
+
+.sk-table { border-collapse: collapse; background: var(--card); font-variant-numeric: tabular-nums; }
+.sk-table :is(th, td) { padding: 4px clamp(5px, 1.6vw, 12px); border: 1px solid var(--border); text-align: center; }
+.sk-table th { text-align: start; }
+.sk-table .is-wanted { background: var(--plc); font-weight: 800; }
+.sk-wanted { display: grid; justify-items: center; gap: 6px; padding-block: 8px; }
+.sk-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 0.9rem; }
+/* On is a filled dot and off is a ring, so the two are told apart without their colour. */
+.sk-dot { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 50%; vertical-align: middle; }
+.sk-dot.is-lit { background: var(--warning); box-shadow: inset 0 0 0 1px var(--ink); border-width: 4px; }
+
+.sk-boards { display: grid; gap: 6px; width: min(100%, 26rem); margin: 0; padding: 0; list-style: none; }
+.sk-boards li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 2px solid var(--border); border-radius: 10px; background: var(--card); font-weight: 600; overflow-wrap: anywhere; }
+.sk-boards li[aria-current] { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.sk-boards li.is-right { border-color: var(--success); }
+
+.sk-word { display: grid; gap: 16px; justify-items: center; text-align: center; font-size: 1.15rem; }
+.sk-word p { margin: 0; text-wrap: balance; }
+.sk-drums { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 1.5rem; }
+.sk-drums b { min-width: 3.2em; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); }
+
+.sk-pools { display: flex; justify-content: center; gap: 6%; width: 100%; padding: 16px; border-radius: 12px; background: #14141a; color: white; }
+.sk-pools figure { display: grid; gap: 8px; justify-items: center; margin: 0; flex: 0 1 180px; }
+.sk-pools i { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.35); }
+.sk-pools figcaption { display: grid; text-align: center; font-weight: 700; }
+
+/* ---------- The class screen ---------- */
+.sk-class-steps { display: grid; gap: 0.4em; margin: 0 auto; padding-inline-start: 1.4em; max-width: 46rem; text-align: start; text-wrap: pretty; }
+
+/* ---------- Marks and stars ---------- */
+.sk-marks { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin: 6px 0 0; }
+.sk-stars svg { width: 28px; height: 28px; fill: none; stroke: currentColor; }
+.sk-stars svg.is-on { fill: var(--warning); stroke: black; }
+
+/* ---------- The quiz editor ---------- */
+.sk-group { margin: 0 0 6px; font-weight: 700; }
+.sk-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: 8px; }
+.sk-choice { display: grid; gap: 2px; align-content: start; min-height: 44px; padding: 10px 12px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.sk-choice small { color: var(--muted); }
+.sk-choice[aria-pressed="true"] { border-color: var(--pc); background: var(--plc); box-shadow: inset 0 0 0 1px var(--pc); }
+.sk-choice:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+.sk-own { border: 1px solid var(--border); border-radius: 12px; padding: 4px 12px; }
+.sk-own > summary { min-height: 44px; align-content: center; font-weight: 700; cursor: pointer; }
+.sk-level { display: grid; gap: 12px; padding-block: 8px 12px; }
+.sk-level .hint { margin: 0; }
+.sk-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
+.sk-fields > input[type="radio"] { width: 22px; height: 22px; margin: 11px 0; }
+.sk-fields.is-plain { padding: 0; background: none; }
+.sk-field { display: grid; gap: 4px; }
+.sk-field.is-wide { flex: 1 1 9rem; min-width: 0; }
+.sk-field label { font-size: 0.875rem; font-weight: 600; }
+.sk-field :is(input, select) { width: 100%; min-width: 5rem; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; }
+.sk-field :is(input, select):focus-visible { outline: 3px solid var(--pc); outline-offset: 1px; }
+.sk-drum { margin: 0; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
+.sk-drum > * + * { margin-top: 8px; }
+.sk-scroll { overflow-x: auto; }
+.sk-places { border-collapse: separate; border-spacing: 6px; }
+.sk-places caption { text-align: start; font-weight: 600; }
+.sk-places td { vertical-align: top; }
+.sk-places label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sk-places .sk-field { position: relative; }
+.sk-marks-on { display: flex; gap: 4px; margin-top: 4px; width: auto; padding: 0; background: none; }
+
+.sk-try { width: min(96vw, 64rem); max-height: 94dvh; padding: 14px; border: 0; border-radius: 16px; background: var(--page); color: var(--ink); overscroll-behavior: contain; }
+.sk-try::backdrop { background: color-mix(in oklab, black 55%, transparent); overflow: hidden; overscroll-behavior: contain; }
+.sk-try-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.sk-try-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 0; font-weight: 700; }
+
+/* The teacher's report. */
+.sk-grade { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.sk-grade .sk-stars svg { width: 16px; height: 16px; }

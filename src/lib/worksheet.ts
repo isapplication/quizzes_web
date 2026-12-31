@@ -65,7 +65,7 @@ function clockText(seconds: number): string {
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
 
-const SCREEN_ONLY = new Set(["PIN_ANSWER", "DROP_PIN", "LABEL_DIAGRAM"]);
+const SCREEN_ONLY = new Set(["PIN_ANSWER", "DROP_PIN", "LABEL_DIAGRAM", "SKILL_GAME"]);
 
 /**
  * The worksheet of these questions, numbered in order (slides are shown but not numbered). {@code key} is null when

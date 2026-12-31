@@ -50,7 +50,7 @@ export function Worksheet({ title, facts, questions, pictures, back }: {
             ))}
           {sheet.leftOut > 0 && (
             <p className="hint" style={{ margin: 0 }}>
-              {say(sheet.leftOut === 1 ? "{n} picture-pin question is left out: it needs a screen." : "{n} picture-pin questions are left out: they need a screen.", { n: sheet.leftOut })}</p>
+              {say(sheet.leftOut === 1 ? "{n} question is left out: it needs a screen." : "{n} questions are left out: they need a screen.", { n: sheet.leftOut })}</p>
           )}
         </fieldset>
       </div>
