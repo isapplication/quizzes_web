@@ -80,6 +80,13 @@ export const QTYPE_HELP: Record<QType, QuestionHelp> = {
     example: "Find the verbs: The dog *runs* across the *field* and *jumps*. Right: runs, jumps.",
     scoring: PARTIAL("Right taps earn points and wrong taps lose them."),
   },
+  SKILL_GAME: {
+    does: "Players solve a round of a 3D game on their own device, with hints that grow with their tries.",
+    steps: ["Choose a game that fits the subject and grade.", "Pick a ready level, or set your own values.", "Press Try it to play the level yourself before the class does."],
+    rules: ["The level must have a solution. If it has none, the editor says why.", "Each player needs a device of their own."],
+    example: "Shape code: find the hidden row of 3 shapes. Each clue says how many shapes are in the right place.",
+    scoring: PARTIAL("Solving it brings 10 marks. Each mistake after the free tries costs 2, but never below 4. Speed never changes the marks."),
+  },
   SLIDER: {
     does: "Players pick a number on a scale.",
     steps: ["Write the question.", "Enter the lowest value, the highest value and the step.", "Enter the right answer and how far off it may be (tolerance, 0 for exact).", "Add a unit if you want one."],

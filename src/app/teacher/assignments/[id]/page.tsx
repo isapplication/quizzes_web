@@ -1,6 +1,7 @@
 "use client";
 
 import { pageTag } from "@/lib/pageTag";
+import { SkillReport } from "@/components/skill/SkillReport";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -235,6 +236,7 @@ function Results() {
         </div>
       )}
 
+      <SkillReport students={results.attempts} questions={results.questions} />
       <h2>{say("Questions")}</h2>
       {partGroups(results.questions).length > 0 && (
         <div className="card stack" style={{ gap: 6 }}>

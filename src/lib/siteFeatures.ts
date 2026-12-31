@@ -95,6 +95,7 @@ const TYPE_NAMES: Record<QType, string> = {
   FILL_BLANKS: "Fill the blanks",
   DRAG_WORDS: "Drag the words",
   HOT_TEXT: "Hot text",
+  SKILL_GAME: "3D skill game",
   SLIDER: "Slider",
   PUZZLE: "Put in order",
   CATEGORISE: "Categorise",

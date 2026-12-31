@@ -20,7 +20,8 @@ describe("three.js", () => {
 
   it("is imported only by the files in lib/stage3d, and those only with import()", () => {
     const loads = (file: string, what: RegExp) => [...readFileSync(file, "utf8").matchAll(/^(import|export)\b(?! type)[^;]*?from\s+"([^"]+)"|^import\s+"([^"]+)"/gm)].some((m) => what.test(m[2] ?? m[3]));
-    expect(app.filter((f) => loads(f, /^three(\/|$)/)).sort()).toEqual(["src/lib/stage3d/cubeScene.ts", "src/lib/stage3d/solidScene.ts", "src/lib/stage3d/stage.ts", "src/lib/stage3d/towerScene.ts"]);
+    // The skill games' world has the same rule in skill3d.test.ts.
+    expect(app.filter((f) => !f.startsWith("src/lib/skill3d/") && loads(f, /^three(\/|$)/)).sort()).toEqual(["src/lib/stage3d/cubeScene.ts", "src/lib/stage3d/solidScene.ts", "src/lib/stage3d/stage.ts", "src/lib/stage3d/towerScene.ts"]);
     expect(app.filter((f) => !f.startsWith("src/lib/stage3d/") && loads(f, /stage3d\/(stage|cubeScene|solidScene|towerScene)/))).toEqual([]);
     expect(app.filter((f) => /import\("@\/lib\/stage3d\//.test(readFileSync(f, "utf8")))).toEqual(["src/components/live/CubeLines.tsx", "src/components/live/Solid.tsx", "src/components/live/TowerTeams.tsx"]);
   });

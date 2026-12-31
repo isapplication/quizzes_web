@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { sayIn } from "@/lib/say";
+import { SKILL_GAMES } from "@/lib/skillGames/games";
 import { words as STUDENT } from "@/lib/words/fr";
 import { words as STAFF } from "@/lib/words/staff/fr";
 
@@ -35,6 +36,22 @@ const PHONE: Record<string, string[] | null> = {
   "lib/towerTeams.ts": ["KIND_NAMES", "kindName", "towerText", "foldText", "matchText", "placeLabel", "towerNowText", "placedText", "blocksBroughtText", "towerClosedText", "myTowerText", "myBlocksLines"],
   "lib/soloPuzzle.ts": ["cubeAlone", "towerAlone", "doneText", "goalText", "reachedText"],
   "lib/arcade.ts": ["puzzleStartText"],
+  "components/skill/SkillRound.tsx": null,
+  "components/skill/SkillMarks.tsx": null,
+  "components/skill/parts.tsx": null,
+  "components/skill/games/CubePath.tsx": null,
+  "components/skill/games/BalanceScale.tsx": null,
+  "components/skill/games/FractionPour.tsx": null,
+  "components/skill/games/AngleLaunch.tsx": null,
+  "components/skill/games/ShapeCode.tsx": null,
+  "components/skill/games/AtomBuilder.tsx": null,
+  "components/skill/games/LogicLamp.tsx": null,
+  "components/skill/games/LineHunter.tsx": null,
+  "components/skill/games/CountCubes.tsx": null,
+  "components/skill/games/TimeOrder.tsx": null,
+  "components/skill/games/WordBuilder.tsx": null,
+  "components/skill/games/ColourLab.tsx": null,
+  "lib/skillGames/solution.ts": null,
 };
 /** Codes in PlayerGame that happen to be spelled like a staff word. */
 const CODES = ["vote", "votes", "player"];
@@ -52,6 +69,17 @@ describe("what a student's phone says", () => {
     const said = [...code.matchAll(/say(?:\.parts)?\(\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).filter((text) => /[A-Za-z]{2}/.test(text));
     const staffOnly = [...code.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).filter((text) => Object.hasOwn(STAFF, text) && !CODES.includes(text));
     expect([...new Set([...said.filter((text) => !Object.hasOwn(STUDENT, text)), ...staffOnly])]).toEqual([]);
+  });
+
+  it("knows the name and the steps of every skill game", () => {
+    const said = Object.values(SKILL_GAMES).flatMap((game) => [game.title, game.practises, ...game.steps]);
+    expect(said.filter((text) => !Object.hasOwn(STUDENT, text))).toEqual([]);
+  });
+
+  it("knows what the server says about a work it can't check", () => {
+    for (const text of ["You can use up to 6 cards.", "You can pour up to 3 cups.", "Fill the row with 4 shapes, then try the code.", "That was the last try for this round. Finish it to go on."]) {
+      expect(sayIn("fr").known(text)).not.toBe(text);
+    }
   });
 
   it("knows what the game server refuses in an Own-pace round, in every language", () => {

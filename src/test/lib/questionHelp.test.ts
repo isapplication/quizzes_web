@@ -4,7 +4,7 @@ import { LIMITS, QTYPES, QTYPE_LABEL } from "../../lib/questionTypes";
 
 describe("question type help", () => {
   it("has an entry for every question type, so a new type can't ship without one", () => {
-    expect(QTYPES.length).toBe(19);
+    expect(QTYPES.length).toBe(20);
     for (const t of QTYPES) {
       const h = QTYPE_HELP[t];
       expect(h, QTYPE_LABEL[t]).toBeDefined();

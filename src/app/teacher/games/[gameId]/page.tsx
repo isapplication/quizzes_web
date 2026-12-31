@@ -31,6 +31,8 @@ import { parseTowerReport } from "@/lib/towerTeams";
 import { parseMapReport } from "@/lib/mapTeams";
 import { parseRevealReport } from "@/lib/pictureReveal";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
+import { SkillReport } from "@/components/skill/SkillReport";
+import type { SkillResults } from "@/lib/skillGames/report";
 
 interface Report {
   gameId: string;
@@ -46,7 +48,7 @@ interface Report {
     team: number | null; members?: string[] | null;
     /** What the player gave on joining, when the game asked (missing from an older API). */
     grade?: number | null; course?: string | null; key?: string | null;
-    studentId?: string | null; studentName?: string | null }[];
+    studentId?: string | null; studentName?: string | null; skill?: SkillResults | null }[];
   /** The grades, courses and keys players gave in this game: what the filters offer. Missing from an older API. */
   details?: { grades: number[]; courses: string[]; keys: string[] };
   /** True when the players shown are a filtered part of the game. */
@@ -296,6 +298,7 @@ function GameReport() {
             </section>
           )}
 
+          <SkillReport students={report.players} questions={report.questions} />
           <h2>{say("Questions")}</h2>
           <ol className="question-list">
             {report.questions.map((q) => <QuestionResult key={q.number} q={q} people={s.players} byTeam={report.mode === "TILE_BOARD"} />)}

@@ -22,7 +22,10 @@ import { AnswerTile } from "@/components/Stage";
 import { OwnerBrandMark, useOwnerBrand } from "@/components/OwnerBrand";
 import { api, ApiError } from "@/lib/api";
 import { BlanksForm, CategoriseForm, FreeTextForm, IdeasForm, MultiSelectForm, ScaleForm, SliderForm, TypeAnswerForm } from "@/components/AnswerInputs";
-import { ACTIVITY_TYPES, ActivityAnswer, Answered, dueText, type HandedIn, handInText, nextPlace, PlayInfo, reviewRows, whenText, PlayState, tryText, type TypedAnswer, typedAnswer, type PowerUpState } from "@/lib/assignments";
+import { ACTIVITY_TYPES, ActivityAnswer, Answered, dueText, type HandedIn, handInText, nextPlace, PlayInfo, reviewRows, whenText, PlayState, tryText, type TypedAnswer, typedAnswer, type PowerUpState, type SkillGameChecked } from "@/lib/assignments";
+import { QuizStars, SkillMarks } from "@/components/skill/SkillMarks";
+import { SkillRoundLazy } from "@/components/skill/SkillRoundLazy";
+import { FULL_MARKS } from "@/lib/skillGames/round";
 import { activatePowerUp, POWER_UP_META, TIME_FREEZE_SECONDS, type PowerUpResult } from "@/lib/assignmentPowerUps";
 import { gapCount, keyText, outcomeOf, pickOf } from "@/lib/questionTypes";
 import { awayEpisodes } from "@/lib/focusCheck";
@@ -310,6 +313,42 @@ export default function AssignmentPage() {
     setBusy(false);
   }
 
+  /** What an answer brought to the screen besides its verdict. */
+  function announce(r: Answered, type: string) {
+    setLastType(type);
+    setFresh(r.arcade?.planted ? plantedItem(r.state.arcade, r.arcade.planted)?.code ?? null : null);
+    if (r.arcade?.planted) sound("build");
+  }
+
+  async function checkGame(work: Record<string, unknown>): Promise<SkillGameChecked> {
+    const index = state?.question?.index ?? 0;
+    const send = (attemptKey: string | null) => api<SkillGameChecked>("/api/v1/assignments/play/" + code + "/check", {
+      method: "POST", body: { attemptKey, index, work },
+    });
+    const checked = await send(key).catch(async (failed: unknown) => {
+      const now = await whereNow(failed);
+      if (!now) throw failed;
+      const isStillAsked = !now.finished && (now.handIn || now.answered === index);
+      if (!isStillAsked) {
+        // The check that solved it was counted, but its reply was lost: on to where the server is.
+        showNow(now);
+        throw failed;
+      }
+      keepKey(now);
+      return send(now.attemptKey ?? key);
+    });
+    if (state?.handIn && !checked.free) setState((s) => s && { ...s, saved: [...new Set([...(s.saved ?? []), index])] });
+    return checked;
+  }
+
+  /** Handed in at the end, the round is marked with the rest; otherwise its verdict came with the last check. */
+  function gameSolved({ answered }: SkillGameChecked) {
+    if (!state?.question) return;
+    if (!answered) return void goTo(nextPlace(state.question.index, state.total));
+    announce(answered, state.question.type);
+    setFeedback({ ...answered, chosen: [] });
+  }
+
   async function answer(given: { choice: number } | ActivityAnswer | TypedAnswer) {
     if (!state?.question || busy || feedback) return;
     if (state.handIn) {
@@ -328,7 +367,7 @@ export default function AssignmentPage() {
         method: "POST", body: { attemptKey, index: asked.index, ...given },
       });
       const r = await send(key).catch(async (failed: unknown) => {
-        const now = story ? await whereNow(failed) : null;
+        const now = story || asked.type === "SKILL_GAME" ? await whereNow(failed) : null;
         if (!now) throw failed;
         showNow(now);
         // Read further elsewhere: show that page. Otherwise the same answer goes again, with this device's new key.
@@ -338,12 +377,10 @@ export default function AssignmentPage() {
         setBusy(false);
         return;
       }
-      setLastType(type);
       if (story) setTurnedHere(true);
       // A check question joins the pages above once its verdict has been read (next).
       if (story && (slide || gone || type === "CARD")) storyPages.turned({ question: asked, correct: null });
-      setFresh(r.arcade?.planted ? plantedItem(r.state.arcade, r.arcade.planted)?.code ?? null : null);
-      if (r.arcade?.planted) sound("build");
+      announce(r, type);
       // A slide, a flashcard, or a pin question whose picture was removed has nothing to show after it.
       if (type === "CARD" || slide || gone) setState(r.state);
       else setFeedback({ ...r, chosen: "choice" in given ? [given.choice] : "choices" in given ? given.choices : [] });
@@ -436,7 +473,7 @@ export default function AssignmentPage() {
   const comesBack = !!feedback?.comesBack;
   const retry = feedback && (feedback.tryNumber ?? 1) > 1;
   const answerWords = feedback && q && !comesBack && (outcome === "wrong" || outcome === "partial")
-    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks" || pick === "label" || pick === "words" || pick === "hot")
+    && (pick === "text" || pick === "number" || pick === "many" || pick === "categorise" || pick === "blanks" || pick === "label" || pick === "words" || pick === "hot" || pick === "skill")
     ? keyText(q.type, feedback.key, q.choices, rightChoices, q.slider?.step ?? 1, say) : null;
   // A puzzle is a question like any other in a quiz (Wave 1b); matching and flashcards stay activity rounds.
   const step = q?.type === "CARD" ? "Card" : activity && q?.type !== "PUZZLE" ? "Round" : "Question";
@@ -665,7 +702,7 @@ export default function AssignmentPage() {
             )}
             {/* G1a: power-up bar — shown when the grade profile offers power-ups for this attempt. */}
             {state.powerUpState && !state.finished && (
-              <PowerUpBar pup={state.powerUpState} busy={busy} onActivate={activatePU} />
+              <PowerUpBar pup={state.powerUpState} hasChoices={!q.game} busy={busy} onActivate={activatePU} />
             )}
             {/* Gap 10: a clip to watch first, shown above the question. */}
             {q.video && <SlideMedia video={q.video} title={say("Question {n}", { n: q.index + 1 })} />}
@@ -739,6 +776,10 @@ export default function AssignmentPage() {
                           blanks={{ count: gapCount(q.text), maxLength: q.maxLength ?? 30 }}
                           onSubmit={(b) => answer(typedAnswer.blanks(b))} />
             )}
+            {pick === "skill" && q.game && (
+              <SkillRoundLazy key={q.index + ":" + (q.tryNumber ?? 1)} game={q.game} ask={checkGame} onSolved={gameSolved}
+                              onGiveUp={handInMode ? undefined : () => void answer(typedAnswer.seen())} />
+            )}
             {pick === "hot" && (
               <HotTextForm key={q.index} variant="stage" passage={q.text} choices={q.choices} busy={busy}
                            onSubmit={(c) => answer(typedAnswer.choices(c))} />
@@ -760,6 +801,7 @@ export default function AssignmentPage() {
               {retry && !comesBack && (outcome === "correct" || outcome === "partial") && (
                 <div className="pub-fb-note">{t("rightThisTime")}</div>
               )}
+              {q.type === "SKILL_GAME" && !comesBack && <SkillMarks marks={Math.round((feedback.fraction ?? 0) * FULL_MARKS)} />}
               {answerWords && <div className="pub-fb-note">{t("theAnswer", { answer: answerWords })}</div>}
               <ArcadeVerdict feedback={feedback} />
             </div>
@@ -857,6 +899,7 @@ export default function AssignmentPage() {
                   ? <>{say("You knew {n} of {total} cards. Go back over the others another time.", { n: state.correct, total: state.total })}</>
                   : <>{t("partsRight", { right: String(state.correct), parts: String(state.scored ?? state.total) })} · {t("pointsCount", { n: String(state.score) })}</>}
             </div>
+            {state.percent != null && <QuizStars percent={state.percent} />}
             {state.targetCorrect !== undefined && state.targetCorrect !== null
               && (state.rightInTheEnd ?? state.correct) >= state.targetCorrect && (
               <div className="pub-fb-small">{say("You reached the goal of {targetCorrect} right, so that was the end of it.", { targetCorrect: state.targetCorrect })}</div>
@@ -1006,9 +1049,10 @@ function Steps({ steps }: { steps: string }) {
 }
 
 /** G1a: the row of power-up buttons above the question. Only the available unused ones show; the active one is highlighted. */
-function PowerUpBar({ pup, busy, onActivate }: { pup: PowerUpState; busy: boolean; onActivate: (name: string) => void }) {
+function PowerUpBar({ pup, hasChoices, busy, onActivate }: { pup: PowerUpState; hasChoices: boolean; busy: boolean; onActivate: (name: string) => void }) {
   const say = useSay();
-  const visible = pup.available.filter((n: string) => !pup.used.includes(n));
+  // A skill game has no wrong choices to take away.
+  const visible = pup.available.filter((n: string) => !pup.used.includes(n) && (hasChoices || n !== "fifty_fifty"));
   if (visible.length === 0) return null;
   return (
     <div className="power-up-bar" role="group" aria-label={say("Power-ups")}>

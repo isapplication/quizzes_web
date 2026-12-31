@@ -9,6 +9,7 @@ import { QuizThemeHowTo } from "@/components/QuizThemeHowTo";
 import { GradeChip } from "@/components/GradeChip";
 import { HowToPlay } from "@/components/HowToPlay";
 import { MODE_CHOICES } from "@/components/HostGame";
+import { SkillGamesTry } from "@/components/skill/SkillGamesTry";
 import { TurnAndFindTry } from "@/components/TurnAndFindTry";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -17,7 +18,7 @@ import { allowedGames, gameTitle, isPuzzle, type PuzzleGame } from "@/lib/arcade
 import type { AssignmentSummary } from "@/lib/assignments";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes }
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes }
   from "@/lib/howToPlay";
 import { PictureField } from "@/components/PictureField";
 import type { MediaRef } from "@/lib/media";
@@ -403,6 +404,20 @@ function WaysToPlay() {
             <ul style={{ margin: 0 }}>{TURN_AND_FIND_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
             <HowToPlay game={TURN_AND_FIND_HELP.title} how={TURN_AND_FIND_HOW} />
             <TurnAndFindTry />
+            <div><Link className="btn btn-secondary" href="/teacher/quiz/new">{say("Make a quiz")}</Link></div>
+          </section>
+        </>
+      )}
+
+      {me.skillGames && (
+        <>
+          <h2>{say("Games that practise a skill")}</h2>
+          <section className="card stack con-stack-sm" aria-labelledby="way-skill-games">
+            <h3 id="way-skill-games" style={{ margin: 0 }}>{say.known(SKILL_GAMES_HELP.title)}</h3>
+            <p style={{ margin: 0 }}>{say.known(SKILL_GAMES_HELP.summary)}</p>
+            <ul style={{ margin: 0 }}>{SKILL_GAMES_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+            <HowToPlay game={SKILL_GAMES_HELP.title} how={SKILL_GAMES_HOW} />
+            <SkillGamesTry />
             <div><Link className="btn btn-secondary" href="/teacher/quiz/new">{say("Make a quiz")}</Link></div>
           </section>
         </>

@@ -50,10 +50,10 @@ describe("the words only staff read", () => {
   });
 
   it("knows every way to play, question help, consent game and question type", () => {
-    const { arcadeHowTo, arcadeScenes, CHOICE_HELP, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes, demoScenes, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, QUIZ_THEME_HELP, QUIZ_THEME_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW } = howTo;
+    const { arcadeHowTo, arcadeScenes, CHOICE_HELP, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes, demoScenes, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, QUIZ_THEME_HELP, QUIZ_THEME_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW } = howTo;
     const tables = [HOW_TO_PLAY, QTYPE_HELP, QTYPE_HINT, QTYPE_LABEL, GAME_MODES, CONSENT_CATEGORIES, GAME_WORDS, FEATURE_HELP, CHOICE_HELP, SOURCES, FORMAT_WORDS, LEVELS,
       CONFIDENCE_PRESET, PRESENTATION_PRESET, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes(),
-      CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes(), QUIZ_THEME_HELP, QUIZ_THEME_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW,
+      CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes(), QUIZ_THEME_HELP, QUIZ_THEME_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW,
       MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes(), CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes(), TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes(), COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW,
       CONSENT_CATEGORIES.map(gamesList), GAME_MODES.map((m) => demoScenes(m.value)),
       ASSIGNMENT_GAMES.flatMap((g) => [arcadeHowTo(g, 3), arcadeScenes(g, 3)])];
@@ -61,6 +61,13 @@ describe("the words only staff read", () => {
     const names = /^(Monster Brawl|Laser Tag|Strike and Shield|Chest Quest|Code Breaker|Gem Rush|Fossil Hunt|Trust No One|Build Together)$/;
     const missing = [...new Set(strings(tables))].filter((text) => !names.test(text) && zh.known(text) === text);
     expect(missing).toEqual([]);
+  });
+
+  it("says why a skill game's level can't be played, also when the reason has two sentences", () => {
+    for (const problem of ["no angle lands on the mat. Bring the mat closer, make the rock lower or change the speed", "the scale is not level: the left weighs 11 and the right 9",
+      "these cups can't fill the jar to exactly 3/4. Change a cup, or allow more cups", "say what \"re\" means, in up to 40 characters", "choose a level"]) {
+      for (const code of CODES) expect(sayIn(code).known("This level can't be played yet: " + problem + "."), code).not.toMatch(/level can't|angle lands|weighs|these cups|say what|choose a/);
+    }
   });
 
   it("knows what the teacher and school admin pages say when something goes wrong", () => {

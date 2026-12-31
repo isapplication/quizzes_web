@@ -15,7 +15,7 @@ import { applySlideUpdate, EditorQuestion, Editing, previewSlideUpdate, type Sli
 import type { AssignmentSummary } from "@/lib/assignments";
 import { blank, changeType, fromServer, missing, QTYPE_HINT, QTYPE_LABEL, toServer, type QType } from "@/lib/questionTypes";
 import {
-  Box, ChartNoAxesColumn, CheckCheck, Cloud, Gauge, LayoutGrid, Lightbulb, ListChecks, ListOrdered, ListPlus, MapPin, MapPinned,
+  Box, ChartNoAxesColumn, CheckCheck, Cloud, Gamepad2, Gauge, LayoutGrid, Lightbulb, ListChecks, ListOrdered, ListPlus, MapPin, MapPinned,
   MessageSquareText, Plus, Presentation, SlidersHorizontal, Tags, TextCursorInput, ToggleLeft, type LucideIcon,
   Underline,
   WholeWord,
@@ -202,6 +202,14 @@ function Editor() {
     const next = [...questions];
     [next[i], next[j]] = [next[j], next[i]];
     setQuestionsAndSave(next, j);
+  }
+
+  /** Puts questions right after question {@code i}. The open question stays open, and Undo can take them out again. */
+  function addBehind(i: number, related: EditorQuestion[]) {
+    // They were fetched first, and the teacher may have typed meanwhile.
+    const now = latest.current.questions;
+    setQuestionsAndSave([...now.slice(0, i + 1), ...related, ...now.slice(i + 1)], i);
+    setAdded(related);
   }
 
   function copy(i: number) {
@@ -427,6 +435,7 @@ function Editor() {
                           onChange={(patch) => update(selected, patch)} onType={(t) => setQuestionsAndSave(questions.map((x, k) => (k === selected ? changeType(x, t) : x)))}
                           onMove={(by) => move(selected, by)}
                           onCopy={() => copy(selected)} onRemove={() => remove(selected)}
+                          onAddRelated={(related) => addBehind(selected, related)}
                           previousVideo={selected > 0 ? questions[selected - 1].payload.video ?? null : undefined}
                           previousPassage={selected > 0 ? questions[selected - 1].payload.passage ?? null : undefined} />
           )}
@@ -439,13 +448,14 @@ function Editor() {
 const QTYPE_ICON: Record<QType, LucideIcon> = {
   QUIZ: ListChecks, TRUE_FALSE: ToggleLeft, MULTI_SELECT: CheckCheck, POLL: ChartNoAxesColumn, TYPE_ANSWER: TextCursorInput,
   SLIDER: SlidersHorizontal, PUZZLE: ListOrdered, CATEGORISE: LayoutGrid, SLIDE: Presentation, SCALE: Gauge, WORD_CLOUD: Cloud,
-  OPEN_ENDED: MessageSquareText, PIN_ANSWER: MapPin, DROP_PIN: MapPinned, BRAINSTORM: Lightbulb, FILL_BLANKS: Underline, LABEL_DIAGRAM: Tags, DRAG_WORDS: WholeWord, HOT_TEXT: Highlighter,
+  OPEN_ENDED: MessageSquareText, PIN_ANSWER: MapPin, DROP_PIN: MapPinned, BRAINSTORM: Lightbulb, FILL_BLANKS: Underline, LABEL_DIAGRAM: Tags, DRAG_WORDS: WholeWord, HOT_TEXT: Highlighter, SKILL_GAME: Gamepad2,
 };
 
 /** The question types, grouped by what they are for. */
 const QTYPE_GROUPS: { label: string; types: QType[] }[] = [
   { label: "Check what they know", types: ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "TYPE_ANSWER", "FILL_BLANKS", "DRAG_WORDS", "HOT_TEXT", "SLIDER", "PUZZLE", "CATEGORISE", "PIN_ANSWER", "LABEL_DIAGRAM"] },
   { label: "Hear from everyone", types: ["POLL", "SCALE", "WORD_CLOUD", "OPEN_ENDED", "DROP_PIN", "BRAINSTORM"] },
+  { label: "Play and learn", types: ["SKILL_GAME"] },
   { label: "Teach", types: ["SLIDE"] },
 ];
 
@@ -579,6 +589,8 @@ function AddQuestion({ onAdd, onPick, onMakeSet, first, byCourse, quiet }: {
   quiet: boolean;
 }) {
   const say = useSay();
+  const me = useMe();
+  const groups = QTYPE_GROUPS.filter((g) => me.skillGames || !g.types.includes("SKILL_GAME"));
   const fits = first.length > 0 ? [{ label: byCourse ? "Fits this course" : "Fits these grades", types: first }] : [];
   return (
     <div className="editor-add">
@@ -591,7 +603,7 @@ function AddQuestion({ onAdd, onPick, onMakeSet, first, byCourse, quiet }: {
       {onMakeSet && <button type="button" className="btn btn-block" onClick={onMakeSet}><Box aria-hidden="true" />{say("Make a 3D maths set")}</button>}
       <QuestionGuide />
       <div id="add-question-types" popover="auto" className="popover-panel add-types" aria-label={say("Question types")}>
-        {[...fits, ...QTYPE_GROUPS].map((g) => (
+        {[...fits, ...groups].map((g) => (
           <div key={g.label} role="group" aria-label={say.known(g.label)} className="add-types-group">
             <span className="add-types-label" aria-hidden="true">{say.known(g.label)}</span>
             {g.types.map((t) => {

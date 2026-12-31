@@ -11,6 +11,7 @@ import { GraphPaper } from "@/components/GraphPaper";
 import { PictureField } from "@/components/PictureField";
 import { AudioField } from "@/components/AudioField";
 import { SolidFields } from "@/components/SolidFields";
+import { SkillGameFields } from "@/components/skill/SkillGameFields";
 import { StandardField } from "@/components/StandardField";
 import { POINTS, TIMES } from "@/lib/content";
 import { AreaEditor } from "@/components/ImageQuestion";
@@ -30,7 +31,7 @@ import {
  * answers with one or several marked right, accepted texts, the slider's scale, the puzzle's items in the right order,
  * or a slide's title and text. The checks that stop publishing are in lib/questionTypes.ts {@code missing}.
  */
-export function QuestionForm({ index, q, total, problem, grade, subject, types, pictures = true, previousVideo, previousPassage, onChange, onType, onMove, onCopy, onRemove }: {
+export function QuestionForm({ index, q, total, problem, grade, subject, types, pictures = true, previousVideo, previousPassage, onChange, onType, onMove, onCopy, onRemove, onAddRelated }: {
   index: number;
   q: EditorQuestion;
   total: number;
@@ -42,6 +43,8 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
   onMove: (by: number) => void;
   onCopy: () => void;
   onRemove: () => void;
+  /** Adds the five related questions of a skill game behind it (the editor). */
+  onAddRelated?: (questions: EditorQuestion[]) => void;
   /** The quiz's subject: standard suggestions, and Math and Science questions can have a worked solution (W51). */
   subject?: string;
   /** The types offered in the type picker; every type when not given. */
@@ -86,7 +89,7 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
                           }
                           onType(t);
                         }}>
-          {(types ?? QTYPES).map((t) => <option key={t} value={t}>{say.known(QTYPE_LABEL[t])}</option>)}
+          {(types ?? QTYPES).filter((t) => t !== "SKILL_GAME" || me.skillGames || t === q.type).map((t) => <option key={t} value={t}>{say.known(QTYPE_LABEL[t])}</option>)}
         </FloatingSelect>
         <p className="hint" id={id + "-type-hint"}>{say.known(QTYPE_HINT[q.type])}{" "}{q.choices.length ? say("Changing the type keeps the text and, between choice types, the answers.") : say("Changing the type keeps the text.")}</p>
         <QuestionHelp type={q.type} />
@@ -158,6 +161,7 @@ export function QuestionForm({ index, q, total, problem, grade, subject, types, 
       {q.type === "HOT_TEXT" && (
         <HotTextFields text={q.text} correctIndexes={q.correctIndexes} onChange={(correctIndexes) => onChange({ correctIndexes })} />
       )}
+      {q.type === "SKILL_GAME" && <SkillGameFields q={q} grade={grade} subject={subject} onChange={onChange} onAddRelated={onAddRelated} />}
       {q.type === "SLIDER" && <SliderFields payload={q.payload} onChange={setPayload} />}
       {q.type === "PUZZLE" && <PuzzleFields items={q.choices} onChange={(choices) => onChange({ choices })} />}
       {q.type === "CATEGORISE" && <CategoriseFields payload={q.payload} onChange={setPayload} />}

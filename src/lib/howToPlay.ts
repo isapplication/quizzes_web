@@ -880,6 +880,30 @@ export const TURN_AND_FIND_HELP = {
   ],
 };
 
+export const SKILL_GAMES_HOW: HowTo = {
+  teacher: [
+    "Open a quiz in the editor, add a question and choose 3D skill game. Pick one of the 12 games.",
+    "Choose a ready level, or set your own values. IS Quiz refuses a level that can't be solved and says why.",
+    "Press Try it and play the level yourself. Then add the 5 related questions, if you like.",
+    "Host the quiz or assign it as usual. The report shows each student's marks, tries and grade.",
+  ],
+  students: "Work it out, set your answer and check it. After a mistake you read what happened and try again. Fewer mistakes give more marks.",
+  tip: "Play one level together on the class screen first and ask the class to say what will happen before you check it.",
+};
+
+export const SKILL_GAMES_HELP = {
+  title: "3D skill games",
+  summary: "Twelve small games in which students do the maths, science, language or coding instead of choosing an answer. Each game is one question of a quiz.",
+  points: [
+    "Solving a level gives 10 marks. Each mistake takes 2 away, but a solved level never gives less than 4. A level that is not solved gives 0.",
+    "Some games have free tries, because trying is how they are played: 6 in Shape code, 2 in Angle launch and Colour lab, 1 in Line hunter.",
+    "In a live game a quick answer gives more points and a better place. It never changes the marks.",
+    "They work in live games, assignments, tests and practice, but not on a printed worksheet.",
+    "On a device without 3D, with a keyboard or with a screen reader, students play the same level on a flat picture.",
+    "The server checks every try. The answer is never on a student's device before the level is solved.",
+  ],
+};
+
 export const WORD_PRACTICE_HOW: HowTo = {
   teacher: [
     "On your home page, under Start something, open Word lists and make a list. Type the words with their meanings, or paste them from a sheet.",

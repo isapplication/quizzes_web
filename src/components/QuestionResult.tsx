@@ -32,6 +32,8 @@ export interface ReportQuestion {
     counts?: number[]; nps?: number | null; words?: { text: string; count: number }[];
     /** Fill in the blanks: per gap, how many got it right and the most common texts. */
     gaps?: { right?: number; top: { text: string; count: number }[] }[];
+    /** SKILL_GAME: how many solved it, and how often those who tried checked their work. */
+    solved?: number; averageTries?: number | null;
     /** Part run P1: this question is part {part} of {of} of a multi-part question. */
     part?: number; of?: number };
   /** Wave 2e: an open-ended question's answers with each player's name (teacher only). */
@@ -154,6 +156,15 @@ export function QuestionResult({ q, people, who = "players", note, byTeam = fals
             <div>{say("{fullyRight} of {answered} sorted everything right ({answered2}%)", { fullyRight: stats.fullyRight, answered, answered2: percent(stats.fullyRight, answered) })}</div>
           )}
         </>
+      )}
+
+      {type === "SKILL_GAME" && stats.solved != null && (
+        <div>
+          {answered > 0
+            ? say("Solved by {solved} of {answered} who tried ({share}%)", { solved: stats.solved, answered, share: percent(stats.solved, answered) })
+            : say("Nobody tried this one.")}
+          {stats.averageTries != null && <> · {say("Tries on average: {n}", { n: stats.averageTries.toLocaleString(pageTag(), { maximumFractionDigits: 1 }) })}</>}
+        </div>
       )}
 
       {type === "LABEL_DIAGRAM" && (q.key?.labels?.length ?? 0) > 0 && (

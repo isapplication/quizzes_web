@@ -14,7 +14,10 @@ import { PinResults, QuestionImageView } from "@/components/ImageQuestion";
 import { DiagramResults, DiagramSpots, type DiagramShown } from "@/components/LabelDiagram";
 import { DragWordsBank, type DragWordsShown } from "@/components/DragWords";
 import { useSay } from "@/lib/say";
+import { SKILL_GAMES } from "@/lib/skillGames/games";
+import type { SkillGameShown } from "@/lib/skillGames/round";
 import { HotTextPassage } from "@/components/HotText";
+import "@/theme/skill-games.css";
 
 /**
  * The classroom screen's view of one question, per type (Wave 1b): what players are answering while it is open, the
@@ -26,6 +29,8 @@ export interface HostQuestion {
   choices: string[];
   qtype?: string;
   pick?: Pick;
+  /** SKILL_GAME: the game and its level, without the secret. */
+  game?: SkillGameShown;
   slider?: { min: number; max: number; step: number; unit?: string };
   categorise?: { categories: string[]; items: string[] };
   /** FILL_BLANKS: how many gaps, and the longest answer per gap. */
@@ -78,6 +83,9 @@ export interface HostStats {
   points?: number[][];
   /** FILL_BLANKS: per gap, how many got it right and the most common texts. */
   gaps?: { right?: number; top: { text: string; count: number }[] }[];
+  /** SKILL_GAME: how many solved it, and how often those who tried checked their work. */
+  solved?: number;
+  averageTries?: number | null;
   /** CATEGORISE and LABEL_DIAGRAM: per item (label), how many put it in each category (on each spot). */
   placements?: number[][];
 }
@@ -208,6 +216,16 @@ export function HostOpenAnswers({ question }: { question: HostQuestion }) {
       </div>
     );
   }
+  if (pick === "skill" && question.game) {
+    const game = SKILL_GAMES[question.game.name];
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">{say("Play on your device: {game}", { game: say(game.title) })}</div>
+        <ol className="sk-class-steps">{game.steps.map((step) => <li key={step}>{say(step)}</li>)}</ol>
+        <div>{say("The count goes up each time somebody solves it.")}</div>
+      </div>
+    );
+  }
   if (pick === "categorise" && question.categorise) {
     return (
       <div className="gl-card gl-host-panel gl-in">
@@ -292,6 +310,21 @@ export function HostResults({ question, closed, moderation }: { question: HostQu
             })}
           </ol>
         ) : <div>{say("Nobody answered this one.")}</div>}
+      </div>
+    );
+  }
+
+  if (qtype === "SKILL_GAME") {
+    const answered = stats.answered ?? 0;
+    const solved = stats.solved ?? 0;
+    const share = percent(solved, answered);
+    const way = keyText(qtype, closed.key, [], [], undefined, say);
+    return (
+      <div className="gl-card gl-host-panel gl-in">
+        <div className="gl-host-panel-big">{answered > 0 ? say("Solved by {solved} of {answered} who tried ({share}%)", { solved, answered, share }) : say("Nobody tried this one.")}</div>
+        <div className="gl-share" aria-hidden="true"><span style={{ width: share + "%" }} /></div>
+        {stats.averageTries != null && <div>{say("Tries on average: {n}", { n: stats.averageTries.toLocaleString(pageTag(), { maximumFractionDigits: 1 }) })}</div>}
+        {way && <div>{say("One way to solve it: {way}", { way })}</div>}
       </div>
     );
   }

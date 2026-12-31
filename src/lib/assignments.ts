@@ -1,5 +1,7 @@
 /** Assignments: a quiz done at each student's own pace, by link or for a class (starter-library plan, Step 3a). */
+import type { SkillResults } from "./skillGames/report";
 import { pageTag } from "./pageTag";
+import type { SkillChecked, SkillGameShown } from "./skillGames/round";
 import { english, type Say } from "./say";
 import type { ReportQuestion } from "@/components/QuestionResult";
 import type { ArcadeTurn, ArcadeWorld, Game } from "@/lib/arcade";
@@ -101,7 +103,9 @@ export interface AssignmentResults {
     /** New gaps run N31: the student's own note on why the hand-in is late; null unless they left one. */
     lateNote?: string | null;
     /** New gaps run N32: how many times a question came back and was answered again (practice/redemption only). */
-    retries?: number }[];
+    retries?: number;
+    /** The student's skill games; null for a quiz without one. */
+    skill?: SkillResults | null }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
   questions: (ReportQuestion & { rightInTheEnd?: number })[];
   /** The students in its class, for "18 of 24 finished"; null without a class. */
@@ -206,6 +210,8 @@ export interface PlayQuestion {
   passage?: { title?: string; text: string; part?: number; of?: number } | null;
   /** Turn and find: the 3D object beside the question (lib/solids.ts). */
   solid?: unknown;
+  /** SKILL_GAME: the game, its level without the secret, and this student's round so far. */
+  game?: SkillGameShown;
   /** 1, or 2 or 3 when a practice assignment brings the question back. */
   tryNumber?: number;
 }
@@ -223,6 +229,8 @@ export interface PlayState {
   question: PlayQuestion | null;
   /** New gaps run N31: not finished and past the due time, taking late work — a hand-in now would be late. */
   late?: boolean;
+  /** The share of the whole quiz, once a quiz with skill games is finished: its stars. */
+  percent?: number | null;
   /** The questions that count towards "right": not polls, slides or flashcards. Missing from an older server. */
   scored?: number;
   /** The attempt's flashcards, and how many the student knew. */
@@ -320,6 +328,11 @@ export interface Answered {
   arcade?: ArcadeTurn | null;
   /** Cube Lines and Tower: the bead or block this answer brought; null without one of those games. */
   puzzle?: PuzzleTurn | null;
+}
+
+/** One check of a skill game. answered: the question's verdict when this check finished it; null while the round goes on, and when all is handed in at the end. */
+export interface SkillGameChecked extends SkillChecked {
+  answered: Answered | null;
 }
 
 /** "Second try", "Third try", or null for a first try. */

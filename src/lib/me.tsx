@@ -73,6 +73,8 @@ export interface Me {
   cubeLines?: boolean;
   /** Turn and find is switched on and this person teaches: 3D objects in the editor, and the 3D maths sets. */
   turnAndFind?: boolean;
+  /** This teacher may add skill games to a quiz; false also on an older server. */
+  skillGames?: boolean;
   /** The same for Tower teams. */
   towerTeams?: boolean;
   /** This teacher may write stories; false also on an older server. */

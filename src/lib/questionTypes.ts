@@ -8,17 +8,20 @@ import type { QuestionAudio } from "./media";
 import { type Solid, SOLID_TYPES, solidOf, solidProblem } from "./solids";
 import { type MediaRef, type Passage, type SlideVideo, passageProblem, videoProblem } from "./media";
 import { english, type Say } from "./say";
+import { SKILL_GAMES } from "./skillGames/games";
+import type { SkillGameName } from "./skillGames/round";
+import { solutionText } from "./skillGames/solution";
 
 export type QType = "QUIZ" | "TRUE_FALSE" | "MULTI_SELECT" | "POLL" | "TYPE_ANSWER" | "SLIDER" | "PUZZLE" | "CATEGORISE" | "SLIDE"
   | "SCALE" | "WORD_CLOUD" | "OPEN_ENDED" | "PIN_ANSWER" | "DROP_PIN" | "BRAINSTORM" | "FILL_BLANKS" | "LABEL_DIAGRAM"
-  | "DRAG_WORDS" | "HOT_TEXT";
+  | "DRAG_WORDS" | "HOT_TEXT" | "SKILL_GAME";
 
 /** How a player answers, as the game server says in a question's {@code pick}. */
 export type Pick = "one" | "many" | "text" | "number" | "order" | "categorise" | "none" | "scale" | "word" | "long" | "point" | "ideas"
-  | "blanks" | "label" | "words" | "hot";
+  | "blanks" | "label" | "words" | "hot" | "skill";
 
 export const QTYPES: QType[] = ["QUIZ", "TRUE_FALSE", "MULTI_SELECT", "POLL", "TYPE_ANSWER", "FILL_BLANKS", "DRAG_WORDS", "HOT_TEXT", "SLIDER", "PUZZLE",
-  "CATEGORISE", "SCALE", "WORD_CLOUD", "OPEN_ENDED", "PIN_ANSWER", "LABEL_DIAGRAM", "DROP_PIN", "BRAINSTORM", "SLIDE"];
+  "CATEGORISE", "SCALE", "WORD_CLOUD", "OPEN_ENDED", "PIN_ANSWER", "LABEL_DIAGRAM", "DROP_PIN", "BRAINSTORM", "SKILL_GAME", "SLIDE"];
 
 /** Wave 2h: answered on an image, which they need. */
 export const IMAGE_TYPES: QType[] = ["PIN_ANSWER", "DROP_PIN", "LABEL_DIAGRAM"];
@@ -78,6 +81,7 @@ export const QTYPE_LABEL: Record<QType, string> = {
   FILL_BLANKS: "Fill in the blanks",
   DRAG_WORDS: "Drag words",
   HOT_TEXT: "Hot text",
+  SKILL_GAME: "Skill game",
   SLIDER: "Slider",
   PUZZLE: "Puzzle",
   CATEGORISE: "Categorise",
@@ -105,6 +109,7 @@ export const QTYPE_HINT: Record<QType, string> = {
   PUZZLE: "Players put 3 to 6 items in the right order.",
   CATEGORISE: "Players sort items into 2 to 8 categories. Partial points.",
   SLIDE: "A screen of information between questions. No answers.",
+  SKILL_GAME: "Players solve a 3D game, such as Shape code or Angle launch. Up to 10 marks.",
   SCALE: "Players rate from 0 or 1 up to 10. No points.",
   WORD_CLOUD: "Players send one word or short phrase. Shown as a cloud when you're ready. No points.",
   OPEN_ENDED: "Players write up to 250 characters. You choose what the class sees. No points.",
@@ -212,6 +217,11 @@ export interface EditorPayload {
   recordingRequired?: boolean;
   /** LABEL_DIAGRAM (gap 7): each label and its spot on the picture; spot numbers follow this order. */
   labels?: DiagramLabel[];
+  /** SKILL_GAME: the game, and its level with the secret in it. */
+  game?: SkillGameName | null;
+  level?: Record<string, unknown> | null;
+  /** SKILL_GAME: why the server says this level can't be played yet; only on this page, never sent. */
+  levelProblem?: string | null;
 }
 
 /** One question in the editor. {@code correctIndexes} is empty until the teacher marks the right answer(s). */
@@ -276,6 +286,7 @@ export function pickOf(type: QType | string | undefined): Pick {
     case "FILL_BLANKS": return "blanks";
     case "DRAG_WORDS": return "words";
     case "HOT_TEXT": return "hot";
+    case "SKILL_GAME": return "skill";
     case "LABEL_DIAGRAM": return "label";
     case "SCALE": return "scale";
     case "WORD_CLOUD": return "word";
@@ -326,6 +337,8 @@ export function blank(type: QType): EditorQuestion {
       return { ...base, timeLimitSeconds: 30 };
     case "LABEL_DIAGRAM":
       return { ...base, timeLimitSeconds: 60, payload: { labels: [] } };
+    case "SKILL_GAME":
+      return { ...base, timeLimitSeconds: 90, payload: { game: null, level: null } };
     case "BRAINSTORM":
       return { ...base, payload: { ideaSeconds: 120, voteSeconds: 30 } };
   }
@@ -402,6 +415,10 @@ export function fromServer(raw: Record<string, unknown>): EditorQuestion {
           category: typeof key[String(i)] === "number" ? (key[String(i)] as number) : 0,
         }))
       : [{ text: "", category: 0 }, { text: "", category: 0 }];
+  }
+  if (type === "SKILL_GAME") {
+    payload.game = typeof p.game === "string" && Object.hasOwn(SKILL_GAMES, p.game) ? (p.game as SkillGameName) : null;
+    payload.level = p.level && typeof p.level === "object" ? (p.level as Record<string, unknown>) : null;
   }
   if (type === "DRAG_WORDS") payload.extras = Array.isArray(p.extras) ? (p.extras as unknown[]).map(String) : [];
   if (type === "FILL_BLANKS" || type === "DRAG_WORDS") {
@@ -608,6 +625,11 @@ export function toServer(q: EditorQuestion) {
       correctIndexes = [];
       payload = { labels: (q.payload.labels ?? []).map((l) => ({ text: l.text.trim(), x: round4(l.x), y: round4(l.y) })) };
       break;
+    case "SKILL_GAME":
+      choices = [];
+      correctIndexes = [];
+      payload = { game: q.payload.game ?? null, level: q.payload.level ?? null };
+      break;
     case "POLL":
     case "PUZZLE":
       correctIndexes = [];
@@ -793,6 +815,12 @@ export function missing(raw: EditorQuestion): string | null {
 
   if (q.type === "HOT_TEXT") return hotTextProblem(raw.text, raw.correctIndexes);
 
+  if (q.type === "SKILL_GAME") {
+    if (!raw.payload.game) return "Choose a skill game.";
+    if (!raw.payload.level) return "Choose a level for the game.";
+    return raw.payload.levelProblem ? "This level can't be played yet: " + raw.payload.levelProblem + "." : null;
+  }
+
   if (q.type === "SLIDER") {
     const { min, max, step, answer, tol, unit = "" } = raw.payload;
     if (min == null || max == null) return "Enter the slider's lowest and highest values.";
@@ -897,6 +925,9 @@ export interface AnswerKey {
   extras?: string[];
   /** LABEL_DIAGRAM: each label with its spot, in spot order. */
   labels?: DiagramLabel[];
+  /** SKILL_GAME: which game (a report only), and one work that solves the level. */
+  game?: SkillGameName;
+  solution?: Record<string, unknown>;
 }
 
 /** The right answer in words, for the player's result and the host's results: "7.5 m (± 0.5)", "Seed → Sprout → Tree". */
@@ -915,6 +946,8 @@ export function keyText(qtype: QType | string, key: AnswerKey | null | undefined
       const text = formatNumber(key.answer, step, key.unit ?? "");
       return tol > 0 ? `${text} (± ${formatNumber(tol, step)})` : text;
     }
+    case "SKILL_GAME":
+      return solutionText(key?.solution, say);
     case "PUZZLE":
       return key?.order?.length ? key.order.join(" → ") : null;
     case "FILL_BLANKS":

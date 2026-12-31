@@ -1,6 +1,7 @@
 "use client";
 
 import { BookOpen, HelpCircle } from "lucide-react";
+import { useMe } from "@/lib/me";
 import { QTYPE_HELP } from "@/lib/questionHelp";
 import { useSay } from "@/lib/say";
 import { QTYPE_LABEL, QTYPES, type QType } from "@/lib/questionTypes";
@@ -38,13 +39,14 @@ export function QuestionHelp({ type }: { type: QType }) {
 /** Beside "Add question": every type's help in a side panel, to compare types before choosing. */
 export function QuestionGuide() {
   const say = useSay();
+  const me = useMe();
   return (
     <>
       <button type="button" className="btn btn-sm btn-light qguide-open" popoverTarget="question-guide">
         <BookOpen aria-hidden="true" />{say("Question types guide")}</button>
       <div id="question-guide" popover="auto" className="popover-panel qguide" aria-label={say("Question types guide")}>
         <h3>{say("Question types")}</h3>
-        {QTYPES.map((t) => (
+        {QTYPES.filter((t) => t !== "SKILL_GAME" || me.skillGames).map((t) => (
           <details key={t} className="qhelp">
             <summary>{say.known(QTYPE_LABEL[t])}<span className="muted qguide-score">{say.known(QTYPE_HELP[t].scoring.label)}</span></summary>
             <HelpBody type={t} />

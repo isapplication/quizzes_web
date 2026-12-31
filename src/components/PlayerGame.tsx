@@ -1,5 +1,6 @@
 "use client";
 
+import { QuizStars, SkillMarks } from "@/components/skill/SkillMarks";
 import { BoardPad } from "@/components/BoardPad";
 import { SharedBoard } from "@/components/SharedBoard";
 import type { Stroke } from "@/lib/board";
@@ -89,6 +90,11 @@ import { paintNoteText, parseAward, parseReveal as parsePictureReveal, phoneAfte
 import { type OwnProgress, type OwnResult, parseOwnProgress, parseOwnResult } from "@/lib/ownPace";
 import { RacePhoneCard } from "@/components/live/RaceResults";
 import { type Say, useSay } from "@/lib/say";
+import { SkillRoundLazy } from "@/components/skill/SkillRoundLazy";
+import { FULL_MARKS, type RoundSoFar, type SkillChecked, type SkillGameShown } from "@/lib/skillGames/round";
+
+/** Longer than a slow school network takes; after it the learner may press Check again. */
+const CHECK_WAIT_MS = 10_000;
 
 interface Question {
   index: number;
@@ -128,6 +134,9 @@ interface Question {
   boosts?: number[];
   /** Team talk (Wave 2d): answers open (and the timer starts) at this server time. */
   talkEndsAt?: number;
+  /** SKILL_GAME: the game and its level without the secret; round: this player's own checks so far. */
+  game?: SkillGameShown;
+  round?: RoundSoFar;
   /** SCALE (Wave 2e): its ends and labels. */
   scale?: ScaleShown;
   /** WORD_CLOUD, OPEN_ENDED: the longest answer in characters. */
@@ -253,6 +262,8 @@ interface Final {
   correct: number;
   questions: number;
   top: { rank: number; name: string; score: number }[];
+  /** A quiz with skill games: the share of the whole quiz, for its stars. */
+  percent?: number;
   team?: number;
   teamName?: string;
   teamRank?: number;
@@ -474,6 +485,11 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   // The class simulator shows many players on one screen: they stay silent.
   const sound = useCallback((name: GameSoundName) => { if (!compact) playSound(name); }, [compact, playSound]);
   const live = useRef<LiveConnection | null>(null);
+  // A skill game's check that waits for the server's word.
+  const checkWaiting = useRef<{ index: number; attempt: number; take: (checked: SkillChecked) => void; refuse: (why: Error) => void } | null>(null);
+  const isSolving = useRef(false);
+  const [isCelebrating, setCelebrating] = useState(false);
+  const resultInWaiting = useRef<Parameters<typeof onMessage>[0] | null>(null);
   const serverNow = useCallback(() => live.current?.serverNow() ?? Date.now(), []);
 
   // Read aloud (F4b): each question is read as it opens on this device, without the answer "fewer choices" takes away.
@@ -492,6 +508,12 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     if (shownQuestion.current) shownQuestion.current = { ...shownQuestion.current, ...patch };
     setQuestion((q) => (q ? { ...q, ...patch } : q));
   }, []);
+
+  /** The solved game is this player's answer; the class's result comes when the question closes. */
+  const answeredByGame = useCallback(({ marks }: SkillChecked) => {
+    setSent({ shape: null, text: marks == null ? say("Done") : say("Solved: {n} of {total} marks", { n: marks, total: FULL_MARKS }) });
+    setView("answered");
+  }, [say]);
 
   const onMessage = useCallback((m: LiveMessage) => {
     // Picture reveal: every message that is the picture's is folded into this phone's picture state (lib/pictureReveal.ts).
@@ -623,6 +645,10 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         break;
       }
       case "ownResult": {
+        if (isSolving.current) {
+          resultInWaiting.current = m;
+          break;
+        }
         const r = parseOwnResult(m as Record<string, unknown>);
         const next = m.next && typeof m.next === "object" ? ownQuestion(m.next as Record<string, unknown>) : null;
         setOwn((o) => ({ screen: "result", startsAt: o?.startsAt ?? 0,
@@ -890,6 +916,25 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           key: (m.key as AnswerKey) ?? {},
           solution: typeof m.solution === "string" && m.solution.trim() ? m.solution : null,
         });
+        break;
+      }
+      case "checkAck": {
+        const waiting = checkWaiting.current;
+        if (!waiting || waiting.index !== m.index || waiting.attempt !== m.attempt) {
+          // The word came after this phone gave up waiting: the solved game is this player's answer all the same.
+          const isLateSolve = m.solved === true && shownQuestion.current?.index === m.index && !isSolving.current;
+          if (isLateSolve) answeredByGame(m as unknown as SkillChecked);
+          break;
+        }
+        checkWaiting.current = null;
+        if (m.accepted !== true) {
+          waiting.refuse(new Error(String(m.message ?? "That check did not count. Try again.")));
+          break;
+        }
+        // The celebration plays first: an Own-pace result that comes meanwhile waits for it.
+        isSolving.current = m.solved === true;
+        setCelebrating(isSolving.current);
+        waiting.take(m as unknown as SkillChecked);
         break;
       }
       case "answerAck":
@@ -1178,6 +1223,50 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     live.current?.send({ type: "answer", index: question.index, ...given });
     setView("answered");
   }
+
+  /** Asks the game server about this player's work in a skill game. */
+  function checkGame(work: Record<string, unknown>): Promise<SkillChecked> {
+    return new Promise((take, refuse) => {
+      if (!question) return;
+      const attempt = question.attempt ?? 1;
+      const waiting = { index: question.index, attempt, take, refuse };
+      checkWaiting.current = waiting;
+      live.current?.send({ type: "check", index: question.index, attempt, work });
+      window.setTimeout(() => {
+        if (checkWaiting.current !== waiting) return;
+        checkWaiting.current = null;
+        refuse(new Error("The check did not reach us. Your work is still here: try again."));
+      }, CHECK_WAIT_MS);
+    });
+  }
+
+  /** Ends the celebration and gives back the result that waited for it, if one did. */
+  function endCelebration() {
+    isSolving.current = false;
+    setCelebrating(false);
+    const result = resultInWaiting.current;
+    resultInWaiting.current = null;
+    return result;
+  }
+
+  function gameSolved(checked: SkillChecked) {
+    const result = endCelebration();
+    if (result) return onMessage(result);
+    if (own) return;
+    sound("correct");
+    answeredByGame(checked);
+  }
+
+  // A game can leave the screen while it celebrates (a reconnect, time up, a stop of the whole class). Whatever took its
+  // place knows more than the result that waited, so only the points of that result still count.
+  const gameOnScreen = view === "question" && question?.game ? question.index + ":" + (question.attempt ?? 1) : null;
+  useEffect(() => {
+    if (!gameOnScreen) return;
+    return () => {
+      const progress = parseOwnResult((endCelebration() ?? {}) as Record<string, unknown>).progress;
+      if (progress) setScore(progress.points);
+    };
+  }, [gameOnScreen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Turn and find: the answers this player may tap on the 3D object, named as they read them (a hidden or crossed-out answer is no longer one). */
   const wordsHere = question ? withHeld(question.choices, question.heldTexts) : [];
@@ -1651,11 +1740,14 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                            onSubmit={(choices) => send({ answer: { choices } },
                              { shape: null, text: choices.map((i) => question.choices[i]).join(", ") })} />
             )}
+            {!talking && pick === "skill" && question.game && (
+              <SkillRoundLazy key={"skill" + question.index + ":" + (question.attempt ?? 1)} game={{ ...question.game, round: question.round }} ask={checkGame} onSolved={gameSolved} isFlatOnly={compact} />
+            )}
             {!talking && pick === "blanks" && question.blanks && (
               <BlanksForm key={"blanks" + question.index} variant="game" sentence={question.text} blanks={question.blanks}
                           onSubmit={(blanks) => send({ answer: { blanks } }, { shape: null, text: blanks.map((b) => b || "—").join(" · ") })} />
             )}
-            {own && !atBeat && (
+            {own && !atBeat && !isCelebrating && (
               <button type="button" className="gl-quiet op-pass" onClick={passForNow}>{say("Pass for now")}</button>
             )}
           </>
@@ -1752,6 +1844,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               {outcome === "partial" && result.fraction !== undefined && (
                 <div className="gl-sub">{say("{n}% of the way there", { n: Math.round(result.fraction * 100) })}</div>
               )}
+              {question?.game && result.correct && result.fraction !== undefined && <SkillMarks marks={Math.round(result.fraction * FULL_MARKS)} />}
               {resultBuild && teamAddedText(resultBuild, team, say) && (
                 <div className="pts">{teamAddedText(resultBuild, team, say)}</div>
               )}
@@ -1877,6 +1970,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
                 {final.rank <= 3 && band !== "h912" && <span className="gl-pill">{say("🏅 On the podium!")}</span>}
               </>
             )}
+            {final.percent != null && <QuizStars percent={final.percent} />}
             {finalClimb && team > 0 && <div className="hs"><HowSureMountain climb={finalClimb} only={team} /></div>}
             {!finalBuild && !final.map && !final.mapMine && !final.cube && !final.cubeMine && !final.tower && !final.towerMine && final.team && final.teamRank && (
               <div className="gl-sub">

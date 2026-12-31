@@ -17,6 +17,8 @@ import { allowedGames, type Game, gameTitle, isPuzzle } from "@/lib/arcade";
 import type { AssignmentSummary } from "@/lib/assignments";
 import { gradeLabel, QuizView, TYPE_LABEL } from "@/lib/content";
 import { type AnswerKey, keyText } from "@/lib/questionTypes";
+import { SKILL_GAMES } from "@/lib/skillGames/games";
+import type { SkillGameName } from "@/lib/skillGames/round";
 import { PageLink } from "@/components/PageLink";
 import { SolidPicture } from "@/components/live/Solid";
 import { Picture } from "@/components/Picture";
@@ -274,6 +276,7 @@ function Quiz() {
 
 function describeAnswer(type: string, answer: Record<string, unknown>): string {
   if (type === "CATEGORISE" || type === "FILL_BLANKS" || type === "DRAG_WORDS" || type === "LABEL_DIAGRAM") return keyText(type, answer as AnswerKey, [], []) ?? "–";
+  if (type === "SKILL_GAME") return SKILL_GAMES[answer.game as SkillGameName]?.title ?? "–";
   if (Array.isArray(answer.accept)) return (answer.accept as string[]).join(" or ");
   if (Array.isArray(answer.order)) return (answer.order as string[]).join(" → ");
   if (answer.answer !== undefined) return `${answer.answer} ${answer.unit ?? ""} (±${answer.tol})`;
