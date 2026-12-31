@@ -43,11 +43,13 @@ export interface StudentStandards {
 export interface UsageKpis {
   teachersRegistered: number; teachersActive: number; teachersAdopted: number; teachersNeverUsed: number;
   studentsRegistered: number; studentsActive: number;
+  /** Written, made with AI or copied by staff; practice sets IS Quiz builds itself are not counted. */
+  quizzesCreated: number; quizzesPublished: number;
 }
 export interface WeekUsage { weekStart: string; activeTeachers: number; activeStudents: number; games: number; assignments: number; answers: number }
 export type Adoption = "ADOPTED" | "OCCASIONAL" | "NEVER";
 export interface TeacherUsage {
-  userId: string; name: string; games: number; assignments: number; activeWeeks: number;
+  userId: string; name: string; quizzesCreated: number; games: number; assignments: number; activeWeeks: number;
   lastActiveAt: string | null; lastSignInAt: string | null; status: Adoption;
 }
 export interface TopQuiz { title: string; source: "LIBRARY" | "SCHOOL"; uses: number }

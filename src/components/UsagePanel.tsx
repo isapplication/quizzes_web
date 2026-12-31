@@ -45,6 +45,8 @@ export function UsagePanel({ from, to }: { from: string; to: string }) {
           <span className="muted">{say("no game or assignment yet")}</span></div>
         <div className="card"><span className="muted">{say("Students active")}</span><strong className="num">{say("{n} of {m}", { n: k.studentsActive, m: k.studentsRegistered })}</strong>
           <span className="muted">{say("{n}% answered while signed in", { n: shareOf(k.studentsActive, k.studentsRegistered) })}</span></div>
+        <div className="card"><span className="muted">{say("Quizzes created")}</span><strong className="num">{k.quizzesCreated}</strong>
+          <span className="muted">{say("{n} published, {m} not published yet", { n: k.quizzesPublished, m: k.quizzesCreated - k.quizzesPublished })}</span></div>
       </div>
 
       {quiet ? (
@@ -74,12 +76,13 @@ function TeacherTable({ usage }: { usage: Usage }) {
       <div>
         <h2 id={cap}>{say("Teachers")}</h2>
         <p className="muted">{say("Teachers who never used it come first. \"Uses it regularly\" means active in {adoptedWeeks} of the {windowWeeks} weeks from {adoptionFrom} to {to}.", { adoptedWeeks: usage.adoptedWeeks, windowWeeks: usage.windowWeeks, adoptionFrom: weekLabel(usage.adoptionFrom, say), to: weekLabel(usage.to, say) })}</p>
+        <p className="muted">{say("Quizzes created are the ones staff wrote, made with AI or copied, not the practice sets IS Quiz makes. The school total also counts school admins and teachers who have left, and it falls when a quiz is deleted for good.")}</p>
       </div>
       <div className="table-scroll" tabIndex={0} role="region" aria-labelledby={cap}>
         <table className="sticky-head adm-table">
           <caption className="sr-only">{say("Teachers and how often they use IS Quiz")}</caption>
           <thead>
-            <tr><th scope="col">{say("Teacher")}</th><th scope="col">{say("Use")}</th><th scope="col" className="num">{say("Games")}</th><th scope="col" className="num">{say("Assignments")}</th>
+            <tr><th scope="col">{say("Teacher")}</th><th scope="col">{say("Use")}</th><th scope="col" className="num">{say("Quizzes created")}</th><th scope="col" className="num">{say("Games")}</th><th scope="col" className="num">{say("Assignments")}</th>
               <th scope="col">{say("Active weeks")}</th><th scope="col">{say("Last active")}</th><th scope="col">{say("Last signed in")}</th></tr>
           </thead>
           <tbody>
@@ -89,6 +92,7 @@ function TeacherTable({ usage }: { usage: Usage }) {
                 <tr key={t.userId}>
                   <th scope="row">{t.name}</th>
                   <td><span className={"chip level-badge " + TONE[t.status]}><Icon aria-hidden="true" />{say.known(ADOPTION_LABEL[t.status])}</span></td>
+                  <td className="num">{t.quizzesCreated}</td>
                   <td className="num">{t.games}</td>
                   <td className="num">{t.assignments}</td>
                   <td>{say.known(activeWeeksText(t.activeWeeks, usage.windowWeeks))}</td>
