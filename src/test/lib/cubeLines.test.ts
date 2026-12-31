@@ -365,7 +365,10 @@ describe("the look", () => {
     expect(css).not.toMatch(/\b(rgb|hsl)a?\(/);
     const still = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, "");
     expect(still).not.toMatch(/transition|animation/);
-    expect(css).toMatch(/\.cu-peg \{[^}]*min-height: 52px; min-width: 44px/);
+    expect(css).toMatch(/\.cu-peg \{[^}]*min-height: var\(--cu-peg-h, 52px\); min-width: 44px/);
+    const pegHeights = [...css.matchAll(/--cu-peg-h: (\d+)px/g)].map(match => Number(match[1]));
+    expect(pegHeights).toHaveLength(2);
+    expect(Math.min(...pegHeights)).toBeGreaterThanOrEqual(44);
     expect(css).toMatch(/\.cu-setup \.check \{ min-height: 44px/);
     expect(css).toMatch(/\.cu-chip \{[^}]*font-weight: 800; color: black/);
     expect(css).toMatch(/\.cu-pill \{[^}]*font-weight: 800[^}]*color: black/);
