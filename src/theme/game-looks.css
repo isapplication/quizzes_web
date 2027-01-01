@@ -304,6 +304,10 @@
 .gl-player .gl-explain { font-size: 15px; }
 /* "Stop on the reason": the right answer and why, on their own, before the results */
 .reason-stop { display: grid; gap: clamp(12px, 1.6cqi, 32px); }
+/* "Next question opens by itself": the countdown and its Pause. "Lock the lobby" */
+.auto-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin: 0; }
+.auto-next .gl-quiet, .lobby-lock { min-height: 44px; }
+.auto-next .gl-pill:empty { display: none; }
 .reason-stop-card { display: grid; gap: 0.6em; padding: clamp(16px, 2.4cqi, 48px); font-size: clamp(20px, 2cqi, 40px); overflow-wrap: anywhere; }
 .reason-stop-card p { margin: 0; }
 .reason-stop-answer strong { font-family: var(--font-display); font-size: 1.4em; }

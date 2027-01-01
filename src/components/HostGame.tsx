@@ -38,6 +38,7 @@ import { GoodForThisQuiz } from "@/components/GoodForThisQuiz";
 import { GradeChip } from "@/components/GradeChip";
 import { HowToPlay } from "@/components/HowToPlay";
 import { type GameSuggestions, inFitOrder } from "@/lib/gameFit";
+import { NEXT_AFTER_SECONDS } from "@/lib/autoNext";
 import { type LastChoices, type Places, readLastChoices, rememberChoice } from "@/lib/lastChoices";
 import { CLASS_ESCAPE_HELP, CUBE_LINES_HELP, demoScenes, HOW_TO_PLAY, MAP_TEAMS_HELP, PICTURE_REVEAL_HELP, RACE_FINISH_HELP, TOWER_TEAMS_HELP } from "@/lib/howToPlay";
 import { useSay } from "@/lib/say";
@@ -174,6 +175,8 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
   const relay = mode === "RELAY";
   const building = mode === "BUILD";
   const exploring = mode === "EXPLORE";
+  // The teacher's Next opens each question: not in Explore, an Own-pace round or a Tile Board.
+  const teacherPaced = !exploring && !ownPace && !tileBoard;
   const [worldMap, setWorldMap] = useState(1);
   const [buildGoal, setBuildGoal] = useState<BuildGoalLevel>("NORMAL");
   const [buildTheme, setBuildTheme] = useState<BuildTheme>("SKYLINE");
@@ -193,6 +196,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
   const [endMinutes, setEndMinutes] = useState("");
   const [scoreGoal, setScoreGoal] = useState("");
   const [lateJoin, setLateJoin] = useState(true);
+  const [nextAfterSeconds, setNextAfterSeconds] = useState(0);
   const [showCorrect, setShowCorrect] = useState(true);
   const [wrongPenalty, setWrongPenalty] = useState(0);
   const [mastery, setMastery] = useState(false);
@@ -402,6 +406,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
           // Build Together has the class goal in place of a score goal (B13). A Tile Board ends with its last tile.
           endAfterMinutes: ownPace ? roundMinutes : tileBoard || howSure ? null : orOff(endMinutes), scoreGoal: building || tileBoard || howSure || ownPace ? null : orOff(scoreGoal),
           mastery: !tileBoard && !howSure && !ownPace && mastery,
+          nextAfterSeconds: teacherPaced && nextAfterSeconds > 0 ? nextAfterSeconds : null,
           // Nobody joins an Unplugged game on a device, so its player settings are left as they are.
           lateJoin: unplugged ? null : lateJoin, showCorrect: unplugged ? null : picking || showCorrect,
           wrongPenaltySeconds: unplugged ? null : ownPace ? 0 : wrongPenalty,
@@ -735,6 +740,16 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
           <span>{say("Bring back questions the class got wrong")}{" "}<span className="muted">{say("(after the last question, worst first, three times at most each)")}</span></span>
         </label>
       </fieldset>}
+      {teacherPaced && (
+        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <label htmlFor="next-after">{say("Next question opens by itself")}</label>
+          <select id="next-after" value={nextAfterSeconds} onChange={(e) => setNextAfterSeconds(Number(e.target.value))}
+                  aria-describedby="next-after-hint">
+            {NEXT_AFTER_SECONDS.map((s) => <option key={s} value={s}>{s === 0 ? say("Off: I press Next") : say("After {s} seconds", { s })}</option>)}
+          </select>
+          <span id="next-after-hint" className="muted">{say("The answers stay up this long, then the standings, then the next question opens. You can pause it or press Next early. After the last question it waits for you.")}</span>
+        </div>
+      )}
       {!unplugged && (
         <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
           <legend style={{ fontWeight: 600, marginBottom: 6 }}>{say("Players")}</legend>

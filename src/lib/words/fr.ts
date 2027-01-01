@@ -761,6 +761,7 @@ export const words = {
   "This game has no power-ups.": "Cette partie n'a pas de bonus.",
   "This game has no votes.": "Cette partie n'a pas de votes.",
   "This game was started with late joining off, so nobody new can join once it is running. Ask your teacher to host it again.": "Personne ne peut entrer dans cette partie une fois commencée. Demande à ton enseignant de la relancer.",
+  "The teacher has locked this game. Ask them to open it again.": "Ton enseignant a verrouillé cette partie. Demande-lui de la rouvrir.",
   "This is a slide: look at the screen. There is nothing to answer.": "C'est une diapositive : regarde l'écran. Il n'y a rien à répondre.",
   "This is a slide: there is nothing to answer.": "C'est une diapositive : il n'y a rien à répondre.",
   "This question takes no boost.": "Pas de mise possible pour cette question.",
