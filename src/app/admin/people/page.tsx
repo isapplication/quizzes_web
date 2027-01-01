@@ -1003,11 +1003,13 @@ function download(name: string, text: string) {
 }
 
 /**
- * Staff who haven't accepted their invitation yet: send it again (a new link), copy a new link to share yourself, or
- * withdraw it. Addresses are masked: only the IS Quiz team sees another person's full address.
+ * Staff who haven't accepted their invitation yet: send it again (a new link) or withdraw it. Only where emails are switched
+ * off can the admin copy a new link: the link proves the email, so it otherwise goes to the person's own inbox alone.
+ * Addresses are masked: only the IS Quiz team sees another person's full address.
  */
 function Invitations({ changed, onChanged }: { changed: number; onChanged: () => void }) {
   const say = useSay();
+  const me = useMe();
   const [list, setList] = useState<Invitation[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -1100,7 +1102,7 @@ function Invitations({ changed, onChanged }: { changed: number; onChanged: () =>
                       <button type="button" className="btn btn-light btn-sm" onClick={() => act(i, "resend")}>{say("Send again")}<span className="sr-only"> {i.name}</span>
                       </button>
                       <MoreMenu label={say("More for {name}'s invitation", { name: i.name })}>
-                        <button type="button" onClick={() => newLink(i)}>{say("Copy a new link")}</button>
+                        {!me.mailOn && <button type="button" onClick={() => newLink(i)}>{say("Copy a new link")}</button>}
                         <button type="button" className="danger" onClick={() => act(i, "revoke")}>{say("Withdraw")}</button>
                       </MoreMenu>
                     </div>
