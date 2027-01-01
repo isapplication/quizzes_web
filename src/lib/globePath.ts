@@ -37,9 +37,28 @@ export interface Way {
   reached: number[];
 }
 
+/** A bend starts at most this far before its corner, and ends as far behind it. */
+const BEND = 7 * RADIAN;
+const BEND_STEPS = 6;
+
+/** A ship or a train goes round a corner in a bend, not on the spot: every corner between the first and last point is rounded. */
+function rounded(points: Direction[]): Direction[] {
+  return points.flatMap((corner, i) => {
+    if (i === 0 || i === points.length - 1) return [corner];
+    const [before, after] = [points[i - 1], points[i + 1]];
+    const [long, longAfter] = [angle(before, corner), angle(corner, after)];
+    const bend = Math.min(BEND, long * 0.45, longAfter * 0.45);
+    const [into, out] = [between(corner, before, bend / long), between(corner, after, bend / longAfter)];
+    return Array.from({ length: BEND_STEPS + 1 }, (_, k) => {
+      const part = k / BEND_STEPS;
+      return between(between(into, corner, part), between(corner, out, part), part);
+    });
+  });
+}
+
 /** {@code through}: longitude and latitude of every point, the start and the end included. */
 export function wayThrough(through: Outline): Way {
-  const points = through.map(([lon, lat]) => direction(lon, lat));
+  const points = rounded(through.map(([lon, lat]) => direction(lon, lat)));
   const reached = [0];
   for (let i = 1; i < points.length; i++) reached.push(reached[i - 1] + angle(points[i - 1], points[i]));
   return { points, reached };

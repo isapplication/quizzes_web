@@ -12,6 +12,8 @@ export type Drawing3D = Exclude<Drawing, "FLAT">;
 
 /** A 3D picture that is open. {@code State} is what the game's flat picture is drawn from too. */
 export interface Picture3D<State> {
+  /** Settles when there is something whole to look at; until then the flat picture stays. Without it: at once. */
+  painted?: Promise<void>;
   show(state: State): void;
   /** Quarters walked round it, to the right. Also what a drag ends on. */
   turnTo(turns: number): void;

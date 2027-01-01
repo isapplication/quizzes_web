@@ -147,8 +147,11 @@ export const whereNow = ({ trek, at }: Pick<GlobeView, "trek" | "at">) => onWay(
 
 // ---------------------------------------------------------------- words for the screens
 
-/** The stop the class is on its way to, or stands at. */
-export const nextStop = (place: Place): TrekStop => trekOf(place.trek).stops[onRoute(place).leg];
+/** The first stop that has not opened yet: the class is on its way there, or waits at it. After the last one, the last. */
+export function nextStop(place: Place): TrekStop {
+  const { stops } = trekOf(place.trek);
+  return stops[Math.min(place.opened, stops.length - 1)];
+}
 
 /** "Step 12 of 60. Next stop: Singapore." The phone shows this much and no more. */
 export function trekStepText(place: Place, say: Say): string {

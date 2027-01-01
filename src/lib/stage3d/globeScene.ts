@@ -8,7 +8,7 @@ import { alongWay, type Direction, direction, onWay, type Way, wayLength } from 
 import { type GlobeView, type Vehicle, waysOf } from "@/lib/globeTrek";
 import { type OpenPicture3D, TIMED_PICTURES, tooSlow } from "@/lib/picture3d";
 import { AIR_FRAGMENT, EARTH_FRAGMENT, EARTH_VERTEX, MAP_VERTEX, PAINT_GROUND, PAINT_RELIEF } from "./globeShaders";
-import { type Vehicle3D, VEHICLES } from "./globeVehicles";
+import { type Vehicle3D, VEHICLES, WAKE_STRENGTH } from "./globeVehicles";
 
 /*
  * Globe Trek's Earth on the class screen: lit by a sun, with clouds, air and stars, the route as a line, and the ship,
@@ -139,6 +139,8 @@ export const openGlobe3D: OpenPicture3D<GlobeView> = (host, first, o) => {
 
   /** The strips still to be painted; the Earth is shown when none is left. */
   let painting: (() => void)[] = [];
+  let sayPainted = () => {};
+  const painted = new Promise<void>((settle) => { sayPainted = settle; });
   function startPainting() {
     const drawn = new CanvasTexture(drawLand(1024));
     drawn.wrapS = RepeatWrapping;
@@ -164,6 +166,7 @@ export const openGlobe3D: OpenPicture3D<GlobeView> = (host, first, o) => {
       wall.geometry.dispose();
       drawn.dispose();
       earth.visible = air.visible = true;
+      sayPainted();
     });
   }
 
@@ -271,8 +274,10 @@ export const openGlobe3D: OpenPicture3D<GlobeView> = (host, first, o) => {
     const { by } = view.trek.stops[leg];
     const part = Math.max(0, Math.min(1, at - leg));
     for (const [kind, v] of vehicles) for (const c of v.cars) c.visible = kind === by;
-    const { cars, gap } = vehicles.get(by)!;
-    const size = VEHICLE_SIZE * camera.position.distanceTo(vector(onWay(way, part)));
+    const { cars, gap, scale = 1, wake } = vehicles.get(by)!;
+    // White water belongs to a ship under way at sea: it fades as the ship slows down, and none lies across the harbour it leaves.
+    if (wake) wake.material.opacity = WAKE_STRENGTH * Math.min(1, Math.abs(target() - at) * 12, part * 10);
+    const size = scale * VEHICLE_SIZE * camera.position.distanceTo(vector(onWay(way, part)));
     cars.forEach((c, i) => {
       // The first car never passes the stop, and the last one never starts behind the town.
       const follow = Math.max(0.0005, part - (i * gap * size) / wayLength(way));
@@ -481,6 +486,7 @@ export const openGlobe3D: OpenPicture3D<GlobeView> = (host, first, o) => {
   }
 
   return {
+    painted,
     show(next) {
       const another = next.trek !== view.trek || next.names.join() !== view.names.join();
       view = next;

@@ -175,7 +175,10 @@ void main() {
 
   vec3 halfway = normalize(sun + towardsEye);
   float gloss = max(dot(normalize(n + (fine > 0.5 ? grain * 0.02 : 0.0) * east), halfway), 0.0);
-  vec3 shine = sunlight * (pow(gloss, 180.0) * 0.40 + pow(gloss, 24.0) * 0.055) * (1.0 - land) * day;
+  /* The sun on the sea is a small light in a wide, patchy shine: wind ruffles some of the water and leaves the rest smooth. */
+  float ruffled = fine > 0.5 ? smoothstep(0.30, 0.78, noise(n * 17.0) * 0.55 + noise(n * 61.0) * 0.45) : 0.5;
+  float shining = pow(gloss, 420.0) * 0.30 + pow(gloss, 70.0) * 0.17 * ruffled + pow(gloss, 16.0) * 0.022 * (0.4 + ruffled);
+  vec3 shine = sunlight * shining * (1.0 - land) * day;
 
   vec3 colour = (mix(sea, soil, land) * lightOnGround * sunlight + shine) * (1.0 - 0.62 * shade);
   /* The sky lights the day side from every direction; the night side keeps a little blue so that the land can still be read. */

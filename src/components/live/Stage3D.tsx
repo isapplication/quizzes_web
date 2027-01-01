@@ -71,8 +71,8 @@ export function Stage3D<State>({ flat, load, state, label, flatOnly = false, idl
         },
         onLost: () => { remember({ managed: "FLAT" }); giveUp(); },
       });
-      setReady(true);
-    }).catch(giveUp);
+      return picture.current.painted;
+    }).then(() => { if (open && picture.current) setReady(true); }).catch(giveUp);
     return () => {
       open = false;
       picture.current?.close();

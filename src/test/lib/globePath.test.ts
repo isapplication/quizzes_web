@@ -50,6 +50,20 @@ describe("the ways over the Earth", () => {
     expect(pacific[1][0][0]).toBe(-180);
   });
 
+  it("goes round a corner in a bend, close to it, and still starts and ends at the two places", () => {
+    const way = wayThrough([[0, 0], [30, 0], [30, 30]]);
+    const [first, last] = [lonLat(way.points[0]), lonLat(way.points[way.points.length - 1])];
+    for (const [there, wanted] of [[first, [0, 0]], [last, [30, 30]]]) there.forEach((v, i) => expect(v).toBeCloseTo(wanted[i], 6));
+    // No turn is sharper than a fifth of a right angle, where the corner itself was a whole one.
+    const turns = way.points.slice(1, -1).map((p, i) => {
+      const [a, b] = [way.points[i], way.points[i + 2]].map((q) => q.map((v, k) => v - p[k]));
+      const dot = -(a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b));
+      return (Math.acos(Math.min(1, dot)) * 180) / Math.PI;
+    });
+    expect(Math.max(...turns)).toBeLessThan(25);
+    expect(wayKm(way)).toBeGreaterThan(6371 * (Math.PI / 3) * 0.93);
+  });
+
   it("keeps every ship on the water and every train on the land", () => {
     for (const trek of TREKS) {
       waysOf(trek).forEach((way, i) => {

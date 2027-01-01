@@ -109,13 +109,20 @@ function car(engine: boolean): Group {
   stripe.position.set(middle, 0.058, 0);
   const wheels = new Mesh(new BoxGeometry(0.24, 0.03, 0.06), dark);
   wheels.position.set(-0.01, 0.016, 0);
-  made.add(windows, stripe, wheels);
+  // What the class sees most, from high above: a dark roof between red edges.
+  const edges = new Mesh(new BoxGeometry(long, 0.006, 0.084), red);
+  edges.position.set(middle, 0.129, 0);
+  const roof = new Mesh(new BoxGeometry(long - 0.02, 0.008, 0.046), dark);
+  roof.position.set(middle, 0.131, 0);
+  made.add(windows, stripe, wheels, edges, roof);
   if (engine) made.add(new Mesh(body([[0.045, 0.034, 0.126, 0.1, 0.5], [0.1, 0.03, 0.11, 0.09, 0.4], [0.115, 0.02, 0.1, 0.088, 0.3]]), glass));
   return made;
 }
 
+export const WAKE_STRENGTH = 0.4;
+
 /** The white water behind a ship, lying flat on the sea. */
-function wake(): Mesh {
+function wake(): Mesh<BufferGeometry, MeshBasicMaterial> {
   const shape = plate([[0.3, 0.05], [-1.5, 0.3], [-1.5, 0.17], [-0.48, 0.02], [-0.48, -0.02], [-1.5, -0.17], [-1.5, -0.3], [0.3, -0.05]], 0.001);
   const at = shape.getAttribute("position");
   const shade: number[] = [];
@@ -124,17 +131,26 @@ function wake(): Mesh {
     shade.push(strength, strength, strength);
   }
   shape.setAttribute("color", new Float32BufferAttribute(shade, 3));
-  return new Mesh(shape, new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.4, blending: AdditiveBlending, depthWrite: false }));
+  return new Mesh(shape, new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: WAKE_STRENGTH, blending: AdditiveBlending, depthWrite: false }));
 }
 
 export interface Vehicle3D {
   /** What moves along the way, in order. Each follows the one before it at {@code gap}, in lengths of the vehicle. */
   cars: Group[];
   gap: number;
+  /** How much larger than the others it is drawn. */
+  scale?: number;
+  /** The white water behind a ship, for as long as it moves. */
+  wake?: Mesh<BufferGeometry, MeshBasicMaterial>;
 }
 
 export const VEHICLES: Record<"SHIP" | "PLANE" | "TRAIN", () => Vehicle3D> = {
-  SHIP: () => { const made = ship(); made.add(wake()); return { cars: [made], gap: 0 }; },
+  SHIP: () => {
+    const [made, behind] = [ship(), wake()];
+    made.add(behind);
+    return { cars: [made], gap: 0, wake: behind };
+  },
   PLANE: () => ({ cars: [plane()], gap: 0 }),
-  TRAIN: () => ({ cars: [car(true), car(false), car(false)], gap: 0.35 }),
+  // Seen from above a train is a narrow line, where a ship or a plane is broad: it is drawn larger to be known for one.
+  TRAIN: () => ({ cars: [car(true), car(false), car(false)], gap: 0.36, scale: 1.9 }),
 };

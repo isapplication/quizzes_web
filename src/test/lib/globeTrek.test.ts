@@ -89,6 +89,9 @@ describe("what the screens say", () => {
     expect(journeyLine(place({ step: 35, opened: 3 }), say)).toMatch(/^By plane to Sydney/);
     expect(journeyLine(place({ step: 10 }), say)).toMatch(/^At Cape Town · /);
     expect(trekStepText(place({ step: 12, opened: 1 }), say)).toBe("Step 12 of 50 · Next stop: Port Louis");
+    // Standing on a stop: it is the next one until it opens, and then the one after it is, before anyone takes a step.
+    expect(trekStepText(place({ step: 10, opened: 0 }), say)).toBe("Step 10 of 50 · Next stop: Cape Town");
+    expect(trekStepText(place({ step: 10, opened: 1 }), say)).toBe("Step 10 of 50 · Next stop: Port Louis");
     expect(stopText({ shelter: 2, attempt: 2, legs: 5 }, "OCEAN", say)).toBe("Stop 2 of 5: Port Louis · second try");
   });
 
