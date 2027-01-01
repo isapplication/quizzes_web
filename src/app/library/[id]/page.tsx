@@ -12,10 +12,13 @@ import { ReportMistake } from "@/components/LibraryCards";
 import { api, ApiError } from "@/lib/api";
 import { gradeLabel, POINTS, TYPE_LABEL } from "@/lib/content";
 import { Picture } from "@/components/Picture";
+import { SolidPicture } from "@/components/live/Solid";
+import { PassageView } from "@/components/live/SlideExtras";
 import { shown } from "@/lib/media";
 import { keyText } from "@/lib/questionTypes";
-import { FORMAT_LABEL, LibraryDetail, LibraryQuestion, originLabel } from "@/lib/library";
+import { answerKeyOf, FORMAT_LABEL, LibraryDetail, LibraryQuestion, originLabel, startsPassage } from "@/lib/library";
 import { useSay } from "@/lib/say";
+import { SKILL_GAMES } from "@/lib/skillGames/games";
 import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 
 export default function LibraryQuizRoute() {
@@ -122,12 +125,14 @@ function LibraryQuiz() {
               <span className="spacer" />
               <ReportMistake questionId={question.questionId} number={n + 1} onReported={reported} />
             </div>
+            {startsPassage(detail.questions, n) && <PassageView passage={question.payload?.passage} />}
             {question.payload?.title && <h3 className="con-question-text">{question.payload.title}</h3>}
             <p style={{ fontWeight: question.type === "SLIDE" ? 400 : 600, margin: "8px 0" }}>
               {question.visual && <span className="question-visual" aria-hidden="true">{question.visual} </span>}
               {question.text}
             </p>
             <PictureWithAreas question={question} />
+            <SolidPicture solid={question.payload?.solid} />
             {activity ? <RoundAnswer question={question} /> : <QuestionAnswer question={question} />}
             {question.explanation && <p className="muted">{question.explanation}</p>}
           </li>
@@ -165,8 +170,12 @@ function QuestionAnswer({ question }: { question: LibraryQuestion }) {
   if (question.type === "PIN_ANSWER") {
     return <p className="muted">{say("The right place is ringed on the picture.")}</p>;
   }
+  if (question.type === "SKILL_GAME") {
+    const game = question.payload?.game;
+    return <p className="muted">{game ? say.known(SKILL_GAMES[game].title) : "–"}</p>;
+  }
   if (question.choices.length === 0) {
-    return <p className="muted">{say("Answer: {answer}", { answer: say.known(keyText(question.type, question.payload, [], [], question.payload?.step, say) ?? "–") })}</p>;
+    return <p className="muted">{say("Answer: {answer}", { answer: say.known(keyText(question.type, answerKeyOf(question), [], [], question.payload?.step, say) ?? "–") })}</p>;
   }
   return (
     <ul className="choice-list">
