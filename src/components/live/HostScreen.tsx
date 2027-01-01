@@ -44,6 +44,9 @@ import { isNextKey, NEXT_KEY_HINT } from "@/lib/hostKeys";
 import { questionSpeech, ReadAloudButton, useAutoRead, useDeviceSwitch, useReadAloudSetting } from "@/lib/readAloud";
 import { STOP_ON_REASON_KEY, stopsOnReason } from "@/lib/stopOnReason";
 import { ReasonStop } from "@/components/live/ReasonStop";
+import { AutoNextBar } from "@/components/live/AutoNextBar";
+import { LobbyLockButton } from "@/components/live/LobbyLockButton";
+import { type AutoNext, parseAutoNext } from "@/lib/autoNext";
 import { type Pick, pickOf } from "@/lib/questionTypes";
 import { BrainstormResults, BrainstormWall, ClassAnswerPanel, type IdeasState, LectureSummary, type SummaryRow }
   from "@/components/live/ClassAnswer";
@@ -326,6 +329,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const [endsAt, setEndsAt] = useState(0);
   // After a question closes: its answers first, then the leaderboard when the teacher asks for it.
   const [showBoard, setShowBoard] = useState(false);
+  const [lobbyLocked, setLobbyLocked] = useState(false);
+  // "Next question opens by itself": the server's countdown on these results; null when the teacher presses Next.
+  const [nextAfterSeconds, setNextAfterSeconds] = useState(0);
+  const [autoNext, setAutoNext] = useState<AutoNext | null>(null);
   // How the class reacts to the slide on screen (part 2g), and whether questions are read aloud (part 2f; off until chosen).
   const [reactions, setReactions] = useState<ReactionCounts>(NO_REACTIONS);
   const [boards, setBoards] = useState<Drawn[]>([]);
@@ -376,6 +383,10 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   const serverNow = useCallback(() => live.current?.serverNow() ?? Date.now(), []);
 
   const onMessage = useCallback((m: LiveMessage) => {
+    const followAutoNext = (next: AutoNext | null) => {
+      setAutoNext(next);
+      if (next) setShowBoard(next.standingsShown);
+    };
     if (m.tiles) setTiles(parseTiles(m.tiles));
     if (m.climb) setClimb(parseClimb(m.climb));
     if (m.type === "question") setHsVotes(null);
@@ -453,6 +464,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         setPlayers((m.players as Player[]) ?? []);
         setPlayerCount(Number(m.count ?? (m.players as Player[] | undefined)?.length ?? 0));
         setHeld((m.held as HeldGuest[] | undefined) ?? []);
+        setLobbyLocked(m.lobbyLocked === true);
+        setNextAfterSeconds(Number(m.nextAfterSeconds ?? 0));
+        followAutoNext(parseAutoNext(m.autoNext));
         const phase = String(m.phase);
         setRaceOn(m.raceFinish === true);
         if (phase === "RACE") {
@@ -559,6 +573,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       case "intro":
         setIntro({ index: Number(m.index), total: Number(m.total),
           startsAt: m.startsAt != null ? Number(m.startsAt) : null, clip: (m.clip as StoredVideo | undefined) ?? null });
+        setAutoNext(null);
         setView("intro");
         break;
       case "question":
@@ -585,6 +600,12 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
         break;
       case "guestCap":
         setFullAt(null);
+        break;
+      case "lobbyLock":
+        setLobbyLocked(m.locked === true);
+        break;
+      case "autoNext":
+        followAutoNext(parseAutoNext(m));
         break;
       case "boards":
         setBoards((m.boards as Drawn[]) ?? []);
@@ -747,6 +768,11 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     setError(null);
     live.current?.send({ type, ...extra });
   };
+  const goNext = () => send("next", autoNext ? { turn: autoNext.turn } : {});
+  const openStandings = () => {
+    setShowBoard(true);
+    if (autoNext) send("showStandings", { turn: autoNext.turn });
+  };
 
   // End now: a game with a race finish asks once whether to run the race or skip it (the default is to run it).
   const endGame = () => {
@@ -865,6 +891,17 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
   // Games with something to pick or decide on the results screen go straight to it.
   const onReason = stopOnReason && view === "results" && !showBoard && !tiles && !take && !hunt && !crew && !strike && !climb
     && closed !== null && question !== null && reasonRead !== closed.index && stopsOnReason(closed);
+  // The reason stays up until the teacher clicks on, so the countdown stops while it is read.
+  const heldByReason = onReason && autoNext !== null && !autoNext.paused && autoNext.waitingFor === null ? autoNext.turn : null;
+  useEffect(() => {
+    if (heldByReason !== null) live.current?.send({ type: "pauseNext", turn: heldByReason });
+  }, [heldByReason]);
+  const leaveReason = (index: number) => {
+    setReasonRead(index);
+    if (autoNext?.paused) send("carryOnNext", { turn: autoNext.turn });
+  };
+  const canLockLobby = playersJoin && (view === "lobby"
+    || (pacing.lateJoin && teamDevices !== "SHARED" && view !== "podium" && view !== "race"));
 
   return (
     <GameLook grade={look} kind="host" background={gameBackground(skin, shown.backgroundUrl, game?.quizBackgroundUrl)} skin={skin} quiet={quiet}>
@@ -894,6 +931,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             setStopOnReason(e.target.checked);
           }} /> {say("Stop on the reason")}
         </label>
+        {canLockLobby && view !== "lobby" && (
+          <LobbyLockButton locked={lobbyLocked} onChange={(locked) => send("lockLobby", { locked })} />
+        )}
         {view !== "podium" && view !== "lobby" && sharedBoard === null && (
           <button type="button" className="gl-quiet" onClick={() => send("openBoard")}>{t("openSharedBoard")}</button>
         )}
@@ -991,6 +1031,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               {!pacing.showCorrect && <>{" "}{say("· players aren't told if they were right")}</>}
               {pacing.wrongPenaltySeconds > 0 && <>{" "}{say("· {wrongPenaltySeconds}-second pause after a wrong answer", { wrongPenaltySeconds: pacing.wrongPenaltySeconds })}</>}
               {pacing.mastery && <>{" "}{say("· questions the class gets wrong come back")}</>}
+              {nextAfterSeconds > 0 && <>{" "}{say("· the next question opens by itself")}</>}
             </p>
             {mapOn && land && lobbyBoardText(land, say) && <p style={{ textAlign: "center", margin: 0 }}>{lobbyBoardText(land, say)}</p>}
             {cubeOn && cube && lobbyCubeText(cube, say) && <p style={{ textAlign: "center", margin: 0 }}>{lobbyCubeText(cube, say)}</p>}
@@ -1018,7 +1059,9 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
                         onTune={lobbyMusic.setTune} onVolume={lobbyMusic.setVolume} />
             <div className="gl-row">
               <span className="gl-pill">{playerCount} {playerCount === 1 ? say("player") : say("players")}</span>
+              {lobbyLocked && <span className="gl-pill" role="status">{say("Locked: nobody new can join")}</span>}
               <span className="gl-spacer" />
+              {canLockLobby && <LobbyLockButton locked={lobbyLocked} onChange={(locked) => send("lockLobby", { locked })} />}
               <button type="button" className="gl-btn gl-btn-big" disabled={playerCount === 0} onClick={() => send("start")}>{say("Start game")}</button>
             </div>
             {teamMode && teamCount > 0 && players.length > 0 && (
@@ -1052,7 +1095,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               ))}
               {playerCount > players.length && <li className="gl-chip away">{say("+{n} more", { n: playerCount - players.length })}</li>}
             </ul>
-            {playerCount === 0 && <p style={{ textAlign: "center", margin: 0 }}>{say("Waiting for students to join with the PIN…")}</p>}
+            {playerCount === 0 && !lobbyLocked && <p style={{ textAlign: "center", margin: 0 }}>{say("Waiting for students to join with the PIN…")}</p>}
           </>
         )}
 
@@ -1128,7 +1171,11 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
           </>
         )}
 
-        {onReason && <ReasonStop key={closed.index} question={question} closed={closed} onNext={() => setReasonRead(closed.index)} />}
+        {onReason && <ReasonStop key={closed.index} question={question} closed={closed} onNext={() => leaveReason(closed.index)} />}
+        {view === "results" && autoNext && !tiles && !onReason && (
+          <AutoNextBar next={autoNext} serverNow={serverNow} onPause={() => send("pauseNext", { turn: autoNext.turn })}
+                       onCarryOn={() => send("carryOnNext", { turn: autoNext.turn })} />
+        )}
         {view === "results" && closed && question && !tiles && !showBoard && !onReason && (
           <>
             <div className="gl-row">
@@ -1141,8 +1188,8 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               {/* Build Together: the answers first, then the skyline with the new blocks (polls add none: straight on).
                   Fossil Hunt: the answers first, then the dig site, which stands in for the board inside a round (C4.3). */}
               <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={say.known(NEXT_KEY_HINT)}
-                      onClick={() => (crew && crew.ends && !crew.revealed ? send("next")
-                        : hunt || closed.leaderboard.length > 0 || (building && build?.scored) ? setShowBoard(true) : send("next"))}>
+                      onClick={() => (crew && crew.ends && !crew.revealed ? goNext()
+                        : hunt || closed.leaderboard.length > 0 || (building && build?.scored) ? openStandings() : goNext())}>
                 {crew && crew.ends && !crew.revealed ? say.known(crewNextLabel(crew, "Next question"))
                   : hunt ? say.known(siteButtonLabel(hunt))
                   : closed.leaderboard.length > 0 ? (band === "m68" ? say("High scores") : say("Leaderboard"))
@@ -1198,7 +1245,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
             <div className="gl-row">
               <span className="gl-pill">{say("After question {index} of {total}", { index: closed.index + 1, total: question.total })}</span>
               <span className="gl-spacer" />
-              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={say.known(NEXT_KEY_HINT)} onClick={() => send("next")}>
+              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={say.known(NEXT_KEY_HINT)} onClick={goNext}>
                 {lastQuestion ? say("Show the finished skyline") : say("Next question")}
               </button>
             </div>
@@ -1215,7 +1262,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
               <span className="gl-spacer" />
               {/* Fossil Hunt: while the round's last picks are out this press asks for the reveal. It sends the same
                   "next": the server answers it with the reveal and stays on the question (C4.6). */}
-              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={say.known(NEXT_KEY_HINT)} onClick={() => send("next")}>
+              <button type="button" className="gl-btn gl-btn-big" data-host-next aria-keyshortcuts="N ArrowRight" title={say.known(NEXT_KEY_HINT)} onClick={goNext}>
                 {say.known(crewNextLabel(crew, hostNextLabel(hunt, lastQuestion ? finishLabel(ranked, mode) : "Next question")))}
               </button>
             </div>

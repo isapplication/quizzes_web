@@ -758,6 +758,7 @@ export const words: Record<keyof typeof french, string> = {
   "This game has no power-ups.": "Este juego no tiene potenciadores.",
   "This game has no votes.": "Este juego no tiene votos.",
   "This game was started with late joining off, so nobody new can join once it is running. Ask your teacher to host it again.": "Nadie nuevo puede unirse a este juego una vez empezado. Pide a tu profesor que abra otro.",
+  "The teacher has locked this game. Ask them to open it again.": "Tu profesor ha bloqueado este juego. Pídele que lo abra otra vez.",
   "This is a slide: look at the screen. There is nothing to answer.": "Esto es una diapositiva: mira la pantalla. No hay nada que responder.",
   "This is a slide: there is nothing to answer.": "Esto es una diapositiva: no hay nada que responder.",
   "This question takes no boost.": "Esta pregunta no admite apuesta.",
