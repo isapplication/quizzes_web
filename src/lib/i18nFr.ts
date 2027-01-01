@@ -139,6 +139,7 @@ export const fr: Record<Key, string> = {
   yourAccuracy: "Ta précision",
   monthChallenge: "Défi {name}",
   classLeague: "Ligue de la classe",
+  myHouse: "Ma maison",
   classWorld: "Monde de la classe",
   classWorlds: "Mondes des classes",
   learnPath: "Mon parcours",

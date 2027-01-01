@@ -57,6 +57,8 @@ export interface Me {
     grades: number[];
     /** Part run P44: the arcade games this school allows in assignments and solo practice. */
     arcadeGames: string[];
+    /** The school has switched its houses on. */
+    houses?: boolean;
   };
   /** For someone who came from their school's own system: where to go back to; otherwise null. */
   schoolSystemUrl: string | null;

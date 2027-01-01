@@ -361,6 +361,7 @@ input[type=email], input[type=tel], input[type=password], input[type=search] {
 /* position: hidden screen-reader text (.sr-only) inside a wide table stays in this scroll box, so phones don't scroll sideways. */
 .table-scroll { overflow-x: auto; position: relative; }
 .table-scroll table { min-width: 720px; }
+.table-scroll.is-small table { min-width: 0; } /* few columns: only as wide as its words */
 
 /* Landing page: the hero looks like a live game, so the page says "quiz" at a glance. */
 .landing { min-height: 100vh; display: flex; flex-direction: column; }

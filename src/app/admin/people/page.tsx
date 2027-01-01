@@ -16,6 +16,7 @@ import { useSay } from "@/lib/say";
 import { pageTag } from "@/lib/pageTag";
 import { LinkQr } from "@/components/LinkQr";
 import { ParentsPanel } from "@/components/ParentsPanel";
+import { HousePicker, useSchoolHouses } from "@/components/houses/HousePicker";
 
 type Role = "STUDENT" | "TEACHER" | "SCHOOL_ADMIN" | "PARENT";
 
@@ -34,6 +35,8 @@ interface Person {
   account: "LINKED" | "INVITED" | null;
   /** A student whose erasure was asked for: erased for good after this time, unless it is cancelled. */
   eraseAfter?: string | null;
+  /** A student's house; null for one without a house and for staff. */
+  houseId?: number | null;
 }
 
 interface Invitation {
@@ -126,6 +129,7 @@ function People() {
   const [confirm, confirmDialog] = useConfirm();
   const [tab, setTab] = useState<Tab>("people");
   const [people, setPeople] = useState<Person[] | null>(null);
+  const houses = useSchoolHouses();
   const [filter, setFilter] = useState<"" | Role>("");
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
@@ -369,6 +373,7 @@ function People() {
                 <thead>
                   <tr>
                     <th scope="col">{say("Name")}</th><th scope="col">{say("Role")}</th><th scope="col">{say("Signs in with")}</th><th scope="col">{say("Batches")}</th>
+                    {houses.length > 0 && <th scope="col">{say("House")}</th>}
                     <th scope="col">{say("Last signed in")}</th><th scope="col">{say("Status")}</th><th scope="col"><span className="sr-only">{say("Actions")}</span></th>
                   </tr>
                 </thead>
@@ -382,6 +387,7 @@ function People() {
                         {p.account === "INVITED" && <> <span className="chip chip-warn">{say("Invited")}</span></>}
                       </td>
                       <td>{p.classes.join(", ") || <span className="muted">—</span>}</td>
+                      {houses.length > 0 && <td>{p.role === "STUDENT" ? <HousePicker userId={p.userId} name={p.name} houseId={p.houseId ?? null} houses={houses} /> : <span className="muted">—</span>}</td>}
                       <td>{p.lastSignInAt ? new Date(p.lastSignInAt).toLocaleDateString(pageTag()) : <span className="muted">{say("Never")}</span>}</td>
                       <td>
                         {p.eraseAfter ? (
@@ -444,7 +450,7 @@ function People() {
       </div>
 
       <div role="tabpanel" aria-labelledby={tabsId + "import"} hidden={tab !== "import"} className="people-grid">
-        <ImportCsv defaultAccess={access} onSaved={imported} />
+        <ImportCsv defaultAccess={access} onSaved={imported} hasHouses={houses.length > 0} />
         <OneRosterImport defaultAccess={access} onApplied={imported} />
       </div>
 
@@ -623,7 +629,7 @@ function AddPerson({ onAdded, defaultAccess }: { onAdded: (login: Login | null) 
 }
 
 /** A CSV file: first checked (every problem listed, nothing saved), then saved all at once. */
-function ImportCsv({ onSaved, defaultAccess }: { onSaved: (logins: Login[]) => void; defaultAccess: Access }) {
+function ImportCsv({ onSaved, defaultAccess, hasHouses }: { onSaved: (logins: Login[]) => void; defaultAccess: Access; hasHouses: boolean }) {
   const say = useSay();
   const [access, setAccess] = useState<Access>(defaultAccess);
   useEffect(() => setAccess(defaultAccess), [defaultAccess]);
@@ -668,6 +674,7 @@ function ImportCsv({ onSaved, defaultAccess }: { onSaved: (logins: Login[]) => v
       <h2 id="import-csv">{say("Add many from a CSV file")}</h2>
       <p className="muted">
         {say.parts("Columns: {columns}. Teachers need an email, students a username; separate several classes with semicolons.", { columns: <code>role,name,email,username,grade,classes</code> })}{" "}
+        {hasHouses && <>{say.parts("You may add a column {column} with the name of each student's house.", { column: <code>house</code> })}{" "}</>}
         <button type="button" className="link-button" onClick={() => download("people-template.csv", TEMPLATE)}>{say("Download the template")}</button>
       </p>
       <label className={"file-drop" + (fileName ? " chosen" : "")}>

@@ -43,7 +43,7 @@ export function ClassLeagueCard({ classCode, only, heading = "Class league" }: {
           <p role="status">{classCode ? (l.mine ? say("This class is {rank} of {total}.", { rank: l.mine.rank, total: l.standings.length }) : say.known(l.note ?? "")) : placeLine(l, undefined, say)}</p>
           {streakLine(l, say) && <p className="chip chip-ok">{streakLine(l, say)}</p>}
           {l.standings.length > 0 && (
-            <div className="table-scroll">
+            <div className="table-scroll is-small">
               <table className="table">
                 <caption className="sr-only">{say("Classes of grade {grade}, by questions answered per student {period}", { grade: String(l.grade), period: periodText(l, say) })}</caption>
                 <thead><tr><th scope="col">{say("Place")}</th><th scope="col">{say("Class")}</th><th scope="col">{say("Students")}</th><th scope="col">{say("Per student")}</th></tr></thead>

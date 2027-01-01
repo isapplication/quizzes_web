@@ -1,5 +1,5 @@
 import {
-  Armchair, BookOpen, Bell, Bot, Building2, CalendarDays, ChartColumn, ChartLine, ClipboardCheck, ClipboardList, Combine, FileSpreadsheet, Folder,
+  Armchair, BookOpen, Bell, Bot, Building2, CalendarDays, ChartColumn, ChartLine, ClipboardCheck, ClipboardList, Combine, FileSpreadsheet, Flag, Folder,
   Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Languages, Library, Lightbulb, Link2, ListChecks, Lock, type LucideIcon, Mail,
   MessageCircleQuestion, Activity, Palette, Pencil, Plug, Presentation, Printer, Rocket, Scale, Route, ScanLine, ShieldCheck, Sparkles, Target,
   Trophy, UserCog, UserRound, Users, UsersRound, Zap,
@@ -19,7 +19,7 @@ export const PAGE_ICONS: [RegExp, LucideIcon][] = [
   [/^\/teacher\/reports\/roster\/[^/]+\/seating$/, Armchair], [/^\/teacher\/reports\/roster\//, Users], [/^\/teacher\/reports$/, ChartColumn],
   [/^\/admin\/setup$/, Rocket], [/^\/admin\/people/, Users], [/^\/admin\/courses$/, GraduationCap], [/^\/admin\/connected-system$/, Plug],
   [/^\/admin\/integrations$/, Mail], [/^\/admin\/lti$/, Link2], [/^\/admin\/scim$/, UserCog], [/^\/admin\/reports$/, ChartLine],
-  [/^\/admin\/standards$/, ListChecks], [/^\/admin\/challenges$/, CalendarDays], [/^\/admin\/arcade-games$/, Gamepad2],
+  [/^\/admin\/standards$/, ListChecks], [/^\/admin\/challenges$/, CalendarDays], [/^(\/admin)?\/houses$/, Flag], [/^\/admin\/arcade-games$/, Gamepad2],
   [/^\/admin\/consent-games$/, Target], [/^\/admin\/live-games$/, Activity], [/^\/admin\/privacy$/, Lock], [/^\/admin\/ai-use$/, Gauge],
   [/^\/admin\/ai$/, KeyRound], [/^\/admin\/brand$/, Palette],
   [/^\/account\/courses$/, GraduationCap], [/^\/account\/notifications$/, Bell], [/^\/account\/password$/, KeyRound],

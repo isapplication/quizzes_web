@@ -139,6 +139,7 @@ export const zh: Record<Key, string> = {
   yourAccuracy: "你的正确率",
   monthChallenge: "{name} 挑战",
   classLeague: "班级联赛",
+  myHouse: "我的学院",
   classWorld: "班级世界",
   classWorlds: "各班世界",
   learnPath: "我的学习路径",
