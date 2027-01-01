@@ -30,13 +30,13 @@ export function ListProgress({ list }: { list: WordListDetail }) {
   useEffect(() => { void load(); }, [load]);
 
   if (given.length === 0) {
-    return <EmptyState title={say("Not given to a group yet")}>{say("Give the list to a group on the Groups tab. What the group knows is then shown here.")}</EmptyState>;
+    return <EmptyState title={say("Not given to a batch yet")}>{say("Give the list to a batch on the Batches tab. What the batch knows is then shown here.")}</EmptyState>;
   }
   const practised = progress?.students.some((s) => s.lastPractised !== null);
   return (
     <div className="stack">
       {given.length > 1 && (
-        <FloatingSelect label={say("Group")} value={classCode} onChange={(e) => setClassCode(e.target.value)}>
+        <FloatingSelect label={say("Batch")} value={classCode} onChange={(e) => setClassCode(e.target.value)}>
           {byName(given).map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
         </FloatingSelect>
       )}
@@ -44,7 +44,7 @@ export function ListProgress({ list }: { list: WordListDetail }) {
       {!progress && !error && <LoadingState label={say("Loading the progress")} />}
       {progress && !practised && (
         <EmptyState title={say("Nobody has practised yet")}>
-          {say("Students of {group} find the list on their home page, under “Words to practise”.", { group: progress.className })}
+          {say("Students of {batch} find the list on their home page, under “Words to practise”.", { batch: progress.className })}
         </EmptyState>
       )}
       {progress && practised && (

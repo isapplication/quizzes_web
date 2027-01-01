@@ -98,7 +98,7 @@ export function AssignBox({ target, story = false }: {
     return (
       <div className="card stack" aria-live="polite">
         <h2>{say("Assigned")}</h2>
-        <p style={{ margin: 0 }}>{say("Students open this link and do it at their own pace")}{made.classCode && <>{" "}{say("(the students of {group} also see it on their home page)", { group: groupName(made) })}</>}.
+        <p style={{ margin: 0 }}>{say("Students open this link and do it at their own pace")}{made.classCode && <>{" "}{say("(the students of {batch} also see it on their home page)", { batch: groupName(made) })}</>}.
           {opensText(made.opensAt) && <>{" "}{say("{opensAt}: students can open the link before then, but start only then.", { opensAt: say.known(opensText(made.opensAt)) ?? "" })}</>}
           {made.dueAt && <> {say.known(dueText(made.dueAt, say))}{made.allowLate && say(", late work accepted")}.</>}
           {made.shuffle && <>{" "}{say("Each student gets their own order of questions and answers.")}</>}

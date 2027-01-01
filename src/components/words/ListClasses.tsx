@@ -34,7 +34,7 @@ export function ListClasses({ list, onSaved }: { list: WordListDetail; onSaved: 
       // What an admin gave stays given, so its tick comes back.
       setChosen(givenIn(saved));
       onSaved(saved);
-      toast(say("The groups are saved."));
+      toast(say("The batches are saved."));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not save the classes. Please try again.");
     } finally {

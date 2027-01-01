@@ -130,7 +130,7 @@ function StudentTimeline() {
             <caption id="timeline-caption" className="sr-only">{say("Games and assignments, newest first")}</caption>
             <thead>
               <tr>
-                <th scope="col">{say("When")}</th><th scope="col">{say("What")}</th><th scope="col">{say("Kind")}</th><th scope="col">{say("Group")}</th>
+                <th scope="col">{say("When")}</th><th scope="col">{say("What")}</th><th scope="col">{say("Kind")}</th><th scope="col">{say("Batch")}</th>
                 <th scope="col" className="num">{say("Answers")}</th><th scope="col" className="num">{say("Accuracy")}</th>
               </tr>
             </thead>

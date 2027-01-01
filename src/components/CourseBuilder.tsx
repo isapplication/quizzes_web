@@ -150,16 +150,16 @@ export function CourseBuilder({ courseId }: { courseId: string | null }) {
         <FloatingInput id="cb-title" label={say("Course title")} type="text" maxLength={120} required value={draft.title}
                        onChange={(e) => change({ title: e.target.value })} />
         {me.classes.length > 0 || settled ? (
-          <FloatingSelect id="cb-class" label={say("Group")} value={draft.classCode} disabled={settled} aria-describedby="cb-class-hint"
+          <FloatingSelect id="cb-class" label={say("Batch")} value={draft.classCode} disabled={settled} aria-describedby="cb-class-hint"
                           onChange={(e) => change({ classCode: e.target.value })}>
-            <option value="">{say("Choose a group…")}</option>
+            <option value="">{say("Choose a batch…")}</option>
             {groups.map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
           </FloatingSelect>
         ) : (
-          <FloatingInput id="cb-class" label={say("Group")} type="text" maxLength={40} value={draft.classCode} aria-describedby="cb-class-hint"
+          <FloatingInput id="cb-class" label={say("Batch")} type="text" maxLength={40} value={draft.classCode} aria-describedby="cb-class-hint"
                          onChange={(e) => change({ classCode: e.target.value })} />
         )}
-        <p className="hint" id="cb-class-hint">{settled ? say("The group can't be changed: a step is already set for it.") : say("Only signed-in students of this group do the course.")}</p>
+        <p className="hint" id="cb-class-hint">{settled ? say("The batch can't be changed: a step is already set for it.") : say("Only signed-in students of this batch do the course.")}</p>
         <label className="check">
           <input type="checkbox" checked={draft.inOrder} onChange={(e) => change({ inOrder: e.target.checked })} />
           <span>{say("In order: a step opens only when the one before is finished")}</span>
@@ -374,7 +374,7 @@ function AddStep({ draft, quizzes, onAdd, onMade, onDocument, onClose }: {
             </ul>
             {adding === "ASSIGNMENT" && !assignments && !error && <p role="status">{say("Loading your assignments")}</p>}
             {(adding === "ASSIGNMENT" ? assignments && setBefore.length === 0 : ready.length === 0) && (
-              <p className="muted">{adding === "ASSIGNMENT" ? say("No open assignment for this group.") : adding === "STORY" ? say("No published story here yet.") : say("No published quiz here yet.")}</p>
+              <p className="muted">{adding === "ASSIGNMENT" ? say("No open assignment for this batch.") : adding === "STORY" ? say("No published story here yet.") : say("No published quiz here yet.")}</p>
             )}
           </>
         )}

@@ -94,9 +94,9 @@ function PracticeTestPage() {
       <PageHeader title={say("Practice test")} />
       <div className="page-body stack">
         <section className="card stack" aria-labelledby={id + "-class"}>
-          <h2 id={id + "-class"} className="h4">{say("Group and course")}</h2>
+          <h2 id={id + "-class"} className="h4">{say("Batch and course")}</h2>
           <p className="muted">{say("The practice test goes to the whole class. Pick a course to see which standards have published library questions to draw from.")}</p>
-          <FloatingSelect id={id + "-cc"} label={say("Group")} value={classCode}
+          <FloatingSelect id={id + "-cc"} label={say("Batch")} value={classCode}
                           onChange={(e) => { setClassCode(e.target.value); setMade(null); }}>
             {me.classes.length === 0
               ? <option value="">{say("No classes")}</option>

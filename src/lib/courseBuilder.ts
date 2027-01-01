@@ -109,7 +109,7 @@ export function withQuizzesNow(steps: BuilderStep[], quizzes: QuizSummary[]): Bu
 /** What stops the course from being saved, in plain words; null when it can be. */
 export function draftProblem(draft: CourseDraft): string | null {
   if (!draft.title.trim()) return "Give the course a title.";
-  if (draft.steps.some((s) => !isSet(s)) && !draft.classCode) return "Choose the group this course is for.";
+  if (draft.steps.some((s) => !isSet(s)) && !draft.classCode) return "Choose the batch this course is for.";
   if (draft.steps.length < MIN_STEPS) return "Add at least 2 steps.";
   if (draft.steps.length > MAX_STEPS) return "A course has at most 10 steps.";
   if (draft.steps.some((s) => !isSet(s) && s.unpublished)) return "Publish every new step first. The ones to publish are marked in the list.";

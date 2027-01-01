@@ -115,7 +115,7 @@ function GameCard({ game, onEnded }: { game: ActiveGame; onEnded: () => void }) 
           <h3 style={{ margin: 0, fontSize: "1rem" }}>{game.quizTitle || say("Untitled quiz")}</h3>
           <p className="muted" style={{ margin: 0, fontSize: "0.875rem" }}>
             PIN: <strong>{game.pin}</strong>
-            {game.classCode && <>{" · "}{say("Group: {group}", { group: groupName(game) })}</>}
+            {game.classCode && <>{" · "}{say("Batch: {batch}", { batch: groupName(game) })}</>}
             {game.mode && <> · {say.known(formatMode(game.mode))}</>}
           </p>
         </div>

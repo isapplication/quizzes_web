@@ -129,7 +129,7 @@ function Reports() {
                     <button type="button" className="btn btn-light" onClick={() => download("xlsx")}>{say("Download Excel")}</button>
                   </div>} />
       <form className="report-filters" onSubmit={(e) => e.preventDefault()}>
-        <FloatingSelect id="rep-class" label={say("Group")} value={chosen} onChange={(e) => set({ class: e.target.value })}>
+        <FloatingSelect id="rep-class" label={say("Batch")} value={chosen} onChange={(e) => set({ class: e.target.value })}>
           {classes.map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
         </FloatingSelect>
         <div className="date-presets">

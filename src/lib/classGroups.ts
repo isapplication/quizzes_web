@@ -32,6 +32,6 @@ export function groupName(of: { classCode: string | null; className?: string | n
 
 /** "Groups: Grade 8 A, Grade 8 B" for the top of a page, or how many there are. */
 export function groupsLine(groups: ClassGroup[], say: Say): string {
-  return groups.length > MOST_NAMED ? say("{n} groups", { n: groups.length })
-    : say("Groups: {groups}", { groups: groups.map((g) => g.name).join(", ") });
+  return groups.length > MOST_NAMED ? say("{n} batches", { n: groups.length })
+    : say("Batches: {batches}", { batches: groups.map((g) => g.name).join(", ") });
 }

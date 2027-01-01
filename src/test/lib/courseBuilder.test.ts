@@ -27,7 +27,7 @@ describe("the course builder", () => {
 
   it("says what is missing before it sends, one thing at a time", () => {
     expect(draftProblem(EMPTY_COURSE)).toBe("Give the course a title.");
-    expect(draftProblem({ ...draft, classCode: "" })).toBe("Choose the group this course is for.");
+    expect(draftProblem({ ...draft, classCode: "" })).toBe("Choose the batch this course is for.");
     expect(draftProblem({ ...draft, steps: [story] })).toBe("Add at least 2 steps.");
     expect(draftProblem({ ...draft, steps: Array(11).fill(story) })).toBe("A course has at most 10 steps.");
     expect(draftProblem({ ...draft, steps: [story, { ...quiz, unpublished: true }] })).toContain("Publish every new step first");

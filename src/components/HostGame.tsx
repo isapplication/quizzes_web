@@ -858,7 +858,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
       <div className="row" style={{ flexWrap: "wrap" }}>
         {school && signedInOnly && !unplugged && !shared && (
           <>
-            <label htmlFor="class">{say("Group")}</label>
+            <label htmlFor="class">{say("Batch")}</label>
             <select id="class" value={classCode} onChange={(e) => setClassCode(e.target.value)}>
               {myGroups(me).map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
               <option value="">{say("Any student of my school")}</option>

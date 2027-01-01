@@ -88,7 +88,7 @@ function WordLists() {
                   {list.withoutRecording > 0 && <> · {say("{n} without a recording", { n: list.withoutRecording })}</>}
                   {list.ownerName !== me.name && <> · {say("by {name}", { name: list.ownerName })}</>}
                 </p>
-                <p>{list.classes.length > 0 ? say("Given to {list}", { list: list.classes.join(", ") }) : say("Not given to a group yet")}</p>
+                <p>{list.classes.length > 0 ? say("Given to {list}", { list: list.classes.join(", ") }) : say("Not given to a batch yet")}</p>
               </div>
               {list.canEdit && (
                 <button type="button" className="btn btn-ghost btn-icon" onClick={() => void remove(list)} aria-label={say("Delete {title}", { title: list.title })}>

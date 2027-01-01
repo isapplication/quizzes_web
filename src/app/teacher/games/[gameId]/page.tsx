@@ -124,7 +124,7 @@ function GameReport() {
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={report.quizTitle}
                   description={<>{report.startedAt ? new Date(report.startedAt).toLocaleString(pageTag()) : say("Not started")}
                     {" · "}{screenOnly ? say("Played together on the classroom screen")
-                      : report.requireSignIn ? (report.classCode ? say("Signed-in students of {group}", { group: groupName(report) }) : say("Signed-in students")) : say("Anyone with the PIN")}
+                      : report.requireSignIn ? (report.classCode ? say("Signed-in students of {batch}", { batch: groupName(report) }) : say("Signed-in students")) : say("Anyone with the PIN")}
                     {" · "}{say("{mode} game", { mode: say.known(GAME_MODES.find((m) => m.value === report.mode)?.label) ?? say("Classic") })}</>}
                   action={finished && (report.players.length > 0 || report.mode === "TILE_BOARD")
                     ? <ReportActions filePath={{ csv: "/api/v1/live/games/" + gameId + "/report.csv", xlsx: "/api/v1/live/games/" + gameId + "/report.xlsx" }}

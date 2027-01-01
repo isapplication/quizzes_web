@@ -125,7 +125,7 @@ function GameConsent() {
                 onChange={(e) => setCategory(consentCategory(e.target.value).value)}>
           {CONSENT_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{say.known(c.label)}</option>)}
         </select>
-        <label htmlFor="consent-class" style={{ fontWeight: 600 }}>{say("Group")}</label>
+        <label htmlFor="consent-class" style={{ fontWeight: 600 }}>{say("Batch")}</label>
         <select id="consent-class" value={classCode} onChange={(e) => setClassCode(e.target.value)}>
           {myGroups(me).map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
         </select>

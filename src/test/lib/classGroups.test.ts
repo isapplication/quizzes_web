@@ -28,7 +28,7 @@ describe("groups by name", () => {
   });
 
   it("names up to three groups at the top of a page, then counts them", () => {
-    expect(groupsLine([maths, english8], english)).toBe("Groups: Grade 8 Maths Batch 2, Grade 8 English Evening Batch");
-    expect(groupsLine([maths, english8, maths, english8], english)).toBe("4 groups");
+    expect(groupsLine([maths, english8], english)).toBe("Batches: Grade 8 Maths Batch 2, Grade 8 English Evening Batch");
+    expect(groupsLine([maths, english8, maths, english8], english)).toBe("4 batches");
   });
 });

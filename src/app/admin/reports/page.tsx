@@ -36,7 +36,7 @@ type SchoolTab = "usage" | "results";
 function SchoolTabs({ tab, setTab }: { tab: SchoolTab; setTab: (t: SchoolTab) => void }) {
   const say = useSay();
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const tabs: { id: SchoolTab; label: string }[] = [{ id: "usage", label: "Usage and adoption" }, { id: "results", label: "Results by group" }];
+  const tabs: { id: SchoolTab; label: string }[] = [{ id: "usage", label: "Usage and adoption" }, { id: "results", label: "Results by batch" }];
   function keys(e: React.KeyboardEvent, i: number) {
     const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
     if (to === null) return;
@@ -153,8 +153,8 @@ function SchoolReports() {
             <div className="alert alert-warning" role="status">
               <TriangleAlert aria-hidden="true" />
               <span>
-                <strong>{report.classesBelow.length === 1 ? say("1 group is under {percent}%:", { percent: NEEDS_HELP_BELOW })
-                  : say("{n} groups are under {percent}%:", { n: report.classesBelow.length, percent: NEEDS_HELP_BELOW })}</strong>{" "}
+                <strong>{report.classesBelow.length === 1 ? say("1 batch is under {percent}%:", { percent: NEEDS_HELP_BELOW })
+                  : say("{n} batches are under {percent}%:", { n: report.classesBelow.length, percent: NEEDS_HELP_BELOW })}</strong>{" "}
                 {groups.filter((g) => report.classesBelow.includes(g.code)).map((g, i) => (
                   <span key={g.code}>{i > 0 && ", "}<Link href={"/teacher/reports?class=" + encodeURIComponent(g.code) + "&" + query}>{g.name}</Link></span>
                 ))}
@@ -164,18 +164,18 @@ function SchoolReports() {
 
           <section className="card stack" aria-labelledby="sc-classes-title">
             <div>
-              <h2 id="sc-classes-title">{say("Groups")}</h2>
-              <p className="muted">{say("Lowest accuracy first. Open a group to see its report.")}</p>
+              <h2 id="sc-classes-title">{say("Batches")}</h2>
+              <p className="muted">{say("Lowest accuracy first. Open a batch to see its report.")}</p>
             </div>
             {report.classes.length === 0 ? (
-              <EmptyState icon={BarChart3} title={say("No group results in these days")}>{say("Results appear when signed-in students of a group do a game or an assignment.")}</EmptyState>
+              <EmptyState icon={BarChart3} title={say("No batch results in these days")}>{say("Results appear when signed-in students of a batch do a game or an assignment.")}</EmptyState>
             ) : (
               <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="sc-classes">
                 <table className="sticky-head adm-table">
-                  <caption id="sc-classes" className="sr-only">{say("Groups by accuracy, lowest first")}</caption>
+                  <caption id="sc-classes" className="sr-only">{say("Batches by accuracy, lowest first")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">{say("Group")}</th><th scope="col">{say("Grade")}</th><th scope="col" className="num">{say("Games and assignments")}</th>
+                      <th scope="col">{say("Batch")}</th><th scope="col">{say("Grade")}</th><th scope="col" className="num">{say("Games and assignments")}</th>
                       <th scope="col" className="num">{say("Students")}</th><th scope="col" className="num">{say("Answers")}</th><th scope="col">{say("Accuracy")}</th>
                     </tr>
                   </thead>
@@ -236,7 +236,7 @@ function SchoolReports() {
                   <caption id="sc-grades" className="sr-only">{say("Use and accuracy by grade")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">{say("Grade")}</th><th scope="col" className="num">{say("Groups")}</th><th scope="col" className="num">{say("Games and assignments")}</th>
+                      <th scope="col">{say("Grade")}</th><th scope="col" className="num">{say("Batches")}</th><th scope="col" className="num">{say("Games and assignments")}</th>
                       <th scope="col" className="num">{say("Students")}</th><th scope="col">{say("Accuracy")}</th>
                     </tr>
                   </thead>

@@ -72,7 +72,7 @@ function Compare() {
           <strong>{say("Choose a quiz")}</strong>
           {groups.map((g) => (
             <button key={g.quizKey} type="button" className="btn btn-light" aria-pressed={picked?.quizKey === g.quizKey} onClick={() => void show(g)}>
-              {g.title} · {g.assignments.map((a) => a.kind === "game" ? say("{group} (live game)", { group: groupName(a) }) : groupName(a)).join(", ")}
+              {g.title} · {g.assignments.map((a) => a.kind === "game" ? say("{batch} (live game)", { batch: groupName(a) }) : groupName(a)).join(", ")}
             </button>
           ))}
         </div>

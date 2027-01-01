@@ -38,7 +38,7 @@ export function AiRunTable({ runs, onOpen, caption, school = false }: {
                 {r.topic}
                 <div className="muted adm-sub">{gradeLabel(r.grade, say)} · {r.subject}</div>
               </td>
-              <td>{r.onBehalfKind === "CLASS" ? say("Group: {group}", { group: r.onBehalfName ?? "" }) : say("The whole workspace")}</td>
+              <td>{r.onBehalfKind === "CLASS" ? say("Batch: {batch}", { batch: r.onBehalfName ?? "" }) : say("The whole workspace")}</td>
               <td>{r.kind === "SUMMARY" ? <span className="muted">{say("A summary, no questions")}</span> : <>{say("{n} of {m} passed", { n: r.passed, m: r.received })}</>}</td>
               <td><span className={runChip(r.status, r.kind)}>{say.known(runStatusText(r))}</span></td>
               <td className="num">{r.mode === "SAMPLE" ? <span className="muted">{say("Sample")}</span> : usd(r.costUsd)}</td>

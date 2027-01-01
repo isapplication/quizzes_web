@@ -113,7 +113,7 @@ export const pt: Record<Key, string> = {
   hi: "Oi, {name}",
   gradeIs: "Ano {grade}",
   classIs: "Grupo: {list}",
-  groupsAre: "Grupos: {list}",
+  classesAre: "Grupos: {list}",
   joinLive: "Entrar em um jogo ao vivo",
   signedInSaves: "Você entrou na sua conta, então os jogos em {school} salvam seus pontos aqui.",
   yourAssignments: "Suas tarefas",
