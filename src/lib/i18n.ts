@@ -24,12 +24,18 @@ export const LOCALES: { code: Locale; name: string; dir: "ltr" | "rtl" }[] = [
   { code: "ar", name: "العربية", dir: "rtl" },
 ];
 
+/** The languages a setting such as "en, fr, ar" turns on. English is always one of them; a code that is not written is left out. */
+export function servedLocales(setting: string | undefined): typeof LOCALES {
+  const wanted = (setting ?? "").toLowerCase().split(/[\s,]+/);
+  return LOCALES.filter((l) => l.code === "en" || wanted.includes(l.code));
+}
+
 /**
- * The languages people get today: English only (product owner, 2026-12-23: launch first, languages later). With one language
- * no menu shows, a saved choice of another reads as none, and the public site does not advertise languages.
- * To turn the others on, make this {@code LOCALES}.
+ * The languages people get today: English only unless NEXT_PUBLIC_ISQUIZ_LANGUAGES names more when the site is built (product
+ * owner, 2026-12-23: launch first, languages later). With one language no menu shows, a saved choice of another reads as none,
+ * and the public site does not advertise languages.
  */
-export const SERVED: typeof LOCALES = LOCALES.filter((l) => l.code === "en");
+export const SERVED = servedLocales(process.env.NEXT_PUBLIC_ISQUIZ_LANGUAGES);
 
 export const KEY = "qp:locale";
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { FEATURE_GROUPS, STATS } from "../../lib/siteFeatures";
 import { describe, expect, it } from "vitest";
-import { dirOf, LOCALES, MESSAGES, missingKeys, parseLocale, SERVED, translate } from "../../lib/i18n";
+import { dirOf, LOCALES, MESSAGES, missingKeys, parseLocale, SERVED, servedLocales, translate } from "../../lib/i18n";
 
 describe("interface languages", () => {
   it("has every message in every language", () => {
@@ -97,6 +97,12 @@ describe("interface languages", () => {
     expect(parseLocale("hi-IN")).toBeNull();
     const page = readFileSync("src/components/LanguagePicker.tsx", "utf8");
     expect(page).toContain("if (SERVED.length < 2) return null;");
+  });
+
+  it("turns on the languages the setting names, always with English, and leaves out what is not written", () => {
+    expect(servedLocales(undefined).map((l) => l.code)).toEqual(["en"]);
+    expect(servedLocales("fr, AR").map((l) => l.code)).toEqual(["en", "fr", "ar"]);
+    expect(servedLocales("hi de").map((l) => l.code)).toEqual(["en"]);
   });
 
   it("is not advertised in other languages on the public site while only English is served", () => {
