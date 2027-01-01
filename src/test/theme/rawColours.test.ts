@@ -29,6 +29,7 @@ const ALLOWED: Allowed[] = [
   { file: "src/app/public-site.css", where: /\.demo-(pick|grade-band|band-|course-card|quiz|choice)/, reason: "the demo's grade cards: a light island that stays light in every theme (looks.css)" },
   { file: "src/theme/class-escape.css", where: /^\.ce-tag$/, reason: "a team's tag: black and bold on white" },
   { file: "src/theme/cube-lines.css", where: /^\.cu-(body\.is-ring|letter)$/, reason: "a team's piece: a black letter with a white edge, readable on every team's colour" },
+  { file: "src/theme/globe-trek.css", where: /^\.gt-(sea|land|ahead|gone|stop|vehicle)|^\.gt-stops \.ce-chip/, reason: "the flat map: black lines on a light sea and land in the school's colours, and a stop still ahead, black and bold on white" },
   { file: "src/theme/houses.css", where: /^\.house-badge/, reason: "a house keeps its colour in every theme: black and bold on a light tint" },
   { file: "src/theme/map-teams.css", where: /mt-hex|^\.mt-mark/, reason: "a team's piece: black on white, readable on every team's colour" },
   { file: "src/theme/question-solid.css", where: /^\.so-/, reason: "the drawing of a 3D object, on white paper of its own" },
