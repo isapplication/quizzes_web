@@ -9,6 +9,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { Trend } from "@/components/Trend";
 import { ClassMasteryPanel } from "@/components/MasteryViews";
 import { AiReteachButton } from "@/components/AiReteachButton";
+import { ReadyForRevision } from "@/components/ReadyForRevision";
 import { ReteachButton } from "@/components/ReteachButton";
 import { ClassSummary } from "@/components/ClassSummary";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
@@ -143,6 +144,7 @@ function Reports() {
         </>}
       </form>
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
+      {me.revision && chosen && <ReadyForRevision key={chosen} classCode={chosen} />}
       {!report && !error && <LoadingState label={say("Loading the class report")} />}
       {report && o && (
         <>

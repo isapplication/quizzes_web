@@ -904,6 +904,28 @@ export const SKILL_GAMES_HELP = {
   ],
 };
 
+export const REVISION_HOW: HowTo = {
+  teacher: [
+    "On your home page, look at Ready for revision. It lists the topics, with the class and how many students need each one.",
+    "Press Look and send. See who gets it and the questions they missed most, and untick any you don't want.",
+    "Press Try it yourself to answer it the way a student will. Only you see that try.",
+    "Choose the day it is due and press Send. The line then shows how many are done, and the same questions before and after.",
+  ],
+  students: "It is ordinary homework: a few questions to answer alone. A question they miss comes back for another try.",
+  tip: "Send it soon after the game or homework it comes from, while the topic is fresh.",
+};
+
+export const REVISION_HELP = {
+  title: "Ready for revision",
+  summary: "IS Quiz finds the topics your students got wrong and prepares a short revision for just those students. You decide whether it is sent.",
+  points: [
+    "IS Quiz looks at each student's latest answer to every question of the last 14 days.",
+    "A topic is listed when a student has under half of its questions right, with at least 5 answered.",
+    "You look at the questions, take out what you don't want, and press Send.",
+    "Only those students get it, as homework. Nobody else in the class sees who did.",
+  ],
+};
+
 export const WORD_PRACTICE_HOW: HowTo = {
   teacher: [
     "On your home page, under Start something, open Word lists and make a list. Type the words with their meanings, or paste them from a sheet.",

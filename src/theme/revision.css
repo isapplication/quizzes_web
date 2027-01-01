@@ -1,0 +1,92 @@
+/* Ready for revision: the list of topics and the side panel. Colours come from the theme. */
+.rev { padding: 0; overflow: clip; container: revision / inline-size; }
+.rev-head { padding: var(--space-4) var(--space-6); }
+.rev-head :is(h2, p) { margin: 0; }
+.rev-list { list-style: none; margin: 0; padding: 0; }
+.rev-row { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: center; padding: var(--space-3) var(--space-6); border-block-start: 1px solid var(--border); }
+.rev-one-class .rev-row { grid-template-columns: minmax(0, 1fr) auto; }
+.rev-class { font-weight: 700; color: var(--heading); overflow-wrap: anywhere; }
+.rev-words { min-inline-size: 0; display: grid; }
+.rev-topic { font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }
+.rev-row .btn, .rev-more .btn, .rev-problem .btn { min-block-size: 44px; }
+.rev-state { display: grid; justify-items: end; gap: var(--space-1); font-size: var(--text-sm); color: var(--text); font-variant-numeric: tabular-nums; border-radius: var(--radius-sm); }
+.rev-state:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+.rev-state a { display: inline-flex; align-items: center; min-block-size: 28px; font-weight: 600; }
+.rev-sent { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; }
+.rev-sent svg { inline-size: 18px; block-size: 18px; flex: none; }
+.rev-sent.is-done svg { color: var(--success-ink); }
+.rev-more { padding: var(--space-2) var(--space-6); border-block-start: 1px solid var(--border); }
+.rev-foot { padding: var(--space-3) var(--space-6); border-block-start: 1px solid var(--border); background: var(--surface-sunken); font-size: var(--text-sm); }
+.rev-foot summary { cursor: pointer; font-weight: 600; min-block-size: 28px; align-content: center; }
+.rev-foot ol { display: grid; gap: var(--space-1); max-inline-size: 70ch; margin: var(--space-2) 0 0; padding-inline-start: 20px; }
+.rev-problem { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-block-start: 1px solid var(--border); }
+.rev-problem p { flex: 1 1 16rem; margin: 0; }
+.rev-wait { display: block; block-size: 14px; margin-block: 15px; border-radius: 6px; background: var(--border); }
+
+@container revision (inline-size < 40rem) {
+  .rev-head, .rev-row, .rev-more, .rev-foot, .rev-problem { padding-inline: var(--space-4); }
+  .rev-row, .rev-one-class .rev-row { grid-template-columns: minmax(0, 1fr); }
+  .rev-row > :is(.btn, .rev-state) { justify-self: start; margin-block-start: var(--space-1); }
+  .rev-class { font-size: var(--text-sm); }
+  .rev-state { justify-items: start; }
+}
+
+/* The panel from the right, with its buttons always in view. */
+dialog.rev-panel { margin: 0; margin-inline-start: auto; inline-size: min(520px, 100vw); max-inline-size: none; block-size: 100dvh; max-block-size: none; padding: 0; border: 0; background: var(--surface); color: var(--text); box-shadow: var(--shadow-3); overflow: hidden; }
+dialog.rev-panel[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+dialog.rev-panel:modal { overscroll-behavior: contain; }
+dialog.rev-panel::backdrop { background: var(--scrim); overflow: hidden; overscroll-behavior: contain; }
+.rev-panel :is(h2, h3, p) { margin: 0; }
+.rev-panel-head { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-5) var(--space-6) var(--space-4); border-block-end: 1px solid var(--border); }
+.rev-panel-head > div { flex: 1; min-inline-size: 0; }
+.rev-panel-head h2 { font-size: var(--text-xl); overflow-wrap: anywhere; }
+.rev-panel-head .btn { min-inline-size: 44px; min-block-size: 44px; margin-block-start: -6px; margin-inline-end: -10px; }
+.rev-panel-body { display: grid; gap: var(--space-6); align-content: start; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5) var(--space-6); }
+.rev-panel-body h3 { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-block-end: var(--space-2); font-size: var(--text-base); }
+.rev-panel-body h3 span { font-weight: 500; font-size: var(--text-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.rev-panel-body .alert { display: grid; gap: var(--space-3); justify-items: start; }
+.rev-who { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 2px var(--space-6); font-size: var(--text-sm); }
+.rev-who li { display: flex; justify-content: space-between; gap: var(--space-3); padding-block: 6px; border-block-end: 1px solid var(--border); }
+.rev-who bdi { min-inline-size: 0; overflow-wrap: anywhere; }
+.rev-who span { color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rev-questions { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.rev-q { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--space-1); align-items: start; border: 1px solid var(--border); border-radius: var(--radius); }
+.rev-q-tick { display: grid; place-items: center; inline-size: 44px; block-size: 44px; cursor: pointer; }
+.rev-q-tick input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--pc); }
+.rev-q-words { padding-inline-end: var(--space-3); }
+.rev-q-words summary { cursor: pointer; list-style: none; border-radius: var(--radius-sm); }
+.rev-q-words summary::-webkit-details-marker { display: none; }
+.rev-q-words summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.rev-q-line { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-block-size: 44px; padding-block: 10px; }
+.rev-q-text { min-inline-size: 0; overflow-wrap: anywhere; }
+.rev-q-line .chip { flex: none; white-space: nowrap; background: var(--sc-soft); color: var(--text); font-weight: 700; }
+.rev-q.is-out .rev-q-text { color: var(--text-muted); text-decoration: line-through; }
+.rev-q-words p { padding-block-end: var(--space-3); font-size: var(--text-sm); }
+.rev-q-words ul { list-style: none; margin: 0; padding: 0 0 var(--space-3); display: grid; gap: var(--space-1); font-size: var(--text-sm); }
+.rev-q-words li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 6px 10px; border-radius: 6px; background: var(--surface-sunken); font-variant-numeric: tabular-nums; }
+.rev-q-words li > span:first-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.rev-q-words li svg { inline-size: 16px; block-size: 16px; margin-inline-end: 6px; vertical-align: -3px; }
+.rev-q-words li.is-right { background: var(--success-soft); color: var(--success-ink); font-weight: 600; }
+.rev-due { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.rev-due .btn[aria-pressed="true"] { background: var(--pc-soft); border-color: var(--pc-ink); }
+.rev-due :is(.btn, input) { min-block-size: 44px; }
+.rev-due input { inline-size: auto; }
+.rev-panel-foot { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-6); padding-block-end: max(var(--space-4), env(safe-area-inset-bottom)); border-block-start: 1px solid var(--border); }
+.rev-panel-actions { display: flex; gap: var(--space-2); }
+.rev-panel-actions .btn { min-block-size: 44px; }
+.rev-panel-actions .btn-primary { flex: 1; min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }
+.rev-panel-actions .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }
+@media (max-width: 480px) { .rev-panel-head, .rev-panel-body, .rev-panel-foot { padding-inline: var(--space-4); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rev-wait { animation: rev-wait 1.4s ease-in-out infinite alternate; }
+  /* On a page that reads from right to left it slides in from the left, where it stands. */
+  dialog.rev-panel { translate: 100% 0; transition: translate, display, overlay; transition-duration: 0.22s; transition-timing-function: var(--ease-out); transition-behavior: allow-discrete; }
+  dialog.rev-panel:dir(rtl) { translate: -100% 0; }
+  dialog.rev-panel[open] { translate: 0 0; }
+  @starting-style {
+    dialog.rev-panel[open] { translate: 100% 0; }
+    dialog.rev-panel[open]:dir(rtl) { translate: -100% 0; }
+  }
+}
+@keyframes rev-wait { to { opacity: 0.45; } }

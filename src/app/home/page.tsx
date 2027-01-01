@@ -38,6 +38,7 @@ import { MyAnswerReview } from "@/components/MyAnswerReview";
 import { CoursePicker } from "@/components/CoursePicker";
 import { asksGrades } from "@/lib/courses";
 import { StarterShelf } from "@/components/StarterShelf";
+import { ReadyForRevision } from "@/components/ReadyForRevision";
 import { TemplateSelector } from "@/components/TemplateSelector";
 import { normalizePin } from "@/lib/pin";
 import { LanguagePicker } from "@/components/LanguagePicker";
@@ -135,6 +136,7 @@ function TeacherHome() {
         <QuickAction href="/teacher/ideas" icon={Lightbulb} title={say("Get ideas")} text={say("Ready questions and lesson ideas, with no AI.")} />
         {me.wordLists && <QuickAction href="/teacher/words" icon={Languages} title={say("Word lists")} text={say("Words of a new language, practised until they stay.")} />}
       </section>
+      {me.revision && <ReadyForRevision />}
       {showTemplates && (
         <TemplateSelector grade={me.grade ?? (grades[0] ?? 5)} onClose={() => setShowTemplates(false)}
                           onLaunched={(quizId) => router.push("/teacher/quiz/" + quizId + "/edit")} />
@@ -162,7 +164,7 @@ function TeacherHome() {
       </div>
       {tab === "quizzes" && (
         <>
-          <WeakQuestionsWidget />
+          {!me.revision && <WeakQuestionsWidget />}
           {me.quizFolders ? <ArrangedQuizzes whenNone={<NoQuizzesYet />} /> : <><MyQuizzes /><SharedByColleagues /></>}
         </>
       )}

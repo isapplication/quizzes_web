@@ -18,7 +18,7 @@ import { allowedGames, gameTitle, isPuzzle, type PuzzleGame } from "@/lib/arcade
 import type { AssignmentSummary } from "@/lib/assignments";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes }
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, REVISION_HELP, REVISION_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes }
   from "@/lib/howToPlay";
 import { PictureField } from "@/components/PictureField";
 import type { MediaRef } from "@/lib/media";
@@ -434,6 +434,16 @@ function WaysToPlay() {
             <div><Link className="btn btn-secondary" href="/teacher/quiz/new?kind=story">{say("Write a story")}</Link></div>
           </section>
         </>
+      )}
+
+      {me.revision && (
+        <section className="card stack con-stack-sm" aria-labelledby="way-revision">
+          <h3 id="way-revision" style={{ margin: 0 }}>{say.known(REVISION_HELP.title)}</h3>
+          <p style={{ margin: 0 }}>{say.known(REVISION_HELP.summary)}</p>
+          <ul style={{ margin: 0 }}>{REVISION_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+          <HowToPlay game={REVISION_HELP.title} how={REVISION_HOW} />
+          <div><Link className="btn btn-secondary" href="/home">{say("Open your home page")}</Link></div>
+        </section>
       )}
 
       {me.courseBuilder && (
