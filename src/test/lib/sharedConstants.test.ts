@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  BEAT_MS, COMFORTABLE_DECK, DECK_SHARE, DEFAULT_LEGS, ESCAPE_AWARDS, ESCAPE_MINUTES, LEG_CHOICES, MAX_ADDS, MAX_ROUTE, MIN_DECK, MIN_ROUTE, PUSH_ANSWERS, RIGHT_SHARE,
+  BEAT_MS, COMFORTABLE_DECK, DECK_SHARE, DEFAULT_LEGS, ESCAPE_AWARDS, ESCAPE_MINUTES, GLOBE_PAYOFF, LEG_CHOICES, MAX_ADDS, MAX_ROUTE, MIN_DECK, MIN_ROUTE, PUSH_ANSWERS, RIGHT_SHARE,
   questionsNeeded, ROUTE_SHARE, SECONDS_PER_ANSWER,
 } from "../../lib/classEscape";
 import { CUBE_MINUTES, CUBE_PAYOFF, CUBE_TEAM_COUNTS, DEFAULT_CUBE_TEAMS, HINTS_UP_TO_GRADE, LARGE_CUBE, SMALL_CUBE, SMALL_CUBE_UP_TO } from "../../lib/cubeLines";
 import { DEFAULT_TOWER_TEAMS, LARGE_FLOOR, SMALL_FLOOR, SMALL_FLOOR_UP_TO, TOWER_HINTS_UP_TO_GRADE, TOWER_KINDS, TOWER_MINUTES, TOWER_PAYOFF, TOWER_TEAM_COUNTS } from "../../lib/towerTeams";
-import { CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HOW, HOW_TO_PLAY, MAP_TEAMS_HOW, PICTURE_REVEAL_HOW, TOWER_TEAMS_HOW } from "../../lib/howToPlay";
+import { GLOBE_MINUTES, MAX_STEPS, TREK_SHARE, TREK_STOPS, trekQuestions, trekSteps } from "../../lib/globeSetup";
+import { TREKS } from "../../lib/globeTrek";
+import { CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HOW, GLOBE_TREK_HOW, HOW_TO_PLAY, MAP_TEAMS_HOW, PICTURE_REVEAL_HOW, TOWER_TEAMS_HOW } from "../../lib/howToPlay";
 import { boardEstimate, CELLS_PER_PLAYER, DEFAULT_MAP_TEAMS, MAP_MINUTES, MAP_PAYOFF, MAP_SIZES, MAP_TEAM_COUNTS, MAX_CELLS, MIN_CELLS } from "../../lib/mapTeams";
 import { COUNTDOWN_MS, DRAWN, parseRaceHost, RUN_MS, SETTLE_MS } from "../../lib/raceFinish";
 import {
@@ -35,6 +37,7 @@ import { ADJUST, DEFAULT_TILES, POINTS, TILE_SIZES } from "../../lib/tileBoard";
  *     earns nor what a cell costs: the game server sends both, and the web never repeats them.
  *   quiz-platform/libs/scoring/src/main/java/com/quiz/scoring/CubeBoard.java
  *   quiz-platform/libs/scoring/src/main/java/com/quiz/scoring/Tower.java
+ *   quiz-platform/libs/scoring/src/main/java/com/quiz/scoring/Globe.java
  *     MIN_TEAMS, MAX_TEAMS, DEFAULT_TEAMS, LENGTHS, SMALL, LARGE, SMALL_UP_TO, HINTS_UP_TO_GRADE. Not what a bead costs.
  */
 
@@ -160,6 +163,23 @@ describe("the Cube Lines numbers (CubeBoard.java)", () => {
   });
 });
 
+describe("the Globe Trek numbers (Globe.java)", () => {
+  it("offers Globe.LENGTHS and every Globe.Route with its stops, and knows the payoff by the server's name", () => {
+    expect([...GLOBE_MINUTES]).toEqual([5, 10]);
+    expect(TREK_STOPS).toEqual({ OCEAN: 5, RIVERS: 6, SILK_ROAD: 5 });
+    expect(Object.fromEntries(TREKS.map((t) => [t.code, t.stops.length]))).toEqual(TREK_STOPS);
+    expect(GLOBE_PAYOFF).toBe("GLOBE");
+    expect(GLOBE_TREK_HOW.teacher[0]).toContain(GLOBE_MINUTES.join(" or ") + " minutes");
+    expect(GLOBE_TREK_HOW.teacher[0]).toContain("needs 9 or 10 questions");
+    expect([trekQuestions("OCEAN"), trekQuestions("RIVERS"), trekQuestions("SILK_ROAD")]).toEqual([9, 10, 9]);
+  });
+
+  it("guesses the steps with Globe.ROUTE_SHARE and Globe.MAX_ROUTE, as GlobeTest lays them", () => {
+    expect([TREK_SHARE, MAX_STEPS]).toEqual([0.6, 1_200]);
+    expect([trekSteps(25, 300, 30, 5), trekSteps(1, 600, 4, 5), trekSteps(500, 600, 100, 6)]).toEqual([158, 5, 1_200]);
+  });
+});
+
 describe("the Tower teams numbers (Tower.java)", () => {
   it("plays MIN_TEAMS to MAX_TEAMS teams, DEFAULT_TEAMS to begin with, for one of LENGTHS, on SMALL or LARGE floors of KINDS kinds", () => {
     expect([...TOWER_TEAM_COUNTS]).toEqual([2, 3, 4]);
@@ -190,6 +210,7 @@ describe("where the shared numbers are written down", () => {
         "MapBoard.CELLS_PER_PLAYER", "MapBoard.MIN_CELLS", "MapBoard.MAX_CELLS", "MapBoard.Size"]],
       ["cubeLines.ts", readFileSync("src/lib/cubeLines.ts", "utf8"), ["Payoff.CUBE", "CubeBoard.MIN_TEAMS", "CubeBoard.MAX_TEAMS", "CubeBoard.DEFAULT_TEAMS", "CubeBoard.LENGTHS",
         "CubeBoard.SMALL", "CubeBoard.LARGE", "CubeBoard.SMALL_UP_TO", "CubeBoard.HINTS_UP_TO_GRADE"]],
+      ["globeSetup.ts", readFileSync("src/lib/globeSetup.ts", "utf8"), ["Globe.Route", "Globe.LENGTHS", "Globe.ROUTE_SHARE", "Globe.MAX_ROUTE", "Globe.questionsNeeded", "Globe.steps"]],
       ["towerTeams.ts", readFileSync("src/lib/towerTeams.ts", "utf8"), ["Payoff.TOWER", "Tower.MIN_TEAMS", "Tower.MAX_TEAMS", "Tower.DEFAULT_TEAMS", "Tower.LENGTHS",
         "Tower.SMALL", "Tower.LARGE", "Tower.SMALL_UP_TO", "Tower.KINDS", "Tower.HINTS_UP_TO_GRADE"]],
       ["soloPuzzle.ts", readFileSync("src/lib/soloPuzzle.ts", "utf8"), ["SoloPuzzle.FEWEST_QUESTIONS"]],

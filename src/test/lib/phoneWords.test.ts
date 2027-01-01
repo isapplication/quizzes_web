@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { TREKS } from "@/lib/globeTrek";
 import { sayIn } from "@/lib/say";
 import { SKILL_GAMES } from "@/lib/skillGames/games";
 import { words as STUDENT } from "@/lib/words/fr";
@@ -17,6 +18,7 @@ const PHONE: Record<string, string[] | null> = {
   "components/live/ClassEscape.tsx": ["EscapeRoute", "EscapeStep", "EscapePush", "EscapeStop", "EscapeBeatBar", "EscapeThrough", "EscapeFinal"],
   "components/live/MapTeams.tsx": ["MapPicture", "Mark", "Garden", "MapPhoneBar", "MapFinal"],
   "components/live/Stage3D.tsx": null,
+  "components/live/GlobeTrekPhone.tsx": null,
   "components/live/CubeLines.tsx": ["FlatCube", "Pegs", "DropPanel", "CubePhoneBar", "CubeFinal"],
   "components/live/Solid.tsx": null,
   "components/live/PiecePhoneBar.tsx": null,
@@ -30,6 +32,7 @@ const PHONE: Record<string, string[] | null> = {
   "lib/ownPace.ts": ["reachedText", "resultLine"],
   "lib/pictureReveal.ts": ["pieceLabel", "paintedText", "tookPart", "awardText", "awardFigures", "paintNoteText", "costText", "earnText", "needsText", "needsLabel", "gainedText", "piecesText", "outcomeText"],
   "lib/classEscape.ts": ["answerWords", "oasisText", "stepText", "beatOutcome", "mineText", "outcomeText", "myAwardText", "myPartLines"],
+  "lib/globeTrek.ts": ["trekStepText", "stopText", "stopOutcome", "trekOutcome", "myTrekLines"],
   "lib/mapTeams.ts": ["cellLabel", "heldLabel", "gainedText", "nowHas", "plantText", "gardenText", "closedText", "nudgeText", "myTeamText", "myPartLines"],
   "lib/cubeLines.ts": ["cubeText", "newCubeText", "pegLabel", "whatNowText", "droppedText", "broughtText", "cubeClosedText", "myTeamText", "myPartLines"],
   "lib/solids.ts": ["solidTitle", "whereText", "solidWords", "pieceWord", "drawingWords"],
@@ -74,6 +77,10 @@ describe("what a student's phone says", () => {
   it("knows the name and the steps of every skill game", () => {
     const said = Object.values(SKILL_GAMES).flatMap((game) => [game.title, game.practises, ...game.steps]);
     expect(said.filter((text) => !Object.hasOwn(STUDENT, text))).toEqual([]);
+  });
+
+  it("knows every place a Globe Trek goes to", () => {
+    expect(TREKS.flatMap((trek) => [trek.start, ...trek.stops]).map((place) => place.name).filter((name) => !Object.hasOwn(STUDENT, name))).toEqual([]);
   });
 
   it("knows what the server says about a work it can't check", () => {

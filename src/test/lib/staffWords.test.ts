@@ -7,6 +7,7 @@ import { ASSIGNMENT_GAMES, GAME_WORDS } from "@/lib/arcade";
 import { CONFIDENCE_PRESET } from "@/lib/confidencePreset";
 import { CONSENT_CATEGORIES, gamesList } from "@/lib/consentGames";
 import * as howTo from "@/lib/howToPlay";
+import { TREKS } from "@/lib/globeTrek";
 import { PRESENTATION_PRESET } from "@/lib/presentationPreset";
 import { QTYPE_HELP } from "@/lib/questionHelp";
 import { QTYPE_HINT, QTYPE_LABEL } from "@/lib/questionTypes";
@@ -50,11 +51,11 @@ describe("the words only staff read", () => {
   });
 
   it("knows every way to play, question help, consent game and question type", () => {
-    const { arcadeHowTo, arcadeScenes, CHOICE_HELP, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes, demoScenes, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, QUIZ_THEME_HELP, QUIZ_THEME_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW, REVISION_HELP, REVISION_HOW, PAPER_SHEETS_HELP, PAPER_SHEETS_HOW } = howTo;
+    const { arcadeHowTo, arcadeScenes, CHOICE_HELP, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes, GLOBE_TREK_HELP, GLOBE_TREK_HOW, globeTrekScenes, demoScenes, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, QUIZ_THEME_HELP, QUIZ_THEME_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW, REVISION_HELP, REVISION_HOW, PAPER_SHEETS_HELP, PAPER_SHEETS_HOW } = howTo;
     const tables = [HOW_TO_PLAY, QTYPE_HELP, QTYPE_HINT, QTYPE_LABEL, GAME_MODES, CONSENT_CATEGORIES, GAME_WORDS, FEATURE_HELP, CHOICE_HELP, SOURCES, FORMAT_WORDS, LEVELS,
       CONFIDENCE_PRESET, PRESENTATION_PRESET, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes(),
       CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes(), QUIZ_THEME_HELP, QUIZ_THEME_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW, REVISION_HELP, REVISION_HOW, PAPER_SHEETS_HELP, PAPER_SHEETS_HOW,
-      MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes(), CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes(), TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes(), COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW,
+      MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes(), CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes(), TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes(), GLOBE_TREK_HELP, GLOBE_TREK_HOW, globeTrekScenes(), TREKS.map(({ code: _, ...trek }) => trek), COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW,
       CONSENT_CATEGORIES.map(gamesList), GAME_MODES.map((m) => demoScenes(m.value)),
       ASSIGNMENT_GAMES.flatMap((g) => [arcadeHowTo(g, 3), arcadeScenes(g, 3)])];
     const zh = sayIn("zh");
@@ -79,7 +80,7 @@ describe("the words only staff read", () => {
     expect([...new Set(missing)]).toEqual([]);
   });
 
-  it.each(["lib/hunt", "components/crew", "lib/take", "lib/combat", "lib/build", "lib/howSure", "lib/raceFinish", "lib/tileBoard", "lib/ownPace", "lib/pictureReveal", "lib/classEscape", "lib/mapTeams", "lib/cubeLines", "lib/towerTeams"])("knows every sentence %s puts on the classroom screen", (game) => {
+  it.each(["lib/hunt", "components/crew", "lib/take", "lib/combat", "lib/build", "lib/howSure", "lib/raceFinish", "lib/tileBoard", "lib/ownPace", "lib/pictureReveal", "lib/classEscape", "lib/mapTeams", "lib/cubeLines", "lib/towerTeams", "lib/globeTrek"])("knows every sentence %s puts on the classroom screen", (game) => {
     const zh = sayIn("zh");
     // The game's own test lists what it says. Left out: names, the test's own label, and what the server words itself.
     // Also left out: a sentence with fewer than six letters of its own ("{team} win!", "A tie: {teams}!"). say.tsx's

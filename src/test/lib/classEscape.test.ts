@@ -473,9 +473,10 @@ describe("how to play, and where it is wired", () => {
     };
     has("src/components/HostGame.tsx", ["...escapeRequest(escape, ownPace)", "escapeProblem(escape, playable, roundMinutes, say)", "setReveal({ ...reveal, on: false })", "setEscape({ ...escape, on: false })"]);
     has("src/components/live/HostScreen.tsx", ["hostEscapeAfter(e, m", 'send("addMinute")', 'send("showPoints")', 'case "escapePoints":', "<EscapeEnd"]);
-    has("src/components/PlayerGame.tsx", ["escapeAfter(escapeNow.current, m", 'type: "beatAnswer", index: escape.beat.index', 'case "escapeResume":', "<EscapeFinal",
+    has("src/components/PlayerGame.tsx", ["escapeAfter(escapeNow.current, m", 'type: "beatAnswer", index: escape.beat.index', 'case "escapeResume":', "<JourneyFinal",
       // The teacher may press End now between two questions: the one waiting must not open over the ending.
       "setOwn((o) => (o?.pending ? { ...o, pending: null } : o));"]);
+    has("src/components/live/JourneyPhone.tsx", ["<EscapeStep", "<EscapePush", "<EscapeStop", "<EscapeBeatBar", "<EscapeThrough", "<EscapeFinal"]);
     has("src/app/teacher/games/[gameId]/page.tsx", ["<EscapeReportView report={escapeReport}"]);
     has("src/app/teacher/how-to-play/page.tsx", ["tryEscape(escapeLegs)", "CLASS_ESCAPE_HELP.points", "how={CLASS_ESCAPE_HOW} scenes={classEscapeScenes()}"]);
   });

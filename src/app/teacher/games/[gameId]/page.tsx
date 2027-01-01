@@ -26,6 +26,7 @@ import { EscapeReportView } from "@/components/live/ClassEscape";
 import { CubeReportView } from "@/components/live/CubeLines";
 import { TowerReportView } from "@/components/live/TowerTeams";
 import { MapReportView } from "@/components/live/MapTeams";
+import { TrekReport } from "@/components/live/GlobeTrekLazy";
 import { parseEscapeReport } from "@/lib/classEscape";
 import { parseCubeReport } from "@/lib/cubeLines";
 import { parseTowerReport } from "@/lib/towerTeams";
@@ -116,6 +117,7 @@ function GameReport() {
   const cubeReport = report.mode === "OWN_PACE" ? parseCubeReport(report.round) : null;
   const towerReport = report.mode === "OWN_PACE" ? parseTowerReport(report.round) : null;
   const escapeReport = report.mode === "OWN_PACE" ? parseEscapeReport(report.round) : null;
+  const trekReport = report.mode === "OWN_PACE" ? parseEscapeReport(report.round, "globe") : null;
   const details = report.details ?? { grades: [], courses: [], keys: [] };
   const hasDetails = details.grades.length > 0 || details.courses.length > 0 || details.keys.length > 0;
 
@@ -185,6 +187,7 @@ function GameReport() {
           {cubeReport && <CubeReportView report={cubeReport} />}
           {towerReport && <TowerReportView report={towerReport} />}
           {escapeReport && <EscapeReportView report={escapeReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
+          {trekReport && <TrekReport report={trekReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
           {ownReport && <OwnPaceReport report={ownReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
           {climbReport && <HowSureReport report={climbReport} questions={report.questions.map((q) => ({ number: q.number, text: q.text }))} />}
           {report.mode === "UNPLUGGED" && report.players[0] && (

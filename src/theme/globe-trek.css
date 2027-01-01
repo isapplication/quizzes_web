@@ -1,0 +1,45 @@
+/*
+ * Globe Trek on the class screen (components/live/GlobeTrek.tsx): the globe or the flat map with the place beside it, and
+ * the stops under it. Everything both journeys share is in class-escape.css. The sea and the land mix the theme's own
+ * colours; a stop that is behind the class has a tick, not only another colour.
+ */
+.gt-stage { display: grid; gap: 14px; width: 100%; align-items: center; grid-template-columns: minmax(0, 1fr); --s3-min: clamp(260px, 52vh, 640px); }
+@container (min-width: 900px) {
+  .gt-stage { grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem); }
+}
+.gt .s3-host { border-radius: 16px; overflow: clip; }
+/* While the class answers, the question has the whole screen; a picture that is not shown does not draw either. */
+.gt.is-asking :is(.gt-stage, .gt-stops) { display: none; }
+
+.gt-map { display: block; width: 100%; height: auto; max-height: 640px; border-radius: 16px; border: 1px solid color-mix(in oklab, var(--text) 30%, transparent); }
+.gt-sea { fill: color-mix(in oklab, var(--j-act, var(--pc)) 22%, white); }
+.gt-land { fill: color-mix(in oklab, var(--success) 38%, white); stroke: color-mix(in oklab, var(--success) 60%, black); stroke-width: 0.4; stroke-linejoin: round; }
+.gt-ahead { fill: none; stroke: black; stroke-width: 0.8; stroke-dasharray: 2 2; }
+.gt-gone { fill: none; stroke: black; stroke-width: 1.8; stroke-linecap: round; }
+.gt-stop circle { fill: white; stroke: black; stroke-width: 0.7; }
+.gt-stop.is-visited circle { fill: color-mix(in oklab, var(--j-act, var(--a1, var(--pc))) 40%, white); stroke-width: 1.2; }
+.gt-stop text { font-size: 6px; font-weight: 800; fill: black; }
+.gt-vehicle { fill: black; stroke: white; stroke-width: 0.8; paint-order: stroke; }
+
+.gt-place { display: grid; gap: 8px; padding: 18px 20px; align-content: start; overflow-wrap: anywhere; }
+.gt-place :is(h2, p) { margin: 0; }
+.gt-place h2 { font-size: clamp(1.4rem, 2.6cqi, 2.6rem); line-height: 1.15; text-wrap: balance; }
+.gt-place p { font-size: clamp(1rem, 1.5cqi, 1.5rem); }
+.gt-place .gt-where { font-weight: 800; }
+.gt-stops { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gt-stops .ce-chip:not(.is-visited) { background: white; border-style: dashed; }
+
+.gt-preview { display: grid; gap: 12px; container-type: inline-size; }
+.gt-preview .ce-legs .check { min-height: 44px; }
+.gt-preview > p { margin: 0; }
+/* Outside a game there is no game look for the card to take its paper from. */
+.gt-preview .gt-place { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: none; }
+.gt-report-map { max-width: 720px; }
+.ce-report .gt-stops { justify-content: start; }
+
+@media (forced-colors: active) {
+  .gt-sea { fill: Canvas; }
+  .gt-land { fill: Canvas; stroke: CanvasText; }
+  :is(.gt-ahead, .gt-gone) { stroke: CanvasText; }
+  .gt-stop text { fill: black; }
+}

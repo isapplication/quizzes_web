@@ -258,6 +258,7 @@ export function howToPlayGame(mode: string, confidence: boolean, payoff?: string
   if (mode === "OWN_PACE" && payoff === "MAP") return MAP_TEAMS_HOW;
   if (mode === "OWN_PACE" && payoff === "CUBE") return CUBE_LINES_HOW;
   if (mode === "OWN_PACE" && payoff === "TOWER") return TOWER_TEAMS_HOW;
+  if (mode === "OWN_PACE" && payoff === "GLOBE") return GLOBE_TREK_HOW;
   if (confidence && mode === "CLASSIC") return HOW_TO_PLAY.CONFIDENCE;
   return mode in HOW_TO_PLAY ? HOW_TO_PLAY[mode as ModeChoice] : HOW_TO_PLAY.CLASSIC;
 }
@@ -538,6 +539,7 @@ export function demoScenesOfGame(mode: string, confidence: boolean, payoff?: str
   if (mode === "OWN_PACE" && payoff === "MAP") return mapTeamsScenes();
   if (mode === "OWN_PACE" && payoff === "CUBE") return cubeLinesScenes();
   if (mode === "OWN_PACE" && payoff === "TOWER") return towerTeamsScenes();
+  if (mode === "OWN_PACE" && payoff === "GLOBE") return globeTrekScenes();
   if (confidence && mode === "CLASSIC") return demoScenes("CONFIDENCE");
   return demoScenes(mode in HOW_TO_PLAY ? (mode as ModeChoice) : "CLASSIC");
 }
@@ -835,6 +837,53 @@ export function towerTeamsScenes(): Scene[] {
       student: "Opens the tower, chooses a place and a kind of block, and presses Place the block. Then back to the questions." },
     end: { teacher: "Your screen raises the towers floor by floor, then names the winning team. The report shows every tower, and the blocks each student earned, placed and had left over.",
       student: "Sees how their team did and the matching floors they finished themselves. There are no places for students." },
+  };
+  return demoScenes("OWN_PACE").map((s) => ({ ...s, ...changes[s.kind] }));
+}
+
+/**
+ * Globe Trek (interactive-3d-games-plan.md, 6.3): the payoff where the whole class makes one journey round the Earth, with
+ * its own note and demo.
+ */
+export const GLOBE_TREK_HOW: HowTo = {
+  teacher: [
+    "On the Own-pace round, switch on Make it a Globe Trek. Choose one of the three routes and 5 or 10 minutes. A route needs 9 or 10 questions with a right answer.",
+    JOIN + " Keep that screen where everyone can see it: the globe is on it.",
+    "Press Start. Students answer at their own speed, and every right answer moves the class one step along the route. At a stop say “look up”: the round pauses and one question opens for everyone, for 30 seconds, or less once everyone has answered.",
+    "At each stop, read out the place and the sentence about it. Press +1 minute, twice at most, if the class is close to the last stop.",
+  ],
+  students: "Answer your own questions at your own speed. Every right answer, from anyone in the class, takes everyone one step further along the route. At each stop the whole "
+    + "class answers the same question: if half of the answers are right the journey goes on, and a second try always opens the way. A wrong answer never costs the class anything.",
+  tip: "Look at the route on this page first. Before you start, ask the class which continents and oceans they expect to cross, and afterwards find the stops on a map.",
+};
+
+export const GLOBE_TREK_HELP = {
+  title: "Globe Trek",
+  summary: "An Own-pace round where the whole class travels between real places on a globe. Every right answer is a step for everyone, and at each stop the class answers one question together.",
+  points: [
+    "There are three routes: across the oceans, rivers and mountains, and the Silk Road. Each has 5 or 6 stops, and the class screen tells one thing about every place.",
+    "The route is as long as this class can travel: it is laid out for the students who are there when you press Start, and it never changes after that.",
+    "No dead ends. If a shared question goes badly the class gets a second try, and that one always opens the way. If everyone has finished their questions, the wind carries the class to the next stop.",
+    "The clock stands still while the class answers a shared question, and every student's own question is kept for them.",
+    "There are no teams, places, awards or names on the class screen, and nobody can lose. The ending says how far the class travelled.",
+    "The journey is also written in words, and Flat view shows a map instead of the globe, so it does not depend on seeing the picture or the movement.",
+    "The globe shows land, sea and mountains and draws no borders between countries.",
+    "Your report shows each shared question and what to teach again. A step is never a mark and never reaches the gradebook.",
+    "Nothing is bought, bet, random or lost, so it needs no consent.",
+  ],
+};
+
+/** The four moments of an Own-pace round with a Globe Trek: the round's own, with the journey in each. */
+export function globeTrekScenes(): Scene[] {
+  const changes: Partial<Record<SceneKind, Partial<Scene>>> = {
+    join: { teacher: "Your screen shows the Game PIN and who has joined. The route is laid out for this class when you press Start.",
+      student: "Types the Game PIN and a name, and waits for the 3-2-1." },
+    question: { title: "The journey begins", teacher: "Your screen shows the globe with the class on its route, the next stop and the clock. You see counts, never names or questions.",
+      student: "Answers their own questions. One line says how far the class is and which stop comes next." },
+    result: { title: "The class reaches a stop", teacher: "The clock stops. The shared question fills your screen for 30 seconds, or less once everyone has answered. Then your screen tells something about the place, and the journey goes on.",
+      student: "Sees “Look up!”, then the same question on their own device. Afterwards their own question is back." },
+    end: { teacher: "Your screen shows how far the class travelled and every stop on the way. The report says what to teach again.",
+      student: "Sees how far the class travelled and their own part in it: questions and steps. There are no places." },
   };
   return demoScenes("OWN_PACE").map((s) => ({ ...s, ...changes[s.kind] }));
 }
