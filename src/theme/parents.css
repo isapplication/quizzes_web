@@ -1,0 +1,21 @@
+/* A parent's page, and the school admin's list of a student's parents. Colours come from the theme. */
+.parent-children { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.parent-children .btn { min-block-size: 44px; max-inline-size: 100%; overflow-wrap: anywhere; }
+.parent-children .btn[aria-pressed="true"] { background: var(--pc-soft); border-color: var(--pc-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.parent-period { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.parent-period select { inline-size: auto; min-block-size: 44px; }
+.parent-summary h2 { margin-block-start: 0; }
+.parent-summary dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-4); margin: 0 0 var(--space-3); }
+.parent-summary dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.parent-summary dt { color: var(--text-muted); font-size: var(--text-sm); }
+.parent-summary dd { margin: 0; font-size: 28px; font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; }
+.parent-session { flex: 1 1 14rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.parent-more { min-block-size: 44px; justify-self: start; }
+
+.parent-links { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.parent-links li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); }
+.parent-links li > div:first-child { flex: 1 1 12rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.parent-links .chip { color: var(--tag-ink, #000); font-weight: 700; }
+.parent-link-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.parent-link-actions .btn { min-block-size: 44px; }
+.parent-setting .check { min-block-size: 44px; align-items: center; }
