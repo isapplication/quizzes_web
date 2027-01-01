@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity, CalendarDays, ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Library, Lightbulb, ListChecks, Lock, Mail, Menu,
+  Activity, CalendarDays, ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Flag, Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Library, Lightbulb, ListChecks, Lock, Mail, Menu,
   FileSpreadsheet, FileText, MessageCircleQuestion, Palette, Pencil, Play, Plug, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Target, Users, UsersRound, X,
   type LucideIcon,
 } from "lucide-react";
@@ -118,6 +118,7 @@ function navGroups(me: Me): { label: string; items: NavItem[] }[] {
     { href: "/teacher/student-questions", label: "Student questions", icon: MessageCircleQuestion },
     { href: "/teacher/pictures", label: "Pictures", icon: ImageIcon },
     ...(me.staffGroups ? [{ href: "/teacher/groups", label: "Staff groups", icon: UsersRound }] : []),
+    ...(me.school.houses ? [{ href: "/houses", label: "House standings", icon: Flag }] : []),
     { href: "/teacher/how-to-play", label: "Ways to play", icon: Gamepad2 },
     { href: "/teacher/game-consent", label: "Consent games", icon: Target },
   ];
@@ -132,6 +133,7 @@ function navGroups(me: Me): { label: string; items: NavItem[] }[] {
       { href: "/admin/reports", label: "School reports", icon: ChartLine },
       { href: "/admin/standards", label: "Standards", icon: ListChecks },
       { href: "/admin/challenges", label: "Monthly challenges", icon: CalendarDays },
+      ...(school ? [{ href: "/admin/houses", label: "Houses", icon: Flag }] : []),
       { href: "/admin/arcade-games", label: "Arcade games", icon: Gamepad2 },
       { href: "/admin/consent-games", label: "Consent games", icon: Target },
       { href: "/admin/live-games", label: "Live games", icon: Activity },

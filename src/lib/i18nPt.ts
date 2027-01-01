@@ -139,6 +139,7 @@ export const pt: Record<Key, string> = {
   yourAccuracy: "Sua precisão",
   monthChallenge: "Desafio {name}",
   classLeague: "Liga da turma",
+  myHouse: "Minha casa",
   classWorld: "Mundo da turma",
   classWorlds: "Mundos das turmas",
   learnPath: "Minha trilha de estudo",

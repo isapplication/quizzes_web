@@ -29,6 +29,7 @@ import { ChoicesCard } from "@/components/ChoicesCard";
 import { ProfileShelf } from "@/components/ProfileShelf";
 import { ClassLeagueCard } from "@/components/ClassLeagueCard";
 import { ClassWorldCard } from "@/components/ClassWorldCard";
+import { MyHouseCard } from "@/components/houses/MyHouseCard";
 import { MyChallenge } from "@/components/MyChallenge";
 import { MyGoals } from "@/components/MyGoals";
 import { SoloArcade } from "@/components/SoloArcade";
@@ -825,6 +826,7 @@ function StudentHome() {
       <MyProgress t={t} />
       <MyChallenge heading={(name) => t("monthChallenge", { name })} />
       <ClassLeagueCard heading={t("classLeague")} />
+      {me.school.houses && <MyHouseCard heading={t("myHouse")} />}
       <ClassWorldCard singular={t("classWorld")} plural={t("classWorlds")} />
       <LearnPath heading={t("learnPath")} />
       <MyGoals heading={t("myGoals")} />
