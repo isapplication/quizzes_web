@@ -81,6 +81,8 @@ export interface Me {
   skillGames?: boolean;
   /** The same for Tower teams. */
   towerTeams?: boolean;
+  /** The same for Globe Trek. */
+  globeTrek?: boolean;
   /** This teacher may write stories; false also on an older server. */
   stories?: boolean;
   /** This teacher makes courses in the course builder instead of the older form. */

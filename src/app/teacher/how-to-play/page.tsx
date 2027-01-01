@@ -18,13 +18,15 @@ import { allowedGames, gameTitle, isPuzzle, type PuzzleGame } from "@/lib/arcade
 import type { AssignmentSummary } from "@/lib/assignments";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, REVISION_HELP, REVISION_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes }
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, REVISION_HELP, REVISION_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes, GLOBE_TREK_HELP, GLOBE_TREK_HOW, globeTrekScenes }
   from "@/lib/howToPlay";
 import { PictureField } from "@/components/PictureField";
 import type { MediaRef } from "@/lib/media";
 import { NEW_SETUP, revealRequest, setupProblem } from "@/lib/pictureReveal";
 import { cubeRequest, NEW_CUBE } from "@/lib/cubeLines";
 import { NEW_TOWER, towerRequest } from "@/lib/towerTeams";
+import { FEWEST_TREK_QUESTIONS, globeRequest, NEW_GLOBE } from "@/lib/globeSetup";
+import { TrekPreview } from "@/components/live/GlobeTrekLazy";
 import { mapRequest, NEW_MAP } from "@/lib/mapTeams";
 import { escapeRequest, NEW_ESCAPE, quizToTest, SELF_TEST_QUESTIONS, selfTestLegs } from "@/lib/classEscape";
 import { useMe } from "@/lib/me";
@@ -182,6 +184,24 @@ function WaysToPlay() {
     try {
       const game = await api<{ pin: string }>("/api/v1/live/games", {
         method: "POST", body: { quizId, mode: "OWN_PACE", confidence: false, worldMap: null, endAfterMinutes: 10, ranked: false, ...towerRequest({ ...NEW_TOWER, on: true, hints: true }, [], true) },
+      });
+      window.location.assign("/teacher/host/" + game.pin + "/test");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "The game could not start. Please try again.");
+      setStarting(null);
+    }
+  }
+
+  const [globeShown, setGlobeShown] = useState(false);
+
+  /** A Globe Trek for one test student, on the first route: every right answer is a step, and the wind helps at the end. */
+  async function tryGlobe() {
+    if (!quizId) return;
+    setStarting("GLOBE");
+    setError(null);
+    try {
+      const game = await api<{ pin: string }>("/api/v1/live/games", {
+        method: "POST", body: { quizId, mode: "OWN_PACE", confidence: false, teamCount: null, worldMap: null, endAfterMinutes: 10, ranked: false, ...globeRequest({ ...NEW_GLOBE, on: true }, true) },
       });
       window.location.assign("/teacher/host/" + game.pin + "/test");
     } catch (e) {
@@ -391,6 +411,33 @@ function WaysToPlay() {
               </div>
             </>
           )}
+        </section>
+      )}
+
+      {me.globeTrek && (
+        <section className="card stack con-stack-sm" aria-labelledby="ending-globe">
+          <h3 id="ending-globe" style={{ margin: 0 }}>{say.known(GLOBE_TREK_HELP.title)}</h3>
+          <p style={{ margin: 0 }}>{say.known(GLOBE_TREK_HELP.summary)}</p>
+          <GradeChip game="GLOBE" />
+          <ul style={{ margin: 0 }}>{GLOBE_TREK_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+          <HowToPlay game={GLOBE_TREK_HELP.title} how={GLOBE_TREK_HOW} scenes={globeTrekScenes()} />
+          {globeShown ? <TrekPreview /> : (
+            <div><button type="button" className="btn btn-secondary" onClick={() => setGlobeShown(true)}>{say("See the globe and its routes")}</button></div>
+          )}
+          {chosen && (chosen.playableCount < FEWEST_TREK_QUESTIONS ? (
+            <p className="muted" style={{ margin: 0 }}>{say("Questions in this quiz: {n}. A Globe Trek needs {m} or more, so choose a longer quiz above to test this.",
+              { n: chosen.playableCount, m: FEWEST_TREK_QUESTIONS })}</p>
+          ) : (
+            <>
+              <p className="muted" style={{ margin: 0 }}>{say("The test takes the route across the oceans, with 5 stops and 10 minutes. One test student is enough: every right answer is a step, and once the questions run out the wind carries you to the next stop.")}</p>
+              <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+                <button type="button" className="btn btn-secondary" disabled={starting !== null} onClick={() => void tryGlobe()}>
+                  {starting === "GLOBE" ? say("Starting…") : say("Test it yourself")}
+                  <span className="sr-only">{" "}{say("in a {label} game", { label: say.known(GLOBE_TREK_HELP.title) })}</span>
+                </button>
+              </div>
+            </>
+          ))}
         </section>
       )}
 

@@ -39,6 +39,9 @@ export const MAX_ADDS = 2;
 
 /** The payoff's name on the wire (Payoff.ESCAPE). */
 export const ESCAPE_PAYOFF = "ESCAPE";
+/** Payoff.GLOBE: Globe Trek is the same journey to the game server, along one of its routes (lib/globeTrek.ts). */
+export const GLOBE_PAYOFF = "GLOBE";
+const isJourney = (payoff: unknown) => payoff === ESCAPE_PAYOFF || payoff === GLOBE_PAYOFF;
 
 /** Escape.KNEW_MOST, Escape.PUSHED_HARDEST and Escape.KEPT_GOING. */
 export const ESCAPE_AWARDS = ["KNEW_MOST", "PUSHED_HARDEST", "KEPT_GOING"] as const;
@@ -181,6 +184,10 @@ export interface Place {
   step: number;
   opened: number;
   escaped: boolean;
+  /** Globe Trek: which route; null in a class escape. */
+  trek: string | null;
+  /** Globe Trek: the globe is switched off for everyone in this game, and the flat map takes its place. */
+  flatOnly: boolean;
 }
 
 export function parsePlace(raw: unknown): Place | null {
@@ -188,7 +195,8 @@ export function parsePlace(raw: unknown): Place | null {
   const route = num(m?.route);
   if (!m || route < 1) return null;
   const shelters = Array.isArray(m.shelters) ? m.shelters.map((s) => num(s)).filter((s) => s >= 1 && s <= route) : [];
-  return { route, legs: num(m.legs, shelters.length), shelters, step: Math.max(0, Math.min(route, num(m.step))), opened: num(m.opened), escaped: m.escaped === true };
+  return { route, legs: num(m.legs, shelters.length), shelters, step: Math.max(0, Math.min(route, num(m.step))), opened: num(m.opened), escaped: m.escaped === true,
+    trek: typeof m.trek === "string" ? m.trek : null, flatOnly: m.flatOnly === true };
 }
 
 /** "Look up!": the pause before a shared question, and which oasis it is for. */
@@ -307,7 +315,7 @@ export function escapeAfter(s: EscapePhone | null, m: Record<string, unknown>): 
   if (m.type === "joined") {
     const e = obj(m.escape);
     const place = parsePlace(e);
-    if (m.payoff !== ESCAPE_PAYOFF || !place) return null;
+    if (!isJourney(m.payoff) || !place) return null;
     const fresh = { ...START, place, landedTotal: num(e?.landedTotal) };
     const beat = obj(e?.beatMessage);
     return beat ? escapeAfter(fresh, beat) : fresh;
@@ -389,7 +397,7 @@ function journeyOf(s: HostEscape | null, raw: unknown, endsAt: number): HostEsca
 export function hostEscapeAfter(s: HostEscape | null, m: Record<string, unknown>): HostEscape | null {
   if (m.type === "ownHost" || m.type === "ownStart") return journeyOf(s, m.escape, num(m.endsAt));
   if (m.type === "state") {
-    if (m.payoff !== undefined && m.payoff !== ESCAPE_PAYOFF) return null;
+    if (m.payoff !== undefined && !isJourney(m.payoff)) return null;
     if (m.phase !== "ROUND") return s;
     const next = journeyOf(null, m.escape, num(obj(m.own)?.endsAt));
     const beat = obj(obj(m.escape)?.beatMessage);
@@ -603,10 +611,10 @@ export interface EscapeReport {
   students: { name: string; pushes: number; beatsAnswered: number; beatsRight: number; awards: EscapeAwardKey[] }[];
 }
 
-/** The journey's part of an Own-pace round's report; null for a round without one, or one that ended before it began. */
-export function parseEscapeReport(round: unknown): EscapeReport | null {
+/** The journey's part of an Own-pace round's report; null for a round without one, or one that ended before it began. {@code kept}: under which name the report keeps it, "globe" for a Globe Trek. */
+export function parseEscapeReport(round: unknown, kept: "escape" | "globe" = "escape"): EscapeReport | null {
   const r = obj(round);
-  const m = obj(r?.escape);
+  const m = obj(r?.[kept]);
   const ending = parseEnding(m);
   if (!r || !m || !ending) return null;
   const students = rowsOf(r.students);

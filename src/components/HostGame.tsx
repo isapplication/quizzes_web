@@ -25,9 +25,11 @@ import { NEW_SETUP, revealRequest, type RevealSetup, setupProblem } from "@/lib/
 import { EscapeSetup } from "@/components/live/ClassEscape";
 import { CubeSetup } from "@/components/live/CubeLines";
 import { TowerSetup } from "@/components/live/TowerTeams";
+import { TrekSetup } from "@/components/live/GlobeTrekLazy";
 import { MapSetup } from "@/components/live/MapTeams";
 import { CUBE_MINUTES, cubeMinutes, cubeProblem, cubeRequest, type CubeSetupValue, NEW_CUBE } from "@/lib/cubeLines";
 import { NEW_TOWER, TOWER_MINUTES, towerMinutes, towerProblem, towerRequest, type TowerSetupValue } from "@/lib/towerTeams";
+import { GLOBE_MINUTES, globeMinutes, globeProblem, globeRequest, type GlobeSetupValue, NEW_GLOBE } from "@/lib/globeSetup";
 import { MAP_MINUTES, mapMinutes, mapProblem, mapRequest, type MapSetupValue, NEW_MAP } from "@/lib/mapTeams";
 import { ESCAPE_MINUTES, escapeMinutes, escapeProblem, escapeRequest, type EscapeSetupValue, NEW_ESCAPE } from "@/lib/classEscape";
 import { DEFAULT_ROUND_MINUTES, estimateText, MIN_ROUND_QUESTIONS, ROUND_MINUTES, tooFewQuestions } from "@/lib/ownPace";
@@ -39,7 +41,7 @@ import { GradeChip } from "@/components/GradeChip";
 import { HowToPlay } from "@/components/HowToPlay";
 import { type GameSuggestions, inFitOrder } from "@/lib/gameFit";
 import { type LastChoices, type Places, readLastChoices, rememberChoice } from "@/lib/lastChoices";
-import { CLASS_ESCAPE_HELP, CUBE_LINES_HELP, demoScenes, HOW_TO_PLAY, MAP_TEAMS_HELP, PICTURE_REVEAL_HELP, RACE_FINISH_HELP, TOWER_TEAMS_HELP } from "@/lib/howToPlay";
+import { CLASS_ESCAPE_HELP, CUBE_LINES_HELP, demoScenes, GLOBE_TREK_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, PICTURE_REVEAL_HELP, RACE_FINISH_HELP, TOWER_TEAMS_HELP } from "@/lib/howToPlay";
 import { useSay } from "@/lib/say";
 import { GRADE_CHOICES } from "@/lib/joinDetails";
 
@@ -48,7 +50,7 @@ export const MODE_CHOICES = [GAME_MODES[0], CONFIDENCE_PRESET, ...GAME_MODES.sli
 
 /** The ways to play that are a switch on one of those modes, by their names on the server. */
 const SWITCHED_ON: Record<string, string> = {
-  PICTURE: PICTURE_REVEAL_HELP.title, ESCAPE: CLASS_ESCAPE_HELP.title, MAP: MAP_TEAMS_HELP.title, CUBE: CUBE_LINES_HELP.title, TOWER: TOWER_TEAMS_HELP.title, RACE_FINISH: RACE_FINISH_HELP.title,
+  PICTURE: PICTURE_REVEAL_HELP.title, ESCAPE: CLASS_ESCAPE_HELP.title, MAP: MAP_TEAMS_HELP.title, CUBE: CUBE_LINES_HELP.title, TOWER: TOWER_TEAMS_HELP.title, GLOBE: GLOBE_TREK_HELP.title, RACE_FINISH: RACE_FINISH_HELP.title,
 };
 
 /** The title of any way to play; undefined for one this page has no card or switch for. */
@@ -161,11 +163,14 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
   const [tower, setTower] = useState<TowerSetupValue>(NEW_TOWER);
   /** Tower teams on this Own-pace round: teams too, each with a tower of its own. */
   const towering = ownPace && tower.on;
+  const [globe, setGlobe] = useState<GlobeSetupValue>(NEW_GLOBE);
+  /** A Globe Trek on this Own-pace round: the whole class makes one journey, so there are no places at all. */
+  const globing = ownPace && globe.on;
   /** The payoffs with teams, by how many teams each has: no student is ranked in any of them. */
   const payoffTeams = mapping ? land.teams : cubing ? cube.teams : towering ? tower.teams : 0;
   /** What switching one payoff on changed elsewhere on the card: the other payoff went off, or the round got longer. */
-  const [payoffNote, setPayoffNote] = useState<{ on: "PICTURE" | "ESCAPE" | "MAP" | "CUBE" | "TOWER"; text: string } | null>(null);
-  const canRank = mode !== "LECTURE" && mode !== "BUILD" && !revealing && !escaping && payoffTeams === 0;
+  const [payoffNote, setPayoffNote] = useState<{ on: "PICTURE" | "ESCAPE" | "MAP" | "CUBE" | "TOWER" | "GLOBE"; text: string } | null>(null);
+  const canRank = mode !== "LECTURE" && mode !== "BUILD" && !revealing && !escaping && !globing && payoffTeams === 0;
   const [places, setPlaces] = useState<Places>(start.places ?? "GRADE");
   // Never more teams than questions, so each has a turn.
   const [teams, setTeams] = useState(() => Math.max(2, Math.min(start.teams ?? 2, playable)));
@@ -261,13 +266,14 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
   );
 
   /** A round has one payoff: switching one on switches the others off. What was switched off, in words for the teacher. */
-  function switchOffOthers(on: "PICTURE" | "ESCAPE" | "MAP" | "CUBE" | "TOWER"): string[] {
+  function switchOffOthers(on: "PICTURE" | "ESCAPE" | "MAP" | "CUBE" | "TOWER" | "GLOBE"): string[] {
     const said: string[] = [];
     if (on !== "PICTURE" && reveal.on) { setReveal({ ...reveal, on: false }); said.push(say("Picture reveal is off now, because a round has one payoff.")); }
     if (on !== "ESCAPE" && escape.on) { setEscape({ ...escape, on: false }); said.push(say("Class escape is off now, because a round has one payoff.")); }
     if (on !== "MAP" && land.on) { setLand({ ...land, on: false }); said.push(say("Map teams is off now, because a round has one payoff.")); }
     if (on !== "CUBE" && cube.on) { setCube({ ...cube, on: false }); said.push(say("Cube Lines is off now, because a round has one payoff.")); }
     if (on !== "TOWER" && tower.on) { setTower({ ...tower, on: false }); said.push(say("Tower teams is off now, because a round has one payoff.")); }
+    if (on !== "GLOBE" && globe.on) { setGlobe({ ...globe, on: false }); said.push(say("Globe Trek is off now, because a round has one payoff.")); }
     return said;
   }
 
@@ -331,15 +337,29 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
     setPayoffNote(said ? { on: "TOWER", text: said } : null);
   }
 
+  function changeGlobe(next: GlobeSetupValue) {
+    setGlobe(next);
+    if (!next.on) setPayoffNote(null);
+    if (!next.on || globe.on) return;
+    const longer = globeMinutes(roundMinutes);
+    const said = [
+      ...switchOffOthers("GLOBE"),
+      longer !== roundMinutes ? say("The round is {n} minutes now, because Globe Trek lasts 5 or 10.", { n: longer }) : "",
+    ].filter(Boolean).join(" ");
+    setRoundMinutes(longer);
+    setPayoffNote(said ? { on: "GLOBE", text: said } : null);
+  }
+
   /** Choose a suggested game in the full list: a mode by itself, or the mode that carries a payoff or an ending with it on. */
   function chooseSuggested(game: string) {
-    if (game === "PICTURE" || game === "ESCAPE" || game === "MAP" || game === "CUBE" || game === "TOWER") {
+    if (game === "PICTURE" || game === "ESCAPE" || game === "MAP" || game === "CUBE" || game === "TOWER" || game === "GLOBE") {
       setChoice("OWN_PACE");
       if (game === "PICTURE") changeReveal({ ...reveal, on: true });
       if (game === "ESCAPE") changeEscape({ ...escape, on: true });
       if (game === "MAP") changeMap({ ...land, on: true });
       if (game === "CUBE") changeCube({ ...cube, on: true });
       if (game === "TOWER") changeTower({ ...tower, on: true });
+      if (game === "GLOBE") changeGlobe({ ...globe, on: true });
       return;
     }
     const mode = MODE_CHOICES.find((m) => m.value === game);
@@ -349,6 +369,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
     setLand({ ...land, on: false });
     setCube({ ...cube, on: false });
     setTower({ ...tower, on: false });
+    setGlobe({ ...globe, on: false });
     setPayoffNote(null);
     setChoice(mode?.value ?? "CLASSIC");
   }
@@ -359,16 +380,17 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
     if (game === "MAP") return mapping;
     if (game === "CUBE") return cubing;
     if (game === "TOWER") return towering;
+    if (game === "GLOBE") return globing;
     const raceOn = raceAllowed(mode) && race;
     if (game === "RACE_FINISH") return raceOn;
-    return choice === game && !raceOn && !revealing && !escaping && payoffTeams === 0;
+    return choice === game && !raceOn && !revealing && !escaping && !globing && payoffTeams === 0;
   }
 
   // test: the same game, opened on the self-test page where the teacher plays as a few named test students first.
   async function host(test = false) {
     // A picture reveal's own fields are checked here first, so the teacher reads what to fix and not a failed request.
     const bad = ownPace ? setupProblem(reveal, say) ?? escapeProblem(escape, playable, roundMinutes, say) ?? mapProblem(land, shownNames, roundMinutes, say) ?? cubeProblem(cube, shownNames, roundMinutes, say)
-      ?? towerProblem(tower, shownNames, roundMinutes, say) : null;
+      ?? towerProblem(tower, shownNames, roundMinutes, say) ?? globeProblem(globe, playable, roundMinutes, say) : null;
     if (bad) {
       setError(bad.message);
       return;
@@ -395,6 +417,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
           ...mapRequest(land, teamNames.some((n) => n !== undefined) ? shownNames : [], ownPace),
           ...cubeRequest(cube, teamNames.some((n) => n !== undefined) ? shownNames : [], ownPace),
           ...towerRequest(tower, teamNames.some((n) => n !== undefined) ? shownNames : [], ownPace),
+          ...globeRequest(globe, ownPace),
           monster: brawling ? monster : null, toughness: brawling ? toughness : null,
           roomCheck: !unplugged && !signedInOnly && roomCheck, confidence: confidenceGame || (canBoost && confidence),
           powerUps: canBoost && !confidenceGame && !confidence && powerUps,
@@ -413,7 +436,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
             : { grade: askGrade, course: askCourse, key: askKey ? keyLabel.trim() || "Roll number" : null },
           prizeWheel: prizesOn && !unplugged && !shared ? wheel : null,
           scoring: timedMode ? scoring : null,
-          ranked: escaping ? escape.places : payoffTeams > 0 ? false : !canRank || places === "GRADE" ? null : places === "SHOW",
+          ranked: escaping ? escape.places : globing || payoffTeams > 0 ? false : !canRank || places === "GRADE" ? null : places === "SHOW",
         },
       });
       writeHideNames(game.pin, !unplugged && hideNames);
@@ -575,7 +598,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
             <legend style={{ fontWeight: 600, marginBottom: 4 }}>{say("The round")}</legend>
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }} role="radiogroup" aria-label={say("How long the round lasts")}>
-              {(escaping ? ESCAPE_MINUTES : mapping ? MAP_MINUTES : cubing ? CUBE_MINUTES : towering ? TOWER_MINUTES : ROUND_MINUTES).map((m) => (
+              {(escaping ? ESCAPE_MINUTES : mapping ? MAP_MINUTES : cubing ? CUBE_MINUTES : towering ? TOWER_MINUTES : globing ? GLOBE_MINUTES : ROUND_MINUTES).map((m) => (
                 <button key={m} type="button" role="radio" aria-checked={roundMinutes === m} className={roundMinutes === m ? "btn" : "btn btn-light"}
                         style={{ minHeight: 44, minWidth: 44 }} onClick={() => setRoundMinutes(m)}>{say("{n} minutes", { n: m })}</button>
               ))}
@@ -598,6 +621,7 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
             <MapSetup value={land} onChange={changeMap} minutes={roundMinutes} teamNames={shownNames} names={nameFields} note={payoffNote?.on === "MAP" ? payoffNote.text : null} />
             {me.cubeLines && <CubeSetup value={cube} onChange={changeCube} minutes={roundMinutes} look={look} teamNames={shownNames} names={nameFields} note={payoffNote?.on === "CUBE" ? payoffNote.text : null} />}
             {me.towerTeams && <TowerSetup value={tower} onChange={changeTower} minutes={roundMinutes} look={look} teamNames={shownNames} names={nameFields} note={payoffNote?.on === "TOWER" ? payoffNote.text : null} />}
+            {me.globeTrek && <TrekSetup value={globe} onChange={changeGlobe} minutes={roundMinutes} questions={playable} note={payoffNote?.on === "GLOBE" ? payoffNote.text : null} />}
           </fieldset>
         )}
         {tileBoard && (

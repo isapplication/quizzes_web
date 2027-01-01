@@ -78,7 +78,7 @@ import { hasLongWord } from "@/lib/longWords";
 import { parseRacePhone, type RacePhone } from "@/lib/raceFinish";
 import { OwnResultCard, OwnRoundBar, OwnWait } from "@/components/live/OwnPace";
 import { PictureAward, PicturePhoneBar, PictureVotePhone } from "@/components/live/PictureReveal";
-import { EscapeBeatBar, EscapeFinal, EscapePush, EscapeStep, EscapeStop, EscapeThrough } from "@/components/live/ClassEscape";
+import { JourneyBeatBar, JourneyFinal, JourneyPush, JourneyStep, JourneyStop, JourneyThrough } from "@/components/live/JourneyPhone";
 import { CubeFinal, CubePhoneBar } from "@/components/live/CubeLines";
 import { TowerFinal, TowerPhoneBar } from "@/components/live/TowerTeams";
 import { MapFinal, MapPhoneBar } from "@/components/live/MapTeams";
@@ -1198,7 +1198,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
     }
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Class escape: the question on screen is the one the whole class answers together, not this student's own.
+  // Class escape and Globe Trek: the question on screen is the one the whole class answers together, not this student's own.
   const atBeat = view === "question" && stageOf(escape) === "OPEN";
   const beatChoice = atBeat && typeof escape?.yours?.choice === "number" ? escape.yours.choice : null;
 
@@ -1595,8 +1595,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           <>
             {own && !atBeat && <OwnRoundBar endsAt={question.endsAt ?? own.endsAt} progress={own.progress ?? parseOwnProgress(question.progress)}
                                  back={question.back === true} closing={own.closing} serverNow={serverNow} through={escape?.place.escaped === true} />}
-            {escape && !atBeat && <EscapeStep place={escape.place} />}
-            {escape && atBeat && <EscapeBeatBar phone={escape} answer={answerWords(escape.yours, escape.beat?.question ?? null, say)} serverNow={serverNow} />}
+            {escape && !atBeat && <JourneyStep place={escape.place} />}
+            {escape && atBeat && <JourneyBeatBar phone={escape} answer={answerWords(escape.yours, escape.beat?.question ?? null, say)} serverNow={serverNow} />}
             {own && picture?.canvas && (
               <PicturePhoneBar phone={picture} serverNow={serverNow} onPaint={(piece) => live.current?.send({ type: "paint", piece })} />
             )}
@@ -1760,14 +1760,14 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
           <PicturePhoneBar phone={picture} serverNow={serverNow} inline={own.screen === "timeUp" || own.screen === "done"}
                            onPaint={(piece) => live.current?.send({ type: "paint", piece })} />
         )}
-        {view === "escape" && escape && <EscapeStop phone={escape} finished={!!own?.progress && own.progress.of > 0 && own.progress.right >= own.progress.of} />}
-        {view === "own" && own && escape && own.screen !== "countdown" && !(escape.place.escaped && own.screen === "timeUp") && <EscapeStep place={escape.place} />}
+        {view === "escape" && escape && <JourneyStop phone={escape} finished={!!own?.progress && own.progress.of > 0 && own.progress.right >= own.progress.of} />}
+        {view === "own" && own && escape && own.screen !== "countdown" && !(escape.place.escaped && own.screen === "timeUp") && <JourneyStep place={escape.place} />}
         {view === "own" && own && (
           own.screen === "result" && own.result ? <>
-            {escape?.landed && <EscapePush />}
+            {escape?.landed && <JourneyPush place={escape.place} />}
             <OwnResultCard result={own.result} through={escape?.place.escaped === true} />
           </>
-            : own.screen === "timeUp" && escape?.place.escaped ? <EscapeThrough place={escape.place} />
+            : own.screen === "timeUp" && escape?.place.escaped ? <JourneyThrough place={escape.place} />
             : own.screen === "countdown" || own.screen === "gap" ? <OwnWait kind="countdown" startsAt={own.startsAt} progress={own.progress} serverNow={serverNow} />
             : own.screen === "timeUp" || own.screen === "done" ? <OwnWait kind={own.screen} startsAt={own.startsAt} progress={own.progress} serverNow={serverNow} />
             : <OwnWait kind="checking" startsAt={own.startsAt} progress={own.progress} serverNow={serverNow} />
@@ -1936,7 +1936,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
               <TowerFinal ending={parseTowerEnding(final.tower)} mine={parseTowerMine(final.towerMine)} team={final.team ?? team} />
             ) : final.escape || final.escapeMine ? (
               <>
-                <EscapeFinal ending={parseEnding(final.escape)} mine={parseMine(final.escapeMine)} stars={final.ranked === false && stars ? final.correct : 0} />
+                <JourneyFinal ending={parseEnding(final.escape)} mine={parseMine(final.escapeMine)} stars={final.ranked === false && stars ? final.correct : 0} />
                 {final.ranked !== false && final.rankShown !== false && final.rank > 0 && (
                   <div className="gl-sub">{placeIn(final.rank, say)} {say("of {players} · {points} · {n} of {total} correct",
                     { players: final.players, points: pointsText(final.score), n: final.correct, total: final.questions })}</div>

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES } from "../../lib/arcade";
 import { CONFIDENCE_PRESET } from "../../lib/confidencePreset";
-import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, howToPlayGame, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes } from "../../lib/howToPlay";
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, howToPlayGame, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes, GLOBE_TREK_HELP, GLOBE_TREK_HOW, globeTrekScenes } from "../../lib/howToPlay";
 import { PRESENTATION_PRESET } from "../../lib/presentationPreset";
 import { raceAllowed } from "../../lib/raceFinish";
 
@@ -160,6 +160,20 @@ describe("the newest ways to play each carry their own how-to-play", () => {
     expect(cubeLinesScenes()).toHaveLength(4);
     expect(page).toContain("CUBE_LINES_HELP.summary");
     expect(page).toContain("cubeRequest({ ...NEW_CUBE, on: true, hints: true }, [], true)");
+  });
+
+  it("gives Globe Trek a note, a demo, help, a self-test and its globe to look at", () => {
+    expect(Object.keys(HOW_TO_PLAY)).not.toContain("GLOBE");
+    expect(GLOBE_TREK_HOW.teacher).toHaveLength(4);
+    expect(GLOBE_TREK_HOW.tip.length).toBeGreaterThan(20);
+    const page = readFileSync("src/app/teacher/how-to-play/page.tsx", "utf8");
+    expect(GLOBE_TREK_HELP.points.join(" ")).toMatch(/nobody can lose/);
+    expect(GLOBE_TREK_HELP.points.join(" ")).toMatch(/draws no borders/);
+    expect(GLOBE_TREK_HELP.points.join(" ")).toMatch(/needs no consent/);
+    expect(globeTrekScenes()).toHaveLength(4);
+    expect(page).toContain("GLOBE_TREK_HELP.summary");
+    expect(page).toContain("globeRequest({ ...NEW_GLOBE, on: true }, true)");
+    expect(page).toContain("<TrekPreview />");
   });
 
   it("gives Tower teams a note, a demo, help and a self-test with a student in each team", () => {
