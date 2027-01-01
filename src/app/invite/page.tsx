@@ -26,7 +26,7 @@ interface Signed {
 }
 
 const ROLE_WORDS: Record<string, string> = {
-  TEACHER: "a teacher", SCHOOL_ADMIN: "a school admin", CONTENT_REVIEWER: "a content reviewer",
+  TEACHER: "a teacher", SCHOOL_ADMIN: "a school admin", CONTENT_REVIEWER: "a content reviewer", PARENT: "a parent",
 };
 const STORED = "isquiz:invite";
 

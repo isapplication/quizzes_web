@@ -15,8 +15,9 @@ import { toast } from "@/components/ui/Toast";
 import { useSay } from "@/lib/say";
 import { pageTag } from "@/lib/pageTag";
 import { LinkQr } from "@/components/LinkQr";
+import { ParentsPanel } from "@/components/ParentsPanel";
 
-type Role = "STUDENT" | "TEACHER" | "SCHOOL_ADMIN";
+type Role = "STUDENT" | "TEACHER" | "SCHOOL_ADMIN" | "PARENT";
 
 interface Person {
   userId: string;
@@ -94,7 +95,7 @@ function AccessChoice({ value, onChange, id }: { value: Access; onChange: (v: Ac
   );
 }
 
-const ROLE_WORDS: Record<Role, string> = { STUDENT: "Student", TEACHER: "Teacher", SCHOOL_ADMIN: "School admin" };
+const ROLE_WORDS: Record<Role, string> = { STUDENT: "Student", TEACHER: "Teacher", SCHOOL_ADMIN: "School admin", PARENT: "Parent" };
 const TEMPLATE = "role,name,email,username,grade,classes\n"
   + "teacher,Ms. Sara Ahmed,sara.ahmed@school.org,,,8B\n"
   + "student,Layla A.,,layla.a,8,8B\n"
@@ -131,6 +132,9 @@ function People() {
   const [access, setAccess] = useState<Access>("INVITE_LINK");
   // Quiet adjustments in live games (wave 1, F4b): the school's switch, on unless an admin turns it off.
   const [adjustmentsOn, setAdjustmentsOn] = useState(true);
+  // Parent accounts: the school's switch, off until an admin turns it on.
+  const [parentAccountsOn, setParentAccountsOn] = useState(false);
+  const [parentsOf, setParentsOf] = useState<Person | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [logins, setLogins] = useState<Login[]>([]);
   const [changed, setChanged] = useState(0);
@@ -153,12 +157,22 @@ function People() {
   useEffect(() => {
     api<{ access: Access }>("/api/v1/admin/people/access-default").then((r) => setAccess(r.access)).catch(() => undefined);
     api<{ on: boolean }>("/api/v1/admin/adjustments").then((r) => setAdjustmentsOn(r.on)).catch(() => undefined);
+    api<{ on: boolean }>("/api/v1/admin/parent-accounts").then((r) => setParentAccountsOn(r.on)).catch(() => undefined);
   }, []);
 
   async function saveAdjustmentsOn(next: boolean) {
     setError(null);
     try {
       setAdjustmentsOn((await api<{ on: boolean }>("/api/v1/admin/adjustments", { method: "PUT", body: { on: next } })).on);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "That setting could not be saved. Please try again.");
+    }
+  }
+
+  async function saveParentAccountsOn(next: boolean) {
+    setError(null);
+    try {
+      setParentAccountsOn((await api<{ on: boolean }>("/api/v1/admin/parent-accounts", { method: "PUT", body: { on: next } })).on);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "That setting could not be saved. Please try again.");
     }
@@ -329,6 +343,7 @@ function People() {
                 <option value="STUDENT">{say("Students")}</option>
                 <option value="TEACHER">{say("Teachers")}</option>
                 <option value="SCHOOL_ADMIN">{say("School admins")}</option>
+                <option value="PARENT">{say("Parents")}</option>
               </select>
               <input type="search" aria-label={say("Search people")} placeholder={say("Search name, email or username")}
                      value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -379,7 +394,7 @@ function People() {
                       </td>
                       <td><PersonActions p={p} self={p.userId === me.userId} onChange={change} onArchive={archive} onReset={reset}
                                          onExport={exportData} onErase={erase} onCancelErase={cancelErase}
-                                         onRestore={restore} /></td>
+                                         onRestore={restore} onParents={setParentsOf} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -411,6 +426,17 @@ function People() {
             <span>{say("Allow adjustments")}</span>
           </label>
         </section>
+
+        <section className="card adm-setting parent-setting" aria-labelledby="parent-accounts-title">
+          <div>
+            <h2 id="parent-accounts-title">{say("Parent accounts")}</h2>
+            <p className="hint">{say("You link a parent to a student from the student's row. The parent then sees that student's games, assignments, time and standards, and nothing about anyone else. Switching this off ends every parent's access at once and keeps the links.")}</p>
+          </div>
+          <label className="check">
+            <input type="checkbox" checked={parentAccountsOn} onChange={(e) => saveParentAccountsOn(e.target.checked)} />
+            <span>{say("Allow parent accounts")}</span>
+          </label>
+        </section>
       </div>
 
       <div role="tabpanel" aria-labelledby={tabsId + "add"} hidden={tab !== "add"} className="stack">
@@ -422,6 +448,10 @@ function People() {
         <OneRosterImport defaultAccess={access} onApplied={imported} />
       </div>
 
+      {parentsOf && (
+        <ParentsPanel key={parentsOf.userId} student={parentsOf} switchedOn={parentAccountsOn} onChanged={() => setChanged((n) => n + 1)}
+                      onClosed={() => setParentsOf(null)} />
+      )}
       {confirmDialog}
     </div>
   );
@@ -431,7 +461,7 @@ function People() {
  * One person's row actions: the likely one as a button (switch back on, or a student's new invite link), the rest in
  * the "⋯" menu. An archived person can only be restored; nobody can switch off or archive themselves.
  */
-function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onErase, onCancelErase, onRestore }: {
+function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onErase, onCancelErase, onRestore, onParents }: {
   p: Person;
   self: boolean;
   onChange: (p: Person, body: Partial<Pick<Person, "status">>) => void;
@@ -441,6 +471,7 @@ function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onEras
   onErase: (p: Person) => void;
   onCancelErase: (p: Person) => void;
   onRestore: (p: Person) => void;
+  onParents: (p: Person) => void;
 }) {
   const say = useSay();
   const student = p.role === "STUDENT";
@@ -491,6 +522,7 @@ function PersonActions({ p, self, onChange, onArchive, onReset, onExport, onEras
               {p.status === "ACTIVE" ? say("Switch off") : say("Switch on")}
             </button>
           )}
+          {student && <button type="button" onClick={() => onParents(p)}>{say("Parents")}</button>}
           {student && <button type="button" onClick={() => onExport(p)}>{say("Download data")}</button>}
           {!self && <button type="button" className="danger" onClick={() => onArchive(p)}>{say("Archive")}</button>}
           {student && <button type="button" className="danger" onClick={() => onErase(p)}>{say("Erase…")}</button>}

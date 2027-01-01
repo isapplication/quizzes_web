@@ -61,7 +61,7 @@ export function StatusCard({ tone, title, children, actions, steps }: {
 function HeaderArt({ icon }: { icon?: LucideIcon }) {
   const me = useMeIfSignedIn();
   const path = usePathname() ?? "";
-  if (me && !isStaff(me) && !me.platformTeam) return <div className="page-art" aria-hidden="true"><Figure character={pageCharacter(path)} /></div>;
+  if (me && !isStaff(me) && !me.platformTeam && me.role !== "PARENT") return <div className="page-art" aria-hidden="true"><Figure character={pageCharacter(path)} /></div>;
   const Icon = icon ?? pageIcon(path);
   if (!Icon) return null;
   return (

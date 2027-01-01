@@ -43,7 +43,9 @@ export const COMMUNICATION_CHANGED = "quiz:communication-changed";
 
 function Shell({ children, wide }: { children: React.ReactNode; wide: boolean }) {
   const me = useMe();
-  const unread = useUnread(!isConsoleSession(me));
+  // A parent has one page about their child: no inbox, no games, no other school pages (the API refuses them too).
+  const isParent = me.role === "PARENT";
+  const unread = useUnread(!isConsoleSession(me) && !isParent);
   // Everyone's page speaks the language they chose; only the platform console is in English.
   const path = usePathname() ?? "";
   const translated = !isConsoleSession(me) && !path.startsWith("/platform");
@@ -52,7 +54,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
 
   if (isConsoleSession(me) || !isStaff(me)) {
     return (
-      <SayProvider locale={me.role === "STUDENT" ? locale : "en"}>
+      <SayProvider locale={me.role === "STUDENT" || (isParent && translated) ? locale : "en"} staff={isParent}>
         <div className="app-plain" data-for={isConsoleSession(me) || path.startsWith("/platform") ? "platform" : "student"}>
           <ToyFilter />
           <SeasonalDecor />
@@ -338,12 +340,14 @@ function PlainTopBar({ unread }: { unread: number }) {
     <header className="plain-bar">
       <Link href="/home" className="phone-bar-school"><SchoolMark me={me} /><span>{me.school.name}</span></Link>
       <div className="plain-bar-actions">
-        {!me.platformTeam && <Link className="btn btn-primary btn-sm" href="/play"><Play aria-hidden="true" />{say("Join a game")}</Link>}
-        {me.platformTeam && <Link className="btn btn-sm" href="/platform"><ShieldCheck aria-hidden="true" />{say("Platform console")}</Link>}
-        <Link href="/communication" className="btn btn-ghost btn-icon icon-count"
-              aria-label={unread > 0 ? say("Communication, {unread} unread", { unread }) : say("Communication")}>
-          <Inbox aria-hidden="true" />{unread > 0 && <span className="nav-count" aria-hidden="true">{unread}</span>}
-        </Link>
+        {!me.platformTeam && me.role !== "PARENT" && <Link className="btn btn-primary btn-sm" href="/play"><Play aria-hidden="true" />{say("Join a game")}</Link>}
+        {me.platformTeam && me.role !== "PARENT" && <Link className="btn btn-sm" href="/platform"><ShieldCheck aria-hidden="true" />{say("Platform console")}</Link>}
+        {me.role !== "PARENT" && (
+          <Link href="/communication" className="btn btn-ghost btn-icon icon-count"
+                aria-label={unread > 0 ? say("Communication, {unread} unread", { unread }) : say("Communication")}>
+            <Inbox aria-hidden="true" />{unread > 0 && <span className="nav-count" aria-hidden="true">{unread}</span>}
+          </Link>
+        )}
         <UserMenu placement="below" variant="bar" />
       </div>
     </header>
@@ -414,7 +418,7 @@ function UserMenu({ placement, variant, console = false }: { placement: "above" 
         </div>
         {!console && me.account && <Workspaces onDone={close} />}
         {!console && <Link href="/home" onClick={close}>{say("Home")}</Link>}
-        {!console && <Link href="/communication" onClick={close}>{say("Communication")}</Link>}
+        {!console && me.role !== "PARENT" && <Link href="/communication" onClick={close}>{say("Communication")}</Link>}
         {!console && me.schoolSystemUrl && <a href={me.schoolSystemUrl}>{say("Back to your school's system")}</a>}
         {!console && (me.account || me.signedInWith === "PASSWORD") && (
           <Link href="/account/password" onClick={close}>{say("Change password")}</Link>
@@ -462,6 +466,7 @@ interface Workspace {
  */
 function Workspaces({ onDone }: { onDone: () => void }) {
   const say = useSay();
+  const me = useMe();
   const [list, setList] = useState<Workspace[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -494,7 +499,7 @@ function Workspaces({ onDone }: { onDone: () => void }) {
         </button>
       ))}
       {error && <span className="user-menu-hint" role="alert">{say.known(error)}</span>}
-      <Link href="/workspaces" onClick={onDone}>{say("Join or create a school")}</Link>
+      {me.role !== "PARENT" && <Link href="/workspaces" onClick={onDone}>{say("Join or create a school")}</Link>}
       <hr className="user-menu-sep" />
     </div>
   );

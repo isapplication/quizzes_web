@@ -24,6 +24,7 @@ import { QuizArrangementProvider } from "@/components/QuizArrangement";
 import { ColleagueQuizCard, OwnQuizCard } from "@/components/QuizCards";
 import { AvatarRequests } from "@/components/AvatarRequests";
 import { MyAvatar } from "@/components/MyAvatar";
+import { ParentHome } from "@/components/ParentHome";
 import { MyPrizes } from "@/components/Prizes";
 import { ChoicesCard } from "@/components/ChoicesCard";
 import { ProfileShelf } from "@/components/ProfileShelf";
@@ -71,6 +72,7 @@ export default function HomePage() {
 
 function Home() {
   const me = useMe();
+  if (me.role === "PARENT") return <ParentHome />;
   if (me.platformTeam && !isStaff(me)) return <PlatformHome />;
   return isStaff(me) ? <QuizArrangementProvider><TeacherHome /></QuizArrangementProvider> : <StudentHome />;
 }
