@@ -3,8 +3,10 @@
 import { groupName, myGroups } from "@/lib/classGroups";
 import { pageTag } from "@/lib/pageTag";
 import { SkillReport } from "@/components/skill/SkillReport";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { ScanLine } from "lucide-react";
 import { AppFrame } from "@/components/AppFrame";
 import { QuestionResult } from "@/components/QuestionResult";
 import { partGroups } from "@/lib/questionParts";
@@ -188,6 +190,12 @@ function Results() {
       {!a.story && <TimeLimitAdmin assignmentId={id} />}
       {!a.testMode && !a.story && <MiniGameAdmin assignmentId={id} />}
       {a.classCode && !a.story && <VersionsAdmin assignmentId={id} />}
+      {a.classCode && !a.story && (
+        <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <Link className="btn btn-light" href={"/teacher/assignments/" + id + "/paper"}><ScanLine aria-hidden="true" />{say("Paper answer sheets")}</Link>
+          <span className="muted">{say("Print a sheet for each student and read the answers with a camera.")}</span>
+        </div>
+      )}
       <DiscussionAdmin assignmentId={id} allowed={!a.handIn && !a.testMode} />
       <div className="report-cards">
         <div className="card"><span className="muted">{say("Started")}</span><strong>{results.attempts.length}</strong></div>
@@ -208,7 +216,7 @@ function Results() {
             <tbody>
               {results.attempts.map((t, i) => (
                 <tr key={i}>
-                  <td>{t.name} {t.guest && <span className="chip">{say("Guest")}</span>}
+                  <td>{t.name} {t.guest && <span className="chip">{say("Guest")}</span>}{t.onPaper && <span className="chip">{say("On paper")}</span>}
                     {workList(t.work).length > 0 && (
                       <details className="work-notes">
                         <summary>{say("Their working ({n})", { n: workList(t.work).length })}</summary>
