@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Activity, CalendarDays, ChartColumn, ChartLine, ChevronsUpDown, CircleHelp, Flag, Gamepad2, Gauge, GraduationCap, House, Image as ImageIcon, Inbox, KeyRound, Library, Lightbulb, ListChecks, Lock, Mail, Menu,
   FileSpreadsheet, FileText, MessageCircleQuestion, Palette, Pencil, Play, Plug, Plus, Presentation, Rocket, ShieldCheck, Sparkles, Target, Users, UsersRound, X,
@@ -20,6 +20,7 @@ import { SeasonalDecor } from "@/components/theme/SeasonalDecor";
 import { SayProvider, useSay } from "@/lib/say";
 import { useLocale } from "@/lib/useLocale";
 import { LanguagePicker } from "@/components/LanguagePicker";
+import { isParentPage } from "@/lib/parents";
 
 /**
  * The frame of every signed-in page. Teachers and admins get a sidebar (an icon rail on tablets, a drawer on phones);
@@ -50,7 +51,12 @@ function Shell({ children, wide }: { children: React.ReactNode; wide: boolean })
   const path = usePathname() ?? "";
   const translated = !isConsoleSession(me) && !path.startsWith("/platform");
   const { locale } = useLocale({ applyToPage: translated });
-  const main = <main id="main" className={wide ? "app-main wide" : "app-main"}>{children}</main>;
+  const router = useRouter();
+  const lostParent = isParent && !isParentPage(path);
+  useEffect(() => {
+    if (lostParent) router.replace("/home");
+  }, [lostParent, router]);
+  const main = <main id="main" className={wide ? "app-main wide" : "app-main"}>{lostParent ? null : children}</main>;
 
   if (isConsoleSession(me) || !isStaff(me)) {
     return (

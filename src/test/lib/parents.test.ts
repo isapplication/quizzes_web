@@ -1,9 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PARENT_STATES, PERIODS, practiceTime, progressAddress } from "@/lib/parents";
+import { isParentPage, PARENT_STATES, PERIODS, practiceTime, progressAddress } from "@/lib/parents";
 import { english, loadWords, sayIn } from "@/lib/say";
 
 describe("a parent's page", () => {
+  it("keeps a parent on their child's page and their own account", () => {
+    expect(["/home", "/account", "/account/password"].every(isParentPage)).toBe(true);
+    // Pages for staff and students show nothing to a parent, so the frame sends them home instead.
+    expect(["/teacher/reports", "/admin/people", "/library", "/houses", "/play", "/homework", "/accounting", "/"].some(isParentPage)).toBe(false);
+  });
+
   it("writes the time a child worked in words a parent reads at a glance", () => {
     expect(practiceTime(0, 0, english)).toBe("0 min");
     // Some work, but too little for a whole minute, must not read as no work.

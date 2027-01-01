@@ -20,6 +20,12 @@ export interface ChildProgress {
   standards: { code: string; text: string | null; answered: number; percent: number; level: Level }[];
 }
 
+/**
+ * The signed-in pages a parent has: the one about their child, and their own account. Every other page is for students or
+ * staff, and the API refuses its data to a parent, so the frame sends a parent who opens one back home.
+ */
+export const isParentPage = (path: string) => path === "/home" || path === "/account" || path.startsWith("/account/");
+
 export type ParentState = "JOINED" | "INVITED" | "EXPIRED" | "NOT_INVITED" | "SWITCHED_OFF";
 
 /** A parent linked to a student, for the school admin; the email is masked by the API. */
