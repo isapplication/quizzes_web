@@ -1,7 +1,7 @@
 /** The shared IS Quiz library and a workspace's starter shelf (quiz-docs/docs/starter-library-plan.md). */
 
 import type { GameSuggestions } from "./gameFit";
-import type { MediaRef } from "./media";
+import type { MediaRef, Passage } from "./media";
 import type { AnswerKey, PinArea, QType } from "./questionTypes";
 
 export interface LibraryCard {
@@ -77,10 +77,28 @@ export interface LibraryQuestion {
   benchmarkCode: string | null;
   /**
    * The type's own content and key: an activity round's MATCH {pairs: [[left, right]]}, PUZZLE {order: [...]} or CARD {back};
-   * a question's answer key; a slide's {title, why}.
+   * a question's answer key; a slide's {title, why}. A CATEGORISE question's labels and items are as they are stored: read
+   * them with {@link answerKeyOf}.
    */
-  payload: (AnswerKey & { pairs?: [string, string][]; back?: string; step?: number; title?: string; why?: boolean; areas?: PinArea[] }) | null;
+  payload: (AnswerKey & { pairs?: [string, string][]; back?: string; step?: number; title?: string; why?: boolean; areas?: PinArea[];
+    passage?: Passage; solid?: unknown; categoryLabels?: string[]; items?: string[]; correctCategory?: Record<string, number> }) | null;
   image?: MediaRef | null;
+}
+
+/** A question's answer key as {@link keyText} reads it: a sorted item goes with the name of its category. */
+export function answerKeyOf(question: Pick<LibraryQuestion, "payload">): AnswerKey | null {
+  const { payload } = question;
+  if (!payload?.categoryLabels) return payload;
+  return {
+    categories: payload.categoryLabels,
+    catItems: (payload.items ?? []).map((text, place) => ({ text, category: payload.correctCategory?.[place] ?? -1 })),
+  };
+}
+
+/** Whether the question at this place opens a text that the question before it did not have: the text is shown once. */
+export function startsPassage(questions: Pick<LibraryQuestion, "payload">[], place: number): boolean {
+  const text = questions[place].payload?.passage?.text;
+  return !!text && text !== questions[place - 1]?.payload?.passage?.text;
 }
 
 export interface LibraryDetail {
