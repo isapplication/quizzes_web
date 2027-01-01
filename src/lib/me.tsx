@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { api, ApiError } from "./api";
+import type { ClassGroup } from "./classGroups";
 import { clearTabKey, onSignedOutEverywhere, setTabKey, tabKey } from "./tab";
 import { useSay } from "@/lib/say";
 import { ErrorState, LoadingState } from "@/components/ui/States";
@@ -35,7 +36,10 @@ export interface Me {
   role: Role;
   roles: Role[];
   grade: number | null;
+  /** The codes of this person's classes; show their names with {@code myGroups}. */
   classes: string[];
+  /** The same classes with their names; missing on an older server. */
+  classGroups?: ClassGroup[];
   locale: string;
   /** The workspace; for a platform console session a stand-in with id null, kind PLATFORM and no brand. */
   school: {

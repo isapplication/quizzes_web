@@ -1,6 +1,7 @@
 "use client";
 
 import { PinBoxes } from "@/components/live/JoinStage";
+import { groupName, groupsLine, myGroups } from "@/lib/classGroups";
 import { pageTag } from "@/lib/pageTag";
 import Link from "next/link";
 import { FloatingInput } from "@/components/ui/FloatingField";
@@ -122,7 +123,7 @@ function TeacherHome() {
   return (
     <div className="stack">
       <PageHeader title={say("{greeting}, {name}", { greeting: say.known(greeting()), name: firstName(me.name) })}
-                  description={<>{me.school.name}{me.classes.length > 0 && <>{" "}{say("· Classes {classes}", { classes: me.classes.join(", ") })}</>}</>} />
+                  description={<>{me.school.name}{me.classes.length > 0 && <> · {groupsLine(myGroups(me), say)}</>}</>} />
       <AvatarRequests />
       <section aria-label={say("Start something")} className="quick-actions">
         <QuickAction href="/teacher/quiz/new" icon={Pencil} title={say("Create a quiz")} text={say("Write your own questions in the editor.")} />
@@ -512,6 +513,7 @@ interface GameSummary {
   gameId: string;
   quizTitle: string;
   classCode: string | null;
+  className?: string | null;
   status: string;
   players: number;
   createdAt: string;
@@ -565,7 +567,7 @@ function Games() {
                   {g.archived && <> <span className="chip">{say("Hidden")}</span></>}</td>
                 <td>{new Date(g.createdAt).toLocaleString(pageTag())}</td>
                 <td>{g.players}</td>
-                <td>{!g.requireSignIn ? say("Anyone with the PIN") : g.classCode ? say("Signed-in students of {classCode}", { classCode: g.classCode }) : say("Signed-in students")}</td>
+                <td>{!g.requireSignIn ? say("Anyone with the PIN") : g.classCode ? say("Signed-in students of {group}", { group: groupName(g) }) : say("Signed-in students")}</td>
                 <td>{g.status === "FINISHED" ? say("Finished") : g.status === "RUNNING" ? say("Playing") : g.status === "LOBBY" ? say("Waiting") : say("Ended")}</td>
                 <td>{g.status === "FINISHED" && <Link href={"/teacher/games/" + g.gameId}>{say("Report")}</Link>}</td>
                 <td>
@@ -702,7 +704,7 @@ function TeacherAssignments() {
           <div>
             <strong>{a.title}</strong>
             <div className="muted" style={{ fontSize: 14 }}>
-              {a.classCode ? say("Class {classCode}", { classCode: a.classCode }) : say("Anyone with the link")} · {say.known(scheduleText(a))}
+              {a.classCode ? say("Group: {group}", { group: groupName(a) }) : say("Anyone with the link")} · {say.known(scheduleText(a))}
               {a.shuffle && <>{" "}{say("· Shuffled")}</>}
               {" "}{say("· {finished} of {started} finished", { finished: a.finished, started: a.started })}</div>
           </div>
@@ -802,7 +804,7 @@ function StudentHome() {
       <PageHeader big title={t("hi", { name: me.name })} description={<>
         {me.school.name}
         {me.grade !== null && <> · {t("gradeIs", { grade: me.grade === 0 ? "K" : String(me.grade) })}</>}
-        {me.classes.length > 0 && <> · {t("classIs", { list: me.classes.join(", ") })}</>}
+        {me.classes.length > 0 && <> · {t(me.classes.length > 1 ? "groupsAre" : "classIs", { list: myGroups(me).map((g) => g.name).join(", ") })}</>}
       </>} />
       <form className="card stack" onSubmit={join}>
         <h2>{t("joinLive")}</h2>

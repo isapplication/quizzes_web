@@ -1,5 +1,6 @@
 "use client";
 
+import { byName, type ClassGroup, myGroups } from "@/lib/classGroups";
 import { pageTag } from "@/lib/pageTag";
 import Link from "next/link";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
@@ -48,7 +49,7 @@ function Reports() {
   const classCode = params.get("class") ?? "";
   const from = params.get("from") ?? initial.from;
   const to = params.get("to") ?? initial.to;
-  const [classes, setClasses] = useState<string[]>(me.classes);
+  const [classes, setClasses] = useState<ClassGroup[]>(() => myGroups(me));
   const [report, setReport] = useState<ClassReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<TabId>("students");
@@ -74,8 +75,10 @@ function Reports() {
   // A school admin can open any class of the school: the school report lists them.
   useEffect(() => {
     if (!isSchoolAdmin(me)) return;
-    api<SchoolReport>("/api/v1/reports/school").then((s) =>
-      setClasses([...new Set([...me.classes, ...s.classes.map((c) => c.classCode)])].sort()))
+    api<SchoolReport>("/api/v1/reports/school").then((s) => {
+      const others = s.classes.filter((c) => !me.classes.includes(c.classCode)).map((c) => ({ code: c.classCode, name: c.name }));
+      setClasses(byName([...(me.classGroups ?? me.classes.map((code) => ({ code, name: code }))), ...others]));
+    })
       .catch(() => undefined);
   }, [me]);
 
@@ -84,7 +87,7 @@ function Reports() {
     router.replace("/teacher/reports?" + all.toString(), { scroll: false });
   }
 
-  const chosen = classCode || classes[0] || "";
+  const chosen = classCode || classes[0]?.code || "";
   const query = rangeQuery({ from, to });
   useEffect(() => {
     if (!chosen) return;
@@ -97,7 +100,7 @@ function Reports() {
   async function download(kind: "csv" | "xlsx") {
     try {
       await downloadFile(withQuery("/api/v1/reports/classes/" + encodeURIComponent(chosen) + "/report." + kind, query),
-        "Class " + chosen + " report." + kind);
+        (report?.overview.className ?? chosen) + " report." + kind);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not prepare the file. Please try again.");
     }
@@ -126,8 +129,8 @@ function Reports() {
                     <button type="button" className="btn btn-light" onClick={() => download("xlsx")}>{say("Download Excel")}</button>
                   </div>} />
       <form className="report-filters" onSubmit={(e) => e.preventDefault()}>
-        <FloatingSelect id="rep-class" label={say("Class")} value={chosen} onChange={(e) => set({ class: e.target.value })}>
-          {classes.map((c) => <option key={c} value={c}>{c}</option>)}
+        <FloatingSelect id="rep-class" label={say("Group")} value={chosen} onChange={(e) => set({ class: e.target.value })}>
+          {classes.map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
         </FloatingSelect>
         <div className="date-presets">
           {DATE_PRESETS.map((p) => (

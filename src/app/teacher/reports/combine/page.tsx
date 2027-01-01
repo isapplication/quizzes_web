@@ -6,12 +6,13 @@ import { AppFrame } from "@/components/AppFrame";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentResults, AssignmentSummary } from "@/lib/assignments";
+import { groupName } from "@/lib/classGroups";
 import { AttemptLite, columnAverages, combine, combinedCsv, CombinedRow } from "@/lib/combineReports";
 import { useSay } from "@/lib/say";
 import { gameAttempts, gameLabel, LiveGameLite, LiveReportLite, reportableGame } from "@/lib/liveReports";
 
 /** Part run P14: an assignment or a finished live game, as one choice. */
-interface Source { id: string; title: string; classCode: string | null; finished: number; load: () => Promise<AttemptLite[]> }
+interface Source { id: string; title: string; group: string; finished: number; load: () => Promise<AttemptLite[]> }
 
 const MOST = 8;
 
@@ -41,9 +42,9 @@ function Combine() {
       // Live games are extra: if they cannot be loaded, the assignments are still listed.
       api<LiveGameLite[]>("/api/v1/live/games/mine").catch(() => [] as LiveGameLite[]),
     ]).then(([assignments, games]) => setList([
-      ...assignments.map((a): Source => ({ id: "a:" + a.assignmentId, title: a.title, classCode: a.classCode, finished: a.finished,
+      ...assignments.map((a): Source => ({ id: "a:" + a.assignmentId, title: a.title, group: groupName(a), finished: a.finished,
         load: () => api<AssignmentResults>("/api/v1/assignments/" + a.assignmentId + "/results").then((r) => r.attempts) })),
-      ...games.filter(reportableGame).map((g): Source => ({ id: "g:" + g.gameId, title: gameLabel(g), classCode: g.classCode, finished: g.players,
+      ...games.filter(reportableGame).map((g): Source => ({ id: "g:" + g.gameId, title: gameLabel(g), group: groupName(g), finished: g.players,
         load: () => api<LiveReportLite>("/api/v1/live/games/" + g.gameId + "/report").then(gameAttempts) })),
     ])).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your assignments."));
   }, []);
@@ -94,7 +95,7 @@ function Combine() {
           {list.map((a) => (
             <label key={a.id} className="row">
               <input type="checkbox" checked={chosen.includes(a.id)} onChange={() => toggle(a.id)} />
-              {a.title}{a.classCode ? " " + say("· class {classCode}", { classCode: a.classCode }) : ""} <span className="muted">{say("· {finished} finished", { finished: a.finished })}</span>
+              {a.title}{a.group && " · " + a.group} <span className="muted">{say("· {finished} finished", { finished: a.finished })}</span>
             </label>
           ))}
           {error && <p className="field-error" role="alert">{say.known(error)}</p>}

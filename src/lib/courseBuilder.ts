@@ -57,7 +57,7 @@ export function stepOfAssignment(a: AssignmentSummary): SetStep {
   return {
     key: a.assignmentId,
     set: { assignmentId: a.assignmentId, code: a.code, title: a.title, done: false, mine: true, story: a.story,
-      forTeacher: { quizId: null, libraryQuizId: null, classCode: a.classCode, inTrash: false, newVersion: false, closed: a.closedAt !== null, finished: a.finished, classSize: null } },
+      forTeacher: { quizId: null, libraryQuizId: null, classCode: a.classCode, className: a.className, inTrash: false, newVersion: false, closed: a.closedAt !== null, finished: a.finished, classSize: null } },
   };
 }
 
@@ -109,7 +109,7 @@ export function withQuizzesNow(steps: BuilderStep[], quizzes: QuizSummary[]): Bu
 /** What stops the course from being saved, in plain words; null when it can be. */
 export function draftProblem(draft: CourseDraft): string | null {
   if (!draft.title.trim()) return "Give the course a title.";
-  if (draft.steps.some((s) => !isSet(s)) && !draft.classCode) return "Choose the class this course is for.";
+  if (draft.steps.some((s) => !isSet(s)) && !draft.classCode) return "Choose the group this course is for.";
   if (draft.steps.length < MIN_STEPS) return "Add at least 2 steps.";
   if (draft.steps.length > MAX_STEPS) return "A course has at most 10 steps.";
   if (draft.steps.some((s) => !isSet(s) && s.unpublished)) return "Publish every new step first. The ones to publish are marked in the list.";
@@ -132,10 +132,10 @@ export function courseAddress(courseId: string | null): string {
   return courseId ? "/teacher/courses/" + courseId : "/teacher/courses/new";
 }
 
-/** The grade a class is for, from a name such as "8B" or "KG"; Grade 5 when its name does not say. */
-export function gradeOfClass(classCode: string): number {
-  if (/^k/i.test(classCode)) return 0;
-  const grade = Number(/\d+/.exec(classCode)?.[0] ?? NaN);
+/** The grade a class is for, from a name such as "Grade 8 Maths" or "KG"; Grade 5 when its name does not say. */
+export function gradeOfClass(className: string): number {
+  if (/^k/i.test(className)) return 0;
+  const grade = Number(/\d+/.exec(className)?.[0] ?? NaN);
   return grade >= 0 && grade <= 12 ? grade : 5;
 }
 

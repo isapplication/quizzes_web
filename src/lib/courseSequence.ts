@@ -25,6 +25,8 @@ export interface TeacherStep {
   quizId: string | null;
   libraryQuizId: string | null;
   classCode: string | null;
+  /** The name people read for it; missing on an older server. */
+  className?: string | null;
   /** Its quiz was deleted and can be restored; students go on with the step. */
   inTrash: boolean;
   /** Its quiz was published again since: the step can be set anew with that version. */

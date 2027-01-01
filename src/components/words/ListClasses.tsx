@@ -8,7 +8,7 @@ import { WORD_LISTS, type WordListDetail } from "@/lib/wordLists";
 
 const givenIn = (list: WordListDetail) => new Set(list.classes.filter((c) => c.given).map((c) => c.classGroupId));
 
-/** The Classes tab: who practises this list. */
+/** The Groups tab: who practises this list. */
 export function ListClasses({ list, onSaved }: { list: WordListDetail; onSaved: (list: WordListDetail) => void }) {
   const say = useSay();
   const [chosen, setChosen] = useState(() => givenIn(list));
@@ -34,7 +34,7 @@ export function ListClasses({ list, onSaved }: { list: WordListDetail; onSaved: 
       // What an admin gave stays given, so its tick comes back.
       setChosen(givenIn(saved));
       onSaved(saved);
-      toast(say("The classes are saved."));
+      toast(say("The groups are saved."));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "IS Quiz could not save the classes. Please try again.");
     } finally {
@@ -51,7 +51,7 @@ export function ListClasses({ list, onSaved }: { list: WordListDetail; onSaved: 
             <input type="checkbox" checked={chosen.has(c.classGroupId)} disabled={c.tooYoung && !c.given}
                    onChange={(e) => choose(c.classGroupId, e.target.checked)} />
             <span>
-              <strong>{c.code}</strong> <span className="muted">{c.name}</span>
+              <strong>{c.name}</strong>
               {c.tooYoung && <span className="hint" style={{ display: "block" }}>{say("Word lists are for grade 3 and up for now.")}</span>}
             </span>
           </label>

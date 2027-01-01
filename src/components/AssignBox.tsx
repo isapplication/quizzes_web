@@ -6,6 +6,7 @@ import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentSummary, dueText, fromLocalInput, opensText } from "@/lib/assignments";
 import { allowedGames, BREAK_CHOICES, gameCardText, gameTitle, isPuzzle, type Game } from "@/lib/arcade";
+import { groupName, myGroups } from "@/lib/classGroups";
 import { puzzleCardText } from "@/lib/soloPuzzle";
 import { isIndependent, useMe } from "@/lib/me";
 import { ShareLinks } from "@/components/ShareLinks";
@@ -97,7 +98,7 @@ export function AssignBox({ target, story = false }: {
     return (
       <div className="card stack" aria-live="polite">
         <h2>{say("Assigned")}</h2>
-        <p style={{ margin: 0 }}>{say("Students open this link and do it at their own pace")}{made.classCode && <>{" "}{say("(class {classCode} also sees it on their home page)", { classCode: made.classCode })}</>}.
+        <p style={{ margin: 0 }}>{say("Students open this link and do it at their own pace")}{made.classCode && <>{" "}{say("(the students of {group} also see it on their home page)", { group: groupName(made) })}</>}.
           {opensText(made.opensAt) && <>{" "}{say("{opensAt}: students can open the link before then, but start only then.", { opensAt: say.known(opensText(made.opensAt)) ?? "" })}</>}
           {made.dueAt && <> {say.known(dueText(made.dueAt, say))}{made.allowLate && say(", late work accepted")}.</>}
           {made.shuffle && <>{" "}{say("Each student gets their own order of questions and answers.")}</>}
@@ -124,7 +125,7 @@ export function AssignBox({ target, story = false }: {
         {extras.length > 0 && (
           <p style={{ margin: 0 }}>{say.parts("Also made for {classes}. {compare} once they have done it.", {
             classes: extras.map((x, i) => (
-              <span key={x.assignmentId}>{i > 0 && ", "}<Link href={"/teacher/assignments/" + x.assignmentId}>{say("class {classCode}", { classCode: x.classCode ?? "" })}</Link></span>
+              <span key={x.assignmentId}>{i > 0 && ", "}<Link href={"/teacher/assignments/" + x.assignmentId}>{groupName(x)}</Link></span>
             )),
             compare: <Link href="/teacher/reports/compare">{say("Compare the classes")}</Link>,
           })}</p>
@@ -145,16 +146,16 @@ export function AssignBox({ target, story = false }: {
         {school && me.classes.length > 0 && (
           <FloatingSelect id="assign-class" label={say("For")} value={classCode} onChange={(e) => setClassCode(e.target.value)}>
             <option value="">{say("Anyone with the link")}</option>
-            {me.classes.map((c) => <option key={c} value={c}>{say("Class {c}", { c })}</option>)}
+            {myGroups(me).map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
           </FloatingSelect>
         )}
         {school && me.classes.length > 1 && classCode !== "" && (
           <fieldset className="field">
             <legend>{say("Also give it to")}</legend>
-            {me.classes.filter((c) => c !== classCode).map((c) => (
+            {myGroups(me).filter((g) => g.code !== classCode).map(({ code: c, name }) => (
               <label key={c} className="row">
                 <input type="checkbox" checked={alsoClasses.includes(c)}
-                       onChange={() => setAlsoClasses((l) => (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]))} />{say("Class {c}", { c })}
+                       onChange={() => setAlsoClasses((l) => (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]))} />{name}
               </label>
             ))}
           </fieldset>

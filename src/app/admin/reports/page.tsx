@@ -9,6 +9,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { UsagePanel } from "@/components/UsagePanel";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError, downloadFile } from "@/lib/api";
+import { byName } from "@/lib/classGroups";
 import { gradeLabel } from "@/lib/content";
 import { isSchoolAdmin, useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
@@ -35,7 +36,7 @@ type SchoolTab = "usage" | "results";
 function SchoolTabs({ tab, setTab }: { tab: SchoolTab; setTab: (t: SchoolTab) => void }) {
   const say = useSay();
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const tabs: { id: SchoolTab; label: string }[] = [{ id: "usage", label: "Usage and adoption" }, { id: "results", label: "Results by class" }];
+  const tabs: { id: SchoolTab; label: string }[] = [{ id: "usage", label: "Usage and adoption" }, { id: "results", label: "Results by group" }];
   function keys(e: React.KeyboardEvent, i: number) {
     const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
     if (to === null) return;
@@ -111,6 +112,7 @@ function SchoolReports() {
     return <div className="alert alert-danger" role="alert">{say("Only school admins can see the school report. Teachers see their own classes under Reports.")}</div>;
   }
 
+  const groups = byName((report?.classes ?? []).map((c) => ({ code: c.classCode, name: c.name })));
   return (
     <div className="stack">
       <PageHeader title={say("School reports")}
@@ -151,10 +153,10 @@ function SchoolReports() {
             <div className="alert alert-warning" role="status">
               <TriangleAlert aria-hidden="true" />
               <span>
-                <strong>{report.classesBelow.length === 1 ? say("1 class is under {percent}%:", { percent: NEEDS_HELP_BELOW })
-                  : say("{n} classes are under {percent}%:", { n: report.classesBelow.length, percent: NEEDS_HELP_BELOW })}</strong>{" "}
-                {report.classesBelow.map((c, i) => (
-                  <span key={c}>{i > 0 && ", "}<Link href={"/teacher/reports?class=" + encodeURIComponent(c) + "&" + query}>{c}</Link></span>
+                <strong>{report.classesBelow.length === 1 ? say("1 group is under {percent}%:", { percent: NEEDS_HELP_BELOW })
+                  : say("{n} groups are under {percent}%:", { n: report.classesBelow.length, percent: NEEDS_HELP_BELOW })}</strong>{" "}
+                {groups.filter((g) => report.classesBelow.includes(g.code)).map((g, i) => (
+                  <span key={g.code}>{i > 0 && ", "}<Link href={"/teacher/reports?class=" + encodeURIComponent(g.code) + "&" + query}>{g.name}</Link></span>
                 ))}
               </span>
             </div>
@@ -162,26 +164,25 @@ function SchoolReports() {
 
           <section className="card stack" aria-labelledby="sc-classes-title">
             <div>
-              <h2 id="sc-classes-title">{say("Classes")}</h2>
-              <p className="muted">{say("Lowest accuracy first. Open a class to see its report.")}</p>
+              <h2 id="sc-classes-title">{say("Groups")}</h2>
+              <p className="muted">{say("Lowest accuracy first. Open a group to see its report.")}</p>
             </div>
             {report.classes.length === 0 ? (
-              <EmptyState icon={BarChart3} title={say("No class results in these days")}>{say("Results appear when signed-in students of a class do a game or an assignment.")}</EmptyState>
+              <EmptyState icon={BarChart3} title={say("No group results in these days")}>{say("Results appear when signed-in students of a group do a game or an assignment.")}</EmptyState>
             ) : (
               <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="sc-classes">
                 <table className="sticky-head adm-table">
-                  <caption id="sc-classes" className="sr-only">{say("Classes by accuracy, lowest first")}</caption>
+                  <caption id="sc-classes" className="sr-only">{say("Groups by accuracy, lowest first")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">{say("Class")}</th><th scope="col">{say("Grade")}</th><th scope="col" className="num">{say("Games and assignments")}</th>
+                      <th scope="col">{say("Group")}</th><th scope="col">{say("Grade")}</th><th scope="col" className="num">{say("Games and assignments")}</th>
                       <th scope="col" className="num">{say("Students")}</th><th scope="col" className="num">{say("Answers")}</th><th scope="col">{say("Accuracy")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.classes.map((c) => (
                       <tr key={c.classCode}>
-                        <th scope="row"><Link href={"/teacher/reports?class=" + encodeURIComponent(c.classCode) + "&" + query}>{c.name}</Link>{" "}
-                          <span className="muted">{c.classCode}</span></th>
+                        <th scope="row"><Link href={"/teacher/reports?class=" + encodeURIComponent(c.classCode) + "&" + query}>{groups.find((g) => g.code === c.classCode)?.name}</Link></th>
                         <td>{c.grade === null ? "–" : gradeLabel(c.grade, say)}</td>
                         <td className="num">{c.sessions}</td>
                         <td className="num">{c.students}</td>
@@ -235,7 +236,7 @@ function SchoolReports() {
                   <caption id="sc-grades" className="sr-only">{say("Use and accuracy by grade")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">{say("Grade")}</th><th scope="col" className="num">{say("Classes")}</th><th scope="col" className="num">{say("Games and assignments")}</th>
+                      <th scope="col">{say("Grade")}</th><th scope="col" className="num">{say("Groups")}</th><th scope="col" className="num">{say("Games and assignments")}</th>
                       <th scope="col" className="num">{say("Students")}</th><th scope="col">{say("Accuracy")}</th>
                     </tr>
                   </thead>

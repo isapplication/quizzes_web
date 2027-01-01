@@ -118,7 +118,7 @@ function Pick() {
     <form className="stack pub-pick" onSubmit={add}>
       <PageHeader title={say("Add a quiz to {course}", { course: info.courseTitle })}
                   description={<>{say("Students open it from the course, signed in, at their own pace; their scores go to the course's gradebook.")}
-                    {info.className && " " + say("It is assigned to class {name}.", { name: info.className + (info.classCode ? ` (${info.classCode})` : "") })}</>} />
+                    {info.className && " " + say("It is assigned to {name}.", { name: info.className })}</>} />
       {error && <div className="alert alert-danger" role="alert">{say.known(error)}</div>}
 
       <fieldset className="type-pick">

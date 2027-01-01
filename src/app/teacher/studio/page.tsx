@@ -1,5 +1,6 @@
 "use client";
 
+import { myGroups } from "@/lib/classGroups";
 import { pageTag } from "@/lib/pageTag";
 import { Check, X } from "lucide-react";
 import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
@@ -504,7 +505,7 @@ function Studio() {
               <label htmlFor={id + "-class"}>{say("For")}</label>
               <select id={id + "-class"} value={classCode} onChange={(e) => setClassCode(e.target.value)}>
                 <option value="">{say("My workspace")}</option>
-                {me.classes.map((c) => <option key={c} value={c}>{say("Class {c}", { c })}</option>)}
+                {myGroups(me).map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
               </select>
             </>
           )}

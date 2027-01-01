@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { myGroups } from "@/lib/classGroups";
 import { isIndependent, useMe } from "@/lib/me";
 import {
   COMBAT_MODES, CONFIDENCE_MODES, DEDUCTION_MODES, GAME_MODES, type GameModeValue, SCREEN_ONLY_MODES, TAKE_MODES, TEAM_TALK_SECONDS,
@@ -209,12 +210,13 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
   const [error, setError] = useState<string | null>(null);
   const skipped = total - playable;
 
+  const firstGroup = myGroups(me)[0]?.code;
   useEffect(() => {
-    if (me.classes.length > 0) setClassCode(me.classes[0]);
+    if (firstGroup) setClassCode(firstGroup);
     // Fair game (wave 1, F11): a teacher with classes at a school hosts for signed-in students by default, so a shared
     // PIN can't fill the game; "Anyone with the PIN" is one tap away.
-    if (school && me.classes.length > 0) setSignedInOnly(true);
-  }, [me.classes, school]);
+    if (school && firstGroup) setSignedInOnly(true);
+  }, [firstGroup, school]);
 
   // The built-in names, loaded once when the teacher first picks Team, or switches a payoff with teams on.
   const named = teamMode || payoffTeams > 0;
@@ -856,13 +858,9 @@ export function HostGame({ target, playable, total, grade, moving = playable, su
       <div className="row" style={{ flexWrap: "wrap" }}>
         {school && signedInOnly && !unplugged && !shared && (
           <>
-            <label htmlFor="class">{say("Class")}</label>
+            <label htmlFor="class">{say("Group")}</label>
             <select id="class" value={classCode} onChange={(e) => setClassCode(e.target.value)}>
-              {me.classes.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
+              {myGroups(me).map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
               <option value="">{say("Any student of my school")}</option>
             </select>
           </>

@@ -216,7 +216,7 @@ export const FILLED: string[] = [
   "Class {a} of {a2}.",
   "Students ({n})",
   "Delete \"{title}\"?",
-  "For class {onBehalfName}",
+  "Group: {group}",
   "Last used {a}",
   "{active} of {window} weeks",
   "{name} challenge",

@@ -5,6 +5,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
+import { myGroups } from "@/lib/classGroups";
 import { useMe } from "@/lib/me";
 import { GradeCourses, MyCourses } from "@/lib/courses";
 import { PRACTICE_MAX_STANDARDS, PracticeMade, TEST_SIZES, testLine } from "@/lib/standardSets";
@@ -27,7 +28,7 @@ function PracticeTestPage() {
   const id = useId();
 
   // Step 1: class + course
-  const [classCode, setClassCode] = useState(me.classes[0] ?? "");
+  const [classCode, setClassCode] = useState(myGroups(me)[0]?.code ?? "");
   const [courseId, setCourseId] = useState("");
   const [grades, setGrades] = useState<GradeCourses[]>([]);
   const [gradesLoading, setGradesLoading] = useState(true);
@@ -93,13 +94,13 @@ function PracticeTestPage() {
       <PageHeader title={say("Practice test")} />
       <div className="page-body stack">
         <section className="card stack" aria-labelledby={id + "-class"}>
-          <h2 id={id + "-class"} className="h4">{say("Class and course")}</h2>
+          <h2 id={id + "-class"} className="h4">{say("Group and course")}</h2>
           <p className="muted">{say("The practice test goes to the whole class. Pick a course to see which standards have published library questions to draw from.")}</p>
-          <FloatingSelect id={id + "-cc"} label={say("Class")} value={classCode}
+          <FloatingSelect id={id + "-cc"} label={say("Group")} value={classCode}
                           onChange={(e) => { setClassCode(e.target.value); setMade(null); }}>
             {me.classes.length === 0
               ? <option value="">{say("No classes")}</option>
-              : me.classes.map((c) => <option key={c} value={c}>{c}</option>)}
+              : myGroups(me).map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
           </FloatingSelect>
           <FloatingSelect id={id + "-co"} label={say("Course")} value={courseId}
                           onChange={(e) => setCourseId(e.target.value)}>

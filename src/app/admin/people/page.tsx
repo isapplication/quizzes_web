@@ -353,7 +353,7 @@ function People() {
                 <caption id="people-caption" className="sr-only">{say("Everyone at {name}", { name: me.school.name })}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">{say("Name")}</th><th scope="col">{say("Role")}</th><th scope="col">{say("Signs in with")}</th><th scope="col">{say("Classes")}</th>
+                    <th scope="col">{say("Name")}</th><th scope="col">{say("Role")}</th><th scope="col">{say("Signs in with")}</th><th scope="col">{say("Groups")}</th>
                     <th scope="col">{say("Last signed in")}</th><th scope="col">{say("Status")}</th><th scope="col"><span className="sr-only">{say("Actions")}</span></th>
                   </tr>
                 </thead>
@@ -573,9 +573,9 @@ function AddPerson({ onAdded, defaultAccess }: { onAdded: (login: Login | null) 
           {Array.from({ length: 13 }, (_, g) => <option key={g} value={g}>{g === 0 ? say("Kindergarten") : say("Grade {g}", { g })}</option>)}
         </FloatingSelect>
         <div className="field wide">
-          <FloatingInput id="ap-classes" label={say("Classes (optional)")} type="text" value={classes}
+          <FloatingInput id="ap-classes" label={say("Groups (optional)")} type="text" value={classes}
                          onChange={(e) => setClasses(e.target.value)} />
-          <p className="hint">{say("Separate classes with commas. New classes are created for you.")}</p>
+          <p className="hint">{say("Type a group's name, with commas between groups. New groups are created for you.")}</p>
         </div>
       </div>
       {student && <AccessChoice id="add-access" value={access} onChange={setAccess} />}
@@ -837,7 +837,7 @@ function OneRosterImport({ onApplied, defaultAccess }: { onApplied: (logins: Log
               </thead>
               <tbody>
                 <tr><th scope="row">{say("People")}</th><td className="num">{p.people.add}</td><td className="num">{p.people.change}</td><td className="num">{p.people.switchOff}</td><td className="num">{p.people.unchanged}</td></tr>
-                <tr><th scope="row">{say("Classes")}</th><td className="num">{p.classes.add}</td><td className="num">{p.classes.change}</td><td className="num">{p.classes.switchOff}</td><td className="num">{p.classes.unchanged}</td></tr>
+                <tr><th scope="row">{say("Groups")}</th><td className="num">{p.classes.add}</td><td className="num">{p.classes.change}</td><td className="num">{p.classes.switchOff}</td><td className="num">{p.classes.unchanged}</td></tr>
               </tbody>
             </table>
           </div>

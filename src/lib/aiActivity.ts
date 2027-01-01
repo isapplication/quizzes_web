@@ -158,8 +158,8 @@ export function tokens(n: number): string {
   return Number(n).toLocaleString(pageTag());
 }
 
-/** "For class Grade 8 B (8B)" or "For the whole workspace". */
+/** "Group: Grade 8 B" or "For the whole workspace". */
 export function forWhom(run: Pick<AiRun, "onBehalfKind" | "onBehalfName">): string {
-  if (run.onBehalfKind === "CLASS") return "For class " + (run.onBehalfName ?? "");
+  if (run.onBehalfKind === "CLASS") return "Group: " + (run.onBehalfName ?? "");
   return "For the whole workspace";
 }

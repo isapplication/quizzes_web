@@ -15,7 +15,7 @@ import { languageName, WORD_LISTS, type WordListDetail } from "@/lib/wordLists";
 
 const TABS = [
   { id: "words", label: "Words" },
-  { id: "classes", label: "Classes" },
+  { id: "classes", label: "Groups" },
   { id: "progress", label: "Progress" },
   { id: "try", label: "Try it yourself" },
 ] as const;

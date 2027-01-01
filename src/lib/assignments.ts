@@ -24,6 +24,8 @@ export interface AssignmentSummary {
   link: string;
   title: string;
   classCode: string | null;
+  /** The name people read for it; missing on an older server. */
+  className?: string | null;
   requireSignIn: boolean;
   dueAt: string | null;
   closedAt: string | null;

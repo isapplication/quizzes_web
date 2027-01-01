@@ -1,5 +1,6 @@
 "use client";
 
+import { myGroups } from "@/lib/classGroups";
 import { pageTag } from "@/lib/pageTag";
 import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
@@ -62,9 +63,10 @@ function GameConsent() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
+  const firstGroup = myGroups(me)[0]?.code;
   useEffect(() => {
-    if (me.classes.length > 0) setClassCode((c) => c || me.classes[0]);
-  }, [me.classes]);
+    if (firstGroup) setClassCode((c) => c || firstGroup);
+  }, [firstGroup]);
 
   const load = useCallback(async (code: string) => {
     setStudents(null);
@@ -123,9 +125,9 @@ function GameConsent() {
                 onChange={(e) => setCategory(consentCategory(e.target.value).value)}>
           {CONSENT_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{say.known(c.label)}</option>)}
         </select>
-        <label htmlFor="consent-class" style={{ fontWeight: 600 }}>{say("Class")}</label>
+        <label htmlFor="consent-class" style={{ fontWeight: 600 }}>{say("Group")}</label>
         <select id="consent-class" value={classCode} onChange={(e) => setClassCode(e.target.value)}>
-          {me.classes.map((c) => <option key={c} value={c}>{c}</option>)}
+          {myGroups(me).map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
         </select>
       </div>
       <p id="consent-category-about" className="muted">

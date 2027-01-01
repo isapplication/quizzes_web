@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { api, ApiError } from "@/lib/api";
+import { groupName } from "@/lib/classGroups";
 import { isSchoolAdmin, useMe } from "@/lib/me";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/States";
 import { useSay } from "@/lib/say";
@@ -15,6 +16,7 @@ interface ActiveGame {
   status: string;
   mode: string;
   classCode: string | null;
+  className?: string | null;
   hostUserId: string;
   hostName: string;
   playerCount: number;
@@ -113,7 +115,7 @@ function GameCard({ game, onEnded }: { game: ActiveGame; onEnded: () => void }) 
           <h3 style={{ margin: 0, fontSize: "1rem" }}>{game.quizTitle || say("Untitled quiz")}</h3>
           <p className="muted" style={{ margin: 0, fontSize: "0.875rem" }}>
             PIN: <strong>{game.pin}</strong>
-            {game.classCode && <>{" · "}{say("Class: {classCode}", { classCode: game.classCode })}</>}
+            {game.classCode && <>{" · "}{say("Group: {group}", { group: groupName(game) })}</>}
             {game.mode && <> · {say.known(formatMode(game.mode))}</>}
           </p>
         </div>

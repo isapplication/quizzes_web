@@ -1,5 +1,6 @@
 "use client";
 
+import { groupName } from "@/lib/classGroups";
 import { pageTag } from "@/lib/pageTag";
 import { BoardTiles, Drawn } from "@/components/BoardTiles";
 import { SharedBoard } from "@/components/SharedBoard";
@@ -101,6 +102,7 @@ interface Hosted {
   pin: string;
   quizTitle: string;
   classCode: string | null;
+  className?: string | null;
   cometdUrl: string;
   ticket: string;
   questionCount: number;
@@ -869,7 +871,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
       <header className="gl-bar">
         <OwnerBrandMark brand={shown} />
         <span className="gl-spacer" />
-        {game && <span className="gl-pill">{game.quizTitle}{game.classCode && <>{" "}{say("· Class {classCode}", { classCode: game.classCode })}</>}</span>}
+        {game && <span className="gl-pill">{game.quizTitle}{game.classCode && " · " + groupName(game)}</span>}
         <span className="gl-pill" role="status">{status === "connected" ? "● " + t("liveStatus") : status === "reconnecting" ? t("reconnecting") : say.known(status)}</span>
         {playersJoin && (
           <button type="button" className="gl-quiet" aria-pressed={hideNames} onClick={toggleHideNames}>

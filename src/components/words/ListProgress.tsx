@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
+import { byName } from "@/lib/classGroups";
 import { pageTag } from "@/lib/pageTag";
 import { useSay } from "@/lib/say";
 import { type ClassProgress, WORD_LISTS, type WordListDetail } from "@/lib/wordLists";
@@ -29,21 +30,21 @@ export function ListProgress({ list }: { list: WordListDetail }) {
   useEffect(() => { void load(); }, [load]);
 
   if (given.length === 0) {
-    return <EmptyState title={say("Not given to a class yet")}>{say("Give the list to a class on the Classes tab. What the class knows is then shown here.")}</EmptyState>;
+    return <EmptyState title={say("Not given to a group yet")}>{say("Give the list to a group on the Groups tab. What the group knows is then shown here.")}</EmptyState>;
   }
   const practised = progress?.students.some((s) => s.lastPractised !== null);
   return (
     <div className="stack">
       {given.length > 1 && (
-        <FloatingSelect label={say("Class")} value={classCode} onChange={(e) => setClassCode(e.target.value)}>
-          {given.map((c) => <option key={c.classGroupId} value={c.code}>{c.code + " · " + c.name}</option>)}
+        <FloatingSelect label={say("Group")} value={classCode} onChange={(e) => setClassCode(e.target.value)}>
+          {byName(given).map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
         </FloatingSelect>
       )}
       {error && <ErrorState message={error} onRetry={() => void load()} />}
       {!progress && !error && <LoadingState label={say("Loading the progress")} />}
       {progress && !practised && (
         <EmptyState title={say("Nobody has practised yet")}>
-          {say("Students of {code} find the list on their home page, under “Words to practise”.", { code: progress.classCode })}
+          {say("Students of {group} find the list on their home page, under “Words to practise”.", { group: progress.className })}
         </EmptyState>
       )}
       {progress && practised && (

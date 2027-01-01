@@ -6,6 +6,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { api, ApiError } from "@/lib/api";
 import { AssignmentResults, AssignmentSummary } from "@/lib/assignments";
+import { groupName } from "@/lib/classGroups";
 import { Assigned, ClassResult, commonGroups, compareClasses, Comparison, QuizGroup } from "@/lib/compareClasses";
 import { useSay } from "@/lib/say";
 import { gameAttempts, LiveGameLite, LiveReportLite, reportableGame } from "@/lib/liveReports";
@@ -32,10 +33,10 @@ function Compare() {
       api<AssignmentSummary[]>("/api/v1/assignments/mine"),
       api<LiveGameLite[]>("/api/v1/live/games/mine").catch(() => [] as LiveGameLite[]),
     ]).then(([assignments, games]) => setList([
-      ...assignments.map((a) => ({ at: a.createdAt, item: { assignmentId: a.assignmentId, title: a.title, classCode: a.classCode,
+      ...assignments.map((a) => ({ at: a.createdAt, item: { assignmentId: a.assignmentId, title: a.title, classCode: a.classCode, className: a.className,
         quizKey: a.quizKey, finished: a.finished } as Assigned })),
       ...games.filter(reportableGame).map((g) => ({ at: g.createdAt, item: { assignmentId: g.gameId, title: g.quizTitle,
-        classCode: g.classCode, quizKey: g.quizKey ?? undefined, finished: g.players, kind: "game" } as Assigned })),
+        classCode: g.classCode, className: g.className, quizKey: g.quizKey ?? undefined, finished: g.players, kind: "game" } as Assigned })),
     ].sort((x, y) => x.at.localeCompare(y.at)).map((x) => x.item)))
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Quiz could not load your assignments."));
   }, []);
@@ -47,9 +48,9 @@ function Compare() {
     try {
       const results = await Promise.all(g.assignments.map((a): Promise<ClassResult> => a.kind === "game"
         ? api<LiveReportLite>("/api/v1/live/games/" + a.assignmentId + "/report")
-          .then((r) => ({ classCode: a.classCode as string, attempts: gameAttempts(r), questions: r.questions }))
+          .then((r) => ({ classCode: a.classCode as string, className: groupName(a), attempts: gameAttempts(r), questions: r.questions }))
         : api<AssignmentResults>("/api/v1/assignments/" + a.assignmentId + "/results")
-          .then((r) => ({ classCode: a.classCode as string, attempts: r.attempts, questions: r.questions }))));
+          .then((r) => ({ classCode: a.classCode as string, className: groupName(a), attempts: r.attempts, questions: r.questions }))));
       setTable(compareClasses(results));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quiz could not compare those classes. Try again.");
@@ -71,7 +72,7 @@ function Compare() {
           <strong>{say("Choose a quiz")}</strong>
           {groups.map((g) => (
             <button key={g.quizKey} type="button" className="btn btn-light" aria-pressed={picked?.quizKey === g.quizKey} onClick={() => void show(g)}>
-              {say("{title} · classes", { title: g.title })}{" "}{g.assignments.map((a) => a.kind === "game" ? say("{classCode} (live game)", { classCode: a.classCode ?? "" }) : a.classCode).join(", ")}
+              {g.title} · {g.assignments.map((a) => a.kind === "game" ? say("{group} (live game)", { group: groupName(a) }) : groupName(a)).join(", ")}
             </button>
           ))}
         </div>
@@ -80,7 +81,7 @@ function Compare() {
       {picked && table && (
         <div className="table-scroll" tabIndex={0} role="region" aria-label={say("Classes compared")}>
           <table className="sticky-head">
-            <thead><tr><th>{picked.title}</th>{table.classes.map((c) => <th key={c.classCode}>{say("Class {classCode}", { classCode: c.classCode })}</th>)}</tr></thead>
+            <thead><tr><th>{picked.title}</th>{table.classes.map((c) => <th key={c.classCode}>{c.className}</th>)}</tr></thead>
             <tbody>
               <tr><td><strong>{say("Finished")}</strong></td>{table.classes.map((c) => <td key={c.classCode}>{c.finished}</td>)}</tr>
               <tr><td><strong>{say("Average")}</strong></td>{table.classes.map((c) => <td key={c.classCode}><strong>{c.average === null ? "–" : c.average + "%"}</strong></td>)}</tr>

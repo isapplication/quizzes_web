@@ -12,6 +12,7 @@ import { ErrorState, LoadingState, PageHeader } from "@/components/ui/States";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
 import type { AssignmentSummary } from "@/lib/assignments";
+import { groupName, myGroups } from "@/lib/classGroups";
 import type { QuizSummary } from "@/lib/content";
 import {
   type BuilderStep, classIsSettled, courseAddress, courseBody, type CourseDraft, draftOf, draftProblem, EMPTY_COURSE, forgetCourse, gradeOfClass,
@@ -129,7 +130,10 @@ export function CourseBuilder({ courseId }: { courseId: string | null }) {
   if (!draft || !quizzes) return <LoadingState label={say("Opening the course builder")} />;
   const openStep = draft.steps.find((s) => s.key === openKey) ?? null;
   const settled = classIsSettled(draft);
-  const classes = draft.classCode && !me.classes.includes(draft.classCode) ? [...me.classes, draft.classCode] : me.classes;
+  const mine = myGroups(me);
+  const setFor = draft.steps.find((s) => isSet(s) && s.set.forTeacher?.classCode === draft.classCode);
+  const groups = draft.classCode && !me.classes.includes(draft.classCode)
+    ? [...mine, { code: draft.classCode, name: setFor && isSet(setFor) && setFor.set.forTeacher ? groupName(setFor.set.forTeacher) : draft.classCode }] : mine;
 
   return (
     <div className="stack cb">
@@ -146,16 +150,16 @@ export function CourseBuilder({ courseId }: { courseId: string | null }) {
         <FloatingInput id="cb-title" label={say("Course title")} type="text" maxLength={120} required value={draft.title}
                        onChange={(e) => change({ title: e.target.value })} />
         {me.classes.length > 0 || settled ? (
-          <FloatingSelect id="cb-class" label={say("Class")} value={draft.classCode} disabled={settled} aria-describedby="cb-class-hint"
+          <FloatingSelect id="cb-class" label={say("Group")} value={draft.classCode} disabled={settled} aria-describedby="cb-class-hint"
                           onChange={(e) => change({ classCode: e.target.value })}>
-            <option value="">{say("Choose a class…")}</option>
-            {classes.map((c) => <option key={c} value={c}>{c}</option>)}
+            <option value="">{say("Choose a group…")}</option>
+            {groups.map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
           </FloatingSelect>
         ) : (
-          <FloatingInput id="cb-class" label={say("Class")} type="text" maxLength={40} value={draft.classCode} aria-describedby="cb-class-hint"
+          <FloatingInput id="cb-class" label={say("Group")} type="text" maxLength={40} value={draft.classCode} aria-describedby="cb-class-hint"
                          onChange={(e) => change({ classCode: e.target.value })} />
         )}
-        <p className="hint" id="cb-class-hint">{settled ? say("The class can't be changed: a step is already set for it.") : say("Only signed-in students of this class do the course.")}</p>
+        <p className="hint" id="cb-class-hint">{settled ? say("The group can't be changed: a step is already set for it.") : say("Only signed-in students of this group do the course.")}</p>
         <label className="check">
           <input type="checkbox" checked={draft.inOrder} onChange={(e) => change({ inOrder: e.target.checked })} />
           <span>{say("In order: a step opens only when the one before is finished")}</span>
@@ -323,9 +327,10 @@ function AddStep({ draft, quizzes, onAdd, onMade, onDocument, onClose }: {
   async function make() {
     setBusy(true);
     setError(null);
+    const group = myGroups(me).find((g) => g.code === draft.classCode);
     try {
       const { quizId } = await api<{ quizId: string }>("/api/v1/content/quizzes", {
-        method: "POST", body: { title: name.trim(), subject: "Other", grade: gradeOfClass(draft.classCode), courseId: null, kind: "STORY" },
+        method: "POST", body: { title: name.trim(), subject: "Other", grade: group?.grade ?? gradeOfClass(group?.name ?? draft.classCode), courseId: null, kind: "STORY" },
       });
       onMade(newStep({ quizId, title: name.trim(), kind: "STORY", versionId: null }));
     } catch (e) {
@@ -364,12 +369,12 @@ function AddStep({ draft, quizzes, onAdd, onMade, onDocument, onClose }: {
             <FloatingInput id="add-step-words" label={say("Search by title")} type="search" value={words} onChange={(e) => setWords(e.target.value)} />
             <ul className="cb-choices">
               {adding === "ASSIGNMENT"
-                ? setBefore.map((a) => <li key={a.assignmentId}><button type="button" className="btn btn-light" onClick={() => onAdd(stepOfAssignment(a))}>{a.title} · {a.classCode}</button></li>)
+                ? setBefore.map((a) => <li key={a.assignmentId}><button type="button" className="btn btn-light" onClick={() => onAdd(stepOfAssignment(a))}>{a.title} · {groupName(a)}</button></li>)
                 : ready.map((q) => <li key={q.quizId}><button type="button" className="btn btn-light" onClick={() => onAdd(newStep(q))}>{q.title}</button></li>)}
             </ul>
             {adding === "ASSIGNMENT" && !assignments && !error && <p role="status">{say("Loading your assignments")}</p>}
             {(adding === "ASSIGNMENT" ? assignments && setBefore.length === 0 : ready.length === 0) && (
-              <p className="muted">{adding === "ASSIGNMENT" ? say("No open assignment for this class.") : adding === "STORY" ? say("No published story here yet.") : say("No published quiz here yet.")}</p>
+              <p className="muted">{adding === "ASSIGNMENT" ? say("No open assignment for this group.") : adding === "STORY" ? say("No published story here yet.") : say("No published quiz here yet.")}</p>
             )}
           </>
         )}

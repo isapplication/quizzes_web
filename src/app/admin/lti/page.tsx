@@ -361,7 +361,7 @@ function LinkedCourses() {
               <li key={c.classGroupId}>
                 <div>
                   <strong>{c.title || c.className}</strong>
-                  <div className="muted">{say("Class {className}", { className: c.className })}{c.classCode ? ` (${c.classCode})` : ""} · {c.members === 1 ? say("1 member") : say("{n} members", { n: c.members })}
+                  <div className="muted">{say("Group: {group}", { group: c.className })} · {c.members === 1 ? say("1 member") : say("{n} members", { n: c.members })}
                   </div>
                   {c.hasClassList ? (
                     <div className="muted">

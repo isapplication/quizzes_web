@@ -1,5 +1,6 @@
 "use client";
 
+import { groupName } from "@/lib/classGroups";
 import { pageTag } from "@/lib/pageTag";
 import Link from "next/link";
 import { FloatingInput } from "@/components/ui/FloatingField";
@@ -129,7 +130,7 @@ function StudentTimeline() {
             <caption id="timeline-caption" className="sr-only">{say("Games and assignments, newest first")}</caption>
             <thead>
               <tr>
-                <th scope="col">{say("When")}</th><th scope="col">{say("What")}</th><th scope="col">{say("Kind")}</th><th scope="col">{say("Class")}</th>
+                <th scope="col">{say("When")}</th><th scope="col">{say("What")}</th><th scope="col">{say("Kind")}</th><th scope="col">{say("Group")}</th>
                 <th scope="col" className="num">{say("Answers")}</th><th scope="col" className="num">{say("Accuracy")}</th>
               </tr>
             </thead>
@@ -141,7 +142,7 @@ function StudentTimeline() {
                     <td className="con-nowrap">{new Date(s.at).toLocaleDateString(pageTag())}</td>
                     <th scope="row">{href ? <Link href={href}>{s.title}</Link> : s.title}</th>
                     <td>{s.source === "GAME" ? say("Game") : say("Assignment")}</td>
-                    <td>{s.classCode ?? "–"}</td>
+                    <td>{groupName(s) || "–"}</td>
                     <td className="num">{s.answers}</td>
                     <td className="num"><span className={"chip chip-" + percentTone(s.percent)}>{s.percent}%</span></td>
                   </tr>

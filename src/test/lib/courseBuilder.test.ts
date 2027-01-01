@@ -27,7 +27,7 @@ describe("the course builder", () => {
 
   it("says what is missing before it sends, one thing at a time", () => {
     expect(draftProblem(EMPTY_COURSE)).toBe("Give the course a title.");
-    expect(draftProblem({ ...draft, classCode: "" })).toBe("Choose the class this course is for.");
+    expect(draftProblem({ ...draft, classCode: "" })).toBe("Choose the group this course is for.");
     expect(draftProblem({ ...draft, steps: [story] })).toBe("Add at least 2 steps.");
     expect(draftProblem({ ...draft, steps: Array(11).fill(story) })).toBe("A course has at most 10 steps.");
     expect(draftProblem({ ...draft, steps: [story, { ...quiz, unpublished: true }] })).toContain("Publish every new step first");
@@ -83,7 +83,7 @@ describe("the course builder", () => {
   });
 
   it("guesses the grade of a class from its name", () => {
-    expect([gradeOfClass("8B"), gradeOfClass("KG-1"), gradeOfClass("Grade 12 A"), gradeOfClass("Blue"), gradeOfClass("2027")]).toEqual([8, 0, 12, 5, 5]);
+    expect([gradeOfClass("8B"), gradeOfClass("KG-1"), gradeOfClass("Grade 12 A"), gradeOfClass("Grade 8 Maths Batch 2"), gradeOfClass("Blue"), gradeOfClass("2027")]).toEqual([8, 0, 12, 8, 5, 5]);
   });
 
   it("tries the course step by step, without the closed ones", () => {

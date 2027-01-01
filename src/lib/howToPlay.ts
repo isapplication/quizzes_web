@@ -931,7 +931,7 @@ export const WORD_PRACTICE_HOW: HowTo = {
     "On your home page, under Start something, open Word lists and make a list. Type the words with their meanings, or paste them from a sheet.",
     "Record how each word sounds, if you can. A word you have not recorded is read by the device's own voice, where the device has one.",
     "Open Try it yourself on the list and do a practice the way your students will. Nothing is saved.",
-    "On the Classes tab, give the list to your classes. On the Progress tab, see the words they miss most.",
+    "On the Groups tab, give the list to your groups. On the Progress tab, see the words they miss most.",
   ],
   students: "Open Words to practise on the home page. Each practice is about ten words: meet a new word, match it to its meaning, then hear it, then spell it. "
     + "A word you miss comes back tomorrow, and a word you know comes back later.",

@@ -6,7 +6,7 @@ import type { AttemptLite } from "./combineReports";
 
 /** A live game as the teacher's game list has it. {@code quizKey}: the quiz's id, as an assignment's. */
 export interface LiveGameLite {
-  gameId: string; quizTitle: string; classCode: string | null; status: string; players: number; createdAt: string;
+  gameId: string; quizTitle: string; classCode: string | null; className?: string | null; status: string; players: number; createdAt: string;
   endedAt: string | null; mode: string; quizKey?: string | null;
 }
 

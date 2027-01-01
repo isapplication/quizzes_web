@@ -1,5 +1,6 @@
 "use client";
 
+import { groupName, myGroups } from "@/lib/classGroups";
 import { pageTag } from "@/lib/pageTag";
 import { SkillReport } from "@/components/skill/SkillReport";
 import { useParams, useRouter } from "next/navigation";
@@ -89,7 +90,7 @@ function Results() {
       const made = await api<AssignmentSummary>("/api/v1/assignments/" + id + "/duplicate", {
         method: "POST", body: { classCode: duplicateClass },
       });
-      toast(say("Duplicated to class {duplicateClass}.", { duplicateClass }));
+      toast(say("Duplicated to {group}.", { group: groupName(made) }));
       router.push("/teacher/assignments/" + made.assignmentId);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Quiz could not duplicate this assignment.");
@@ -143,7 +144,7 @@ function Results() {
   return (
     <div className="stack">
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={a.title}
-                  description={<>{a.classCode ? say("Class {classCode}", { classCode: a.classCode }) : say("Anyone with the link")}
+                  description={<>{a.classCode ? say("Group: {group}", { group: groupName(a) }) : say("Anyone with the link")}
                     {a.requireSignIn && " " + say("· signed-in students only")}
                     {" · "}{a.open ? say("Open") : opening(a) ? say("Not open yet") : say("Closed")}
                     {" · "}{say.known(scheduleText(a))}{a.redemption ? " " + say("· second chance") : a.practice && " " + say("· practice")}
@@ -171,10 +172,10 @@ function Results() {
                       scenes={arcadeScenes(a.game, a.breakEvery ?? 3)} folded />}
       {me.classes.length > 0 && (
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <label htmlFor="duplicate-class">{say("Duplicate to another class")}</label>
+          <label htmlFor="duplicate-class">{say("Duplicate to another group")}</label>
           <select id="duplicate-class" value={duplicateClass} onChange={(e) => setDuplicateClass(e.target.value)}>
-            <option value="">{say("Choose a class…")}</option>
-            {me.classes.map((c) => <option key={c} value={c}>{c}</option>)}
+            <option value="">{say("Choose a group…")}</option>
+            {myGroups(me).map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
           </select>
           <button type="button" className="btn btn-light" disabled={!duplicateClass || duplicating} onClick={duplicate}>
             {duplicating ? say("Duplicating…") : say("Duplicate")}
@@ -195,7 +196,7 @@ function Results() {
 
       <h2>{say("Students")}</h2>
       {results.attempts.length === 0 ? (
-        <EmptyState title={say("Nobody has started yet")}>{say("Share the link")}{a.classCode && <>{say(", or tell class {classCode} to look on their home page", { classCode: a.classCode })}</>}.</EmptyState>
+        <EmptyState title={say("Nobody has started yet")}>{say("Share the link")}{a.classCode && <>{say(", or tell the students of {group} to look on their home page", { group: groupName(a) })}</>}.</EmptyState>
       ) : (
         <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="attempts-caption">
           <table className="sticky-head">

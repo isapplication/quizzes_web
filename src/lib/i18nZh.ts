@@ -112,7 +112,8 @@ export const zh: Record<Key, string> = {
   // Student home
   hi: "你好，{name}",
   gradeIs: "{grade} 年级",
-  classIs: "班级 {list}",
+  classIs: "小组：{list}",
+  groupsAre: "小组：{list}",
   joinLive: "加入现场游戏",
   signedInSaves: "你已登录，在 {school} 参加的游戏会把成绩保存在这里。",
   yourAssignments: "你的作业",

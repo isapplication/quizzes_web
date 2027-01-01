@@ -87,6 +87,8 @@ export interface StudentSession {
   title: string;
   at: string;
   classCode: string | null;
+  /** The name people read for it; missing on an older server. */
+  className?: string | null;
   answers: number;
   percent: number;
 }
