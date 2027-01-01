@@ -35,6 +35,7 @@ const ALLOWED: Allowed[] = [
   { file: "src/theme/tower-teams.css", where: /^\.tw-(places::after|place\[aria-pressed="true"\]|kind:has)/, reason: "the chosen place and block: black on a light tint of the team's colour" },
 
   // ---------- Components: "where" is the line of code ----------
+  { file: "src/components/AnswerSheetPage.tsx", where: /./, reason: "a printed answer sheet is black on white, and the camera needs it so" },
   { file: "src/components/theme/ChristmasArt.tsx", where: /./, reason: "the Christmas pictures" },
   { file: "src/components/ClassWorldCard.tsx", where: /./, reason: "a drawn garden, pond and night sky in the school's colours, with tree trunks, birds and stars" },
   { file: "src/components/GraphPaper.tsx", where: /g\.(fill|stroke)Style/, reason: "graph paper is saved as a picture and printed" },
