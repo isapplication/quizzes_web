@@ -118,7 +118,7 @@ export default function WorldGame({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, padding: 8, width: "100%" }}>
       {ended && (
-        <div style={{ background: "var(--pc, #4A90E2)", color: "#fff", borderRadius: 12,
+        <div style={{ background: "var(--j-act)", color: "var(--j-light)", borderRadius: 12,
                       padding: "12px 24px", fontWeight: 700, fontSize: 18, textAlign: "center" }}>
           {ended.winnerId === myUserId
             ? say("🎉 You reached the exit!")
@@ -127,7 +127,7 @@ export default function WorldGame({
       )}
       <div style={{ overflowX: "auto", maxWidth: "100%" }}>
         <canvas ref={canvasRef} width={COLS * TILE} height={ROWS * TILE}
-                style={{ border: "2px solid #ccc", borderRadius: 8, display: "block" }} />
+                style={{ border: "2px solid var(--border-strong)", borderRadius: 8, display: "block" }} />
       </div>
       <div role="group" aria-label={say("Movement controls")}
            style={{ display: "grid", gridTemplateColumns: "repeat(3, 52px)", gridTemplateRows: "repeat(3, 52px)", gap: 6 }}>
@@ -149,7 +149,7 @@ function JoyBtn({ label, onClick, "aria-label": ariaLabel }: { label: string; "a
   return (
     <button onClick={onClick} aria-label={ariaLabel}
             style={{ width: 52, height: 52, fontSize: 18, borderRadius: 10,
-                     border: "1px solid var(--border, #ccc)", background: "var(--surface, #fff)",
+                     border: "1px solid var(--border-strong)", background: "var(--card)", color: "var(--text)",
                      cursor: "pointer", touchAction: "manipulation", display: "flex",
                      alignItems: "center", justifyContent: "center" }}>
       {label}

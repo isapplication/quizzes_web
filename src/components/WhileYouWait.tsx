@@ -26,12 +26,12 @@ export function WhileYouWait() {
   if (game === "stones") return <SteppingStones onClose={back} />;
   return (
     <section className="stack" aria-labelledby={id}>
-      <h3 id={id} style={{ color: "var(--sc)" }}>{say("Play while you wait")}</h3>
+      <h3 id={id} style={{ color: "var(--sc-ink)" }}>{say("Play while you wait")}</h3>
       <ul className="stack" style={{ listStyle: "none", padding: 0 }}>
         {MINI_GAMES.map((g) => (
           <li key={g.key}>
             <button type="button" className="btn" onClick={() => setGame(g.key)}>{say.known(g.name)}</button>{" "}
-            <span className="pub-fb-small" style={{ color: "var(--sc)" }}>{say.known(g.line)}</span>
+            <span className="pub-fb-small" style={{ color: "var(--sc-ink)" }}>{say.known(g.line)}</span>
           </li>
         ))}
       </ul>

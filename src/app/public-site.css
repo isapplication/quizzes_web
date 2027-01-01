@@ -332,7 +332,7 @@
 .ps .cmp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .ps .cmp-table th,
 .ps .cmp-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
-.ps .cmp-table thead th { font-family: var(--font-display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; background: var(--navy); color: white; position: sticky; top: 0; }
+.ps .cmp-table thead th { font-family: var(--font-display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; background: var(--j-wall); color: var(--j-light); position: sticky; top: 0; }
 .ps .cmp-table .cmp-us { font-weight: 700; }
 .ps .cmp-table thead .cmp-us { background: var(--j-act); }
 .ps .cmp-table .cmp-cat td { font-family: var(--font-display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; background: var(--tint); padding: 14px; border: none; }
@@ -347,7 +347,7 @@
 /* ── Steps list ── */
 .ps .steps-list { list-style: none; padding: 0; counter-reset: step; }
 .ps .steps-list li { counter-increment: step; padding: 12px 0 12px 48px; position: relative; border-bottom: 1px solid var(--line); }
-.ps .steps-list li::before { content: counter(step); position: absolute; left: 0; top: 12px; width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: white; font-weight: 800; font-size: 14px; display: grid; place-items: center; }
+.ps .steps-list li::before { content: counter(step); position: absolute; left: 0; top: 12px; width: 32px; height: 32px; border-radius: 50%; background: var(--j-act); color: var(--j-light); font-weight: 800; font-size: 14px; display: grid; place-items: center; }
 
 /* ── Demo page ── */
 .ps .demo-section { min-height: 80vh; display: flex; align-items: center; }

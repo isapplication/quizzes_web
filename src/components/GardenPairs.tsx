@@ -64,8 +64,8 @@ export function GardenPairs({ onClose }: { onClose: () => void }) {
 
   return (
     <section className="stack" aria-labelledby={id}>
-      <h3 id={id} style={{ color: "var(--sc)" }}>{say("Garden pairs")}</h3>
-      <p className="pub-fb-small" style={{ color: "var(--sc)" }}>{say("Pick two flowers whose numbers add up to the target. It is only for fun: nothing is saved.")}</p>
+      <h3 id={id} style={{ color: "var(--sc-ink)" }}>{say("Garden pairs")}</h3>
+      <p className="pub-fb-small" style={{ color: "var(--sc-ink)" }}>{say("Pick two flowers whose numbers add up to the target. It is only for fun: nothing is saved.")}</p>
       {!over && <p className="pub-fb-note">{say.parts("Target: {target} · round {n} of {total}", { target: <strong>{target}</strong>, n: round + 1, total: GARDEN_TARGETS.length })}</p>}
       <p role="status" className="pub-fb-note">{note}</p>
       {!over && (

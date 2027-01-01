@@ -137,7 +137,7 @@ function GameCard({ game, onEnded }: { game: ActiveGame; onEnded: () => void }) 
         </div>
       )}
       {!ended && confirming && (
-        <div className="stack" style={{ gap: 8, padding: 12, background: "var(--danger-bg, #fef2f2)", borderRadius: 8 }}>
+        <div className="stack" style={{ gap: 8, padding: 12, background: "var(--danger-soft)", borderRadius: 8 }}>
           <p style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500 }}>{say("End this game now? Every connected student will be disconnected immediately.")}</p>
           <div className="row" style={{ gap: 8 }}>
             <button className="btn btn-danger btn-sm" onClick={forceEnd} disabled={busy}>

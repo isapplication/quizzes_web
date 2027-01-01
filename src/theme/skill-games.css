@@ -159,7 +159,7 @@
 .sk-field { display: grid; gap: 4px; }
 .sk-field.is-wide { flex: 1 1 9rem; min-width: 0; }
 .sk-field label { font-size: 0.875rem; font-weight: 600; }
-.sk-field :is(input, select) { width: 100%; min-width: 5rem; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; }
+.sk-field :is(input, select) { width: 100%; min-width: 5rem; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; }
 .sk-field :is(input, select):focus-visible { outline: 3px solid var(--pc); outline-offset: 1px; }
 .sk-drum { margin: 0; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
 .sk-drum > * + * { margin-top: 8px; }
