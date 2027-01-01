@@ -926,6 +926,28 @@ export const REVISION_HELP = {
   ],
 };
 
+export const PAPER_SHEETS_HOW: HowTo = {
+  teacher: [
+    "Print the practice sheet, fill in a few circles and scan it. You see how it works, and nothing is saved.",
+    "Print the answer sheets, one for each student with their name on it, and the questions if your students have no screen.",
+    "When the sheets come back, scan them one by one with the camera, or choose a photo of each.",
+    "Look at the rows marked “Please check”, compare them with the paper and press Save the answers.",
+  ],
+  students: "They find the question's number on their own sheet and fill in the circle with the letter of their answer, in dark pencil or pen.",
+  tip: "Keep the four round marks in the corners clean and uncovered: the camera finds the page by them.",
+};
+
+export const PAPER_SHEETS_HELP = {
+  title: "Paper answer sheets",
+  summary: "For students with little internet: they answer an assignment on paper, and you read their sheets with a camera.",
+  points: [
+    "Questions answered by choosing go on the sheet. The page lists the ones that don't.",
+    "The picture is read on your own device. It is never sent or kept.",
+    "IS Quiz gives the marks, and the answers land in the same reports as work done online.",
+    "Work a student has done online is never replaced by a paper sheet.",
+  ],
+};
+
 export const WORD_PRACTICE_HOW: HowTo = {
   teacher: [
     "On your home page, under Start something, open Word lists and make a list. Type the words with their meanings, or paste them from a sheet.",

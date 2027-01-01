@@ -1,5 +1,8 @@
 /** The staff sentences with gaps that rules in lib/ fill in before they are said (say.tsx), the most particular first. */
 export const FILLED: string[] = [
+  "A paper sheet of {name} is saved already. Replace it to use this one: the old answers, and any marks you gave them by hand, are taken away.",
+  "{name} has done this assignment online, and that work is kept. This sheet was not saved.",
+  "{name} is doing this assignment online, and that work is kept. This sheet was not saved.",
   "Each right answer earns {resource}. After every {n} questions a build break opens, and they spend it on their {world}; what they build earns more per right answer. In Kindergarten to Grade 2 the {world2} grows by itself.",
   "The IS Quiz platform team didn't approve this LMS: “{reviewNote}” Correct the values below and save them to send it for approval again. If they are right, ask IS Quiz support.",
   "“{title}” is a test for the class ({students} students): {questions} questions, handed in at the end, with no right or wrong shown. Find it in your assignments.",

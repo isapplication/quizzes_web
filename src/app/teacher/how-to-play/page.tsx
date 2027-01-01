@@ -18,7 +18,7 @@ import { allowedGames, gameTitle, isPuzzle, type PuzzleGame } from "@/lib/arcade
 import type { AssignmentSummary } from "@/lib/assignments";
 import type { ModeChoice } from "@/lib/confidencePreset";
 import type { QuizSummary } from "@/lib/content";
-import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, REVISION_HELP, REVISION_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes }
+import { arcadeHowTo, arcadeScenes, CLASS_ESCAPE_HELP, CLASS_ESCAPE_HOW, PAPER_SHEETS_HELP, PAPER_SHEETS_HOW, REVISION_HELP, REVISION_HOW, SKILL_GAMES_HELP, SKILL_GAMES_HOW, classEscapeScenes, CUBE_LINES_HELP, CUBE_LINES_HOW, cubeLinesScenes, demoScenes, CHOICE_HELP, FEATURE_HELP, HOW_TO_PLAY, MAP_TEAMS_HELP, MAP_TEAMS_HOW, mapTeamsScenes, PICTURE_REVEAL_HELP, PICTURE_REVEAL_HOW, pictureRevealScenes, RACE_FINISH_HELP, WORD_PRACTICE_HELP, WORD_PRACTICE_HOW, COURSE_HELP, COURSE_HOW, STORY_HELP, STORY_HOW, TURN_AND_FIND_HELP, TURN_AND_FIND_HOW, TOWER_TEAMS_HELP, TOWER_TEAMS_HOW, towerTeamsScenes }
   from "@/lib/howToPlay";
 import { PictureField } from "@/components/PictureField";
 import type { MediaRef } from "@/lib/media";
@@ -445,6 +445,14 @@ function WaysToPlay() {
           <div><Link className="btn btn-secondary" href="/home">{say("Open your home page")}</Link></div>
         </section>
       )}
+
+      <section className="card stack con-stack-sm" aria-labelledby="way-paper-sheets">
+        <h3 id="way-paper-sheets" style={{ margin: 0 }}>{say.known(PAPER_SHEETS_HELP.title)}</h3>
+        <p style={{ margin: 0 }}>{say.known(PAPER_SHEETS_HELP.summary)}</p>
+        <ul style={{ margin: 0 }}>{PAPER_SHEETS_HELP.points.map((p) => <li key={p}>{say.known(p)}</li>)}</ul>
+        <HowToPlay game={PAPER_SHEETS_HELP.title} how={PAPER_SHEETS_HOW} />
+        <p style={{ margin: 0 }}>{say("Open an assignment of a batch and press Paper answer sheets.")}</p>
+      </section>
 
       {me.courseBuilder && (
         <section className="card stack con-stack-sm" aria-labelledby="way-courses">

@@ -2561,6 +2561,40 @@ a.roster-tile:hover { border-color: var(--pc); }
   .worksheet-key.new-page { break-before: page; margin-block-start: 0; }
 }
 
+/* Paper answer sheets (answerSheet.ts): black on white in every theme, because a camera reads the printed page. */
+.answer-sheets { max-inline-size: 46rem; }
+.answer-sheet { display: block; inline-size: 100%; block-size: auto; border: 1px solid var(--border); }
+.answer-sheet-words { font-family: system-ui, sans-serif; }
+.answer-sheet-words text { unicode-bidi: plaintext; }
+.sheet-scan-ways { flex-wrap: wrap; gap: var(--space-2); }
+.sheet-scan-file { position: relative; }
+.sheet-scan-file:focus-within { outline: 3px solid var(--pc); outline-offset: 2px; }
+.sheet-scan-view { inline-size: min(100%, 30rem); max-block-size: 70vh; border-radius: var(--radius-lg); background: var(--surface); }
+.sheet-scan-hint { margin: 0; min-block-size: 1.5em; font-weight: 600; }
+.sheet-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.sheet-row { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-3); display: grid; gap: var(--space-2); }
+.sheet-row.is-open { border: 2px solid var(--warning-ink); }
+.sheet-row p { margin: 0; overflow-wrap: anywhere; }
+.sheet-row-doubt .chip { background: color-mix(in oklab, var(--warning) 25%, white); color: black; font-weight: 700; }
+.sheet-row-choices { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.sheet-choice {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; min-inline-size: 44px; max-inline-size: 100%;
+  padding: 4px 12px 4px 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-full); background: var(--card);
+  color: var(--ink); font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer;
+}
+.sheet-choice-letter {
+  flex: none; inline-size: 30px; block-size: 30px; display: grid; place-items: center; border: 2px solid currentColor; border-radius: 50%; font-weight: 700;
+}
+.sheet-choice[aria-pressed="true"] { border: 2px solid var(--pc); font-weight: 700; }
+.sheet-choice[aria-pressed="true"] .sheet-choice-letter { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.sheet-choice:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+@media (forced-colors: active) { .sheet-choice[aria-pressed="true"] { border-color: Highlight; } }
+@media print {
+  /* Shorter than US Letter between its margins, so a sheet never spills onto a second page; the camera measures from the marks. */
+  .answer-sheet { max-block-size: 245mm; border: 0; break-inside: avoid; }
+  .answer-sheet + .answer-sheet { break-before: page; }
+}
+
 /* Gap 5: a question's sound clip. The browser's own player, with what the clip is in words above it. */
 .question-sound { margin: 0; display: grid; gap: 6px; justify-items: center; }
 .question-sound figcaption { font-size: 15px; }

@@ -106,6 +106,8 @@ export interface AssignmentResults {
     lateNote?: string | null;
     /** New gaps run N32: how many times a question came back and was answered again (practice/redemption only). */
     retries?: number;
+    /** The teacher saved this work from the student's paper answer sheet. */
+    onPaper?: boolean;
     /** The student's skill games; null for a quiz without one. */
     skill?: SkillResults | null }[];
   /** Per type, as a live game's report (slides left out, polls not counted); first tries only. */
