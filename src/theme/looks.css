@@ -41,9 +41,11 @@ html:is([data-site-theme="paper"], [data-site-theme="glass"], [data-site-theme="
 }
 html[data-site-theme="paper"] { --page: color-mix(in oklab, var(--pc) 10%, var(--j-light)); --lk-bar: color-mix(in oklab, var(--pc) 24%, var(--j-light)); --lk-head: var(--font-gabarito); --lk-r: 6px; }
 html[data-site-theme="blocks"] { --page: color-mix(in oklab, var(--pc) 9%, var(--j-light)); --lk-bar: color-mix(in oklab, var(--j-act), var(--j-dark) 22%); --lk-head: var(--font-rubik); --lk-r: 7px; }
-html[data-site-theme="glass"] { --page: color-mix(in oklab, var(--pc) 9%, var(--j-light)); --lk-bar: color-mix(in oklab, var(--pc) 17%, var(--j-light)); --lk-r: 24px; }
+html[data-site-theme="glass"] { --page: color-mix(in oklab, var(--pc) 9%, var(--j-light)); --lk-bar: color-mix(in oklab, var(--pc) 17%, var(--j-light)); --lk-r: 24px;
+  /* Words also stand straight on this page's blue and red light, darker than a card. */
+  --muted: color-mix(in oklab, var(--ink) 82%, var(--j-light)); --pc-ink: color-mix(in oklab, var(--j-act), var(--j-dark) 14%); }
 html[data-site-theme="bold"] { --page: color-mix(in oklab, var(--a3) 13%, var(--j-light)); --lk-bar: var(--j-light); --lk-head: var(--font-archivo); --lk-r: 0px; }
-html[data-site-theme="clay"] { --page: color-mix(in oklab, var(--pc) 13%, var(--j-light)); --lk-bar: color-mix(in oklab, var(--pc) 25%, var(--j-light)); --lk-head: var(--font-clay); --lk-r: 30px; }
+html[data-site-theme="clay"] { --page: color-mix(in oklab, var(--pc) 13%, var(--j-light)); --lk-bar: color-mix(in oklab, var(--pc) 25%, var(--j-light)); --lk-head: var(--font-clay); --lk-r: 30px; --border-strong: color-mix(in oklab, var(--ink) 56%, var(--card)); }
 html[data-site-theme="sketch"] { --page: var(--lk-sheet); --lk-bar: var(--lk-sheet); --lk-head: var(--font-hand); --lk-r: 14px; }
 html[data-site-theme="arcade"] { --lk-head: var(--font-pixel); --lk-r: 0px; --carved: 3px 3px 0 var(--j-act), 5px 5px 0 var(--j-dark); }
 html[data-site-theme="space"] { --lk-head: var(--font-space); --lk-r: 16px; }
@@ -56,6 +58,7 @@ html[data-site-theme="space"] { --lk-head: var(--font-space); --lk-r: 16px; }
     --ink: color-mix(in oklab, var(--j-light) 95%, var(--j-wall)); --card: color-mix(in oklab, var(--j-wall), var(--j-dark) 34%);
     --muted: color-mix(in oklab, var(--j-light) 78%, var(--j-wall)); --page: var(--lk-night); --lk-bar: color-mix(in oklab, var(--j-wall), var(--j-dark) 48%);
     --heading: var(--ink); --sc-ink: var(--ink); --act-ink: var(--neon); --pc-word: var(--neon); --pc-ink: var(--neon);
+    --tc-word: color-mix(in oklab, var(--tc) 45%, var(--j-light)); --danger-word: var(--danger-ink); --success-word: var(--success-ink);
     --success-ink: color-mix(in oklab, var(--success), var(--j-light) 52%); --warning-ink: color-mix(in oklab, var(--warning), var(--j-light) 35%); --danger-ink: color-mix(in oklab, var(--danger), var(--j-light) 52%);
     --success-soft: color-mix(in oklab, var(--success) 22%, var(--card)); --danger-soft: color-mix(in oklab, var(--danger) 20%, var(--card)); --warning-soft: color-mix(in oklab, var(--warning) 14%, var(--card));
     --tag-ink: var(--ink); --a2: color-mix(in oklab, var(--sc), var(--j-light) 26%);
@@ -67,7 +70,8 @@ html[data-site-theme="space"] { --lk-head: var(--font-space); --lk-r: 16px; }
   /* Pieces drawn on white whatever the theme: a printed sheet, the public pages' classroom screen and garden. */
   html:is([data-site-theme="arcade"], [data-site-theme="space"]) :is(.worksheet, .adm-preview, .ps .board, .ps .oasis, .ps .demo-pick, .board-tile) {
     color-scheme: light; --surface: var(--j-light); --page: color-mix(in oklab, var(--pc) 5%, var(--j-light)); --text-muted: var(--muted); --card: var(--j-light); --ink: var(--lk-dark); --muted: color-mix(in oklab, var(--lk-dark) 74%, var(--j-light)); --heading: var(--lk-dark); --text: var(--ink); --tag-ink: var(--ink);
-    --sc-ink: var(--sc); --act-ink: var(--j-act); --pc-ink: var(--j-act); --pc-word: var(--j-act); --deep: var(--j-dark); --navy-ink: var(--sc); --blue-ink: var(--j-act); --blue-ink2: var(--j-act); --pill-ink: var(--ink);
+    --sc-ink: var(--j-wall); --tc-word: color-mix(in oklab, var(--tc), var(--j-dark) 20%); --danger-word: var(--danger-ink); --success-word: var(--success-ink);
+    --danger-ink: color-mix(in oklab, var(--danger), var(--j-dark) 18%); --success-ink: color-mix(in oklab, var(--success), var(--j-dark) 20%); --warning-ink: color-mix(in oklab, var(--warning), var(--j-dark) 55%); --act-ink: var(--j-act); --pc-ink: var(--j-act); --pc-word: var(--j-act); --deep: var(--j-dark); --navy-ink: var(--sc); --blue-ink: var(--j-act); --blue-ink2: var(--j-act); --pill-ink: var(--ink);
     --border: color-mix(in oklab, var(--lk-dark) 14%, var(--j-light)); --border-strong: color-mix(in oklab, var(--lk-dark) 50%, var(--j-light)); --line: var(--border);
     --tint: color-mix(in oklab, var(--pc) 6%, var(--j-light)); --tint-2: color-mix(in oklab, var(--pc) 13%, var(--j-light)); color: var(--ink);
   }
@@ -266,6 +270,17 @@ html[data-dressed] .page-object svg.lucide { filter: none; }
   html:is([data-site-theme="arcade"], [data-site-theme="space"]) .ps { --pill-ink: var(--ink); }
   html:is([data-site-theme="arcade"], [data-site-theme="space"]) .ps :is(.pchip.on, .mode.hot .meta span) { color: var(--j-dark); }
 }
+
+/* The pieces of the skill games, team games, words, courses and town: the theme's corners, and a dark edge where it draws one.
+   A new box or button with corners of its own is added here. Round chips and dots stay round in every theme. */
+html[data-dressed] :is(
+  .sk, .sk-picture, .sk-leave, .sk-how, .sk-boards li, .sk-pools, .sk-choice, .sk-own, .sk-drum, .sk-try, .sk .sk-btn, .sk .sk-go, .sk .sk-tool, .sk-field input, .sk-field select,
+  .cu-peg, .cu-last, .cu-reached, .cu-news, .cu-said, .cu-estimate, .tw-places, .tw-place, .tw-kind, .mt-item, .mt-news, .mt-nudge, .mt-said, .mt-estimate, .mt-scroll,
+  .ce-news, .ce-estimate, .ce-teach, .op-note, .pr-note, .pr-pick, .pr-item, .pr-estimate, .pr-scroll, .so-card, .so-drawing, .so-card .s3-bar button.gl-quiet,
+  .wl-picture, .wp-picture, .wp-card, .wp-spelled, .wp-box, .wp-tile, .wp-results > li, .rev-q, .course-step, .course-shape, .cb-open, .town-list button, .town-choices > li, .town-choices label
+) { border-radius: min(var(--lk-r), 16px); }
+html[data-dressed] dialog.dialog { --radius-lg: min(var(--lk-r), 18px); }
+html:is([data-site-theme="bold"], [data-site-theme="sketch"]) :is(.sk .sk-btn:not(:disabled), .sk .sk-tool:not(:disabled), .sk-choice, .wp-card, .wp-tile, .tw-kind, .mt-item, .pr-pick, .pr-item, .cu-peg, .course-step, .town-list button):not([aria-checked="true"], [aria-pressed="true"], .is-chosen, :has(:checked)) { border-color: var(--lk-dark); }
 
 @media (forced-colors: active) { html[data-dressed] .page-header { border: 1px solid CanvasText; } }
 @media (max-width: 640px) {

@@ -40,8 +40,8 @@ export function SteppingStones({ onClose }: { onClose: () => void }) {
 
   return (
     <section className="stack" aria-labelledby={id}>
-      <h3 id={id} style={{ color: "var(--sc)" }}>{say("Stepping stones")}</h3>
-      <p className="pub-fb-small" style={{ color: "var(--sc)" }}>{say("The stones go up or down by the same step. Pick the missing one to cross. It is only for fun: nothing is saved.")}</p>
+      <h3 id={id} style={{ color: "var(--sc-ink)" }}>{say("Stepping stones")}</h3>
+      <p className="pub-fb-small" style={{ color: "var(--sc-ink)" }}>{say("The stones go up or down by the same step. Pick the missing one to cross. It is only for fun: nothing is saved.")}</p>
       <p role="status" className="pub-fb-note">
         {ended ? ended + (best > 0 ? " " + say("Best this visit: {best}.", { best }) : "") : say("Stone {n} of {total}: {stones}", { n: round, total: STONE_ROUNDS, stones: stonesText(row.stones, say) })}
       </p>

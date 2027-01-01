@@ -31,7 +31,7 @@
 .so-slice.is-coloured { fill: color-mix(in oklab, var(--so-act) 60%, white); }
 .so-dot { fill: black; }
 .so-badge circle { fill: white; stroke: black; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-.so-badge text { font: 800 0.24px/1 var(--font-body, sans-serif); text-anchor: middle; fill: black; }
+.so-badge text { font: 800 0.24px/1 var(--font-text, var(--font)); text-anchor: middle; fill: black; }
 .so-badge.is-chosen circle { stroke-width: 4px; }
 .is-tappable .so-badge, .so-drawing.is-tappable { cursor: pointer; }
 

@@ -40,7 +40,7 @@ export default function WorldHost({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, padding: 16 }}>
       {ended && (
-        <div style={{ background: "var(--pc, #4A90E2)", color: "#fff", borderRadius: 12,
+        <div style={{ background: "var(--j-act)", color: "var(--j-light)", borderRadius: 12,
                       padding: "12px 24px", fontWeight: 700, fontSize: 20, textAlign: "center" }}>{say("🎉 {winnerName} reached the exit!", { winnerName: ended.winnerName })}</div>
       )}
       <div>
@@ -49,7 +49,7 @@ export default function WorldHost({
           {say("{open}/{total} doors open", { open: openDoors.length, total: mapDef.doors.length })}
         </p>
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H}
-             style={{ border: "2px solid #ccc", borderRadius: 8, background: "#f0ede8", display: "block" }}>
+             style={{ border: "2px solid var(--border-strong)", borderRadius: 8, background: "#f0ede8", display: "block" }}>
           {/* Grid */}
           {Array.from({ length: COLS + 1 }, (_, i) => (
             <line key={`v${i}`} x1={i * TW} y1={0} x2={i * TW} y2={H} stroke="#ddd" strokeWidth={0.5} />
@@ -87,7 +87,7 @@ export default function WorldHost({
         </svg>
       </div>
       <button type="button" className="gl-btn" onClick={onEnd}
-              style={{ background: "#e53e3e", color: "#fff" }}>{say("End game")}</button>
+              style={{ background: "var(--danger)", color: "var(--on-danger)" }}>{say("End game")}</button>
     </div>
   );
 }

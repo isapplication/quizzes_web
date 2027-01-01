@@ -100,7 +100,7 @@ export function PaperScanner({ onRead }: { onRead: (card: number, letter: Letter
             {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
             <video ref={video} muted playsInline style={{ width: "100%", borderRadius: 8 }} />
             <div aria-hidden="true" style={{
-              position: "absolute", border: "3px solid var(--pc, #2563eb)", borderRadius: 8,
+              position: "absolute", border: "3px solid var(--pc)", borderRadius: 8,
               top: `${(1 - GUIDE_SHARE) / 2 * 100}%`, left: `${(1 - GUIDE_SHARE) / 2 * 100}%`,
               width: `${GUIDE_SHARE * 100}%`, height: `${GUIDE_SHARE * 100}%`,
             }} />

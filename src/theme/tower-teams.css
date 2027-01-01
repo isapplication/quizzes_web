@@ -4,7 +4,8 @@
  * games are one family. Every colour is a theme variable, and a team's is the one its badge has (.team-1 to .team-4).
  * Stone, window and garden are drawn differently, so a block is never only a colour.
  */
-:is(.tw-flat, .tw-kind-mark, .tw-places, .tw-kinds) { --edge: color-mix(in oklab, var(--card-ink, var(--text)) 62%, var(--card, var(--surface))); }
+/* --tw-line draws what stands on the bare background: dark on a card, the wall's own ink on the classroom screen. */
+:is(.tw-flat, .tw-kind-mark, .tw-places, .tw-kinds) { --tw-line: var(--card-ink, var(--text)); --edge: color-mix(in oklab, var(--card-ink, var(--text)) 62%, var(--card, var(--surface))); }
 
 /* ---------- Blocks ---------- */
 .tw-stone .tw-wall { fill: color-mix(in oklab, var(--team-bg) 66%, white); }
@@ -25,17 +26,17 @@
 .tw-ground { fill: none; stroke: color-mix(in oklab, var(--success) 70%, black); stroke-width: 0.12; }
 .tw-foot { fill: color-mix(in oklab, var(--card-ink, var(--text)) 34%, var(--card, var(--surface))); }
 .tw-ledge { fill: color-mix(in oklab, var(--team-bg) 26%, white); stroke: color-mix(in oklab, var(--team-bg) 55%, black); stroke-width: 0.03; }
-.tw-rule { fill: none; stroke: color-mix(in oklab, var(--card-ink, var(--text)) 28%, transparent); stroke-width: 0.03; stroke-dasharray: 0.12 0.12; }
-.tw-rule-n { font: 700 0.42px/1 var(--font-body, sans-serif); text-anchor: end; fill: var(--card-ink, var(--text)); }
+.tw-rule { fill: none; stroke: color-mix(in oklab, var(--tw-line) 28%, transparent); stroke-width: 0.03; stroke-dasharray: 0.12 0.12; }
+.tw-rule-n { font: 700 0.42px/1 var(--font-text, var(--font)); text-anchor: end; fill: var(--tw-line); }
 /* A matching floor: a heavy dark band on both sides, a dark cornice and a diamond on it. */
-.tw-band { fill: none; stroke: var(--card-ink, var(--text)); stroke-width: 0.13; }
+.tw-band { fill: none; stroke: var(--tw-line); stroke-width: 0.13; }
 .is-matching .tw-ledge { fill: var(--card-ink, var(--text)); stroke: var(--card, var(--surface)); }
 .tw-diamond { fill: color-mix(in oklab, var(--a3, var(--pc)) 70%, white); stroke: var(--card-ink, var(--text)); stroke-width: 0.05; }
 .tw-free { fill: color-mix(in oklab, var(--team-bg) 9%, var(--card, var(--surface))); stroke: var(--edge); stroke-width: 0.035; stroke-dasharray: 0.1 0.08; }
 .tw-free.is-chosen { stroke: var(--j-act, var(--pc)); stroke-width: 0.08; stroke-dasharray: none; }
 .tw-ghost { opacity: 0.55; }
 .tw-roof { fill: color-mix(in oklab, var(--a3, var(--pc)) 70%, white); stroke: var(--card-ink, var(--text)); stroke-width: 0.06; stroke-linejoin: round; }
-.tw-pole { fill: none; stroke: var(--card-ink, var(--text)); stroke-width: 0.07; }
+.tw-pole { fill: none; stroke: var(--tw-line); stroke-width: 0.07; }
 
 /* ---------- The open floors from above ---------- */
 .tw-plans { display: grid; margin-inline-start: var(--ruler); grid-template-columns: repeat(var(--teams), minmax(0, 1fr)); justify-items: center; }
@@ -44,7 +45,7 @@
 .tw-fold { fill: none; stroke: var(--card-ink, var(--text)); stroke-width: 0.06; stroke-dasharray: 0.16 0.1; }
 
 /* On the class screen the towers and the plans together take the height the picture has. */
-.cu-stage .tw-flat { --tw-h: calc(var(--cu-h, 60vh) - 8.5rem); }
+.cu-stage .tw-flat { --tw-line: var(--stage-ink); --tw-h: calc(var(--cu-h, 60vh) - 8.5rem); }
 .cu-stage .s3-box { --s3-min: max(16rem, var(--cu-h, 52vh)); }
 .cu-report .tw-flat { --tw-h: 32vh; }
 

@@ -13,7 +13,7 @@
 .cu-body { fill: var(--team-bg); stroke: color-mix(in oklab, var(--team-bg) 55%, black); stroke-width: 0.045; }
 /* The ring is drawn as a thick line; its letter stands in the hole. */
 .cu-body.is-ring { fill: white; stroke: var(--team-bg); stroke-width: 0.17; }
-.cu-letter { font: 800 0.38px/1 var(--font-body, sans-serif); text-anchor: middle; fill: black; stroke: white; stroke-width: 0.12; paint-order: stroke; stroke-linejoin: round; }
+.cu-letter { font: 800 0.38px/1 var(--font-text, var(--font)); text-anchor: middle; fill: black; stroke: white; stroke-width: 0.12; paint-order: stroke; stroke-linejoin: round; }
 .cu-mark { flex: none; width: 1.7em; height: 1.7em; overflow: visible; }
 
 /* ---------- The flat picture: a plate for each layer ---------- */

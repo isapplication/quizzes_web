@@ -76,8 +76,8 @@ export function LanternEcho({ onClose }: { onClose?: () => void } = {}) {
   const done = phase === "over" ? round - 1 : 0;
   return (
     <section className="stack" aria-labelledby={id}>
-      <h3 id={id} style={{ color: "var(--sc)" }}>{say("Lantern echo")}</h3>
-      <p className="pub-fb-small" style={{ color: "var(--sc)" }}>{say("Watch the lanterns light up, then tap them in the same order. Each round adds one. It is only for fun: nothing is saved.")}</p>
+      <h3 id={id} style={{ color: "var(--sc-ink)" }}>{say("Lantern echo")}</h3>
+      <p className="pub-fb-small" style={{ color: "var(--sc-ink)" }}>{say("Watch the lanterns light up, then tap them in the same order. Each round adds one. It is only for fun: nothing is saved.")}</p>
       {phase === "idle" && <button type="button" className="btn btn-primary" onClick={begin}>{say("Start")}</button>}
       {phase !== "idle" && (
         <>

@@ -112,6 +112,8 @@
   /* The school colour as text or an icon on white: lightness capped so a very light school colour stays readable. */
   --pc-ink: color-mix(in oklab, var(--pc), black 30%);
   --pc-ink: oklch(from var(--pc) min(l, 0.5) min(c, 0.16) h);
+  /* The black and bold words of a badge (house rule); light on the dark badges of the dark themes. */
+  --tag-ink: black;
   --pc-soft: color-mix(in oklab, var(--pc) 10%, var(--card));
   --pc-soft-strong: color-mix(in oklab, var(--pc) 18%, var(--card));
   --sc-soft: color-mix(in oklab, var(--sc) 6%, var(--card));
@@ -120,7 +122,14 @@
   --surface-sunken: var(--page);
   --text: var(--ink);
   --text-muted: var(--muted);
-  --heading: color-mix(in oklab, var(--sc) 70%, var(--ink));
+  /* The school's colours as plain words and icons. A light school colour is made dark enough to read (the @supports block
+     below); the dark themes turn these light (theme/looks.css). Words use these, never --sc, --pc or --danger themselves. */
+  --sc-ink: var(--sc);
+  --pc-word: var(--pc);
+  --tc-word: var(--tc);
+  --danger-word: var(--danger);
+  --success-word: var(--success);
+  --heading: color-mix(in oklab, var(--sc-ink) 70%, var(--ink));
   --border: color-mix(in oklab, var(--ink) 14%, var(--card));
   /* Form controls and outline buttons: at least 3:1 against white (WCAG 1.4.11). */
   --border-strong: color-mix(in oklab, var(--ink) 50%, var(--card));
@@ -149,6 +158,13 @@
   --shadow-1: 0 1px 2px var(--shadow-tint), 0 1px 1px color-mix(in oklab, var(--sc) 6%, transparent);
   --shadow-2: 0 4px 12px var(--shadow-tint), 0 1px 3px color-mix(in oklab, var(--sc) 8%, transparent);
   --shadow-3: 0 16px 40px color-mix(in oklab, var(--sc) 22%, transparent), 0 2px 6px var(--shadow-tint);
+}
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --sc-ink: oklch(from var(--sc) min(l, 0.5) c h);
+    --pc-word: oklch(from var(--pc) min(l, 0.62) c h);
+    --tc-word: oklch(from var(--tc) min(l, 0.62) c h);
+  }
 }
 @supports (color: contrast-color(red)) {
   :root {

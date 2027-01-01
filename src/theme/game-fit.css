@@ -17,5 +17,5 @@
 .good-games a { display: inline-block; padding-block: 11px; }
 .grade-chip, .mode-choice > .grade-chip {
   display: inline-flex; align-items: center; inline-size: fit-content; padding: 1px 8px; border: 1px solid var(--border-strong); border-radius: 999px;
-  background: var(--surface); color: var(--tag-ink, #000); font-size: 12px; font-weight: 700; line-height: 1.5;
+  background: var(--surface); color: var(--tag-ink); font-size: 12px; font-weight: 700; line-height: 1.5;
 }

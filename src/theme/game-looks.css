@@ -278,7 +278,7 @@
 }
 .gl-tile-text { flex: 1; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .gl-count { margin-left: auto; font-variant-numeric: tabular-nums; background: rgb(0 0 0 / 0.22); color: #ffffff; border-radius: 999px; padding: 0.1em 0.6em; font-size: 0.8em; }
-.gl-mark { position: absolute; top: -0.7em; right: -0.3em; background: var(--card); color: var(--success); border: 3px solid var(--success); border-radius: 999px; padding: 0.1em 0.6em; font-size: 0.6em; font-weight: 800; white-space: nowrap; }
+.gl-mark { position: absolute; top: -0.7em; right: -0.3em; background: var(--card); color: var(--success-word); border: 3px solid var(--success-word); border-radius: 999px; padding: 0.1em 0.6em; font-size: 0.6em; font-weight: 800; white-space: nowrap; }
 .gl-tile.is-dim { background: color-mix(in oklab, var(--bg) 22%, var(--dim-base)); color: color-mix(in oklab, var(--sc) 70%, #ffffff); box-shadow: 0 var(--depth) 0 color-mix(in oklab, var(--bg) 22%, #d5d9e0); }
 .gl-tile.is-chosen { outline: 5px solid var(--stage-ink); outline-offset: 3px; }
 .gl[data-band="k2"] .gl-tile { flex-direction: column; justify-content: center; text-align: center; gap: 0.2em; }
@@ -495,7 +495,7 @@
 .gl-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4em; text-align: left; }
 .gl-bars li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) auto; gap: 0.6em; align-items: center; }
 .gl-bars-text { font-weight: 700; overflow-wrap: anywhere; }
-.gl-bars-mark { color: var(--success); }
+.gl-bars-mark { color: var(--success-word); }
 .gl-bars-bar { height: 0.7em; border-radius: 999px; background: var(--line); overflow: hidden; }
 .gl-bars-bar > span { display: block; height: 100%; background: var(--pc); }
 .gl-bars li.ok .gl-bars-bar > span { background: var(--success); }
@@ -642,7 +642,7 @@
 
 .gl-music { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 12px 24px; padding: 12px 16px; }
 .gl-music-field { display: grid; gap: 4px; font-weight: 700; font-size: 15px; text-align: left; min-width: min(100%, 220px); }
-.gl-music-field select { font: inherit; padding: 8px 10px; min-height: 44px; border-radius: 8px; border: 2px solid var(--line); background: var(--card); color: var(--ink); }
+.gl-music-field select { font: inherit; padding: 8px 10px; min-height: 44px; border-radius: 8px; border: 2px solid var(--border-strong); background: var(--card); color: var(--ink); }
 .gl-music-field input[type="range"] { accent-color: var(--pc); width: 100%; min-height: 44px; margin: 0; cursor: pointer; }
 .gl-music-field input[type="range"]:focus-visible { outline: 3px solid var(--pc-ink); outline-offset: 3px; }
 .gl-music-field input[type="range"]:disabled { cursor: not-allowed; opacity: 0.5; }
@@ -670,7 +670,7 @@
 .gl-q-row .read-aloud { flex: none; }
 .gl-read-aloud-option { gap: 0.5em; cursor: pointer; }
 .read-aloud { flex: none; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line, var(--border)); background: var(--soft, var(--card)); color: inherit; font-size: 1.1em; cursor: pointer; }
-.read-aloud[aria-pressed="true"] { background: var(--pc); color: var(--pc-ink, #fff); }
+.read-aloud[aria-pressed="true"] { background: var(--j-act); color: var(--j-light); }
 
 /* The school's own background replaces the look's art, under a dark layer so the words stay readable on any picture. */
 .gl.has-background { background: var(--stage-bg); }
