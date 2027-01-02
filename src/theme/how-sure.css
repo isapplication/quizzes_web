@@ -7,20 +7,22 @@
 .hs { --dot: color-mix(in oklab, var(--j-light) 30%, transparent); display: grid; gap: 12px; width: 100%; max-width: 1500px; margin-inline: auto; }
 .hs p { margin: 0; }
 .hs :is(.gl-btn, .gl-quiet) { min-height: 44px; }
-.hs-t1 { --t: var(--j-act); --pat: radial-gradient(circle, var(--dot) 22%, transparent 25%) 0 0 / 14px 14px; }
-.hs-t2 { --t: color-mix(in oklab, var(--danger), var(--j-dark) 25%); --pat: repeating-linear-gradient(45deg, var(--dot) 0 4px, transparent 4px 11px); }
-.hs-t3 { --t: color-mix(in oklab, var(--success), var(--j-dark) 35%); --pat: repeating-linear-gradient(0deg, var(--dot) 0 3px, transparent 3px 10px); }
-.hs-t4 { --t: color-mix(in oklab, var(--a4), var(--j-dark) 35%); --pat: conic-gradient(var(--dot) 25%, transparent 0 50%, var(--dot) 0 75%, transparent 0) 0 0 / 16px 16px; }
-.hs-t5 { --t: color-mix(in oklab, var(--warning), var(--j-dark) 50%); --pat: repeating-radial-gradient(circle at 50% 50%, var(--dot) 0 3px, transparent 3px 9px); }
-.hs-t6 { --t: var(--j-wall); --pat: linear-gradient(135deg, var(--dot) 25%, transparent 25% 50%, var(--dot) 50% 75%, transparent 75%) 0 0 / 16px 10px; }
+.hs-t1, .hs-teams .team-1 { --t: var(--j-act); --pat: radial-gradient(circle, var(--dot) 22%, transparent 25%) 0 0 / 14px 14px; }
+.hs-t2, .hs-teams .team-2 { --t: color-mix(in oklab, var(--danger), var(--j-dark) 25%); --pat: repeating-linear-gradient(45deg, var(--dot) 0 4px, transparent 4px 11px); }
+.hs-t3, .hs-teams .team-3 { --t: color-mix(in oklab, var(--success), var(--j-dark) 35%); --pat: repeating-linear-gradient(0deg, var(--dot) 0 3px, transparent 3px 10px); }
+.hs-t4, .hs-teams .team-4 { --t: color-mix(in oklab, var(--a4), var(--j-dark) 35%); --pat: conic-gradient(var(--dot) 25%, transparent 0 50%, var(--dot) 0 75%, transparent 0) 0 0 / 16px 16px; }
+.hs-t5, .hs-teams .team-5 { --t: color-mix(in oklab, var(--warning), var(--j-dark) 50%); --pat: repeating-radial-gradient(circle at 50% 50%, var(--dot) 0 3px, transparent 3px 9px); }
+.hs-t6, .hs-teams .team-6 { --t: var(--j-wall); --pat: linear-gradient(135deg, var(--dot) 25%, transparent 25% 50%, var(--dot) 50% 75%, transparent 75%) 0 0 / 16px 10px; }
 @supports (color: oklch(from red l c h)) {
-  .hs-t1 { --t: oklch(from var(--pc) 0.47 0.17 h); }
-  .hs-t2 { --t: oklch(from var(--pc) 0.47 0.17 calc(h + 125)); }
-  .hs-t3 { --t: oklch(from var(--pc) 0.44 0.11 calc(h + 245)); }
-  .hs-t4 { --t: oklch(from var(--pc) 0.45 0.17 calc(h + 50)); }
-  .hs-t5 { --t: oklch(from var(--pc) 0.46 0.1 calc(h + 180)); }
-  .hs-t6 { --t: oklch(from var(--pc) 0.38 0.03 h); }
+  .hs-t1, .hs-teams .team-1 { --t: oklch(from var(--pc) 0.47 0.17 h); }
+  .hs-t2, .hs-teams .team-2 { --t: oklch(from var(--pc) 0.47 0.17 calc(h + 125)); }
+  .hs-t3, .hs-teams .team-3 { --t: oklch(from var(--pc) 0.44 0.11 calc(h + 245)); }
+  .hs-t4, .hs-teams .team-4 { --t: oklch(from var(--pc) 0.45 0.17 calc(h + 50)); }
+  .hs-t5, .hs-teams .team-5 { --t: oklch(from var(--pc) 0.46 0.1 calc(h + 180)); }
+  .hs-t6, .hs-teams .team-6 { --t: oklch(from var(--pc) 0.38 0.03 h); }
 }
+/* The name badge (globals.css) has the school's answer colours; in this game it takes the colour of the team's mark. */
+.hs-teams .team-badge { --team-bg: var(--t); }
 .hs-mark { flex: none; display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: min(var(--lk-r, 0.8em), 1.2em); font-size: 1rem; color: var(--j-light); background: var(--pat), var(--t); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--j-light) 70%, transparent); }
 .hs-mark b { display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--t); font-weight: 800; line-height: 1; }
 

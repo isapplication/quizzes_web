@@ -909,7 +909,7 @@ export function HostScreen({ guestKey, t = (key, vars) => translate("en", key, v
     || (pacing.lateJoin && teamDevices !== "SHARED" && view !== "podium" && view !== "race"));
 
   return (
-    <GameLook grade={look} kind="host" background={gameBackground(skin, shown.backgroundUrl, game?.quizBackgroundUrl)} skin={skin} quiet={quiet}>
+    <GameLook grade={look} kind="host" className={mode === "HOW_SURE" ? "hs-teams" : ""} background={gameBackground(skin, shown.backgroundUrl, game?.quizBackgroundUrl)} skin={skin} quiet={quiet}>
       <header className="gl-bar">
         <OwnerBrandMark brand={shown} />
         <span className="gl-spacer" />
