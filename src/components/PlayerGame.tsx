@@ -377,6 +377,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const [title, setTitle] = useState(quizTitle ?? "");
   const [score, setScore] = useState(0);
   const [team, setTeam] = useState(0);
+  const [howSureGame, setHowSureGame] = useState(false);
   const [teamName, setTeamName] = useState<string | null>(null);
   // Team talk: true until answers open on this question (the server refuses answers before then anyway).
   const [talking, setTalking] = useState(false);
@@ -716,6 +717,7 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
         setScore(Number(m.score ?? 0));
         setTeam(Number(m.team ?? 0));
         setTeamName((m.teamName as string) ?? null);
+        setHowSureGame(m.mode === "HOW_SURE");
         setRanked(m.ranked !== false);
         setStars(m.stars === true);
         setConfidenceOn(m.confidence === true);
@@ -1497,7 +1499,8 @@ export function PlayerGame({ url, pin, ticket, name, quizTitle, brand, lookGrade
   const pointsText = (n: number) => holding ?? say("{n} points", { n: n.toLocaleString() });
 
   return (
-    <GameLook grade={lookGrade} kind={compact ? "compact" : "player"} background={gameBackground(skin, brand?.backgroundUrl)} skin={skin}>
+    <GameLook grade={lookGrade} kind={compact ? "compact" : "player"} className={howSureGame || finalClimb ? "hs-teams" : ""}
+              background={gameBackground(skin, brand?.backgroundUrl)} skin={skin}>
       <header className="gl-bar">
         {compact ? <span className="brand">{shownName}</span> : <OwnerBrandMark brand={brand} />}
         <span className="gl-spacer" />
