@@ -85,6 +85,8 @@ export interface Me {
   towerTeams?: boolean;
   /** The same for Globe Trek. */
   globeTrek?: boolean;
+  /** A teacher's list of first steps on the home page; null or missing when this person has none. */
+  firstSteps?: "SHOWN" | "HIDDEN" | null;
   /** This teacher may write stories; false also on an older server. */
   stories?: boolean;
   /** This teacher makes courses in the course builder instead of the older form. */

@@ -6,7 +6,7 @@ import { pageTag } from "@/lib/pageTag";
 import Link from "next/link";
 import { FloatingInput } from "@/components/ui/FloatingField";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AppFrame } from "@/components/AppFrame";
 import { GAME_MODES } from "@/components/Stage";
 import { JoinSuggestion, LinkAccountOffer } from "@/components/MembershipBanners";
@@ -41,6 +41,7 @@ import { MyAnswerReview } from "@/components/MyAnswerReview";
 import { CoursePicker } from "@/components/CoursePicker";
 import { asksGrades } from "@/lib/courses";
 import { StarterShelf } from "@/components/StarterShelf";
+import { FirstStepsCard } from "@/components/FirstStepsCard";
 import { ReadyForRevision } from "@/components/ReadyForRevision";
 import { TemplateSelector } from "@/components/TemplateSelector";
 import { normalizePin } from "@/lib/pin";
@@ -122,12 +123,15 @@ function TeacherHome() {
   const [showTemplates, setShowTemplates] = useState(false);
   const canPick = isIndependent(me) || isSchoolAdmin(me);
   const firstVisit = canPick && grades.length === 0;
+  // Someone who is the admin and teaches sets the school up first; their own first steps follow in the same place.
+  const hasSchoolList = isSchoolAdmin(me) && !isIndependent(me);
 
   return (
     <div className="stack">
       <PageHeader title={say("{greeting}, {name}", { greeting: say.known(greeting()), name: firstName(me.name) })}
                   description={<>{me.school.name}{me.classes.length > 0 && <> · {groupsLine(myGroups(me), say)}</>}</>} />
       <AvatarRequests />
+      {me.firstSteps === "SHOWN" && !hasSchoolList && <FirstStepsCard />}
       <section aria-label={say("Start something")} className="quick-actions">
         <QuickAction href="/teacher/quiz/new" icon={Pencil} title={say("Create a quiz")} text={say("Write your own questions in the editor.")} />
         {me.stories && <QuickAction href="/teacher/quiz/new?kind=story" icon={BookOpenText} title={say("Write a story")} text={say("Pages to read, with check questions between them.")} />}
@@ -150,7 +154,7 @@ function TeacherHome() {
                     onDone={(g) => { setGrades(g); setChanging(false); }} onCancel={() => setChanging(false)} />
       )}
       {grades.length > 0 && !changing && <CourseStep onTeach={setTeach} />}
-      {isSchoolAdmin(me) && !isIndependent(me) && <Checklist key={grades.join(",")} />}
+      {hasSchoolList && <Checklist key={grades.join(",")} whenDone={me.firstSteps === "SHOWN" ? <FirstStepsCard /> : null} />}
       <LinkAccountOffer />
       <JoinSuggestion />
       {grades.length > 0 && !changing && (
@@ -158,7 +162,7 @@ function TeacherHome() {
                       onChangeGrades={isSchoolAdmin(me) && !isIndependent(me) ? () => setChanging(true) : undefined} />
       )}
 
-      <div className="tabs" role="tablist" aria-label={say("Your dashboard")}>
+      <div className="tabs" id="my-quizzes" role="tablist" aria-label={say("Your dashboard")}>
         {TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? "active" : undefined}
                   onClick={() => router.replace(t.id === "quizzes" ? "/home" : "/home?tab=" + t.id, { scroll: false })}>
@@ -277,8 +281,8 @@ interface Setup {
   signIn: { schoolPage: string | null };
 }
 
-/** The school admin's "Get started" list, until every step is done or they skip it. */
-function Checklist() {
+/** The school admin's "Get started" list, until every step is done or they skip it; then {@code whenDone}. */
+function Checklist({ whenDone }: { whenDone: ReactNode }) {
   const say = useSay();
   const [setup, setSetup] = useState<Setup | null>(null);
 
@@ -286,14 +290,15 @@ function Checklist() {
     api<Setup>("/api/v1/admin/setup").then(setSetup).catch(() => setSetup(null));
   }, []);
 
-  if (!setup || setup.dismissed) return null;
+  if (!setup) return null;
+  if (setup.dismissed) return whenDone;
   const items = [
     { done: setup.people.done, label: setup.people.fromPortal ? "Copy people from your school's system" : "Add your teachers and students",
       href: setup.people.fromPortal ? "/admin/setup" : "/admin/people" },
     { done: setup.grades.done, label: "Choose your school's grades", href: "/home" },
     { done: setup.brandDone, label: "Add your logo and colours", href: "/admin/brand" },
   ];
-  if (items.every((i) => i.done)) return null;
+  if (items.every((i) => i.done)) return whenDone;
 
   async function skip() {
     try {

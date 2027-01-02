@@ -15,6 +15,7 @@ import { fairPlayLine, heldGuestsLine, type FairPlay } from "@/lib/fairGame";
 import { Hourglass } from "lucide-react";
 import { FloatingSelect } from "@/components/ui/FloatingField";
 import { filterQuery, gradeLabel, NO_FILTER, NOT_PROVIDED, type DetailFilter } from "@/lib/joinDetails";
+import { useMe } from "@/lib/me";
 import { useSay } from "@/lib/say";
 import { reportRaceLine } from "@/lib/raceFinish";
 import { HowSureReport } from "@/components/live/HowSure";
@@ -85,6 +86,7 @@ export default function GameReportPage() {
 function GameReport() {
   const say = useSay();
   const { gameId } = useParams<{ gameId: string }>();
+  const { firstSteps } = useMe();
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sure, setSure] = useState<Calibration | null>(null);
@@ -101,6 +103,12 @@ function GameReport() {
     // Confidence bets (gap 43): shown only when somebody bet; a failure here never hides the report.
     api<Calibration>("/api/v1/live/games/" + gameId + "/confidence").then(setSure).catch(() => setSure(null));
   }, [gameId]);
+
+  const canRead = report?.status === "FINISHED";
+  useEffect(() => {
+    // The last of a new teacher's first steps. A failure here never hides the report.
+    if (canRead && firstSteps === "SHOWN") api("/api/v1/home/first-steps/report-opened", { method: "POST" }).catch(() => {});
+  }, [canRead, firstSteps]);
 
   if (error && !report) return <ErrorState message={say.known(error)} />;
   if (!report) return <LoadingState label={say("Loading the report")} />;
