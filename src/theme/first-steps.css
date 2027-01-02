@@ -1,0 +1,15 @@
+/* A new teacher's "Your first steps" on the home page. Theme tokens only. */
+.fs-head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; justify-content: space-between; }
+.fs-head h2, .fs-head p { margin: 0; }
+.fs-steps { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; }
+.fs-step { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: var(--space-3) 0; border-top: 1px solid var(--border); }
+.fs-mark { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); display: grid; place-items: center; font-weight: 700; }
+.fs-step.is-next .fs-mark { border-color: var(--pc); }
+.fs-step.is-done .fs-mark { background: var(--success); border-color: var(--success); color: var(--on-dark); }
+.fs-step h3, .fs-step p { margin: 0; }
+.fs-step h3 { font-size: 1rem; }
+@media (pointer: coarse) { .fs-head .btn, .fs-step .btn { min-block-size: 44px; } }
+@media (max-width: 640px) {
+  .fs-step { grid-template-columns: 30px minmax(0, 1fr); }
+  .fs-step .btn { grid-column: 2; justify-self: start; }
+}

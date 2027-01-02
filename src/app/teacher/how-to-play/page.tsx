@@ -78,6 +78,17 @@ function WaysToPlay() {
     if (error) window.scrollTo({ top: 0 });
   }, [error]);
 
+  /** Brings the hidden list back; a full load, because the home page asks who is signed in only once. */
+  async function showFirstSteps() {
+    setError(null);
+    try {
+      await api("/api/v1/home/first-steps", { method: "POST", body: { hidden: false } });
+      window.location.assign("/home");
+    } catch {
+      setError("IS Quiz could not bring your first steps back. Check your connection and try again.");
+    }
+  }
+
   /** Start this way of playing with the chosen quiz and open it: the self-test, or the classroom screen for Unplugged. */
   async function tryIt(choice: ModeChoice) {
     if (!quizId) return;
@@ -233,6 +244,11 @@ function WaysToPlay() {
       <PageHeader crumbs={[{ href: "/home", label: "Home" }]} title={say("Every way to play")}
                   description={say("Every live game and every own-pace game, with what you do, what students do, and a game you can play yourself before your class does.")} />
       {error && <ErrorState message={say.known(error)} />}
+      {me.firstSteps === "HIDDEN" && (
+        <p className="muted" style={{ margin: 0 }}>
+          {say("New to IS Quiz?")} <button type="button" className="btn btn-light" onClick={showFirstSteps}>{say("Show my first steps")}</button>
+        </p>
+      )}
 
       <div className="card stack">
         <h2>{say("Try one with your own quiz")}</h2>
